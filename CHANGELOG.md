@@ -29,6 +29,11 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * `[log] log_format` (and `log_format_<writer>` per writer) lets the file, database, errorlog and syslog log writers write `json`, `loggly` or `logstash` instead of `text`.
 * `[General] enable_processing_estimated_unique_visitors_week`, `_month`, `_year` and `_range` (default `0`) estimate a website's unique visitors and users for that period instead of counting them from the visit logs. To estimate periods archived before, invalidate their days.
 * `[General] unique_visitors_estimate_precision` (default `14`, from `4` to `18`) sets how accurate the estimate is.
+* `[Transitions] max_preprocessed_pages` (default `20`) limits the pages per website whose Transitions report is pre-processed.
+* `[Transitions] preprocessed_refresh_after` (default `900` seconds, `0` turns it off) sets when the pre-processed Transitions data of today or yesterday is rebuilt in a request.
+* `[Transitions] preprocessed_max_rows_served` (default `500`) sets the most rows per list a Transitions report served from pre-processed data shows; larger `limitBeforeGrouping` values use the raw logs.
+* `[General] datatable_archiving_maximum_rows_transitions` (default `1000`) sets the rows kept per list of a pre-processed Transitions page.
+* The three `[Transitions]` settings above can be overridden for one website in a `[Transitions_idSite]` section.
 * `[General] archive_failure_retry_delays` and `[General] archive_failure_max_attempts` set how long `core:archive` waits before retrying a failed archive and after how many failed attempts it stops retrying. Jobs still running after `[General] archive_failure_recovery_timeout` now count as a failed attempt instead of being queued again right away.
 * `[mail] oauth_token_url`, `[mail] oauth_client_id`, `[mail] oauth_scope`, `[mail] oauth_credential_type`, `[mail] oauth_client_secret`, `[mail] oauth_certificate_path`, `[mail] oauth_private_key_path` and `[mail] oauth_private_key_password` configure OAuth 2.0 authentication for SMTP. They are used when `[mail] type` is set to the new value `Xoauth2`: Matomo then requests an access token with the client credentials flow and authenticates against the SMTP server with XOAUTH2, using `[mail] username` as the mailbox that sends the emails. Matomo proves its identity to the token endpoint with either a client secret or a certificate (`[mail] oauth_credential_type`). This works with Microsoft 365 (Exchange Online), where password-based SMTP authentication is being switched off. The token URL is requested like any other request, through `[proxy]` too, when its host is listed in `[mail] oauth_trusted_token_hosts` (empty by default, exact host names). Any other token URL needs the curl extension, is never sent through a proxy, and has to be on a public address, unless its range is listed in `[General] allowed_private_egress_ranges`.
 
@@ -66,6 +71,8 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### HTTP API
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
+* The new methods `Transitions.getPreprocessedPages`, `Transitions.addPreprocessedPage`, `Transitions.removePreprocessedPage` and `Transitions.getPreprocessedPageStatus` let website admins manage the pages whose Transitions report is pre-processed during archiving.
+* `Transitions.getTransitionsForAction` and `Transitions.getTransitionsForPageUrl` answered from pre-processed data add the keys `preprocessed` (`1`) and `preprocessedAt` (UTC time), and `[Transitions] max_period_allowed` does not apply to them.
 * `prettyDate` of `API.getProcessedReport` now names the period the report's rows were archived for:
   * For a relative date such as `today`, `yesterday`, `lastN` or `previousN` with the period `day`, `week`, `month` or `year` on a single site whose day differs from UTC's, it names the site's days instead of UTC's, and so do the date line and file name of the scheduled reports generated from it.
   * A relative `range` is still resolved as before, not on the site's days, and is labelled on the days its rows are archived for.
@@ -82,6 +89,10 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * A PHP error such as a `TypeError` while tracking is now answered with `500` and logged instead of ending in a fatal error, and a failing `Tracker.end` listener is answered with an error status, such as `500`, instead of `200` with an `Error:` body, or only logged once the request was recorded. Fatal errors are now logged too.
 
 ### Archiving
+* The Transitions report of a pre-processed page rebuilds that page's records of today and yesterday within the request, also when browser archiving is disabled or `browser_archiving_disabled_enforce = 1`.
+* A partial archive, one written for `Piwik\ArchiveProcessor\Parameters::setArchiveOnlyReport()`, is now always stored under the done flag of its plugin, also outside `core:archive`.
+* Archives of other invalidations, and of other single reports, no longer wait for a single report's archive in progress.
+* A single report of a period with today is archived again also when a recent archive of the period exists.
 * Different `core:archive` processes can now archive "All visits" and segments of the same site and an overlapping period at the same time. State that an archiver shares across a site's segments must therefore also be safe to use while the "All visits" archive is processed.
 * Plugins reading `nb_uniq_visitors` or `nb_users` from the `VisitsSummary` archive of an estimated period get the estimate. The archive's `uniques_estimated` record is `1` when the value was estimated.
 
