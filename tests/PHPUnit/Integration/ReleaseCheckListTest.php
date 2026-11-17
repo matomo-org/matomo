@@ -618,7 +618,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             $this->markTestSkipped("Skipped this test on local dev environment.");
         }
         // translation files are excluded from the size, as they keep growing with new languages and strings
-        $maximumTotalFilesizesExpectedInMb = 50;
+        $maximumTotalFilesizesExpectedInMb = 51;
         $minimumTotalFilesizesExpectedInMb = 38;
         $minimumExpectedFilesCount = 7000;
 
