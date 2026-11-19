@@ -56,9 +56,10 @@ use Piwik\Tracker\Visit\VisitProperties;
  *  - Heartbeat rows: once a heartbeat ping (`ping=1&hb=1`, sent when the page loses focus, is
  *    hidden or unloads) has measured a row, a later pageview no longer raises it, because that
  *    pageview may come from another tab long after this one closed. Only hits carrying the
- *    row's own pv_id grow it from then on. A visitor who comes back to the page and navigates
- *    before the tracker sends another heartbeat therefore keeps the last value reported, which
- *    is shorter than the time the tab was open. This includes time spent in an embedded iframe,
+ *    row's own pv_id grow it from then on, including a site search tracked on that page. A
+ *    visitor who comes back to the page and navigates before the tracker sends another
+ *    heartbeat therefore keeps the last value reported, which is shorter than the time the
+ *    tab was open. This includes time spent in an embedded iframe,
  *    as focusing one blurs the page. The JavaScript tracker limits this by sending one more
  *    heartbeat for such a page when it unloads or when the next page view is tracked; an older
  *    cached tracker or another client that does not do so still leaves the last value.
@@ -142,7 +143,7 @@ class PageViewTimeWriter
             );
 
             if (!$request->getMetadata('CoreHome', 'isNewVisit')) {
-                $this->closePreviousPageView($idVisit, $idLinkVa, $serverTimeSql, $cap);
+                $this->closePreviousPageView($idVisit, $idLinkVa, $serverTimeSql, $cap, $pvId);
             }
             return;
         }
@@ -162,7 +163,7 @@ class PageViewTimeWriter
             }
 
             $this->lockVisitInTransaction($idVisit, $request);
-            $this->closePreviousPageView($idVisit, (int) $action->getIdLinkVisitAction(), $serverTimeSql, $cap);
+            $this->closePreviousPageView($idVisit, (int) $action->getIdLinkVisitAction(), $serverTimeSql, $cap, null);
             return;
         }
 
@@ -245,7 +246,8 @@ class PageViewTimeWriter
         int $idVisit,
         int $newIdLinkVa,
         string $serverTimeSql,
-        int $cap
+        int $cap,
+        ?string $pvId
     ): void {
         $table = Common::prefixTable(self::TABLE);
         $db = Tracker::getDatabase();
@@ -271,11 +273,13 @@ class PageViewTimeWriter
         // the cap would always win. It is a validated int from Tracker config.
         //
         // A row its own heartbeat has measured is left as it is: this pageview may come from
-        // another tab, long after that one was closed. The lookup leaves such a row out of
-        // `changes`, so no UPDATE is sent for it. The UPDATE checks it again, because in a
-        // transaction the lookup may not see a heartbeat committed after the transaction's snapshot.
+        // another tab, long after that one was closed. A hit with the row's own pv_id is the
+        // exception, e.g. a site search on that page. Without a pv_id the bound null matches nothing.
+        // The lookup leaves such a row out of `changes`, so no UPDATE is sent for it. The UPDATE
+        // checks it again, because in a transaction the lookup may not see a heartbeat committed
+        // after the transaction's snapshot.
         $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, TIMESTAMPDIFF(SECOND, server_time, ?)))";
-        $mayRaiseSql = 'has_heartbeat = 0';
+        $mayRaiseSql = '(has_heartbeat = 0 OR idpageview = ?)';
 
         $row = $db->fetch(
             "SELECT idpageviewtime, time_spent <> $newTimeSpentSql AND $mayRaiseSql AS changes
@@ -285,10 +289,10 @@ class PageViewTimeWriter
                 AND server_time < ?
            ORDER BY server_time DESC, idpageviewtime DESC
               LIMIT 1",
-            [$serverTimeSql, $idVisit, $newIdLinkVa, $serverTimeSql]
+            [$serverTimeSql, $pvId, $idVisit, $newIdLinkVa, $serverTimeSql]
         );
 
-        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql], '', " AND $mayRaiseSql");
+        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql], '', " AND $mayRaiseSql", [$pvId]);
     }
 
     /**
@@ -301,13 +305,15 @@ class PageViewTimeWriter
      * @param array<int, int|string> $newTimeSpentBinds
      * @param string $extraSetSql more assignments for the UPDATE, starting with a comma
      * @param string $extraWhereSql more conditions for the UPDATE, starting with AND
+     * @param array<int, string|null> $extraWhereBinds
      */
     private function setTimeSpentIfItChanges(
         $row,
         string $newTimeSpentSql,
         array $newTimeSpentBinds,
         string $extraSetSql = '',
-        string $extraWhereSql = ''
+        string $extraWhereSql = '',
+        array $extraWhereBinds = []
     ): void {
         if (empty($row) || empty($row['changes'])) {
             return;
@@ -317,7 +323,7 @@ class PageViewTimeWriter
 
         Tracker::getDatabase()->query(
             "UPDATE `$table` SET time_spent = $newTimeSpentSql$extraSetSql WHERE idpageviewtime = ?$extraWhereSql",
-            array_merge($newTimeSpentBinds, [$row['idpageviewtime']])
+            array_merge($newTimeSpentBinds, [$row['idpageviewtime']], $extraWhereBinds)
         );
     }
 
