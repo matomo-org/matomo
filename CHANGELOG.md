@@ -4,6 +4,11 @@ This is the Developer Changelog for Matomo platform developers. All changes in o
 
 The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)** lets you see more details about any Matomo release, such as the list of new guides and FAQs, security fixes, and links to all closed issues.
 
+## Matomo 5.14.4
+
+### New config.ini.php settings
+* `[mail] oauth_token_url`, `[mail] oauth_client_id`, `[mail] oauth_scope`, `[mail] oauth_credential_type`, `[mail] oauth_client_secret`, `[mail] oauth_certificate_path`, `[mail] oauth_private_key_path` and `[mail] oauth_private_key_password` configure OAuth 2.0 authentication for SMTP. They are used when `[mail] type` is set to the new value `Xoauth2`: Matomo then requests an access token with the client credentials flow and authenticates against the SMTP server with XOAUTH2, using `[mail] username` as the mailbox that sends the emails. Matomo proves its identity to the token endpoint with either a client secret or a certificate (`[mail] oauth_credential_type`). This works with Microsoft 365 (Exchange Online), where password-based SMTP authentication is being switched off.
+
 ## Matomo 5.14.3
 
 ### New config.ini.php settings
