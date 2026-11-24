@@ -6,6 +6,9 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.0.1
 
+### New config.ini.php settings
+* `[mail] oauth_token_url`, `[mail] oauth_client_id`, `[mail] oauth_scope`, `[mail] oauth_credential_type`, `[mail] oauth_client_secret`, `[mail] oauth_certificate_path`, `[mail] oauth_private_key_path` and `[mail] oauth_private_key_password` configure OAuth 2.0 authentication for SMTP. They are used when `[mail] type` is set to the new value `Xoauth2`: Matomo then requests an access token with the client credentials flow and authenticates against the SMTP server with XOAUTH2, using `[mail] username` as the mailbox that sends the emails. Matomo proves its identity to the token endpoint with either a client secret or a certificate (`[mail] oauth_credential_type`). This works with Microsoft 365 (Exchange Online), where password-based SMTP authentication is being switched off.
+
 ### New APIs
 * The new event `SitesManager.globalSettingsUpdated` is posted after the global website settings were saved on the global settings page. Its single array parameter holds the current settings after the save, with the same keys as the `SitesManager.getGlobalSettings` controller action, except `exclusionTypeForQueryParamsPolicyControlled`. If the save fails part way, the event is posted only if the values saved before the failure changed a setting.
 * The new event `CoreAdminHome.mailSettingsUpdated` is posted after the email server settings were saved on the general settings page. Its single array parameter holds the saved settings and `password_set`, but never the password.
