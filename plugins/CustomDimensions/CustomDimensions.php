@@ -21,8 +21,24 @@ use Piwik\Plugin;
 
 class CustomDimensions extends Plugin
 {
+    /**
+     * Scope value of a custom dimension that is tracked per action.
+     *
+     * @api
+     */
     public const SCOPE_ACTION = 'action';
+    /**
+     * Scope value of a custom dimension that is tracked per visit.
+     *
+     * @api
+     */
     public const SCOPE_VISIT = 'visit';
+    /**
+     * Scope of the conversion columns that store a copy of the visit scope dimension values. It is not a public
+     * scope: the UI and {@link getPublicScopes()} do not offer it.
+     *
+     * @api
+     */
     public const SCOPE_CONVERSION = 'conversion';
 
     private Configuration $configuration;
