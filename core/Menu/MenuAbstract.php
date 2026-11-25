@@ -106,11 +106,13 @@ abstract class MenuAbstract extends Singleton
     }
 
     /**
-     * lets you register a menu icon for a certain menu category to replace the default arrow icon.
+     * lets you register a menu icon for a certain menu category to replace the default arrow icon. Only takes effect
+     * if the category itself is added with {@link addItem()} without a submenu name.
      *
      * @param string $menuName The translation key of a main menu category, eg 'Dashboard_Dashboard'
      * @param string $iconCssClass   The css class name of an icon, eg 'icon-user'
      * @return void
+     * @api
      */
     public function registerMenuIcon($menuName, $iconCssClass)
     {

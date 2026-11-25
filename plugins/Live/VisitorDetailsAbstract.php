@@ -22,9 +22,11 @@ use Piwik\Db;
 abstract class VisitorDetailsAbstract
 {
     /**
-     * The visitor raw data (will be automatically set)
+     * The visitor raw data, set before each call of {@link extendVisitorDetails()}. In other methods it can be empty
+     * or belong to another visit.
      *
      * @var array
+     * @api
      */
     protected $details = array();
 
@@ -150,7 +152,7 @@ abstract class VisitorDetailsAbstract
      * **Example:**
      *
      *     public function renderAction($action, $previousAction, $visitorDetails) {
-     *         if ($action['type'] != Action::TYPE_CONTENT) {
+     *         if ($action['type'] != Action::TYPE_CONTENT_NAME) {
      *             return;
      *         }
      *
