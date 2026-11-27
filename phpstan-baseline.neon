@@ -126,29 +126,9 @@ parameters:
 			count: 1
 			path: core/API/ResponseBuilder.php
 
-		-
-			message: '#^Method Piwik\\Archive\\ArchiveInvalidator\:\:getSegmentArchiving\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: core/Archive/ArchiveInvalidator.php
 
-		-
-			message: '#^Property Piwik\\Archive\\ArchiveInvalidator\:\:\$allIdSitesCache \(array\<int\>\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: core/Archive/ArchiveInvalidator.php
 
-		-
-			message: '#^Property Piwik\\Archive\\ArchiveInvalidator\:\:\$allIdSitesCache is never written, only read\.$#'
-			identifier: property.onlyRead
-			count: 1
-			path: core/Archive/ArchiveInvalidator.php
 
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: core/Archive/ArchiveInvalidator.php
 
 		-
 			message: '#^Property Piwik\\Archive\\ArchivePurger\:\:\$today is never read, only written\.$#'
