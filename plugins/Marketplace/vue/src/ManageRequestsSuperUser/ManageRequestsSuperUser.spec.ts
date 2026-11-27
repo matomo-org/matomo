@@ -595,6 +595,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         module: 'Marketplace',
         action: 'getPluginRequestHistoryPage',
         offset: 0,
+        sortColumn: 'decidedAt',
+        sortOrder: 'desc',
       });
       expect(wrapper.find('.manageRequestsSuperUser__decision').attributes('data-plugin'))
         .toBe('Funnels');
@@ -977,12 +979,155 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         module: 'Marketplace',
         action: 'getPluginRequestHistoryPage',
         offset: 5,
+        sortColumn: 'decidedAt',
+        sortOrder: 'desc',
       });
       expect(wrapper.findAll('.manageRequestsSuperUser__decision')).toHaveLength(1);
       expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
         .toBe('General_Pagination:6,6,6');
       expect(wrapper.find('.manageRequestsSuperUser__next').exists()).toBe(false);
       expect(wrapper.find('.manageRequestsSuperUser__previous').text()).toBe('‹ General_Previous');
+    });
+
+    describe('sorting', () => {
+      const sortBy = (wrapper: Page, column: string) => wrapper
+        .find(`.manageRequestsSuperUser__sort[data-sort="${column}"]`).trigger('click');
+      const ariaSorts = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__table > thead th')
+        .map((th) => th.attributes('aria-sort'));
+      const lastFetch = () => ajaxFetch.mock.calls[ajaxFetch.mock.calls.length - 1][0];
+
+      it('starts newest first, and can sort every column but Note', async () => {
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        expect(ariaSorts(wrapper)).toEqual(['none', 'none', 'none', 'none', undefined, 'descending']);
+        expect(wrapper.findAll('.manageRequestsSuperUser__history .manageRequestsSuperUser__sort')
+          .map((button) => button.attributes('data-sort')))
+          .toEqual(['pluginName', 'numRequests', 'decision', 'decidedBy', 'decidedAt']);
+      });
+
+      it('loads the first page in the order of the clicked column, and reverses it on a second click', async () => {
+        ajaxFetch.mockResolvedValueOnce(makeHistory(6, 5)).mockResolvedValue(makeHistory(6));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+        // start away from the first page, which a new sort goes back to
+        await wrapper.find('.manageRequestsSuperUser__next').trigger('click');
+        await flushPromises();
+
+        await sortBy(wrapper, 'pluginName');
+        await flushPromises();
+
+        expect(lastFetch()).toEqual({
+          module: 'Marketplace',
+          action: 'getPluginRequestHistoryPage',
+          offset: 0,
+          sortColumn: 'pluginName',
+          sortOrder: 'asc',
+        });
+        expect(ariaSorts(wrapper)).toEqual(['ascending', 'none', 'none', 'none', undefined, 'none']);
+        expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
+          .toBe('General_Pagination:1,5,6');
+
+        await sortBy(wrapper, 'pluginName');
+        await flushPromises();
+
+        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'pluginName', sortOrder: 'desc' }));
+        expect(ariaSorts(wrapper)[0]).toBe('descending');
+      });
+
+      it('sorts counts and dates largest first on the first click', async () => {
+        ajaxFetch.mockResolvedValue(makeHistory(6));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        await sortBy(wrapper, 'numRequests');
+        await flushPromises();
+        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'numRequests', sortOrder: 'desc' }));
+
+        await sortBy(wrapper, 'decidedAt');
+        await flushPromises();
+        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'decidedAt', sortOrder: 'desc' }));
+      });
+
+      it('keeps the sort when paging', async () => {
+        ajaxFetch.mockResolvedValue(makeHistory(6));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        await sortBy(wrapper, 'decidedBy');
+        await flushPromises();
+        await wrapper.find('.manageRequestsSuperUser__next').trigger('click');
+        await flushPromises();
+
+        expect(lastFetch()).toEqual(expect.objectContaining({
+          offset: 5,
+          sortColumn: 'decidedBy',
+          sortOrder: 'asc',
+        }));
+      });
+
+      it('marks the new sort only once its page has loaded, and blocks other sorts meanwhile', async () => {
+        let resolvePage: (history: PluginRequestHistory) => void = () => {};
+        ajaxFetch.mockReturnValue(new Promise((resolve) => {
+          resolvePage = resolve;
+        }));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        await sortBy(wrapper, 'decision');
+        await sortBy(wrapper, 'numRequests');
+
+        expect(ajaxFetch).toHaveBeenCalledTimes(1);
+        expect(ariaSorts(wrapper)[5]).toBe('descending');
+        // not disabled, which would take the keyboard focus off the clicked header
+        const numRequestsButton = wrapper.find('.manageRequestsSuperUser__sort[data-sort="numRequests"]');
+        expect(numRequestsButton.attributes('disabled')).toBeUndefined();
+        expect(numRequestsButton.attributes('aria-disabled')).toBe('true');
+
+        resolvePage(makeHistory(6));
+        await flushPromises();
+
+        expect(ariaSorts(wrapper)[2]).toBe('ascending');
+        expect(numRequestsButton.attributes('aria-disabled')).toBeUndefined();
+      });
+
+      it('ignores a sorted page that arrives after a later refresh', async () => {
+        let resolveSorted: (history: PluginRequestHistory) => void = () => {};
+        let resolveRefresh: (history: PluginRequestHistory) => void = () => {};
+        ajaxFetch
+          .mockReturnValueOnce(new Promise((resolve) => {
+            resolveSorted = resolve;
+          }))
+          .mockReturnValueOnce(new Promise((resolve) => {
+            resolveRefresh = resolve;
+          }));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        await sortBy(wrapper, 'decision');
+        wrapper.findComponent(StartFreeTrialStub).vm.$emit('trialStarted');
+        resolveRefresh(makeHistory(7));
+        await flushPromises();
+        resolveSorted(makeHistory(6));
+        await flushPromises();
+
+        expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
+          .toBe('General_Pagination:1,5,7');
+        expect(ariaSorts(wrapper)[5]).toBe('descending');
+        expect(ariaSorts(wrapper)[2]).toBe('none');
+      });
+
+      it('keeps the current sort when the page fails to load', async () => {
+        ajaxFetch.mockRejectedValue(new Error('failed'));
+        const wrapper = mountPage(undefined, makeHistory(6));
+        await showHistory(wrapper);
+
+        await sortBy(wrapper, 'decision');
+        await flushPromises();
+
+        expect(ariaSorts(wrapper)[5]).toBe('descending');
+        expect(ariaSorts(wrapper)[2]).toBe('none');
+      });
     });
   });
 });

@@ -28,6 +28,13 @@ class RequestHistory
     public const DECISION_APPROVED = 'approved';
     public const DECISION_DECLINED = 'declined';
 
+    private const DECISION_FIELDS = 'plugin_name, decision, decided_by, note, num_requests, ts_decided';
+
+    /**
+     * The decision table columns getDecisions() can sort by
+     */
+    private const DECISION_SORT_COLUMNS = ['num_requests', 'decision', 'decided_by', 'ts_decided'];
+
     /**
      * @var array<string, string[]|null> the plugins each login has requested, so the Marketplace catalogue checks
      * all of its plugins with one query
@@ -184,18 +191,62 @@ class RequestHistory
     }
 
     /**
-     * Returns one page of decisions, newest first
+     * Returns one page of decisions, newest first unless sorted otherwise. Decisions that tie on another column are
+     * newest first, and sorting by date ascending is the exact reverse of the default, so that pages neither overlap
+     * nor skip a decision. A decision without a decider is last either way when sorted by decider.
      *
+     * @param string $sortColumn one of DECISION_SORT_COLUMNS
      * @return list<array{plugin_name: string, decision: string, decided_by: string|null, note: string|null,
      *                    num_requests: int|string, ts_decided: string}>
      */
-    public function getDecisions(int $offset, int $limit): array
+    public function getDecisions(int $offset, int $limit, string $sortColumn = 'ts_decided', bool $ascending = false): array
     {
+        if (!in_array($sortColumn, self::DECISION_SORT_COLUMNS, true)) {
+            throw new \InvalidArgumentException('Decisions cannot be sorted by ' . $sortColumn);
+        }
+
+        $direction = $ascending ? 'ASC' : 'DESC';
+        $orderBy = $sortColumn === 'decided_by'
+            ? "decided_by IS NULL, decided_by $direction"
+            : "$sortColumn $direction";
+        $orderBy .= $sortColumn === 'ts_decided' ? ", iddecision $direction" : ', ts_decided DESC, iddecision DESC';
+
         return $this->readDecisionAware(
-            'SELECT plugin_name, decision, decided_by, note, num_requests, ts_decided'
-            . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
-            . ' ORDER BY ts_decided DESC, iddecision DESC LIMIT ' . $offset . ', ' . $limit,
+            'SELECT ' . self::DECISION_FIELDS . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
+            . ' ORDER BY ' . $orderBy . ' LIMIT ' . $offset . ', ' . $limit,
             []
+        );
+    }
+
+    /**
+     * Returns one page of decisions with the plugins in the given order, and each plugin's decisions newest first
+     *
+     * @param string[] $pluginNames all decided plugins, as one left out comes first
+     * @return list<array{plugin_name: string, decision: string, decided_by: string|null, note: string|null,
+     *                    num_requests: int|string, ts_decided: string}>
+     */
+    public function getDecisionsInPluginOrder(int $offset, int $limit, array $pluginNames): array
+    {
+        if (empty($pluginNames)) {
+            return [];
+        }
+
+        return $this->readDecisionAware(
+            'SELECT ' . self::DECISION_FIELDS . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
+            . ' ORDER BY FIELD(plugin_name' . str_repeat(', ?', count($pluginNames)) . '), ts_decided DESC, iddecision DESC'
+            . ' LIMIT ' . $offset . ', ' . $limit,
+            array_values($pluginNames)
+        );
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getDecidedPluginNames(): array
+    {
+        return array_column(
+            $this->readDecisionAware('SELECT DISTINCT plugin_name FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME), []),
+            'plugin_name'
         );
     }
 

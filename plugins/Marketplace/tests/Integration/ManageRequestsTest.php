@@ -255,6 +255,23 @@ class ManageRequestsTest extends IntegrationTestCase
         self::assertSame(gmdate('Y-m-d', $now - 600), $history['decisions'][0]['decidedAtPretty']);
     }
 
+    public function testRequestHistoryPageIsSortedByTheRequestedColumn(): void
+    {
+        FakeAccess::clearAccess(true);
+        $now = time();
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        foreach (['TreemapVisualization', 'Barometer', 'PaidPlugin1'] as $i => $pluginName) {
+            $requestHistory->add($pluginName, 'aUser', $now - 600 + $i, RequestHistory::REQUEST_TYPE_TRIAL);
+            $requestHistory->addDecision($pluginName, RequestHistory::DECISION_DECLINED, 'superUserLogin', null, $now - 600 + $i);
+        }
+
+        $_GET['sortColumn'] = 'pluginName';
+        $_GET['sortOrder'] = 'asc';
+        $history = json_decode(StaticContainer::get(Controller::class)->getPluginRequestHistoryPage(), true);
+
+        self::assertSame(['Barometer', 'PaidPlugin1', 'TreemapVisualization'], array_column($history['decisions'], 'pluginName'));
+    }
+
     public function testRequestHistoryPageIsRefusedToUsers(): void
     {
         $this->expectException(NoAccessException::class);

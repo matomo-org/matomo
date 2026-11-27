@@ -21,6 +21,8 @@ use Piwik\Piwik;
 use Piwik\Plugins\Marketplace\API;
 use Piwik\Plugins\Marketplace\Api\Client;
 use Piwik\Plugins\Marketplace\Emails\RequestTrialNotificationEmail;
+use Piwik\Plugins\Marketplace\Input\PurchaseType;
+use Piwik\Plugins\Marketplace\Input\Sort;
 use Piwik\Plugins\Marketplace\LicenseKey;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\Marketplace\PluginTrial\Storage;
@@ -1136,6 +1138,111 @@ class ApiTest extends IntegrationTestCase
         yield 'negative offset' => [-1, 20];
         yield 'zero limit' => [0, 0];
         yield 'limit over 100' => [0, 101];
+    }
+
+    public function testGetPluginRequestHistoryRejectsAnOffsetPastTheLastDecision(): void
+    {
+        $this->returnPluginInfos();
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        $start = strtotime('2026-11-01 10:00:00');
+        foreach (['Barometer', 'PaidPlugin1'] as $i => $pluginName) {
+            $requestHistory->add($pluginName, 'user' . $i, $start + 120 * $i);
+            $requestHistory->addDecision($pluginName, RequestHistory::DECISION_DECLINED, null, null, $start + 120 * $i + 60);
+        }
+
+        self::assertCount(1, $this->api->getPluginRequestHistory(1, 20)['decisions']);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('The offset must be less than the number of decisions, 2');
+        $this->expectExceptionCode(400);
+
+        $this->api->getPluginRequestHistory(2, 20);
+    }
+
+    public function testGetPluginRequestHistoryAcceptsTheFirstPageOfAnEmptyHistory(): void
+    {
+        self::assertSame(['total' => 0, 'decisions' => []], $this->api->getPluginRequestHistory(0, 20));
+    }
+
+    /**
+     * @dataProvider dataHistorySorts
+     * @param string[] $expectedNotes
+     */
+    public function testGetPluginRequestHistorySortsByTheGivenColumn(
+        string $sortColumn,
+        string $sortOrder,
+        array $expectedNotes,
+        int $offset = 0,
+        int $limit = 100
+    ): void {
+        // Barometer is not listed, so it is shown by its name
+        $this->service->setOnFetchCallback(fn ($action) => $action === 'plugins' ? ['plugins' => [
+            ['name' => 'PaidPlugin1', 'displayName' => 'Paid Plugin 1'],
+            ['name' => 'TreemapVisualization', 'displayName' => 'area treemap'],
+        ]] : null);
+        StaticContainer::get(Client::class)->searchForPlugins('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
+
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        $start = strtotime('2026-11-01 10:00:00');
+        $decisions = [
+            // note => plugin, requests, decision, decided by
+            'A' => ['Barometer', 2, RequestHistory::DECISION_DECLINED, 'zed'],
+            'B' => ['PaidPlugin1', 3, RequestHistory::DECISION_APPROVED, null],
+            'C' => ['TreemapVisualization', 1, RequestHistory::DECISION_APPROVED, 'alice'],
+            'D' => ['Barometer', 1, RequestHistory::DECISION_DECLINED, null],
+        ];
+        $minute = 0;
+        foreach ($decisions as $note => [$pluginName, $numRequests, $decision, $decidedBy]) {
+            for ($i = 0; $i < $numRequests; $i++) {
+                $requestHistory->add($pluginName, $note . 'user' . $i, $start + 60 * $minute++);
+            }
+            $requestHistory->addDecision($pluginName, $decision, $decidedBy, $note, $start + 60 * $minute++);
+        }
+
+        self::assertSame(
+            $expectedNotes,
+            array_column($this->api->getPluginRequestHistory($offset, $limit, $sortColumn, $sortOrder)['decisions'], 'note')
+        );
+    }
+
+    public function dataHistorySorts(): iterable
+    {
+        // ties are newest first, and a decision without a decider is last either way. Plugins are sorted by display
+        // name, ignoring case: area treemap, Barometer, Paid Plugin 1.
+        yield 'plugin name ascending' => ['pluginName', 'asc', ['C', 'D', 'A', 'B']];
+        yield 'plugin name descending' => ['pluginName', 'desc', ['B', 'D', 'A', 'C']];
+        yield 'plugin name, second page' => ['pluginName', 'asc', ['D', 'A'], 1, 2];
+        yield 'requests ascending' => ['numRequests', 'asc', ['D', 'C', 'A', 'B']];
+        yield 'requests descending' => ['numRequests', 'desc', ['B', 'A', 'D', 'C']];
+        yield 'decision ascending' => ['decision', 'asc', ['C', 'B', 'D', 'A']];
+        yield 'decision descending' => ['decision', 'desc', ['D', 'A', 'C', 'B']];
+        yield 'decided by ascending' => ['decidedBy', 'asc', ['C', 'A', 'D', 'B']];
+        yield 'decided by descending' => ['decidedBy', 'desc', ['A', 'C', 'D', 'B']];
+        yield 'date ascending' => ['decidedAt', 'asc', ['A', 'B', 'C', 'D']];
+        yield 'date descending' => ['decidedAt', 'desc', ['D', 'C', 'B', 'A']];
+    }
+
+    /**
+     * @dataProvider dataInvalidHistorySorts
+     */
+    public function testGetPluginRequestHistoryRejectsAnInvalidSort(string $sortColumn, string $sortOrder, string $expectedMessage): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionCode(400);
+
+        $this->api->getPluginRequestHistory(0, 20, $sortColumn, $sortOrder);
+    }
+
+    public function dataInvalidHistorySorts(): iterable
+    {
+        $columnMessage = 'The sortColumn must be one of pluginName, numRequests, decision, decidedBy, decidedAt';
+
+        yield 'database column name' => ['ts_decided', 'desc', $columnMessage];
+        yield 'note' => ['note', 'desc', $columnMessage];
+        yield 'SQL' => ['decidedAt; DROP TABLE x', 'desc', $columnMessage];
+        yield 'upper case order' => ['decidedAt', 'DESC', 'The sortOrder must be asc or desc'];
+        yield 'unknown order' => ['decidedAt', 'up', 'The sortOrder must be asc or desc'];
     }
 
     public function testSaveLicenseKeyRequiresSuperUserAccessIfUser()

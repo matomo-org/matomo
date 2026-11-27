@@ -41,6 +41,18 @@ class API extends \Piwik\Plugin\API
     private const MAX_HISTORY_LIMIT = 100;
 
     /**
+     * The decision table column behind each field getPluginRequestHistory() can sort by, none for the plugin, which is
+     * sorted by its display name
+     */
+    private const HISTORY_SORT_COLUMNS = [
+        'pluginName' => null,
+        'numRequests' => 'num_requests',
+        'decision' => 'decision',
+        'decidedBy' => 'decided_by',
+        'decidedAt' => 'ts_decided',
+    ];
+
+    /**
      * @internal plans for more users are set up by the sales team, and the Marketplace gives no limit of its own
      */
     public const SHOP_USER_LIMIT = 50;
@@ -392,19 +404,27 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns one page of the decisions on plugin requests, newest first.
+     * Returns one page of the decisions on plugin requests, newest first unless sorted otherwise. Decisions that tie
+     * on a column other than decidedAt are newest first, and a decision without a decider is last when sorted by
+     * decidedBy.
      *
      * @internal
-     * @param int $offset the number of decisions to skip
+     * @param int $offset the number of decisions to skip, less than the number of decisions unless there are none
      * @param int $limit the number of decisions to return, at most 100
+     * @param string $sortColumn pluginName (by display name), numRequests, decision, decidedBy or decidedAt
+     * @param string $sortOrder asc or desc
      * @return array{total: int, decisions: list<array{pluginName: string, displayName: string, numRequests: int,
      *                                                 decision: string, decidedBy: string|null, note: string|null,
      *                                                 decidedAt: string}>}
      *         decidedBy is null for a decision Matomo made when the plugin was activated, or by a deleted user;
      *         decidedAt in UTC as `Y-m-d H:i:s`
      */
-    public function getPluginRequestHistory(int $offset = 0, int $limit = 20): array
-    {
+    public function getPluginRequestHistory(
+        int $offset = 0,
+        int $limit = 20,
+        string $sortColumn = 'decidedAt',
+        string $sortOrder = 'desc'
+    ): array {
         Piwik::checkUserHasSuperUserAccess();
         $this->checkPluginRequestsActive();
 
@@ -412,11 +432,42 @@ class API extends \Piwik\Plugin\API
             throw new BadRequestException('The offset must be 0 or more, and the limit between 1 and ' . self::MAX_HISTORY_LIMIT);
         }
 
-        $decisions = $this->requestHistory->getDecisions($offset, $limit);
-        $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
+        if (!array_key_exists($sortColumn, self::HISTORY_SORT_COLUMNS)) {
+            throw new BadRequestException('The sortColumn must be one of ' . implode(', ', array_keys(self::HISTORY_SORT_COLUMNS)));
+        }
+
+        if ($sortOrder !== 'asc' && $sortOrder !== 'desc') {
+            throw new BadRequestException('The sortOrder must be asc or desc');
+        }
+
+        $total = $this->requestHistory->getNumDecisions();
+        if ($offset > 0 && $offset >= $total) {
+            throw new BadRequestException('The offset must be less than the number of decisions, ' . $total);
+        }
+
+        if ($sortColumn === 'pluginName') {
+            // display names come from the Marketplace, not the database, so the plugins are put in order here and the database pages by it
+            $pluginNames = $this->requestHistory->getDecidedPluginNames();
+            $displayNames = $this->getDisplayNames($pluginNames);
+            // plugins sharing a display name are ordered by name, so pages don't overlap
+            usort($pluginNames, fn (string $a, string $b) => strcmp(mb_strtolower($displayNames[$a]), mb_strtolower($displayNames[$b]))
+                ?: strcmp($a, $b));
+            if ($sortOrder === 'desc') {
+                $pluginNames = array_reverse($pluginNames);
+            }
+            $decisions = $this->requestHistory->getDecisionsInPluginOrder($offset, $limit, $pluginNames);
+        } else {
+            $decisions = $this->requestHistory->getDecisions(
+                $offset,
+                $limit,
+                self::HISTORY_SORT_COLUMNS[$sortColumn],
+                $sortOrder === 'asc'
+            );
+            $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
+        }
 
         return [
-            'total' => $this->requestHistory->getNumDecisions(),
+            'total' => $total,
             'decisions' => array_map(fn (array $decision) => [
                 'pluginName' => $decision['plugin_name'],
                 'displayName' => $displayNames[$decision['plugin_name']],

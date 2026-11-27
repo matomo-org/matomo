@@ -73,7 +73,7 @@
                 :key="column.id"
                 class="manageRequestsSuperUser__headCell"
                 :class="{ 'manageRequestsSuperUser__headCell--indented': column.id === 'displayName' }"
-                :aria-sort="ariaSort(column.id)"
+                :aria-sort="ariaSort(column.id, sortColumn, sortOrder)"
               >
                 <button
                   type="button"
@@ -84,7 +84,7 @@
                   {{ column.label }}
                   <span
                     class="manageRequestsSuperUser__sortIcon"
-                    :class="sortIconClass(column.id)"
+                    :class="sortIconClass(column.id, sortColumn, sortOrder)"
                     aria-hidden="true"
                   />
                 </button>
@@ -237,12 +237,29 @@
           <table class="manageRequestsSuperUser__table">
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
-              <th class="manageRequestsSuperUser__headCell">{{ translate('General_Plugin') }}</th>
-              <th class="manageRequestsSuperUser__headCell">{{ translate('Marketplace_Requests') }}</th>
-              <th class="manageRequestsSuperUser__headCell">{{ translate('Marketplace_Decision') }}</th>
-              <th class="manageRequestsSuperUser__headCell">{{ translate('Marketplace_DecidedBy') }}</th>
-              <th class="manageRequestsSuperUser__headCell">{{ translate('General_Note') }}</th>
-              <th class="manageRequestsSuperUser__headCell">{{ translate('General_Date') }}</th>
+              <template v-for="column in historyColumns" :key="column.id || column.label">
+                <th
+                  v-if="column.id"
+                  class="manageRequestsSuperUser__headCell"
+                  :aria-sort="ariaSort(column.id, historySortColumn, historySortOrder)"
+                >
+                  <button
+                    type="button"
+                    class="manageRequestsSuperUser__sort"
+                    :data-sort="column.id"
+                    :aria-disabled="isLoadingHistory ? 'true' : undefined"
+                    @click="sortHistoryBy(column.id)"
+                  >
+                    {{ column.label }}
+                    <span
+                      class="manageRequestsSuperUser__sortIcon"
+                      :class="sortIconClass(column.id, historySortColumn, historySortOrder)"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </th>
+                <th v-else class="manageRequestsSuperUser__headCell">{{ column.label }}</th>
+              </template>
             </tr>
             </thead>
             <tbody>
@@ -393,6 +410,9 @@ type Tab = 'pending' | 'history';
 
 type PendingSortColumn = 'displayName' | 'numRequests' | 'lastRequestedAt' | 'price';
 
+// the sortColumn values Marketplace.getPluginRequestHistory accepts
+type HistorySortColumn = 'pluginName' | 'numRequests' | 'decision' | 'decidedBy' | 'decidedAt';
+
 type SortOrder = 'asc' | 'desc';
 
 const FIRST_SORT_ORDER: Record<PendingSortColumn, SortOrder> = {
@@ -400,6 +420,14 @@ const FIRST_SORT_ORDER: Record<PendingSortColumn, SortOrder> = {
   numRequests: 'desc',
   lastRequestedAt: 'desc',
   price: 'asc',
+};
+
+const FIRST_HISTORY_SORT_ORDER: Record<HistorySortColumn, SortOrder> = {
+  pluginName: 'asc',
+  numRequests: 'desc',
+  decision: 'asc',
+  decidedBy: 'asc',
+  decidedAt: 'desc',
 };
 
 interface ShownPrice {
@@ -466,7 +494,10 @@ interface ManageRequestsSuperUserState {
   closingPlugins: string[];
   historyPage: PluginRequestHistory;
   historyOffset: number;
+  historySortColumn: HistorySortColumn;
+  historySortOrder: SortOrder;
   isLoadingHistory: boolean;
+  historyRequestId: number;
   decliningPlugin: PendingPluginRequest | null;
   busyPlugins: string[];
   isInstalling: boolean;
@@ -532,7 +563,11 @@ export default defineComponent({
       closingPlugins: [],
       historyPage: this.history,
       historyOffset: 0,
+      // the order the first page is loaded in
+      historySortColumn: 'decidedAt',
+      historySortOrder: 'desc',
       isLoadingHistory: false,
+      historyRequestId: 0,
       decliningPlugin: null,
       busyPlugins: [],
       isInstalling: false,
@@ -560,6 +595,17 @@ export default defineComponent({
         { id: 'numRequests', label: translate('Marketplace_Requests') },
         { id: 'lastRequestedAt', label: translate('Marketplace_LastRequested') },
         { id: 'price', label: translate('General_Price') },
+      ];
+    },
+    /** A null id is a column that cannot be sorted. */
+    historyColumns(): { id: HistorySortColumn | null, label: string }[] {
+      return [
+        { id: 'pluginName', label: translate('General_Plugin') },
+        { id: 'numRequests', label: translate('Marketplace_Requests') },
+        { id: 'decision', label: translate('Marketplace_Decision') },
+        { id: 'decidedBy', label: translate('Marketplace_DecidedBy') },
+        { id: null, label: translate('General_Note') },
+        { id: 'decidedAt', label: translate('General_Date') },
       ];
     },
     sortedPending(): PendingPluginRequest[] {
@@ -651,19 +697,35 @@ export default defineComponent({
         this.sortOrder = FIRST_SORT_ORDER[column];
       }
     },
-    sortIconClass(column: PendingSortColumn): string {
-      if (this.sortColumn !== column) {
+    /**
+     * Ignored while a page loads, rather than disabling the button, as a disabled button loses the keyboard focus
+     */
+    sortHistoryBy(column: HistorySortColumn) {
+      if (this.isLoadingHistory) {
+        return;
+      }
+
+      const order = this.historySortColumn === column
+        ? (this.historySortOrder === 'asc' ? 'desc' : 'asc')
+        : FIRST_HISTORY_SORT_ORDER[column];
+
+      this.loadHistory(0, column, order).catch(() => {
+        // AjaxHelper already shows the error, and the table keeps its current page and sort
+      });
+    },
+    sortIconClass(column: string, sortColumn: string, sortOrder: SortOrder): string {
+      if (sortColumn !== column) {
         return 'icon-chevron-down manageRequestsSuperUser__sortIcon--inactive';
       }
 
-      return this.sortOrder === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down';
+      return sortOrder === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down';
     },
-    ariaSort(column: PendingSortColumn): 'ascending' | 'descending' | 'none' {
-      if (this.sortColumn !== column) {
+    ariaSort(column: string, sortColumn: string, sortOrder: SortOrder): 'ascending' | 'descending' | 'none' {
+      if (sortColumn !== column) {
         return 'none';
       }
 
-      return this.sortOrder === 'asc' ? 'ascending' : 'descending';
+      return sortOrder === 'asc' ? 'ascending' : 'descending';
     },
     priceLabel(plugin: PendingPluginRequest): string {
       if (plugin.isFree) {
@@ -722,18 +784,36 @@ export default defineComponent({
       this.expandedPlugins = this.expandedPlugins.filter((name) => name !== pluginName);
       this.closingPlugins = this.closingPlugins.filter((name) => name !== pluginName);
     },
-    loadHistory(offset: number): Promise<void> {
+    /**
+     * The sort is only committed once its page arrives, so the headers never show an order the rows are not in.
+     * Only the latest request is applied, as the refresh after a decline or trial can overlap a sort or page load.
+     */
+    loadHistory(offset: number, newSortColumn?: HistorySortColumn, newSortOrder?: SortOrder): Promise<void> {
+      const sortColumn = newSortColumn || this.historySortColumn;
+      const sortOrder = newSortOrder || this.historySortOrder;
+      this.historyRequestId += 1;
+      const requestId = this.historyRequestId;
       this.isLoadingHistory = true;
 
       return AjaxHelper.fetch<PluginRequestHistory>({
         module: 'Marketplace',
         action: 'getPluginRequestHistoryPage',
         offset,
+        sortColumn,
+        sortOrder,
       }).then((history) => {
+        if (requestId !== this.historyRequestId) {
+          return;
+        }
+
         this.historyPage = history;
         this.historyOffset = offset;
+        this.historySortColumn = sortColumn;
+        this.historySortOrder = sortOrder;
       }).finally(() => {
-        this.isLoadingHistory = false;
+        if (requestId === this.historyRequestId) {
+          this.isLoadingHistory = false;
+        }
       });
     },
     openDeclineDialog(plugin: PendingPluginRequest) {

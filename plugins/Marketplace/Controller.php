@@ -204,9 +204,13 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         Piwik::checkUserHasSuperUserAccess();
         $this->checkPluginRequestsActive();
 
-        $offset = Request::fromRequest()->getIntegerParameter('offset', 0);
+        $request = Request::fromRequest();
 
-        return json_encode($this->getPluginRequestHistory($offset));
+        return json_encode($this->getPluginRequestHistory(
+            $request->getIntegerParameter('offset', 0),
+            $request->getStringParameter('sortColumn', 'decidedAt'),
+            $request->getStringParameter('sortOrder', 'desc')
+        ));
     }
 
     private function checkPluginRequestsActive(): void
@@ -237,11 +241,13 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
      * @return array{total: int, decisions: list<array<string, mixed>>} the result of API::getPluginRequestHistory(),
      *                                                                   with the dates formatted
      */
-    private function getPluginRequestHistory(int $offset): array
+    private function getPluginRequestHistory(int $offset, string $sortColumn = 'decidedAt', string $sortOrder = 'desc'): array
     {
         $history = ApiRequest::processRequest('Marketplace.getPluginRequestHistory', [
             'offset' => $offset,
             'limit' => self::REQUEST_HISTORY_PAGE_SIZE,
+            'sortColumn' => $sortColumn,
+            'sortOrder' => $sortOrder,
         ], []);
         foreach ($history['decisions'] as &$decision) {
             $decision['decidedAtPretty'] = $this->getIsoDate($decision['decidedAt']);
