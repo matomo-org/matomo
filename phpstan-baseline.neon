@@ -156,11 +156,6 @@ parameters:
 			count: 1
 			path: core/Archive/ArchivePurger.php
 
-		-
-			message: '#^Parameter \#3 \$archiveIdsFlipped of method Piwik\\Archive\\ArchiveState\:\:checkArchiveStates\(\) expects array\<string, array\<int, bool\>\>, array\<string, array\<int, \(int\|string\)\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Archive/ArchiveState.php
 
 		-
 			message: '#^Right side of && is always true\.$#'
