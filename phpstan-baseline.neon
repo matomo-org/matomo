@@ -150,11 +150,6 @@ parameters:
 			count: 1
 			path: core/Archive/ArchiveInvalidator.php
 
-		-
-			message: '#^Property Piwik\\Archive\\ArchivePurger\:\:\$today is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: core/Archive/ArchivePurger.php
 
 		-
 			message: '#^Parameter \#3 \$archiveIdsFlipped of method Piwik\\Archive\\ArchiveState\:\:checkArchiveStates\(\) expects array\<string, array\<int, bool\>\>, array\<string, array\<int, \(int\|string\)\>\> given\.$#'
