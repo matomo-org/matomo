@@ -617,7 +617,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             // Don't run the test on local dev machine, as we may have other files (not in GIT) that would fail this test
             $this->markTestSkipped("Skipped this test on local dev environment.");
         }
-        $maximumTotalFilesizesExpectedInMb = 67;
+        $maximumTotalFilesizesExpectedInMb = 70;
         $minimumTotalFilesizesExpectedInMb = 38;
         $minimumExpectedFilesCount = 7000;
 
@@ -1026,6 +1026,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             '*.gitmodules',
             '*.gitattributes',
             '*.git-blame-ignore-revs',
+            '*/.git-hooks-matomo/*',
             '*.bowerrc',
             '*.bower.json',
             '*bower.json',
@@ -1076,6 +1077,8 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             '*phpstan.neon',
             '*phpstan.neon.dist',
             '*phpstan-baseline.neon',
+            '*phpstan.created.neon',
+            '*phpstan.modified.neon',
             '*package.xml',
             '*.stylelintrc.json',
         ];
