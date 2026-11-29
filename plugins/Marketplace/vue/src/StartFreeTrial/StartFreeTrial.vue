@@ -93,22 +93,15 @@ export interface StartFreeTrialState {
   loadingModalCloseCallback: undefined | (() => void);
 }
 
-type TrialPlugin = Pick<PluginCard, 'name' | 'displayName'>;
-
 export default defineComponent({
   components: { Field },
   props: {
     modelValue: {
-      type: Object as PropType<TrialPlugin | null>,
+      type: Object as PropType<PluginCard | null>,
       default: () => null,
     },
     currentUserEmail: String,
     isValidConsumer: Boolean,
-    /** The API method that starts the trial, which is given the plugin's name. */
-    apiMethod: {
-      type: String,
-      default: 'Marketplace.startFreeTrial',
-    },
   },
   data(): StartFreeTrialState {
     return {
@@ -152,8 +145,8 @@ export default defineComponent({
     },
   },
   computed: {
-    plugin(): TrialPlugin {
-      return this.modelValue as TrialPlugin;
+    plugin(): PluginCard {
+      return this.modelValue as PluginCard;
     },
     trialStartNoLicenseAddHereText() {
       const link = `?${MatomoUrl.stringify({
@@ -296,7 +289,7 @@ export default defineComponent({
       AjaxHelper.post(
         {
           module: 'API',
-          method: this.apiMethod,
+          method: 'Marketplace.startFreeTrial',
         },
         {
           pluginName: this.plugin.name,

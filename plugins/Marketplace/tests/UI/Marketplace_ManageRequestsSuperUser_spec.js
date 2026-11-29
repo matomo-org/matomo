@@ -119,18 +119,14 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     expect(await page.screenshotSelector('.manageRequestsSuperUser')).to.matchImage('pending');
   });
 
-  it('should keep the row and show the Marketplace error when the trial does not start', async function () {
-    await page.click('.manageRequestsSuperUser__startTrial');
-    await page.waitForSelector('#startFreeTrial .trial-start-error', { visible: true });
+  it('should link the trial to the shop in a new tab', async function () {
+    const link = await page.evaluate(() => {
+      const startTrial = document.querySelector('.manageRequestsSuperUser__startTrial');
+      return { href: startTrial.getAttribute('href'), target: startTrial.getAttribute('target') };
+    });
 
-    const error = await page.evaluate(() => document.querySelector('#startFreeTrial .trial-start-error').textContent);
-    expect(error).to.contain('There was an error starting your free trial.');
-
-    await page.click('#startFreeTrial .modal-close');
-    await page.waitForSelector('#startFreeTrial', { hidden: true });
-
-    const rows = await page.evaluate(() => document.querySelectorAll('.manageRequestsSuperUser__row').length);
-    expect(rows).to.equal(1);
+    expect(link.href).to.match(/^https:\/\/plugins\.piwik\.org\/PaidPlugin1\?add-to-cart=/);
+    expect(link.target).to.equal('_blank');
   });
 
   it('should ask for confirmation and an optional message before declining', async function () {

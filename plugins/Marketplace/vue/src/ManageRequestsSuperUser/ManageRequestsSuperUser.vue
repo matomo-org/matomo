@@ -150,13 +150,13 @@
                       target="_blank"
                       rel="noreferrer noopener"
                     >{{ translate('Marketplace_ContactSales') }}</a>
-                    <button
-                      v-else-if="plugin.isFree === false"
-                      type="button"
+                    <a
+                      v-else-if="plugin.isFree === false && plugin.priceFrom?.addToCartUrl"
                       class="btn manageRequestsSuperUser__startTrial"
-                      :disabled="isBusy(plugin)"
-                      @click="startTrial(plugin)"
-                    >{{ translate('Marketplace_StartTrial30Days') }}</button>
+                      :href="$sanitizeUrl(plugin.priceFrom.addToCartUrl)"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >{{ translate('Marketplace_StartTrial30Days') }}</a>
                   </div>
                 </td>
               </tr>
@@ -335,14 +335,6 @@
       <input role="no" type="button" :value="translate('General_Cancel')"/>
       <input role="validation" type="button" :value="translate('Marketplace_DeclineRequest')"/>
     </div>
-
-    <StartFreeTrial
-      v-model="trialPlugin"
-      api-method="Marketplace.approvePluginTrial"
-      :is-valid-consumer="isValidConsumer"
-      :current-user-email="currentUserEmail || undefined"
-      @trial-started="onTrialStarted"
-    />
   </div>
 </template>
 
@@ -367,7 +359,6 @@ import {
   toShopPeriod,
   variationPrice,
 } from '../PluginDetails/shopPricing';
-import StartFreeTrial from '../StartFreeTrial/StartFreeTrial.vue';
 
 export interface PluginRequester {
   login: string | null; // null for a deleted user
@@ -502,8 +493,6 @@ interface ManageRequestsSuperUserState {
   busyPlugins: string[];
   isInstalling: boolean;
   declineNote: string;
-  trialPlugin: { name: string, displayName: string } | null;
-  trialPluginName: string | null;
 }
 
 const DECISION_LABELS: Record<string, string> = {
@@ -527,8 +516,6 @@ export default defineComponent({
       type: Number,
       required: true,
     },
-    isValidConsumer: Boolean,
-    currentUserEmail: [String, Boolean] as PropType<string | false>,
     installRequestedNonce: {
       type: String,
       required: true,
@@ -547,7 +534,6 @@ export default defineComponent({
   },
   components: {
     Alert,
-    StartFreeTrial,
   },
   directives: {
     PluginName,
@@ -572,8 +558,6 @@ export default defineComponent({
       busyPlugins: [],
       isInstalling: false,
       declineNote: '',
-      trialPlugin: null,
-      trialPluginName: null,
     };
   },
   mounted() {
@@ -874,18 +858,6 @@ export default defineComponent({
       }).finally(() => {
         this.busyPlugins = this.busyPlugins.filter((name) => name !== plugin.pluginName);
       });
-    },
-    startTrial(plugin: PendingPluginRequest) {
-      this.trialPluginName = plugin.pluginName;
-      this.trialPlugin = { name: plugin.pluginName, displayName: plugin.displayName };
-    },
-    onTrialStarted() {
-      if (this.trialPluginName) {
-        this.removePending(this.trialPluginName);
-      }
-
-      this.trialPluginName = null;
-      this.loadHistory(0);
     },
   },
 });

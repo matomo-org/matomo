@@ -679,6 +679,25 @@ class PluginsTest extends IntegrationTestCase
         unset($_GET['module'], $_GET['action']);
     }
 
+    public function testGetPriceFromWithCampaignParametersTagsTheCartLinkWithThePageItIsShownOn(): void
+    {
+        $_GET['module'] = 'Marketplace';
+        $_GET['action'] = 'manageRequests';
+
+        try {
+            $plugin = json_decode($this->service->getFixtureContent('v2.0_plugins_NewBundle1_info.json'), true);
+            $priceFrom = $this->plugins->getPriceFromWithCampaignParameters($plugin);
+        } finally {
+            unset($_GET['module'], $_GET['action']);
+        }
+
+        parse_str((string) parse_url($priceFrom['addToCartUrl'], PHP_URL_QUERY), $params);
+
+        self::assertSame('app.marketplace.managerequests', $params['mtm_medium']);
+        self::assertSame('add_to_cart', $params['mtm_placement']);
+        self::assertArrayHasKey('add-to-cart', $params);
+    }
+
     public function testGetPluginInfoLeavesNonMatomoShopLinksUntouched(): void
     {
         // this fixture's cart links point at plugins.piwik.org, which is not a Matomo shop domain

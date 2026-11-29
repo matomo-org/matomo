@@ -62,6 +62,7 @@ function makePending(overrides: Partial<PendingPluginRequest> = {}): PendingPlug
       price: '239',
       currency: 'USD',
       period: 'year',
+      addToCartUrl: 'https://shop.matomo.org/add-to-cart/funnels',
     } as IPluginShopVariation,
     requestType: 'trial',
     numRequests: 2,
@@ -114,13 +115,6 @@ function makeHistory(total: number, offset = 0, pageSize = 5): PluginRequestHist
   };
 }
 
-const StartFreeTrialStub = {
-  name: 'StartFreeTrial',
-  props: ['modelValue', 'apiMethod', 'isValidConsumer', 'currentUserEmail'],
-  emits: ['update:modelValue', 'trialStarted'],
-  template: '<div class="startFreeTrialStub"/>',
-};
-
 function mountPage(
   pendingRequests: PendingPluginRequest[] = [makePending()],
   history: PluginRequestHistory = makeHistory(1),
@@ -132,8 +126,6 @@ function mountPage(
       pendingRequests,
       history,
       historyPageSize: 5,
-      isValidConsumer: true,
-      currentUserEmail: 'admin@example.test',
       installRequestedNonce: 'theNonce',
       numUsers: 3,
       shopUserLimit: 50,
@@ -141,8 +133,12 @@ function mountPage(
       ...props,
     },
     global: {
-      mocks: { translate: translateStub, $sanitize: (value: string) => value },
-      stubs: { StartFreeTrial: StartFreeTrialStub, ...stubs },
+      mocks: {
+        translate: translateStub,
+        $sanitize: (value: string) => value,
+        $sanitizeUrl: (url: string) => (/^https?:\/\//i.test(url) ? url : ''),
+      },
+      stubs,
     },
   });
 }
@@ -393,9 +389,9 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     });
 
     it('offers a decline and a trial for a premium plugin', () => {
-      const actions = row(mountPage(), 'Funnels').findAll('.manageRequestsSuperUser__actionList button');
+      const actions = row(mountPage(), 'Funnels').findAll('.manageRequestsSuperUser__actionList > *');
 
-      expect(actions.map((button) => button.text())).toEqual([
+      expect(actions.map((action) => action.text())).toEqual([
         'Marketplace_Decline',
         'Marketplace_StartTrial30Days',
       ]);
@@ -611,7 +607,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       await flushPromises();
 
       const actions = row(wrapper, 'Funnels').findAll('.manageRequestsSuperUser__actionList button');
-      expect(actions.map((button) => button.attributes('disabled'))).toEqual(['', '']);
+      expect(actions.map((button) => button.attributes('disabled'))).toEqual(['']);
       expect(row(wrapper, 'Cohorts').find('.manageRequestsSuperUser__decline').attributes('disabled'))
         .toBeUndefined();
 
@@ -661,7 +657,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       await flushPromises();
 
       const actions = row(wrapper, 'Funnels').findAll('.manageRequestsSuperUser__actionList button');
-      expect(actions.map((button) => button.attributes('disabled'))).toEqual([undefined, undefined]);
+      expect(actions.map((button) => button.attributes('disabled'))).toEqual([undefined]);
     });
 
     it('disables Approve & Install and Install all free until the decline is done', async () => {
@@ -708,42 +704,20 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
   });
 
   describe('Start 30-day trial', () => {
-    it('starts the trial through the approval of the requests', async () => {
-      const wrapper = mountPage();
+    it('opens the shop to add the plugin to the cart in a new tab', () => {
+      const link = row(mountPage(), 'Funnels').find('.manageRequestsSuperUser__startTrial');
 
-      await row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').trigger('click');
-
-      const startFreeTrial = wrapper.findComponent(StartFreeTrialStub);
-      expect(startFreeTrial.props()).toMatchObject({
-        modelValue: { name: 'Funnels', displayName: 'Funnels' },
-        apiMethod: 'Marketplace.approvePluginTrial',
-        isValidConsumer: true,
-        currentUserEmail: 'admin@example.test',
+      expect(link.attributes()).toMatchObject({
+        href: 'https://shop.matomo.org/add-to-cart/funnels',
+        target: '_blank',
+        rel: 'noreferrer noopener',
       });
     });
 
-    it('removes the row once the trial started', async () => {
-      const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
+    it('offers only a decline when the shop sells no variation of the plugin', () => {
+      const wrapper = mountPage([makePending({ priceFrom: null })]);
 
-      await row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').trigger('click');
-      const startFreeTrial = wrapper.findComponent(StartFreeTrialStub);
-      startFreeTrial.vm.$emit('update:modelValue', null);
-      startFreeTrial.vm.$emit('trialStarted');
-      await flushPromises();
-
-      expect(row(wrapper, 'Funnels').exists()).toBe(false);
-      expect(row(wrapper, 'Cohorts').exists()).toBe(true);
-      expect(ajaxFetch).toHaveBeenCalledWith(expect.objectContaining({ offset: 0 }));
-    });
-
-    it('keeps the row when the trial does not start', async () => {
-      const wrapper = mountPage();
-
-      await row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').trigger('click');
-      wrapper.findComponent(StartFreeTrialStub).vm.$emit('update:modelValue', null);
-      await flushPromises();
-
-      expect(row(wrapper, 'Funnels').exists()).toBe(true);
+      expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').exists()).toBe(false);
     });
   });
 
@@ -1101,11 +1075,14 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
           .mockReturnValueOnce(new Promise((resolve) => {
             resolveRefresh = resolve;
           }));
+        ajaxPost.mockResolvedValue({ value: 1 });
         const wrapper = mountPage(undefined, makeHistory(6));
+        const decline = await openDeclineDialog(wrapper, 'Funnels');
         await showHistory(wrapper);
 
         await sortBy(wrapper, 'decision');
-        wrapper.findComponent(StartFreeTrialStub).vm.$emit('trialStarted');
+        decline();
+        await flushPromises();
         resolveRefresh(makeHistory(7));
         await flushPromises();
         resolveSorted(makeHistory(6));

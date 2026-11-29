@@ -177,8 +177,6 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 'pendingRequests' => $this->getPendingPluginRequests(),
                 'history' => $this->getPluginRequestHistory(0),
                 'historyPageSize' => self::REQUEST_HISTORY_PAGE_SIZE,
-                'isValidConsumer' => $this->consumer->isValidConsumer(),
-                'currentUserEmail' => Piwik::getCurrentUserEmail(),
                 'installRequestedNonce' => Nonce::getNonce(static::INSTALL_REQUESTED_NONCE),
                 'numUsers' => $this->environment->getNumUsers(),
                 'shopUserLimit' => API::SHOP_USER_LIMIT,

@@ -283,38 +283,6 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Starts a free trial of a requested plugin, and approves all of its pending requests once the trial started.
-     *
-     * @unsanitized
-     * @internal
-     * @return int the number of requests approved
-     */
-    public function approvePluginTrial(string $pluginName): int
-    {
-        Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
-        // checked first, so no trial is started for requests another super user has already decided on
-        $this->checkHasPendingRequests($pluginName);
-
-        // free plugins have no trial, and are installed instead
-        $pluginInfo = $this->marketplaceClient->getPluginInfo($pluginName);
-        if (!empty($pluginInfo['isFree'])) {
-            throw new BadRequestException(Piwik::translate('Marketplace_FreePluginHasNoTrial'));
-        }
-
-        $numUsers = $this->environment->getNumUsers();
-        if ($numUsers > self::SHOP_USER_LIMIT) {
-            throw new BadRequestException(Piwik::translate('Marketplace_ShopUserLimitExceeded', [$numUsers, self::SHOP_USER_LIMIT]));
-        }
-
-        $this->startFreeTrial($pluginName);
-
-        // the trial is running now, so the requests another super user declined while it was started are left declined
-        // rather than reporting a failure for a trial that started
-        return $this->pluginTrialService->decide($pluginName, RequestHistory::DECISION_APPROVED, null, false);
-    }
-
-    /**
      * Returns the current user's plugin requests, newest first.
      *
      * @internal
@@ -389,7 +357,7 @@ class API extends \Piwik\Plugin\API
                 'pluginName' => $pluginName,
                 'displayName' => ($pluginInfo['displayName'] ?? '') ?: $pluginName,
                 'isFree' => $pluginInfo === null ? null : !empty($pluginInfo['isFree']),
-                'priceFrom' => $pluginInfo === null ? null : MarketplacePlugins::getPriceFrom($pluginInfo),
+                'priceFrom' => $pluginInfo === null ? null : $this->marketplacePlugins->getPriceFromWithCampaignParameters($pluginInfo),
                 'canBeInstalled' => $pluginInfo !== null && $this->marketplacePlugins->canRequestedPluginBeInstalled($pluginInfo),
                 'requestType' => $plugin['requestType'],
                 'numRequests' => count($plugin['requesters']),

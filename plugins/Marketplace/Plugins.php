@@ -720,12 +720,26 @@ class Plugins
     }
 
     /**
+     * Returns getPriceFrom() of a plugin as the Marketplace returns it, with the add-to-cart link tagged as on the
+     * Marketplace's own pages
+     *
+     * @param array<string, mixed> $plugin as the Marketplace returns it
+     * @return array<string, mixed>|null
+     */
+    public function getPriceFromWithCampaignParameters(array $plugin): ?array
+    {
+        $this->addCampaignParametersToShopUrls($plugin);
+
+        return self::getPriceFrom($plugin);
+    }
+
+    /**
      * Returns the shop variation the Marketplace flags as cheapest, else its first one, or null for a plugin not sold
      *
      * @param array<string, mixed> $plugin as the Marketplace returns it
      * @return array<string, mixed>|null
      */
-    public static function getPriceFrom(array $plugin): ?array
+    private static function getPriceFrom(array $plugin): ?array
     {
         $variations = $plugin['shop']['variations'] ?? [];
 
