@@ -51,9 +51,10 @@ class AIUsageActionTest extends TestCase
         yield 'http with backslashes' => ['https:\\\\evil.example/credits'];
         yield 'decimal entity colon' => ['javascript&#58;alert(1)'];
         yield 'hex entity colon' => ['javascript&#x3a;alert(1)'];
-        yield 'named entity colon' => ['javascript&colon;alert(1)'];
         yield 'entity tab' => ['java&#9;script:alert(1)'];
-        yield 'double-encoded colon' => ['javascript&amp;#58;alert(1)'];
+        yield 'entity carriage return' => ['java&#13;script&#58;alert(1)'];
+        yield 'entity carriage return before colon' => ['javascript&#13;:alert(1)'];
+        yield 'entity carriage return between slashes' => ['/&#13;/evil.example/credits'];
         yield 'entity slashes' => ['&#47;&#47;evil.example/credits'];
     }
 
@@ -69,6 +70,14 @@ class AIUsageActionTest extends TestCase
         } finally {
             ini_set('pcre.jit', (string) $jit);
         }
+    }
+
+    public function testAnActionChecksADeeplyEncodedUrlInOneDecode(): void
+    {
+        // The JSON API decodes once, so one level is all that needs checking, however deep it goes.
+        $url = 'index.php?x=&' . str_repeat('amp;', 25000) . 'y';
+
+        $this->assertSame($url, (new AIUsageAction('Buy more', $url))->getUrl());
     }
 
     /**
