@@ -41,6 +41,8 @@
         "PHPFPMWarningGeneric": "PHP FPM may ignore .htaccess rules for .php files. To ensure that sensitive files cannot be accessed directly it is recommended to configure your web server to exclude the /config directory from being handled by PHP FPM.",
         "SessionStorageFormat": "Session Storage Format",
         "SessionStorageFormatWarning": "Sessions are stored as %1$s because session.serialize_handler could not be set to php_serialize, so changes two requests make at the same time may be lost. Set it to php_serialize in your php.ini.",
+        "CacheDiskSpace": "Free disk space for cache files",
+        "CacheDiskSpaceWarning": "Less than %1$s of disk space is left on the filesystem of the cache directory %2$s. If the disk runs out of space while Matomo writes cache files, Matomo may stop working until space is freed up and the cache files are deleted.",
         "HtaccessWarningNginx": "To ensure that sensitive files cannot be accessed directly it is recommended to configure your web server to restrict access to certain directories. For more information please see the %1$s official nginx server configuration %2$s"
     }
 }
