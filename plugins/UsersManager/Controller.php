@@ -19,7 +19,6 @@ use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Exception\NoPrivilegesException;
-use Piwik\Exception\UnexpectedWebsiteFoundException;
 use Piwik\Http\BadRequestException;
 use Piwik\Log\LoggerInterface;
 use Piwik\Nonce;
@@ -33,6 +32,9 @@ use Piwik\Plugins\LanguagesManager\API as APILanguagesManager;
 use Piwik\Plugins\LanguagesManager\LanguagesManager;
 use Piwik\Plugins\Login\PasswordVerifier;
 use Piwik\Plugins\UsersManager\API as APIUsersManager;
+use Piwik\Plugins\UsersManager\UserPreferences\DefaultReport;
+use Piwik\Plugins\UsersManager\UserPreferences\DefaultReportDate;
+use Piwik\Plugins\UsersManager\UserPreferences\ThemeMode;
 use Piwik\Settings\Storage\UserScopedSettingsAccessManager;
 use Piwik\SettingsPiwik;
 use Piwik\Site;
@@ -192,50 +194,7 @@ class Controller extends ControllerAdmin
      */
     protected function getDefaultDates(bool $includeDisabledPeriods = false)
     {
-        $dates = array(
-            'today'      => $this->translator->translate('Intl_Today'),
-            'yesterday'  => $this->translator->translate('Intl_Yesterday'),
-            'previous7'  => $this->translator->translate('General_PreviousDays', 7),
-            'previous30' => $this->translator->translate('General_PreviousDays', 30),
-            'last7'      => $this->translator->translate('General_LastDays', 7),
-            'last30'     => $this->translator->translate('General_LastDays', 30),
-            'week'       => $this->translator->translate('General_CurrentWeek'),
-            'month'      => $this->translator->translate('General_CurrentMonth'),
-            'year'       => $this->translator->translate('General_CurrentYear'),
-        );
-
-        $mappingDatesToPeriods = array(
-            'today' => 'day',
-            'yesterday' => 'day',
-            'previous7' => 'range',
-            'previous30' => 'range',
-            'last7' => 'range',
-            'last30' => 'range',
-            'week' => 'week',
-            'month' => 'month',
-            'year' => 'year',
-        );
-
-        // assertion
-        if (count($dates) != count($mappingDatesToPeriods)) {
-            throw new Exception("some metadata is missing in getDefaultDates()");
-        }
-
-        if (!$includeDisabledPeriods) {
-            $allowedPeriods = self::getEnabledPeriodsInUI();
-            $allowedDates = array_intersect($mappingDatesToPeriods, $allowedPeriods);
-            $dates = array_intersect_key($dates, $allowedDates);
-        }
-
-        /**
-         * Triggered when the list of available dates is requested, for example for the
-         * User Settings > Report date to load by default.
-         *
-         * @param array &$dates Array of (date => translation)
-         */
-        Piwik::postEvent('UsersManager.getDefaultDates', array(&$dates));
-
-        return $dates;
+        return (new DefaultReportDate())->getSelectableDates($includeDisabledPeriods);
     }
 
     /**
@@ -862,82 +821,28 @@ class Controller extends ControllerAdmin
 
     private function getValidatedThemeMode(string $themeMode): string
     {
-        $allowedThemeModes = [
-            ThemeStyles::AUTO_MODE,
-            ThemeStyles::LIGHT_MODE,
-            ThemeStyles::DARK_MODE,
-        ];
-
-        if (!in_array($themeMode, $allowedThemeModes, true)) {
-            throw new Exception('Invalid theme mode');
-        }
+        (new ThemeMode())->validate($themeMode, Piwik::getCurrentUserLogin());
 
         return $themeMode;
     }
 
-    /**
-     * The forms pre-fill the stored date, which is not always one they offer: its period may be
-     * disabled in the UI, and [General] default_day accepts any lastN or previousN.
-     *
-     * @throws Exception if the date is neither a known default date nor a lastN/previousN range
-     */
     private function getValidatedDefaultDate(string $defaultDate): string
     {
-        if (
-            !array_key_exists($defaultDate, $this->getDefaultDates(true))
-            && !preg_match('/^(last|previous)[0-9]+$/', $defaultDate)
-        ) {
-            throw new Exception('Invalid default date');
-        }
+        (new DefaultReportDate())->validate($defaultDate, Piwik::getCurrentUserLogin());
 
         return $defaultDate;
     }
 
     /**
      * @param string $userLogin the user the report is stored for, which is not necessarily the current user
-     * @throws Exception if the report is neither a known screen nor a site the user may view
      */
     private function getValidatedDefaultReport(string $defaultReport, string $userLogin): string
     {
-        if (in_array($defaultReport, ['MultiSites', Piwik::getLoginPluginName()], true)) {
-            return $defaultReport;
-        }
+        (new DefaultReport())->validate($defaultReport, $userLogin);
 
-        if (ctype_digit($defaultReport)) {
-            $idSite = (int) $defaultReport;
-
-            if ($this->isSiteViewableByUser($idSite, $userLogin)) {
-                // normalised, so '007' is not stored verbatim
-                return (string) $idSite;
-            }
-        }
-
-        throw new Exception('Invalid default report');
+        // normalised, so '007' is not stored verbatim
+        return ctype_digit($defaultReport) ? (string) (int) $defaultReport : $defaultReport;
     }
-
-    private function isSiteViewableByUser(int $idSite, string $userLogin): bool
-    {
-        if ($userLogin === Piwik::getCurrentUserLogin()) {
-            if (!Piwik::isUserHasViewAccess($idSite)) {
-                return false;
-            }
-
-            try {
-                // view access short-circuits for super users, so confirm the site still exists
-                new Site($idSite);
-            } catch (UnexpectedWebsiteFoundException $e) {
-                return false;
-            }
-
-            return true;
-        }
-
-        // a super user may record settings for another login, whose access has to be looked up directly
-        $idSites = array_column($this->userModel->getSitesAccessFromUser($userLogin), 'site');
-
-        return in_array($idSite, array_map('intval', $idSites), true);
-    }
-
 
     /**
      * Records settings from the "User Settings" page

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\UsersManager\UserPreferences;
 
+use Piwik\Http\BadRequestException;
+use Piwik\Plugin\ThemeStyles;
 use Piwik\Plugin\UserPreference;
 use Piwik\Plugins\UsersManager\API;
 
@@ -24,5 +26,12 @@ class ThemeMode extends UserPreference
     public function getDefaultValue(string $userLogin)
     {
         return API::PREFERENCE_DEFAULT_THEME_MODE;
+    }
+
+    public function validate($value, string $userLogin): void
+    {
+        if (!in_array($value, [ThemeStyles::AUTO_MODE, ThemeStyles::LIGHT_MODE, ThemeStyles::DARK_MODE], true)) {
+            throw new BadRequestException('Invalid theme mode');
+        }
     }
 }

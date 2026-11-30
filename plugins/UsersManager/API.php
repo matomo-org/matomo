@@ -227,7 +227,8 @@ class API extends \Piwik\Plugin\API
      *
      * @param string $userLogin Login of the user whose preference should be updated.
      * @param string $preferenceName Preference name registered by UsersManager or a plugin.
-     * @param mixed $preferenceValue Value to store for the preference. It must match the preference's type.
+     * @param mixed $preferenceValue Value to store for the preference. It must match the preference's type and be
+     *                               accepted by the preference.
      */
     public function setUserPreference(string $userLogin, string $preferenceName, $preferenceValue): void
     {
@@ -247,6 +248,7 @@ class API extends \Piwik\Plugin\API
         if (!$preference->isValidValue($preferenceValue)) {
             throw new BadRequestException('Invalid value for preference ' . $preferenceName . ', expected type: ' . $preference->getType());
         }
+        $preference->validate($preferenceValue, $userLogin);
 
         $this->getUserSettingsAccessManager()->set('UsersManager', $userLogin, $preferenceName, $preferenceValue);
 
@@ -300,7 +302,11 @@ class API extends \Piwik\Plugin\API
             $defaultValue = $this->getDefaultUserPreference($preferenceName, $userLogin);
 
             if ($defaultValue !== false) {
-                $this->setUserPreference($userLogin, $preferenceName, $defaultValue);
+                try {
+                    $this->setUserPreference($userLogin, $preferenceName, $defaultValue);
+                } catch (BadRequestException $e) {
+                    // a default the preference does not accept is not stored, the default is read instead
+                }
             }
         }
     }
