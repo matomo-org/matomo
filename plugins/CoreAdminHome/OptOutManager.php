@@ -656,7 +656,7 @@ JS;
         $cssfontcolour = ($fontColor ? : Request::fromRequest()->getStringParameter('fontColor', ''));
         $cssfontfamily = ($fontFamily ? : Request::fromRequest()->getStringParameter('fontFamily', ''));
         $cssbackgroundcolor = ($backgroundColor ? : Request::fromRequest()->getStringParameter('backgroundColor', ''));
-        $csslineheight = ($lineHeight ? : Request::fromRequest()->getStringParameter('lineHeight', ''));
+        $csslineheight = $lineHeight ?? Request::fromRequest()->getStringParameter('lineHeight', '');
 
         if (!$noBody) {
             $cssbody = 'body { ';
@@ -689,9 +689,9 @@ JS;
         }
 
         /** @noinspection RegExpRedundantEscape */
-        if ($csslineheight && (preg_match("/^[0-9]+[\.]?[0-9]*(px|pt|em|rem|%)?$/D", $csslineheight))) {
+        if ($csslineheight !== '' && preg_match('/^(?:[0-9]+|[0-9]*\.[0-9]+)(?:px|pt|em|rem|%)?$/D', $csslineheight)) {
             $cssbody .= 'line-height: ' . $csslineheight . '; ';
-        } elseif ($csslineheight) {
+        } elseif ($csslineheight !== '') {
             throw new \InvalidArgumentException("The URL parameter lineHeight value of '$csslineheight' is not valid. Expected value is for example '1.5', '20px' or '1.2em'.\n");
         }
 

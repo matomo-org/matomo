@@ -55,6 +55,8 @@ class OptOutStylingTest extends TestCase
         return [
             'unitless number' => ['1.5'],
             'integer' => ['2'],
+            'zero' => ['0'],
+            'no leading digit' => ['.5'],
             'pixels' => ['20px'],
             'points' => ['14pt'],
             'em' => ['1.2em'],
@@ -84,6 +86,9 @@ class OptOutStylingTest extends TestCase
             'negative number' => ['-1'],
             'trailing newline' => ["1.5\n"],
             'text' => ['tall'],
+            'trailing dot' => ['1.'],
+            'trailing dot with unit' => ['1.px'],
+            'only a dot' => ['.'],
         ];
     }
 
