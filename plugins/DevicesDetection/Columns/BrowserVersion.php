@@ -47,7 +47,7 @@ class BrowserVersion extends Base
 
         if (
             !DevicesDetection::shouldOnlyStoreMajorVersions($idSite)
-            || !$this->isFirstConsentedRequest($request, $visitor, $action)
+            || !Consent::isBroughtIntoVisitBy($request, $visitor, $action)
         ) {
             return false;
         }

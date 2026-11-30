@@ -545,10 +545,10 @@ class DeviceConsentTest extends IntegrationTestCase
     }
 
     /**
-     * A consent request is kept away from a visit measured before consent only while a
-     * restriction that ConsentAwareAnalytics::hasRelaxableRestriction() looks at is in force.
-     * It does not look at the device settings, so a policy withholding device details without
-     * also masking campaigns would let a later page's consent upgrade the earlier visit.
+     * Consent only fills in a visit measured before it, and only splits off a visit of its own,
+     * while a restriction that ConsentAwareAnalytics::hasRelaxableRestriction() looks at is in
+     * force. It does not look at the device settings, so under a policy withholding device
+     * details without also masking campaigns a consented visit would keep the withheld values.
      */
     public function testEveryPolicyWithholdingDeviceDetailsAlsoMasksCampaigns(): void
     {
