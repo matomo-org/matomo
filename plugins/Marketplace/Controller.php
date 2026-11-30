@@ -281,7 +281,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $requests;
         }
 
-        // until the 6.1.0-b1 update the history cannot be read, and a request is only in the plugin's option
+        // until the 6.1.0-b3 update the history cannot be read, and a request is only in the plugin's option
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {
             if ($storage->wasRequestedByCurrentUser()) {
                 $requests[$pluginName] = ['request_type' => $storage->getRequestType(), 'decision' => null];

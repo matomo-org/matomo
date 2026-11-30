@@ -20,7 +20,7 @@ use Piwik\Updates;
 /**
  * Lets a plugin request be for an install as well as a trial, carry a note, and end with a superuser's decision.
  */
-class Updates_6_1_0_b1 extends Updates
+class Updates_6_1_0_b3 extends Updates
 {
     private MigrationFactory $migration;
 

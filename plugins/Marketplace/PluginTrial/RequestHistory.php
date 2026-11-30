@@ -62,7 +62,7 @@ class RequestHistory
             }
         }
 
-        // until the 6.1.0-b1 update adds the columns, a request is stored as every request was before
+        // until the 6.1.0-b3 update adds the columns, a request is stored as every request was before
         return $this->write(
             'INSERT INTO ' . $this->getTable() . ' (plugin_name, login, ts_requested) VALUES (?, ?, ?)',
             [$pluginName, $login, $requestedAt]
@@ -75,7 +75,7 @@ class RequestHistory
      *
      * @param string $decision one of the DECISION_* constants
      * @param string|null $decidedBy the deciding super user, or null for a decision Matomo made itself
-     * @return Decision|null null when no request was pending or the 6.1.0-b1 update has not yet run
+     * @return Decision|null null when no request was pending or the 6.1.0-b3 update has not yet run
      */
     public function addDecision(string $pluginName, string $decision, ?string $decidedBy, ?string $note, int $decisionTime): ?Decision
     {
@@ -355,7 +355,7 @@ class RequestHistory
     }
 
     /**
-     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.1.0-b1 update has run
+     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.1.0-b3 update has run
      */
     public function hasPendingRequests(string $pluginName): bool
     {
@@ -467,7 +467,7 @@ class RequestHistory
     }
 
     /**
-     * Reads nothing until the 6.1.0-b1 update has added the decisions
+     * Reads nothing until the 6.1.0-b3 update has added the decisions
      *
      * @param list<mixed> $bind
      * @return list<array<string, mixed>>

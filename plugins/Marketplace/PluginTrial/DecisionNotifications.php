@@ -247,7 +247,7 @@ final class DecisionNotifications
 
     /**
      * The newest decision when decisions were first looked for, so a requester is not told of the decisions recorded
-     * before then, such as the approvals the 6.1.0-b1 update recorded for every request made before it
+     * before then, such as the approvals the 6.1.0-b3 update recorded for every request made before it
      */
     private static function getBaseline(): ?int
     {

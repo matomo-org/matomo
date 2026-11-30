@@ -17,14 +17,14 @@ use Piwik\Option;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
-use Piwik\Updates\Updates_6_1_0_b1;
+use Piwik\Updates\Updates_6_1_0_b3;
 
-require_once __DIR__ . '/../../../../core/Updates/6.1.0-b1.php';
+require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
 
 /**
  * @group Updates
  */
-class Updates610b1Test extends IntegrationTestCase
+class Updates610b3Test extends IntegrationTestCase
 {
     public function setUp(): void
     {
@@ -33,7 +33,7 @@ class Updates610b1Test extends IntegrationTestCase
         // the request table as the 6.0.0-b6 update created it
         $requestTable = Common::prefixTable('plugin_trial_request');
         Db::query('DROP TABLE IF EXISTS ' . Common::prefixTable('plugin_request_decision'));
-        Db::query("ALTER TABLE `$requestTable` DROP INDEX index_iddecision_plugin_name, DROP COLUMN request_type, DROP COLUMN message, DROP COLUMN iddecision");
+        Db::query("ALTER TABLE `$requestTable` DROP INDEX index_iddecision_plugin_name, DROP COLUMN request_type, DROP COLUMN message, DROP COLUMN iddecision, DROP COLUMN display_name");
     }
 
     public function tearDown(): void
@@ -60,6 +60,9 @@ class Updates610b1Test extends IntegrationTestCase
 
         $this->runUpdate();
         $this->runUpdate();
+
+        $columns = array_column(Db::fetchAll('SHOW COLUMNS FROM ' . Common::prefixTable('plugin_trial_request')), 'Field');
+        self::assertContains('display_name', $columns);
 
         $decisions = Db::fetchAll(
             'SELECT iddecision, plugin_name, decision, decided_by, note, num_requests FROM ' . Common::prefixTable('plugin_request_decision')
@@ -124,7 +127,7 @@ class Updates610b1Test extends IntegrationTestCase
 
     private function runUpdate(): void
     {
-        $update = new Updates_6_1_0_b1(StaticContainer::get(MigrationFactory::class));
+        $update = new Updates_6_1_0_b3(StaticContainer::get(MigrationFactory::class));
         $update->doUpdate(new Updater());
     }
 }
