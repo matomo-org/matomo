@@ -6638,13 +6638,16 @@ if (typeof window.Matomo !== 'object') {
              * Use `requireConsent()` instead where nothing at all may be collected before
              * consent. The two cannot both apply, and `requireConsent()` wins if both are called.
              *
-             * Cookies are withheld until consent is given, as they are under
-             * `requireCookieConsent()`, so this replaces that call rather than joining it. Call
-             * `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page views -
-             * when the visitor consents.
+             * Cookies are left exactly as the site set them up. An exemption that measures a
+             * visitor without consent ordinarily covers the cookies that measurement uses, and
+             * whether it does is the site's reading of its own obligations rather than Matomo's,
+             * so this call takes none away. A site whose cookies do need consent calls
+             * `requireCookieConsent()` as well, and each call then answers for one thing.
              *
-             * @returns {boolean} whether cookies were disabled, that is whether consent is still
-             *                    being waited on
+             * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
+             * views - when the visitor consents.
+             *
+             * @returns {boolean} whether consent is still being waited on
              */
             this.requireConsentForRestrictedData = function () {
                 if (configConsentRequired) {
@@ -6654,21 +6657,8 @@ if (typeof window.Matomo !== 'object') {
 
                 configRestrictedDataConsentRequired = true;
 
-                if (getCookie(MEASUREMENT_CONSENT_COOKIE_NAME)) {
-                    // consented on an earlier page view, so there is nothing to withhold
-                    return false;
-                }
-
-                if (this.getRememberedCookieConsent()) {
-                    // cookies were accepted on an earlier page view, so they are not taken away
-                    // again here any more than requireCookieConsent() would. Consent to being
-                    // measured is a separate answer and is still waited on
-                    return false;
-                }
-
-                this.disableCookies();
-
-                return true;
+                // consented on an earlier page view, so there is nothing left to wait for
+                return !getCookie(MEASUREMENT_CONSENT_COOKIE_NAME);
             };
 
             /**
@@ -7745,7 +7735,8 @@ if (typeof window.Matomo !== 'object') {
             * the CONSENT_REMOVED_COOKIE_NAME cookie in hours using a parameter.
             *
             * On a site that called {@link requireConsentForRestrictedData()} this withdraws only what consent
-            * had lifted: measurement continues under the compliance exemption, which never depended on consent.
+            * had lifted: measurement continues under the compliance exemption, which never depended on consent,
+            * and so do the site's cookies - {@link forgetCookieConsentGiven()} is what withdraws consent to those.
             * {@link optUserOut()} ends measurement in every case.
             *
             * @param {int} hoursToExpire After how many hours the CONSENT_REMOVED_COOKIE_NAME cookie should expire.
@@ -7770,12 +7761,10 @@ if (typeof window.Matomo !== 'object') {
                 // hasRememberedConsent() true for a banner keyed on it
                 deleteCookie(CONSENT_COOKIE_NAME, configCookiePath, configCookieDomain);
 
-                // Consent to cookies is a separate answer, given on a screen of its own, and
-                // rememberConsentGiven() never writes it. Withdrawing consent to being measured
-                // leaves it alone, and only takes cookies away where it was never given.
-                if (!this.getRememberedCookieConsent()) {
-                    this.disableCookies();
-                }
+                // Cookies are left alone. requireConsentForRestrictedData() never took any
+                // away, so withdrawing the consent it waits on does not either, and a site that
+                // did gate its cookies on consent called requireCookieConsent() - which
+                // forgetCookieConsentGiven() is what withdraws.
             };
 
             /**

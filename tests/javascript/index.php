@@ -5488,8 +5488,8 @@ if ($mysql) {
             strictEqual(true, requests.indexOf('myFoo=beforeConsent') > 0, "the visitor is tracked before consent is given");
             strictEqual(true, requests.indexOf('myFoo=afterConsent') > 0, "the visitor is still tracked after consent is given");
 
-            // the gate withholds cookies until consent, so giving it turns them back on and
-            // sends a ping of its own - what matters is which side of the consent each request
+            // giving consent sends a ping of its own, so the server hears it while the visitor
+            // is still on this page - what matters is which side of the consent each request
             // falls on, not how many there are
             var ordered = fetchTrackedRequests(getConsentToken() + 'exempt', true);
             strictEqual(true, ordered[0].indexOf('consent=1') === -1, "the request sent before consent carried the flag");
@@ -5567,8 +5567,8 @@ if ($mysql) {
         // A tracker that turned cookies off does not read the remembered consent. That cookie
         // records an answer which allows more to be collected, so unlike the opt-out cookie it
         // must not override a site's own choice to use none; such a site reports the consent on
-        // each page view instead. The exemption gate itself withholds cookies only until consent
-        // is given and turns them back on then, so the usual flow still remembers it.
+        // each page view instead. requireConsentForRestrictedData() leaves cookies alone, so it
+        // is the site's own disableCookies() below that puts the tracker in that position.
         var remembering = Piwik.getTracker();
         remembering.disableBrowserFeatureDetection();
         remembering.requireConsentForRestrictedData();
@@ -5646,6 +5646,56 @@ if ($mysql) {
         }, 3000);
     });
 
+    test("Test API - requireConsentForRestrictedData leaves cookies alone", function() {
+        expect(5);
+
+        deleteCookies();
+
+        // An exemption that measures a visitor without consent ordinarily covers the cookies
+        // that measurement uses, so this call takes none away and the visitor stays recognisable
+        // across page views while the data the policy restricts still waits for their consent.
+        // The call disabled cookies when it was first written, having been modelled on
+        // requireCookieConsent(), which cost every visitor who did not consent that recognition.
+        var tracker = Piwik.getTracker();
+
+        strictEqual(true, tracker.areCookiesEnabled(), 'cookies were already off before the call');
+
+        var waiting = tracker.requireConsentForRestrictedData();
+
+        ok(waiting, 'the call did not report that consent is still being waited on');
+        strictEqual(true, tracker.areCookiesEnabled(), 'the call took cookies away although the exemption covers them');
+
+        tracker.rememberConsentGiven();
+        strictEqual(true, tracker.areCookiesEnabled(), 'cookies were taken away once consent was given');
+
+        // consent to cookies is a separate answer, so withdrawing consent to being measured
+        // leaves them where the site put them
+        tracker.forgetConsentGiven();
+        strictEqual(true, tracker.areCookiesEnabled(), 'withdrawing the measurement consent took cookies away');
+
+        deleteCookies();
+    });
+
+    test("Test API - requireCookieConsent still withholds cookies alongside it", function() {
+        expect(3);
+
+        deleteCookies();
+
+        // the two answer for one thing each and can be combined, so a site whose exemption does
+        // not cover its cookies asks for both and gets what the single call used to do by itself
+        var tracker = Piwik.getTracker();
+        tracker.requireConsentForRestrictedData();
+        tracker.requireCookieConsent();
+
+        strictEqual(false, tracker.areCookiesEnabled(), 'requireCookieConsent did not withhold cookies');
+        ok(tracker.isRestrictedDataConsentRequired(), 'the restricted-data gate was lost');
+
+        tracker.setCookieConsentGiven();
+        strictEqual(true, tracker.areCookiesEnabled(), 'accepting cookies did not turn them back on');
+
+        deleteCookies();
+    });
+
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
     test("Test API - requireConsentForRestrictedData tracks before consent and reports it after", function() {
@@ -5658,19 +5708,19 @@ if ($mysql) {
         tracker.setCustomData('token', getConsentToken() + 'restricted');
         tracker.requireConsentForRestrictedData();
 
-        ok(!tracker.areCookiesEnabled(), 'cookies are withheld until consent is given');
+        ok(tracker.areCookiesEnabled(), 'cookies were taken away although the exemption covers them');
         tracker.trackRequest('myFoo=beforeConsent');
 
         tracker.rememberConsentGiven();
-        ok(tracker.areCookiesEnabled(), 'cookies are enabled once consent is given');
+        ok(tracker.areCookiesEnabled(), 'cookies were taken away once consent was given');
         tracker.trackRequest('myFoo=afterConsent');
 
         setTimeout(function () {
             var requests = fetchTrackedRequests(getConsentToken() + 'restricted');
             strictEqual(true, requests.indexOf('myFoo=beforeConsent') > 0, "the visitor is tracked before consent is given");
             strictEqual(true, requests.indexOf('myFoo=afterConsent') > 0, "the visitor is tracked after consent is given");
-            // the request sent after consent, and the ping setCookieConsentGiven() fires by
-            // itself once cookies are enabled - the one before consent is the only one without
+            // the request sent after consent, and the ping setConsentGiven() sends so the server
+            // hears the consent on this page - the one before consent is the only one without
             strictEqual(2, (requests.match(/consent=1/g) || []).length, "the request sent before consent carries the flag");
 
             deleteCookies();
@@ -5843,7 +5893,7 @@ if ($mysql) {
         // visitor keeps being measured, just without what consent had lifted
         tracker.forgetConsentGiven();
 
-        ok(!tracker.areCookiesEnabled(), 'cookies are withheld again once consent is withdrawn');
+        ok(tracker.areCookiesEnabled(), 'cookies were taken away when the measurement consent was withdrawn');
         ok(!tracker.isUserOptedOut(), 'withdrawing consent is not opting out');
 
         tracker.trackRequest('myFoo=afterWithdrawal');
@@ -5898,9 +5948,9 @@ if ($mysql) {
         tracker.forgetUserOptOut();
         ok(!tracker.isUserOptedOut(), 'the visitor is tracked again');
 
-        // this site withholds cookies until consent, so they were already off before the visitor
-        // opted out. Opting back in gives back what opting out took away and nothing more, so
-        // they stay off rather than being turned on for a site that never asked about them
+        // opting out turned cookies off, and opting back in gives back what it took and nothing
+        // more: it cannot tell whether cookies were on because the visitor accepted them or only
+        // because nothing had turned them off, so the site's own setup applies again next page
         strictEqual(false, tracker.areCookiesEnabled(), 'opting back in turned on cookies the site had never enabled');
 
         tracker.trackRequest('myFoo=afterOptBackIn');
@@ -6045,11 +6095,6 @@ if ($mysql) {
             var requests = fetchTrackedRequests(getConsentToken() + 'otherwindow');
             strictEqual(true, requests.indexOf('myFoo=afterOtherWindowWithdrew') > 0, "the visitor is still measured");
             strictEqual(0, (requests.match(/consent=1/g) || []).length, "consent is still reported after another window withdrew it");
-            strictEqual(
-                '',
-                tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')) || '',
-                "a visitor id cookie was written back after consent was withdrawn in another window"
-            );
 
             deleteCookies();
             start();
