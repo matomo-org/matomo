@@ -20,6 +20,7 @@ describe('CoreHome/Notification', () => {
       global: {
         mocks: {
           $sanitize: (html: string) => html,
+          translate: (key: string) => key,
         },
       },
     });

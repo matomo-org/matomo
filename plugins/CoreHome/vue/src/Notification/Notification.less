@@ -25,11 +25,16 @@
     background: transparent !important;
     border: none !important;
     float: right;
-    font-size: 24px !important;
-    font-weight: bold;
+    font-size: 11px !important;
     line-height: 24px !important;
-    color: #212121 !important;
+    // the product promotion's dismiss cross; no theme token carries this grey
+    color: #a9a9a9 !important;
     cursor: pointer;
+
+    &:hover,
+    &:focus {
+      color: @theme-color-text !important;
+    }
   }
 
   &:before {
