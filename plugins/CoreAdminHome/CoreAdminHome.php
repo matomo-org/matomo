@@ -15,6 +15,7 @@ use Piwik\Exception\UnexpectedWebsiteFoundException;
 use Piwik\Piwik;
 use Piwik\Site;
 use Piwik\ProxyHttp;
+use Piwik\SettingsPiwik;
 use Piwik\Plugins\CoreHome\SystemSummary;
 use Piwik\Settings\Storage\Backend\PluginSettingsTable;
 
@@ -34,7 +35,21 @@ class CoreAdminHome extends \Piwik\Plugin
             'Translate.getClientSideTranslationKeys' => 'getClientSideTranslationKeys',
             'System.addSystemSummaryItems' => 'addSystemSummaryItems',
             'FrontController.modifyErrorPage' => 'onModifyErrorPage',
+            'Controller.triggerAdminNotifications' => 'onTriggerAdminNotifications',
         );
+    }
+
+    public function onTriggerAdminNotifications(): void
+    {
+        SmtpBasicAuthRetirementNotification::notifyIfNeeded();
+    }
+
+    /**
+     * Whether the general settings page shows the email server settings.
+     */
+    public static function areMailSettingsShownInUi(): bool
+    {
+        return Controller::isGeneralSettingsAdminEnabled() && !SettingsPiwik::isMultiServerEnvironment();
     }
 
     public function onModifyErrorPage(&$output, $exception)

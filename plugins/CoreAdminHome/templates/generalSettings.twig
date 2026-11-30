@@ -15,7 +15,7 @@
             {{ 'General_GoTo2'|translate }}:
             {% if isGeneralSettingsAdminEnabled %}
             <a href="#/archivingSettings">{{ 'CoreAdminHome_ArchivingSettings'|translate  }}</a>
-                {% if not isMultiServerEnvironment %}
+                {% if areMailSettingsShown %}
                 <a href="#/mailSettings">{{ 'CoreAdminHome_EmailServerSettings'|translate }}</a>
                 {% endif %}
             {% endif %}
@@ -40,7 +40,7 @@
         today-archive-time-to-live-default="{{ todayArchiveTimeToLiveDefault }}"
     ></div>
 
-    {% if not isMultiServerEnvironment %}
+    {% if areMailSettingsShown %}
         <div
             vue-entry="CoreAdminHome.SmtpSettings"
             mail="{{ mail|json_encode }}"
