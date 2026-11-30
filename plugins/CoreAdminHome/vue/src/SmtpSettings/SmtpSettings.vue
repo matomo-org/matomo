@@ -317,7 +317,7 @@ export default defineComponent({
         mailSettings.mailOAuthClientSecret = this.oauthSettings.clientSecret;
       }
 
-      AjaxHelper.post<{ hasClientSecret: boolean, isSmtpPasswordLoginWarningShown: boolean }>(
+      AjaxHelper.post<{ hasClientSecret: boolean, smtpPasswordLoginWarningApplies: boolean }>(
         { module: 'CoreAdminHome', action: 'setMailSettings' },
         mailSettings,
         { withTokenInUrl: true },
@@ -337,7 +337,7 @@ export default defineComponent({
         }
 
         // the server drops the Microsoft 365 password login warning once it no longer applies
-        if (!response.isSmtpPasswordLoginWarningShown) {
+        if (!response.smtpPasswordLoginWarningApplies) {
           NotificationsStore.remove('SmtpBasicAuthRetirementMicrosoft');
         }
 

@@ -49,7 +49,7 @@ class SmtpBasicAuthRetirementNotification
             return;
         }
 
-        // posted once per session, so a warning the user closed stays closed until they sign in again
+        // posted once per session, so a warning the user closed stays closed until they sign out
         $session = self::getSession();
         if ($session !== null && !empty($session->shown)) {
             return;

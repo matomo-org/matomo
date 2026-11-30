@@ -228,8 +228,8 @@ class Controller extends ControllerAdmin
             // an access token requested before a change at the provider would otherwise be reused until it expires
             StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
 
-            $isSmtpPasswordLoginWarningShown = SmtpBasicAuthRetirementNotification::appliesTo($mail);
-            if (!$isSmtpPasswordLoginWarningShown) {
+            $smtpPasswordLoginWarningApplies = SmtpBasicAuthRetirementNotification::appliesTo($mail);
+            if (!$smtpPasswordLoginWarningApplies) {
                 // so it doesn't keep showing on report pages until the next admin page
                 SmtpBasicAuthRetirementNotification::cancel();
             }
@@ -275,7 +275,7 @@ class Controller extends ControllerAdmin
                 'result' => 'success',
                 'message' => 'ok',
                 'hasClientSecret' => $mail['oauth_client_secret'] !== '',
-                'isSmtpPasswordLoginWarningShown' => $isSmtpPasswordLoginWarningShown,
+                'smtpPasswordLoginWarningApplies' => $smtpPasswordLoginWarningApplies,
             ]);
         } catch (Exception $e) {
             $toReturn = $response->getResponseException($e);

@@ -374,7 +374,7 @@ class ControllerTest extends IntegrationTestCase
         $response = $this->postMailSettings($request);
 
         $this->assertSame('success', $response['result']);
-        $this->assertSame($isWarningKept, $response['isSmtpPasswordLoginWarningShown']);
+        $this->assertSame($isWarningKept, $response['smtpPasswordLoginWarningApplies']);
         $this->assertSame(
             $isWarningKept,
             array_key_exists($notificationId, NotificationManager::getPendingInMemoryNotifications())
