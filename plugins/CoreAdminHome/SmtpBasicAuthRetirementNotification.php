@@ -65,7 +65,7 @@ class SmtpBasicAuthRetirementNotification
                 'action' => 'generalSettings',
             ]) . '#/mailSettings';
 
-            $message = Piwik::translate('General_SmtpBasicAuthRetirementMicrosoft', [
+            $message = Piwik::translate('CoreAdminHome_SmtpBasicAuthRetirementMicrosoft', [
                 // the rest of the query string comes from the request and the message is not escaped
                 '<a href="' . htmlspecialchars($settingsUrl, ENT_QUOTES) . '">',
                 '</a>',
@@ -73,7 +73,7 @@ class SmtpBasicAuthRetirementNotification
                 '</a>',
             ]);
         } else {
-            $message = Piwik::translate('General_SmtpBasicAuthRetirementMicrosoftConfigFile', [
+            $message = Piwik::translate('CoreAdminHome_SmtpBasicAuthRetirementMicrosoftConfigFile', [
                 '[mail]',
                 'config/config.ini.php',
                 $announcementLink,
@@ -83,7 +83,7 @@ class SmtpBasicAuthRetirementNotification
 
         $notification = new Notification($message);
         $notification->raw = true;
-        $notification->title = Piwik::translate('General_SmtpBasicAuthRetirementMicrosoftTitle');
+        $notification->title = Piwik::translate('CoreAdminHome_SmtpBasicAuthRetirementMicrosoftTitle');
         $notification->priority = Notification::PRIORITY_HIGH;
         $notification->context = Notification::CONTEXT_WARNING;
         // persistent, so the reporting UI doesn't clear it before the user closes it
