@@ -26,6 +26,8 @@ use Piwik\Url;
  * Microsoft 365 turns off password logins for SMTP by default from the end of December 2026. The warning goes
  * to every super user who sends with a password login, as the host alone can't tell reliably whether the server
  * is a Microsoft one. Where the email settings can't be changed in the UI, it points to the config file instead.
+ *
+ * @internal temporary warning, to remove after December 2026
  */
 class SmtpBasicAuthRetirementNotification
 {
