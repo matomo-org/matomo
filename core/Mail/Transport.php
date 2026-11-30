@@ -20,12 +20,18 @@ use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Mail\OAuth\XOAuth2Authenticator;
 use Piwik\Piwik;
 
+/**
+ * Sends mails. Replace this class via dependency injection to send mails in a different way.
+ *
+ * @api
+ */
 class Transport
 {
     /**
-     * Sends the given mail
+     * Sends the given mail. Throws an exception if the mail could not be sent.
      *
-     * @return bool
+     * @param Mail $mail The mail to send.
+     * @return bool True if the mail was sent.
      */
     public function send(Mail $mail)
     {
@@ -114,7 +120,7 @@ class Transport
 
             return $phpMailer->send();
         } catch (PHPMailerException $e) {
-            if ($phpMailer->AuthType === 'XOAUTH2' && $e->getMessage() === ($phpMailer->getTranslations()['authenticate'] ?? null)) {
+            if (SmtpTokenProvider::isOAuthType($phpMailer->AuthType) && $e->getMessage() === ($phpMailer->getTranslations()['authenticate'] ?? null)) {
                 // the mail server rejected the login, so the next email requests a new access token
                 StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
             }
@@ -148,7 +154,7 @@ class Transport
             $phpMailer->Username = $mailConfig['username'];
         }
 
-        if ($phpMailer->AuthType === 'XOAUTH2') {
+        if (SmtpTokenProvider::isOAuthType($phpMailer->AuthType)) {
             $this->initOAuth($phpMailer);
         } elseif (!empty($mailConfig['password'])) {
             $phpMailer->Password = $mailConfig['password'];

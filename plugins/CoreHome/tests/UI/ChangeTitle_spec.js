@@ -99,7 +99,7 @@ describe('ChangeTitle', function () {
     let {categoryName, subcategoryName} = getActiveMenuNames(catId, subCatId);
     categoryName = await escapeHtml(page, categoryName ?? '');
     subcategoryName = await escapeHtml(page, subcategoryName ?? '');
-    const siteName = await page.evaluate(() => window.piwik.siteName);
+    const siteName = await page.evaluate(() => window.piwikHelper.htmlDecode(window.piwik.siteName));
     if (categoryName === subcategoryName) {
       subcategoryName = null;
     }
