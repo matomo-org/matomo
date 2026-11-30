@@ -31,6 +31,11 @@ class SmtpBasicAuthRetirementNotification
 {
     public const NOTIFICATION_ID = 'SmtpBasicAuthRetirementMicrosoft';
 
+    /**
+     * The warning is shown until the end of December 2026, when Microsoft makes the change.
+     */
+    private const EXPIRY_DATE = '2027-01-01';
+
     public static function notifyIfNeeded(): void
     {
         // a token_auth request is likely an embedded page shown to the public, not a signed-in user
@@ -40,6 +45,7 @@ class SmtpBasicAuthRetirementNotification
 
         if (
             !Piwik::hasUserSuperUserAccess()
+            || !Date::now()->isEarlier(Date::factory(self::EXPIRY_DATE))
             || NotificationManager::isDisabled(self::NOTIFICATION_ID)
             // Matomo Cloud doesn't send through the [mail] settings
             || PluginManager::getInstance()->isPluginActivated('Cloud')
@@ -90,8 +96,8 @@ class SmtpBasicAuthRetirementNotification
         // persistent, so the reporting UI doesn't clear it before the user closes it
         $notification->type = Notification::TYPE_PERSISTENT;
         $notification->flags = Notification::FLAG_CLEAR;
-        // shown until the end of December 2026, when Microsoft makes the change
-        $notification->expiresAt = Date::factory('2027-01-01')->getTimestamp();
+        // for the copy that is already in the session when the warning expires
+        $notification->expiresAt = Date::factory(self::EXPIRY_DATE)->getTimestamp();
         NotificationManager::notify(self::NOTIFICATION_ID, $notification);
 
         if ($session !== null) {
