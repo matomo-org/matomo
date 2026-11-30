@@ -14,8 +14,8 @@ vi.mock('../AjaxHelper/AjaxHelper', () => ({
 }));
 
 describe('CoreHome/Notification', () => {
-  function closeNotification(type: string, notificationId: string) {
-    const wrapper = mount(Notification, {
+  function mountNotification(type: string, notificationId: string) {
+    return mount(Notification, {
       props: { notificationId, type, message: 'Saved' },
       global: {
         mocks: {
@@ -24,8 +24,10 @@ describe('CoreHome/Notification', () => {
         },
       },
     });
+  }
 
-    return wrapper.find('button.close').trigger('click');
+  function closeNotification(type: string, notificationId: string) {
+    return mountNotification(type, notificationId).find('button.close').trigger('click');
   }
 
   beforeEach(() => {
@@ -47,5 +49,12 @@ describe('CoreHome/Notification', () => {
     await closeNotification(type, 'ManageGoals.create');
 
     expect(AjaxHelper.post).not.toHaveBeenCalled();
+  });
+
+  it('labels the close button, whose icon is hidden from screen readers', () => {
+    const button = mountNotification('transient', 'ManageGoals.create').find('button.close');
+
+    expect(button.attributes('aria-label')).toBe('General_Close');
+    expect(button.find('.icon-close').attributes('aria-hidden')).toBe('true');
   });
 });
