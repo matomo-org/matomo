@@ -20,6 +20,11 @@ use Piwik\Translation\Translator;
  */
 class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 {
+    /**
+     * @var array<string, array>
+     */
+    private $translatedArguments = array();
+
     public function testExecuteReturnsOkWhenEnoughSpaceIsLeft()
     {
         $results = $this->makeCheck(5 * 1024 * 1024 * 1024)->execute();
@@ -44,8 +49,23 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
         $this->assertCount(1, $results);
         $this->assertSame(DiagnosticResult::STATUS_WARNING, $results[0]->getStatus());
         $comment = $results[0]->getItems()[0]->getComment();
-        $this->assertStringContainsString('Diagnostics_CacheDiskSpaceWarning', $comment);
-        $this->assertStringContainsString('50', $comment);
+        $this->assertSame('50 M<br />Diagnostics_CacheDiskSpaceWarning', $comment);
+        $this->assertSame(
+            array('Diagnostics_CacheDiskSpaceWarning' => array('100 MB', '<code>/tmp/cache/</code>')),
+            $this->translatedArguments
+        );
+    }
+
+    public function testExecuteEscapesTheCacheDirectoryInTheWarning()
+    {
+        $check = $this->makeCheck(1024, '/tmp/<b>&cache</b>/');
+
+        $check->execute();
+
+        $this->assertSame(
+            array('100 MB', '<code>/tmp/&lt;b&gt;&amp;cache&lt;/b&gt;/</code>'),
+            $this->translatedArguments['Diagnostics_CacheDiskSpaceWarning']
+        );
     }
 
     public function testExecuteReturnsWarningWhenJustBelowTheMinimumIsLeft()
@@ -87,9 +107,9 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
         $this->assertContains($results[0]->getStatus(), array(DiagnosticResult::STATUS_OK, DiagnosticResult::STATUS_WARNING));
     }
 
-    private function makeCheck($freeBytes): CacheDiskSpaceCheck
+    private function makeCheck($freeBytes, $cachePath = '/tmp/cache/'): CacheDiskSpaceCheck
     {
-        return new class ($this->makeTranslator(), '/tmp/cache/', $freeBytes) extends CacheDiskSpaceCheck {
+        return new class ($this->makeTranslator(), $cachePath, $freeBytes) extends CacheDiskSpaceCheck {
             private $freeBytes;
 
             public function __construct(Translator $translator, $cachePath, $freeBytes)
@@ -107,8 +127,14 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 
     private function makeTranslator(): Translator
     {
+        $this->translatedArguments = array();
+
         $translator = $this->createMock(Translator::class);
-        $translator->method('translate')->willReturnCallback(function ($key) {
+        $translator->method('translate')->willReturnCallback(function ($key, $args = array()) {
+            if (!empty($args)) {
+                $this->translatedArguments[$key] = $args;
+            }
+
             return $key;
         });
 

@@ -53,14 +53,14 @@ class CacheDiskSpaceCheck implements Diagnostic
             return array(DiagnosticResult::singleResult($label, DiagnosticResult::STATUS_OK));
         }
 
-        $formatter = new Formatter\Html();
+        $formatter = new Formatter();
         $freeSpace = $formatter->getPrettySizeFromBytes($freeBytes, null, 1);
         $comment = sprintf(
             '%s<br />%s',
             $freeSpace,
             $this->translator->translate(
                 'Diagnostics_CacheDiskSpaceWarning',
-                array(self::MIN_FREE_SPACE_MB . ' MB', '<code>' . $this->cachePath . '</code>')
+                array(self::MIN_FREE_SPACE_MB . ' MB', '<code>' . htmlspecialchars($this->cachePath, ENT_QUOTES, 'UTF-8') . '</code>')
             )
         );
 
