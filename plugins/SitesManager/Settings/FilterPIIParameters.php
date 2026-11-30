@@ -41,22 +41,12 @@ class FilterPIIParameters implements
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        // as for the User ID setting: the consent-aware wording describes a site that measures
-        // consent-aware analytics, and a site that has not opted in treats every visitor the same
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('SitesManager_FilterPIIParametersSettingWhatItDoesConsentAware');
-        }
-
-        return Piwik::translate('SitesManager_FilterPIIParametersSettingWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPIIParametersSettingWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('SitesManager_FilterPIIParametersSettingImpactConsentAware');
-        }
-
-        return Piwik::translate('SitesManager_FilterPIIParametersSettingImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPIIParametersSettingImpact');
     }
 
     public static function getInstance(?int $idSite = null)

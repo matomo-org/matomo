@@ -115,6 +115,34 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $this->assertStoredQuery($expectPiiKept, $this->fetchEntryPageUrl());
     }
 
+    public function getInstanceWideConsentCases(): iterable
+    {
+        yield 'no consent parameter' => [null, false];
+        yield 'consent=1' => ['1', true];
+    }
+
+    /**
+     * Consent-aware analytics turned on for the whole instance, with nothing set for the site, is
+     * the same opt-in as turning it on for the site.
+     *
+     * @dataProvider getInstanceWideConsentCases
+     */
+    public function testAnInstanceWideOptInLiftsTheFilterForAConsentedRequest(?string $consent, bool $expectPiiKept): void
+    {
+        ConsentAwareAnalyticsSetting::setEnabled(true);
+        $this->enforcePolicy();
+
+        try {
+            $this->assertFalse((bool) ConsentAwareAnalyticsSetting::getMeasurableSetting($this->idSite)->getValue());
+
+            $this->trackPageView($consent);
+        } finally {
+            ConsentAwareAnalyticsSetting::setEnabled(false);
+        }
+
+        $this->assertStoredQuery($expectPiiKept, $this->fetchEntryPageUrl());
+    }
+
     public function testAnArrayConsentParameterDoesNotCount(): void
     {
         $this->enableConsentAwareAnalytics();
