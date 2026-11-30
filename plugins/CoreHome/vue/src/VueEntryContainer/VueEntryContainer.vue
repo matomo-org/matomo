@@ -31,8 +31,11 @@ export default defineComponent({
         return null;
       }
 
+      // The HTML is server rendered and can contain data such as report labels. Break up mustache
+      // delimiters so that text is never evaluated as a template expression, the same way
+      // piwikHelper.compileVueEntryComponents() handles the content of vue-entry elements.
       return markRaw({
-        template: this.html,
+        template: this.html.replaceAll('{{', '{&lbrace;'),
       });
     },
   },
