@@ -52,11 +52,19 @@ final class AIUsageAction
     /**
      * Whitespace and control characters are refused anywhere because browsers strip them before
      * parsing, which would turn `java\tscript:` into a scheme or `/\t/host` into another host.
+     *
+     * The decoded form must pass too: the JSON API entity-decodes every string it returns, which
+     * would turn an accepted `javascript&#58;` into `javascript:`.
      */
     private static function isSupportedUrl(string $url): bool
     {
         // Every check fails closed: preg_match() returns false on a PCRE error.
         if ($url === '' || preg_match('/[\x00-\x20\x7F]/', $url) !== 0) {
+            return false;
+        }
+
+        $decoded = html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($decoded !== $url && !self::isSupportedUrl($decoded)) {
             return false;
         }
 

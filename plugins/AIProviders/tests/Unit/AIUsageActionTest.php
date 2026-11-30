@@ -49,6 +49,12 @@ class AIUsageActionTest extends TestCase
         yield 'tab between slashes' => ["/\t/evil.example/credits"];
         yield 'http without host' => ['https:///credits'];
         yield 'http with backslashes' => ['https:\\\\evil.example/credits'];
+        yield 'decimal entity colon' => ['javascript&#58;alert(1)'];
+        yield 'hex entity colon' => ['javascript&#x3a;alert(1)'];
+        yield 'named entity colon' => ['javascript&colon;alert(1)'];
+        yield 'entity tab' => ['java&#9;script:alert(1)'];
+        yield 'double-encoded colon' => ['javascript&amp;#58;alert(1)'];
+        yield 'entity slashes' => ['&#47;&#47;evil.example/credits'];
     }
 
     public function testAnActionRefusesALongSchemeUrlWithoutPcreJit(): void
@@ -93,6 +99,10 @@ class AIUsageActionTest extends TestCase
         $this->assertSame(
             'index.php?module=Billing&returnUrl=https://shop.example/',
             (new AIUsageAction('Buy', 'index.php?module=Billing&returnUrl=https://shop.example/'))->getUrl()
+        );
+        $this->assertSame(
+            'index.php?module=Billing&amp;action=index',
+            (new AIUsageAction('Buy', 'index.php?module=Billing&amp;action=index'))->getUrl()
         );
     }
 }
