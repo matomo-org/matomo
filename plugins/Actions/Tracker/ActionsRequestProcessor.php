@@ -83,7 +83,7 @@ class ActionsRequestProcessor extends RequestProcessor
         if (!empty($action)) { // other plugins can unset the action if they want
             // the URL was cleaned for the consent the request reports, before its visit was known
             $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
-            $action->cleanActionUrlForConsent(Consent::isRecordedWithConsent($request, $visitor, $action));
+            $action->cleanActionUrlForConsent(Consent::visitConsentApplies($request, $visitor, $action));
 
             $action->loadIdsFromLogActionTable();
         }

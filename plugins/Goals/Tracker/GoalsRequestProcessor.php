@@ -127,7 +127,7 @@ class GoalsRequestProcessor extends RequestProcessor
     private function cleanManualConversionUrlForConsent(VisitProperties $visitProperties, Request $request): void
     {
         $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
-        $hasConsent = Consent::isRecordedWithConsent($request, $visitor);
+        $hasConsent = Consent::visitConsentApplies($request, $visitor);
 
         if ($hasConsent === $request->hasConsent()) {
             return;
