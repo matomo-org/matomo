@@ -88,17 +88,18 @@ class RequestProcessor extends Tracker\RequestProcessor
         if ($this->config->anonymizeOrderId) {
             $orderId = $request->getParam('ec_id');
             if ($this->isValueSet($orderId)) {
-                // anonymised here, before the visit is known, so that it is anonymised whatever
-                // happens to the request next. Whether the visit holds the consent that lifts it is
-                // only known later, see afterRequestProcessed()
-                // only what is recorded as an order (see EcommerceRequestProcessor) is kept: an ID such
-                // as '0' is anonymised into one, and must not then be restored as it was sent
-                if (!empty($orderId) && $this->mayConsentLiftOrderIdAnonymisation($request)) {
-                    $request->setMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID, $orderId);
-                }
-
                 $orderIdAnonymized = sha1(Common::getRandomInt() . $orderId . time() . SettingsPiwik::getSalt());
                 $request->setParam('ec_id', $orderIdAnonymized);
+
+                // Anonymised here, before the visit is known, so that it stays anonymised whatever
+                // happens to the request next. Whether the visit holds the consent that lifts it is
+                // only known later, see afterRequestProcessed().
+                //
+                // Only what is recorded as an order (see EcommerceRequestProcessor) is kept: an ID
+                // such as '0' is anonymised into one, and must not then be restored as it was sent.
+                if (!empty($orderId) && $this->mayConsentLiftOrderIdAnonymisation($request)) {
+                    $request->setMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID, [$orderIdAnonymized, $orderId]);
+                }
             }
         }
     }
@@ -113,8 +114,8 @@ class RequestProcessor extends Tracker\RequestProcessor
      */
     public function afterRequestProcessed(VisitProperties $visitProperties, Request $request)
     {
-        $orderId = $request->getMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID);
-        if (null === $orderId) {
+        $orderIds = $request->getMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID);
+        if (null === $orderIds) {
             return false;
         }
 
@@ -127,7 +128,13 @@ class RequestProcessor extends Tracker\RequestProcessor
         // without consent belongs to the visit it goes on to start, so the order stays
         // anonymised on this one
         $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
-        if (Consent::visitConsentApplies($request, $visitor, $request->getMetadata('Actions', 'action'))) {
+        [$orderIdAnonymized, $orderId] = $orderIds;
+        if (
+            // only the hash written in manipulateRequest() is undone, not what another processor
+            // may have made of the order ID since
+            $request->getParam('ec_id') === $orderIdAnonymized
+            && Consent::visitConsentApplies($request, $visitor, $request->getMetadata('Actions', 'action'))
+        ) {
             $request->setParam('ec_id', $orderId);
         }
 

@@ -282,6 +282,24 @@ class RequestProcessorTest extends IntegrationTestCase
     }
 
     /**
+     * Only the anonymisation is undone: an order ID another processor changed after it is left as
+     * that processor made it.
+     */
+    public function testAfterRequestProcessedLeavesAnOrderIdChangedSinceItWasAnonymised()
+    {
+        $this->enforcePolicyOnOptedInSite(3);
+
+        $request = $this->makeRequest(['idsite' => '3', 'ec_id' => 'baz', 'consent' => '1']);
+        $this->requestProcessor->manipulateRequest($request);
+        $request->setParam('ec_id', 'changed by another processor');
+        $request->setMetadata('CoreHome', 'isNewVisit', true);
+
+        $this->requestProcessor->afterRequestProcessed(new VisitProperties(), $request);
+
+        $this->assertSame('changed by another processor', $request->getParam('ec_id'));
+    }
+
+    /**
      * @dataProvider getOrderIdsThatAreNotKept
      */
     public function testManipulateRequestKeepsNoOrderIdThatIsNotRecordedAsSent(array $orderParams, array $expectedParams)

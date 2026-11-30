@@ -265,6 +265,21 @@ class OrderIdConsentTest extends IntegrationTestCase
     }
 
     /**
+     * The PHP and JS trackers refuse an order ID of '0', but a raw HTTP request can send one. It is
+     * recorded as an order only once anonymised into a hash, so consent must not restore it.
+     */
+    public function testAConsentingOrderWithTheOrderIdZeroStaysAnonymised(): void
+    {
+        $this->configure(true, true, []);
+
+        $this->prepareRequest('1');
+        $this->tracker->setCustomTrackingParameter('ec_id', '0');
+        Fixture::checkResponse($this->tracker->doTrackGoal(0, 10));
+
+        $this->assertOrderId(false, '0');
+    }
+
+    /**
      * The compliance page describes the setting as applying to visitors who have not consented
      * only on a site that measures consent-aware analytics.
      */
