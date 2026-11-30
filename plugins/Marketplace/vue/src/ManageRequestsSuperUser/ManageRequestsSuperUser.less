@@ -269,6 +269,14 @@
   white-space: nowrap;
 }
 
+// one width for every row's button, so Decline stays in place whichever button a row shows
+.manageRequestsSuperUser__startTrial,
+.manageRequestsSuperUser__approveAndInstall,
+.manageRequestsSuperUser__contactSales {
+  min-width: 180px;
+  text-align: center;
+}
+
 .manageRequestsSuperUser__requesterPanelCell {
   padding: 0;
 }
@@ -347,7 +355,7 @@
 }
 
 .manageRequestsSuperUser__status--declined {
-  color: @theme-color-warning;
+  color: @theme-color-danger;
 }
 
 .manageRequestsSuperUser__empty {
