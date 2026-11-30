@@ -341,7 +341,6 @@ class API extends \Piwik\Plugin\API
         $pending = [];
         foreach ($plugins as $pluginName => $plugin) {
             $pluginInfo = $pluginInfos[$pluginName] ?? null;
-            // a paid plugin's own info is fetched for its cart link, so at most once per plugin the Marketplace sells
             $cartLink = $pluginInfo !== null && empty($pluginInfo['isFree'])
                 ? $this->marketplacePlugins->getCartLinkForUsers($pluginInfo)
                 : ['url' => null, 'offersFreeTrial' => false];

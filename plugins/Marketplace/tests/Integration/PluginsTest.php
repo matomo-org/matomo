@@ -701,15 +701,10 @@ class PluginsTest extends IntegrationTestCase
     public function testGetCartLinkForUsersLinksTheVariationTheMarketplaceRecommends(): void
     {
         $this->letTheConsumerAnswerHoldingNoLicences();
-        $service = $this->service;
-        $this->service->setOnDownloadCallback(static function () use ($service) {
-            $plugin = json_decode($service->getFixtureContent('v2.0_plugins_PaidPlugin1_info.json'), true);
-            $plugin['shop']['variations'][2]['recommended'] = true;
+        $plugin = $this->getListedPlugin('v2.0_plugins_PaidPlugin1_info.json');
+        $plugin['shop']['variations'][2]['recommended'] = true;
 
-            return json_encode($plugin);
-        });
-
-        $cartLink = $this->plugins->getCartLinkForUsers(['name' => 'PaidPlugin1']);
+        $cartLink = $this->plugins->getCartLinkForUsers($plugin);
 
         self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=m&currency=EUR', $cartLink['url']);
         self::assertTrue($cartLink['offersFreeTrial']);
@@ -717,9 +712,7 @@ class PluginsTest extends IntegrationTestCase
 
     public function testGetCartLinkForUsersLinksTheCheapestVariationWithoutARecommendation(): void
     {
-        $this->service->returnFixture('v2.0_plugins_PaidPlugin1_info-license-suppressed.json');
-
-        $cartLink = $this->plugins->getCartLinkForUsers(['name' => 'PaidPlugin1']);
+        $cartLink = $this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_PaidPlugin1_info-license-suppressed.json'));
 
         self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=s&currency=EUR', $cartLink['url']);
         self::assertFalse($cartLink['offersFreeTrial']);
@@ -727,20 +720,20 @@ class PluginsTest extends IntegrationTestCase
 
     public function testGetCartLinkForUsersOffersTheTrialOfANewBundle(): void
     {
-        $this->service->returnFixture('v2.0_plugins_NewBundle1_info.json');
-
-        self::assertTrue($this->plugins->getCartLinkForUsers(['name' => 'NewBundle1'])['offersFreeTrial']);
+        self::assertTrue($this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_NewBundle1_info.json'))['offersFreeTrial']);
     }
 
-    public function testGetCartLinkForUsersFallsBackToTheListedPriceWhenThePluginInfoIsMissing(): void
+    public function testGetCartLinkForUsersDoesNotAskTheMarketplaceAgain(): void
     {
-        $this->service->throwException(new \Exception('The Marketplace cannot be reached'));
-        $plugin = json_decode($this->service->getFixtureContent('v2.0_plugins_PaidPlugin1_info.json'), true);
+        $actions = [];
+        $this->service->setOnFetchCallback(static function ($action) use (&$actions) {
+            $actions[] = $action;
+            return null;
+        });
 
-        $cartLink = $this->plugins->getCartLinkForUsers($plugin);
+        $this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_PaidPlugin1_info.json'));
 
-        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=s&currency=EUR', $cartLink['url']);
-        self::assertFalse($cartLink['offersFreeTrial']);
+        self::assertNotContains('plugins/PaidPlugin1/info', $actions);
     }
 
     public function testGetPluginInfoLeavesNonMatomoShopLinksUntouched(): void
@@ -1500,5 +1493,13 @@ class PluginsTest extends IntegrationTestCase
         return [
             'dev.forced_plugin_update_result' => null,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getListedPlugin(string $fixture): array
+    {
+        return json_decode($this->service->getFixtureContent($fixture), true);
     }
 }
