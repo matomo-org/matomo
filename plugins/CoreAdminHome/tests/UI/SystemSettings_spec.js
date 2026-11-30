@@ -30,6 +30,7 @@ describe("SystemSettings", function () {
 
     it('should load the system settings correctly', async function () {
         await page.goto(baseUrl);
+        await page.waitForNetworkIdle();
 
         expect(await screenshotPageWrap()).to.matchImage('settings');
     });
