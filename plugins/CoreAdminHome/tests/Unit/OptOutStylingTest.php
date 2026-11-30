@@ -14,10 +14,10 @@ use Piwik\Plugins\CoreAdminHome\OptOutManager;
 
 /**
  * @group CoreAdminHome
- * @group OptOutManagerTest
+ * @group OptOutStylingTest
  * @group Plugins
  */
-class OptOutManagerTest extends TestCase
+class OptOutStylingTest extends TestCase
 {
     private $backupGet;
     private $backupPost;
@@ -70,7 +70,7 @@ class OptOutManagerTest extends TestCase
     {
         $_GET['lineHeight'] = $lineHeight;
 
-        $this->expectException(\Exception::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The URL parameter lineHeight value of');
 
         $this->getStyling();

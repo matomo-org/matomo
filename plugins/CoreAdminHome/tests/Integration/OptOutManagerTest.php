@@ -88,6 +88,8 @@ class OptOutManagerTest extends IntegrationTestCase
             ['backgroundColor', 'ffff'],
             ['fontSize', '12; color: red'],
             ['fontFamily', 'Arial; color: red'],
+            ['lineHeight', '1.5; color: red'],
+            ['lineHeight', 'tall'],
         ];
     }
 }

@@ -692,7 +692,7 @@ JS;
         if ($csslineheight && (preg_match("/^[0-9]+[\.]?[0-9]*(px|pt|em|rem|%)?$/D", $csslineheight))) {
             $cssbody .= 'line-height: ' . $csslineheight . '; ';
         } elseif ($csslineheight) {
-            throw new \Exception("The URL parameter lineHeight value of '$csslineheight' is not valid. Expected value is for example '1.5', '20px' or '1.2em'.\n");
+            throw new \InvalidArgumentException("The URL parameter lineHeight value of '$csslineheight' is not valid. Expected value is for example '1.5', '20px' or '1.2em'.\n");
         }
 
         if ($cssfontcolour) {
