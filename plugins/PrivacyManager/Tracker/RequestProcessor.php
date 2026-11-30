@@ -123,31 +123,15 @@ class RequestProcessor extends Tracker\RequestProcessor
 
         $this->provideIdSiteToPrivacyManagerConfig($request);
 
-        if ($this->mayRestoreOrderId($request, Visitor::makeFromVisitProperties($visitProperties, $request))) {
+        // by the same answer as the User ID: a consent ping that lands on a visit measured
+        // without consent belongs to the visit it goes on to start, so the order stays
+        // anonymised on this one
+        $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
+        if (Consent::visitConsentApplies($request, $visitor, $request->getMetadata('Actions', 'action'))) {
             $request->setParam('ec_id', $orderId);
         }
 
         return false;
-    }
-
-    /**
-     * Whether the visit this order is recorded against holds the consent that lifts its
-     * anonymisation, by the same answer as the User ID.
-     *
-     * The exception is a consent this visit may not use at all: one reported by a request that
-     * lands on a visit measured before any was given, without being able to start a visit of its
-     * own. It belongs to the visit the next request able to start one will create, so the order
-     * stays anonymised on this one.
-     */
-    private function mayRestoreOrderId(Request $request, Visitor $visitor): bool
-    {
-        if (!Consent::visitHasConsent($request, $visitor)) {
-            return false;
-        }
-
-        return !$request->hasConsent()
-            || $request->getMetadata('CoreHome', 'isNewVisit')
-            || Consent::appliesToVisit($request, $visitor, $request->getMetadata('Actions', 'action'));
     }
 
     public function onNewVisit(VisitProperties $visitProperties, Request $request)

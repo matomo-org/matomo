@@ -57,26 +57,12 @@ class OrderIdAnonymization implements
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        // as for the campaign masking and referrer anonymisation settings: the consent-aware
-        // wording describes a site that measures consent-aware analytics, and a site that has
-        // not opted in treats every visitor the same
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingWhatItDoesConsentAware');
-        }
-
-        return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Ecommerce_OrderIdAnonymizationSettingWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        // as for the campaign masking and referrer anonymisation settings: the consent-aware
-        // wording describes a site that measures consent-aware analytics, and a site that has
-        // not opted in treats every visitor the same
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingImpactConsentAware');
-        }
-
-        return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Ecommerce_OrderIdAnonymizationSettingImpact');
     }
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
