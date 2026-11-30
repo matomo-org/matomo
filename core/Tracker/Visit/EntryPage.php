@@ -191,8 +191,9 @@ class EntryPage
      * The names a page view of the page the request was sent from is recorded under.
      *
      * A page view with the visitor's consent keeps URL parameters a compliance policy strips from
-     * one without it, so the same page can have been recorded under either of two names. Where the
-     * two are the same - wherever no policy strips anything consent lifts - there is one.
+     * one without it, so on a site measuring consent-aware analytics the same page can have been
+     * recorded under either of two names. Where the two are the same - wherever no policy strips
+     * anything consent lifts - and on any other site, there is one.
      *
      * @return string[]
      */
@@ -206,7 +207,10 @@ class EntryPage
 
         $names = [];
 
-        foreach ([false, true] as $hasConsent) {
+        // only a site measuring consent-aware analytics records a page under its consented name
+        $variants = $request->measuresConsentAwareAnalytics() ? [false, true] : [false];
+
+        foreach ($variants as $hasConsent) {
             // the same cleaning a page view applies before storing the URL, so that what is looked
             // up here is the name a page view would have written
             $cleanUrl = PageUrl::excludeQueryParametersFromUrl($url, $request->getIdSite(), [], $hasConsent);

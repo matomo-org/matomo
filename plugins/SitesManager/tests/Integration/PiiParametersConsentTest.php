@@ -48,6 +48,9 @@ class PiiParametersConsentTest extends IntegrationTestCase
     /** @var int */
     private $idSite;
 
+    /** @var int[] every site a test enforced the policy on, so that tearDown lifts it on each */
+    private $sitesWithPolicy = [];
+
     /** @var Date */
     private $testDate;
 
@@ -65,7 +68,9 @@ class PiiParametersConsentTest extends IntegrationTestCase
 
     public function tearDown(): void
     {
-        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
+        foreach (array_unique(array_merge($this->sitesWithPolicy, [$this->idSite])) as $idSite) {
+            PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $idSite);
+        }
         Cache::deleteTrackerCache();
 
         parent::tearDown();
@@ -651,6 +656,7 @@ class PiiParametersConsentTest extends IntegrationTestCase
 
     private function enforcePolicy(): void
     {
+        $this->sitesWithPolicy[] = $this->idSite;
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, $this->idSite);
         Cache::deleteTrackerCache();
     }
