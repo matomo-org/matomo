@@ -130,12 +130,13 @@ class Transport
                 'ignoreInScreenWriter' => true,
             ]);
 
-            // the details, like the reply of the mail server, are only written to the log
-            throw new PHPMailerException(
-                Piwik::translate('General_ExceptionEmailNotSent', ['core:test-email']),
-                $e->getCode(),
-                $e
-            );
+            // the details, like the reply of the mail server, are only written to the log,
+            // and only a super user can do something to see them
+            $message = Piwik::hasUserSuperUserAccess()
+                ? Piwik::translate('General_ExceptionEmailNotSentSuperUser', ['core:test-email'])
+                : Piwik::translate('General_ExceptionEmailNotSent');
+
+            throw new PHPMailerException($message, $e->getCode(), $e);
         }
     }
 

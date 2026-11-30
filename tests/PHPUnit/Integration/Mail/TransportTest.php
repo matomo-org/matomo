@@ -14,6 +14,7 @@ namespace Piwik\Tests\Integration\Mail;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
+use Piwik\Access;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\DI;
@@ -106,7 +107,10 @@ class TransportTest extends IntegrationTestCase
         yield 'password login rejected' => ['Login', 'SMTP Error: Could not authenticate.', 0];
     }
 
-    public function testReplacesTheErrorMessageForWebRequests(): void
+    /**
+     * @dataProvider getWebRequestErrorMessages
+     */
+    public function testReplacesTheErrorMessageForWebRequests(bool $asSuperUser, string $expectedMessage): void
     {
         $this->setSmtpConfig(['type' => 'Login']);
         $this->sendingError = 'SMTP Error: data not accepted. SMTP server error: DATA END command failed Detail: reply of the mail server';
@@ -115,18 +119,30 @@ class TransportTest extends IntegrationTestCase
         Common::$isCliMode = false;
         Fixture::loadAllTranslations();
 
+        Access::getInstance()->setSuperUserAccess($asSuperUser);
+
         try {
             $this->sendMail();
             $this->fail('Expected exception was not thrown');
         } catch (PHPMailerException $e) {
-            $this->assertSame('The email could not be sent. For details, enable file logging or run core:test-email.', $e->getMessage());
+            $this->assertSame($expectedMessage, $e->getMessage());
             $this->assertStringNotContainsString('reply of the mail server', $e->getMessage());
             $this->assertInstanceOf(PHPMailerException::class, $e->getPrevious());
             $this->assertSame($this->sendingError, $e->getPrevious()->getMessage());
         } finally {
             Common::$isCliMode = $isCliMode;
+            Access::getInstance()->setSuperUserAccess(true);
             Fixture::resetTranslations();
         }
+    }
+
+    /**
+     * @return iterable<string, array{bool, string}>
+     */
+    public function getWebRequestErrorMessages(): iterable
+    {
+        yield 'not a super user' => [false, 'The email could not be sent. Please contact your Matomo administrator.'];
+        yield 'super user' => [true, 'The email could not be sent. For details, enable file logging or run core:test-email.'];
     }
 
     public function testHidesTheOAuthCredentialsInTheSmtpDebugOutput(): void

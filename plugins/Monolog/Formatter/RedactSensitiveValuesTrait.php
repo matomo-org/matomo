@@ -91,14 +91,14 @@ trait RedactSensitiveValuesTrait
     {
         foreach (['message', 'file', 'backtrace'] as $key) {
             if (isset($exception[$key]) && is_string($exception[$key])) {
-                $exception[$key] = ExceptionHandler::replaceValuesForOutput($exception[$key]);
+                $exception[$key] = ExceptionHandler::redactForDisplay($exception[$key]);
             }
         }
 
         if (isset($exception['trace']) && is_array($exception['trace'])) {
             foreach ($exception['trace'] as &$frame) {
                 if (is_string($frame)) {
-                    $frame = ExceptionHandler::replaceValuesForOutput($frame);
+                    $frame = ExceptionHandler::redactForDisplay($frame);
                 }
             }
             unset($frame);

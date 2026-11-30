@@ -127,7 +127,7 @@ class ExceptionHandler
             }
         }
 
-        return self::replaceValuesForOutput($exception->getMessage());
+        return self::redactForDisplay($exception->getMessage());
     }
 
     /**
@@ -135,7 +135,7 @@ class ExceptionHandler
      *
      * The configured credentials are not looked for: replacing them would show whether a value in the text is one.
      */
-    public static function replaceValuesForOutput(string $text): string
+    public static function redactForDisplay(string $text): string
     {
         $text = self::replaceValues($text, [
             'tokenauth'   => Piwik::getCurrentUserTokenAuth(),
@@ -146,7 +146,21 @@ class ExceptionHandler
         return preg_replace("/'[^']*'@'/", "'dbuser'@'", $text) ?? $text;
     }
 
+    /**
+     * @deprecated since 6.1.0, will be removed in Matomo 7. Use redactForDebugOutput() or redactForDisplay() instead.
+     */
     public static function replaceSensitiveValues(string $message): string
+    {
+        return self::redactForDebugOutput($message);
+    }
+
+    /**
+     * Rewrites the token, the salt, the root path and the configured credentials in output that prints backtraces:
+     * development mode, PIWIK_PRINT_ERROR_BACKTRACE and the command line.
+     *
+     * For any other text shown to users or written to the log, use redactForDisplay().
+     */
+    public static function redactForDebugOutput(string $message): string
     {
         $dbConfig = Db::getDatabaseConfig();
 
@@ -198,7 +212,7 @@ class ExceptionHandler
      */
     private static function getErrorResponse($ex)
     {
-        $debugTrace = self::replaceSensitiveValues($ex->getTraceAsString());
+        $debugTrace = self::redactForDebugOutput($ex->getTraceAsString());
 
         $message = $ex->getMessage();
 

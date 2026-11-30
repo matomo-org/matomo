@@ -359,7 +359,10 @@ abstract class Db implements TransactionalDatabaseInterface
             if ('' !== $msg) {
                 throw new \Exception($msg);
             }
-            throw $e;
+
+            // the exception of the connect call holds its arguments in the backtrace
+            $code = $e->getCode();
+            throw new DbException($e->getMessage(), is_int($code) ? $code : 0);
         }
 
         $trackerConfig = Config::getInstance()->Tracker;

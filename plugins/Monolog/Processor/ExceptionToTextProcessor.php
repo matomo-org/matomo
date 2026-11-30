@@ -44,7 +44,7 @@ class ExceptionToTextProcessor
 
         $exceptionStr = sprintf(
             "%s(%d): %s",
-            ExceptionHandler::replaceValuesForOutput($exception instanceof \Throwable ? $exception->getFile() : $exception['file']),
+            ExceptionHandler::redactForDisplay($exception instanceof \Throwable ? $exception->getFile() : $exception['file']),
             $exception instanceof \Throwable ? $exception->getLine() : $exception['line'],
             $this->getStackTrace($exception)
         );
@@ -52,7 +52,7 @@ class ExceptionToTextProcessor
         if (!str_contains($record->message, '{exception}')) {
             $message = $exceptionStr;
         } else {
-            $message = str_replace('{exception}', $exceptionStr, ExceptionHandler::replaceValuesForOutput($record->message));
+            $message = str_replace('{exception}', $exceptionStr, ExceptionHandler::redactForDisplay($record->message));
         }
 
         $message .= ' [' . $this->getErrorContext() . ']';
@@ -85,7 +85,7 @@ class ExceptionToTextProcessor
             $exception,
             $this->forcePrintBacktrace || ExceptionHandler::shouldPrintBackTraceWithMessage(),
             // the log is shown in notifications and in the log viewer, so it is rewritten like a response
-            true
+            false
         );
     }
 
@@ -98,22 +98,22 @@ class ExceptionToTextProcessor
             $shouldPrintBacktrace = ExceptionHandler::shouldPrintBackTraceWithMessage();
         }
 
-        return self::formatMessageAndBacktrace($exception, $shouldPrintBacktrace, false);
+        return self::formatMessageAndBacktrace($exception, $shouldPrintBacktrace, true);
     }
 
     /**
      * @param \Throwable|array{message?: ?string, backtrace?: ?string, ...} $exception
-     * @param bool $likeAResponse Whether the text is rewritten like the message of a response, or has the configured
-     *                            credentials replaced.
+     * @param bool $forDebugOutput Whether the configured credentials are replaced in the text, or it is rewritten
+     *                             like the message of a response.
      */
-    private static function formatMessageAndBacktrace($exception, bool $shouldPrintBacktrace, bool $likeAResponse): string
+    private static function formatMessageAndBacktrace($exception, bool $shouldPrintBacktrace, bool $forDebugOutput): string
     {
-        $replaceValues = $likeAResponse
-            ? ExceptionHandler::replaceValuesForOutput(...)
-            : ExceptionHandler::replaceSensitiveValues(...);
-        $getMessage = $likeAResponse
-            ? ExceptionHandler::getMessageForResponse(...)
-            : static fn (\Throwable $e): string => $replaceValues($e->getMessage());
+        $replaceValues = $forDebugOutput
+            ? ExceptionHandler::redactForDebugOutput(...)
+            : ExceptionHandler::redactForDisplay(...);
+        $getMessage = $forDebugOutput
+            ? static fn (\Throwable $e): string => $replaceValues($e->getMessage())
+            : ExceptionHandler::getMessageForResponse(...);
 
         if (is_array($exception)) {
             $message = $replaceValues($exception['message'] ?? '');
@@ -153,7 +153,7 @@ class ExceptionToTextProcessor
             $context .= ', CLI mode: ' . (int)Common::isPhpCliMode();
             return $context;
         } catch (\Throwable $ex) {
-            return 'cannot get url or cli mode: ' . ExceptionHandler::replaceValuesForOutput($ex->getMessage());
+            return 'cannot get url or cli mode: ' . ExceptionHandler::redactForDisplay($ex->getMessage());
         }
     }
 }
