@@ -1230,6 +1230,7 @@ class CronArchiveTest extends IntegrationTestCase
         Fixture::createWebsite('2019-04-04 03:45:45');
         UsersManagerAPI::getInstance()->addUser('rangeUser', 'password', 'rangeuser@example.com');
         UsersManagerAPI::getInstance()->addUser('arrayUser', 'password', 'arrayuser@example.com');
+        UsersManagerAPI::getInstance()->setUserAccess('rangeUser', 'view', [1]);
 
         UsersManagerAPI::getInstance()->setUserPreference('rangeUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT, '1');
         UsersManagerAPI::getInstance()->setUserPreference('rangeUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT_DATE, 'last7');

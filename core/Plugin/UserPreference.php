@@ -19,8 +19,8 @@ use Piwik\Settings\FieldConfig;
  *
  * Plugins define a preference by adding a class that extends this one to their `UserPreferences` directory. The
  * class is created through the DI container, so dependencies can be injected into its constructor.
- * A value that {@link isValidValue()} does not accept is rejected when it is stored. When a stored value is not
- * accepted, the default value is read instead. Values are not converted to the type.
+ * A value that {@link isValidValue()} does not accept, or that {@link validate()} rejects, is not stored. When a
+ * stored value does not match the type, the default value is read instead. Values are not converted to the type.
  *
  * **Example**
  *
@@ -66,6 +66,17 @@ abstract class UserPreference
     public function getDefaultValue(string $userLogin)
     {
         return false;
+    }
+
+    /**
+     * Checks a value before it is stored, after it matched the type. Throw an exception to reject it, for example a
+     * `Piwik\Http\BadRequestException`. Stored values are not checked again when they are read.
+     *
+     * @param mixed $value A value that matches the type.
+     * @param string $userLogin The user the value is stored for, not necessarily the current user.
+     */
+    public function validate($value, string $userLogin): void
+    {
     }
 
     /**
