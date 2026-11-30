@@ -37,7 +37,7 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 
     public function testExecuteReturnsOkWhenExactlyTheMinimumIsLeft()
     {
-        $results = $this->makeCheck(CacheDiskSpaceCheck::MIN_FREE_SPACE_MB * 1024 * 1024)->execute();
+        $results = $this->makeCheck(104857600)->execute();
 
         $this->assertSame(DiagnosticResult::STATUS_OK, $results[0]->getStatus());
     }
@@ -70,9 +70,10 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 
     public function testExecuteReturnsWarningWhenJustBelowTheMinimumIsLeft()
     {
-        $results = $this->makeCheck(CacheDiskSpaceCheck::MIN_FREE_SPACE_MB * 1024 * 1024 - 1)->execute();
+        $results = $this->makeCheck(104857599)->execute();
 
         $this->assertSame(DiagnosticResult::STATUS_WARNING, $results[0]->getStatus());
+        $this->assertStringStartsWith('99.9 M<br />', $results[0]->getItems()[0]->getComment());
     }
 
     public function testExecuteReturnsWarningWhenNoSpaceIsLeft()
@@ -96,15 +97,18 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 
     public function testExecuteReadsRealDiskSpaceOfAnExistingDirectory()
     {
+        $freeBytes = @disk_free_space(sys_get_temp_dir());
+        if ($freeBytes === false) {
+            $this->markTestSkipped('Free disk space cannot be determined on this system.');
+        }
+
         $check = new CacheDiskSpaceCheck($this->makeTranslator(), sys_get_temp_dir());
 
         $results = $check->execute();
 
-        if (empty($results)) {
-            $this->markTestSkipped('Free disk space cannot be determined on this system.');
-        }
-
-        $this->assertContains($results[0]->getStatus(), array(DiagnosticResult::STATUS_OK, DiagnosticResult::STATUS_WARNING));
+        $expectedStatus = $freeBytes >= 104857600 ? DiagnosticResult::STATUS_OK : DiagnosticResult::STATUS_WARNING;
+        $this->assertCount(1, $results);
+        $this->assertSame($expectedStatus, $results[0]->getStatus());
     }
 
     private function makeCheck($freeBytes, $cachePath = '/tmp/cache/'): CacheDiskSpaceCheck

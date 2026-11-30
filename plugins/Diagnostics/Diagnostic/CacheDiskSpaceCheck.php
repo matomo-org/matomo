@@ -53,8 +53,11 @@ class CacheDiskSpaceCheck implements Diagnostic
             return array(DiagnosticResult::singleResult($label, DiagnosticResult::STATUS_OK));
         }
 
+        // round down so a value just below the threshold is never displayed as the threshold itself
+        $megabyte = 1024 * 1024;
+        $displayedBytes = floor($freeBytes / $megabyte * 10) / 10 * $megabyte;
         $formatter = new Formatter();
-        $freeSpace = $formatter->getPrettySizeFromBytes($freeBytes, null, 1);
+        $freeSpace = $formatter->getPrettySizeFromBytes($displayedBytes, null, 1);
         $comment = sprintf(
             '%s<br />%s',
             $freeSpace,
