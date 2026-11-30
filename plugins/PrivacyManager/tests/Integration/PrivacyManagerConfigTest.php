@@ -15,7 +15,7 @@ use Piwik\Plugins\PrivacyManager\API;
 use Piwik\Plugins\PrivacyManager\ReferrerAnonymizer;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
-use Piwik\Tracker\Cache;
+use Piwik\Tracker\Cache as TrackerCache;
 
 /**
  * @group Plugins
@@ -232,6 +232,31 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
         $this->assertSame(ReferrerAnonymizer::EXCLUDE_QUERY, $this->config->getConfiguredValue('anonymizeReferrer'));
     }
 
+    /**
+     * A tracker cache written before the configured value was kept in it says nothing about what
+     * the admin chose, so the enforced value stands: falling back to the setting's default could
+     * be less strict than what the admin chose themselves.
+     */
+    public function testGetConfiguredValueKeepsTheEnforcedValueWhereTheCacheLacksTheConfiguredOne()
+    {
+        $idSite = Fixture::createWebsite('2024-01-01 00:00:00');
+
+        $siteCache = TrackerCache::getCacheWebsiteAttributes($idSite);
+        $siteCache['PrivacyManager.anonymizeReferrer'] = ReferrerAnonymizer::EXCLUDE_ALL;
+        unset($siteCache['PrivacyManager.anonymizeReferrerConfiguredValue']);
+        TrackerCache::$cache->save($idSite, $siteCache);
+
+        // written before the configured value was kept, the general cache lacks it too
+        $generalCache = TrackerCache::getCacheGeneral();
+        unset($generalCache['PrivacyManager.anonymizeReferrerConfiguredValue']);
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $config = new PrivacyManagerConfig($idSite);
+
+        $this->assertSame(ReferrerAnonymizer::EXCLUDE_ALL, $config->getConfiguredValue('anonymizeReferrer'));
+        $this->assertFalse($config->isConfiguredValueOverriddenByPolicy());
+    }
+
     public function testGetConfiguredValueOfTheOrderIdAnonymisationIgnoresThePolicy()
     {
         API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
@@ -260,26 +285,15 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
      * A tracker cache written before the configured value was cached in it says nothing about
      * what the admin configured, so the enforced value stands.
      */
-    public function testGetConfiguredValueFallsBackToTheEnforcedValueWhenItIsNotCached()
+    public function testGetConfiguredOrderIdAnonymisationFallsBackToTheEnforcedValueWhenItIsNotCached()
     {
         API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
 
-        $generalCache = Cache::getCacheGeneral();
+        $generalCache = TrackerCache::getCacheGeneral();
         unset($generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
-        Cache::setCacheGeneral($generalCache);
+        TrackerCache::setCacheGeneral($generalCache);
 
         $this->assertTrue($this->config->getConfiguredValue('anonymizeOrderId'));
-    }
-
-    public function testGetConfiguredReferrerAnonymisationFallsBackToTheEnforcedValueWhenItIsNotCached()
-    {
-        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
-
-        $generalCache = Cache::getCacheGeneral();
-        unset($generalCache['PrivacyManager.anonymizeReferrerConfiguredValue']);
-        Cache::setCacheGeneral($generalCache);
-
-        $this->assertSame(ReferrerAnonymizer::EXCLUDE_PATH, $this->config->getConfiguredValue('anonymizeReferrer'));
     }
 
     public function testGetConfiguredValueRejectsASettingItIsNotCachedFor()
