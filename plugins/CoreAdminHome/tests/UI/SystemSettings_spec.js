@@ -37,6 +37,7 @@ describe("SystemSettings", function () {
     it('should display compliance info for policy controlled settings', async function () {
         await setCnilPolicyEnforced(true);
         await page.goto(baseUrl);
+        await page.waitForNetworkIdle();
         await setCnilPolicyEnforced(false);
 
         expect(await screenshotPageWrap()).to.matchImage('compliance_info');
