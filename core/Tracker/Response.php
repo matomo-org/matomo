@@ -14,6 +14,7 @@ use Piwik\Common;
 use Piwik\Config;
 use Piwik\ExceptionHandler;
 use Piwik\Profiler;
+use Piwik\Request as PiwikRequest;
 use Piwik\Timer;
 use Piwik\Tracker;
 use Piwik\Tracker\Db as TrackerDb;
@@ -116,6 +117,36 @@ class Response
         }
     }
 
+    /**
+     * Outputs the tracking image for a GET request that doesn't disable it, so a tracking pixel doesn't
+     * show a broken image even if the request failed before a tracking handler could answer it.
+     *
+     * @internal
+     */
+    public function outputTrackingImage(Tracker $tracker): void
+    {
+        if (!$this->isHttpGetRequest() || $this->isImageDisabled()) {
+            return;
+        }
+
+        $this->outputApiResponse($tracker);
+    }
+
+    /**
+     * Writes a server error that no tracking handler answered to PHP's error log, as outputException() does.
+     *
+     * @internal
+     */
+    public function logServerErrorToErrorLog(Throwable $e): void
+    {
+        $this->logExceptionToErrorLog($e);
+    }
+
+    private function isImageDisabled(): bool
+    {
+        return PiwikRequest::fromRequest()->getStringParameter('send_image', '') === '0';
+    }
+
     private function outputAccessControlHeaders()
     {
         if (!$this->isHttpGetRequest()) {
@@ -148,17 +179,16 @@ class Response
             return;
         }
 
-        if ($this->hasAlreadyPrintedOutput()) {
+        // eg QueuedTracking sends the response before it processes the queue
+        if ($this->hasAlreadyPrintedOutput() || (!Common::isPhpCliMode() && headers_sent())) {
             return;
         }
-
-        $request = $_GET + $_POST;
 
         if ($this->isHttpGetRequest()) {
             Common::sendHeader('Cache-Control: no-store');
         }
 
-        if (array_key_exists('send_image', $request) && $request['send_image'] === '0') {
+        if ($this->isImageDisabled()) {
             if (!$this->keepResponseCode) {
                 Common::sendResponseCode(204);
             }
