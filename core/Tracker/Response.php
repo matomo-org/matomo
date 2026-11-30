@@ -12,11 +12,13 @@ namespace Piwik\Tracker;
 use Exception;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\ExceptionHandler;
 use Piwik\Profiler;
 use Piwik\Timer;
 use Piwik\Tracker;
 use Piwik\Tracker\Db as TrackerDb;
 use Piwik\Url;
+use Throwable;
 
 class Response
 {
@@ -61,6 +63,11 @@ class Response
 
         if ($this->keepResponseCode) {
             Common::sendResponseCode($statusCode);
+        }
+
+        // only server errors, so rejected requests don't bury them
+        if ($statusCode >= 500) {
+            $this->logExceptionToErrorLog($e);
         }
 
         if ($tracker->isDebugModeEnabled()) {
@@ -234,14 +241,19 @@ class Response
         return $e->getMessage();
     }
 
-    /**
-     * @deprecated since Matomo 6.1.0, no longer called and will be removed in Matomo 7. Tracker errors are
-     *             logged by {@link Handler::onException()} through the configured log writers.
-     */
     protected function logExceptionToErrorLog($e)
     {
         $hostname = Url::getRFCValidHostname();
         $hostStr = $hostname ? "[$hostname]" : '-';
-        error_log(sprintf("$hostStr Error in Matomo (tracker): %s", str_replace("\n", " ", $this->getMessageFromException($e))));
+        $message = $this->getMessageFromException($e);
+
+        try {
+            // masked like the log writers mask it
+            $message = ExceptionHandler::replaceSensitiveValues($message);
+        } catch (Throwable) {
+            // the config may be what failed; keep getMessageFromException()'s masking
+        }
+
+        error_log(sprintf("$hostStr Error in Matomo (tracker): %s", str_replace("\n", " ", $message)));
     }
 }

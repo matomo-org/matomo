@@ -39,6 +39,11 @@ class Response extends Tracker\Response
         $this->isExceptionOutput = true;
         Common::sendResponseCode($statusCode);
 
+        // only server errors, so rejected requests don't bury them
+        if ($statusCode >= 500) {
+            $this->logExceptionToErrorLog($e);
+        }
+
         $result = $this->formatException($tracker, $e);
 
         echo json_encode($result);

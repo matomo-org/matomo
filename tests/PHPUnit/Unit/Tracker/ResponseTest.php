@@ -18,12 +18,9 @@ use Exception;
 
 class TestResponse extends Response
 {
-    public $numErrorLogWrites = 0;
-
     protected function logExceptionToErrorLog($e)
     {
         // prevent console from outputting the error_log message
-        $this->numErrorLogWrites++;
     }
 
     public function getMessageFromException($e)
@@ -61,23 +58,55 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @dataProvider getStatusCodes
+     * @dataProvider getStatusCodesAndErrorLogWrites
      */
-    public function testOutputExceptionShouldNotWriteToPhpErrorLog(int $statusCode)
+    public function testOutputExceptionShouldWriteOnlyServerErrorsToPhpErrorLog(int $statusCode, bool $isWritten)
     {
+        $response = new Response();
         $tracker = $this->getTracker();
-        $this->response->init($tracker);
-        $this->response->outputException($tracker, new Exception('My Custom Message'), $statusCode);
+        $response->init($tracker);
 
-        Fixture::checkResponse($this->response->getOutput());
-        $this->assertSame(0, $this->response->numErrorLogWrites);
+        $errorLog = $this->captureErrorLog(function () use ($response, $tracker, $statusCode) {
+            $response->outputException($tracker, new Exception('My Custom Message'), $statusCode);
+        });
+        $response->getOutput();
+
+        if ($isWritten) {
+            $this->assertStringContainsString('Error in Matomo (tracker): My Custom Message', $errorLog);
+        } else {
+            $this->assertSame('', $errorLog);
+        }
     }
 
-    public function getStatusCodes(): iterable
+    public function testOutputExceptionShouldMaskSensitiveValuesInPhpErrorLog()
     {
-        yield 'bad request' => [400];
-        yield 'forbidden' => [403];
-        yield 'server error' => [500];
+        $previousPassword = Config::getInstance()->database['password'];
+        Config::getInstance()->database['password'] = 'mySecretDbPassword';
+
+        $response = new Response();
+        $tracker = $this->getTracker();
+        $response->init($tracker);
+
+        try {
+            $errorLog = $this->captureErrorLog(function () use ($response, $tracker) {
+                $response->outputException($tracker, new Exception('Failed with mySecretDbPassword'), 500);
+            });
+        } finally {
+            Config::getInstance()->database['password'] = $previousPassword;
+        }
+        $response->getOutput();
+
+        $this->assertStringContainsString('Failed with dbpass', $errorLog);
+        $this->assertStringNotContainsString('mySecretDbPassword', $errorLog);
+    }
+
+    public function getStatusCodesAndErrorLogWrites(): iterable
+    {
+        yield 'bad request' => [400, false];
+        yield 'unauthorized' => [401, false];
+        yield 'forbidden' => [403, false];
+        yield 'server error' => [500, true];
+        yield 'service unavailable' => [503, true];
     }
 
     public function testOutputExceptionShouldOutputDebugMessageIfEnabled()
@@ -311,6 +340,21 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
 
         // Compare the hash of the response with the file hash
         $this->assertSame($md5Response, $md5File);
+    }
+
+    private function captureErrorLog(callable $callback): string
+    {
+        $errorLogFile = tempnam(sys_get_temp_dir(), 'tracker_error_log');
+        $previousErrorLog = ini_set('error_log', $errorLogFile);
+
+        try {
+            $callback();
+
+            return (string) file_get_contents($errorLogFile);
+        } finally {
+            ini_set('error_log', (string) $previousErrorLog);
+            unlink($errorLogFile);
+        }
     }
 
     private function getSentStatusLines(): array

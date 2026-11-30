@@ -48,21 +48,38 @@ class ResponseTest extends UnitTestCase
     }
 
     /**
-     * @dataProvider getStatusCodes
+     * @dataProvider getStatusCodesAndErrorLogWrites
      */
-    public function testOutputExceptionShouldNotWriteToPhpErrorLog(int $statusCode)
+    public function testOutputExceptionShouldWriteOnlyServerErrorsToPhpErrorLog(int $statusCode, bool $isWritten)
     {
-        $this->response->expects($this->never())->method('logExceptionToErrorLog');
+        // the output goes to the buffer setUp() started
+        $response = new Response();
 
-        $this->response->outputException($this->getTrackerWithCountedRequests(), new Exception('My Custom Message'), $statusCode);
-        $this->response->getOutput();
+        $errorLogFile = tempnam(sys_get_temp_dir(), 'tracker_error_log');
+        $previousErrorLog = ini_set('error_log', $errorLogFile);
+        try {
+            $response->outputException($this->getTrackerWithCountedRequests(), new Exception('My Custom Message'), $statusCode);
+            $errorLog = (string) file_get_contents($errorLogFile);
+        } finally {
+            ini_set('error_log', (string) $previousErrorLog);
+            unlink($errorLogFile);
+        }
+        $response->getOutput();
+
+        if ($isWritten) {
+            $this->assertStringContainsString('Error in Matomo (tracker): My Custom Message', $errorLog);
+        } else {
+            $this->assertSame('', $errorLog);
+        }
     }
 
-    public function getStatusCodes(): iterable
+    public function getStatusCodesAndErrorLogWrites(): iterable
     {
-        yield 'bad request' => [400];
-        yield 'forbidden' => [403];
-        yield 'server error' => [500];
+        yield 'bad request' => [400, false];
+        yield 'unauthorized' => [401, false];
+        yield 'forbidden' => [403, false];
+        yield 'server error' => [500, true];
+        yield 'service unavailable' => [503, true];
     }
 
     public function testOutputExceptionShouldOutputDebugMessageIfEnabled()

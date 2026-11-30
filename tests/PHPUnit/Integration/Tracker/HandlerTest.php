@@ -215,6 +215,33 @@ class HandlerTest extends IntegrationTestCase
         $this->assertSame('MyMessage', $this->response->exception->getMessage());
     }
 
+    /**
+     * @dataProvider getExceptionsWithLogLevel
+     */
+    public function testOnExceptionShouldLogServerErrorsAsErrorAndClientErrorsAsDebug(Exception $exception, string $level)
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method($level);
+        $logger->expects($this->never())->method($level === 'error' ? 'debug' : 'error');
+        StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
+
+        $handler = new Handler();
+        $handler->setResponse($this->response);
+        $handler->onException($this->tracker, $this->requestSet, $exception);
+    }
+
+    public function getExceptionsWithLogLevel(): iterable
+    {
+        yield 'unknown website' => [new UnexpectedWebsiteFoundException('unknown site'), 'debug'];
+        yield 'invalid parameter' => [new InvalidRequestParameterException('invalid'), 'debug'];
+        yield 'no access, unauthorized' => [new NoAccessException('no token', 401), 'debug'];
+        yield 'no access, forbidden' => [new NoAccessException('no access', 403), 'debug'];
+        yield 'http code exception, client error' => [new ThingNotFoundException('not found'), 'debug'];
+        yield 'http code exception, server error' => [new BadRequestException('later', 503), 'error'];
+        yield 'plugin deactivated' => [new PluginDeactivatedException('Goals'), 'error'];
+        yield 'generic exception' => [new Exception('failed'), 'error'];
+    }
+
     public function testOnExceptionShouldNotRethrowExceptionToExitTrackerImmediately()
     {
         self::expectNotToPerformAssertions();
