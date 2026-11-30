@@ -1142,9 +1142,10 @@ class CronArchive
 
         foreach ($dates as $date) {
             try {
-                PeriodFactory::build('range', $date);
+                // a range only parses its date when first used
+                PeriodFactory::build('range', $date)->getDateStart();
             } catch (\Exception $ex) {
-                $this->logger->debug("  Found invalid range date in [General] archiving_custom_ranges: {date}", ['date' => $date]);
+                $this->logger->debug("  Found invalid range date in [General] archiving_custom_ranges or a user's default report date: {date}", ['date' => $date]);
                 continue;
             }
 
@@ -1612,18 +1613,16 @@ class CronArchive
             $cache = $this->loadCustomDateRangeToPreProcess();
         }
 
-        if (empty($cache[$idSite])) {
-            $cache[$idSite] = [];
-        }
+        $dates = $cache[$idSite] ?? [];
 
+        // config ranges are read on every call, so they must not be added to the static cache
         $customRanges = array_filter(Config::getInstance()->General['archiving_custom_ranges']);
 
         if (!empty($customRanges)) {
-            $cache[$idSite] = array_merge($cache[$idSite], $customRanges);
+            $dates = array_merge($dates, $customRanges);
         }
 
-        $dates = array_unique($cache[$idSite]);
-        return $dates;
+        return array_unique($dates);
     }
 
     /**
