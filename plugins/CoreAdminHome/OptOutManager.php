@@ -235,7 +235,8 @@ class OptOutManager
         $settings = array_merge($settings, $this->getTranslations());
         $settingsString = 'var settings = ' . json_encode($settings) . ';';
 
-        $styleSheet = $this->optOutStyling($fontSize, $fontColor, $fontFamily, $backgroundColor, true);
+        // The embed code generator has no line height option, so an unrelated request parameter must not leak into it
+        $styleSheet = $this->optOutStyling($fontSize, $fontColor, $fontFamily, $backgroundColor, true, '');
 
         $code = <<<HTML
 <div id="matomo-opt-out" style=""></div>
