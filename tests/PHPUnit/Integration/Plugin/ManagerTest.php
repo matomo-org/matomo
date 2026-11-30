@@ -121,7 +121,8 @@ class ManagerTest extends IntegrationTestCase
         foreach ($this->manager->getLoadedPlugins() as $plugin) {
             $hooks = $plugin->registerEvents();
             foreach ($hooks as $hook => $callback) {
-                if (0 === strpos($hook, 'Controller.')) {
+                // Controller.$module.$action(.end) hooks name a controller method, Controller.triggerAdminNotifications doesn't
+                if (0 === strpos($hook, 'Controller.') && substr_count($hook, '.') >= 2) {
                     list($controller, $module, $action) = explode('.', $hook);
 
                     try {

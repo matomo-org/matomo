@@ -701,6 +701,9 @@ show_update_notification_to_superusers_only = 0
 ; notifications to hide, by ID. Only some notifications can be hidden, e.g. the warning about the PHP security
 ; advisory of 2026-10-21, when your Linux distribution has backported the fix without changing the PHP version number:
 ;disabled_notifications[] = PhpSecurityAdvisory_2026_10_21
+;
+; or the Microsoft 365 SMTP password login warning, when you don't send emails through Microsoft 365 with a password:
+;disabled_notifications[] = SmtpBasicAuthRetirementMicrosoft
 
 ; Set to 1 if you're using https on your Matomo server and Matomo can't detect it,
 ; e.g., a reverse proxy using https-to-http, or a web server that doesn't
