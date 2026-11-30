@@ -173,7 +173,7 @@ class Access
 
         $isApiRequest = Request::isApiHttpRequest();
         $apiMethod = Request::getMethodIfApiRequest(null);
-        $isGetApiRequest = !empty($apiMethod) && 1 === substr_count($apiMethod, '.') && strpos($apiMethod, '.get') > 0;
+        $isGetApiRequest = self::isReadOnlyGetApiMethod($apiMethod);
 
         $token = StaticContainer::get(AuthenticationToken::class);
 
@@ -210,6 +210,23 @@ class Access
         }
 
         return true;
+    }
+
+    /**
+     * Whether the given API method is treated as read-only, which allows a session token to authenticate
+     * a request even when the token_auth was sent in the URL (GET).
+     *
+     * `API.getBulkRequest` is excluded: its name starts with "get", but it runs arbitrary nested API methods
+     * in the same authentication context, so the name says nothing about whether the request is read-only.
+     */
+    private static function isReadOnlyGetApiMethod(?string $apiMethod): bool
+    {
+        if (empty($apiMethod) || 1 !== substr_count($apiMethod, '.') || strpos($apiMethod, '.get') <= 0) {
+            return false;
+        }
+
+        // module and method names are resolved case-insensitively, and whitespace in them is ignored
+        return strtolower((string) preg_replace('/\s+/', '', $apiMethod)) !== 'api.getbulkrequest';
     }
 
     /**
