@@ -372,10 +372,11 @@ class RawLogDao
             // Insert query would be: INSERT IGNORE INTO [temp_table] VALUES (X),(Y),(Z) depending on the amount of fields requested per row
             for ($i = $start; $i <= $finish; $i += $insertIntoTempIterationStep) {
                 $currentParams = array($i, $i + $insertIntoTempIterationStep);
-                $result        = Db::fetchAll($sql, $currentParams);
-                // Now we loop over the result set of max $insertIntoTempIterationStep rows and create insert queries
+                // Read row by row: an id range can hold many more rows than $insertIntoTempIterationStep when the id
+                // column is idvisit, and fetching them all at once builds a PHP array for every one of them.
+                $result        = Db::query($sql, $currentParams);
                 $keepValues = [];
-                foreach ($result as $row) {
+                while ($row = $result->fetch()) {
                      $keepValues = array_merge($keepValues, array_filter(array_values($row), "is_numeric"));
                     if (count($keepValues) >= 1000) {
                         $insert = 'INSERT IGNORE INTO ' . $tempTableName . ' VALUES (';
