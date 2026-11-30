@@ -21,7 +21,6 @@ use Piwik\Plugins\DevicesDetection\Reports\GetModel;
 use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
 use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
-use Piwik\Plugins\PrivacyManager\Settings\CampaignParameterValuesMasked;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareAnalyticsSetting;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
@@ -76,6 +75,9 @@ class DeviceConsentTest extends IntegrationTestCase
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSiteOther);
         $this->setForcedCookielessTracking(false);
+        DeviceModelDetectionDisabled::setEnforced(null, $this->idSite);
+        OnlyMajorVersions::setEnforced(null, $this->idSite);
+        ConsentAwareAnalyticsSetting::setEnabled(false);
         unset($_GET['idSite']);
         Cache::deleteTrackerCache();
 
@@ -105,6 +107,8 @@ class DeviceConsentTest extends IntegrationTestCase
         yield 'empty consent' => ['', self::RESTRICTED];
         yield 'consent=true' => ['true', self::RESTRICTED];
         yield 'consent=2' => ['2', self::RESTRICTED];
+        yield 'consent= 1' => [' 1', self::RESTRICTED];
+        yield 'consent=1.0' => ['1.0', self::RESTRICTED];
     }
 
     public function testAConsentFlagSentAsAnArrayIsNotConsent(): void
@@ -119,47 +123,220 @@ class DeviceConsentTest extends IntegrationTestCase
     }
 
     /**
-     * Baseline: the feature is opt-in per site. A site that has not opted in behaves exactly as it
-     * does today, whether or not a request reports consent.
+     * Every combination of what withholds device details from the site, whether the site measures
+     * consent, and how consent reaches the visit.
      *
-     * @dataProvider getConsentFlags
+     * A column is withheld from a visit while something withholds it from the site and the visit
+     * holds no consent the site measures. Consent is measured where consent-aware analytics is on
+     * for the site or the instance and cookieless tracking is not forced. Consent on the arrival
+     * page fills in the visit; consent after navigating starts a visit of its own wherever
+     * something is withheld for consent to lift.
+     *
+     * @dataProvider getTrackingStates
      */
-    public function testConsentHasNoEffectForASiteThatHasNotOptedIn(?string $consent): void
+    public function testEachStateStoresWhatItsRestrictionsAndConsentAllow(string $restriction, string $measurement, string $scenario): void
     {
-        $this->setConsentAwareAnalytics($this->idSite, false);
-        $this->enforcePolicy();
+        $this->applyRestriction($restriction);
+        $this->applyMeasurement($measurement);
 
-        $this->trackPageView($consent);
+        $restrictsModel = in_array($restriction, ['policy', 'model', 'both'], true);
+        $restrictsVersions = in_array($restriction, ['policy', 'versions', 'both'], true);
+        $measured = in_array($measurement, ['site', 'instance'], true);
 
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns());
+        $withheld = $this->columns($restrictsModel, $restrictsVersions);
+        $consented = $this->columns($restrictsModel && !$measured, $restrictsVersions && !$measured);
+        $recorded = $measured ? '1' : '';
+
+        switch ($scenario) {
+            case 'new visit with consent':
+                $this->trackPageView('1', 'landing');
+                $expected = [[$consented, $recorded]];
+                break;
+            case 'new visit without consent':
+                $this->trackPageView(null, 'landing');
+                $expected = [[$withheld, '']];
+                break;
+            case 'consent on the arrival page':
+                $this->trackPageView(null, 'landing');
+                $this->trackPageView('1', 'landing');
+                $expected = [[$consented, $recorded]];
+                break;
+            default:
+                $this->trackPageView(null, 'landing');
+                $this->trackPageView(null, 'other');
+                $this->trackPageView('1', 'other');
+                $expected = $measured && 'none' !== $restriction
+                    ? [[$withheld, ''], [$consented, '1']]
+                    : [[$withheld, $recorded]];
+        }
+
+        $this->assertVisits($expected);
+    }
+
+    public function getTrackingStates(): iterable
+    {
+        $restrictions = ['none', 'policy', 'model', 'versions', 'both'];
+        $measurements = ['off', 'site', 'instance', 'site, cookieless forced'];
+        $scenarios = [
+            'new visit with consent',
+            'new visit without consent',
+            'consent on the arrival page',
+            'consent after navigating',
+        ];
+
+        foreach ($restrictions as $restriction) {
+            foreach ($measurements as $measurement) {
+                foreach ($scenarios as $scenario) {
+                    yield "$restriction / $measurement / $scenario" => [$restriction, $measurement, $scenario];
+                }
+            }
+        }
     }
 
     /**
-     * Baseline: consent arriving on the arrival page of a site that has not opted in changes
-     * nothing about the visit.
+     * Anything that names the arrival page brings consent to the visit there. Once the visitor has
+     * moved on, only an interaction - a page view or a site search - can start a consented visit;
+     * anything else leaves the visit as it was, because it cannot start one and the visit it lands
+     * on was measured without consent.
+     *
+     * @dataProvider getConsentingActions
      */
-    public function testConsentOnTheArrivalPageHasNoEffectForASiteThatHasNotOptedIn(): void
+    public function testConsentSentWithAnotherActionCountsOnlyOnTheArrivalPage(string $kind, bool $movedOn): void
     {
-        $this->setConsentAwareAnalytics($this->idSite, false);
         $this->enforcePolicy();
 
         $this->trackPageView(null, 'landing');
-        $this->trackPageView('1', 'landing');
+        if ($movedOn) {
+            $this->trackPageView(null, 'other');
+        }
 
-        $this->assertSame(1, $this->countVisits());
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns());
+        $this->trackAction($kind, '1', $movedOn ? 'other' : 'landing');
+
+        if (!$movedOn) {
+            $this->assertVisits([[self::FULL, '1']]);
+        } elseif ('site search' === $kind) {
+            $this->assertVisits([[self::RESTRICTED, ''], [self::FULL, '1']]);
+        } else {
+            $this->assertVisits([[self::RESTRICTED, '']]);
+        }
+    }
+
+    public function getConsentingActions(): iterable
+    {
+        foreach (['ping', 'event', 'download', 'outlink', 'site search', 'content impression', 'goal'] as $kind) {
+            yield "$kind on the arrival page" => [$kind, false];
+            yield "$kind after moving on" => [$kind, true];
+        }
     }
 
     /**
-     * Baseline: where no policy is enforced, everything is detected for every visitor, as today.
-     *
-     * @dataProvider getConsentFlags
+     * @dataProvider getBulkScenarios
      */
-    public function testEverythingIsDetectedWhenNoPolicyIsEnforced(?string $consent): void
+    public function testConsentInABulkRequestCountsAsItWouldSentAlone(bool $movedOn, array $expected): void
     {
-        $this->trackPageView($consent);
+        $this->enforcePolicy();
+        $this->tracker->enableBulkTracking();
 
-        $this->assertSame(self::FULL, $this->fetchDeviceColumns());
+        $this->queuePageView(null, 'landing');
+        if ($movedOn) {
+            $this->queuePageView(null, 'other');
+        }
+        $this->queuePageView('1', $movedOn ? 'other' : 'landing');
+
+        Fixture::checkBulkTrackingResponse($this->tracker->doBulkTrack());
+
+        $this->assertVisits($expected);
+    }
+
+    public function getBulkScenarios(): iterable
+    {
+        yield 'consent on the arrival page' => [false, [[self::FULL, '1']]];
+        yield 'consent after navigating' => [true, [[self::RESTRICTED, ''], [self::FULL, '1']]];
+    }
+
+    /**
+     * A request matched to the visit can describe another device than the one the visit was
+     * measured from. Its details are not mixed into the visit: consent is recorded, and what was
+     * withheld stays withheld. The same device on the arrival page is filled in (see the matrix).
+     */
+    public function testConsentFromAnotherDeviceDoesNotFillInTheVisit(): void
+    {
+        $this->enforcePolicy();
+
+        $this->trackPageView(null, 'landing');
+        $browser = $this->fetchVisitColumn('config_browser_name');
+
+        $this->setClientHintsForDifferentDevice();
+        $this->trackPageView('1', 'landing');
+
+        $this->assertVisits([[self::RESTRICTED, '1']]);
+        $this->assertSame($browser, $this->fetchVisitColumn('config_browser_name'));
+    }
+
+    /**
+     * What a visit stored before the policy was enforced is not restricted afterwards. Enforcing the
+     * policy changes how the visitor is recognised, so later requests may start a visit of their
+     * own; that one is measured under the policy, and consent on its arrival page fills it in.
+     */
+    public function testAPolicyEnforcedPartWayThroughAVisitDoesNotRestrictWhatItHolds(): void
+    {
+        $this->trackPageView(null, 'landing');
+        $this->enforcePolicy();
+
+        $this->trackPageView(null, 'landing');
+        $this->assertSame(self::FULL, $this->fetchDeviceColumns(0));
+
+        $this->trackPageView('1', 'landing');
+        $this->assertSame(self::FULL, $this->fetchDeviceColumns(0));
+
+        $latest = $this->countVisits() - 1;
+        $this->assertSame(self::FULL, $this->fetchDeviceColumns($latest));
+        $this->assertSame('1', (string) $this->fetchVisitColumn('consent', $latest));
+    }
+
+    /**
+     * Consent is not measured once cookieless tracking is forced, so it fills in nothing from then
+     * on, on any visit.
+     */
+    public function testForcingCookielessTrackingPartWayThroughAVisitStopsConsentFillingItIn(): void
+    {
+        $this->enforcePolicy();
+
+        $this->trackPageView(null, 'landing');
+        $this->setForcedCookielessTracking(true);
+        $this->trackPageView('1', 'landing');
+
+        for ($offset = 0; $offset < $this->countVisits(); $offset++) {
+            $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns($offset));
+            $this->assertSame('', (string) $this->fetchVisitColumn('consent', $offset));
+        }
+    }
+
+    public function testForcingCookielessTrackingPartWayThroughAConsentedVisitKeepsWhatItHolds(): void
+    {
+        $this->enforcePolicy();
+
+        $this->trackPageView('1', 'landing');
+        $this->setForcedCookielessTracking(true);
+        $this->trackPageView(null, 'landing');
+
+        $this->assertSame(self::FULL, $this->fetchDeviceColumns(0));
+    }
+
+    /**
+     * Once the policy is lifted nothing is withheld for consent to lift, so the consent is recorded
+     * but the visit is not detected again: it keeps what it was measured with.
+     */
+    public function testLiftingThePolicyPartWayThroughAVisitRecordsConsentWithoutDetectingAgain(): void
+    {
+        $this->enforcePolicy();
+
+        $this->trackPageView(null, 'landing');
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
+        Cache::deleteTrackerCache();
+        $this->trackPageView('1', 'landing');
+
+        $this->assertVisits([[self::RESTRICTED, '1']]);
     }
 
     public function getConsentFlags(): iterable
@@ -167,85 +344,6 @@ class DeviceConsentTest extends IntegrationTestCase
         yield 'consent=1' => ['1'];
         yield 'no flag' => [null];
         yield 'consent=0' => ['0'];
-    }
-
-    public function testConsentHasNoEffectWhenCookielessTrackingIsForced(): void
-    {
-        $this->enforcePolicy();
-        $this->setForcedCookielessTracking(true);
-
-        $this->trackPageView('1');
-
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns());
-    }
-
-    /**
-     * Consent given while the visitor is still on their arrival page continues the same visit, and
-     * what was withheld for it is detected from the request that brought the consent.
-     */
-    public function testConsentOnTheArrivalPageReplacesWhatWasWithheldFromTheVisit(): void
-    {
-        $this->enforcePolicy();
-
-        $this->trackPageView(null, 'landing');
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns());
-
-        $this->trackPageView('1', 'landing');
-
-        $this->assertSame(1, $this->countVisits(), 'consent on the arrival page continues the visit');
-        $this->assertSame('1', (string) $this->fetchVisitColumn('consent'));
-        $this->assertSame(self::FULL, $this->fetchDeviceColumns());
-    }
-
-    /**
-     * Consent given once the visitor has moved on starts a visit of its own. The visit measured
-     * before consent keeps what was stored for it.
-     */
-    public function testConsentAfterNavigatingStartsAVisitThatHoldsEverything(): void
-    {
-        $this->enforcePolicy();
-
-        $this->trackPageView(null, 'landing');
-        $this->trackPageView(null, 'other');
-        $this->trackPageView('1', 'other');
-
-        $this->assertSame(2, $this->countVisits(), 'consent away from the arrival page starts its own visit');
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns(0));
-        $this->assertSame(self::FULL, $this->fetchDeviceColumns(1));
-    }
-
-    /**
-     * The tracker pings the server by itself when consent is given, and that ping can land after
-     * the visitor has moved on. It cannot start a visit, so nothing may be detected from it for the
-     * visit measured before consent.
-     */
-    public function testAConsentingPingDoesNotChangeTheEarlierVisit(): void
-    {
-        $this->enforcePolicy();
-
-        $this->trackPageView(null, 'landing');
-        $this->trackPageView(null, 'other');
-        $this->ping('1', 'other');
-
-        $this->assertSame(1, $this->countVisits(), 'a ping cannot start a visit');
-        $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns());
-    }
-
-    /**
-     * A ping records no page of its own, so it leaves the visitor where the visit already was. On
-     * the arrival page that is still the landing consent continues, and the visit is filled in
-     * as the consent column records it.
-     */
-    public function testAConsentingPingOnTheArrivalPageFillsInTheVisitAsItsConsentIsRecorded(): void
-    {
-        $this->enforcePolicy();
-
-        $this->trackPageView(null, 'landing');
-        $this->ping('1', 'landing');
-
-        $this->assertSame(1, $this->countVisits(), 'a ping cannot start a visit');
-        $this->assertSame('1', (string) $this->fetchVisitColumn('consent'));
-        $this->assertSame(self::FULL, $this->fetchDeviceColumns());
     }
 
     public function testALaterRequestWithoutTheFlagDoesNotRestrictAConsentedVisit(): void
@@ -312,26 +410,6 @@ class DeviceConsentTest extends IntegrationTestCase
         $this->assertSame(self::RESTRICTED, $this->fetchDeviceColumns(1));
     }
 
-    public function testTheDeviceModelReportShowsConsentedModelsForASiteThatHasOptedIn(): void
-    {
-        $this->enforcePolicy();
-
-        $this->trackPageView('1');
-
-        $this->assertSame(['Apple - iPhone'], $this->getModelLabels((string) $this->idSite));
-    }
-
-    public function testTheDeviceModelReportStaysUnavailableForASiteThatHasNotOptedIn(): void
-    {
-        $this->setConsentAwareAnalytics($this->idSite, false);
-        $this->enforcePolicy();
-
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('DeviceModelReportDisabledByCompliancePolicy');
-
-        $this->getModelLabels((string) $this->idSite);
-    }
-
     /**
      * @dataProvider getSiteLists
      */
@@ -353,47 +431,110 @@ class DeviceConsentTest extends IntegrationTestCase
         yield 'all' => ['all'];
     }
 
-    public function testTheDeviceModelSegmentIsAvailableOnlyWhereEverySiteHasOptedIn(): void
+    public function testTheDeviceModelReportShowsConsentedModelsAndGenericRows(): void
     {
-        $this->enforcePolicy($this->idSite);
-        $this->enforcePolicy($this->idSiteOther);
+        $this->enforcePolicy();
 
-        $this->assertContains('deviceModel', $this->getSegmentNames((string) $this->idSite));
-        $this->assertNotContains('deviceModel', $this->getSegmentNames((string) $this->idSiteOther));
-        $this->assertNotContains('deviceModel', $this->getSegmentNames($this->idSite . ',' . $this->idSiteOther));
+        $this->trackPageView('1');
+        $this->forceNewVisit(null);
 
-        // the policy limits other segments as well, and those stay hidden
-        $this->assertNotContains('userId', $this->getSegmentNames((string) $this->idSite));
+        $labels = $this->getModelLabels((string) $this->idSite);
+        sort($labels);
+
+        // visitors without consent appear with their generic device type
+        $this->assertCount(2, $labels);
+        $this->assertStringContainsString('Generic', $labels[0]);
+        $this->assertSame('Apple - iPhone', $labels[1]);
     }
 
     /**
-     * Several sites, or all of them, keep what the instance-wide setting says: looking for one
-     * that stores the model would read, and where cold build, every site's tracker cache each
-     * time reports are listed.
+     * For one site, the report is listed, described in the metadata and answered by the API
+     * together: unless the device model is withheld and the site does not measure consent. The
+     * segment is kept unless the policy limits segments and no consented visit stores a model.
+     *
+     * @dataProvider getSiteStatesForReading
+     */
+    public function testForASingleSiteTheReportListingMetadataApiAndSegmentAgree(string $restriction, string $measurement): void
+    {
+        $this->applyRestriction($restriction);
+        $this->applyMeasurement($measurement);
+
+        $withholdsModel = in_array($restriction, ['policy', 'instance policy', 'model'], true);
+        $limitsSegments = in_array($restriction, ['policy', 'instance policy', 'instance policy, model exempt'], true);
+        $measured = in_array($measurement, ['site', 'instance'], true);
+
+        $reportShown = !$withholdsModel || $measured;
+        $segmentShown = !$limitsSegments || ($withholdsModel && $measured);
+
+        $_GET['idSite'] = (string) $this->idSite;
+        $this->assertSame($reportShown, (new GetModel())->isEnabled(), 'report listed');
+        unset($_GET['idSite']);
+
+        $this->assertSame($reportShown, $this->isModelInReportMetadata('idSite', $this->idSite), 'report metadata');
+        $this->assertSame($reportShown, $this->doesTheApiAnswer((string) $this->idSite), 'API');
+        $this->assertSame($segmentShown, in_array('deviceModel', $this->getSegmentNames((string) $this->idSite), true), 'segment');
+
+        if ($limitsSegments) {
+            // the policy limits other segments as well, and those stay hidden
+            $this->assertNotContains('userId', $this->getSegmentNames((string) $this->idSite));
+        }
+    }
+
+    public function getSiteStatesForReading(): iterable
+    {
+        $restrictions = ['none', 'policy', 'instance policy', 'instance policy, model exempt', 'model', 'versions'];
+        $measurements = ['off', 'site', 'instance', 'site, cookieless forced'];
+
+        foreach ($restrictions as $restriction) {
+            foreach ($measurements as $measurement) {
+                yield "$restriction / $measurement" => [$restriction, $measurement];
+            }
+        }
+    }
+
+    /**
+     * Several sites, all of them, or no usable site, follow the instance-wide setting: deciding per
+     * site would read, and where cold build, every site's tracker cache each time reports are
+     * listed. Both sites here measure consent under the policy.
      *
      * @dataProvider getRequestedSitesForReportVisibility
      */
-    public function testTheDeviceModelReportIsOfferedOnlyForASingleRequestedSiteThatHasOptedIn($requested, bool $expected): void
+    public function testSeveralOrInvalidRequestedSitesFollowTheInstanceWideSetting($requested, bool $instancePolicy): void
     {
-        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $this->setConsentAwareAnalytics($this->idSiteOther, true);
+        $this->enforcePolicy($this->idSite);
+        $this->enforcePolicy($this->idSiteOther);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, $instancePolicy);
 
         if (null !== $requested) {
             $_GET['idSite'] = $requested;
         }
 
-        $this->assertSame($expected, (new GetModel())->isEnabled());
+        $this->assertSame(!$instancePolicy, (new GetModel())->isEnabled());
     }
 
     public function getRequestedSitesForReportVisibility(): iterable
     {
-        yield 'opted-in site' => ['1', true];
-        yield 'site not opted in' => ['2', false];
-        yield 'list including an opted-in site' => ['2,1', false];
-        yield 'list of opted-in sites only' => ['1,1', false];
-        yield 'all sites' => ['all', false];
-        yield 'invalid' => ['abc', false];
-        yield 'opted-in site with trailing text' => ['1abc', false];
-        yield 'no site' => [null, false];
+        foreach (['1,2', '1,1', 'all', 'abc', '1abc', '0', '-1', '', null] as $requested) {
+            yield var_export($requested, true) . ', instance policy' => [$requested, true];
+            yield var_export($requested, true) . ', no instance policy' => [$requested, false];
+        }
+    }
+
+    /**
+     * The segment is kept for a single site storing the device model for consented visits only.
+     * Several sites are left as the policy has them, as for the report.
+     */
+    public function testTheDeviceModelSegmentIsKeptOnlyForASingleSite(): void
+    {
+        $this->setConsentAwareAnalytics($this->idSiteOther, true);
+        $this->enforcePolicy($this->idSite);
+        $this->enforcePolicy($this->idSiteOther);
+
+        $this->assertContains('deviceModel', $this->getSegmentNames((string) $this->idSite));
+        $this->assertContains('deviceModel', $this->getSegmentNames((string) $this->idSiteOther));
+        $this->assertNotContains('deviceModel', $this->getSegmentNames($this->idSite . ',' . $this->idSiteOther));
+        $this->assertNotContains('deviceModel', $this->getSegmentNames('all'));
     }
 
     /**
@@ -406,14 +547,7 @@ class DeviceConsentTest extends IntegrationTestCase
     {
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
 
-        $reports = Request::processRequest('API.getReportMetadata', [
-            $siteParameter => (string) ($optedIn ? $this->idSite : $this->idSiteOther),
-            'period' => 'day',
-            'date' => $this->testDate->toString(),
-        ]);
-        $listed = in_array('DevicesDetection.getModel', array_map(static function (array $report): string {
-            return $report['module'] . '.' . $report['action'];
-        }, $reports), true);
+        $listed = $this->isModelInReportMetadata($siteParameter, $optedIn ? $this->idSite : $this->idSiteOther);
 
         $this->assertSame((bool) $optedIn, $listed);
     }
@@ -427,20 +561,42 @@ class DeviceConsentTest extends IntegrationTestCase
     }
 
     /**
-     * Consent is not measured where cookieless tracking is forced, so no consented visit stores
-     * a device model there and there is nothing for the report or segment to show.
+     * Each text of both settings has a consent-aware variant, used exactly where the scope it
+     * describes measures consent: a site measuring it, or the instance with it on for the
+     * instance, which every site inherits.
+     *
+     * @dataProvider getWordingScopes
      */
-    public function testTheDeviceModelReportAndSegmentStayHiddenWhenCookielessTrackingIsForced(): void
+    public function testTheComplianceTextsDescribeConsentWhereTheScopeMeasuresIt(string $measurement, string $scope, bool $consentAware): void
     {
-        $this->enforcePolicy();
-        $this->setForcedCookielessTracking(true);
+        $this->applyMeasurement($measurement);
+        $idSite = ['site' => $this->idSite, 'other site' => $this->idSiteOther, 'instance' => null][$scope];
+        $suffix = $consentAware ? 'ConsentAware' : '';
 
-        $this->assertNotContains('deviceModel', $this->getSegmentNames((string) $this->idSite));
+        $texts = [
+            'DevicesDetection_DeviceModelDetectionDisabledWhatItDoes' => DeviceModelDetectionDisabled::getWhatItDoes($idSite),
+            'DevicesDetection_DeviceModelDetectionDisabledImpact' => DeviceModelDetectionDisabled::getImpact($idSite),
+            'DevicesDetection_DeviceModelDetectionDisabledRequirementNote' => DeviceModelDetectionDisabled::getComplianceRequirementNote($idSite),
+            'DevicesDetection_OnlyMajorVersionsSettingWhatItDoes' => OnlyMajorVersions::getWhatItDoes($idSite),
+            'DevicesDetection_OnlyMajorVersionsSettingImpact' => OnlyMajorVersions::getImpact($idSite),
+            'DevicesDetection_OnlyMajorVersionsSettingRequirementNote' => OnlyMajorVersions::getComplianceRequirementNote($idSite),
+        ];
 
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('DeviceModelReportDisabledByCompliancePolicy');
+        foreach ($texts as $key => $text) {
+            $this->assertSame($key . $suffix, $this->translationKey($text));
+        }
+    }
 
-        $this->getModelLabels((string) $this->idSite);
+    public function getWordingScopes(): iterable
+    {
+        yield 'off, site' => ['off', 'site', false];
+        yield 'off, instance' => ['off', 'instance', false];
+        yield 'site, site' => ['site', 'site', true];
+        yield 'site, other site' => ['site', 'other site', false];
+        yield 'site, instance' => ['site', 'instance', false];
+        yield 'instance, site' => ['instance', 'site', true];
+        yield 'instance, other site' => ['instance', 'other site', true];
+        yield 'instance, instance' => ['instance', 'instance', true];
     }
 
     /**
@@ -480,92 +636,169 @@ class DeviceConsentTest extends IntegrationTestCase
             $this->assertSame('DevicesDetection_DeviceModelDetectionDisabledImpact' . $suffix, $this->translationKey($model['impact']));
             $this->assertSame('DevicesDetection_OnlyMajorVersionsSettingWhatItDoes' . $suffix, $this->translationKey($versions['whatItDoes']));
             $this->assertSame('DevicesDetection_OnlyMajorVersionsSettingImpact' . $suffix, $this->translationKey($versions['impact']));
-        }
-    }
 
-    public function testTheComplianceWordingDescribesConsentOnlyForASiteThatHasOptedIn(): void
-    {
-        $this->assertSame(
-            'DevicesDetection_DeviceModelDetectionDisabledWhatItDoesConsentAware',
-            $this->translationKey(DeviceModelDetectionDisabled::getWhatItDoes($this->idSite))
-        );
-        $this->assertSame(
-            'DevicesDetection_DeviceModelDetectionDisabledImpactConsentAware',
-            $this->translationKey(DeviceModelDetectionDisabled::getImpact($this->idSite))
-        );
-        $this->assertSame(
-            'DevicesDetection_OnlyMajorVersionsSettingWhatItDoesConsentAware',
-            $this->translationKey(OnlyMajorVersions::getWhatItDoes($this->idSite))
-        );
-        $this->assertSame(
-            'DevicesDetection_OnlyMajorVersionsSettingImpactConsentAware',
-            $this->translationKey(OnlyMajorVersions::getImpact($this->idSite))
-        );
+            $status = Request::processRequest('PrivacyManager.getComplianceStatus', [
+                'idSite' => $idSite,
+                'complianceType' => 'cnil_v1',
+            ]);
+            $notes = array_column($status['complianceRequirements'], 'notes', 'name');
 
-        foreach ([$this->idSiteOther, null] as $idSite) {
             $this->assertSame(
-                'DevicesDetection_DeviceModelDetectionDisabledWhatItDoes',
-                $this->translationKey(DeviceModelDetectionDisabled::getWhatItDoes($idSite))
+                'DevicesDetection_DeviceModelDetectionDisabledRequirementNote' . $suffix,
+                $this->translationKey($notes[DeviceModelDetectionDisabled::getTitle()])
             );
             $this->assertSame(
-                'DevicesDetection_DeviceModelDetectionDisabledImpact',
-                $this->translationKey(DeviceModelDetectionDisabled::getImpact($idSite))
-            );
-            $this->assertSame(
-                'DevicesDetection_OnlyMajorVersionsSettingWhatItDoes',
-                $this->translationKey(OnlyMajorVersions::getWhatItDoes($idSite))
-            );
-            $this->assertSame(
-                'DevicesDetection_OnlyMajorVersionsSettingImpact',
-                $this->translationKey(OnlyMajorVersions::getImpact($idSite))
+                'DevicesDetection_OnlyMajorVersionsSettingRequirementNote' . $suffix,
+                $this->translationKey($notes[OnlyMajorVersions::getTitle()])
             );
         }
     }
 
-    public function testTheInstanceComplianceWordingDescribesConsentWhereTheInstanceHasOptedIn(): void
+    private function applyRestriction(string $restriction): void
     {
-        ConsentAwareAnalyticsSetting::setEnabled(true);
+        switch ($restriction) {
+            case 'policy':
+                $this->enforcePolicy();
+                break;
+            case 'instance policy':
+                PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+                break;
+            case 'instance policy, model exempt':
+                PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+                DeviceModelDetectionDisabled::setEnforced(false, $this->idSite);
+                break;
+            case 'model':
+                DeviceModelDetectionDisabled::setEnforced(true, $this->idSite);
+                break;
+            case 'versions':
+                OnlyMajorVersions::setEnforced(true, $this->idSite);
+                break;
+            case 'both':
+                DeviceModelDetectionDisabled::setEnforced(true, $this->idSite);
+                OnlyMajorVersions::setEnforced(true, $this->idSite);
+                break;
+        }
 
-        $this->assertSame(
-            'DevicesDetection_DeviceModelDetectionDisabledWhatItDoesConsentAware',
-            $this->translationKey(DeviceModelDetectionDisabled::getWhatItDoes(null))
-        );
-        $this->assertSame(
-            'DevicesDetection_DeviceModelDetectionDisabledImpactConsentAware',
-            $this->translationKey(DeviceModelDetectionDisabled::getImpact(null))
-        );
-        $this->assertSame(
-            'DevicesDetection_OnlyMajorVersionsSettingWhatItDoesConsentAware',
-            $this->translationKey(OnlyMajorVersions::getWhatItDoes(null))
-        );
-        $this->assertSame(
-            'DevicesDetection_OnlyMajorVersionsSettingImpactConsentAware',
-            $this->translationKey(OnlyMajorVersions::getImpact(null))
-        );
+        Cache::deleteTrackerCache();
+    }
+
+    private function applyMeasurement(string $measurement): void
+    {
+        $this->setConsentAwareAnalytics($this->idSite, in_array($measurement, ['site', 'site, cookieless forced'], true));
+
+        if ('instance' === $measurement) {
+            ConsentAwareAnalyticsSetting::setEnabled(true);
+        }
+
+        if ('site, cookieless forced' === $measurement) {
+            $this->setForcedCookielessTracking(true);
+        }
     }
 
     /**
-     * Consent only fills in a visit measured before it, and only splits off a visit of its own,
-     * while a restriction that ConsentAwareAnalytics::hasRelaxableRestriction() looks at is in
-     * force. It does not look at the device settings, so under a policy withholding device
-     * details without also masking campaigns a consented visit would keep the withheld values.
+     * @return list<string>
      */
-    public function testEveryPolicyWithholdingDeviceDetailsAlsoMasksCampaigns(): void
+    private function columns(bool $modelWithheld, bool $versionsWithheld): array
     {
-        $masking = CampaignParameterValuesMasked::getPolicyRequirements();
+        return [
+            $modelWithheld ? self::RESTRICTED[0] : self::FULL[0],
+            $versionsWithheld ? self::RESTRICTED[1] : self::FULL[1],
+            $versionsWithheld ? self::RESTRICTED[2] : self::FULL[2],
+        ];
+    }
 
-        foreach ([DeviceModelDetectionDisabled::class, OnlyMajorVersions::class] as $setting) {
-            foreach ($setting::getPolicyRequirements() as $policy => $required) {
-                if (true !== $required) {
-                    continue;
-                }
+    /**
+     * @param list<array{0: list<string>, 1: string}> $expected each visit's device columns and consent, in order
+     */
+    private function assertVisits(array $expected): void
+    {
+        $this->assertSame(count($expected), $this->countVisits(), 'visits');
 
-                $this->assertTrue(
-                    $masking[$policy] ?? false,
-                    $policy . ' requires ' . $setting . ' but not campaign masking'
-                );
-            }
+        foreach ($expected as $offset => [$columns, $consent]) {
+            $this->assertSame($columns, $this->fetchDeviceColumns($offset), "visit $offset device");
+            $this->assertSame($consent, (string) $this->fetchVisitColumn('consent', $offset), "visit $offset consent");
         }
+    }
+
+    private function trackAction(string $kind, ?string $consent, string $page): void
+    {
+        if ('ping' === $kind) {
+            $this->ping($consent, $page);
+            return;
+        }
+
+        $idGoal = 'goal' === $kind ? $this->addManualGoal() : 0;
+
+        $this->prepareRequest($consent, $page);
+
+        switch ($kind) {
+            case 'event':
+                $response = $this->tracker->doTrackEvent('Consent', 'Given');
+                break;
+            case 'download':
+                $response = $this->tracker->doTrackAction('http://example.com/file.pdf', 'download');
+                break;
+            case 'outlink':
+                $response = $this->tracker->doTrackAction('http://example.org/out', 'link');
+                break;
+            case 'site search':
+                $response = $this->tracker->doTrackSiteSearch('consent');
+                break;
+            case 'content impression':
+                $response = $this->tracker->doTrackContentImpression('Banner', 'Consent', 'http://example.org');
+                break;
+            default:
+                $response = $this->tracker->doTrackGoal($idGoal);
+        }
+
+        Fixture::checkResponse($response);
+    }
+
+    private function addManualGoal(): int
+    {
+        return (int) Request::processRequest('Goals.addGoal', [
+            'idSite' => $this->idSite,
+            'name' => 'Consent',
+            'matchAttribute' => 'manually',
+            'pattern' => 'x',
+            'patternType' => 'contains',
+        ]);
+    }
+
+    private function queuePageView(?string $consent, string $page): void
+    {
+        // the tracker forgets the user agent after queueing each request
+        $this->tracker->setUserAgent(self::IPHONE);
+        $this->prepareRequest($consent, $page);
+        $this->tracker->doTrackPageView(ucfirst($page));
+    }
+
+    private function isModelInReportMetadata(string $siteParameter, int $idSite): bool
+    {
+        $reports = Request::processRequest('API.getReportMetadata', [
+            $siteParameter => (string) $idSite,
+            'period' => 'day',
+            'date' => $this->testDate->toString(),
+        ]);
+
+        return in_array('DevicesDetection.getModel', array_map(static function (array $report): string {
+            return $report['module'] . '.' . $report['action'];
+        }, $reports), true);
+    }
+
+    private function doesTheApiAnswer(string $idSite): bool
+    {
+        try {
+            $this->getModelLabels($idSite);
+        } catch (\Exception $e) {
+            if (false === strpos($e->getMessage(), 'DeviceModelReportDisabledByCompliancePolicy')) {
+                throw $e;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     private function translationKey(string $text): string

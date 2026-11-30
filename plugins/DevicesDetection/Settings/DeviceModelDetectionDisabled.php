@@ -26,7 +26,7 @@ class DeviceModelDetectionDisabled extends CompliancePolicyEnforcedSetting
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('DevicesDetection_DeviceModelDetectionDisabledRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'DevicesDetection_DeviceModelDetectionDisabledRequirementNote');
     }
 
     public static function getPolicyOrder(): int

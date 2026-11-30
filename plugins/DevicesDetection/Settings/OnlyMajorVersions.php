@@ -91,6 +91,6 @@ class OnlyMajorVersions implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate("DevicesDetection_OnlyMajorVersionsSettingRequirementNote");
+        return ConsentAwareAnalytics::translateForScope($idSite, 'DevicesDetection_OnlyMajorVersionsSettingRequirementNote');
     }
 }

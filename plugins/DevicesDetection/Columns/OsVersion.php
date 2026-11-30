@@ -47,7 +47,7 @@ class OsVersion extends Base
 
         if (
             !DevicesDetection::shouldOnlyStoreMajorVersions($idSite)
-            || !Consent::isBroughtIntoVisitBy($request, $visitor, $action)
+            || !$this->isWithheldDetectedFrom($request, $visitor, $action)
         ) {
             return false;
         }

@@ -47,7 +47,7 @@ class DeviceModel extends Base
 
         if (
             !DevicesDetection::isDeviceModelDetectionDisabledByCompliancePolicy($idSite)
-            || !Consent::isBroughtIntoVisitBy($request, $visitor, $action)
+            || !$this->isWithheldDetectedFrom($request, $visitor, $action)
         ) {
             return false;
         }

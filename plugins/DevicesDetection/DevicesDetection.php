@@ -96,11 +96,13 @@ class DevicesDetection extends \Piwik\Plugin
 
     /**
      * Whether the device model report and segment are withheld for the site.
+     *
+     * @internal
      */
     public static function isDeviceModelReportHiddenForSite(int $idSite): bool
     {
         return self::isDeviceModelDetectionDisabledByCompliancePolicy($idSite)
-            && !self::isDeviceModelStoredForConsentedVisits($idSite);
+            && !ConsentAwareAnalytics::isMeasuredForSite($idSite);
     }
 
     /**
@@ -110,6 +112,8 @@ class DevicesDetection extends \Piwik\Plugin
      * This follows what tracking does: consent is only measured on a site measuring
      * consent-aware analytics that does not force cookieless tracking. Both are read from the
      * tracker cache and configuration that tracking reads them from, so the two stay in step.
+     *
+     * @internal
      */
     public static function isDeviceModelStoredForConsentedVisits(int $idSite): bool
     {
@@ -124,11 +128,21 @@ class DevicesDetection extends \Piwik\Plugin
             $limitSegmentsSettingEnabled = LimitSegments::getInstance()->getValue();
         } else {
             foreach ($idSites as $idsite) {
-                // a site storing the device model for consented visitors keeps the segment
-                // although the policy limits segments there, since it has consented visits to
-                // segment by; the other limited segments stay hidden
-                $limitSegmentsSettingEnabled |= LimitSegments::getInstance($idsite)->getValue()
-                    && !self::isDeviceModelStoredForConsentedVisits((int) $idsite);
+                $limitSegmentsSettingEnabled |= LimitSegments::getInstance($idsite)->getValue();
+            }
+
+            // A single site storing the device model for consented visitors keeps the segment
+            // although the policy limits segments there, since it has consented visits to segment
+            // by; the other limited segments stay hidden. Several sites are left as the setting
+            // has them, as for the report, so that listing segments does not read, and where cold
+            // build, every site's tracker cache.
+            $idSites = array_values(array_unique(array_map('intval', $idSites)));
+            if (
+                $limitSegmentsSettingEnabled
+                && 1 === count($idSites)
+                && self::isDeviceModelStoredForConsentedVisits($idSites[0])
+            ) {
+                $limitSegmentsSettingEnabled = false;
             }
         }
         if ($limitSegmentsSettingEnabled) {

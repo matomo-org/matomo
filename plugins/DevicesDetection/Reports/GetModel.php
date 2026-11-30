@@ -61,19 +61,14 @@ class GetModel extends Base
      */
     private function isEnabledForSite($idSite): bool
     {
-        // the report is offered wherever the instance-wide setting leaves device model detection on
-        if (!DeviceModelDetectionDisabled::getInstance()->getValue()) {
-            return true;
+        // a single site is offered the report exactly where the API answers for it
+        if (is_numeric($idSite) && (string) (int) $idSite === (string) $idSite && (int) $idSite > 0) {
+            return !DevicesDetection::isDeviceModelReportHiddenForSite((int) $idSite);
         }
 
-        // A single site storing the device model for consented visitors has a report to offer.
-        // Several sites, or all of them, are left as the instance-wide setting has it: finding
-        // one that stores it would read every site's tracker cache, and build it where it is
-        // cold, each time reports are listed.
-        if (!is_numeric($idSite) || (string) (int) $idSite !== (string) $idSite) {
-            return false;
-        }
-
-        return DevicesDetection::isDeviceModelStoredForConsentedVisits((int) $idSite);
+        // Several sites, or all of them, follow the instance-wide setting: deciding per site
+        // would read every site's tracker cache, and build it where it is cold, each time
+        // reports are listed.
+        return !DeviceModelDetectionDisabled::getInstance()->getValue();
     }
 }
