@@ -282,6 +282,22 @@ class OrderIdConsentTest extends IntegrationTestCase
         $this->assertSame(Piwik::translate('Ecommerce_OrderIdAnonymizationSettingImpactConsentAware'), OrderIdAnonymization::getImpact($this->idSite));
     }
 
+    /**
+     * The instance-wide compliance page describes the setting for consent once consent-aware
+     * analytics is on for all websites.
+     */
+    public function testTheInstanceComplianceWordingDescribesConsentWhereTheInstanceHasOptedIn(): void
+    {
+        $this->setOptedIn(false);
+
+        $this->assertSame(Piwik::translate('Ecommerce_OrderIdAnonymizationSettingWhatItDoes'), OrderIdAnonymization::getWhatItDoes(null));
+
+        ConsentAwareAnalyticsSetting::setEnabled(true);
+
+        $this->assertSame(Piwik::translate('Ecommerce_OrderIdAnonymizationSettingWhatItDoesConsentAware'), OrderIdAnonymization::getWhatItDoes(null));
+        $this->assertSame(Piwik::translate('Ecommerce_OrderIdAnonymizationSettingImpactConsentAware'), OrderIdAnonymization::getImpact(null));
+    }
+
     private function addOrderToBulk(string $visitorId, ?string $consent, string $orderId): void
     {
         $this->testDate = $this->testDate->addPeriod(1, 'minute');
