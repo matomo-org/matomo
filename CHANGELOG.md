@@ -40,6 +40,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The new event `SitesManager.globalSettingsUpdated` is posted after the global website settings were saved on the global settings page. Its single array parameter holds the current settings after the save, with the same keys as the `SitesManager.getGlobalSettings` controller action, except `exclusionTypeForQueryParamsPolicyControlled`. If the save fails part way, the event is posted only if the values saved before the failure changed a setting.
 * The new event `CoreAdminHome.mailSettingsUpdated` is posted after the email server settings were saved on the general settings page. Its single array parameter holds the saved settings and `password_set`, but never the password.
 * Settings, DI and service APIs are now tagged `@api`: `Piwik\Container\StaticContainer::get()` (its other methods are now `@internal`), `Piwik\Exception\DI\NotFoundException`, `Piwik\Exception\DI\DependencyException`, `Piwik\Settings\Settings::init()`, `$title`, `getSetting()` and `getPluginName()`, `Piwik\Settings\Plugin\UserSetting`, `Piwik\Settings\Measurable\MeasurableSetting`, `makeSetting()` of system, user and measurable settings, `Piwik\Settings\Plugin\SystemSettings::makeSettingManagedInConfigOnly()`, `Piwik\Settings\Measurable\MeasurableSettings::$idSite` and `hasMeasurableType()`, `Piwik\Settings\Setting::setConfigureCallback()` and `configureField()`, `Piwik\Log\LoggerInterface`, `Piwik\Mail\Transport`, `Piwik\Access\Capability`, the `Access.Capability.addCapabilities` event, the `ID` constants of `Piwik\Access\Role\View`, `Write` and `Admin`, `Piwik\Piwik::checkUserHasCapability()`, `Piwik\Plugins\Login\PasswordVerifier::requirePasswordVerifiedRecently()` and `hasBeenVerified()`, and `Piwik\Plugin\API::confirmCurrentUserPassword()`.
+* Plugins define a user preference for `UsersManager.setUserPreference` and `UsersManager.getUserPreference` with a `Piwik\Plugin\UserPreference` class in their `UserPreferences` directory; a value that does not match its type is rejected with a 400 error and ignored when read.
 
 ### New commands
 * `core:archive-failures` lists the archives `core:archive` failed to process and resets them, so they are retried in the next run.
@@ -47,6 +48,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ### Deprecations
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
+* The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
 
 ### HTTP API
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
