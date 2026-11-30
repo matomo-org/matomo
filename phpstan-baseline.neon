@@ -3584,12 +3584,6 @@ parameters:
 			path: plugins/UsersManager/API.php
 
 		-
-			message: '#^Loose comparison using \!\= between 9 and 9 will always evaluate to false\.$#'
-			identifier: notEqual.alwaysFalse
-			count: 1
-			path: plugins/UsersManager/Controller.php
-
-		-
 			message: '#^Parameter \#2 \$value of static method Piwik\\Option\:\:set\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
