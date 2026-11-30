@@ -153,12 +153,8 @@ class VisitRequestProcessor extends RequestProcessor
             $action = $request->getMetadata('Actions', 'action');
             $hasConsent = Consent::visitConsentApplies($request, $visitor, $action);
 
-            // The IP held at this point is the one stored on the visit this request was recognised
-            // as, already anonymised as that visit's consent allowed, or this request's IP where no
-            // visit was recognised. Where consent lifts a policy's anonymisation for a visit
-            // starting now, or for the visit this request brings consent into, the IP this request
-            // was sent from is the one to start from. Where no policy restriction is in force there
-            // is nothing to lift, and the visit gets its IP exactly as it would without consent.
+            // Where consent lifts a policy's anonymisation, start from this request's IP rather than
+            // the one stored on the visit, see VisitIp::onExistingVisit()
             if (
                 $hasConsent
                 && (

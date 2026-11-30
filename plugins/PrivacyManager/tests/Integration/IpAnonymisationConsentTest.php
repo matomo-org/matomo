@@ -65,6 +65,14 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         foreach (array_merge([$this->idSite], $this->otherSiteIds) as $idSite) {
             PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $idSite);
         }
+
+        // the instance-wide values some cases change
+        ConsentAwareAnalyticsSetting::setEnabled(false);
+        $globalConfig = new PrivacyManagerConfig();
+        $globalConfig->forceCookielessTracking = false;
+        $globalConfig->ipAnonymizerEnabled = true;
+        $globalConfig->ipAddressMaskLength = 2;
+
         Cache::deleteTrackerCache();
 
         parent::tearDown();
@@ -81,6 +89,7 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         yield 'consent lifts the policy to the admin\'s shorter mask' => [true, true, '1', true, 1, self::IP, '192.168.10.0'];
         yield 'consent does not go past the admin\'s own mask equal to the policy' => [true, true, '1', true, 2, self::IP, '192.168.0.0'];
         yield 'consent keeps the admin\'s longer mask' => [true, true, '1', true, 3, self::IP, '192.0.0.0'];
+        yield 'consent keeps the admin\'s full mask' => [true, true, '1', true, 4, self::IP, '0.0.0.0'];
         yield 'consent=0 is not consent' => [true, true, '0', false, 2, self::IP, '192.168.0.0'];
         yield 'consent=2 is not consent' => [true, true, '2', false, 2, self::IP, '192.168.0.0'];
         yield 'consent=true is not consent' => [true, true, 'true', false, 2, self::IP, '192.168.0.0'];
@@ -349,6 +358,190 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         $this->assertSame('192.168.10.0', $this->fetchStoredIp());
 
         $this->idSite = $firstSite;
+    }
+
+    /**
+     * Consent-aware analytics turned on for all websites applies to a site that has no value of
+     * its own, just as turning it on for the site does.
+     */
+    public function testConsentLiftsTheMaskWhereConsentAwareAnalyticsIsOnForAllWebsites(): void
+    {
+        $this->configureSite($policy = true, $optedIn = false, $adminAnonymises = false, $adminMaskLength = 2);
+        ConsentAwareAnalyticsSetting::setEnabled(true);
+
+        $this->trackPageView('1');
+
+        $this->assertSame(self::IP, $this->fetchStoredIp());
+    }
+
+    /**
+     * Where cookieless tracking is forced, consent is not measured, so consent arriving on the
+     * page a visit arrived on does not rewrite its IP either.
+     */
+    public function testConsentOnTheArrivalPageDoesNotLiftTheMaskOnASiteThatForcesCookielessTracking(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+        $globalConfig = new PrivacyManagerConfig();
+        $globalConfig->forceCookielessTracking = true;
+        Cache::deleteTrackerCache();
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'landing');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp());
+        $this->assertNull($this->fetchStoredConsent());
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public function getRequestsThatRecordNoPageOfTheirOwnCases(): iterable
+    {
+        yield 'a ping' => ['ping'];
+        yield 'an event' => ['event'];
+    }
+
+    /**
+     * A request recording no page of its own is placed by the page it was sent from, so consent
+     * it carries from the page the visit arrived on is brought into the visit like a page view's.
+     *
+     * @dataProvider getRequestsThatRecordNoPageOfTheirOwnCases
+     */
+    public function testConsentByARequestRecordingNoPageFromTheArrivalPageLiftsTheIp(string $type): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+
+        $this->trackPageView(null, 'landing');
+
+        $this->prepareRequest('1', 'landing', '10.20.30.40');
+        if ('ping' === $type) {
+            Fixture::checkResponse($this->tracker->doPing());
+        } else {
+            Fixture::checkResponse($this->tracker->doTrackEvent('Consent', 'given'));
+        }
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('10.20.30.40', $this->fetchStoredIp());
+        $this->assertSame(1, $this->fetchStoredConsent());
+    }
+
+    /**
+     * An IPv6 address brought into a visit on its arrival page is lifted as an IPv4 one is.
+     */
+    public function testConsentOnTheArrivalPageLiftsAnIpv6Address(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+        $ip = '2001:db8:85a3::8a2e:370:7334';
+
+        $this->trackPageView(null, 'landing', $ip);
+        $this->assertSame('2001:db8:85a3::', $this->fetchStoredIp(), 'precondition');
+
+        $this->trackPageView('1', 'landing', $ip);
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame($ip, $this->fetchStoredIp());
+    }
+
+    /**
+     * A visit that times out starts again, and with consent the new visit is the consented one.
+     */
+    public function testAVisitStartedWithConsentAfterTheLastOneTimedOutIsStoredInFull(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+
+        $this->trackPageView(null, 'landing');
+        $this->testDate = $this->testDate->addPeriod(31, 'minute');
+        $this->trackPageView('1', 'landing');
+
+        $this->assertSame(2, $this->countVisits());
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp(0));
+        $this->assertSame(self::IP, $this->fetchStoredIp(1));
+    }
+
+    /**
+     * @return iterable<string, array{0: bool, 1: int, 2: string}>
+     */
+    public function getStaleTrackerCacheCases(): iterable
+    {
+        // admin's anonymisation, admin's mask length, stored IP
+        yield 'the admin anonymises nothing' => [false, 2, '192.168.0.0'];
+        yield 'the admin masks more than the policy' => [true, 3, '192.0.0.0'];
+    }
+
+    /**
+     * A tracker cache built before the admin's own values were kept in it says nothing about them,
+     * so a consented visit keeps the anonymisation the policy enforced, never a looser default.
+     *
+     * @dataProvider getStaleTrackerCacheCases
+     */
+    public function testAConsentedVisitKeepsThePolicysMaskWhenTheTrackerCacheLacksTheAdminsValues(
+        bool $adminAnonymises,
+        int $adminMaskLength,
+        string $expectedIp
+    ): void {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises, $adminMaskLength);
+        $this->tracker = $this->makeTracker($useLocal = true);
+
+        $keys = ['PrivacyManager.ipAnonymizerEnabledConfiguredValue', 'PrivacyManager.ipAddressMaskLengthConfiguredValue'];
+
+        $siteCache = Cache::getCacheWebsiteAttributes($this->idSite);
+        foreach ($keys as $key) {
+            $this->assertArrayHasKey($key, $siteCache, 'precondition: the cache is built with the value');
+            unset($siteCache[$key]);
+        }
+        Cache::$cache->save($this->idSite, $siteCache);
+
+        $generalCache = Cache::getCacheGeneral();
+        foreach ($keys as $key) {
+            unset($generalCache[$key]);
+        }
+        Cache::setCacheGeneral($generalCache);
+
+        $this->trackPageView('1');
+
+        $this->assertSame($expectedIp, $this->fetchStoredIp());
+    }
+
+    /**
+     * A site with no anonymisation values of its own uses the instance's, and consent lifts the
+     * policy back to those.
+     */
+    public function testConsentLiftsThePolicyToTheInstancesValuesWhereTheSiteHasNone(): void
+    {
+        $globalConfig = new PrivacyManagerConfig();
+        $globalConfig->ipAnonymizerEnabled = true;
+        $globalConfig->ipAddressMaskLength = 1;
+
+        ConsentAwareAnalyticsSetting::setEnabled(true, $this->idSite);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, $this->idSite);
+        Cache::deleteTrackerCache();
+
+        $this->trackPageView(null, 'landing', '192.168.10.21');
+        $this->trackPageView('1', 'other');
+
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp(0));
+        $this->assertSame('192.168.10.0', $this->fetchStoredIp(1));
+    }
+
+    /**
+     * The event gained a parameter at the end, so a listener written for the first two still gets
+     * the IP and the site in the places it expects them.
+     */
+    public function testAListenerTakingOnlyTheIpAndTheSiteStillGetsThem(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+        $this->tracker = $this->makeTracker($useLocal = true);
+
+        $received = [];
+        Piwik::addAction('Tracker.setVisitorIp', function (&$ip, $idSite) use (&$received) {
+            $received[] = [IPUtils::binaryToStringIP($ip), $idSite];
+        });
+
+        $this->trackPageView('1');
+
+        $this->assertSame([[self::IP, $this->idSite]], $received);
+        $this->assertSame(self::IP, $this->fetchStoredIp());
     }
 
     private function configureSite(bool $policy, bool $optedIn, bool $adminAnonymises, int $adminMaskLength): void

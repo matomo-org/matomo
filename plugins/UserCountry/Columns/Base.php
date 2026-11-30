@@ -13,8 +13,10 @@ use Piwik\Common;
 use Piwik\Exception\InvalidRequestParameterException;
 use Matomo\Network\IPUtils;
 use Piwik\Plugin\Dimension\VisitDimension;
+use Piwik\Plugins\CoreHome\Columns\Consent;
 use Piwik\Plugins\UserCountry\VisitorGeolocator;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Tracker\Action;
 use Piwik\Tracker\Visitor;
 use Piwik\Tracker\Request;
 
@@ -43,6 +45,30 @@ abstract class Base extends VisitDimension
         }
 
         return false;
+    }
+
+    /**
+     * The location of an existing visit, detected again where this request brings consent into a
+     * visit measured without it, and false otherwise.
+     *
+     * The location is detected when the visit starts. Where consent then arrives on the page the
+     * visit arrived on, the visit's IP is written again from this request (see
+     * {@see \Piwik\Plugins\CoreHome\Columns\VisitIp::onExistingVisit()}), and the location
+     * follows it, as it would have had consent come first. A location set through the tracking API
+     * still takes precedence.
+     *
+     * @param Action|null $action
+     * @return mixed|false
+     */
+    protected function getLocationForExistingVisit(string $urlParamToOverride, Request $request, Visitor $visitor, $action)
+    {
+        $value = $this->getUrlOverrideValueIfAllowed($urlParamToOverride, $request);
+
+        if (false !== $value || !Consent::isBroughtIntoVisitBy($request, $visitor, $action)) {
+            return $value;
+        }
+
+        return $this->onNewVisit($request, $visitor, $action);
     }
 
     public function getRequiredVisitFields()

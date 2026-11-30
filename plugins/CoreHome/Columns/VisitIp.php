@@ -40,6 +40,11 @@ class VisitIp extends VisitDimension
      * into a visit measured without it: the IP stored for that visit was anonymised as the visit's
      * lack of consent required, and the visit is the consented one from here on.
      *
+     * A consented visit starts from the IP of the request that starts it, rather than the one stored
+     * on the visit it was recognised as, whose anonymisation did not have the consent to lift. Both
+     * apply only where a policy restriction is in force: elsewhere consent has nothing to lift, and
+     * the IP is taken exactly as it would be without it.
+     *
      * The value written is the one {@see \Piwik\Plugins\CoreHome\Tracker\VisitRequestProcessor}
      * already prepared for this request, anonymised as the consent allows.
      *
