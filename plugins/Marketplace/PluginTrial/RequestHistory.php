@@ -31,11 +31,6 @@ class RequestHistory
     private const DECISION_FIELDS = 'plugin_name, decision, decided_by, note, num_requests, ts_decided';
 
     /**
-     * The decision table columns getDecisions() can sort by
-     */
-    private const DECISION_SORT_COLUMNS = ['num_requests', 'decision', 'decided_by', 'ts_decided'];
-
-    /**
      * @var array<string, string[]|null> the plugins each login has requested, so the Marketplace catalogue checks
      * all of its plugins with one query
      */
@@ -50,14 +45,16 @@ class RequestHistory
         string $login,
         int $requestTime,
         string $requestType = self::REQUEST_TYPE_TRIAL,
-        ?string $message = null
+        ?string $message = null,
+        ?string $displayName = null
     ): bool {
         $requestedAt = Date::factory($requestTime)->getDatetime();
 
         try {
             return $this->write(
-                'INSERT INTO ' . $this->getTable() . ' (plugin_name, login, ts_requested, request_type, message) VALUES (?, ?, ?, ?, ?)',
-                [$pluginName, $login, $requestedAt, $requestType, $message]
+                'INSERT INTO ' . $this->getTable()
+                . ' (plugin_name, login, ts_requested, request_type, message, display_name) VALUES (?, ?, ?, ?, ?, ?)',
+                [$pluginName, $login, $requestedAt, $requestType, $message, $displayName]
             );
         } catch (\Exception $e) {
             if (!Db::get()->isErrNo($e, Migration\Db::ERROR_CODE_UNKNOWN_COLUMN)) {
@@ -191,70 +188,55 @@ class RequestHistory
     }
 
     /**
-     * Returns one page of decisions, newest first unless sorted otherwise. Decisions that tie on another column are
-     * newest first, and sorting by date ascending is the exact reverse of the default, so that pages neither overlap
-     * nor skip a decision. A decision without a decider is last either way when sorted by decider.
+     * Names each plugin as the Marketplace does, else as the Marketplace did when the plugin was last requested, as
+     * its cached lists may not hold the plugin, else by its plugin name
      *
-     * @param string $sortColumn one of DECISION_SORT_COLUMNS
+     * @param string[] $pluginNames
+     * @param array<string, array<string, mixed>> $pluginInfos the Marketplace's infos keyed by plugin name
+     * @return array<string, string> keyed by plugin name
+     */
+    public function getDisplayNames(array $pluginNames, array $pluginInfos): array
+    {
+        $displayNames = [];
+        foreach ($pluginNames as $pluginName) {
+            if (($pluginInfos[$pluginName]['displayName'] ?? '') !== '') {
+                $displayNames[$pluginName] = (string) $pluginInfos[$pluginName]['displayName'];
+            }
+        }
+
+        $unnamed = array_values(array_unique(array_diff($pluginNames, array_keys($displayNames))));
+        $storedNames = [];
+        if ($unnamed !== []) {
+            $table = $this->getTable();
+            $storedNames = array_column($this->readDecisionAware(
+                'SELECT r.plugin_name, r.display_name FROM ' . $table . ' r'
+                . ' WHERE r.idrequest IN (SELECT MAX(l.idrequest) FROM ' . $table . ' l'
+                . ' WHERE l.plugin_name IN (' . Common::getSqlStringFieldsArray($unnamed) . ') AND l.display_name IS NOT NULL'
+                . ' GROUP BY l.plugin_name)',
+                $unnamed
+            ), 'display_name', 'plugin_name');
+        }
+
+        foreach ($unnamed as $pluginName) {
+            $displayNames[$pluginName] = $storedNames[$pluginName] ?? $pluginName;
+        }
+
+        return $displayNames;
+    }
+
+    /**
+     * Returns all decisions, newest first
+     *
      * @return list<array{plugin_name: string, decision: string, decided_by: string|null, note: string|null,
      *                    num_requests: int|string, ts_decided: string}>
      */
-    public function getDecisions(int $offset, int $limit, string $sortColumn = 'ts_decided', bool $ascending = false): array
+    public function getDecisions(): array
     {
-        if (!in_array($sortColumn, self::DECISION_SORT_COLUMNS, true)) {
-            throw new \InvalidArgumentException('Decisions cannot be sorted by ' . $sortColumn);
-        }
-
-        $direction = $ascending ? 'ASC' : 'DESC';
-        $orderBy = $sortColumn === 'decided_by'
-            ? "decided_by IS NULL, decided_by $direction"
-            : "$sortColumn $direction";
-        $orderBy .= $sortColumn === 'ts_decided' ? ", iddecision $direction" : ', ts_decided DESC, iddecision DESC';
-
         return $this->readDecisionAware(
             'SELECT ' . self::DECISION_FIELDS . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
-            . ' ORDER BY ' . $orderBy . ' LIMIT ' . $offset . ', ' . $limit,
+            . ' ORDER BY ts_decided DESC, iddecision DESC',
             []
         );
-    }
-
-    /**
-     * Returns one page of decisions with the plugins in the given order, and each plugin's decisions newest first
-     *
-     * @param string[] $pluginNames all decided plugins, as one left out comes first
-     * @return list<array{plugin_name: string, decision: string, decided_by: string|null, note: string|null,
-     *                    num_requests: int|string, ts_decided: string}>
-     */
-    public function getDecisionsInPluginOrder(int $offset, int $limit, array $pluginNames): array
-    {
-        if (empty($pluginNames)) {
-            return [];
-        }
-
-        return $this->readDecisionAware(
-            'SELECT ' . self::DECISION_FIELDS . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
-            . ' ORDER BY FIELD(plugin_name' . str_repeat(', ?', count($pluginNames)) . '), ts_decided DESC, iddecision DESC'
-            . ' LIMIT ' . $offset . ', ' . $limit,
-            array_values($pluginNames)
-        );
-    }
-
-    /**
-     * @return string[]
-     */
-    public function getDecidedPluginNames(): array
-    {
-        return array_column(
-            $this->readDecisionAware('SELECT DISTINCT plugin_name FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME), []),
-            'plugin_name'
-        );
-    }
-
-    public function getNumDecisions(): int
-    {
-        $rows = $this->readDecisionAware('SELECT COUNT(*) AS num FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME), []);
-
-        return (int) ($rows[0]['num'] ?? 0);
     }
 
     /**

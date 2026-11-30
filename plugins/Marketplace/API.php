@@ -38,20 +38,6 @@ class API extends \Piwik\Plugin\API
 {
     private const MAX_NOTE_LENGTH = 1000;
 
-    private const MAX_HISTORY_LIMIT = 100;
-
-    /**
-     * The decision table column behind each field getPluginRequestHistory() can sort by, none for the plugin, which is
-     * sorted by its display name
-     */
-    private const HISTORY_SORT_COLUMNS = [
-        'pluginName' => null,
-        'numRequests' => 'num_requests',
-        'decision' => 'decision',
-        'decidedBy' => 'decided_by',
-        'decidedAt' => 'ts_decided',
-    ];
-
     /**
      * @internal plans for more users are set up by the sales team, and the Marketplace gives no limit of its own
      */
@@ -316,10 +302,12 @@ class API extends \Piwik\Plugin\API
      *
      * @internal
      * @return list<array{pluginName: string, displayName: string, isFree: bool|null, priceFrom: array<string, mixed>|null,
-     *                    canBeInstalled: bool, requestType: string, numRequests: int, lastRequestedAt: string,
+     *                    cartUrl: string|null, offersFreeTrial: bool, canBeInstalled: bool, requestType: string,
+     *                    numRequests: int, lastRequestedAt: string,
      *                    requesters: list<array{login: string|null, email: string|null, requestedAt: string, message: string|null}>}>
      *         isFree and priceFrom are null when the Marketplace cannot be reached or does not list the plugin;
-     *         priceFrom is the shop variation the plugin is sold from; canBeInstalled is whether a free plugin can be
+     *         priceFrom is the shop variation the plugin is sold from; cartUrl adds a paid plugin to the cart for this
+     *         Matomo's number of users, and offersFreeTrial is whether that starts a free trial; canBeInstalled is whether a free plugin can be
      *         installed and activated from Manage Requests; requestType is that of the latest request; a
      *         deleted requester has no login or email; dates in UTC as `Y-m-d H:i:s`
      */
@@ -348,16 +336,23 @@ class API extends \Piwik\Plugin\API
         }
 
         $pluginInfos = $this->marketplaceClient->getInfoOfPlugins(array_keys($plugins), true);
+        $displayNames = $this->requestHistory->getDisplayNames(array_keys($plugins), $pluginInfos);
 
         $pending = [];
         foreach ($plugins as $pluginName => $plugin) {
             $pluginInfo = $pluginInfos[$pluginName] ?? null;
+            // a paid plugin's own info is fetched for its cart link, so at most once per plugin the Marketplace sells
+            $cartLink = $pluginInfo !== null && empty($pluginInfo['isFree'])
+                ? $this->marketplacePlugins->getCartLinkForUsers($pluginInfo)
+                : ['url' => null, 'offersFreeTrial' => false];
 
             $pending[] = [
                 'pluginName' => $pluginName,
-                'displayName' => ($pluginInfo['displayName'] ?? '') ?: $pluginName,
+                'displayName' => $displayNames[$pluginName],
                 'isFree' => $pluginInfo === null ? null : !empty($pluginInfo['isFree']),
                 'priceFrom' => $pluginInfo === null ? null : $this->marketplacePlugins->getPriceFromWithCampaignParameters($pluginInfo),
+                'cartUrl' => $cartLink['url'],
+                'offersFreeTrial' => $cartLink['offersFreeTrial'],
                 'canBeInstalled' => $pluginInfo !== null && $this->marketplacePlugins->canRequestedPluginBeInstalled($pluginInfo),
                 'requestType' => $plugin['requestType'],
                 'numRequests' => count($plugin['requesters']),
@@ -372,98 +367,45 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns one page of the decisions on plugin requests, newest first unless sorted otherwise. Decisions that tie
-     * on a column other than decidedAt are newest first, and a decision without a decider is last when sorted by
-     * decidedBy.
+     * Returns all decisions on plugin requests, newest first
      *
      * @internal
-     * @param int $offset the number of decisions to skip, less than the number of decisions unless there are none
-     * @param int $limit the number of decisions to return, at most 100
-     * @param string $sortColumn pluginName (by display name), numRequests, decision, decidedBy or decidedAt
-     * @param string $sortOrder asc or desc
-     * @return array{total: int, decisions: list<array{pluginName: string, displayName: string, numRequests: int,
-     *                                                 decision: string, decidedBy: string|null, note: string|null,
-     *                                                 decidedAt: string}>}
+     * @return list<array{pluginName: string, displayName: string, numRequests: int, decision: string,
+     *                    decidedBy: string|null, note: string|null, decidedAt: string}>
      *         decidedBy is null for a decision Matomo made when the plugin was activated, or by a deleted user;
      *         decidedAt in UTC as `Y-m-d H:i:s`
      */
-    public function getPluginRequestHistory(
-        int $offset = 0,
-        int $limit = 20,
-        string $sortColumn = 'decidedAt',
-        string $sortOrder = 'desc'
-    ): array {
+    public function getPluginRequestHistory(): array
+    {
         Piwik::checkUserHasSuperUserAccess();
         $this->checkPluginRequestsActive();
 
-        if ($offset < 0 || $limit < 1 || $limit > self::MAX_HISTORY_LIMIT) {
-            throw new BadRequestException('The offset must be 0 or more, and the limit between 1 and ' . self::MAX_HISTORY_LIMIT);
-        }
+        $decisions = $this->requestHistory->getDecisions();
+        $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
 
-        if (!array_key_exists($sortColumn, self::HISTORY_SORT_COLUMNS)) {
-            throw new BadRequestException('The sortColumn must be one of ' . implode(', ', array_keys(self::HISTORY_SORT_COLUMNS)));
-        }
-
-        if ($sortOrder !== 'asc' && $sortOrder !== 'desc') {
-            throw new BadRequestException('The sortOrder must be asc or desc');
-        }
-
-        $total = $this->requestHistory->getNumDecisions();
-        if ($offset > 0 && $offset >= $total) {
-            throw new BadRequestException('The offset must be less than the number of decisions, ' . $total);
-        }
-
-        if ($sortColumn === 'pluginName') {
-            // display names come from the Marketplace, not the database, so the plugins are put in order here and the database pages by it
-            $pluginNames = $this->requestHistory->getDecidedPluginNames();
-            $displayNames = $this->getDisplayNames($pluginNames);
-            // plugins sharing a display name are ordered by name, so pages don't overlap
-            usort($pluginNames, fn (string $a, string $b) => strcmp(mb_strtolower($displayNames[$a]), mb_strtolower($displayNames[$b]))
-                ?: strcmp($a, $b));
-            if ($sortOrder === 'desc') {
-                $pluginNames = array_reverse($pluginNames);
-            }
-            $decisions = $this->requestHistory->getDecisionsInPluginOrder($offset, $limit, $pluginNames);
-        } else {
-            $decisions = $this->requestHistory->getDecisions(
-                $offset,
-                $limit,
-                self::HISTORY_SORT_COLUMNS[$sortColumn],
-                $sortOrder === 'asc'
-            );
-            $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
-        }
-
-        return [
-            'total' => $total,
-            'decisions' => array_map(fn (array $decision) => [
-                'pluginName' => $decision['plugin_name'],
-                'displayName' => $displayNames[$decision['plugin_name']],
-                'numRequests' => (int) $decision['num_requests'],
-                'decision' => $decision['decision'],
-                'decidedBy' => $decision['decided_by'],
-                'note' => $decision['note'],
-                'decidedAt' => $decision['ts_decided'],
-            ], $decisions),
-        ];
+        return array_map(fn (array $decision) => [
+            'pluginName' => $decision['plugin_name'],
+            'displayName' => $displayNames[$decision['plugin_name']],
+            'numRequests' => (int) $decision['num_requests'],
+            'decision' => $decision['decision'],
+            'decidedBy' => $decision['decided_by'],
+            'note' => $decision['note'],
+            'decidedAt' => $decision['ts_decided'],
+        ], $decisions);
     }
 
     /**
      * @param string[] $pluginNames
      * @param bool $fetchMissing also asks the Marketplace about plugins its cached lists do not hold, which a list of
      *                           many plugins must not, as that is one request per plugin
-     * @return array<string, string> keyed by plugin name, the plugin name itself when no display name is known
+     * @return array<string, string> keyed by plugin name
      */
     private function getDisplayNames(array $pluginNames, bool $fetchMissing = false): array
     {
-        $pluginInfos = $this->marketplaceClient->getInfoOfPlugins($pluginNames, $fetchMissing);
-
-        $displayNames = [];
-        foreach ($pluginNames as $pluginName) {
-            $displayNames[$pluginName] = ($pluginInfos[$pluginName]['displayName'] ?? '') ?: $pluginName;
-        }
-
-        return $displayNames;
+        return $this->requestHistory->getDisplayNames(
+            $pluginNames,
+            $this->marketplaceClient->getInfoOfPlugins($pluginNames, $fetchMissing)
+        );
     }
 
     /**

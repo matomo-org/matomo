@@ -65,7 +65,14 @@
         </div>
 
         <div class="manageRequestsSuperUser__tableScroll">
-          <table class="manageRequestsSuperUser__table">
+          <table class="manageRequestsSuperUser__table manageRequestsSuperUser__table--pending">
+            <colgroup>
+              <col class="manageRequestsSuperUser__pluginColumn">
+              <col class="manageRequestsSuperUser__numRequestsColumn">
+              <col class="manageRequestsSuperUser__lastRequestedColumn">
+              <col class="manageRequestsSuperUser__priceColumn">
+              <col>
+            </colgroup>
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
               <th
@@ -89,7 +96,7 @@
                   />
                 </button>
               </th>
-              <th class="manageRequestsSuperUser__headCell manageRequestsSuperUser__headCell--alignEnd">
+              <th class="manageRequestsSuperUser__headCell">
                 {{ translate('General_Action') }}
               </th>
             </tr>
@@ -151,12 +158,15 @@
                       rel="noreferrer noopener"
                     >{{ translate('Marketplace_ContactSales') }}</a>
                     <a
-                      v-else-if="plugin.isFree === false && plugin.priceFrom?.addToCartUrl"
+                      v-else-if="plugin.isFree === false && plugin.cartUrl"
                       class="btn manageRequestsSuperUser__startTrial"
-                      :href="$sanitizeUrl(plugin.priceFrom.addToCartUrl)"
+                      :class="{ disabled: isBusy(plugin) }"
+                      :aria-disabled="isBusy(plugin) ? 'true' : undefined"
+                      :href="$sanitizeUrl(plugin.cartUrl)"
                       target="_blank"
                       rel="noreferrer noopener"
-                    >{{ translate('Marketplace_StartTrial30Days') }}</a>
+                      @click="onTrialClick($event, isBusy(plugin))"
+                    >{{ translate(plugin.offersFreeTrial ? 'Marketplace_StartTrial30Days' : 'Marketplace_AddToCart') }}</a>
                   </div>
                 </td>
               </tr>
@@ -177,6 +187,11 @@
                     <div v-if="isExpanded(plugin)" class="manageRequestsSuperUser__requesterReveal">
                       <div class="manageRequestsSuperUser__requesterRevealContent">
                         <table class="manageRequestsSuperUser__requesterTable">
+                          <colgroup>
+                            <col class="manageRequestsSuperUser__pluginColumn">
+                            <col class="manageRequestsSuperUser__requestedOnColumn">
+                            <col>
+                          </colgroup>
                           <thead>
                           <tr class="manageRequestsSuperUser__requesterHeadRow">
                             <th class="manageRequestsSuperUser__requesterHeadCell">
@@ -228,13 +243,21 @@
     </div>
 
     <div v-else class="manageRequestsSuperUser__panel manageRequestsSuperUser__history" role="tabpanel">
-      <p v-if="historyPage.total === 0" class="manageRequestsSuperUser__empty">
+      <p v-if="decisions.length === 0" class="manageRequestsSuperUser__empty">
         {{ translate('Marketplace_NoPluginRequestDecisions') }}
       </p>
 
       <template v-else>
         <div class="manageRequestsSuperUser__tableScroll">
-          <table class="manageRequestsSuperUser__table">
+          <table class="manageRequestsSuperUser__table manageRequestsSuperUser__table--history">
+            <colgroup>
+              <col class="manageRequestsSuperUser__pluginColumn">
+              <col class="manageRequestsSuperUser__numRequestsColumn">
+              <col class="manageRequestsSuperUser__decisionColumn">
+              <col class="manageRequestsSuperUser__decidedByColumn">
+              <col>
+              <col class="manageRequestsSuperUser__decidedAtColumn">
+            </colgroup>
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
               <template v-for="column in historyColumns" :key="column.id || column.label">
@@ -247,7 +270,6 @@
                     type="button"
                     class="manageRequestsSuperUser__sort"
                     :data-sort="column.id"
-                    :aria-disabled="isLoadingHistory ? 'true' : undefined"
                     @click="sortHistoryBy(column.id)"
                   >
                     {{ column.label }}
@@ -264,7 +286,7 @@
             </thead>
             <tbody>
             <tr
-              v-for="(decision, index) in historyPage.decisions"
+              v-for="(decision, index) in sortedHistory"
               :key="`${decision.pluginName}-${decision.decidedAt}-${index}`"
               class="manageRequestsSuperUser__decision"
               :data-plugin="decision.pluginName"
@@ -290,24 +312,6 @@
             </tr>
             </tbody>
           </table>
-        </div>
-
-        <div class="manageRequestsSuperUser__pagination">
-          <span class="manageRequestsSuperUser__paginationInfo">{{ paginationLabel }}</span>
-          <button
-            v-if="historyOffset > 0"
-            type="button"
-            class="btn-flat manageRequestsSuperUser__previous"
-            :disabled="isLoadingHistory"
-            @click="loadHistory(historyOffset - historyPageSize)"
-          >‹ {{ translate('General_Previous') }}</button>
-          <button
-            v-if="historyOffset + historyPageSize < historyPage.total"
-            type="button"
-            class="btn-flat manageRequestsSuperUser__next"
-            :disabled="isLoadingHistory"
-            @click="loadHistory(historyOffset + historyPageSize)"
-          >{{ translate('General_Next') }} ›</button>
         </div>
       </template>
     </div>
@@ -374,6 +378,8 @@ export interface PendingPluginRequest {
   isFree: boolean | null; // null when the Marketplace cannot be reached
   canBeInstalled: boolean;
   priceFrom: IPluginShopVariation | null;
+  cartUrl: string | null;
+  offersFreeTrial: boolean;
   requestType: 'trial' | 'install';
   numRequests: number;
   lastRequestedAt: string;
@@ -392,17 +398,11 @@ export interface PluginRequestDecision {
   decidedAtPretty: string;
 }
 
-export interface PluginRequestHistory {
-  total: number;
-  decisions: PluginRequestDecision[];
-}
-
 type Tab = 'pending' | 'history';
 
 type PendingSortColumn = 'displayName' | 'numRequests' | 'lastRequestedAt' | 'price';
 
-// the sortColumn values Marketplace.getPluginRequestHistory accepts
-type HistorySortColumn = 'pluginName' | 'numRequests' | 'decision' | 'decidedBy' | 'decidedAt';
+type HistorySortColumn = 'displayName' | 'numRequests' | 'decision' | 'decidedBy' | 'decidedAt';
 
 type SortOrder = 'asc' | 'desc';
 
@@ -414,7 +414,7 @@ const FIRST_SORT_ORDER: Record<PendingSortColumn, SortOrder> = {
 };
 
 const FIRST_HISTORY_SORT_ORDER: Record<HistorySortColumn, SortOrder> = {
-  pluginName: 'asc',
+  displayName: 'asc',
   numRequests: 'desc',
   decision: 'asc',
   decidedBy: 'asc',
@@ -476,6 +476,32 @@ function comparePending(
   return a.lastRequestedAt.localeCompare(b.lastRequestedAt);
 }
 
+const DECISION_LABELS: Record<string, string> = {
+  approved: 'Marketplace_RequestStatusApproved',
+  declined: 'Marketplace_RequestStatusDeclined',
+};
+
+function decisionLabel(decision: string): string {
+  return DECISION_LABELS[decision] ? translate(DECISION_LABELS[decision]) : decision;
+}
+
+function compareHistory(a: PluginRequestDecision, b: PluginRequestDecision, column: HistorySortColumn): number {
+  if (column === 'numRequests') {
+    return a.numRequests - b.numRequests;
+  }
+
+  if (column === 'decision') {
+    // by the label shown, which a translation may order differently from the stored value
+    return decisionLabel(a.decision).localeCompare(decisionLabel(b.decision), undefined, { sensitivity: 'base' });
+  }
+
+  // decidedAt is UTC as `Y-m-d H:i:s`, so the text order is the time order
+  const textA = (column === 'decidedBy' ? a.decidedBy : a[column]) || '';
+  const textB = (column === 'decidedBy' ? b.decidedBy : b[column]) || '';
+
+  return textA.localeCompare(textB, undefined, { sensitivity: 'base' });
+}
+
 interface ManageRequestsSuperUserState {
   activeTab: Tab;
   pending: PendingPluginRequest[];
@@ -483,22 +509,15 @@ interface ManageRequestsSuperUserState {
   sortOrder: SortOrder;
   expandedPlugins: string[];
   closingPlugins: string[];
-  historyPage: PluginRequestHistory;
-  historyOffset: number;
+  decisions: PluginRequestDecision[];
   historySortColumn: HistorySortColumn;
   historySortOrder: SortOrder;
-  isLoadingHistory: boolean;
   historyRequestId: number;
   decliningPlugin: PendingPluginRequest | null;
   busyPlugins: string[];
   isInstalling: boolean;
   declineNote: string;
 }
-
-const DECISION_LABELS: Record<string, string> = {
-  approved: 'Marketplace_RequestStatusApproved',
-  declined: 'Marketplace_RequestStatusDeclined',
-};
 
 export default defineComponent({
   props: {
@@ -507,13 +526,9 @@ export default defineComponent({
       type: Array as PropType<PendingPluginRequest[]>,
       required: true,
     },
-    /** The first page of Marketplace.getPluginRequestHistory, with the dates formatted. */
+    /** From Marketplace.getPluginRequestHistory, with the dates formatted. */
     history: {
-      type: Object as PropType<PluginRequestHistory>,
-      required: true,
-    },
-    historyPageSize: {
-      type: Number,
+      type: Array as PropType<PluginRequestDecision[]>,
       required: true,
     },
     installRequestedNonce: {
@@ -547,12 +562,10 @@ export default defineComponent({
       sortOrder: 'desc',
       expandedPlugins: [],
       closingPlugins: [],
-      historyPage: this.history,
-      historyOffset: 0,
-      // the order the first page is loaded in
+      decisions: [...this.history],
+      // the order Marketplace.getPluginRequestHistory returns
       historySortColumn: 'decidedAt',
       historySortOrder: 'desc',
-      isLoadingHistory: false,
       historyRequestId: 0,
       decliningPlugin: null,
       busyPlugins: [],
@@ -584,7 +597,7 @@ export default defineComponent({
     /** A null id is a column that cannot be sorted. */
     historyColumns(): { id: HistorySortColumn | null, label: string }[] {
       return [
-        { id: 'pluginName', label: translate('General_Plugin') },
+        { id: 'displayName', label: translate('General_Plugin') },
         { id: 'numRequests', label: translate('Marketplace_Requests') },
         { id: 'decision', label: translate('Marketplace_Decision') },
         { id: 'decidedBy', label: translate('Marketplace_DecidedBy') },
@@ -619,6 +632,14 @@ export default defineComponent({
         return comparePending(b, a, 'lastRequestedAt') || comparePending(a, b, 'displayName');
       });
     },
+    sortedHistory(): PluginRequestDecision[] {
+      const column = this.historySortColumn;
+      const direction = this.historySortOrder === 'asc' ? 1 : -1;
+
+      return [...this.decisions].sort((a, b) => (compareHistory(a, b, column) * direction)
+        || compareHistory(b, a, 'decidedAt')
+        || compareHistory(a, b, 'displayName'));
+    },
     declineText(): string {
       const numRequests = this.decliningPlugin?.numRequests || 0;
 
@@ -640,14 +661,6 @@ export default defineComponent({
     },
     contactSalesUrl(): string {
       return externalRawLink('https://matomo.org/contact-sales/');
-    },
-    paginationLabel(): string {
-      return translate(
-        'General_Pagination',
-        `${this.historyOffset + 1}`,
-        `${this.historyOffset + this.historyPage.decisions.length}`,
-        `${this.historyPage.total}`,
-      );
     },
   },
   methods: {
@@ -681,21 +694,13 @@ export default defineComponent({
         this.sortOrder = FIRST_SORT_ORDER[column];
       }
     },
-    /**
-     * Ignored while a page loads, rather than disabling the button, as a disabled button loses the keyboard focus
-     */
     sortHistoryBy(column: HistorySortColumn) {
-      if (this.isLoadingHistory) {
-        return;
+      if (this.historySortColumn === column) {
+        this.historySortOrder = this.historySortOrder === 'asc' ? 'desc' : 'asc';
+      } else {
+        this.historySortColumn = column;
+        this.historySortOrder = FIRST_HISTORY_SORT_ORDER[column];
       }
-
-      const order = this.historySortColumn === column
-        ? (this.historySortOrder === 'asc' ? 'desc' : 'asc')
-        : FIRST_HISTORY_SORT_ORDER[column];
-
-      this.loadHistory(0, column, order).catch(() => {
-        // AjaxHelper already shows the error, and the table keeps its current page and sort
-      });
     },
     sortIconClass(column: string, sortColumn: string, sortOrder: SortOrder): string {
       if (sortColumn !== column) {
@@ -739,6 +744,11 @@ export default defineComponent({
 
       this.isInstalling = true;
     },
+    onTrialClick(event: MouseEvent, isBusy: boolean) {
+      if (isBusy) {
+        event.preventDefault();
+      }
+    },
     onPageShow(event: PageTransitionEvent) {
       // a page restored from the back/forward cache still has the flag set by the click that left it
       if (event.persisted) {
@@ -760,43 +770,25 @@ export default defineComponent({
         token_auth: null,
       })}`;
     },
-    decisionLabel(decision: string): string {
-      return DECISION_LABELS[decision] ? translate(DECISION_LABELS[decision]) : decision;
-    },
+    decisionLabel,
     removePending(pluginName: string) {
       this.pending = this.pending.filter((plugin) => plugin.pluginName !== pluginName);
       this.expandedPlugins = this.expandedPlugins.filter((name) => name !== pluginName);
       this.closingPlugins = this.closingPlugins.filter((name) => name !== pluginName);
     },
     /**
-     * The sort is only committed once its page arrives, so the headers never show an order the rows are not in.
-     * Only the latest request is applied, as the refresh after a decline or trial can overlap a sort or page load.
+     * Only the latest refresh is applied, as the refreshes after two declines can return out of order
      */
-    loadHistory(offset: number, newSortColumn?: HistorySortColumn, newSortOrder?: SortOrder): Promise<void> {
-      const sortColumn = newSortColumn || this.historySortColumn;
-      const sortOrder = newSortOrder || this.historySortOrder;
+    refreshHistory(): Promise<void> {
       this.historyRequestId += 1;
       const requestId = this.historyRequestId;
-      this.isLoadingHistory = true;
 
-      return AjaxHelper.fetch<PluginRequestHistory>({
+      return AjaxHelper.fetch<PluginRequestDecision[]>({
         module: 'Marketplace',
-        action: 'getPluginRequestHistoryPage',
-        offset,
-        sortColumn,
-        sortOrder,
-      }).then((history) => {
-        if (requestId !== this.historyRequestId) {
-          return;
-        }
-
-        this.historyPage = history;
-        this.historyOffset = offset;
-        this.historySortColumn = sortColumn;
-        this.historySortOrder = sortOrder;
-      }).finally(() => {
+        action: 'getPluginRequestHistory',
+      }).then((decisions) => {
         if (requestId === this.historyRequestId) {
-          this.isLoadingHistory = false;
+          this.decisions = decisions;
         }
       });
     },
@@ -852,7 +844,7 @@ export default defineComponent({
         });
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
-        return this.loadHistory(0);
+        return this.refreshHistory();
       }).catch(() => {
         // AjaxHelper already shows the error, and the row stays for another try
       }).finally(() => {

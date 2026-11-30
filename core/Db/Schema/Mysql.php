@@ -456,6 +456,7 @@ class Mysql implements SchemaInterface
                                       `request_type` VARCHAR(10) NOT NULL DEFAULT 'trial',
                                       `message` TEXT NULL,
                                       `iddecision` INTEGER UNSIGNED NULL,
+                                      `display_name` VARCHAR(255) NULL,
                                       PRIMARY KEY(`idrequest`),
                                       INDEX index_plugin_name_ts_requested (`plugin_name`, `ts_requested`),
                                       UNIQUE INDEX index_login_plugin_name (`login`, `plugin_name`),

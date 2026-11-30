@@ -41,6 +41,7 @@ class Updates_6_1_0_b1 extends Updates
                     'request_type' => "VARCHAR(10) NOT NULL DEFAULT 'trial'",
                     'message' => 'TEXT NULL',
                     'iddecision' => 'INTEGER UNSIGNED NULL',
+                    'display_name' => 'VARCHAR(255) NULL',
                 ]),
                 $this->migration->db->addIndex('plugin_trial_request', ['iddecision', 'plugin_name'], 'index_iddecision_plugin_name'),
                 $this->migration->db->createTable('plugin_request_decision', [

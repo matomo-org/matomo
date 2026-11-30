@@ -89,12 +89,14 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     await page.goto('?module=API&method=API.getMatomoVersion&format=json');
   });
 
-  it('should list Manage Requests under Personal for super users', async function () {
+  it('should list Manage Requests under Plugins for super users', async function () {
     await page.goto('?module=UsersManager&action=userSettings&idSite=1&period=day&date=yesterday');
-    await page.waitForNetworkIdle();
+    await page.waitForSelector('#secondNavBar .menuTab');
 
-    const menu = await page.evaluate(() => document.querySelector('#secondNavBar').textContent);
-    expect(menu).to.contain('Manage Requests');
+    const pluginsMenu = await page.evaluate(() => Array.from(document.querySelectorAll('#secondNavBar .menuTab'))
+      .map((tab) => tab.textContent)
+      .find((text) => text.trim().startsWith('Plugins')));
+    expect(pluginsMenu).to.contain('Manage Requests');
   });
 
   it('should list the pending requests of each plugin', async function () {
@@ -151,7 +153,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     await page.waitForSelector('.notification-success', { visible: true });
 
     const notification = await page.evaluate(() => document.querySelector('.notification-success').textContent);
-    expect(notification).to.contain('Request declined for 2 users. They\'ll be notified by email where possible.');
+    expect(notification).to.contain('Request declined for 2 users. They\'ll be notified by email.');
 
     await page.waitForSelector('.manageRequestsSuperUser__empty', { visible: true });
     const tab = await page.evaluate(() => document.querySelector('[data-tab="pending"]').textContent);

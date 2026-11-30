@@ -698,6 +698,51 @@ class PluginsTest extends IntegrationTestCase
         self::assertArrayHasKey('add-to-cart', $params);
     }
 
+    public function testGetCartLinkForUsersLinksTheVariationTheMarketplaceRecommends(): void
+    {
+        $this->letTheConsumerAnswerHoldingNoLicences();
+        $service = $this->service;
+        $this->service->setOnDownloadCallback(static function () use ($service) {
+            $plugin = json_decode($service->getFixtureContent('v2.0_plugins_PaidPlugin1_info.json'), true);
+            $plugin['shop']['variations'][2]['recommended'] = true;
+
+            return json_encode($plugin);
+        });
+
+        $cartLink = $this->plugins->getCartLinkForUsers(['name' => 'PaidPlugin1']);
+
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=m&currency=EUR', $cartLink['url']);
+        self::assertTrue($cartLink['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersLinksTheCheapestVariationWithoutARecommendation(): void
+    {
+        $this->service->returnFixture('v2.0_plugins_PaidPlugin1_info-license-suppressed.json');
+
+        $cartLink = $this->plugins->getCartLinkForUsers(['name' => 'PaidPlugin1']);
+
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=s&currency=EUR', $cartLink['url']);
+        self::assertFalse($cartLink['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersOffersTheTrialOfANewBundle(): void
+    {
+        $this->service->returnFixture('v2.0_plugins_NewBundle1_info.json');
+
+        self::assertTrue($this->plugins->getCartLinkForUsers(['name' => 'NewBundle1'])['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersFallsBackToTheListedPriceWhenThePluginInfoIsMissing(): void
+    {
+        $this->service->throwException(new \Exception('The Marketplace cannot be reached'));
+        $plugin = json_decode($this->service->getFixtureContent('v2.0_plugins_PaidPlugin1_info.json'), true);
+
+        $cartLink = $this->plugins->getCartLinkForUsers($plugin);
+
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=s&currency=EUR', $cartLink['url']);
+        self::assertFalse($cartLink['offersFreeTrial']);
+    }
+
     public function testGetPluginInfoLeavesNonMatomoShopLinksUntouched(): void
     {
         // this fixture's cart links point at plugins.piwik.org, which is not a Matomo shop domain

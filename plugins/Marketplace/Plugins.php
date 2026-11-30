@@ -734,6 +734,40 @@ class Plugins
     }
 
     /**
+     * Returns the add-to-cart link of a paid plugin's variation for this Matomo's number of users, as its details
+     * offer it, and whether the cart starts a free trial. Only the plugin's own info marks that variation, so this
+     * asks the Marketplace about the plugin, and falls back to the listed entry's getPriceFrom() without a trial when
+     * it cannot.
+     *
+     * @param array<string, mixed> $listedPlugin as the Marketplace lists it
+     * @return array{url: string|null, offersFreeTrial: bool}
+     */
+    public function getCartLinkForUsers(array $listedPlugin): array
+    {
+        try {
+            $plugin = $this->getPluginInfo($listedPlugin['name'] ?? '');
+        } catch (\Exception $e) {
+            $plugin = [];
+        }
+
+        if (empty($plugin)) {
+            return [
+                'url' => $this->getPriceFromWithCampaignParameters($listedPlugin)['addToCartUrl'] ?? null,
+                'offersFreeTrial' => false,
+            ];
+        }
+
+        $variations = is_array($plugin['shop']['variations'] ?? null) ? $plugin['shop']['variations'] : [];
+        $recommended = array_values(array_filter($variations, fn ($variation) => !empty($variation['recommended'])));
+        $variation = $recommended[0] ?? $plugin['priceFrom'] ?? null;
+
+        return [
+            'url' => $variation['addToCartUrl'] ?? null,
+            'offersFreeTrial' => !empty($plugin['isEligibleForFreeTrial']) || !empty($plugin['isNewBundle']),
+        ];
+    }
+
+    /**
      * Returns the shop variation the Marketplace flags as cheapest, else its first one, or null for a plugin not sold
      *
      * @param array<string, mixed> $plugin as the Marketplace returns it

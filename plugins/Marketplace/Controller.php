@@ -35,7 +35,9 @@ use Piwik\Plugins\Marketplace\Input\PluginName;
 use Piwik\Plugins\Marketplace\Input\PurchaseType;
 use Piwik\Plugins\Marketplace\Input\Sort;
 use Piwik\Plugins\Marketplace\Plugins\InvalidLicenses;
+use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
+use Piwik\Plugins\Marketplace\PluginTrial\RequestsNotification;
 use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
 use Piwik\Plugins\Marketplace\PluginTrial\Storage;
 use Piwik\Plugins\Marketplace\PluginTrial\UnsubscribeToken;
@@ -56,8 +58,6 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public const INSTALL_REQUESTED_NONCE = 'Marketplace.installRequestedPlugins';
 
     private const FAILURE_SUMMARY_NOTIFICATION_ID = 'Marketplace_PluginsCouldNotBeUpdated';
-
-    private const REQUEST_HISTORY_PAGE_SIZE = 5;
 
     private const REQUESTED_PLUGIN_ACTIVATED = 'activated';
     private const REQUESTED_PLUGIN_DEFERRED = 'deferred';
@@ -173,10 +173,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         $this->checkPluginRequestsActive();
 
         if (Piwik::hasUserSuperUserAccess()) {
-            return $this->renderTemplate('@Marketplace/manageRequestsSuperUser', [
+            return $this->renderManageRequests('@Marketplace/manageRequestsSuperUser', [
                 'pendingRequests' => $this->getPendingPluginRequests(),
-                'history' => $this->getPluginRequestHistory(0),
-                'historyPageSize' => self::REQUEST_HISTORY_PAGE_SIZE,
+                'history' => $this->getFormattedPluginRequestHistory(),
                 'installRequestedNonce' => Nonce::getNonce(static::INSTALL_REQUESTED_NONCE),
                 'numUsers' => $this->environment->getNumUsers(),
                 'shopUserLimit' => API::SHOP_USER_LIMIT,
@@ -185,30 +184,46 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
         $requests = ApiRequest::processRequest('Marketplace.getMyPluginRequests', [], []);
         foreach ($requests as &$request) {
-            $request['requestedAtPretty'] = $this->getPrettyLongDate($request['requestedAt']);
+            $request['requestedAtPretty'] = $this->getIsoDate($request['requestedAt']);
         }
 
-        return $this->renderTemplate('@Marketplace/manageRequests', [
+        return $this->renderManageRequests('@Marketplace/manageRequests', [
             'requests' => $requests,
         ]);
     }
 
+    private function renderManageRequests(string $template, array $variables): string
+    {
+        $view = new View($template);
+        $this->setBasicVariablesViewAs($view, 'admin');
+        // filtered only once core has raised its own page notices into the view: the notices of new requests and of
+        // decisions tell what this page shows, so they are left out here without being dismissed
+        $view->notifications = array_filter(
+            $view->notifications,
+            fn ($id) => !RequestsNotification::isOwnId((string) $id) && !DecisionNotifications::isOwnId((string) $id),
+            ARRAY_FILTER_USE_KEY
+        );
+        foreach ($variables as $key => $value) {
+            $view->$key = $value;
+        }
+        // as renderTemplateAs() does
+        if (isset($view->siteName)) {
+            $view->siteNameDecoded = Common::unsanitizeInputValue($view->siteName);
+        }
+
+        return $view->render();
+    }
+
     /**
-     * Returns one page of the decisions on plugin requests, for the History tab of a super user's Manage Requests page
+     * Returns every decision on plugin requests, to refresh the History tab of a super user's Manage Requests page
      */
     #[JsonResponse]
-    public function getPluginRequestHistoryPage(): string
+    public function getPluginRequestHistory(): string
     {
         Piwik::checkUserHasSuperUserAccess();
         $this->checkPluginRequestsActive();
 
-        $request = Request::fromRequest();
-
-        return json_encode($this->getPluginRequestHistory(
-            $request->getIntegerParameter('offset', 0),
-            $request->getStringParameter('sortColumn', 'decidedAt'),
-            $request->getStringParameter('sortOrder', 'desc')
-        ));
+        return json_encode($this->getFormattedPluginRequestHistory());
     }
 
     private function checkPluginRequestsActive(): void
@@ -236,22 +251,16 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     }
 
     /**
-     * @return array{total: int, decisions: list<array<string, mixed>>} the result of API::getPluginRequestHistory(),
-     *                                                                   with the dates formatted
+     * @return list<array<string, mixed>> the rows of API::getPluginRequestHistory(), with their dates formatted
      */
-    private function getPluginRequestHistory(int $offset, string $sortColumn = 'decidedAt', string $sortOrder = 'desc'): array
+    private function getFormattedPluginRequestHistory(): array
     {
-        $history = ApiRequest::processRequest('Marketplace.getPluginRequestHistory', [
-            'offset' => $offset,
-            'limit' => self::REQUEST_HISTORY_PAGE_SIZE,
-            'sortColumn' => $sortColumn,
-            'sortOrder' => $sortOrder,
-        ], []);
-        foreach ($history['decisions'] as &$decision) {
+        $decisions = ApiRequest::processRequest('Marketplace.getPluginRequestHistory', [], []);
+        foreach ($decisions as &$decision) {
             $decision['decidedAtPretty'] = $this->getIsoDate($decision['decidedAt']);
         }
 
-        return $history;
+        return $decisions;
     }
 
     /**

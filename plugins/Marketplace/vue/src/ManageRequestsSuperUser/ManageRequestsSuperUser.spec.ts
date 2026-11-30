@@ -48,7 +48,6 @@ vi.mock('CorePluginsAdmin', () => ({
 import ManageRequestsSuperUser, {
   PendingPluginRequest,
   PluginRequestDecision,
-  PluginRequestHistory,
 } from './ManageRequestsSuperUser.vue';
 import { translateStub } from '../testCoreHomeMock';
 import { IPluginShopVariation } from '../types';
@@ -64,6 +63,8 @@ function makePending(overrides: Partial<PendingPluginRequest> = {}): PendingPlug
       period: 'year',
       addToCartUrl: 'https://shop.matomo.org/add-to-cart/funnels',
     } as IPluginShopVariation,
+    cartUrl: 'https://shop.matomo.org/add-to-cart/funnels-for-3-users',
+    offersFreeTrial: true,
     requestType: 'trial',
     numRequests: 2,
     lastRequestedAt: '2026-11-08 10:00:00',
@@ -103,21 +104,16 @@ function makeDecision(overrides: Partial<PluginRequestDecision> = {}): PluginReq
   };
 }
 
-function makeHistory(total: number, offset = 0, pageSize = 5): PluginRequestHistory {
-  const count = Math.max(0, Math.min(pageSize, total - offset));
-
-  return {
-    total,
-    decisions: Array.from({ length: count }, (_, index) => makeDecision({
-      pluginName: `Plugin${offset + index + 1}`,
-      displayName: `Plugin ${offset + index + 1}`,
-    })),
-  };
+function makeHistory(count: number): PluginRequestDecision[] {
+  return Array.from({ length: count }, (_, index) => makeDecision({
+    pluginName: `Plugin${index + 1}`,
+    displayName: `Plugin ${index + 1}`,
+  }));
 }
 
 function mountPage(
   pendingRequests: PendingPluginRequest[] = [makePending()],
-  history: PluginRequestHistory = makeHistory(1),
+  history: PluginRequestDecision[] = makeHistory(1),
   stubs: Record<string, unknown> = {},
   props: Record<string, unknown> = {},
 ) {
@@ -125,7 +121,6 @@ function mountPage(
     props: {
       pendingRequests,
       history,
-      historyPageSize: 5,
       installRequestedNonce: 'theNonce',
       numUsers: 3,
       shopUserLimit: 50,
@@ -575,25 +570,16 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       }));
     });
 
-    it('shows the decision on the first History page', async () => {
+    it('shows the decision in History', async () => {
       ajaxPost.mockResolvedValue({ value: 2 });
-      ajaxFetch.mockResolvedValue({
-        total: 1,
-        decisions: [makeDecision({ pluginName: 'Funnels', displayName: 'Funnels' })],
-      });
+      ajaxFetch.mockResolvedValue([makeDecision({ pluginName: 'Funnels', displayName: 'Funnels' })]);
       const wrapper = mountPage(undefined, makeHistory(0));
 
       (await openDeclineDialog(wrapper, 'Funnels'))();
       await flushPromises();
       await showHistory(wrapper);
 
-      expect(ajaxFetch).toHaveBeenCalledWith({
-        module: 'Marketplace',
-        action: 'getPluginRequestHistoryPage',
-        offset: 0,
-        sortColumn: 'decidedAt',
-        sortOrder: 'desc',
-      });
+      expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
       expect(wrapper.find('.manageRequestsSuperUser__decision').attributes('data-plugin'))
         .toBe('Funnels');
     });
@@ -623,9 +609,11 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
     it('keeps the actions of each declining row disabled until its own decline is done', async () => {
       const answers: Record<string, (value: { value: number }) => void> = {};
-      ajaxPost.mockImplementation((_query, { pluginName }: { pluginName: string }) => new Promise((resolve) => {
-        answers[pluginName] = resolve;
-      }));
+      ajaxPost.mockImplementation((_query, { pluginName }: { pluginName: string }) => new Promise(
+        (resolve) => {
+          answers[pluginName] = resolve;
+        },
+      ));
       const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
       const isDisabled = (plugin: string) => row(wrapper, plugin)
         .find('.manageRequestsSuperUser__decline').attributes('disabled') !== undefined;
@@ -650,7 +638,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     });
 
     it('enables the actions again when the decline fails', async () => {
-      ajaxPost.mockRejectedValue(new Error('Another Super User has already responded'));
+      ajaxPost.mockRejectedValue(new Error('Another superuser has already responded'));
       const wrapper = mountPage();
 
       (await openDeclineDialog(wrapper, 'Funnels'))();
@@ -682,7 +670,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       installAll.element.dispatchEvent(installAllClick);
       expect(installAllClick.defaultPrevented).toBe(true);
 
-      fail(new Error('Another Super User has already responded'));
+      fail(new Error('Another superuser has already responded'));
       await flushPromises();
 
       expect(approve.classes()).not.toContain('disabled');
@@ -691,8 +679,35 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(installAll.attributes('aria-disabled')).toBeUndefined();
     });
 
+    it('blocks the trial link until the decline is done', async () => {
+      let answer: (value: { value: number }) => void = () => undefined;
+      ajaxPost.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+      const wrapper = mountPage();
+      const trial = row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial');
+      const clickTrial = () => {
+        const click = new MouseEvent('click', { cancelable: true });
+        trial.element.dispatchEvent(click);
+
+        return click.defaultPrevented;
+      };
+
+      expect(clickTrial()).toBe(false);
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(trial.classes()).toContain('disabled');
+      expect(trial.attributes('aria-disabled')).toBe('true');
+      expect(clickTrial()).toBe(true);
+
+      answer({ value: 2 });
+      await flushPromises();
+
+      expect(row(wrapper, 'Funnels').exists()).toBe(false);
+    });
+
     it('keeps the row when the decline fails', async () => {
-      ajaxPost.mockRejectedValue(new Error('Another Super User has already responded'));
+      ajaxPost.mockRejectedValue(new Error('Another superuser has already responded'));
       const wrapper = mountPage();
 
       (await openDeclineDialog(wrapper, 'Funnels'))();
@@ -708,16 +723,23 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       const link = row(mountPage(), 'Funnels').find('.manageRequestsSuperUser__startTrial');
 
       expect(link.attributes()).toMatchObject({
-        href: 'https://shop.matomo.org/add-to-cart/funnels',
+        href: 'https://shop.matomo.org/add-to-cart/funnels-for-3-users',
         target: '_blank',
         rel: 'noreferrer noopener',
       });
     });
 
     it('offers only a decline when the shop sells no variation of the plugin', () => {
-      const wrapper = mountPage([makePending({ priceFrom: null })]);
+      const wrapper = mountPage([makePending({ priceFrom: null, cartUrl: null })]);
 
       expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').exists()).toBe(false);
+    });
+
+    it('offers to add the plugin to the cart when it has no free trial', () => {
+      const wrapper = mountPage([makePending({ offersFreeTrial: false })]);
+
+      expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').text())
+        .toBe('Marketplace_AddToCart');
     });
   });
 
@@ -787,7 +809,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(installLinks(wrapper)).toEqual([]);
     });
 
-    // whether the page let the click through; the navigation itself is stopped, as jsdom cannot navigate
+    // whether the page let the click through; the navigation itself is stopped, as jsdom cannot
+    // navigate
     const clickIsFollowed = async (wrapper: Page, selector: string) => {
       const link = wrapper.find(selector).element;
       let isFollowed = false;
@@ -866,7 +889,9 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     });
 
     it('drops Install all free alongside the explanation but keeps Approve & Install on each free row', () => {
-      const free = makePending({ pluginName: 'Barometer', displayName: 'Barometer', isFree: true, priceFrom: null });
+      const free = makePending({
+        pluginName: 'Barometer', displayName: 'Barometer', isFree: true, priceFrom: null,
+      });
       const wrapper = mountPage([makePending(), free], makeHistory(1), {}, { numUsers: 51 });
 
       expect(wrapper.find('.manageRequestsSuperUser__userLimit').exists()).toBe(true);
@@ -891,7 +916,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     });
 
     it('lists a decision with who made it and the note', async () => {
-      const wrapper = mountPage(undefined, { total: 1, decisions: [makeDecision()] });
+      const wrapper = mountPage(undefined, [makeDecision()]);
       await showHistory(wrapper);
 
       expect(wrapper.find('.manageRequestsSuperUser__decision').findAll('td').map((cell) => cell.text()))
@@ -906,10 +931,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     });
 
     it('shows a dash for an automatic decision without a note', async () => {
-      const wrapper = mountPage(undefined, {
-        total: 1,
-        decisions: [makeDecision({ decision: 'approved', decidedBy: null, note: null })],
-      });
+      const wrapper = mountPage(undefined, [makeDecision({ decision: 'approved', decidedBy: null, note: null })]);
       await showHistory(wrapper);
 
       const decisionCells = wrapper.find('.manageRequestsSuperUser__decision').findAll('td')
@@ -926,41 +948,11 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         .toBe('Marketplace_NoPluginRequestDecisions');
     });
 
-    it('shows five decisions on one page without a link to another', async () => {
-      const wrapper = mountPage(undefined, makeHistory(5));
+    it('lists every decision on one page', async () => {
+      const wrapper = mountPage(undefined, makeHistory(30));
       await showHistory(wrapper);
 
-      expect(wrapper.findAll('.manageRequestsSuperUser__decision')).toHaveLength(5);
-      expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
-        .toBe('General_Pagination:1,5,5');
-      expect(wrapper.find('.manageRequestsSuperUser__next').exists()).toBe(false);
-      expect(wrapper.find('.manageRequestsSuperUser__previous').exists()).toBe(false);
-    });
-
-    it('pages through the decisions five at a time', async () => {
-      ajaxFetch.mockResolvedValue(makeHistory(6, 5));
-      const wrapper = mountPage(undefined, makeHistory(6));
-      await showHistory(wrapper);
-
-      expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
-        .toBe('General_Pagination:1,5,6');
-      expect(wrapper.find('.manageRequestsSuperUser__next').text()).toBe('General_Next ›');
-
-      await wrapper.find('.manageRequestsSuperUser__next').trigger('click');
-      await flushPromises();
-
-      expect(ajaxFetch).toHaveBeenCalledWith({
-        module: 'Marketplace',
-        action: 'getPluginRequestHistoryPage',
-        offset: 5,
-        sortColumn: 'decidedAt',
-        sortOrder: 'desc',
-      });
-      expect(wrapper.findAll('.manageRequestsSuperUser__decision')).toHaveLength(1);
-      expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
-        .toBe('General_Pagination:6,6,6');
-      expect(wrapper.find('.manageRequestsSuperUser__next').exists()).toBe(false);
-      expect(wrapper.find('.manageRequestsSuperUser__previous').text()).toBe('‹ General_Previous');
+      expect(wrapper.findAll('.manageRequestsSuperUser__decision')).toHaveLength(30);
     });
 
     describe('sorting', () => {
@@ -968,142 +960,110 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         .find(`.manageRequestsSuperUser__sort[data-sort="${column}"]`).trigger('click');
       const ariaSorts = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__table > thead th')
         .map((th) => th.attributes('aria-sort'));
-      const lastFetch = () => ajaxFetch.mock.calls[ajaxFetch.mock.calls.length - 1][0];
+      const plugins = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__decision')
+        .map((decision) => decision.attributes('data-plugin'));
+      const decisions = [
+        makeDecision({
+          pluginName: 'B', displayName: 'beta', numRequests: 2, decidedBy: 'Zed', decidedAt: '2026-10-03 10:00:00',
+        }),
+        makeDecision({
+          pluginName: 'A', displayName: 'Alpha', numRequests: 10, decidedBy: null, decidedAt: '2026-10-01 10:00:00',
+        }),
+        makeDecision({
+          pluginName: 'C', displayName: 'gamma', numRequests: 1, decidedBy: 'alice', decidedAt: '2026-10-02 10:00:00',
+        }),
+      ];
 
       it('starts newest first, and can sort every column but Note', async () => {
-        const wrapper = mountPage(undefined, makeHistory(6));
+        const wrapper = mountPage(undefined, decisions);
         await showHistory(wrapper);
 
+        expect(plugins(wrapper)).toEqual(['B', 'C', 'A']);
         expect(ariaSorts(wrapper)).toEqual(['none', 'none', 'none', 'none', undefined, 'descending']);
         expect(wrapper.findAll('.manageRequestsSuperUser__history .manageRequestsSuperUser__sort')
           .map((button) => button.attributes('data-sort')))
-          .toEqual(['pluginName', 'numRequests', 'decision', 'decidedBy', 'decidedAt']);
+          .toEqual(['displayName', 'numRequests', 'decision', 'decidedBy', 'decidedAt']);
       });
 
-      it('loads the first page in the order of the clicked column, and reverses it on a second click', async () => {
-        ajaxFetch.mockResolvedValueOnce(makeHistory(6, 5)).mockResolvedValue(makeHistory(6));
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('sorts by display name ignoring case, and reverses on a second click, without a request', async () => {
+        const wrapper = mountPage(undefined, decisions);
         await showHistory(wrapper);
-        // start away from the first page, which a new sort goes back to
-        await wrapper.find('.manageRequestsSuperUser__next').trigger('click');
-        await flushPromises();
 
-        await sortBy(wrapper, 'pluginName');
-        await flushPromises();
-
-        expect(lastFetch()).toEqual({
-          module: 'Marketplace',
-          action: 'getPluginRequestHistoryPage',
-          offset: 0,
-          sortColumn: 'pluginName',
-          sortOrder: 'asc',
-        });
+        await sortBy(wrapper, 'displayName');
+        expect(plugins(wrapper)).toEqual(['A', 'B', 'C']);
         expect(ariaSorts(wrapper)).toEqual(['ascending', 'none', 'none', 'none', undefined, 'none']);
-        expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
-          .toBe('General_Pagination:1,5,6');
 
-        await sortBy(wrapper, 'pluginName');
-        await flushPromises();
-
-        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'pluginName', sortOrder: 'desc' }));
+        await sortBy(wrapper, 'displayName');
+        expect(plugins(wrapper)).toEqual(['C', 'B', 'A']);
         expect(ariaSorts(wrapper)[0]).toBe('descending');
+        expect(ajaxFetch).not.toHaveBeenCalled();
       });
 
-      it('sorts counts and dates largest first on the first click', async () => {
-        ajaxFetch.mockResolvedValue(makeHistory(6));
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('sorts counts as numbers, largest first on the first click', async () => {
+        const wrapper = mountPage(undefined, decisions);
         await showHistory(wrapper);
 
         await sortBy(wrapper, 'numRequests');
-        await flushPromises();
-        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'numRequests', sortOrder: 'desc' }));
 
-        await sortBy(wrapper, 'decidedAt');
-        await flushPromises();
-        expect(lastFetch()).toEqual(expect.objectContaining({ sortColumn: 'decidedAt', sortOrder: 'desc' }));
+        expect(plugins(wrapper)).toEqual(['A', 'B', 'C']);
       });
 
-      it('keeps the sort when paging', async () => {
-        ajaxFetch.mockResolvedValue(makeHistory(6));
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('puts automatic decisions first when sorting by who decided', async () => {
+        const wrapper = mountPage(undefined, decisions);
         await showHistory(wrapper);
 
         await sortBy(wrapper, 'decidedBy');
-        await flushPromises();
-        await wrapper.find('.manageRequestsSuperUser__next').trigger('click');
-        await flushPromises();
 
-        expect(lastFetch()).toEqual(expect.objectContaining({
-          offset: 5,
-          sortColumn: 'decidedBy',
-          sortOrder: 'asc',
-        }));
+        expect(plugins(wrapper)).toEqual(['A', 'C', 'B']);
       });
 
-      it('marks the new sort only once its page has loaded, and blocks other sorts meanwhile', async () => {
-        let resolvePage: (history: PluginRequestHistory) => void = () => {};
-        ajaxFetch.mockReturnValue(new Promise((resolve) => {
-          resolvePage = resolve;
-        }));
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('lists equal values newest first', async () => {
+        const wrapper = mountPage(undefined, decisions);
         await showHistory(wrapper);
 
         await sortBy(wrapper, 'decision');
-        await sortBy(wrapper, 'numRequests');
 
-        expect(ajaxFetch).toHaveBeenCalledTimes(1);
-        expect(ariaSorts(wrapper)[5]).toBe('descending');
-        // not disabled, which would take the keyboard focus off the clicked header
-        const numRequestsButton = wrapper.find('.manageRequestsSuperUser__sort[data-sort="numRequests"]');
-        expect(numRequestsButton.attributes('disabled')).toBeUndefined();
-        expect(numRequestsButton.attributes('aria-disabled')).toBe('true');
-
-        resolvePage(makeHistory(6));
-        await flushPromises();
-
-        expect(ariaSorts(wrapper)[2]).toBe('ascending');
-        expect(numRequestsButton.attributes('aria-disabled')).toBeUndefined();
+        expect(plugins(wrapper)).toEqual(['B', 'C', 'A']);
       });
 
-      it('ignores a sorted page that arrives after a later refresh', async () => {
-        let resolveSorted: (history: PluginRequestHistory) => void = () => {};
-        let resolveRefresh: (history: PluginRequestHistory) => void = () => {};
-        ajaxFetch
-          .mockReturnValueOnce(new Promise((resolve) => {
-            resolveSorted = resolve;
-          }))
-          .mockReturnValueOnce(new Promise((resolve) => {
-            resolveRefresh = resolve;
-          }));
-        ajaxPost.mockResolvedValue({ value: 1 });
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('keeps the sort when History is refreshed after a decline', async () => {
+        ajaxPost.mockResolvedValue({ value: 2 });
+        ajaxFetch.mockResolvedValue([
+          ...decisions,
+          makeDecision({ pluginName: 'Funnels', displayName: 'Funnels', decidedAt: '2026-11-30 10:00:00' }),
+        ]);
+        const wrapper = mountPage(undefined, decisions);
         const decline = await openDeclineDialog(wrapper, 'Funnels');
         await showHistory(wrapper);
+        await sortBy(wrapper, 'displayName');
 
-        await sortBy(wrapper, 'decision');
         decline();
         await flushPromises();
-        resolveRefresh(makeHistory(7));
-        await flushPromises();
-        resolveSorted(makeHistory(6));
-        await flushPromises();
 
-        expect(wrapper.find('.manageRequestsSuperUser__paginationInfo').text())
-          .toBe('General_Pagination:1,5,7');
-        expect(ariaSorts(wrapper)[5]).toBe('descending');
-        expect(ariaSorts(wrapper)[2]).toBe('none');
+        expect(plugins(wrapper)).toEqual(['A', 'B', 'Funnels', 'C']);
       });
 
-      it('keeps the current sort when the page fails to load', async () => {
-        ajaxFetch.mockRejectedValue(new Error('failed'));
-        const wrapper = mountPage(undefined, makeHistory(6));
+      it('ignores a refresh that arrives after a later one', async () => {
+        const refreshes: ((history: PluginRequestDecision[]) => void)[] = [];
+        ajaxFetch.mockImplementation(() => new Promise((resolve) => {
+          refreshes.push(resolve);
+        }));
+        ajaxPost.mockResolvedValue({ value: 1 });
+        const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })], decisions);
+        const declineFunnels = await openDeclineDialog(wrapper, 'Funnels');
+        const declineCohorts = await openDeclineDialog(wrapper, 'Cohorts');
         await showHistory(wrapper);
 
-        await sortBy(wrapper, 'decision');
+        declineFunnels();
+        await flushPromises();
+        declineCohorts();
+        await flushPromises();
+        refreshes[1]([makeDecision({ pluginName: 'Cohorts' }), makeDecision({ pluginName: 'Funnels' })]);
+        await flushPromises();
+        refreshes[0]([makeDecision({ pluginName: 'Funnels' })]);
         await flushPromises();
 
-        expect(ariaSorts(wrapper)[5]).toBe('descending');
-        expect(ariaSorts(wrapper)[2]).toBe('none');
+        expect(plugins(wrapper)).toHaveLength(2);
       });
     });
   });

@@ -278,10 +278,14 @@ final class DecisionNotifications
     {
         return array_values(array_filter(
             array_map('strval', array_keys(MatomoNotification\Manager::getAllNotificationsToDisplay())),
-            function (string $id): bool {
-                return str_starts_with($id, self::DECLINED_ID_PREFIX) || str_starts_with($id, self::APPROVED_ID_PREFIX);
-            }
+            [self::class, 'isOwnId']
         ));
+    }
+
+    public static function isOwnId(string $notificationId): bool
+    {
+        return str_starts_with($notificationId, self::DECLINED_ID_PREFIX)
+            || str_starts_with($notificationId, self::APPROVED_ID_PREFIX);
     }
 
     public static function forgetLogin(string $login): void
@@ -321,13 +325,9 @@ final class DecisionNotifications
             return [];
         }
 
-        $pluginInfos = StaticContainer::get(Client::class)->getInfoOfPlugins($pluginNames, false);
-
-        $displayNames = [];
-        foreach ($pluginNames as $pluginName) {
-            $displayNames[$pluginName] = ($pluginInfos[$pluginName]['displayName'] ?? '') ?: $pluginName;
-        }
-
-        return $displayNames;
+        return StaticContainer::get(RequestHistory::class)->getDisplayNames(
+            $pluginNames,
+            StaticContainer::get(Client::class)->getInfoOfPlugins($pluginNames, false)
+        );
     }
 }

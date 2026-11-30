@@ -11,12 +11,16 @@ namespace Piwik\Plugins\Marketplace\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\EventDispatcher;
 use Piwik\Exception\NoPrivilegesException;
 use Piwik\FrontController;
 use Piwik\Menu\MenuAdmin;
 use Piwik\NoAccessException;
+use Piwik\Notification;
+use Piwik\Option;
 use Piwik\Plugins\Marketplace\Controller;
 use Piwik\Plugins\Marketplace\Menu;
+use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\Marketplace\PluginTrial\Storage;
 use Piwik\Plugins\Marketplace\tests\Framework\Mock\Service;
@@ -175,13 +179,22 @@ class ManageRequestsTest extends IntegrationTestCase
     }
 
     /**
-     * @dataProvider dataIsSuperUser
+     * @dataProvider dataMenuCategories
      */
-    public function testManageRequestsIsUnderPersonalWhileRequestsAreOn(bool $isSuperUser): void
+    public function testManageRequestsIsInTheMenuWhileRequestsAreOn(bool $isSuperUser, string $category, string $otherCategory): void
     {
         $isSuperUser ? FakeAccess::clearAccess(true) : $this->setUser();
 
-        self::assertStringContainsString('Marketplace_ManageRequests', $this->getAdminMenu());
+        $menu = json_decode($this->getAdminMenu(), true);
+
+        self::assertArrayHasKey('Marketplace_ManageRequests', $menu[$category]);
+        self::assertArrayNotHasKey('Marketplace_ManageRequests', $menu[$otherCategory] ?? []);
+    }
+
+    public function dataMenuCategories(): iterable
+    {
+        yield 'user, under Personal' => [false, 'UsersManager_MenuPersonal', 'General_Plugins'];
+        yield 'super user, under Plugins' => [true, 'General_Plugins', 'UsersManager_MenuPersonal'];
     }
 
     /**
@@ -226,18 +239,116 @@ class ManageRequestsTest extends IntegrationTestCase
         self::assertSame(gmdate('Y-m-d', $now - 60), $pending[0]['requesters'][1]['requestedAtPretty']);
 
         $history = $this->getVueProp($html, 'history');
-        self::assertSame(1, $history['total']);
-        self::assertSame('Barometer', $history['decisions'][0]['pluginName']);
-        self::assertSame('Not now', $history['decisions'][0]['note']);
-        self::assertSame(gmdate('Y-m-d', $now), $history['decisions'][0]['decidedAtPretty']);
+        self::assertCount(1, $history);
+        self::assertSame('Barometer', $history[0]['pluginName']);
+        self::assertSame('Not now', $history[0]['note']);
+        self::assertSame(gmdate('Y-m-d', $now), $history[0]['decidedAtPretty']);
 
-        self::assertSame(5, $this->getVueProp($html, 'history-page-size'));
         self::assertNotEmpty($this->getVueProp($html, 'install-requested-nonce'));
         self::assertIsInt($this->getVueProp($html, 'num-users'));
         self::assertSame(50, $this->getVueProp($html, 'shop-user-limit'));
     }
 
-    public function testRequestHistoryIsPagedByFive(): void
+    /**
+     * @dataProvider dataOtherNotices
+     * @param string[] $otherNotices
+     */
+    public function testManageRequestsLeavesOutTheNoticeOfNewRequestsForSuperUsers(array $otherNotices): void
+    {
+        \Zend_Session::$_unitTestEnabled = true;
+        $sessionWasEnabled = \Zend_Session::isWritable() && \Zend_Session::isReadable();
+        $this->setSessionEnabled(true);
+        try {
+            $_SESSION = [];
+            Notification\Manager::cancelAllNotifications();
+            (new Storage('PaidPlugin1'))->setRequested('Paid Plugin 1');
+            FakeAccess::clearAccess(true);
+            foreach ($otherNotices as $i => $message) {
+                Notification\Manager::notify('Marketplace_OtherNotice' . $i, new Notification($message));
+            }
+
+            $html = $this->dispatch('manageRequests');
+
+            self::assertStringNotContainsString('Marketplace_PluginRequests_', $html);
+            foreach ($otherNotices as $message) {
+                self::assertStringContainsString($message, $html);
+            }
+            // left in the session, to be shown again on other pages
+            self::assertCount(1, array_filter(
+                array_keys(Notification\Manager::getAllNotificationsToDisplay()),
+                fn ($id) => str_starts_with((string) $id, 'Marketplace_PluginRequests_')
+            ));
+        } finally {
+            $this->setSessionEnabled($sessionWasEnabled);
+        }
+    }
+
+    /**
+     * @dataProvider dataOtherNotices
+     */
+    public function testManageRequestsLeavesOutTheNoticesOfDecisionsForRequesters(array $otherNotices): void
+    {
+        \Zend_Session::$_unitTestEnabled = true;
+        $sessionWasEnabled = \Zend_Session::isWritable() && \Zend_Session::isReadable();
+        $this->setSessionEnabled(true);
+        try {
+            $_SESSION = [];
+            Notification\Manager::cancelAllNotifications();
+            Option::set('Marketplace.PluginRequestDecisionsBaseline', '0');
+            $requestHistory = StaticContainer::get(RequestHistory::class);
+            $requestHistory->add('Barometer', 'aUser', time(), RequestHistory::REQUEST_TYPE_INSTALL);
+            $requestHistory->addDecision('Barometer', RequestHistory::DECISION_DECLINED, 'superUserLogin', null, time());
+            DecisionNotifications::createIfNeeded();
+            foreach ($otherNotices as $i => $message) {
+                Notification\Manager::notify('Marketplace_OtherNotice' . $i, new Notification($message));
+            }
+
+            $html = $this->dispatch('manageRequests');
+
+            self::assertStringNotContainsString(DecisionNotifications::DECLINED_ID_PREFIX, $html);
+            foreach ($otherNotices as $message) {
+                self::assertStringContainsString($message, $html);
+            }
+            // left in the session, to be shown again on other pages
+            self::assertCount(1, array_filter(
+                array_keys(Notification\Manager::getAllNotificationsToDisplay()),
+                fn ($id) => DecisionNotifications::isOwnId((string) $id)
+            ));
+        } finally {
+            $this->setSessionEnabled($sessionWasEnabled);
+        }
+    }
+
+    /**
+     * @dataProvider dataIsSuperUser
+     */
+    public function testManageRequestsShowsTheNoticesRaisedWhileThePageRenders(bool $isSuperUser): void
+    {
+        \Zend_Session::$_unitTestEnabled = true;
+        $sessionWasEnabled = \Zend_Session::isWritable() && \Zend_Session::isReadable();
+        $this->setSessionEnabled(true);
+        try {
+            $_SESSION = [];
+            Notification\Manager::cancelAllNotifications();
+            $isSuperUser ? FakeAccess::clearAccess(true) : $this->setUser();
+            EventDispatcher::getInstance()->addObserver('Controller.triggerAdminNotifications', function () {
+                Notification\Manager::notify('Marketplace_RenderNotice', new Notification('Raised while rendering'));
+            });
+
+            self::assertStringContainsString('Raised while rendering', $this->dispatch('manageRequests'));
+        } finally {
+            $this->setSessionEnabled($sessionWasEnabled);
+        }
+    }
+
+    public function dataOtherNotices(): iterable
+    {
+        yield 'beside another notice' => [['Another notice']];
+        // an empty list of notices would otherwise be refilled with every notice when the page is rendered
+        yield 'alone' => [[]];
+    }
+
+    public function testRequestHistoryReturnsEveryDecision(): void
     {
         FakeAccess::clearAccess(true);
         $now = time();
@@ -247,39 +358,21 @@ class ManageRequestsTest extends IntegrationTestCase
             $requestHistory->addDecision($pluginName, RequestHistory::DECISION_DECLINED, 'superUserLogin', null, $now - 600 + $i);
         }
 
-        $_GET['offset'] = '5';
-        $history = json_decode(StaticContainer::get(Controller::class)->getPluginRequestHistoryPage(), true);
+        $history = json_decode(StaticContainer::get(Controller::class)->getPluginRequestHistory(), true);
 
-        self::assertSame(6, $history['total']);
-        self::assertCount(1, $history['decisions']);
-        self::assertSame(gmdate('Y-m-d', $now - 600), $history['decisions'][0]['decidedAtPretty']);
+        self::assertCount(6, $history);
+        self::assertSame('Funnels', $history[0]['pluginName']);
+        self::assertSame(gmdate('Y-m-d', $now - 600), $history[5]['decidedAtPretty']);
     }
 
-    public function testRequestHistoryPageIsSortedByTheRequestedColumn(): void
-    {
-        FakeAccess::clearAccess(true);
-        $now = time();
-        $requestHistory = StaticContainer::get(RequestHistory::class);
-        foreach (['TreemapVisualization', 'Barometer', 'PaidPlugin1'] as $i => $pluginName) {
-            $requestHistory->add($pluginName, 'aUser', $now - 600 + $i, RequestHistory::REQUEST_TYPE_TRIAL);
-            $requestHistory->addDecision($pluginName, RequestHistory::DECISION_DECLINED, 'superUserLogin', null, $now - 600 + $i);
-        }
-
-        $_GET['sortColumn'] = 'pluginName';
-        $_GET['sortOrder'] = 'asc';
-        $history = json_decode(StaticContainer::get(Controller::class)->getPluginRequestHistoryPage(), true);
-
-        self::assertSame(['Barometer', 'PaidPlugin1', 'TreemapVisualization'], array_column($history['decisions'], 'pluginName'));
-    }
-
-    public function testRequestHistoryPageIsRefusedToUsers(): void
+    public function testRequestHistoryIsRefusedToUsers(): void
     {
         $this->expectException(NoAccessException::class);
 
-        StaticContainer::get(Controller::class)->getPluginRequestHistoryPage();
+        StaticContainer::get(Controller::class)->getPluginRequestHistory();
     }
 
-    public function testRequestHistoryPageIsRefusedWhileRequestsAreOff(): void
+    public function testRequestHistoryIsRefusedWhileRequestsAreOff(): void
     {
         FakeAccess::clearAccess(true);
         $this->setPluginRequests(false);
@@ -288,7 +381,7 @@ class ManageRequestsTest extends IntegrationTestCase
         $this->expectExceptionCode(403);
         $this->expectExceptionMessage('Plugin requests are not enabled');
 
-        StaticContainer::get(Controller::class)->getPluginRequestHistoryPage();
+        StaticContainer::get(Controller::class)->getPluginRequestHistory();
     }
 
     /**
@@ -334,6 +427,13 @@ class ManageRequestsTest extends IntegrationTestCase
         StaticContainer::get(Menu::class)->configureAdminMenu($menu);
 
         return json_encode($menu->getMenu());
+    }
+
+    private function setSessionEnabled(bool $enabled): void
+    {
+        foreach (['_readable', '_writable'] as $flag) {
+            (new \ReflectionProperty(\Zend_Session_Abstract::class, $flag))->setValue(null, $enabled);
+        }
     }
 
     private function setUser(): void

@@ -420,7 +420,7 @@ class ControllerTest extends IntegrationTestCase
         self::assertSame([], $this->installedPlugins, 'A plugin already on disk is activated without downloading it');
         self::assertSame([], StaticContainer::get(RequestHistory::class)->getPendingRequests());
 
-        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions(0, 10);
+        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions();
         self::assertCount(1, $decisions);
         self::assertSame(RequestHistory::DECISION_APPROVED, $decisions[0]['decision']);
         self::assertSame(Piwik::getCurrentUserLogin(), $decisions[0]['decided_by']);
@@ -456,7 +456,7 @@ class ControllerTest extends IntegrationTestCase
 
         self::assertSame(['Barometer'], $this->installedPlugins);
         self::assertCount(1, StaticContainer::get(RequestHistory::class)->getPendingRequests());
-        self::assertSame([], StaticContainer::get(RequestHistory::class)->getDecisions(0, 10));
+        self::assertSame([], StaticContainer::get(RequestHistory::class)->getDecisions());
         self::assertSame([], $this->getDecisionEmailRecipients());
         self::assertCount(1, $this->getNotificationMessages());
         self::assertStringContainsString('Barometer', $this->getNotificationMessages()[0]);
@@ -472,7 +472,7 @@ class ControllerTest extends IntegrationTestCase
         $this->dispatchInstallRequested('TreemapVisualization');
 
         self::assertFalse(PluginManager::getInstance()->isPluginActivated('TreemapVisualization'));
-        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions(0, 10);
+        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions();
         self::assertSame([RequestHistory::DECISION_DECLINED], array_column($decisions, 'decision'));
         self::assertStringContainsString(
             Piwik::translate('Marketplace_NoPendingRequestsForPlugin', 'Treemap Visualization'),
@@ -489,7 +489,7 @@ class ControllerTest extends IntegrationTestCase
 
         $this->dispatchInstallRequested('TreemapVisualization');
 
-        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions(0, 10);
+        $decisions = StaticContainer::get(RequestHistory::class)->getDecisions();
         self::assertSame([RequestHistory::DECISION_DECLINED], array_column($decisions, 'decision'));
         $notifications = array_values(NotificationManager::getAllNotificationsToDisplay());
         self::assertSame(
