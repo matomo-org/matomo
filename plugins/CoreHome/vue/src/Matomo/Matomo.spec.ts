@@ -65,5 +65,14 @@ describe('CoreHome/Matomo', () => {
       expect(document.title).not.toContain('&#039;');
       expect(document.title).not.toContain('&amp;');
     });
+
+    it('leaves the site name out of the title when no site name is available', async () => {
+      delete (Matomo as Partial<typeof Matomo>).siteName;
+      delete (Matomo as Partial<typeof Matomo>).currentSiteName;
+
+      await Matomo.updateTitle('', '', 'General_Visitors', 'General_Overview');
+
+      expect(document.title).toMatch(/^Visitors > Overview - /);
+    });
   });
 });

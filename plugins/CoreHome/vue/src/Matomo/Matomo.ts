@@ -129,7 +129,8 @@ piwik.updateTitle = async function updateTitle(
     const segmentLabel = getActiveSegmentLabel(segment);
     const segmentString = segmentLabel ? piwikHelper.htmlEntities(segmentLabel) : '';
     // document.title is plain text: use the site name without the HTML entities of piwik.siteName
-    const siteName = piwik.currentSiteName ?? piwikHelper.htmlDecode(piwik.siteName);
+    const siteName = piwik.currentSiteName
+      ?? (piwik.siteName ? piwikHelper.htmlDecode(piwik.siteName) : '');
     document.title = [siteName, dateString, categorySubcategoryString,
       segmentString, titleSuffix].filter(Boolean).join(' - ');
   }
