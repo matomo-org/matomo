@@ -107,6 +107,21 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
         $this->assertNull($this->getWarning());
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testDoesNotRememberTheWarningAsShownFromJanuary2027(): void
+    {
+        $this->enableSession();
+        Date::$now = Date::factory('2027-01-01')->getTimestamp();
+
+        $this->notify();
+
+        $this->assertNull($this->getWarning());
+        $this->assertSame([], $_SESSION);
+    }
+
     public function testPostsTheWarningWhateverTheSmtpServerIs(): void
     {
         Config::getInstance()->mail = ['host' => 'mail.example.org'] + Config::getInstance()->mail;
