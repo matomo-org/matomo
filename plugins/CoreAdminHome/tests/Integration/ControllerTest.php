@@ -21,6 +21,7 @@ use Piwik\Notification\Manager as NotificationManager;
 use Piwik\Plugins\CoreAdminHome\CoreAdminHome;
 use Piwik\Plugins\CoreAdminHome\Controller;
 use Piwik\Plugins\CoreAdminHome\OptOutManager;
+use Piwik\Plugins\CoreAdminHome\SmtpBasicAuthRetirementNotification;
 use Piwik\Piwik;
 use Piwik\Plugins\Login\PasswordVerifier;
 use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
@@ -364,7 +365,8 @@ class ControllerTest extends IntegrationTestCase
         array $changes,
         bool $isWarningKept
     ): void {
-        NotificationManager::notify('SmtpBasicAuthRetirementMicrosoft', new Notification('Switch to OAuth 2.0'));
+        $notificationId = SmtpBasicAuthRetirementNotification::NOTIFICATION_ID;
+        NotificationManager::notify($notificationId, new Notification('Switch to OAuth 2.0'));
 
         $request = $useOAuth
             ? $this->getOAuthMailSettingsRequest($changes)
@@ -372,9 +374,10 @@ class ControllerTest extends IntegrationTestCase
         $response = $this->postMailSettings($request);
 
         $this->assertSame('success', $response['result']);
+        $this->assertSame($isWarningKept, $response['isSmtpPasswordLoginWarningShown']);
         $this->assertSame(
             $isWarningKept,
-            array_key_exists('SmtpBasicAuthRetirementMicrosoft', NotificationManager::getPendingInMemoryNotifications())
+            array_key_exists($notificationId, NotificationManager::getPendingInMemoryNotifications())
         );
     }
 

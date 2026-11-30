@@ -228,7 +228,11 @@ class Controller extends ControllerAdmin
             // an access token requested before a change at the provider would otherwise be reused until it expires
             StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
 
-            ControllerAdmin::cancelSmtpBasicAuthRetirementWarningIfResolved($mail);
+            $isSmtpPasswordLoginWarningShown = SmtpBasicAuthRetirementNotification::appliesTo($mail);
+            if (!$isSmtpPasswordLoginWarningShown) {
+                // so it doesn't keep showing on report pages until the next admin page
+                SmtpBasicAuthRetirementNotification::cancel();
+            }
 
             try {
                 /**
@@ -271,6 +275,7 @@ class Controller extends ControllerAdmin
                 'result' => 'success',
                 'message' => 'ok',
                 'hasClientSecret' => $mail['oauth_client_secret'] !== '',
+                'isSmtpPasswordLoginWarningShown' => $isSmtpPasswordLoginWarningShown,
             ]);
         } catch (Exception $e) {
             $toReturn = $response->getResponseException($e);
@@ -490,6 +495,7 @@ class Controller extends ControllerAdmin
         // Whether to display or not the general settings (cron, beta, smtp)
         $view->isGeneralSettingsAdminEnabled = self::isGeneralSettingsAdminEnabled();
         $view->isMultiServerEnvironment = SettingsPiwik::isMultiServerEnvironment();
+        $view->areMailSettingsShown = CoreAdminHome::areMailSettingsShownInUi();
         $view->isPluginsAdminEnabled = CorePluginsAdmin::isPluginsAdminEnabled();
         if ($view->isGeneralSettingsAdminEnabled) {
             $this->displayWarningIfConfigFileNotWritable();

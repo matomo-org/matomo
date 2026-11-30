@@ -76,11 +76,20 @@ describe('CoreAdminHome/SmtpSettings.vue', () => {
     removeNotification.mockClear();
   });
 
-  it('removes the Microsoft 365 password login warning from the page once the settings are saved', async () => {
+  it('removes the Microsoft 365 password login warning once the saved settings no longer use a password', async () => {
+    post.mockResolvedValueOnce({ hasClientSecret: true, isSmtpPasswordLoginWarningShown: false });
     await save(mountWithStoredOAuthSettings());
     await flushPromises();
 
     expect(removeNotification).toHaveBeenCalledWith('SmtpBasicAuthRetirementMicrosoft');
+  });
+
+  it('keeps the Microsoft 365 password login warning while the saved settings still use a password', async () => {
+    post.mockResolvedValueOnce({ hasClientSecret: true, isSmtpPasswordLoginWarningShown: true });
+    await save(mountWithStoredOAuthSettings());
+    await flushPromises();
+
+    expect(removeNotification).not.toHaveBeenCalled();
   });
 
   it('does not send the stored client secret back when it was not changed', async () => {

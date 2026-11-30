@@ -7,28 +7,29 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-namespace Piwik\Tests\Integration\Plugin;
+namespace Piwik\Plugins\CoreAdminHome\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Notification;
 use Piwik\Notification\Manager as NotificationManager;
-use Piwik\Plugin\ControllerAdmin;
 use Piwik\Plugin\Manager as PluginManager;
+use Piwik\Plugins\CoreAdminHome\SmtpBasicAuthRetirementNotification;
 use Piwik\Request\AuthenticationToken;
 use Piwik\Session;
 use Piwik\Session\SessionNamespace;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
-use ReflectionMethod;
 
 /**
- * @group Core
+ * @group CoreAdminHome
+ * @group SmtpBasicAuthRetirementNotificationTest
+ * @group Plugins
  */
-class ControllerAdminSmtpBasicAuthRetirementTest extends IntegrationTestCase
+class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
 {
-    private const NOTIFICATION_ID = 'SmtpBasicAuthRetirementMicrosoft';
+    private const NOTIFICATION_ID = SmtpBasicAuthRetirementNotification::NOTIFICATION_ID;
 
     public function setUp(): void
     {
@@ -241,6 +242,52 @@ class ControllerAdminSmtpBasicAuthRetirementTest extends IntegrationTestCase
      * @runInSeparateProcess
      * @preserveGlobalState disabled
      */
+    public function testAWarningThatNoLongerAppliedComesBackInTheSameSessionOnceItAppliesAgain(): void
+    {
+        $this->enableSession();
+        $this->notify();
+        $this->assertNotNull($this->getWarning(), 'the warning was not posted to begin with');
+
+        $passwordLogin = Config::getInstance()->mail;
+        Config::getInstance()->mail = ['type' => 'Xoauth2'] + $passwordLogin;
+        $this->startNextRequest();
+        $this->notify();
+        $this->assertNull($this->getWarning(), 'the warning is still there with OAuth 2.0');
+
+        Config::getInstance()->mail = $passwordLogin;
+        $this->startNextRequest();
+        $this->notify();
+
+        $this->assertNotNull($this->getWarning(), 'the warning did not come back with the password login');
+    }
+
+    /**
+     * @dataProvider getMailConfigs
+     */
+    public function testAppliesToSmtpWithAPasswordLoginOnly(array $mail, bool $expected): void
+    {
+        $this->assertSame($expected, SmtpBasicAuthRetirementNotification::appliesTo($mail));
+    }
+
+    public function getMailConfigs(): iterable
+    {
+        $smtp = ['transport' => 'smtp', 'host' => 'smtp.office365.com', 'type' => 'Login'];
+
+        yield 'Microsoft 365 with a password login' => [$smtp, true];
+        yield 'mail() instead of SMTP' => [['transport' => ''] + $smtp, false];
+        yield 'transport in upper case, which Transport does not treat as SMTP' => [['transport' => 'SMTP'] + $smtp, false];
+        yield 'no transport set' => [['host' => 'smtp.office365.com', 'type' => 'Login'], false];
+        yield 'no host' => [['host' => ''] + $smtp, false];
+        yield 'whitespace-only host' => [['host' => '  '] + $smtp, false];
+        yield 'no login' => [['type' => ''] + $smtp, false];
+        yield 'OAuth 2.0' => [['type' => 'Xoauth2'] + $smtp, false];
+        yield 'OAuth 2.0 in upper case' => [['type' => 'XOAUTH2'] + $smtp, false];
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function testAWarningThatWasNotClosedIsKeptAcrossRequests(): void
     {
         $this->enableSession();
@@ -257,7 +304,7 @@ class ControllerAdminSmtpBasicAuthRetirementTest extends IntegrationTestCase
      */
     private function enableSession(): void
     {
-        new SessionNamespace('ControllerAdminSmtpBasicAuthRetirementTest');
+        new SessionNamespace('SmtpBasicAuthRetirementNotificationTest');
     }
 
     private function setGeneralConfig(array $values): void
@@ -267,9 +314,7 @@ class ControllerAdminSmtpBasicAuthRetirementTest extends IntegrationTestCase
 
     private function notify(): void
     {
-        $method = new ReflectionMethod(ControllerAdmin::class, 'notifyWhenSmtpBasicAuthIsRetiredByMicrosoft');
-        $method->setAccessible(true);
-        $method->invoke(null);
+        SmtpBasicAuthRetirementNotification::notifyIfNeeded();
     }
 
     /**
