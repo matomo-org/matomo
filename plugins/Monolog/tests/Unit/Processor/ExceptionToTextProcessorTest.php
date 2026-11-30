@@ -12,7 +12,9 @@ namespace Piwik\Plugins\Monolog\tests\Unit\Processor;
 use PHPUnit\Runner\Version;
 use Piwik\Access;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\Log;
+use Piwik\Piwik;
 use Piwik\Plugins\Monolog\Processor\ExceptionToTextProcessor;
 
 /**
@@ -74,6 +76,97 @@ class ExceptionToTextProcessorTest extends \PHPUnit\Framework\TestCase
         $this->assertStringMatchesFormat($expected['message'], $result['message']);
         $this->assertEquals($expected['context'], $result['context']);
         $this->assertEquals(['context', 'message'], array_keys($result));
+    }
+
+    public function testItShouldNotLookForTheConfiguredCredentials()
+    {
+        $processor = new ExceptionToTextProcessor();
+        Log::$debugBacktraceForTests = '';
+
+        $database = Config::getInstance()->database;
+        Config::getInstance()->database['username'] = 'myTestDbUser';
+        Config::getInstance()->database['password'] = 'myTestDbPass';
+
+        try {
+            $result = $processor([
+                'message' => 'Failed for myTestDbUser: {exception}',
+                'context' => ['exception' => new \Exception('Value myTestDbPass given')],
+            ]);
+        } finally {
+            Config::getInstance()->database = $database;
+        }
+
+        // a log entry shown in a notification must not tell whether a value in it is a configured credential
+        $this->assertStringContainsString('Failed for myTestDbUser: ', $result['message']);
+        $this->assertStringContainsString('Value myTestDbPass given', $result['message']);
+    }
+
+    public function testItShouldRewriteTheDatabaseAccount()
+    {
+        $processor = new ExceptionToTextProcessor();
+        Log::$debugBacktraceForTests = '';
+
+        $result = $processor([
+            'message' => 'Uncaught exception: {exception}',
+            'context' => [
+                'exception' => new \PDOException("SQLSTATE[HY000] [1045] Access denied for user 'some'@'localhost' (using password: YES)"),
+            ],
+        ]);
+
+        $this->assertStringContainsString("Access denied for user 'dbuser'@'localhost'", $result['message']);
+        $this->assertStringNotContainsString("'some'", $result['message']);
+    }
+
+    public function testItShouldHideTheLimitErrorsOfTheDatabaseAccount()
+    {
+        $processor = new ExceptionToTextProcessor();
+        Log::$debugBacktraceForTests = '';
+
+        $message = "SQLSTATE[42000]: Syntax error or access violation: 1226 User 'some' has exceeded the 'max_questions' resource (current value: 5)";
+        $result = $processor([
+            'message' => 'Uncaught exception: {exception}',
+            'context' => ['exception' => new \Zend_Db_Statement_Exception($message, 42000)],
+        ]);
+
+        $this->assertStringContainsString(Piwik::translate('General_ExceptionDatabaseResourceLimit'), $result['message']);
+        $this->assertStringNotContainsString("'some'", $result['message']);
+    }
+
+    public function testItShouldNotLookForTheConfiguredCredentialsInTheBacktrace()
+    {
+        $processor = new ExceptionToTextProcessor(true);
+        Log::$debugBacktraceForTests = '';
+
+        $database = Config::getInstance()->database;
+        Config::getInstance()->database['password'] = 'myTestDbPass';
+
+        try {
+            $result = $processor([
+                'message' => '{exception}',
+                'context' => [
+                    'exception' => new \Exception('Value myTestDbPass given', 0, new \Exception('caused by myTestDbPass')),
+                ],
+            ]);
+        } finally {
+            Config::getInstance()->database = $database;
+        }
+
+        $this->assertStringContainsString("Value myTestDbPass given\n#0 ", $result['message']);
+        $this->assertStringContainsString("caused by: caused by myTestDbPass\n#0 ", $result['message']);
+    }
+
+    public function testGetMessageAndWholeBacktraceStillReplacesTheConfiguredCredentials()
+    {
+        $database = Config::getInstance()->database;
+        Config::getInstance()->database['password'] = 'myTestDbPass';
+
+        try {
+            $message = ExceptionToTextProcessor::getMessageAndWholeBacktrace(new \Exception('Value myTestDbPass given'), false);
+        } finally {
+            Config::getInstance()->database = $database;
+        }
+
+        $this->assertSame('Value dbpass given', $message);
     }
 
     public function testItShouldAddSeverityForErrors()

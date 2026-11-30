@@ -71,7 +71,7 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @runInSeparateProcess SettingsPiwik holds the salt as a static value.
      */
-    public function testReplaceSensitiveValuesCanLeaveCredentialsUntouched()
+    public function testReplaceValuesForOutputLeavesCredentialsUntouched()
     {
         StaticContainer::get('Piwik\Access')->setTokenAuth('myTestToken');
         Config::getInstance()->General['salt'] = 'myTestSalt';
@@ -85,7 +85,7 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame(
             "Error in /index.php containing tokenauth, generalSalt, $credentials",
-            \Piwik\ExceptionHandler::replaceSensitiveValues($testMessage, false)
+            \Piwik\ExceptionHandler::replaceValuesForOutput($testMessage)
         );
         $this->assertSame(
             'Error in /index.php containing tokenauth, generalSalt, dbuser, dbpass, smtpuser, smtppass',
@@ -108,6 +108,26 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame($expected, \Piwik\ExceptionHandler::getMessageForResponse(new \Exception($message)));
         $this->assertSame($expected, \Piwik\ExceptionHandler::getMessageForResponse(new \PDOException($message)));
+    }
+
+    /**
+     * @runInSeparateProcess SettingsPiwik holds the salt as a static value.
+     */
+    public function testGetMessageForResponseHidesTheLimitErrorsOfTheDatabaseAccount()
+    {
+        $message = "SQLSTATE[42000]: Syntax error or access violation: 1226 User 'some' has exceeded the 'max_questions' resource (current value: 5)";
+
+        $this->assertSame(
+            'General_ExceptionDatabaseResourceLimit',
+            \Piwik\ExceptionHandler::getMessageForResponse(new \Zend_Db_Statement_Exception($message, 42000))
+        );
+        $this->assertSame(
+            'General_ExceptionDatabaseResourceLimit',
+            \Piwik\ExceptionHandler::getMessageForResponse(
+                new \RuntimeException('Rendering failed: ' . $message, 0, new \Zend_Db_Statement_Exception($message, 42000))
+            )
+        );
+        $this->assertSame($message, \Piwik\ExceptionHandler::getMessageForResponse(new \Exception($message)));
     }
 
     public function getMessagesForResponseData(): array

@@ -125,12 +125,12 @@ class Transport
                 throw $e;
             }
 
-            StaticContainer::get(LoggerInterface::class)->error('Could not send email: {exception}', [
+            StaticContainer::get(LoggerInterface::class)->warning('Could not send email: {exception}', [
                 'exception' => $e,
                 'ignoreInScreenWriter' => true,
             ]);
 
-            // the mail library appends the reply of the mail server, which is only written to the log
+            // the details, like the reply of the mail server, are only written to the log
             throw new PHPMailerException(
                 Piwik::translate('General_ExceptionEmailNotSent', ['core:test-email']),
                 $e->getCode(),

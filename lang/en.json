@@ -228,6 +228,7 @@
         "ExceptionConfigurationFilePleaseCheckReadableByUser": "Please check that %1$s is readable by the user '%2$s'.",
         "ExceptionContactSupportGeneric": "If you still have this issue please %1$scontact your Matomo administrator%2$s for assistance.",
         "ExceptionDatabaseAccess": "Database access denied",
+        "ExceptionDatabaseResourceLimit": "The database account has reached a resource limit. Please try again later.",
         "ExceptionDatabaseUnavailable": "MySQL server has gone away",
         "ExceptionDatabaseVersion": "Your %1$s version is %2$s but Matomo requires at least %3$s.",
         "ExceptionDatabaseVersionNewerThanCodebase": "Your Matomo codebase is running the old version %1$s and we have detected that your Matomo Database has already been upgraded to the newer version %2$s.",

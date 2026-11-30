@@ -287,6 +287,10 @@ abstract class Db implements TransactionalDatabaseInterface
         try {
             $db->connect();
         } catch (\Exception $e) {
+            if (Adapter::isAccountLimitError($e, true)) {
+                throw new \Exception(Piwik::translate('General_ExceptionDatabaseResourceLimit'));
+            }
+
             $msg = Adapter::overriddenExceptionMessage($e->getMessage());
             if ('' !== $msg) {
                 throw new \Exception($msg);
