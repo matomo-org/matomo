@@ -43,7 +43,7 @@ class ExceptionToTextProcessor
 
         $exceptionStr = sprintf(
             "%s(%d): %s",
-            ExceptionHandler::replaceSensitiveValues($exception instanceof \Throwable ? $exception->getFile() : $exception['file']),
+            ExceptionHandler::replaceValuesForOutput($exception instanceof \Throwable ? $exception->getFile() : $exception['file']),
             $exception instanceof \Throwable ? $exception->getLine() : $exception['line'],
             $this->getStackTrace($exception)
         );
@@ -51,7 +51,7 @@ class ExceptionToTextProcessor
         if (!str_contains($record->message, '{exception}')) {
             $message = $exceptionStr;
         } else {
-            $message = str_replace('{exception}', $exceptionStr, ExceptionHandler::replaceSensitiveValues($record->message));
+            $message = str_replace('{exception}', $exceptionStr, ExceptionHandler::replaceValuesForOutput($record->message));
         }
 
         $message .= ' [' . $this->getErrorContext() . ']';
@@ -76,7 +76,16 @@ class ExceptionToTextProcessor
      */
     private function getStackTrace(\Throwable|array $exception): string
     {
-        return Log::$debugBacktraceForTests ?: self::getMessageAndWholeBacktrace($exception, $this->forcePrintBacktrace ? true : null);
+        if (Log::$debugBacktraceForTests) {
+            return Log::$debugBacktraceForTests;
+        }
+
+        return self::formatMessageAndBacktrace(
+            $exception,
+            $this->forcePrintBacktrace || ExceptionHandler::shouldPrintBackTraceWithMessage(),
+            // the log is shown in notifications and in the log viewer, so it is rewritten like a response
+            true
+        );
     }
 
     /**
@@ -88,11 +97,28 @@ class ExceptionToTextProcessor
             $shouldPrintBacktrace = ExceptionHandler::shouldPrintBackTraceWithMessage();
         }
 
+        return self::formatMessageAndBacktrace($exception, $shouldPrintBacktrace, false);
+    }
+
+    /**
+     * @param \Throwable|array{message?: ?string, backtrace?: ?string, ...} $exception
+     * @param bool $likeAResponse Whether the text is rewritten like the message of a response, or has the configured
+     *                            credentials replaced.
+     */
+    private static function formatMessageAndBacktrace($exception, bool $shouldPrintBacktrace, bool $likeAResponse): string
+    {
+        $replaceValues = $likeAResponse
+            ? ExceptionHandler::replaceValuesForOutput(...)
+            : ExceptionHandler::replaceSensitiveValues(...);
+        $getMessage = $likeAResponse
+            ? ExceptionHandler::getMessageForResponse(...)
+            : static fn (\Throwable $e): string => $replaceValues($e->getMessage());
+
         if (is_array($exception)) {
-            $message = ExceptionHandler::replaceSensitiveValues($exception['message'] ?? '');
+            $message = $replaceValues($exception['message'] ?? '');
             if ($shouldPrintBacktrace && isset($exception['backtrace'])) {
                 $trace = $exception['backtrace'];
-                $trace = ExceptionHandler::replaceSensitiveValues($trace);
+                $trace = $replaceValues($trace);
                 return $message . "\n" . $trace;
             } else {
                 return $message;
@@ -100,7 +126,7 @@ class ExceptionToTextProcessor
         }
 
         if (!$shouldPrintBacktrace) {
-            return ExceptionHandler::replaceSensitiveValues($exception->getMessage());
+            return $getMessage($exception);
         }
 
         $message = '';
@@ -111,8 +137,8 @@ class ExceptionToTextProcessor
                 $message .= ",\ncaused by: ";
             }
 
-            $message .= ExceptionHandler::replaceSensitiveValues($e->getMessage());
-            $message .= "\n" . ExceptionHandler::replaceSensitiveValues($e->getTraceAsString());
+            $message .= $getMessage($e);
+            $message .= "\n" . $replaceValues($e->getTraceAsString());
         } while ($e = $e->getPrevious());
 
         return $message;
@@ -125,7 +151,7 @@ class ExceptionToTextProcessor
             $context .= ', CLI mode: ' . (int)Common::isPhpCliMode();
             return $context;
         } catch (\Throwable $ex) {
-            return 'cannot get url or cli mode: ' . ExceptionHandler::replaceSensitiveValues($ex->getMessage());
+            return 'cannot get url or cli mode: ' . ExceptionHandler::replaceValuesForOutput($ex->getMessage());
         }
     }
 }

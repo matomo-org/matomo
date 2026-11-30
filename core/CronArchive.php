@@ -32,7 +32,6 @@ use Piwik\Period\Factory as PeriodFactory;
 use Piwik\CronArchive\SegmentArchiving;
 use Piwik\Period\Range;
 use Piwik\Plugins\CoreAdminHome\API as CoreAdminHomeAPI;
-use Piwik\Plugins\Monolog\Processor\ExceptionToTextProcessor;
 use Piwik\Plugins\SitesManager\API as APISitesManager;
 use Piwik\Plugins\UsersManager\API as APIUsersManager;
 use Piwik\Plugins\UsersManager\UserPreferences;
@@ -1124,8 +1123,7 @@ class CronArchive
                 $this->logger->debug('  Will invalidate archived reports for ' . $date . ' for following websites ids: ' . $listSiteIds);
                 $this->invalidateWithSegments($siteIdsToInvalidate, $date, 'day');
             } catch (Exception $e) {
-                $message = ExceptionToTextProcessor::getMessageAndWholeBacktrace($e);
-                $this->logger->info('  Failed to invalidate archived reports: ' . $message);
+                $this->logger->info('  Failed to invalidate archived reports: {exception}', ['exception' => $e]);
             }
         }
 

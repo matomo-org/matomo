@@ -15,6 +15,7 @@ use Piwik\API\Request;
 use Piwik\API\ResponseBuilder;
 use Piwik\Container\ContainerDoesNotExistException;
 use Piwik\Container\StaticContainer;
+use Piwik\Db\Adapter;
 use Piwik\Exception\IRedirectException;
 use Piwik\Http\HttpCodeException;
 use Piwik\Http\SecurityHeaders;
@@ -119,45 +120,69 @@ class ExceptionHandler
      */
     public static function getMessageForResponse(\Throwable $exception): string
     {
-        // only the token, the salt and the root path are rewritten here
-        $message = self::replaceSensitiveValues($exception->getMessage(), false);
-
-        // the database server writes the account as 'user'@'host', whatever language it uses
-        return preg_replace("/'[^']*'@'/", "'dbuser'@'", $message) ?? $message;
-    }
-
-    public static function replaceSensitiveValues(string $message, bool $replaceCredentials = true): string
-    {
-        $valuesToReplace = [
-            'tokenauth'   => Piwik::getCurrentUserTokenAuth(),
-            'generalSalt' => SettingsPiwik::getSalt(),
-        ];
-
-        if ($replaceCredentials) {
-            $dbConfig = Db::getDatabaseConfig();
-
-            $valuesToReplace['dbuser'] = $dbConfig['username'];
-            $valuesToReplace['dbpass'] = $dbConfig['password'];
-
-            $mailConfig = Config::getInstance()->mail;
-
-            if (!empty($mailConfig['username'])) {
-                $valuesToReplace['smtpuser'] = $mailConfig['username'];
-            }
-
-            if (!empty($mailConfig['password'])) {
-                $valuesToReplace['smtppass'] = $mailConfig['password'];
-            }
-
-            if (!empty($mailConfig['oauth_client_secret'])) {
-                $valuesToReplace['smtpoauthclientsecret'] = $mailConfig['oauth_client_secret'];
-            }
-
-            if (!empty($mailConfig['oauth_private_key_password'])) {
-                $valuesToReplace['smtpoauthprivatekeypassword'] = $mailConfig['oauth_private_key_password'];
+        // an exception that wraps another one usually repeats its message
+        for ($e = $exception; null !== $e; $e = $e->getPrevious()) {
+            if (Adapter::isAccountLimitError($e)) {
+                return Piwik::translate('General_ExceptionDatabaseResourceLimit');
             }
         }
 
+        return self::replaceValuesForOutput($exception->getMessage());
+    }
+
+    /**
+     * Rewrites the token, the salt, the root path and the database account in text shown to users or written to the log.
+     *
+     * The configured credentials are not looked for: replacing them would show whether a value in the text is one.
+     */
+    public static function replaceValuesForOutput(string $text): string
+    {
+        $text = self::replaceValues($text, [
+            'tokenauth'   => Piwik::getCurrentUserTokenAuth(),
+            'generalSalt' => SettingsPiwik::getSalt(),
+        ]);
+
+        // the database server writes the account as 'user'@'host', whatever language it uses
+        return preg_replace("/'[^']*'@'/", "'dbuser'@'", $text) ?? $text;
+    }
+
+    public static function replaceSensitiveValues(string $message): string
+    {
+        $dbConfig = Db::getDatabaseConfig();
+
+        $valuesToReplace = [
+            'tokenauth'   => Piwik::getCurrentUserTokenAuth(),
+            'generalSalt' => SettingsPiwik::getSalt(),
+            'dbuser'      => $dbConfig['username'],
+            'dbpass'      => $dbConfig['password'],
+        ];
+
+        $mailConfig = Config::getInstance()->mail;
+
+        if (!empty($mailConfig['username'])) {
+            $valuesToReplace['smtpuser'] = $mailConfig['username'];
+        }
+
+        if (!empty($mailConfig['password'])) {
+            $valuesToReplace['smtppass'] = $mailConfig['password'];
+        }
+
+        if (!empty($mailConfig['oauth_client_secret'])) {
+            $valuesToReplace['smtpoauthclientsecret'] = $mailConfig['oauth_client_secret'];
+        }
+
+        if (!empty($mailConfig['oauth_private_key_password'])) {
+            $valuesToReplace['smtpoauthprivatekeypassword'] = $mailConfig['oauth_private_key_password'];
+        }
+
+        return self::replaceValues($message, $valuesToReplace);
+    }
+
+    /**
+     * @param array<string, mixed> $valuesToReplace
+     */
+    private static function replaceValues(string $message, array $valuesToReplace): string
+    {
         // Remove possible empty entries
         $valuesToReplace = array_filter($valuesToReplace);
 
@@ -188,7 +213,7 @@ class ExceptionHandler
             $response = new ResponseBuilder($outputFormat);
             return $response->getResponseException($ex);
         } elseif (!$isHtmlMessage) {
-            $message = Common::sanitizeInputValue($message);
+            $message = Common::sanitizeInputValue(self::getMessageForResponse($ex));
         }
 
 
