@@ -13,6 +13,7 @@ use Piwik\Archive\ArchiveInvalidator;
 use Piwik\ArchiveProcessor\Parameters;
 use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\CronArchive;
@@ -24,8 +25,10 @@ use Piwik\Option;
 use Piwik\Period\Factory;
 use Piwik\Plugins\CoreAdminHome\tests\Framework\Mock\API;
 use Piwik\Plugins\SegmentEditor\Model;
+use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
 use Piwik\Segment;
 use Piwik\Sequence;
+use Piwik\Settings\Storage\UserScopedSettingsAccessManager;
 use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeLogger;
@@ -1186,6 +1189,60 @@ class CronArchiveTest extends IntegrationTestCase
             [1, '2020-02-01', 'day', false, false, false],
             [1, '2020-02-01', 'day', 'browserCode==IE', false, false],
         ], $mockInvalidateApi->getInvalidations());
+    }
+
+    public function testInvalidCustomRangesAreSkippedWithoutStoppingTheInvalidation()
+    {
+        $this->setUpRememberedInvalidations();
+        $general = &Config::getInstance()->General;
+        $originalRanges = $general['archiving_custom_ranges'];
+        $general['archiving_custom_ranges'] = ['lastfoo', 'last99999', '2020-01-01,2020-01-10'];
+
+        $logger = new FakeLogger();
+        $mockInvalidateApi = $this->getMockInvalidateApi();
+        try {
+            $archiver = new CronArchive($logger);
+            $archiver->skipInvalidatingRecentDates = true;
+            $archiver->init();
+            $archiver->setApiToInvalidateArchivedReport($mockInvalidateApi);
+            $archiver->invalidateArchivedReportsForSitesThatNeedToBeArchivedAgain(1);
+        } finally {
+            $general['archiving_custom_ranges'] = $originalRanges;
+        }
+
+        $invalidations = $mockInvalidateApi->getInvalidations();
+        self::assertContains([1, ['2020-01-01,2020-01-10'], 'range', false, false, true], $invalidations);
+        self::assertContains([1, ['2020-01-01,2020-01-10'], 'range', 'browserCode==IE', false, true], $invalidations);
+        self::assertContains([1, '2020-02-01', 'day', false, false, false], $invalidations);
+
+        foreach ($invalidations as $invalidation) {
+            self::assertNotContains(['lastfoo'], $invalidation);
+            self::assertNotContains(['last99999'], $invalidation);
+        }
+
+        self::assertStringContainsString('Found invalid range date in [General] archiving_custom_ranges or a user\'s default report date: lastfoo', $logger->output);
+        self::assertStringContainsString('Found invalid range date in [General] archiving_custom_ranges or a user\'s default report date: last99999', $logger->output);
+        self::assertStringContainsString('Done invalidating', $logger->output);
+    }
+
+    public function testUserDefaultReportDatesOfWrongTypeAreNotPreProcessed()
+    {
+        Fixture::createWebsite('2019-04-04 03:45:45');
+        UsersManagerAPI::getInstance()->addUser('rangeUser', 'password', 'rangeuser@example.com');
+        UsersManagerAPI::getInstance()->addUser('arrayUser', 'password', 'arrayuser@example.com');
+
+        UsersManagerAPI::getInstance()->setUserPreference('rangeUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT, '1');
+        UsersManagerAPI::getInstance()->setUserPreference('rangeUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT_DATE, 'last7');
+
+        // stored directly, as setUserPreference rejects it now
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        $settingsStore->set('UsersManager', 'arrayUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT, '1');
+        $settingsStore->set('UsersManager', 'arrayUser', UsersManagerAPI::PREFERENCE_DEFAULT_REPORT_DATE, ['last30']);
+
+        $archiver = new CronArchive();
+        $method = new \ReflectionMethod($archiver, 'loadCustomDateRangeToPreProcess');
+
+        self::assertSame([1 => ['last7']], $method->invoke($archiver));
     }
 
     private function setUpRememberedInvalidations(): void
