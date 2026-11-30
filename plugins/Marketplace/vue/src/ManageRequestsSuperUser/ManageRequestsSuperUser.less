@@ -269,11 +269,11 @@
   white-space: nowrap;
 }
 
-// one width for every row's button, so Decline stays in place whichever button a row shows
+// each fills the cell after Decline, so every row's button is as wide whichever label it shows
 .manageRequestsSuperUser__startTrial,
 .manageRequestsSuperUser__approveAndInstall,
 .manageRequestsSuperUser__contactSales {
-  min-width: 180px;
+  flex: 1 1 auto;
   text-align: center;
 }
 
