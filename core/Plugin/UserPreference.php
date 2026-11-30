@@ -21,6 +21,7 @@ use Piwik\Settings\FieldConfig;
  * class is created through the DI container, so dependencies can be injected into its constructor.
  * A value that {@link isValidValue()} does not accept, or that {@link validate()} rejects, is not stored. When a
  * stored value does not match the type, the default value is read instead. Values are not converted to the type.
+ * They are stored by UsersManager and deleted together with the user, not when the defining plugin is uninstalled.
  *
  * **Example**
  *
