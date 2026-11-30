@@ -97,7 +97,7 @@ class CacheDiskSpaceCheckTest extends \PHPUnit\Framework\TestCase
 
     public function testExecuteReadsRealDiskSpaceOfAnExistingDirectory()
     {
-        $freeBytes = @disk_free_space(sys_get_temp_dir());
+        $freeBytes = function_exists('disk_free_space') ? @disk_free_space(sys_get_temp_dir()) : false;
         if ($freeBytes === false) {
             $this->markTestSkipped('Free disk space cannot be determined on this system.');
         }
