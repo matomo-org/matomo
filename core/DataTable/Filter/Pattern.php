@@ -25,7 +25,7 @@ use Piwik\DataTable\BaseFilter;
 class Pattern extends BaseFilter
 {
     /**
-     * @var string|array
+     * @var string|string[]
      */
     private $columnToFilter;
     private $patternToSearch;
