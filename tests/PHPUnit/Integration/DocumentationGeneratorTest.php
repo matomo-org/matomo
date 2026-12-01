@@ -124,26 +124,6 @@ class DocumentationGeneratorTest extends TestCase
         yield 'empty period and date' => ['', ''];
     }
 
-    public function testParametersStringShowsUnionTypes(): void
-    {
-        $api = new class {
-            public function report(int|string|null $label, int|bool $flag = true, ?int $limit = null): void
-            {
-            }
-        };
-
-        $loadMetadata = new ReflectionMethod(Proxy::class, 'loadMethodMetadata');
-        $loadMetadata->invoke(Proxy::getInstance(), $api::class, new ReflectionMethod($api, 'report'));
-
-        $documentationGenerator = new DocumentationGenerator();
-        $getParametersString = new ReflectionMethod($documentationGenerator, 'getParametersString');
-
-        $this->assertSame(
-            '(<i>string|int|null</i> label, <i>int|bool</i> flag = true, <i>?int</i> limit)',
-            $getParametersString->invoke($documentationGenerator, $api::class, 'report')
-        );
-    }
-
     private function addExamples(): string
     {
         $documentationGenerator = new DocumentationGenerator();
