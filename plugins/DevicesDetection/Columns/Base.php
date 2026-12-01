@@ -31,7 +31,7 @@ abstract class Base extends VisitDimension
      * A request matched to the visit can describe another device than the one it was measured
      * from, as when only the consent request sends client hints. Its details would then be mixed
      * with the device and browser kept from the first request, so the visit is left as it was.
-     * The device type, brand and browser are compared because the visit already holds them.
+     * The device type, brand, browser and operating system are compared, as the visit holds them.
      *
      * @param Action|null $action
      */
@@ -45,6 +45,7 @@ abstract class Base extends VisitDimension
             'config_device_type' => (new DeviceType())->onNewVisit($request, $visitor, $action),
             'config_device_brand' => (new DeviceBrand())->onNewVisit($request, $visitor, $action),
             'config_browser_name' => (new BrowserName())->onNewVisit($request, $visitor, $action),
+            'config_os' => (new Os())->onNewVisit($request, $visitor, $action),
         ];
 
         foreach ($detected as $column => $value) {

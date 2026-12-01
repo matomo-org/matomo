@@ -274,6 +274,56 @@ class DeviceConsentTest extends IntegrationTestCase
     }
 
     /**
+     * Each part of the device the visit was measured on is compared on its own: a consent request
+     * differing in any one of them leaves the visit as it was, and one from the same device fills
+     * it in.
+     *
+     * @dataProvider getDevicesDifferingInOnePart
+     */
+    public function testConsentFillsInTheVisitOnlyFromTheSameDevice(string $first, string $second, bool $filledIn): void
+    {
+        $this->enforcePolicy();
+
+        $this->tracker->setUserAgent($first);
+        $this->trackPageView(null, 'landing');
+        $measured = $this->fetchDeviceColumns();
+        $os = $this->fetchVisitColumn('config_os');
+
+        $this->tracker->setUserAgent($second);
+        $this->trackPageView('1', 'landing');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('1', (string) $this->fetchVisitColumn('consent'));
+        $this->assertSame($os, $this->fetchVisitColumn('config_os'));
+
+        if ($filledIn) {
+            $this->assertNotSame($measured, $this->fetchDeviceColumns());
+        } else {
+            $this->assertSame($measured, $this->fetchDeviceColumns());
+        }
+    }
+
+    public function getDevicesDifferingInOnePart(): iterable
+    {
+        $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.71 Safari/537.36';
+        $linux = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.71 Safari/537.36';
+        $windowsFirefox = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0.1';
+        $samsungPhone = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.43 Mobile Safari/537.36';
+        $pixelPhone = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.43 Mobile Safari/537.36';
+        $samsungInternetPhone = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) '
+            . 'SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36';
+        $samsungInternetTablet = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) '
+            . 'SamsungBrowser/23.0 Chrome/115.0.0.0 Safari/537.36';
+
+        yield 'another operating system' => [$windows, $linux, false];
+        yield 'another browser' => [$windows, $windowsFirefox, false];
+        yield 'another brand' => [$samsungPhone, $pixelPhone, false];
+        yield 'another device type' => [$samsungInternetPhone, $samsungInternetTablet, false];
+        yield 'the same desktop' => [$windows, $windows, true];
+        yield 'the same phone' => [$samsungPhone, $samsungPhone, true];
+    }
+
+    /**
      * What a visit stored before the policy was enforced is not restricted afterwards. Enforcing the
      * policy changes how the visitor is recognised, so later requests may start a visit of their
      * own; that one is measured under the policy, and consent on its arrival page fills it in.
