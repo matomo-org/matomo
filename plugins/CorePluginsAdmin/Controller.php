@@ -372,7 +372,7 @@ class Controller extends Plugin\ControllerAdmin
                 !empty($lastError['backtrace'])
                 && ExceptionHandler::shouldPrintBackTraceWithMessage()
             ) {
-                $errorMessage .= ExceptionHandler::replaceSensitiveValues($lastError['backtrace']);
+                $errorMessage .= ExceptionHandler::redactForDebugOutput($lastError['backtrace']);
             }
 
             if (Piwik::isUserIsAnonymous()) {
@@ -392,7 +392,7 @@ class Controller extends Plugin\ControllerAdmin
         if (!ExceptionHandler::shouldPrintBackTraceWithMessage()) {
             unset($lastError['backtrace']);
         } elseif (!empty($lastError['backtrace'])) {
-            $lastError['backtrace'] = ExceptionHandler::replaceSensitiveValues($lastError['backtrace']);
+            $lastError['backtrace'] = ExceptionHandler::redactForDebugOutput($lastError['backtrace']);
         }
 
         $view = new View('@CorePluginsAdmin/safemode');

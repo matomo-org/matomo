@@ -34,7 +34,7 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
      * @return void
      * @throws \Exception
      */
-    public function testReplaceSensitiveValues($configToken, $configSalt, $configDbUser, $configDbPass)
+    public function testRedactForDebugOutput($configToken, $configSalt, $configDbUser, $configDbPass)
     {
         $tokenAuth = $expectedToken = 'no auth token';
         $salt = $expectedSalt = 'no salt';
@@ -64,14 +64,16 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
         }
         $testMessage = "Error message containing $tokenAuth, $salt, $dbUser, $dbPass, and hard-coded: zero (0)";
         $expectedMessage = "Error message containing $expectedToken, $expectedSalt, $expectedDbUser, $expectedDbPass, and hard-coded: zero (0)";
-        $result = \Piwik\ExceptionHandler::replaceSensitiveValues($testMessage);
+        $result = \Piwik\ExceptionHandler::redactForDebugOutput($testMessage);
         $this->assertSame($expectedMessage, $result);
+        // the deprecated name still works
+        $this->assertSame($expectedMessage, \Piwik\ExceptionHandler::replaceSensitiveValues($testMessage));
     }
 
     /**
      * @runInSeparateProcess SettingsPiwik holds the salt as a static value.
      */
-    public function testReplaceValuesForOutputLeavesCredentialsUntouched()
+    public function testRedactForDisplayLeavesCredentialsUntouched()
     {
         StaticContainer::get('Piwik\Access')->setTokenAuth('myTestToken');
         Config::getInstance()->General['salt'] = 'myTestSalt';
@@ -85,11 +87,11 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame(
             "Error in /index.php containing tokenauth, generalSalt, $credentials",
-            \Piwik\ExceptionHandler::replaceValuesForOutput($testMessage)
+            \Piwik\ExceptionHandler::redactForDisplay($testMessage)
         );
         $this->assertSame(
             'Error in /index.php containing tokenauth, generalSalt, dbuser, dbpass, smtpuser, smtppass',
-            \Piwik\ExceptionHandler::replaceSensitiveValues($testMessage)
+            \Piwik\ExceptionHandler::redactForDebugOutput($testMessage)
         );
     }
 
