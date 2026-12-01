@@ -174,14 +174,18 @@ class Build extends ConsoleCommand
                 $cmdOutput = [];
                 exec($command, $cmdOutput, $returnCode);
 
+                ++$attempts;
+
                 $concattedOutput = implode("\n", $cmdOutput);
-                if ($this->isTypeScriptRaceConditionInOutput($plugin, $concattedOutput)) {
+                if (
+                    $attempts < self::RETRY_COUNT
+                    && $this->isTypeScriptRaceConditionInOutput($plugin, $concattedOutput)
+                ) {
                     $output->writeln("<comment>The TypeScript compiler encountered a race condition when compiling "
                         . "files (files that exist were not found), retrying.</comment>");
 
                     Filesystem::unlinkRecursive(PIWIK_INCLUDE_PATH . "/node_modules/.cache", true);
 
-                    ++$attempts;
                     continue;
                 }
 
