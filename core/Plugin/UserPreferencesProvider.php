@@ -25,7 +25,8 @@ class UserPreferencesProvider
      * Names core accepts with any value until the plugin that uses them defines a class.
      */
     private const UNTYPED_NAMES = [
-        'isLDAPUser', // LoginLdap
+        // @todo remove in Matomo 7, LoginLdap needs to define a UserPreference class for it by then
+        'isLDAPUser',
     ];
 
     /**
