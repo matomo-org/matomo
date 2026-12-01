@@ -18,6 +18,7 @@ use Piwik\API\Request;
 use Piwik\Auth\Password;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\DbHelper;
@@ -366,6 +367,7 @@ class APITest extends IntegrationTestCase
     }
 
     /**
+     * @param mixed $value
      * @dataProvider getValuesOfWrongTypeForCorePreferences
      */
     public function testSetUserPreferenceRejectsValueOfWrongTypeForCorePreference(string $preferenceName, $value)
@@ -381,6 +383,9 @@ class APITest extends IntegrationTestCase
         self::assertFalse($settingsStore->get('UsersManager', $this->login, $preferenceName, false));
     }
 
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
     public function getValuesOfWrongTypeForCorePreferences(): iterable
     {
         yield 'array for defaultReportDate' => [API::PREFERENCE_DEFAULT_REPORT_DATE, ['today']];
@@ -393,6 +398,7 @@ class APITest extends IntegrationTestCase
     }
 
     /**
+     * @param mixed $value
      * @dataProvider getValuesAcceptedForCorePreferences
      */
     public function testSetUserPreferenceAcceptsValuesCallersSendForCorePreference(string $preferenceName, $value)
@@ -403,6 +409,9 @@ class APITest extends IntegrationTestCase
         self::assertEquals($value, $this->api->getUserPreference($preferenceName, $this->login));
     }
 
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
     public function getValuesAcceptedForCorePreferences(): iterable
     {
         yield 'site id as int' => [API::PREFERENCE_DEFAULT_REPORT, 3];
@@ -418,6 +427,7 @@ class APITest extends IntegrationTestCase
     }
 
     /**
+     * @param mixed $value
      * @dataProvider getValuesRejectedByCorePreferences
      */
     public function testSetUserPreferenceRejectsValueTheCorePreferenceDoesNotAccept(string $preferenceName, $value, string $message)
@@ -435,11 +445,15 @@ class APITest extends IntegrationTestCase
         self::assertFalse($settingsStore->get('UsersManager', $this->login, $preferenceName, false));
     }
 
+    /**
+     * @return iterable<string, array{string, mixed, string}>
+     */
     public function getValuesRejectedByCorePreferences(): iterable
     {
         yield 'unknown theme mode' => [API::PREFERENCE_THEME_MODE, 'blue', 'Invalid theme mode'];
         yield 'unknown date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, 'lastfoo', 'Invalid default date'];
         yield 'fixed date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, '2024-01-01', 'Invalid default date'];
+        yield 'range date with a line break' => [API::PREFERENCE_DEFAULT_REPORT_DATE, "last7\n", 'Invalid default date'];
         yield 'site without access' => [API::PREFERENCE_DEFAULT_REPORT, 2, 'Invalid default report'];
         yield 'site that does not exist' => [API::PREFERENCE_DEFAULT_REPORT, '99', 'Invalid default report'];
         yield 'unknown screen' => [API::PREFERENCE_DEFAULT_REPORT, 'SomeScreen', 'Invalid default report'];
@@ -504,7 +518,7 @@ class APITest extends IntegrationTestCase
         $settingsStore->set('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT_DATE, ['today']);
 
         self::assertSame(
-            Config::getInstance()->General['default_day'],
+            GeneralConfig::getStringConfigValue('default_day', ''),
             $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT_DATE, $this->login)
         );
     }

@@ -290,6 +290,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
+     * Stores the default value when none is stored, or when the stored value does not match the preference's type.
+     *
      * @ignore
      */
     public function initUserPreferenceWithDefault(string $userLogin, string $preferenceName): void
