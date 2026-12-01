@@ -5673,11 +5673,135 @@ if ($mysql) {
         tracker.forgetConsentGiven();
         strictEqual(true, tracker.areCookiesEnabled(), 'withdrawing the measurement consent took cookies away');
 
+        // a visitor whose consent is remembered is not waited on again
+        tracker.rememberConsentGiven();
+        strictEqual(false, Piwik.getTracker().requireConsentForRestrictedData(), 'the call still reports that consent is awaited although it was remembered');
+
         deleteCookies();
     });
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - the visitor id survives consent and its withdrawal", function() {
+        stop();
+
+        deleteCookies();
+
+        // What the exemption buys the visitor is being recognised across page views, so the
+        // identifier the server sees has to stay the same through both answers. Asserting the
+        // cookies-enabled flag alone would not have caught a path that deletes the cookie.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'visitorid');
+        tracker.requireConsentForRestrictedData();
+
+        tracker.trackRequest('myFoo=beforeConsent');
+        tracker.rememberConsentGiven();
+        tracker.trackRequest('myFoo=afterConsent');
+        tracker.forgetConsentGiven();
+        tracker.trackRequest('myFoo=afterWithdrawal');
+
+        setTimeout(function () {
+            var ordered = fetchTrackedRequests(getConsentToken() + 'visitorid', true),
+                ids = [],
+                allSame = true,
+                match,
+                i;
+
+            for (i = 0; i < ordered.length; i++) {
+                match = /[?&]_id=([a-fA-F0-9]{16})/.exec(ordered[i]);
+                if (match) {
+                    ids.push(match[1]);
+                }
+            }
+
+            for (i = 1; i < ids.length; i++) {
+                if (ids[i] !== ids[0]) {
+                    allSame = false;
+                }
+            }
+
+            ok(ids.length >= 3, "fewer than three requests carried a visitor id: " + ids.length);
+            ok(allSame, "the visitor id changed across consent or withdrawal: " + ids.join(', '));
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - consent on the arrival page detects the campaign for the attribution cookie", function() {
+        stop();
+
+        deleteCookies();
+
+        // While this call withheld cookies the arrival page view wrote no session cookie, so the
+        // request carrying the consent was itself the session start and detected the campaign.
+        // Cookies are left alone now, so a session cookie already exists by then and that request
+        // has to look again - otherwise the attribution cookie a later visit's conversion is
+        // credited from holds no campaign at all.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'arrivalcampaign');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spring&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=beforeConsent');
+        tracker.setConsentGiven();
+
+        setTimeout(function () {
+            var requests = fetchTrackedRequests(getConsentToken() + 'arrivalcampaign'),
+                attribution = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('ref')) || '';
+
+            ok(requests.indexOf('_rcn=spring') > 0, "the campaign never reached the server on the request that carried the consent");
+            ok(attribution.indexOf('spring') > 0, "the attribution cookie kept no campaign, so a later visit's conversion loses it");
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
+    test("Test API - measurement consent is not consent to cookies", function() {
+        deleteCookies();
+
+        // The two answer for one thing each: a site whose exemption does not cover its cookies
+        // asks for cookie consent as well, and only the cookie-consent methods answer that one.
+        var tracker = Piwik.getTracker();
+        tracker.requireConsentForRestrictedData();
+        tracker.requireCookieConsent();
+
+        strictEqual(false, tracker.areCookiesEnabled(), 'requireCookieConsent did not withhold cookies');
+
+        tracker.setConsentGiven();
+        strictEqual(false, tracker.areCookiesEnabled(), 'consent to being measured turned cookies on, which nobody answered for');
+
+        tracker.setCookieConsentGiven();
+        strictEqual(true, tracker.areCookiesEnabled(), 'accepting cookies did not turn them on');
+
+        deleteCookies();
+    });
+
+    test("Test API - the two calls behave the same in either order", function() {
+        deleteCookies();
+
+        // requireCookieConsent() first, then the exemption call: the posture is the same
+        var tracker = Piwik.getTracker();
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+
+        strictEqual(false, tracker.areCookiesEnabled(), 'cookies were on although cookie consent was required');
+        ok(tracker.isRestrictedDataConsentRequired(), 'the restricted-data gate was lost');
+
+        tracker.rememberConsentGiven();
+        strictEqual(false, tracker.areCookiesEnabled(), 'remembering the measurement consent turned cookies on');
+
+        deleteCookies();
+    });
+
     test("Test API - requireCookieConsent still withholds cookies alongside it", function() {
         deleteCookies();
 
@@ -5951,7 +6075,7 @@ if ($mysql) {
         // opting out turned cookies off, and opting back in gives back what it took and nothing
         // more: it cannot tell whether cookies were on because the visitor accepted them or only
         // because nothing had turned them off, so the site's own setup applies again next page
-        strictEqual(false, tracker.areCookiesEnabled(), 'opting back in turned on cookies the site had never enabled');
+        strictEqual(false, tracker.areCookiesEnabled(), 'opting back in turned cookies back on after optUserOut() took them away');
 
         tracker.trackRequest('myFoo=afterOptBackIn');
 
@@ -6084,6 +6208,9 @@ if ($mysql) {
         // a second tracker stands in for another window: withdrawing there deletes the cookie
         // this one read its consent from, so it has to stop reporting it rather than keep going
         // until a reload
+        tracker.trackRequest('myFoo=beforeOtherWindowWithdrew');
+        var idBeforeWithdrawal = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')) || '';
+
         var otherWindow = Piwik.getTracker();
         otherWindow.disableBrowserFeatureDetection();
         otherWindow.requireConsentForRestrictedData();
@@ -6095,6 +6222,15 @@ if ($mysql) {
             var requests = fetchTrackedRequests(getConsentToken() + 'otherwindow');
             strictEqual(true, requests.indexOf('myFoo=afterOtherWindowWithdrew') > 0, "the visitor is still measured");
             strictEqual(0, (requests.match(/consent=1/g) || []).length, "consent is still reported after another window withdrew it");
+
+            // withdrawing in another window withdraws the consent, not the cookies: this window
+            // keeps the identifier the visitor was recognised by rather than starting a new one
+            ok(idBeforeWithdrawal, "no visitor id cookie was written before the withdrawal");
+            strictEqual(
+                idBeforeWithdrawal,
+                tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')) || '',
+                "another window's withdrawal took the visitor id away"
+            );
 
             deleteCookies();
             start();
