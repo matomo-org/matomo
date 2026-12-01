@@ -49,6 +49,9 @@
         role="listbox"
         :aria-label="translate('Comments_MentionSuggestions')"
       >
+        <!-- the focus stays in the text area (aria-activedescendant): options are not focusable -->
+        <!-- eslint-disable vuejs-accessibility/interactive-supports-focus -->
+        <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -->
         <li
           v-for="(user, index) in suggestions"
           :id="`${listId}-${index}`"
@@ -66,6 +69,8 @@
           >{{ initials(user.login) }}</span>
           <span class="commentComposer__suggestionName">{{ user.name }}</span>
         </li>
+        <!-- eslint-enable vuejs-accessibility/interactive-supports-focus -->
+        <!-- eslint-enable vuejs-accessibility/mouse-events-have-key-events -->
       </ul>
       <div
         v-else-if="mentionQuery !== null && !isLoadingSuggestions && noSuggestions"
@@ -155,7 +160,7 @@
         <button
           v-if="mode !== 'comment'"
           type="button"
-          class="btn btn-flat commentComposer__cancel"
+          class="btn-flat commentComposer__cancel"
           :disabled="isSubmitting"
           @click="cancel"
         >{{ translate('General_Cancel') }}</button>
@@ -214,8 +219,8 @@ export interface ComposerState {
 }
 
 /**
- * The text area to write a comment, a reply or an edit, with @mention suggestions and attached reports. What was
- * typed is only cleared once the server saved it.
+ * The text area to write a comment, a reply or an edit, with @mention suggestions and attached
+ * reports. What was typed is only cleared once the server saved it.
  */
 export default defineComponent({
   props: {
@@ -244,9 +249,18 @@ export default defineComponent({
       type: Object as PropType<EmbedDefaults>,
       default: () => ({}),
     },
-    placeholder: String,
-    ariaLabel: String,
-    submitLabel: String,
+    placeholder: {
+      type: String,
+      default: '',
+    },
+    ariaLabel: {
+      type: String,
+      default: '',
+    },
+    submitLabel: {
+      type: String,
+      default: '',
+    },
     autofocus: Boolean,
     // posts the comment; rejects to keep the text
     submit: {
@@ -302,7 +316,8 @@ export default defineComponent({
       return this.mentionQuery !== null && this.suggestions.length > 0;
     },
     noSuggestions(): boolean {
-      return this.mentionQuery !== null && this.mentionQuery.length > 0 && this.suggestions.length === 0;
+      return this.mentionQuery !== null && this.mentionQuery.length > 0
+        && this.suggestions.length === 0;
     },
     length(): number {
       return characterCount(this.text);
@@ -463,7 +478,8 @@ export default defineComponent({
         }
         if (event.key === 'ArrowUp') {
           event.preventDefault();
-          this.activeIndex = (this.activeIndex - 1 + this.suggestions.length) % this.suggestions.length;
+          const count = this.suggestions.length;
+          this.activeIndex = (this.activeIndex - 1 + count) % count;
           return;
         }
         if ((event.key === 'Enter' || event.key === 'Tab') && !event.metaKey && !event.ctrlKey) {

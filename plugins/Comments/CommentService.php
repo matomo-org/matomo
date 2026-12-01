@@ -271,19 +271,17 @@ class CommentService
 
     /**
      * Users who can be mentioned in the website's conversations, matching what was typed after `@`: logins starting
-     * with it first. Never the current user, and never an email address.
+     * with it first. Super users are included (they have access to every website), and so is the current user, as
+     * in other tools (mentioning yourself sends no email). Never an email address.
      *
      * @return list<array{login: string, name: string}>
      */
-    public function getMentionableUsers(int $idSite, string $query, string $currentLogin): array
+    public function getMentionableUsers(int $idSite, string $query): array
     {
         $query = mb_strtolower(trim($query), 'UTF-8');
         $starting = [];
         $containing = [];
         foreach ($this->siteUsers->withAccess($idSite) as $login => $user) {
-            if ($login === $currentLogin) {
-                continue;
-            }
             $position = $query === '' ? 0 : mb_strpos(mb_strtolower($login, 'UTF-8'), $query, 0, 'UTF-8');
             if ($position === 0) {
                 $starting[] = ['login' => $login, 'name' => $login];

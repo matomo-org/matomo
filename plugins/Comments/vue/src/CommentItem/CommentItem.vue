@@ -182,6 +182,8 @@
       >
         <h2>{{ translate('Comments_DeleteConfirm') }}</h2>
         <p>{{ translate('Comments_DeleteConfirmHelp') }}</p>
+        <!-- Matomo's confirm dialog finds its buttons by these roles -->
+        <!-- eslint-disable vuejs-accessibility/aria-role -->
         <input
           role="yes"
           type="button"
@@ -192,6 +194,7 @@
           type="button"
           :value="translate('General_Cancel')"
         />
+        <!-- eslint-enable vuejs-accessibility/aria-role -->
       </div>
 
       <slot />
@@ -237,7 +240,8 @@ export interface ItemState {
 }
 
 /**
- * One comment or reply: author, time, text, attached reports, reactions, and the reply, edit and delete actions.
+ * One comment or reply: author, time, text, attached reports, reactions, and the reply, edit and
+ * delete actions.
  */
 export default defineComponent({
   props: {

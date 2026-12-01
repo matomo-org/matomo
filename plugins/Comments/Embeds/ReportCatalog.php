@@ -21,6 +21,11 @@ use Piwik\API\Request;
 class ReportCatalog
 {
     /**
+     * Reports about all websites rather than the website of the conversation (All Websites dashboard).
+     */
+    private const CROSS_SITE_MODULES = ['MultiSites'];
+
+    /**
      * @var array<string, array<int, array<string, mixed>>>
      */
     private array $cache = [];
@@ -44,6 +49,7 @@ class ReportCatalog
             $this->cache[$key] = array_values(array_filter(is_array($reports) ? $reports : [], static function ($report): bool {
                 return is_array($report)
                     && !empty($report['module']) && !empty($report['action'])
+                    && !in_array($report['module'], self::CROSS_SITE_MODULES, true)
                     && empty($report['isSubtableReport'])
                     && (!empty($report['metrics']) || !empty($report['processedMetrics']));
             }));

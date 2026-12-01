@@ -308,7 +308,8 @@ class ApiTest extends CommentsTestCase
         $users = $this->api->getMentionableUsers(1, self::REF, 'obj-1', '');
         $logins = array_column($users, 'login');
 
-        $this->assertSame(['admin1', 'deleted', 'removed', 'superuser', 'write1'], $logins);
+        // super users have access to every website; the current user can be mentioned too
+        $this->assertSame(['admin1', 'deleted', 'removed', 'superuser', 'view1', 'write1'], $logins);
         foreach ($users as $user) {
             $this->assertSame(['login', 'name'], array_keys($user));
         }
@@ -317,10 +318,19 @@ class ApiTest extends CommentsTestCase
         $this->assertSame(['superuser'], array_column($this->api->getMentionableUsers(1, self::REF, 'obj-1', 'peru'), 'login'));
     }
 
+    public function testSuperUsersCanBeMentionedOnEveryWebsite(): void
+    {
+        $this->as('view2');
+        $comment = $this->addComment('@superuser please have a look', 'site2-a', 0, 2);
+
+        $this->assertSame(['type' => 'mention', 'text' => '@superuser', 'login' => 'superuser'], $comment['contentParts'][0]);
+        $this->assertContains('superuser', array_column($this->api->getMentionableUsers(2, self::REF, 'site2-a', 'sup'), 'login'));
+    }
+
     public function testMentionSuggestionsNeverLeakUsersOfAnotherSite(): void
     {
         $this->as('view2');
-        $this->assertSame(['superuser'], array_column($this->api->getMentionableUsers(2, self::REF, 'site2-a', ''), 'login'));
+        $this->assertSame(['superuser', 'view2'], array_column($this->api->getMentionableUsers(2, self::REF, 'site2-a', ''), 'login'));
     }
 
     public function testACommentIdOfAnotherSiteIsNotFound(): void
@@ -416,6 +426,7 @@ class ApiTest extends CommentsTestCase
             'too many' => [array_fill(0, 4, $kpi)],
             'unknown report' => [[['report' => 'API_get"><script>', 'period' => 'day', 'date' => '2026-05-01'] + $kpi]],
             'any API method' => [[['report' => 'UsersManager_getUsers'] + $kpi]],
+            'a report about all websites' => [[['report' => 'MultiSites_getAll', 'metric' => 'nb_visits'] + $kpi]],
             'unknown metric' => [[['metric' => '<img src=x>'] + $kpi]],
             'bad period' => [[['period' => 'decade'] + $kpi]],
             'bad date' => [[['date' => '2026-13-45'] + $kpi]],
@@ -423,6 +434,14 @@ class ApiTest extends CommentsTestCase
             'limit too high' => [[['report' => 'UserCountry_getCountry', 'limit' => 6] + $kpi]],
             'limit zero' => [[['report' => 'UserCountry_getCountry', 'limit' => 0] + $kpi]],
         ];
+    }
+
+    public function testReportsAboutAllWebsitesAreNotOffered(): void
+    {
+        $modules = array_unique(array_map(static fn ($report) => explode('_', $report['uniqueId'])[0], $this->api->getEmbeddableReports(1, 'day', '2026-05-01')));
+
+        $this->assertContains('VisitsSummary', $modules);
+        $this->assertNotContains('MultiSites', $modules);
     }
 
     public function testAnEmbedThatCanNoLongerBeShownIsUnavailableAndTheCommentStillRenders(): void

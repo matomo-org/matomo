@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<result>
+	<row>
+		<login>anna.schmidt</login>
+		<name>anna.schmidt</name>
+	</row>
+	<row>
+		<login>ben.miller</login>
+		<name>ben.miller</name>
+	</row>
+	<row>
+		<login>carla.rossi</login>
+		<name>carla.rossi</name>
+	</row>
+	<row>
+		<login>superUserLogin</login>
+		<name>superUserLogin</name>
+	</row>
+	<row>
+		<login>viewer</login>
+		<name>viewer</name>
+	</row>
+</result>

@@ -7,19 +7,19 @@
 
 <template>
   <div
-    class="commentEmbed"
+    class="card commentEmbed"
     :class="[`commentEmbed--${type}`, { 'commentEmbed--unavailable': isUnavailable }]"
     :aria-busy="isLoading ? 'true' : 'false'"
   >
     <div
       v-if="isLoading"
-      class="commentEmbed__loading"
+      class="card-content commentEmbed__loading"
     >
       <ActivityIndicator :loading="true" />
     </div>
     <p
       v-else-if="isUnavailable"
-      class="commentEmbed__unavailable"
+      class="card-content commentEmbed__unavailable"
     >
       <span
         class="icon-info"
@@ -29,11 +29,6 @@
     </p>
     <template v-else-if="data">
       <div class="commentEmbed__header">
-        <span
-          class="commentEmbed__icon"
-          :class="type === 'kpi' ? 'icon-chart-line' : 'icon-table'"
-          aria-hidden="true"
-        />
         <div class="commentEmbed__titles">
           <span class="commentEmbed__report">{{ data.category
             ? `${data.category} › ${data.reportName}`
@@ -86,40 +81,53 @@
         />
       </div>
 
-      <table
+      <!-- Matomo's report table, as in a dashboard widget -->
+      <div
         v-else
-        class="commentEmbed__table"
+        class="commentEmbed__dataTable"
       >
-        <caption class="commentEmbed__caption">{{ translate(
-          'Comments_TopRows',
-          `${data.rows ? data.rows.length : 0}`,
-          data.reportName || '',
-        ) }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ data.dimensionName }}</th>
-            <th
-              scope="col"
-              class="commentEmbed__number"
-            >{{ data.metricName }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(row, index) in data.rows"
-            :key="index"
+        <div>
+          <table
+            cellspacing="0"
+            class="dataTable"
           >
-            <td class="commentEmbed__label">{{ row.label }}</td>
-            <td class="commentEmbed__number">{{ row.value }}</td>
-          </tr>
-          <tr v-if="!data.rows || !data.rows.length">
-            <td
-              colspan="2"
-              class="commentEmbed__empty"
-            >{{ translate('CoreHome_ThereIsNoDataForThisReport') }}</td>
-          </tr>
-        </tbody>
-      </table>
+            <caption class="commentEmbed__caption">{{ translate(
+              'Comments_TopRows',
+              `${data.rows ? data.rows.length : 0}`,
+              data.reportName || '',
+            ) }}</caption>
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  class="first label"
+                ><div class="thDIV">{{ data.dimensionName }}</div></th>
+                <th
+                  scope="col"
+                  class="last"
+                ><div class="thDIV">{{ data.metricName }}</div></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(row, index) in data.rows"
+                :key="index"
+              >
+                <td class="label first"><span class="label"><span class="value">{{
+                  row.label
+                }}</span></span></td>
+                <td class="column"><span class="value">{{ row.value }}</span></td>
+              </tr>
+              <tr
+                v-if="!data.rows || !data.rows.length"
+                class="nodata"
+              >
+                <td colspan="2">{{ translate('CoreHome_ThereIsNoDataForThisReport') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </template>
   </div>
 </template>
@@ -137,8 +145,9 @@ export interface EmbedState {
 }
 
 /**
- * A report attached to a comment, loaded on its own once it scrolls into view, with live data for the dates frozen
- * when the comment was posted. A report that cannot be shown never breaks the comment.
+ * A report attached to a comment, loaded on its own once it scrolls into view, with live data for
+ * the dates frozen when the comment was posted. A report that cannot be shown never breaks the
+ * comment.
  */
 export default defineComponent({
   props: {

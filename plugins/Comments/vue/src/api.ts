@@ -79,14 +79,20 @@ export function toggleReaction(
   }, OPTIONS);
 }
 
-export function setWatching(ref: ThreadReference, watching: boolean): Promise<{ success: boolean }> {
+export function setWatching(
+  ref: ThreadReference,
+  watching: boolean,
+): Promise<{ success: boolean }> {
   return AjaxHelper.post({ method: 'Comments.setWatching' }, {
     ...reference(ref),
     watching: watching ? 1 : 0,
   }, OPTIONS);
 }
 
-export function fetchMentionableUsers(ref: ThreadReference, query: string): Promise<MentionableUser[]> {
+export function fetchMentionableUsers(
+  ref: ThreadReference,
+  query: string,
+): Promise<MentionableUser[]> {
   return AjaxHelper.fetch<MentionableUser[]>({
     method: 'Comments.getMentionableUsers',
     ...reference(ref),

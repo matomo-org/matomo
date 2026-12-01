@@ -1,51 +1,44 @@
-.commentEmbed {
+// each attached report is a Matomo card; a table uses Matomo's report table (table.dataTable), as in a widget
+.commentEmbed.card {
   box-sizing: border-box;
   flex: 0 1 260px;
-  min-width: 200px;
+  min-width: 220px;
   max-width: 100%;
-  padding: 10px 12px;
-  border: 1px solid @theme-color-border;
-  border-radius: 6px;
-  background: @theme-color-background-base;
+  margin: 0;
+  overflow: hidden;
+}
 
-  &--table {
-    flex-basis: 340px;
+.commentEmbed {
+  &--table.card {
+    flex-basis: 360px;
   }
 
-  &--unavailable {
-    border-style: dashed;
+  &--unavailable.card {
+    box-shadow: none;
+    border: 1px dashed @theme-color-border;
   }
 
-  &__loading {
+  &__loading.card-content {
     min-height: 40px;
+    padding: 12px;
   }
 
-  &__unavailable {
+  &__unavailable.card-content {
     display: flex;
     align-items: center;
     gap: 6px;
     margin: 0;
+    padding: 12px;
     color: @theme-color-text-light;
     font-size: 13px;
   }
 
+  // like a widget's title, smaller to fit a comment
   &__header {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    margin-bottom: 6px;
-  }
-
-  &__icon {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    background: @theme-color-background-tinyContrast;
-    color: @theme-color-link;
+    padding: 12px 12px 8px;
   }
 
   &__titles {
@@ -78,6 +71,10 @@
     &:focus-visible {
       outline: 2px solid @theme-color-focus-ring;
     }
+  }
+
+  &__kpi {
+    padding: 0 12px 12px;
   }
 
   &__metric {
@@ -123,23 +120,17 @@
     margin-top: 6px;
   }
 
-  &__table {
+  // Matomo's report table (cells inset 20px as in a widget), as wide as the card
+  &__dataTable {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+    overflow-x: auto;
 
-    th {
-      padding: 4px 0;
-      border-bottom: 1px solid @theme-color-border;
-      color: @theme-color-text-light;
-      font-weight: normal;
-      text-align: start;
+    table.dataTable {
+      width: 100%;
     }
 
-    td {
-      padding: 4px 0;
-      border-bottom: 1px solid @theme-color-border;
-      color: @theme-color-text;
+    td.label {
+      overflow-wrap: anywhere;
     }
   }
 
@@ -150,20 +141,5 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-  }
-
-  &__label {
-    padding-right: 8px !important;
-    overflow-wrap: anywhere;
-  }
-
-  &__number {
-    text-align: end !important;
-    white-space: nowrap;
-  }
-
-  &__empty {
-    color: @theme-color-text-light !important;
-    font-style: italic;
   }
 }

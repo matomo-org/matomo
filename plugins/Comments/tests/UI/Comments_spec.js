@@ -1,0 +1,161 @@
+/*!
+ * Matomo - free/libre analytics platform
+ *
+ * Screenshot tests of the comments thread. The thread is mounted on an ordinary page, the way a plugin embeds it, and
+ * only the thread (or the element under test) is captured.
+ *
+ * @link    https://matomo.org
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+ */
+
+describe('Comments', function () {
+  this.fixture = 'Piwik\\Plugins\\Comments\\tests\\Fixtures\\CommentsUiFixture';
+
+  const pageUrl = '?module=UsersManager&action=userSettings&idSite=1&period=day&date=2026-05-06';
+
+  async function mountThread(referenceId) {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await page.goto(pageUrl);
+    await page.waitForNetworkIdle();
+    await page.evaluate((id) => {
+      const host = document.createElement('div');
+      host.id = 'commentsHost';
+      host.style.width = '960px';
+      host.style.padding = '16px';
+      host.style.boxSizing = 'border-box';
+      document.body.prepend(host);
+      document.body.classList.add('uiTest');
+      const app = window.CoreHome.createVueApp({
+        render: () => window.Vue.h(window.Comments.CommentThread, {
+          siteId: 1,
+          referenceType: 'testobject',
+          referenceId: id,
+          embedDefaults: { period: 'day', date: '2026-05-06', segment: '' },
+        }),
+      });
+      app.mount('#commentsHost');
+    }, referenceId);
+    await page.waitForSelector('.commentThread__count');
+    await page.waitForNetworkIdle();
+    // embeds load once visible: show them all, then wait for their data and sparkline images
+    await page.evaluate(() => document.querySelectorAll('.commentEmbed').forEach((el) => el.scrollIntoView()));
+    await page.waitForFunction(() => !document.querySelector('.commentEmbed__loading'));
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.commentThread img')).every((img) => img.complete));
+    await page.waitForNetworkIdle();
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+
+  async function capture(selector) {
+    await page.mouse.move(-10, -10);
+    await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+    const element = await page.$(selector);
+    return element.screenshot();
+  }
+
+  afterEach(function () {
+    delete testEnvironment.idSitesViewAccess;
+    delete testEnvironment.fakeIdentity;
+    testEnvironment.save();
+  });
+
+  it('shows the empty state', async function () {
+    await mountThread('obj-empty');
+
+    expect(await page.$eval('.commentThread__empty', (el) => el.textContent.trim()))
+      .to.equal('No comments yet. Start the discussion — mention a teammate with @ or attach a report.');
+    expect(await page.$eval('.commentComposer__submit', (el) => el.disabled)).to.equal(true);
+    expect(await capture('.commentThread')).to.matchImage('empty');
+  });
+
+  it('shows a thread with replies, reactions, an edited and a deleted comment', async function () {
+    await mountThread('obj-1');
+    await page.waitForSelector('.commentEmbed__dataTable table.dataTable');
+
+    expect(await page.$$eval('.commentItem--reply', (els) => els.length)).to.equal(3);
+    expect(await page.$eval('.commentItem--deleted .commentItem__deletedText', (el) => el.textContent.trim()))
+      .to.equal('This comment was deleted');
+    expect(await page.$$eval('.commentItem__edited', (els) => els.length)).to.equal(1);
+    expect(await page.$eval('.commentItem__reaction', (el) => el.textContent.replace(/\s+/g, ''))).to.equal('👍2');
+    expect(await page.$eval('.commentThread__count', (el) => el.textContent.trim())).to.equal('6');
+
+    expect(await capture('.commentThread__list')).to.matchImage('thread');
+  });
+
+  it('shows a KPI embed', async function () {
+    await mountThread('obj-1');
+    await page.waitForSelector('.commentEmbed--kpi .commentEmbed__value');
+    await page.waitForNetworkIdle();
+
+    expect(await page.$eval('.commentEmbed--kpi .commentEmbed__value', (el) => el.textContent.trim())).to.equal('13');
+    expect(await capture('.commentEmbed--kpi:not(.commentEmbed--unavailable)')).to.matchImage('embed_kpi');
+  });
+
+  it('shows a table embed', async function () {
+    await mountThread('obj-1');
+    await page.waitForSelector('.commentEmbed__dataTable table.dataTable');
+
+    expect(await page.$$eval('.commentEmbed__dataTable tbody tr:not(.nodata)', (els) => els.length)).to.equal(3);
+    expect(await capture('.commentEmbed--table')).to.matchImage('embed_table');
+  });
+
+  it('shows an unavailable embed without breaking the comment', async function () {
+    await mountThread('obj-1');
+    await page.waitForSelector('.commentEmbed--unavailable');
+
+    expect(await page.$eval('.commentEmbed--unavailable', (el) => el.textContent.trim()))
+      .to.equal('This report is not available.');
+    expect(await capture('.commentEmbed--unavailable')).to.matchImage('embed_unavailable');
+  });
+
+  it('opens the mention suggestions in the composer', async function () {
+    await mountThread('obj-1');
+    await page.focus('.commentThread__composer .commentComposer__textarea');
+    await page.keyboard.type('Thanks @an');
+    await page.waitForSelector('.commentComposer__suggestion');
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+
+    expect(await page.$$eval('.commentComposer__suggestion', (els) => els.map((el) => el.textContent.trim())))
+      .to.deep.equal(['ASanna.schmidt']);
+    const composer = await page.$('.commentThread__composer');
+    expect(await composer.screenshot()).to.matchImage('composer_mention');
+
+    await page.keyboard.press('Enter');
+    expect(await page.$eval('.commentThread__composer .commentComposer__textarea', (el) => el.value))
+      .to.equal('Thanks @anna.schmidt ');
+    expect(await page.$eval('.commentThread__composer .commentComposer__mention', (el) => el.textContent))
+      .to.equal('@anna.schmidt');
+  });
+
+  it('opens the report picker', async function () {
+    await mountThread('obj-1');
+    await page.click('.commentThread__composer .commentComposer__attach');
+    await page.waitForSelector('.reportPicker__choose');
+    await page.type('.reportPicker__search input', 'page titles');
+    await page.waitForTimeout(300);
+
+    const composer = await page.$('.commentThread__composer');
+    expect(await composer.screenshot()).to.matchImage('report_picker');
+
+    await page.click('.reportPicker__choose');
+    await page.waitForSelector('.reportPicker__limit input.select-dropdown');
+    await page.waitForTimeout(300);
+    expect(await page.$eval('.reportPicker__limit input.select-dropdown', (el) => el.value)).to.equal('5');
+    expect(await composer.screenshot()).to.matchImage('report_picker_table');
+  });
+
+  it('shows no edit or delete on the comments of others to a view user', async function () {
+    testEnvironment.idSitesViewAccess = [1];
+    testEnvironment.fakeIdentity = 'viewer';
+    testEnvironment.save();
+
+    await mountThread('obj-1');
+    await page.waitForSelector('.commentEmbed__dataTable table.dataTable');
+
+    expect(await page.$$eval('.commentItem__edit', (els) => els.length)).to.equal(0);
+    expect(await page.$$eval('.commentItem__delete', (els) => els.length)).to.equal(0);
+    expect(await page.$$eval('.commentItem__reply', (els) => els.length)).to.be.above(0);
+    expect(await capture('.commentThread__list')).to.matchImage('view_user');
+  });
+});

@@ -32,19 +32,17 @@
           v-if="thread"
           class="commentThread__controls"
         >
-          <label
-            class="commentThread__sortLabel"
-            :for="`${headingId}-sort`"
-          >{{ translate('Comments_Sort') }}</label>
-          <select
-            :id="`${headingId}-sort`"
-            class="browser-default commentThread__sort"
-            :value="sort"
-            @change="changeSort(($event.target as HTMLSelectElement).value)"
-          >
-            <option value="oldest">{{ translate('Comments_OldestFirst') }}</option>
-            <option value="newest">{{ translate('Comments_NewestFirst') }}</option>
-          </select>
+          <div class="commentThread__sort">
+            <Field
+              uicontrol="select"
+              :name="`${headingId}-sort`"
+              :ui-control-attributes="{ 'aria-label': translate('Comments_Sort') }"
+              :model-value="sort"
+              :options="sortOptions"
+              :full-width="true"
+              @update:model-value="changeSort($event)"
+            />
+          </div>
           <button
             type="button"
             class="commentThread__watch"
@@ -76,7 +74,7 @@
           {{ loadError }}
           <button
             type="button"
-            class="btn btn-flat commentThread__retry"
+            class="btn-flat commentThread__retry"
             @click="load()"
           >{{ translate('Comments_TryAgain') }}</button>
         </Alert>
@@ -196,6 +194,7 @@ import {
   NotificationsStore,
   translate,
 } from 'CoreHome';
+import { Field } from 'CorePluginsAdmin';
 import CommentItem from '../CommentItem/CommentItem.vue';
 import CommentComposer from '../CommentComposer/CommentComposer.vue';
 import {
@@ -242,12 +241,12 @@ export interface ThreadState {
 let threadCounter = 0;
 
 /**
- * The conversation about one object: comments with their replies, reactions and attached reports, the composer, and
- * the bell to watch it.
+ * The conversation about one object: comments with their replies, reactions and attached reports,
+ * the composer, and the bell to watch it.
  *
- * Other plugins show it with `<CommentThread :site-id :reference-type :reference-id />`, imported from the Comments
- * plugin. A link to `#comment-<id>` (or `comment=<id>` in the hash parameters) scrolls to that comment and highlights
- * it.
+ * Other plugins show it with `<CommentThread :site-id :reference-type :reference-id />`, imported
+ * from the Comments plugin. A link to `#comment-<id>` (or `comment=<id>` in the hash parameters)
+ * scrolls to that comment and highlights it.
  */
 export default defineComponent({
   props: {
@@ -274,6 +273,7 @@ export default defineComponent({
     Alert,
     CommentComposer,
     CommentItem,
+    Field,
   },
   data(): ThreadState {
     threadCounter += 1;
@@ -313,6 +313,12 @@ export default defineComponent({
     },
     headingId(): string {
       return `commentThread${this.reference.referenceType}${this.reference.referenceId}`.replace(/[^A-Za-z0-9_-]/g, '_');
+    },
+    sortOptions(): { key: string, value: string }[] {
+      return [
+        { key: 'oldest', value: translate('Comments_OldestFirst') },
+        { key: 'newest', value: translate('Comments_NewestFirst') },
+      ];
     },
     watchLabel(): string {
       return this.thread && this.thread.watching

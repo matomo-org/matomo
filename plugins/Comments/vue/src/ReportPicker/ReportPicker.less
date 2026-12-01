@@ -5,30 +5,10 @@
   border-radius: 6px;
   background: @theme-color-background-base;
 
-  &__label {
-    display: block;
-    margin-bottom: 4px;
-    color: @theme-color-text-light;
-    font-size: 13px;
-  }
-
-  &__search,
-  &__date,
-  &__metric,
-  &__limit,
-  &__period {
-    box-sizing: border-box;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid @theme-color-border;
-    border-radius: 4px;
-    background: @theme-color-background-base;
-    color: @theme-color-text;
-    font-size: 13px;
-  }
-
   &__search {
-    width: 100%;
+    .form-group {
+      margin-bottom: 0;
+    }
   }
 
   &__list {
@@ -101,36 +81,29 @@
     font-weight: normal;
   }
 
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    margin-bottom: 8px;
-
-    > label {
-      min-width: 90px;
-      color: @theme-color-text-light;
-      font-size: 13px;
-    }
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0 16px;
   }
 
-  &__help {
-    color: @theme-color-text-lighter;
-    font-size: 12px;
+  &__segment {
+    grid-column: 1 / -1;
   }
 
-  &__checkbox {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 6px;
-    color: @theme-color-text !important;
+  &__dates {
+    margin: 0 0 8px;
+  }
 
-    input[type="checkbox"] {
-      position: static;
-      opacity: 1;
-      pointer-events: auto;
-    }
+  &__datesTitle {
+    margin: 0 0 8px;
+    color: @theme-color-text-light;
+    font-size: 13px;
+  }
+
+  &__dateLabel {
+    color: @theme-color-text;
+    font-weight: 600;
   }
 
   &__buttons {

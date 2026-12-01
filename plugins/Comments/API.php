@@ -181,7 +181,8 @@ class API extends \Piwik\Plugin\API
 
     /**
      * Returns up to 10 users who can be mentioned in a conversation of the website (users with at least view access,
-     * super users included), matching what was typed after `@`. Returns logins only, never email addresses.
+     * super users and the current user included), matching what was typed after `@`. Returns logins only, never email
+     * addresses.
      *
      * @param int $idSite The website.
      * @param string $referenceType The kind of object.
@@ -193,7 +194,7 @@ class API extends \Piwik\Plugin\API
     {
         $this->checkCanReadReference($idSite, $referenceType, $referenceId);
 
-        return $this->comments->getMentionableUsers($idSite, $query, Piwik::getCurrentUserLogin());
+        return $this->comments->getMentionableUsers($idSite, $query);
     }
 
     /**

@@ -41,19 +41,18 @@
     gap: 8px;
   }
 
-  &__sortLabel {
-    font-size: 13px;
-    color: @theme-color-text-light;
-  }
-
+  // Matomo's select field, compact in the header
   &__sort {
-    height: 30px;
-    padding: 0 6px;
-    border: 1px solid @theme-color-border;
-    border-radius: 4px;
-    background: @theme-color-background-base;
-    color: @theme-color-text;
-    font-size: 13px;
+    width: 170px;
+
+    .form-group,
+    .form-group.row {
+      margin: 0;
+    }
+
+    .input-field {
+      margin: 0;
+    }
   }
 
   &__watch {
@@ -70,6 +69,12 @@
     font-size: 16px;
     cursor: pointer;
 
+    &:hover:not(:disabled) {
+      border-color: @theme-color-link;
+      background: @theme-color-background-tinyContrast;
+      color: @theme-color-link;
+    }
+
     &:focus-visible {
       outline: 2px solid @theme-color-focus-ring;
       outline-offset: 2px;
@@ -80,6 +85,10 @@
     border-color: @theme-color-link;
     background: @theme-color-background-tinyContrast;
     color: @theme-color-link;
+
+    &:hover:not(:disabled) {
+      background: @theme-color-background-lowContrast;
+    }
   }
 
   &__loading,

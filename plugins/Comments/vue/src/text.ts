@@ -69,8 +69,8 @@ export interface TextSegment {
 }
 
 /**
- * Splits typed text into plain text and the mentions of known logins, to highlight them like chips behind the
- * text area.
+ * Splits typed text into plain text and the mentions of known logins, to highlight them like chips
+ * behind the text area.
  */
 export function highlightMentions(text: string, logins: string[]): TextSegment[] {
   if (!logins.length) {
