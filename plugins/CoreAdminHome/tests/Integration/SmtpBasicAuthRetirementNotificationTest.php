@@ -201,7 +201,6 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
 
     /**
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testDoesNotPostTheWarningOnARequestAuthenticatedWithATokenAuth(): void
     {
@@ -220,7 +219,6 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
      * A fresh process, so no other test has turned the session on.
      *
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testPostsTheWarningWithoutTurningOnASessionWhenThereIsNone(): void
     {
@@ -232,7 +230,6 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
 
     /**
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testAClosedWarningStaysClosedUntilTheNextSession(): void
     {
@@ -257,7 +254,6 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
 
     /**
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testAWarningThatNoLongerAppliedComesBackInTheSameSessionOnceItAppliesAgain(): void
     {
@@ -303,7 +299,6 @@ class SmtpBasicAuthRetirementNotificationTest extends IntegrationTestCase
 
     /**
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testAWarningThatWasNotClosedIsKeptAcrossRequests(): void
     {
