@@ -33,6 +33,7 @@ use Piwik\Tracker\Visit\VisitProperties;
  *  - A second PV with a *different* pv_id does NOT collapse the first row (per-tab attribution)
  *  - PV without pv_id is recorded with NULL idpageview
  *  - Non-PV without pv_id closes the most recent pageview row
+ *  - A hit for a pv_id shared by a pageview and a site search of the same second updates the later row
  *  - Non-ASCII pv_id is treated as absent (idpageview is an ascii-only column)
  *  - time_spent is capped at visit_standard_length
  *  - Kill-switch (record_accurate_page_view_time = 0) disables all writes
@@ -337,6 +338,30 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame('shared', $rows[1]['idpageview']);
         $this->assertSame(12, (int) $rows[0]['time_spent'], 'Search hit closes the parent page');
         $this->assertSame(0, (int) $rows[1]['time_spent']);
+    }
+
+    public function testHitForAPvIdSharedByTwoRowsOfOneSecondUpdatesTheLaterRow()
+    {
+        // The pv_id lookup orders by server_time only, so two rows of one second tie. The row
+        // tracked last, the one with the higher idlink_va, has to win on every database engine.
+        $tracker = $this->getTracker($this->baseTime);
+        $tracker->setPageviewId('shared');
+        $tracker->setUrl('https://example.org/results');
+        Fixture::checkResponse($tracker->doTrackPageView('Results page'));
+        Fixture::checkResponse($tracker->doTrackSiteSearch('shoes', 'catalog', 3));
+
+        $tracker->setForceVisitDateTime($this->offset($this->baseTime, 30));
+        Fixture::checkResponse($tracker->doTrackEvent('Engagement', 'scroll'));
+
+        // Rows are ordered by idlink_va ASC.
+        $rows = $this->fetchPageViewTimeRows();
+        $this->assertCount(2, $rows);
+        $this->assertSame('shared', $rows[0]['idpageview']);
+        $this->assertSame('shared', $rows[1]['idpageview']);
+        $this->assertSame($rows[0]['server_time'], $rows[1]['server_time']);
+        $this->assertNotSame($rows[0]['idaction_url'], $rows[1]['idaction_url'], 'The second row is the site search');
+        $this->assertSame(0, (int) $rows[0]['time_spent'], 'The pageview row stays as it was');
+        $this->assertSame(30, (int) $rows[1]['time_spent'], 'The site search row gets the time');
     }
 
     public function testClientPvTimeOverridesServerSideCalculation()

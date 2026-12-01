@@ -372,8 +372,9 @@ class RawLogDao
             // Insert query would be: INSERT IGNORE INTO [temp_table] VALUES (X),(Y),(Z) depending on the amount of fields requested per row
             for ($i = $start; $i <= $finish; $i += $insertIntoTempIterationStep) {
                 $currentParams = array($i, $i + $insertIntoTempIterationStep);
-                // Read row by row: an id range can hold many more rows than $insertIntoTempIterationStep when the id
-                // column is idvisit, and fetching them all at once builds a PHP array for every one of them.
+                // An id range can hold many more rows than $insertIntoTempIterationStep when the id column is idvisit.
+                // The query is buffered, so the driver still holds the range's whole result. Fetching row by row
+                // only saves building a PHP array for every one of those rows at once.
                 $result        = Db::query($sql, $currentParams);
                 $keepValues = [];
                 while ($row = $result->fetch()) {
