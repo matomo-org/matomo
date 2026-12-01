@@ -14,6 +14,9 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The new event `CoreAdminHome.mailSettingsUpdated` is posted after the email server settings were saved on the general settings page. Its single array parameter holds the saved settings and `password_set`, but never the password.
 * New `Piwik\Notification::$expiresAt`: a Unix timestamp from which the notification is no longer shown.
 
+### Deprecations
+* `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
+
 ## Matomo 6.0.0
 
 ### Breaking Changes

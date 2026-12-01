@@ -15,6 +15,7 @@ use Piwik\API\Request;
 use Piwik\API\ResponseBuilder;
 use Piwik\Container\ContainerDoesNotExistException;
 use Piwik\Container\StaticContainer;
+use Piwik\Db\Adapter;
 use Piwik\Exception\IRedirectException;
 use Piwik\Http\HttpCodeException;
 use Piwik\Http\SecurityHeaders;
@@ -114,7 +115,52 @@ class ExceptionHandler
         exit(1);
     }
 
+    /**
+     * Returns the message to show for an exception in a response that prints no backtrace.
+     */
+    public static function getMessageForResponse(\Throwable $exception): string
+    {
+        // an exception that wraps another one usually repeats its message
+        for ($e = $exception; null !== $e; $e = $e->getPrevious()) {
+            if (Adapter::isAccountLimitError($e)) {
+                return Piwik::translate('General_ExceptionDatabaseResourceLimit');
+            }
+        }
+
+        return self::redactForDisplay($exception->getMessage());
+    }
+
+    /**
+     * Rewrites the token, the salt, the root path and the database account in text shown to users or written to the log.
+     *
+     * The configured credentials are not looked for: replacing them would show whether a value in the text is one.
+     */
+    public static function redactForDisplay(string $text): string
+    {
+        $text = self::replaceValues($text, [
+            'tokenauth'   => Piwik::getCurrentUserTokenAuth(),
+            'generalSalt' => SettingsPiwik::getSalt(),
+        ]);
+
+        // the database server writes the account as 'user'@'host', whatever language it uses
+        return preg_replace("/'[^']*'@'/", "'dbuser'@'", $text) ?? $text;
+    }
+
+    /**
+     * @deprecated since 5.14.4, will be removed in Matomo 7. Use redactForDebugOutput() or redactForDisplay() instead.
+     */
     public static function replaceSensitiveValues(string $message): string
+    {
+        return self::redactForDebugOutput($message);
+    }
+
+    /**
+     * Rewrites the token, the salt, the root path and the configured credentials in output that prints backtraces:
+     * development mode, PIWIK_PRINT_ERROR_BACKTRACE and the command line.
+     *
+     * For any other text shown to users or written to the log, use redactForDisplay().
+     */
+    public static function redactForDebugOutput(string $message): string
     {
         $dbConfig = Db::getDatabaseConfig();
 
@@ -143,6 +189,14 @@ class ExceptionHandler
             $valuesToReplace['smtpoauthprivatekeypassword'] = $mailConfig['oauth_private_key_password'];
         }
 
+        return self::replaceValues($message, $valuesToReplace);
+    }
+
+    /**
+     * @param array<string, mixed> $valuesToReplace
+     */
+    private static function replaceValues(string $message, array $valuesToReplace): string
+    {
         // Remove possible empty entries
         $valuesToReplace = array_filter($valuesToReplace);
 
@@ -158,7 +212,7 @@ class ExceptionHandler
      */
     private static function getErrorResponse($ex)
     {
-        $debugTrace = self::replaceSensitiveValues($ex->getTraceAsString());
+        $debugTrace = self::redactForDebugOutput($ex->getTraceAsString());
 
         $message = $ex->getMessage();
 
@@ -173,7 +227,7 @@ class ExceptionHandler
             $response = new ResponseBuilder($outputFormat);
             return $response->getResponseException($ex);
         } elseif (!$isHtmlMessage) {
-            $message = Common::sanitizeInputValue($message);
+            $message = Common::sanitizeInputValue(self::getMessageForResponse($ex));
         }
 
 

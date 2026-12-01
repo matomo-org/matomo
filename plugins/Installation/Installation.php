@@ -13,6 +13,7 @@ use Piwik\API\Request;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Exception\NotYetInstalledException;
+use Piwik\ExceptionHandler;
 use Piwik\FrontController;
 use Piwik\Piwik;
 use Piwik\Plugins\Installation\Exception\DatabaseConnectionFailedException;
@@ -63,7 +64,7 @@ class Installation extends \Piwik\Plugin
     {
         Common::sendResponseCode(500);
 
-        $errorMessage = $exception->getMessage();
+        $errorMessage = ExceptionHandler::getMessageForResponse($exception);
 
         if (Request::isApiRequest(null)) {
             $ex = new DatabaseConnectionFailedException($errorMessage);
