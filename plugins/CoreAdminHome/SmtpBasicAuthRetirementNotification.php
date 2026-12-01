@@ -11,6 +11,7 @@ namespace Piwik\Plugins\CoreAdminHome;
 
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Date;
 use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Notification;
 use Piwik\Notification\Manager as NotificationManager;
@@ -89,6 +90,8 @@ class SmtpBasicAuthRetirementNotification
         // persistent, so the reporting UI doesn't clear it before the user closes it
         $notification->type = Notification::TYPE_PERSISTENT;
         $notification->flags = Notification::FLAG_CLEAR;
+        // shown until the end of December 2026, when Microsoft makes the change
+        $notification->expiresAt = Date::factory('2027-01-01')->getTimestamp();
         NotificationManager::notify(self::NOTIFICATION_ID, $notification);
 
         if ($session !== null) {
