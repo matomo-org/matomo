@@ -11,6 +11,7 @@ namespace Piwik\Plugins\CoreAdminHome;
 
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Date;
 use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Notification;
 use Piwik\Notification\Manager as NotificationManager;
@@ -25,10 +26,17 @@ use Piwik\Url;
  * Microsoft 365 turns off password logins for SMTP by default from the end of December 2026. The warning goes
  * to every super user who sends with a password login, as the host alone can't tell reliably whether the server
  * is a Microsoft one. Where the email settings can't be changed in the UI, it points to the config file instead.
+ *
+ * @internal temporary warning, to remove after December 2026
  */
 class SmtpBasicAuthRetirementNotification
 {
     public const NOTIFICATION_ID = 'SmtpBasicAuthRetirementMicrosoft';
+
+    /**
+     * The warning is shown until the end of December 2026, when Microsoft makes the change.
+     */
+    private const EXPIRY_DATE = '2027-01-01';
 
     public static function notifyIfNeeded(): void
     {
@@ -39,6 +47,7 @@ class SmtpBasicAuthRetirementNotification
 
         if (
             !Piwik::hasUserSuperUserAccess()
+            || !Date::now()->isEarlier(Date::factory(self::EXPIRY_DATE))
             || NotificationManager::isDisabled(self::NOTIFICATION_ID)
             // Matomo Cloud doesn't send through the [mail] settings
             || PluginManager::getInstance()->isPluginActivated('Cloud')
@@ -89,6 +98,8 @@ class SmtpBasicAuthRetirementNotification
         // persistent, so the reporting UI doesn't clear it before the user closes it
         $notification->type = Notification::TYPE_PERSISTENT;
         $notification->flags = Notification::FLAG_CLEAR;
+        // for the copy that is already in the session when the warning expires
+        $notification->expiresAt = Date::factory(self::EXPIRY_DATE)->getTimestamp();
         NotificationManager::notify(self::NOTIFICATION_ID, $notification);
 
         if ($session !== null) {
