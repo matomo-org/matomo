@@ -147,7 +147,7 @@ class ExceptionHandler
     }
 
     /**
-     * @deprecated since 6.1.0, will be removed in Matomo 7. Use redactForDebugOutput() or redactForDisplay() instead.
+     * @deprecated since 5.14.4, will be removed in Matomo 7. Use redactForDebugOutput() or redactForDisplay() instead.
      */
     public static function replaceSensitiveValues(string $message): string
     {

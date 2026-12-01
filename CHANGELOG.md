@@ -46,7 +46,6 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ### Deprecations
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
-* `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
 
 ### HTTP API
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
@@ -201,6 +200,11 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The help panel a headline opens is now the standalone `mtm-helpPanel` block (`plugins/Morpheus/stylesheets/ui/_help-panel.less`) in place of the `.inlineHelp` markup scoped inside `.enrichedHeadline`: its `.readMore` link becomes `.mtm-helpPanel__readMore` and the headline's `.helpDate` becomes `.mtm-helpPanel__date` (the DataTable's separate `.helpDate` is untouched). `ReportHeader` places it in a row of its own below the header; the headline keeps it in `.enrichedHeadline__help` otherwise. The panel is removed from the DOM while closed rather than hidden, so code looking for it has to account for it being absent.
 * Passing help by writing a `<div class="inlineHelp">` into the `EnrichedHeadline` slot is no longer supported; use the `inline-help` attribute instead.
 * The conditional fallback definitions for functions and constants that every supported PHP version provides natively (`mysqli_set_charset()`, `file_get_contents()`, `utf8_encode()`, `utf8_decode()`, `fnmatch()`, the `Error` class, `PHP_INT_SIZE` and `PHP_INT_MAX`) have been removed from `libs/upgradephp/upgrade.php`, as has the `gzopen()` alias for builds whose zlib exposes only `gzopen64()`; `Piwik\Unzip` falls back to `PclZip` on such a build.
+
+## Matomo 5.14.4
+
+### Deprecations
+* `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
 
 ## Matomo 5.14.3
 
