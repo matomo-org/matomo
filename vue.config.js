@@ -60,6 +60,9 @@ PublicPathWebpackPlugin.prototype.apply = function (compiler) {
 
 const detectedDependentPlugins = [];
 
+// chainWebpack() runs once per output format, this counts the calls
+let tsCacheCount = 0;
+
 function OutputDetectedDependentPluginsPlugin() {}
 OutputDetectedDependentPluginsPlugin.prototype.apply = function (compiler) {
   compiler.hooks.afterCompile.tap('OutputDetectedDependentPluginsPlugin', (context, entry) => {
@@ -112,6 +115,19 @@ module.exports = {
         .rule('ts')
         .uses
         .delete('thread-loader');
+
+      // the commonjs, umd and umd-min builds run in parallel, each with its own TypeScript instance. With a
+      // shared cache-loader cache one build can be handed a file another build just compiled, so its own
+      // TypeScript instance never sees that file and reports TS2307 for every import of it.
+      tsCacheCount += 1;
+      const tsCacheSuffix = `-${tsCacheCount}`;
+      config.module
+        .rule('ts')
+        .use('cache-loader')
+        .tap((options) => ({
+          ...options,
+          cacheDirectory: `${options.cacheDirectory}${tsCacheSuffix}`,
+        }));
 
       config.module
         .rule('ts')
