@@ -90,7 +90,6 @@ parameters:
 			count: 1
 			path: core/API/DataTablePostProcessor.php
 
-
 		-
 			message: '#^Parameter \#2 \$columnToFilter of class Piwik\\DataTable\\Filter\\Pattern constructor expects string, array given\.$#'
 			identifier: argument.type

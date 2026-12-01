@@ -10,6 +10,7 @@
 namespace Piwik\API;
 
 use Exception;
+use InvalidArgumentException;
 use Piwik\Exception\MissingRequestParameterException;
 use Piwik\Http\BadRequestException;
 use Piwik\Common;
@@ -21,6 +22,8 @@ use Piwik\Plugin\Manager;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use ReflectionType;
+use ReflectionUnionType;
 
 // prevent upgrade error eg from Matomo 3.x to Matomo 4.x. Refs https://github.com/matomo-org/matomo/pull/16468
 // the `false` is important otherwise it would fail and try to load the proxy.php file again.
@@ -48,6 +51,15 @@ class Proxy
 
     // when a parameter doesn't have a default value we use this
     private $noDefaultValue;
+
+    // union member types a request value can be read as, with their request getter, in the order PHP tries them for a string argument
+    private const UNION_MEMBER_GETTERS = [
+        'array' => 'getArrayParameter',
+        'string' => 'getStringParameter',
+        'int' => 'getIntegerParameter',
+        'float' => 'getFloatParameter',
+        'bool' => 'getBoolParameter',
+    ];
 
     public function __construct()
     {
@@ -420,6 +432,7 @@ class Proxy
      * @return array  Format array(
      *                            'testParameter' => ['default' => null, 'type' => null], // no default value
      *                            'life'          => ['default' => 42, 'type' => 'int'], // default value 42, type hint is int
+     *                            'id'            => ['default' => 1, 'type' => 'string|int'], // union type hint int|string
      *                       );
      */
     public function getParametersListWithTypes($class, $name)
@@ -498,6 +511,7 @@ class Proxy
             try {
                 $defaultValue = $parameter['default'];
                 $type = $parameter['type'];
+                $unionMemberTypes = $this->getUnionMemberTypes($type);
                 $request = new \Piwik\Request($parametersRequest);
 
                 if (in_array($name, ['segment', 'password', 'passwordConfirmation']) && !empty($parametersRequest[$name])) {
@@ -506,14 +520,18 @@ class Proxy
                     // password / passwordConfirmation: sanitizing this parameters might change special chars in passwords, breaking login and confirmation boxes
                     $requestValue = ($parametersRequest[$name]);
                 } elseif ($defaultValue instanceof NoDefaultValue) {
-                    if ($type === 'bool') {
+                    if ($unionMemberTypes !== []) {
+                        $requestValue = $this->getSanitizedUnionParameter($request, $name, null, $unionMemberTypes);
+                    } elseif ($type === 'bool') {
                         $requestValue = $request->getBoolParameter($name);
                     } else {
                         $requestValue = Common::getRequestVar($name, null, $type, $parametersRequest);
                     }
                 } else {
                     try {
-                        if ($type === 'bool') {
+                        if ($unionMemberTypes !== []) {
+                            $requestValue = $this->getSanitizedUnionParameter($request, $name, $defaultValue, $unionMemberTypes);
+                        } elseif ($type === 'bool') {
                             $requestValue = $request->getBoolParameter($name, $defaultValue);
                         } else {
                             $requestValue = Common::getRequestVar($name, $defaultValue, $type, $parametersRequest);
@@ -522,7 +540,7 @@ class Proxy
                         // Special case: empty parameter in the URL, should return the empty string, if no incompatible type is defined
                         if (isset($parametersRequest[$name])
                             && $parametersRequest[$name] === ''
-                            && (empty($type) || $type === 'string')
+                            && (empty($type) || $type === 'string' || in_array('string', $unionMemberTypes, true))
                         ) {
                             $requestValue = '';
                         } else {
@@ -575,18 +593,24 @@ class Proxy
                         $method = 'getParameter';
                 }
 
+                $readValue = [$request, $method];
+                $unionMemberTypes = $this->getUnionMemberTypes($type);
+                if ($unionMemberTypes !== []) {
+                    $readValue = fn(string $name, mixed $default = null) => $this->getUnionParameter($request, $name, $default, $unionMemberTypes);
+                }
+
                 if ($defaultValue instanceof NoDefaultValue) {
-                    $requestValue = $request->$method($name);
+                    $requestValue = $readValue($name);
                 } elseif ($defaultValue === null) {
                     try {
-                        $requestValue = $request->$method($name);
+                        $requestValue = $readValue($name);
                     } catch (MissingRequestParameterException $e) {
                         // Only an absent parameter falls back to null; an unusable value is reported below
                         // rather than handing the method its default as though nothing had been sent.
                         $requestValue = null;
                     }
                 } else {
-                    $requestValue = $request->$method($name, $defaultValue);
+                    $requestValue = $readValue($name, $defaultValue);
                 }
             } catch (MissingRequestParameterException $e) {
                 throw new BadRequestException(Piwik::translate('General_PleaseSpecifyValue', [$name]));
@@ -596,6 +620,101 @@ class Proxy
             $finalParameters[$name] = $requestValue;
         }
         return $finalParameters;
+    }
+
+    /**
+     * Reads a union-typed parameter as is when its type is a member, otherwise as the first member
+     * type that accepts it, with the default handling of the single-type getters of {@link \Piwik\Request}.
+     *
+     * @param string[] $memberTypes
+     */
+    private function getUnionParameter(\Piwik\Request $request, string $name, mixed $default, array $memberTypes): mixed
+    {
+        try {
+            $value = $request->getParameter($name);
+        } catch (MissingRequestParameterException $e) {
+            if ($default !== null) {
+                return $default;
+            }
+
+            throw $e;
+        }
+
+        if (in_array(get_debug_type($value), $memberTypes, true)) {
+            return $value;
+        }
+
+        $exception = new InvalidArgumentException(sprintf('The parameter %s has an invalid value.', $name));
+        foreach ($memberTypes as $memberType) {
+            $getter = self::UNION_MEMBER_GETTERS[$memberType];
+            try {
+                return $request->$getter($name);
+            } catch (InvalidArgumentException $e) {
+                // rethrown below; for an empty value it is MissingRequestParameterException, which callers treat as absent
+                $exception = $e;
+            }
+        }
+
+        if ($default !== null) {
+            return $default;
+        }
+
+        throw $exception;
+    }
+
+    /**
+     * Reads and sanitizes a union-typed parameter as {@link getUnionParameter()} does, with the
+     * absent and empty value handling of {@link Common::getRequestVar()}.
+     *
+     * @param string[] $memberTypes
+     */
+    private function getSanitizedUnionParameter(\Piwik\Request $request, string $name, mixed $default, array $memberTypes): mixed
+    {
+        $parameters = $request->getParameters();
+        if (!isset($parameters[$name]) || $parameters[$name] === '') {
+            return Common::getRequestVar($name, $default, null, $parameters);
+        }
+
+        return Common::sanitizeInputValues($this->getUnionParameter($request, $name, null, $memberTypes));
+    }
+
+    /**
+     * @return string[] the member types of a union type from the metadata, empty for a single type
+     */
+    private function getUnionMemberTypes(?string $type): array
+    {
+        if ($type === null || !str_contains($type, '|')) {
+            return [];
+        }
+
+        return explode('|', $type);
+    }
+
+    /**
+     * Returns the type recorded in the parameter metadata: the builtin type name, or for a union
+     * the member types that can be read from a request, joined by '|' in the order they are tried.
+     */
+    private function getRequestType(?ReflectionType $type): ?string
+    {
+        if ($type instanceof ReflectionNamedType) {
+            return $type->isBuiltin() ? $type->getName() : null;
+        }
+
+        if (!$type instanceof ReflectionUnionType) {
+            // no type, or an intersection type, which only holds classes
+            return null;
+        }
+
+        $memberTypes = [];
+        foreach ($type->getTypes() as $memberType) {
+            if ($memberType instanceof ReflectionNamedType) {
+                $memberTypes[] = $memberType->getName();
+            }
+        }
+
+        $readableTypes = array_intersect(array_keys(self::UNION_MEMBER_GETTERS), $memberTypes);
+
+        return $readableTypes === [] ? null : implode('|', $readableTypes);
     }
 
     /**
@@ -639,10 +758,6 @@ class Proxy
             }
 
             $type = $parameter->getType();
-            if ($type !== null && !$type instanceof ReflectionNamedType) {
-                // The request readers cannot validate union or intersection parameter types.
-                return;
-            }
 
             // In case no default value is defined in the method, but the type hint allows null, we assume null as default value
             if ($type && $type->allowsNull() && $defaultValue === $this->noDefaultValue) {
@@ -651,7 +766,7 @@ class Proxy
 
             $aParameters[$nameVariable] = [
                 'default' => $defaultValue,
-                'type' => ($type && $type->isBuiltin()) ? $type->getName() : null,
+                'type' => $this->getRequestType($type),
                 'allowsNull' => $type ? $type->allowsNull() : $defaultValue === null,
             ];
         }

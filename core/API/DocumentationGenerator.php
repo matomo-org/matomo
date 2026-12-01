@@ -397,9 +397,13 @@ class DocumentationGenerator
 
             $str = '';
 
+            $memberTypes = explode('|', (string) $parameter['type']);
             if (!empty($parameter['type'])) {
-                $prefix = $parameter['allowsNull'] ? '?' : '';
-                $str = '<i>' . $prefix . $parameter['type'] . '</i> ';
+                $type = $parameter['type'];
+                if ($parameter['allowsNull']) {
+                    $type = count($memberTypes) > 1 ? $type . '|null' : '?' . $type;
+                }
+                $str = '<i>' . $type . '</i> ';
             }
 
             $str .= $nameVariable;
@@ -409,10 +413,10 @@ class DocumentationGenerator
                 if (is_array($defaultValue)) {
                     $str .= " = 'Array'";
                 } elseif (!empty($parameter['type']) && $parameter['allowsNull']) {
-                    $str .= ""; // don't display default value, as the ? before the type hint indicates it's optional
-                } elseif ($parameter['type'] === 'bool' && $defaultValue === true) {
+                    $str .= ""; // don't display default value, as the nullable type hint indicates it's optional
+                } elseif (in_array('bool', $memberTypes, true) && $defaultValue === true) {
                     $str .= " = true";
-                } elseif ($parameter['type'] === 'bool' && $defaultValue === false) {
+                } elseif (in_array('bool', $memberTypes, true) && $defaultValue === false) {
                     $str .= " = false";
                 } else {
                     $str .= " = '$defaultValue'";
