@@ -58,7 +58,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $notification = new Notification(Piwik::translate('Comments_StoppedWatchingNotification'));
             $notification->context = Notification::CONTEXT_SUCCESS;
             $notification->type = Notification::TYPE_TRANSIENT;
-            Notification\Manager::notify('Comments.stoppedWatching', $notification);
+            Notification\Manager::notify('Comments_stoppedWatching', $notification);
 
             Url::redirectToUrl($url);
         }
