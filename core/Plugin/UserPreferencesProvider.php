@@ -49,7 +49,7 @@ class UserPreferencesProvider
     }
 
     /**
-     * @return list<string> Names of all preferences, from classes and from the DI entry.
+     * @return list<string> Names of all preferences: from classes, untyped core names and the DI entry.
      */
     public function getPreferenceNames(): array
     {
