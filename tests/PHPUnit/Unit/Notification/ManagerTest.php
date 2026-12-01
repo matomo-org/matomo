@@ -115,7 +115,6 @@ class ManagerTest extends TestCase
 
     /**
      * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
     public function testANotificationThatExpiresAfterItWasPostedIsNotShownAndIsRemovedFromTheSession(): void
     {
