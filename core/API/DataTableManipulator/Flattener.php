@@ -47,9 +47,9 @@ class Flattener extends DataTableManipulator
     public $showDimensions = false;
 
     /**
-     * @param  DataTable $dataTable
+     * @param DataTable\DataTableInterface $dataTable
      * @param string $recursiveLabelSeparator
-     * @return DataTable|DataTable\Map
+     * @return DataTable\DataTableInterface
      */
     public function flatten($dataTable, $recursiveLabelSeparator, bool $showDimensions)
     {
@@ -188,7 +188,6 @@ class Flattener extends DataTableManipulator
             $row->setMetadata('logo', $logo);
         }
 
-        /** @var DataTable $subTable */
         $subTable = $row->getSubtable();
 
         if ($subTable) {

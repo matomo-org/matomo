@@ -25,11 +25,15 @@
     background: transparent !important;
     border: none !important;
     float: right;
-    font-size: 24px !important;
-    font-weight: bold;
+    font-size: 11px !important;
     line-height: 24px !important;
-    color: #212121 !important;
+    color: @theme-color-text-lighter !important;
     cursor: pointer;
+
+    &:hover,
+    &:focus {
+      color: @theme-color-text !important;
+    }
   }
 
   &:before {

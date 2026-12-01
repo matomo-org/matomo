@@ -15,9 +15,12 @@ use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Http\BadRequestException;
 use Piwik\Http\JsonResponse;
+use Piwik\Http\OAuth\ClientCredentials;
 use Piwik\Log\LoggerInterface;
 use Piwik\Mail;
+use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Menu\MenuTop;
 use Piwik\Piwik;
 use Piwik\Plugin;
@@ -43,6 +46,14 @@ use Piwik\Plugins\UsersManager\UserPreferences;
 
 class Controller extends ControllerAdmin
 {
+    private const MAIL_TYPES = [
+        '' => '',
+        'Plain' => 'Plain',
+        'Login' => 'Login',
+        'Cram-md5' => 'Cram-md5',
+        'Xoauth2' => 'OAuth 2.0',
+    ];
+
     private Translator $translator;
 
     private OptOutManager $optOutManager;
@@ -127,12 +138,7 @@ class Controller extends ControllerAdmin
         $view->pathUserLogoSmall     = CustomLogo::getPathUserLogoSmall();
         $view->pathUserLogoSVG       = CustomLogo::getPathUserSvgLogo();
         $view->pathUserLogoDirectory = realpath(dirname($view->pathUserLogo) . '/');
-        $view->mailTypes = array(
-            '' => '',
-            'Plain' => 'Plain',
-            'Login' => 'Login',
-            'Cram-md5' => 'Cram-md5',
-        );
+        $view->mailTypes = self::MAIL_TYPES;
         $view->mailEncryptions = array(
             '' => 'auto',
             'ssl' => 'SSL',
@@ -192,7 +198,15 @@ class Controller extends ControllerAdmin
                 $mail['password'] = Config::getInstance()->mail['password'];
             }
 
+            if (SmtpTokenProvider::isOAuthType($mail['type'])) {
+                // the password is not used with OAuth 2.0, and the form has no field to clear it
+                $mail['password'] = '';
+            }
+
             $mail['encryption'] =  $request->getStringParameter('mailEncryption', '');
+
+            $mail = $this->buildOAuthMailSettings($mail, $request);
+            $this->checkOAuthMailSettings($mail);
 
             Config::getInstance()->mail = $mail;
 
@@ -210,6 +224,15 @@ class Controller extends ControllerAdmin
             Config::getInstance()->General = $general;
 
             Config::getInstance()->forceSave();
+
+            // an access token requested before a change at the provider would otherwise be reused until it expires
+            StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
+
+            $smtpPasswordLoginWarningApplies = SmtpBasicAuthRetirementNotification::appliesTo($mail);
+            if (!$smtpPasswordLoginWarningApplies) {
+                // so it doesn't keep showing on report pages until the next admin page
+                SmtpBasicAuthRetirementNotification::cancel();
+            }
 
             try {
                 /**
@@ -247,12 +270,114 @@ class Controller extends ControllerAdmin
                 );
             }
 
-            $toReturn = $response->getResponse();
+            // the form shows what was stored instead of repeating the rules above
+            $toReturn = $response->getResponse([
+                'result' => 'success',
+                'message' => 'ok',
+                'hasClientSecret' => $mail['oauth_client_secret'] !== '',
+                'smtpPasswordLoginWarningApplies' => $smtpPasswordLoginWarningApplies,
+            ]);
         } catch (Exception $e) {
             $toReturn = $response->getResponseException($e);
         }
 
         return $toReturn;
+    }
+
+    /**
+     * Adds the OAuth settings to save. The stored client secret is only kept while the SMTP server, token URL,
+     * client ID and scope stay the same, and the certificate settings are always the ones from the config file.
+     */
+    private function buildOAuthMailSettings(array $mail, Request $request): array
+    {
+        $storedMail = Config::getInstance()->mail;
+
+        $mail['oauth_token_url'] = trim($request->getStringParameter('mailOAuthTokenUrl', ''));
+        $mail['oauth_client_id'] = trim($request->getStringParameter('mailOAuthClientId', ''));
+        $mail['oauth_client_secret'] = $request->getStringParameter('mailOAuthClientSecret', '');
+        $mail['oauth_scope'] = trim($request->getStringParameter('mailOAuthScope', ''));
+
+        // a request without a credential type keeps the stored one
+        $mail['oauth_credential_type'] = strtolower(trim($request->getStringParameter('mailOAuthCredentialType', '')))
+            ?: strtolower(trim((string) ($storedMail['oauth_credential_type'] ?? '')))
+            ?: ClientCredentials::CREDENTIAL_TYPE_SECRET;
+
+        if (!array_key_exists('mailOAuthClientSecret', $request->getParameters()) && $this->areOAuthCredentialsStillValidFor($mail)) {
+            $mail['oauth_client_secret'] = $storedMail['oauth_client_secret'];
+        }
+
+        if (!SmtpTokenProvider::isOAuthType($mail['type']) || $mail['oauth_credential_type'] === ClientCredentials::CREDENTIAL_TYPE_CERTIFICATE) {
+            // a client secret is only used with OAuth 2.0 and no certificate
+            $mail['oauth_client_secret'] = '';
+        }
+
+        // the certificate settings are only set in the config file, so the form can't make Matomo read any other file
+        foreach (['oauth_certificate_path', 'oauth_private_key_path', 'oauth_private_key_password'] as $certificateSetting) {
+            $mail[$certificateSetting] = $storedMail[$certificateSetting] ?? '';
+        }
+
+        return $mail;
+    }
+
+    private function checkOAuthMailSettings(array $mail): void
+    {
+        $credentials = new ClientCredentials(
+            $mail['oauth_token_url'],
+            $mail['oauth_client_id'],
+            $mail['oauth_scope'],
+            $mail['oauth_credential_type'],
+            $mail['oauth_client_secret'],
+            trim($mail['oauth_certificate_path'])
+        );
+        $hasCertificate = $credentials->getCertificatePath() !== '';
+
+        // checked for every login method, so an invalid type is never written to the config file
+        if (!$credentials->hasValidCredentialType()) {
+            throw new BadRequestException(Piwik::translate('General_InvalidValueForParameter', ['mailOAuthCredentialType']));
+        }
+
+        // checked for every login method: the access token is sent to the SMTP server, and with a certificate
+        // in the config file only that file may say which server that is
+        if ($hasCertificate && trim((string) (Config::getInstance()->mail['host'] ?? '')) !== trim($mail['host'])) {
+            throw new BadRequestException(Piwik::translate('CoreAdminHome_SmtpOAuthCertificateServerLocked'));
+        }
+
+        if ($mail['transport'] !== 'smtp' || !SmtpTokenProvider::isOAuthType($mail['type'])) {
+            return;
+        }
+
+        $isCertificate = $credentials->isCertificate();
+
+        if ($isCertificate && !$hasCertificate) {
+            throw new BadRequestException(Piwik::translate('CoreAdminHome_ErrorSmtpOAuthCertificateNotSetUp'));
+        }
+
+        if ($mail['username'] === '' || !$credentials->isComplete()) {
+            throw new BadRequestException(Piwik::translate(
+                $isCertificate ? 'CoreAdminHome_ErrorSmtpOAuthCertificateSettingsIncomplete' : 'CoreAdminHome_ErrorSmtpOAuthSettingsIncomplete'
+            ));
+        }
+
+        if (
+            stripos($mail['oauth_token_url'], 'https://') !== 0
+            || filter_var($mail['oauth_token_url'], FILTER_VALIDATE_URL) === false
+        ) {
+            throw new BadRequestException(Piwik::translate('CoreAdminHome_ErrorSmtpOAuthTokenUrlNotValid'));
+        }
+    }
+
+    // these settings decide where the stored secret is sent and what the token gives access to
+    private function areOAuthCredentialsStillValidFor(array $mail): bool
+    {
+        $storedMail = Config::getInstance()->mail;
+
+        foreach (['host', 'oauth_token_url', 'oauth_client_id', 'oauth_scope'] as $setting) {
+            if (trim((string) ($storedMail[$setting] ?? '')) !== trim($mail[$setting])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -370,6 +495,7 @@ class Controller extends ControllerAdmin
         // Whether to display or not the general settings (cron, beta, smtp)
         $view->isGeneralSettingsAdminEnabled = self::isGeneralSettingsAdminEnabled();
         $view->isMultiServerEnvironment = SettingsPiwik::isMultiServerEnvironment();
+        $view->areMailSettingsShown = CoreAdminHome::areMailSettingsShownInUi();
         $view->isPluginsAdminEnabled = CorePluginsAdmin::isPluginsAdminEnabled();
         if ($view->isGeneralSettingsAdminEnabled) {
             $this->displayWarningIfConfigFileNotWritable();
@@ -394,6 +520,18 @@ class Controller extends ControllerAdmin
         $mail['noreply_email_address'] = Config::getInstance()->General['noreply_email_address'];
         $mail['noreply_email_name'] = Config::getInstance()->General['noreply_email_name'];
         $mail['password'] = !empty($mail['password']) ? '*****' : '';
+        $mail['oauth_client_secret'] = !empty($mail['oauth_client_secret']) ? '*****' : '';
+        // the form only shows where the certificate is
+        unset($mail['oauth_private_key_path'], $mail['oauth_private_key_password']);
+
+        // the config may spell the type in any case, the form only matches its options' exact spelling
+        foreach (array_keys(self::MAIL_TYPES) as $mailType) {
+            if (strcasecmp((string) $mailType, (string) ($mail['type'] ?? '')) === 0) {
+                $mail['type'] = $mailType;
+                break;
+            }
+        }
+
         $view->mail = $mail;
     }
 
