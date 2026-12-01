@@ -7,15 +7,24 @@
 
 import { flushPromises, mount } from '@vue/test-utils';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const mockPost = jest.fn((..._args: unknown[]) => Promise.resolve({ hasClientSecret: true }));
+const mockPost = jest.fn(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  (..._args: unknown[]): Promise<Record<string, unknown>> => Promise.resolve(
+    { hasClientSecret: true },
+  ),
+);
+const mockRemoveNotification = jest.fn();
 
 jest.mock('CoreHome', () => ({
   AjaxHelper: { post: (...args: unknown[]) => mockPost(...args) },
   AutoClearPassword: {},
   ContentBlock: { template: '<div><slot></slot></div>' },
   Matomo: { helper: { htmlEntities: (value: string) => value } },
-  NotificationsStore: { show: jest.fn(), scrollToNotification: jest.fn() },
+  NotificationsStore: {
+    show: jest.fn(),
+    scrollToNotification: jest.fn(),
+    remove: (...args: unknown[]) => mockRemoveNotification(...args),
+  },
   translate: (key: string) => key,
 }), { virtual: true });
 
@@ -71,6 +80,29 @@ async function save(wrapper: ReturnType<typeof mountWithStoredOAuthSettings>) {
 describe('CoreAdminHome/SmtpSettings.vue', () => {
   beforeEach(() => {
     mockPost.mockClear();
+    mockRemoveNotification.mockClear();
+  });
+
+  it('removes the Microsoft 365 password login warning once the saved settings no longer use a password', async () => {
+    mockPost.mockResolvedValueOnce({
+      hasClientSecret: true,
+      smtpPasswordLoginWarningApplies: false,
+    });
+    await save(mountWithStoredOAuthSettings());
+    await flushPromises();
+
+    expect(mockRemoveNotification).toHaveBeenCalledWith('SmtpBasicAuthRetirementMicrosoft');
+  });
+
+  it('keeps the Microsoft 365 password login warning while the saved settings still use a password', async () => {
+    mockPost.mockResolvedValueOnce({
+      hasClientSecret: true,
+      smtpPasswordLoginWarningApplies: true,
+    });
+    await save(mountWithStoredOAuthSettings());
+    await flushPromises();
+
+    expect(mockRemoveNotification).not.toHaveBeenCalled();
   });
 
   it('does not send the stored client secret back when it was not changed', async () => {
