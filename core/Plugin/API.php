@@ -175,6 +175,7 @@ abstract class API
      * @param array<string, mixed> $arguments the calling method's arguments by name, see `get_defined_vars()`
      * @throws \Piwik\API\ParameterValidationException listing every parameter that failed (HTTP 400)
      * @since 6.1.0
+     * @api
      */
     protected function checkParameters(
         string $method,
