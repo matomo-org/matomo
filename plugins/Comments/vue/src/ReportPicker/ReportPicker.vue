@@ -80,73 +80,63 @@
           ? translate('Comments_EmbedTypeKpi')
           : translate('Comments_EmbedTypeTable') }}</span>
       </h4>
-      <div class="reportPicker__fields">
-        <div class="reportPicker__field reportPicker__metric">
-          <Field
-            v-model="metric"
-            uicontrol="select"
-            :name="`${searchId}-metric`"
-            :title="selected.type === 'kpi'
-              ? translate('General_Metric')
-              : translate('Comments_SortedBy')"
-            :options="metricOptions"
-            :full-width="true"
-          />
+      <div class="reportPicker__columns">
+        <div class="reportPicker__controls">
+          <div class="reportPicker__field reportPicker__metric">
+            <Field
+              v-model="metric"
+              uicontrol="select"
+              :name="`${searchId}-metric`"
+              :title="selected.type === 'kpi'
+                ? translate('General_Metric')
+                : translate('Comments_SortedBy')"
+              :options="metricOptions"
+              :full-width="true"
+            />
+          </div>
+          <div
+            v-if="selected.type === 'table'"
+            class="reportPicker__field reportPicker__limit"
+          >
+            <Field
+              v-model="limit"
+              uicontrol="select"
+              :name="`${searchId}-limit`"
+              :title="translate('Comments_RowsToShow')"
+              :options="limitOptions"
+              :full-width="true"
+            />
+          </div>
+          <div class="reportPicker__field reportPicker__dates">
+            <span class="reportPicker__fieldLabel">{{ translate('General_Date') }}</span>
+            <EmbedPeriodSelector
+              :period="period"
+              :date="dateParameter"
+              @change="changeDate($event)"
+            />
+          </div>
+          <div
+            v-if="defaultSegment"
+            class="reportPicker__field reportPicker__segment"
+          >
+            <Field
+              v-model="useSegment"
+              uicontrol="checkbox"
+              :name="`${searchId}-segment`"
+              :title="translate('Comments_ApplySegment', defaultSegment)"
+            />
+          </div>
         </div>
         <div
-          v-if="selected.type === 'table'"
-          class="reportPicker__field reportPicker__limit"
+          class="reportPicker__preview"
+          :aria-label="translate('Comments_Preview')"
+          role="region"
         >
-          <Field
-            v-model="limit"
-            uicontrol="select"
-            :name="`${searchId}-limit`"
-            :title="translate('Comments_RowsToShow')"
-            :options="limitOptions"
-            :full-width="true"
-          />
-        </div>
-        <div class="reportPicker__field reportPicker__period">
-          <Field
-            :model-value="period"
-            uicontrol="select"
-            :name="`${searchId}-period`"
-            :title="translate('General_Period')"
-            :options="periods"
-            :full-width="true"
-            @update:model-value="changePeriod($event)"
-          />
-        </div>
-      </div>
-      <div class="reportPicker__dates">
-        <h6 class="reportPicker__datesTitle">
-          {{ translate('General_Date') }}: <span class="reportPicker__dateLabel">{{ dateLabel }}</span>
-        </h6>
-        <PeriodDatePicker
-          v-if="period !== 'range'"
-          class="reportPicker__calendar"
-          :period="period"
-          :date="startDate"
-          @select="selectDate($event.date)"
-        />
-        <DateRangePicker
-          v-else
-          class="reportPicker__calendar"
-          :start-date="startDate"
-          :end-date="endDate"
-          @range-change="selectRange($event.start, $event.end)"
-        />
-      </div>
-      <div class="reportPicker__fields">
-        <div
-          v-if="defaultSegment"
-          class="reportPicker__field reportPicker__segment"
-        >
-          <Field
-            v-model="useSegment"
-            uicontrol="checkbox"
-            :name="`${searchId}-segment`"
-            :title="translate('Comments_ApplySegment', defaultSegment)"
+          <span class="reportPicker__fieldLabel">{{ translate('Comments_Preview') }}</span>
+          <CommentEmbed
+            :site-id="siteId"
+            :type="selected.type"
+            :preview="previewInput"
           />
         </div>
       </div>
@@ -154,7 +144,7 @@
         <button
           type="button"
           class="btn reportPicker__attach"
-          :disabled="!startDate"
+          :disabled="!dateParameter"
           @click="attach"
         >{{ translate('Comments_Attach') }}</button>
         <button
@@ -176,21 +166,25 @@
 import { defineComponent, PropType } from 'vue';
 import {
   ActivityIndicator,
-  DateRangePicker,
   format,
   MatomoUrl,
   NotificationsStore,
-  parseDate,
-  PeriodDatePicker,
   Periods,
   translate,
-  ucfirst,
 } from 'CoreHome';
 import { Field } from 'CorePluginsAdmin';
+import CommentEmbed from '../CommentEmbed/CommentEmbed.vue';
+import EmbedPeriodSelector from '../EmbedPeriodSelector/EmbedPeriodSelector.vue';
 import { errorMessage, fetchEmbeddableReports } from '../api';
-import { EmbeddableReport, EmbedDefaults, PendingEmbed } from '../types';
+import {
+  EmbeddableReport,
+  EmbedDefaults,
+  EmbedInput,
+  PendingEmbed,
+} from '../types';
 
-const MAX_TABLE_LIMIT = 5;
+const MAX_TABLE_LIMIT = 10;
+const DEFAULT_TABLE_LIMIT = 5;
 
 let pickerCounter = 0;
 
@@ -202,8 +196,7 @@ export interface PickerState {
   metric: string;
   limit: number;
   period: string;
-  startDate: string;
-  endDate: string;
+  date: string;
   useSegment: boolean;
   uid: number;
 }
@@ -227,9 +220,9 @@ export default defineComponent({
   emits: ['attach', 'cancel'],
   components: {
     ActivityIndicator,
-    DateRangePicker,
+    CommentEmbed,
+    EmbedPeriodSelector,
     Field,
-    PeriodDatePicker,
   },
   data(): PickerState {
     pickerCounter += 1;
@@ -250,10 +243,9 @@ export default defineComponent({
       search: '',
       selected: null,
       metric: '',
-      limit: MAX_TABLE_LIMIT,
+      limit: DEFAULT_TABLE_LIMIT,
       period,
-      startDate: format(range[0]),
-      endDate: format(range[1]),
+      date: period === 'range' ? `${format(range[0])},${format(range[1])}` : format(range[0]),
       useSegment: true,
       uid: pickerCounter,
     };
@@ -298,21 +290,14 @@ export default defineComponent({
       });
     },
     dateParameter(): string {
-      return this.period === 'range' ? `${this.startDate},${this.endDate}` : this.startDate;
+      return this.date;
     },
-    dateLabel(): string {
-      try {
-        return Periods.parse(this.period, this.dateParameter).getPrettyString();
-      } catch (e) {
-        return this.dateParameter;
+    // what would be attached, for the preview
+    previewInput(): EmbedInput|null {
+      if (!this.selected) {
+        return null;
       }
-    },
-    periods(): { key: string, value: string }[] {
-      // as Matomo's period selector names them
-      return ['day', 'week', 'month', 'year', 'range'].map((period) => ({
-        key: period,
-        value: ucfirst(Periods.get(period).getDisplayText()),
-      }));
+      return this.embedInput(this.selected);
     },
     metricOptions(): { key: string, value: string }[] {
       const metrics = this.selected ? this.selected.metrics : [];
@@ -328,29 +313,22 @@ export default defineComponent({
   },
   methods: {
     translate,
-    changePeriod(period: string) {
-      if (period === 'range') {
-        // the range starts as the period that was chosen
-        const range = Periods.parse(this.period, this.startDate).getDateRange();
-        this.startDate = format(range[0]);
-        this.endDate = format(range[1]);
-      } else {
-        const range = Periods.parse(period, this.startDate).getDateRange();
-        this.startDate = format(range[0]);
-        this.endDate = format(range[1]);
-      }
-      this.period = period;
+    changeDate(value: { period: string, date: string }) {
+      this.period = value.period;
+      this.date = value.date;
     },
-    selectDate(date: Date) {
-      const range = Periods.parse(this.period, format(date)).getDateRange();
-      this.startDate = format(range[0]);
-      this.endDate = format(range[1]);
-    },
-    selectRange(start: string|null, end: string|null) {
-      if (start && end && parseDate(start) <= parseDate(end)) {
-        this.startDate = start;
-        this.endDate = end;
+    embedInput(report: EmbeddableReport): EmbedInput {
+      const input: EmbedInput = {
+        report: report.uniqueId,
+        metric: this.metric,
+        period: this.period,
+        date: this.date,
+        segment: this.useSegment ? this.defaultSegment : '',
+      };
+      if (report.type === 'table') {
+        input.limit = parseInt(`${this.limit}`, 10);
       }
+      return input;
     },
     focusSearch() {
       this.$nextTick(() => {
@@ -375,17 +353,10 @@ export default defineComponent({
       const report = this.selected;
       const metricName = report.metrics.find((option) => option.id === this.metric)?.name || '';
       const embed: PendingEmbed = {
-        report: report.uniqueId,
+        ...this.embedInput(report),
         type: report.type,
-        metric: this.metric,
-        period: this.period,
-        date: this.dateParameter,
-        segment: this.useSegment ? this.defaultSegment : '',
         label: report.type === 'kpi' ? `${report.name}: ${metricName}` : report.name,
       };
-      if (report.type === 'table') {
-        embed.limit = parseInt(`${this.limit}`, 10);
-      }
       this.$emit('attach', embed);
     },
   },

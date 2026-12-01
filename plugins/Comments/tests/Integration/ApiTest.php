@@ -493,9 +493,37 @@ class ApiTest extends CommentsTestCase
             'bad period' => [[['period' => 'decade'] + $kpi]],
             'bad date' => [[['date' => '2026-13-45'] + $kpi]],
             'bad segment' => [[['segment' => 'notASegment==1'] + $kpi]],
-            'limit too high' => [[['report' => 'UserCountry_getCountry', 'limit' => 6] + $kpi]],
+            'limit too high' => [[['report' => 'UserCountry_getCountry', 'limit' => 11] + $kpi]],
             'limit zero' => [[['report' => 'UserCountry_getCountry', 'limit' => 0] + $kpi]],
         ];
+    }
+
+    public function testAReportCanBePreviewedBeforeItIsAttached(): void
+    {
+        $this->as('view1');
+        $preview = $this->api->previewEmbed(1, json_encode(['report' => 'UserCountry_getCountry', 'metric' => 'nb_visits', 'period' => 'day', 'date' => '2026-05-01,2026-05-07', 'segment' => '', 'limit' => 3]));
+
+        $this->assertTrue($preview['available']);
+        $this->assertSame('table', $preview['type']);
+        $this->assertSame([], $preview['rows']);
+        $this->assertSame(0, (int) Db::fetchOne('SELECT COUNT(*) FROM ' . Common::prefixTable('comment')));
+
+        try {
+            $this->api->previewEmbed(1, ['report' => 'UsersManager_getUsers', 'metric' => 'nb_visits', 'period' => 'day', 'date' => '2026-05-01']);
+            $this->fail('A preview of another API method was accepted');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame(Piwik::translate('Comments_ErrorEmbedReportNotFound'), $e->getMessage());
+        }
+
+        foreach (['anonymous', 'view2'] as $login) {
+            $this->as($login);
+            try {
+                $this->api->previewEmbed(1, ['report' => 'VisitsSummary_get', 'metric' => 'nb_visits', 'period' => 'day', 'date' => '2026-05-01']);
+                $this->fail("$login could preview a report of website 1");
+            } catch (\Exception $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
+        }
     }
 
     public function testReportsAboutAllWebsitesAreNotOffered(): void

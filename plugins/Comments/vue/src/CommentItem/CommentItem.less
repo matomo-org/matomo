@@ -148,9 +148,10 @@
     font-size: 16px;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      background: @theme-color-background-tinyContrast;
-      color: @theme-color-text;
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+      background: @theme-color-background-tinyContrast !important;
+      color: @theme-color-text !important;
     }
 
     &:focus-visible {
@@ -162,6 +163,13 @@
       cursor: default;
       opacity: 0.6;
     }
+  }
+
+  // while its menu is open
+  &__iconButton--active,
+  &__iconButton--active:focus:not(:disabled) {
+    background: @theme-color-background-lowContrast !important;
+    color: @theme-color-text !important;
   }
 
   &__popup {
@@ -206,9 +214,12 @@
     text-align: start;
     cursor: pointer;
 
+    // (Matomo's generic button focus colours them with the brand colour)
     &:hover,
+    &:focus,
     &:focus-visible {
-      background: @theme-color-background-tinyContrast;
+      background: @theme-color-background-tinyContrast !important;
+      color: @theme-color-text !important;
     }
 
     &:focus-visible {
@@ -216,8 +227,10 @@
     }
   }
 
-  &__delete {
-    color: @theme-color-danger;
+  // a menu item like any other: the confirmation dialog warns
+  &__delete,
+  &__delete .icon-delete {
+    color: @theme-color-text;
   }
 
   &__reactions {
@@ -264,27 +277,32 @@
   &__reactionMenu {
     display: flex;
     gap: 2px;
+    background: @theme-color-background-tinyContrast;
   }
 
+  // the hovered (or focused) emoji stands out in white on the grey menu
   &__reactionOption {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     padding: 0;
-    border: 0;
-    border-radius: 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
     background: transparent;
-    font-size: 18px;
+    font-size: 20px;
     cursor: pointer;
 
     &:hover,
+    &:focus,
     &:focus-visible {
-      background: @theme-color-background-tinyContrast;
+      border-color: @theme-color-border;
+      background: @theme-color-background-base !important;
     }
 
     &:focus-visible {
       outline: 2px solid @theme-color-focus-ring;
     }
   }
+
 
   &__editor {
     margin: 4px 0;

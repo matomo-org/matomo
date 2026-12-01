@@ -13,6 +13,7 @@ namespace Piwik\Plugins\Comments;
 
 use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
+use Piwik\Plugins\Comments\Embeds\EmbedRenderer;
 use Piwik\Plugins\Comments\Embeds\EmbedValidator;
 use Piwik\Request\AuthenticationToken;
 use Piwik\Plugins\Comments\Embeds\ReportCatalog;
@@ -40,12 +41,24 @@ class API extends \Piwik\Plugin\API
 
     private ReportCatalog $reportCatalog;
 
-    public function __construct(CommentService $comments, ReferenceTypes $referenceTypes, Dao\CommentDao $commentDao, ReportCatalog $reportCatalog)
-    {
+    private EmbedValidator $embedValidator;
+
+    private EmbedRenderer $embedRenderer;
+
+    public function __construct(
+        CommentService $comments,
+        ReferenceTypes $referenceTypes,
+        Dao\CommentDao $commentDao,
+        ReportCatalog $reportCatalog,
+        EmbedValidator $embedValidator,
+        EmbedRenderer $embedRenderer
+    ) {
         $this->comments = $comments;
         $this->referenceTypes = $referenceTypes;
         $this->commentDao = $commentDao;
         $this->reportCatalog = $reportCatalog;
+        $this->embedValidator = $embedValidator;
+        $this->embedRenderer = $embedRenderer;
     }
 
     /**
@@ -253,6 +266,31 @@ class API extends \Piwik\Plugin\API
         }
 
         return $this->comments->getEmbed($idSite, $comment, $index);
+    }
+
+    /**
+     * Returns the live data a report would show once attached, for the preview while choosing it. Takes the same
+     * parameters as an embed of addComment and checks them the same way; nothing is stored.
+     *
+     * @unsanitized
+     * @param int $idSite The website.
+     * @param string|array $embed The report to preview: `report`, `metric`, `period`, `date`, `segment` and, for a
+     *                            table, `limit` (as a list item of addComment's `embeds`, or its JSON).
+     * @return array<string, mixed> as getEmbed
+     */
+    public function previewEmbed(int $idSite, $embed): array
+    {
+        $this->checkCanRead($idSite);
+        if (is_string($embed)) {
+            $embed = json_decode($embed, true);
+        }
+        if (!is_array($embed)) {
+            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidEmbed'));
+        }
+
+        $normalised = $this->embedValidator->normalise($idSite, [$embed]);
+
+        return $this->embedRenderer->render($idSite, $normalised[0]);
     }
 
     /**

@@ -68,6 +68,7 @@
         "OpenReportNamed": "Open the report %1$s",
         "PluginDescription": "Threaded comments on insights and other objects: mention team members, attach live reports, react and watch conversations to get an email for every new comment.",
         "PostComment": "Post comment",
+        "Preview": "Preview",
         "ReactedBy": "Reacted by %1$s",
         "ReactionEyes": "Looking",
         "ReactionHeart": "Heart",

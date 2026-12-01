@@ -12,7 +12,7 @@
     :aria-busy="isLoading ? 'true' : 'false'"
   >
     <div
-      v-if="isLoading"
+      v-if="isLoading && !data"
       class="card-content commentEmbed__loading"
     >
       <ActivityIndicator :loading="true" />
@@ -134,16 +134,20 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, PropType } from 'vue';
 import { ActivityIndicator, Sparkline, translate } from 'CoreHome';
-import { fetchEmbed } from '../api';
-import { EmbedData } from '../types';
+import { fetchEmbed, fetchEmbedPreview } from '../api';
+import { EmbedData, EmbedInput } from '../types';
 
 export interface EmbedState {
   isLoading: boolean;
   data: EmbedData|null;
   observer: IntersectionObserver|null;
+  requestCounter: number;
+  previewTimer: ReturnType<typeof setTimeout>|null;
 }
+
+const PREVIEW_DELAY_MS = 300;
 
 /**
  * A report attached to a comment, loaded on its own once it scrolls into view, with live data for
@@ -156,13 +160,19 @@ export default defineComponent({
       type: Number,
       required: true,
     },
+    // a stored embed: its comment and position
     commentId: {
       type: Number,
-      required: true,
+      default: 0,
     },
     index: {
       type: Number,
-      required: true,
+      default: 0,
+    },
+    // or a report being chosen, shown before it is attached
+    preview: {
+      type: Object as PropType<EmbedInput|null>,
+      default: null,
     },
     type: {
       type: String,
@@ -178,10 +188,24 @@ export default defineComponent({
       isLoading: true,
       data: null,
       observer: null,
+      requestCounter: 0,
+      previewTimer: null,
     };
   },
+  watch: {
+    preview: {
+      deep: true,
+      handler() {
+        // the picker changed: show the new data once the user stopped changing it
+        if (this.previewTimer) {
+          clearTimeout(this.previewTimer);
+        }
+        this.previewTimer = setTimeout(() => this.load(), PREVIEW_DELAY_MS);
+      },
+    },
+  },
   mounted() {
-    if (typeof IntersectionObserver === 'undefined') {
+    if (this.preview || typeof IntersectionObserver === 'undefined') {
       this.load();
       return;
     }
@@ -195,10 +219,14 @@ export default defineComponent({
   },
   beforeUnmount() {
     this.disconnect();
+    if (this.previewTimer) {
+      clearTimeout(this.previewTimer);
+    }
   },
   computed: {
     isUnavailable(): boolean {
-      return !this.isLoading && (!this.data || !this.data.available);
+      // (a preview keeps showing the previous data while new data loads)
+      return this.data ? !this.data.available : !this.isLoading;
     },
   },
   methods: {
@@ -210,13 +238,24 @@ export default defineComponent({
       }
     },
     load() {
+      this.requestCounter += 1;
+      const request = this.requestCounter;
       this.isLoading = true;
-      fetchEmbed(this.siteId, this.commentId, this.index).then((data) => {
-        this.data = data;
+      const fetched = this.preview
+        ? fetchEmbedPreview(this.siteId, this.preview)
+        : fetchEmbed(this.siteId, this.commentId, this.index);
+      fetched.then((data) => {
+        if (request === this.requestCounter) {
+          this.data = data;
+        }
       }).catch(() => {
-        this.data = { available: false };
+        if (request === this.requestCounter) {
+          this.data = { available: false };
+        }
       }).finally(() => {
-        this.isLoading = false;
+        if (request === this.requestCounter) {
+          this.isLoading = false;
+        }
       });
     },
   },

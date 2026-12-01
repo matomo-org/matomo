@@ -124,6 +124,16 @@ export function fetchEmbed(siteId: number, idComment: number, index: number): Pr
 }
 
 /**
+ * The live data a report would show once attached (nothing is stored).
+ */
+export function fetchEmbedPreview(siteId: number, embed: EmbedInput): Promise<EmbedData> {
+  return AjaxHelper.post<EmbedData>({ method: 'Comments.previewEmbed' }, {
+    idSite: siteId,
+    embed: JSON.stringify(embed),
+  }, OPTIONS);
+}
+
+/**
  * The message of a failed request, for a notification.
  */
 export function errorMessage(error: unknown): string {

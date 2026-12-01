@@ -81,13 +81,17 @@
     }
   }
 
+  // watching: a filled bell button, clearly different from the outlined "not watching"
   &__watch--on {
     border-color: @theme-color-link;
-    background: @theme-color-background-tinyContrast;
-    color: @theme-color-link;
+    background: @theme-color-link;
+    color: @theme-color-background-base;
 
     &:hover:not(:disabled) {
-      background: @theme-color-background-lowContrast;
+      border-color: @theme-color-link;
+      background: @theme-color-link;
+      color: @theme-color-background-base;
+      opacity: 0.85;
     }
   }
 

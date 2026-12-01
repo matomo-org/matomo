@@ -1,0 +1,75 @@
+// Matomo's period selector (.periodSelector.piwikSelector) for an attached report: the button looks the same; the
+// options are styled here because the page's selector styles them by ids that must stay unique
+.embedPeriodSelector {
+  display: inline-flex;
+  position: relative;
+
+  &__dropdown {
+    left: 0;
+    right: auto;
+    z-index: 50;
+    width: auto;
+    max-width: calc(~'100vw - 32px');
+  }
+
+  &__periods {
+    min-width: 160px;
+    padding-right: 16px;
+  }
+
+  &__periodList {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+  }
+
+  &__period {
+    display: block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    color: @theme-color-text-light;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-within {
+      background: @theme-color-background-tinyContrast;
+    }
+  }
+
+  &__period--selected {
+    color: @theme-color-text;
+    font-weight: 600;
+  }
+
+  // the label is the control, as in Matomo's period selector: the radio stays for keyboards and screen readers,
+  // without Materialize's circle
+  &__radio[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+
+    + span {
+      padding-left: 0;
+    }
+
+    + span::before,
+    + span::after {
+      display: none !important;
+    }
+  }
+
+  // as wide as the calendars of Matomo's period selector
+  &__calendar {
+    flex: 0 0 240px;
+    width: 240px;
+    padding-left: 16px;
+    border-left: 1px solid @theme-color-border;
+  }
+
+  .dual-calendar &__calendar {
+    flex-basis: 480px;
+    width: 480px;
+  }
+}

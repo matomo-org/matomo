@@ -34,7 +34,7 @@ class EmbedValidator
     /**
      * The most rows a table embed shows. Raise it to allow longer tables.
      */
-    public const MAX_TABLE_LIMIT = 5;
+    public const MAX_TABLE_LIMIT = 10;
 
     public const DEFAULT_TABLE_LIMIT = 5;
 

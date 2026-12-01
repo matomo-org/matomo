@@ -149,6 +149,7 @@
 
           <div
             v-if="comment.canReact"
+            ref="pickerPopup"
             class="commentItem__popup commentItem__reactionPicker"
             @keydown.esc.stop.prevent="closePicker(true)"
           >
@@ -156,6 +157,7 @@
               ref="pickerToggle"
               type="button"
               class="commentItem__iconButton commentItem__addReaction"
+              :class="{ 'commentItem__iconButton--active': isPickerOpen }"
               :aria-label="translate('Comments_AddReaction')"
               :title="translate('Comments_AddReaction')"
               :aria-expanded="isPickerOpen ? 'true' : 'false'"
@@ -210,6 +212,7 @@
 
           <div
             v-if="comment.canDelete"
+            ref="menuPopup"
             class="commentItem__popup commentItem__more"
             @keydown.esc.stop.prevent="closeMenu(true)"
           >
@@ -217,6 +220,7 @@
               ref="menuToggle"
               type="button"
               class="commentItem__iconButton commentItem__moreToggle"
+              :class="{ 'commentItem__iconButton--active': isMenuOpen }"
               :title="translate('Comments_MoreActions')"
               :aria-label="translate('Comments_MoreActions')"
               aria-haspopup="menu"
@@ -364,18 +368,17 @@ export default defineComponent({
       return shownTime(iso, label);
     },
     onDocumentMousedown(event: MouseEvent) {
-      // a click elsewhere closes the open menus
+      // a click elsewhere closes this comment's open menus (only its own: the replies inside it
+      // have theirs)
       const target = event.target as Node;
-      const root = this.$el as HTMLElement;
-      root.querySelectorAll('.commentItem__popup').forEach((popup) => {
-        if (!popup.contains(target)) {
-          if (popup.classList.contains('commentItem__more')) {
-            this.isMenuOpen = false;
-          } else {
-            this.isPickerOpen = false;
-          }
-        }
-      });
+      const picker = this.$refs.pickerPopup as HTMLElement|undefined;
+      const menu = this.$refs.menuPopup as HTMLElement|undefined;
+      if (this.isPickerOpen && (!picker || !picker.contains(target))) {
+        this.isPickerOpen = false;
+      }
+      if (this.isMenuOpen && (!menu || !menu.contains(target))) {
+        this.isMenuOpen = false;
+      }
     },
     toggleMenu() {
       this.isMenuOpen = !this.isMenuOpen;

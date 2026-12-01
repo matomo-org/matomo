@@ -81,29 +81,46 @@
     font-weight: normal;
   }
 
-  &__fields {
+  // controls on the left, the live preview of the report on the right
+  &__columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0 16px;
+    grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr);
+    gap: 8px 32px;
+    align-items: start;
   }
 
-  &__segment {
-    grid-column: 1 / -1;
+  &__controls {
+    min-width: 0;
   }
 
-  &__dates {
-    margin: 0 0 8px;
+  &__field {
+    margin-bottom: 4px;
   }
 
-  &__datesTitle {
+  &__fieldLabel {
+    display: block;
     margin: 0 0 8px;
     color: @theme-color-text-light;
     font-size: 13px;
   }
 
-  &__dateLabel {
-    color: @theme-color-text;
-    font-weight: 600;
+  &__dates {
+    margin: 8px 0 20px;
+  }
+
+  &__preview {
+    min-width: 0;
+    padding-top: 8px;
+
+    .commentEmbed.card {
+      max-width: 420px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    &__columns {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__buttons {

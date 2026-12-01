@@ -107,6 +107,7 @@ class Comments extends \Piwik\Plugin
         $stylesheets[] = 'plugins/Comments/vue/src/CommentComposer/CommentComposer.less';
         $stylesheets[] = 'plugins/Comments/vue/src/CommentEmbed/CommentEmbed.less';
         $stylesheets[] = 'plugins/Comments/vue/src/ReportPicker/ReportPicker.less';
+        $stylesheets[] = 'plugins/Comments/vue/src/EmbedPeriodSelector/EmbedPeriodSelector.less';
         $stylesheets[] = 'plugins/Comments/stylesheets/unwatch.less';
     }
 

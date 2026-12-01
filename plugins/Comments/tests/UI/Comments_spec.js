@@ -152,7 +152,11 @@ describe('Comments', function () {
 
     await page.click('.reportPicker__choose');
     await page.waitForSelector('.reportPicker__limit input.select-dropdown');
+    // the live preview of the report being configured
+    await page.waitForSelector('.reportPicker__preview .commentEmbed__dataTable table.dataTable');
+    await page.waitForNetworkIdle();
     await page.waitForTimeout(300);
+    expect(await page.$$eval('.reportPicker__preview tbody tr:not(.nodata)', (els) => els.length)).to.equal(4);
     expect(await page.$eval('.reportPicker__limit input.select-dropdown', (el) => el.value)).to.equal('5');
     expect(await composer.screenshot()).to.matchImage('report_picker_table');
   });
@@ -169,5 +173,21 @@ describe('Comments', function () {
     expect(await page.$$eval('.commentItem__moreToggle', (els) => els.length)).to.equal(0);
     expect(await page.$$eval('.commentItem__reply', (els) => els.length)).to.be.above(0);
     expect(await capture('.commentThread__list')).to.matchImage('view_user');
+  });
+
+  it('adds a reaction to a comment that has replies', async function () {
+    await mountThread('obj-1');
+    const actions = '.commentThread__list > li:first-child > .commentItem > .commentItem__body > .commentItem__actions';
+    await page.click(`${actions} .commentItem__addReaction`);
+    await page.waitForSelector(`${actions} .commentItem__reactionOption`);
+    await page.click(`${actions} .commentItem__reactionOption:nth-child(4)`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} .commentItem__reaction`).length === 3, {}, actions);
+
+    expect(await page.$$eval(`${actions} .commentItem__reaction`, (els) => els.map((el) => el.textContent.replace(/\s+/g, ''))))
+      .to.deep.equal(['👍2', '😄1', '🎉1']);
+
+    // undo, so the fixture stays as it was
+    await page.click(`${actions} .commentItem__reaction:last-child`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} .commentItem__reaction`).length === 2, {}, actions);
   });
 });

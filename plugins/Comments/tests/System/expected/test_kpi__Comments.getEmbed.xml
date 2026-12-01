@@ -9,7 +9,7 @@
 	<dimensionName />
 	<periodLabel>Wed, May 6</periodLabel>
 	<limit />
-	<maxLimit>5</maxLimit>
+	<maxLimit>10</maxLimit>
 	<reportUrl>http://example.com/piwik/tests/PHPUnit/proxy/index.php?module=CoreHome&amp;action=index&amp;idSite=1&amp;period=day&amp;date=2026-05-06#?idSite=1&amp;period=day&amp;date=2026-05-06&amp;category=General_Visitors&amp;subcategory=General_Overview</reportUrl>
 	<value>13</value>
 	<change />
