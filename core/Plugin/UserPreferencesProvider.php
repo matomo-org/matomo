@@ -14,13 +14,20 @@ namespace Piwik\Plugin;
 use Piwik\Container\StaticContainer;
 
 /**
- * Lists the user preferences defined by the `UserPreferences` components of all activated plugins and by the
- * deprecated `usersmanager.user_preference_names` DI entry.
+ * Lists the user preferences defined by the `UserPreferences` components of all activated plugins, by the
+ * deprecated `usersmanager.user_preference_names` DI entry and by the untyped names core still accepts.
  *
  * @internal
  */
 class UserPreferencesProvider
 {
+    /**
+     * Names core accepts with any value until the plugin that uses them defines a class.
+     */
+    private const UNTYPED_NAMES = [
+        'isLDAPUser', // LoginLdap
+    ];
+
     /**
      * @var array<string, UserPreference>|null
      */
@@ -33,9 +40,7 @@ class UserPreferencesProvider
             return $classPreferences[$name];
         }
 
-        /** @var mixed $legacyNames */
-        $legacyNames = StaticContainer::get('usersmanager.user_preference_names');
-        if (is_array($legacyNames) && in_array($name, $legacyNames, true)) {
+        if (in_array($name, $this->getUntypedNames(), true)) {
             return $this->makeUntypedPreference($name);
         }
 
@@ -47,15 +52,25 @@ class UserPreferencesProvider
      */
     public function getPreferenceNames(): array
     {
-        $names = array_keys($this->getClassPreferences());
+        $names = array_merge(array_keys($this->getClassPreferences()), $this->getUntypedNames());
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getUntypedNames(): array
+    {
+        $names = self::UNTYPED_NAMES;
 
         /** @var mixed $legacyNames */
         $legacyNames = StaticContainer::get('usersmanager.user_preference_names');
         if (is_array($legacyNames)) {
-            $names = array_merge($names, array_filter($legacyNames, 'is_string'));
+            $names = array_merge($names, array_values(array_filter($legacyNames, 'is_string')));
         }
 
-        return array_values(array_unique($names));
+        return $names;
     }
 
     /**

@@ -53,10 +53,20 @@ class UserPreferencesProviderTest extends IntegrationTestCase
 
     public function testGetPreferenceKeepsTheClassTypeWhenTheNameIsAlsoDeclaredInDiEntry(): void
     {
-        $preference = (new UserPreferencesProvider())->getPreference('isLDAPUser');
+        $preference = (new UserPreferencesProvider())->getPreference('hideSegmentDefinitionChangeMessage');
 
         self::assertNotNull($preference);
         self::assertSame(FieldConfig::TYPE_BOOL, $preference->getType());
+    }
+
+    public function testGetPreferenceAcceptsAnyValueForLdapUserFlagUntilLoginLdapDefinesIt(): void
+    {
+        $provider = new UserPreferencesProvider();
+        $preference = $provider->getPreference('isLDAPUser');
+
+        self::assertNotNull($preference);
+        self::assertNull($preference->getType());
+        self::assertContains('isLDAPUser', $provider->getPreferenceNames());
     }
 
     public function testGetPreferenceNamesListsClassesAndDiEntryOnce(): void
@@ -125,7 +135,7 @@ class UserPreferencesProviderTest extends IntegrationTestCase
     public function provideContainerConfig(): array
     {
         return [
-            'usersmanager.user_preference_names' => \Piwik\DI::add(['declaredInDiEntry', 'isLDAPUser']),
+            'usersmanager.user_preference_names' => \Piwik\DI::add(['declaredInDiEntry', 'hideSegmentDefinitionChangeMessage']),
         ];
     }
 }
