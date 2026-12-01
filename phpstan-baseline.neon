@@ -70,17 +70,7 @@ parameters:
 			count: 1
 			path: core/Archive/ArchiveState.php
 
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: core/Archive/DataTableFactory.php
 
-		-
-			message: '#^Strict comparison using \=\=\= between array and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/Archive/DataTableFactory.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
