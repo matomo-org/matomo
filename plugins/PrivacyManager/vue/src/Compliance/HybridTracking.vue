@@ -21,6 +21,9 @@
     class="hybridTracking"
     :content-title="translate('PrivacyManager_ComplianceHybridTrackingTitle')"
   >
+    <div class="system notification notification-info hybridTrackingRolloutNote">
+      <p v-html="$sanitize(rolloutNote)" />
+    </div>
     <p>{{ translate('PrivacyManager_ComplianceHybridTrackingDescription') }}</p>
     <p>{{ translate('PrivacyManager_ComplianceHybridTrackingRequirementsIntro') }}</p>
     <ul class="hybridTrackingRequirements">
@@ -97,8 +100,7 @@ import {
 import { PasswordConfirmation, SaveButton } from 'CorePluginsAdmin';
 import { createHybridTrackingStore } from './HybridTracking.store';
 
-// TODO: replace with the address of the hybrid tracking setup guide once documentation provides it
-const SETUP_GUIDE_URL = 'https://matomo.org/faq/how-to/hybrid-tracking/';
+const SETUP_GUIDE_URL = 'https://matomo.org/faq/how-to/configure-matomo-analytics-for-hybrid-tracking/';
 
 export default defineComponent({
   props: {
@@ -156,6 +158,12 @@ export default defineComponent({
       '</a>',
     );
 
+    const rolloutNote = translate(
+      'PrivacyManager_ComplianceHybridTrackingRolloutNote',
+      externalLink(SETUP_GUIDE_URL),
+      '</a>',
+    );
+
     return {
       state: store.state,
       hasUnsavedChanges: store.hasUnsavedChanges,
@@ -164,6 +172,7 @@ export default defineComponent({
       showEnabledForAllWebsitesNote,
       toggleHelp,
       requirementConsent,
+      rolloutNote,
       showPasswordConfirmation: ref(false),
     };
   },
