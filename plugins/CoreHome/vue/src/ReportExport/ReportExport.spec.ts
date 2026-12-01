@@ -10,10 +10,18 @@ import ReportExport, { ReportExportArgs } from './ReportExport';
 
 const { $ } = window;
 
-// Only whether the popover opens is under test here; the real one resolves export URLs against a
-// live report and reports its own render errors.
+// Only whether the popover opens, and what it is opened with, is under test here; the real one
+// resolves export URLs against a live report and reports its own render errors.
+type Attrs = Record<string, unknown>;
+const popoverAttrs = vi.hoisted(() => [] as Attrs[]);
 vi.mock('./ReportExportPopover.vue', () => ({
-  default: { name: 'ReportExportPopoverStub', render: () => null },
+  default: {
+    name: 'ReportExportPopoverStub',
+    setup(_: unknown, { attrs }: { attrs: Attrs }) {
+      popoverAttrs.push({ ...attrs });
+      return () => null;
+    },
+  },
 }));
 
 describe('ReportExport directive', () => {
@@ -28,6 +36,7 @@ describe('ReportExport directive', () => {
   };
 
   beforeEach(() => {
+    popoverAttrs.length = 0;
     showLoading = vi.fn();
     (window as unknown as { Piwik_Popover: unknown }).Piwik_Popover = {
       showLoading,
@@ -100,5 +109,46 @@ describe('ReportExport directive', () => {
     const { setTitle } = (window as unknown as { Piwik_Popover: { setTitle: ReturnType<typeof vi.fn> } })
       .Piwik_Popover;
     expect(setTitle).toHaveBeenCalledWith(expect.stringContaining('Product SKU'));
+  });
+
+  // The export should match the report on screen: an unflattened report with subtables must not
+  // open the popover with "flat" ticked, or the export silently differs from what the user sees.
+  it('should open the popover unflattened when the report is shown hierarchical', () => {
+    const icon = mountIconIn(`
+      <div class="card-content">
+        <div class="dataTable" id="report"><a id="icon"></a></div>
+      </div>`);
+    $('#report').data('uiControlObject', {
+      param: { filter_limit: 25, flat: 0 },
+      numberOfSubtables: 3,
+    });
+    ReportExport.updated(icon, {
+      value: { ...args, canExportFlat: true },
+    } as DirectiveBinding<ReportExportArgs>);
+
+    icon.click();
+
+    expect(popoverAttrs).toHaveLength(1);
+    expect(popoverAttrs[0].canExportFlat).toBe(true);
+    expect(popoverAttrs[0].initialOptionFlat).toBe(false);
+  });
+
+  it('should open the popover flattened when the report is shown flat', () => {
+    const icon = mountIconIn(`
+      <div class="card-content">
+        <div class="dataTable" id="report"><a id="icon"></a></div>
+      </div>`);
+    $('#report').data('uiControlObject', {
+      param: { filter_limit: 25, flat: 1 },
+      numberOfSubtables: 0,
+    });
+    ReportExport.updated(icon, {
+      value: { ...args, canExportFlat: true },
+    } as DirectiveBinding<ReportExportArgs>);
+
+    icon.click();
+
+    expect(popoverAttrs).toHaveLength(1);
+    expect(popoverAttrs[0].initialOptionFlat).toBe(true);
   });
 });
