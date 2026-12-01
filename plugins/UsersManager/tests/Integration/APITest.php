@@ -389,7 +389,7 @@ class APITest extends IntegrationTestCase
         yield 'null for themeMode' => [API::PREFERENCE_THEME_MODE, null];
         yield 'bool for themeMode' => [API::PREFERENCE_THEME_MODE, true];
         yield 'string other than 0 or 1 for a flag' => ['hideSegmentDefinitionChangeMessage', 'true'];
-        yield 'array for a flag' => ['isLDAPUser', [1]];
+        yield 'array for a flag' => ['hideSegmentDefinitionChangeMessage', [1]];
     }
 
     /**
