@@ -22,6 +22,9 @@ class Build extends ConsoleCommand
     public const RECOMMENDED_NPM_VERSION = '7.0.0';
     public const RETRY_COUNT = 2;
 
+    // Matomo only loads the umd files, so the commonjs format vue-cli also builds by default is skipped
+    private const BUILD_FORMATS = 'umd,umd-min';
+
     protected function configure()
     {
         $this->setName('vue:build');
@@ -130,7 +133,8 @@ class Build extends ConsoleCommand
         $commandSingle = 'cd ' . PIWIK_INCLUDE_PATH . ' && '
             . "BROWSERSLIST_IGNORE_OLD_DATA=1 FORCE_COLOR=1 MATOMO_CURRENT_PLUGIN=%2\$s "
             . 'MATOMO_ALL_PLUGINS=' . implode(',', $allPluginNames) . ' '
-            . 'node ' . self::getVueCliServiceProxyBin() . ' build --mode=development --target lib --name '
+            . 'node ' . self::getVueCliServiceProxyBin() . ' build --mode=development --target lib '
+            . '--formats ' . self::BUILD_FORMATS . ' --name '
             . "%1\$s --filename=%1\$s.development --no-clean %2\$s/vue/src/index.ts --dest %2\$s/vue/dist --watch &";
 
         $command = '';
@@ -155,7 +159,8 @@ class Build extends ConsoleCommand
         $command = 'cd ' . PIWIK_INCLUDE_PATH . ' && '
             . "BROWSERSLIST_IGNORE_OLD_DATA=1 FORCE_COLOR=1 MATOMO_CURRENT_PLUGIN=$pluginDirPath "
             . 'MATOMO_ALL_PLUGINS=' . implode(',', $allPluginNames) . ' '
-            . 'node ' . self::getVueCliServiceProxyBin() . ' build --target lib --name ' . $plugin
+            . 'node ' . self::getVueCliServiceProxyBin() . ' build --target lib '
+            . '--formats ' . self::BUILD_FORMATS . ' --name ' . $plugin
             . " $pluginDirPath/vue/src/index.ts --dest $pluginDirPath/vue/dist";
 
         if ($printBuildCommand) {
@@ -174,14 +179,18 @@ class Build extends ConsoleCommand
                 $cmdOutput = [];
                 exec($command, $cmdOutput, $returnCode);
 
+                ++$attempts;
+
                 $concattedOutput = implode("\n", $cmdOutput);
-                if ($this->isTypeScriptRaceConditionInOutput($plugin, $concattedOutput)) {
+                if (
+                    $attempts < self::RETRY_COUNT
+                    && $this->isTypeScriptRaceConditionInOutput($plugin, $concattedOutput)
+                ) {
                     $output->writeln("<comment>The TypeScript compiler encountered a race condition when compiling "
                         . "files (files that exist were not found), retrying.</comment>");
 
                     Filesystem::unlinkRecursive(PIWIK_INCLUDE_PATH . "/node_modules/.cache", true);
 
-                    ++$attempts;
                     continue;
                 }
 
@@ -198,12 +207,7 @@ class Build extends ConsoleCommand
             }
         }
 
-        @unlink("$pluginDirPath/vue/dist/$plugin.common.js");
-        @unlink("$pluginDirPath/vue/dist/$plugin.common.js.map");
         @unlink("$pluginDirPath/vue/dist/demo.html");
-
-        // delete cjs webpack chunks
-        shell_exec("rm " . "$pluginDirPath/vue/dist/$plugin.common.*.js* 2> /dev/null");
 
         return $returnCode != 0;
     }
