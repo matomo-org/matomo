@@ -9,6 +9,12 @@
 
 namespace Piwik\Http;
 
+/**
+ * Interface for exceptions whose code is sent as the HTTP status code of a UI, API or tracking response. Codes from
+ * 400 to 499 are treated as client errors and only logged at debug level.
+ *
+ * @api
+ */
 interface HttpCodeException extends \Throwable
 {
 }
