@@ -138,16 +138,37 @@ class ResolutionConsentTest extends IntegrationTestCase
     /**
      * Baseline: consent arriving on the arrival page of a site that has not opted in changes
      * nothing about the visit.
+     *
+     * @dataProvider getRestrictions
      */
-    public function testConsentOnTheArrivalPageHasNoEffectForASiteThatHasNotOptedIn(): void
+    public function testConsentOnTheArrivalPageHasNoEffectForASiteThatHasNotOptedIn(string $restriction): void
     {
         $this->setConsentAwareAnalytics($this->idSite, false);
-        $this->enforcePolicy();
+        $this->restrict($restriction);
 
         $this->trackPageView(null, 'landing');
         $this->trackPageView('1', 'landing');
 
         $this->assertSame(1, $this->countVisits());
+        $this->assertSame(self::RESTRICTED, $this->fetchResolution());
+    }
+
+    /**
+     * Baseline: on a site that has not opted in, consent arriving after the visitor moved on
+     * neither starts a visit of its own nor fills in the resolution.
+     *
+     * @dataProvider getRestrictions
+     */
+    public function testConsentAfterNavigatingHasNoEffectForASiteThatHasNotOptedIn(string $restriction): void
+    {
+        $this->setConsentAwareAnalytics($this->idSite, false);
+        $this->restrict($restriction);
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'other');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertNull($this->fetchVisitColumn('consent'));
         $this->assertSame(self::RESTRICTED, $this->fetchResolution());
     }
 
@@ -210,10 +231,9 @@ class ResolutionConsentTest extends IntegrationTestCase
         $this->trackMalformedResolution($this->idSite);
         $this->trackMalformedResolution($this->idSiteOther);
 
-        $this->assertSame(
-            (string) $this->fetchVisitColumn('config_resolution', 0, $this->idSiteOther),
-            $this->fetchResolution()
-        );
+        // a resolution sent as an array is not a string, so neither site stores what was sent
+        $this->assertSame(self::RESTRICTED, (string) $this->fetchVisitColumn('config_resolution', 0, $this->idSiteOther));
+        $this->assertSame(self::RESTRICTED, $this->fetchResolution());
     }
 
     /**
@@ -338,6 +358,25 @@ class ResolutionConsentTest extends IntegrationTestCase
     }
 
     /**
+     * The tracker's heartbeat ping does not repeat the consent flag, and it fills in the unknown
+     * resolution of a consented visit like any later request.
+     */
+    public function testAPingWithoutTheFlagFillsInTheUnknownResolutionOfAConsentedVisit(): void
+    {
+        $this->enforcePolicy();
+
+        $this->tracker->setResolution(0, 0);
+        $this->trackPageView('1', 'landing');
+        $this->assertSame(self::RESTRICTED, $this->fetchResolution());
+
+        $this->tracker->setResolution(1280, 1024);
+        $this->ping(null, 'landing');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame(self::FULL, $this->fetchResolution());
+    }
+
+    /**
      * @dataProvider getConsentFlags
      */
     public function testALaterRequestDoesNotReplaceTheResolutionOfAConsentedVisit(?string $consent): void
@@ -408,9 +447,12 @@ class ResolutionConsentTest extends IntegrationTestCase
         $this->assertSame(self::RESTRICTED, $this->fetchResolution(1));
     }
 
-    public function testTheResolutionReportShowsConsentedResolutionsForASiteThatHasOptedIn(): void
+    /**
+     * @dataProvider getRestrictions
+     */
+    public function testTheResolutionReportShowsConsentedResolutionsForASiteThatHasOptedIn(string $restriction): void
     {
-        $this->enforcePolicy();
+        $this->restrict($restriction);
 
         $this->trackPageView('1');
 
@@ -500,6 +542,17 @@ class ResolutionConsentTest extends IntegrationTestCase
         }
 
         $this->assertSame($expected, (new GetResolution())->isEnabled());
+    }
+
+    /**
+     * Baseline: without a policy the report is offered for every site, opted in or not.
+     */
+    public function testTheResolutionReportIsOfferedForEverySiteWhenNoPolicyIsEnforced(): void
+    {
+        foreach ([$this->idSite, $this->idSiteOther] as $idSite) {
+            $_GET['idSite'] = (string) $idSite;
+            $this->assertTrue((new GetResolution())->isEnabled());
+        }
     }
 
     public function getRequestedSitesForReportVisibility(): iterable

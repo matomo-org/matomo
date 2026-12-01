@@ -16,26 +16,12 @@ class ScreenResolutionDetectionDisabled extends CompliancePolicyEnforcedSetting
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        // the consent-aware wording describes what a site measuring consent-aware analytics
-        // does. It is off by default, and a site that has not opted in treats every visitor the
-        // same, so the plain wording is what is true there
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledWhatItDoesConsentAware');
-        }
-
-        return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Resolution_ScreenResolutionDetectionDisabledWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        // the consent-aware wording describes what a site measuring consent-aware analytics
-        // does. It is off by default, and a site that has not opted in treats every visitor the
-        // same, so the plain wording is what is true there
-        if (null !== $idSite && ConsentAwareAnalytics::isEnabledForSite($idSite)) {
-            return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledImpactConsentAware');
-        }
-
-        return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Resolution_ScreenResolutionDetectionDisabledImpact');
     }
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
