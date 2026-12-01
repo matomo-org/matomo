@@ -50,8 +50,8 @@ describe('Marketplace/ManageRequests', () => {
     expect(wrapper.findAll('th').map((th) => th.text())).toEqual([
       'General_Plugin',
       'Marketplace_RequestedOn',
-      'Marketplace_YourNote',
       'CorePluginsAdmin_Status',
+      'Marketplace_YourNote',
       'Marketplace_SuperUserNote',
     ]);
   });
@@ -62,8 +62,8 @@ describe('Marketplace/ManageRequests', () => {
     expect(cells(wrapper)).toEqual([
       'Media Analytics',
       'Thursday, November 5, 2026',
-      'For our video pages',
       'Marketplace_RequestStatusPending',
+      'For our video pages',
       '-',
     ]);
   });
@@ -73,12 +73,12 @@ describe('Marketplace/ManageRequests', () => {
       makeRequest({ status: 'declined', decisionNote: 'Maybe next year' }),
     ]);
 
-    expect(cells(wrapper)[3]).toBe('Marketplace_RequestStatusDeclined');
+    expect(cells(wrapper)[2]).toBe('Marketplace_RequestStatusDeclined');
     expect(cells(wrapper)[4]).toBe('Maybe next year');
   });
 
   it('shows a dash for a request without a note', () => {
-    expect(cells(mountPage([makeRequest({ status: 'approved' })]))[2]).toBe('-');
+    expect(cells(mountPage([makeRequest({ status: 'approved' })]))[3]).toBe('-');
   });
 
   it('keeps the full text of a note for its tooltip, as long notes are cut after two lines', () => {

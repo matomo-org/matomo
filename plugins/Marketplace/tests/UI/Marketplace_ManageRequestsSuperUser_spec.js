@@ -89,12 +89,14 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     await page.goto('?module=API&method=API.getMatomoVersion&format=json');
   });
 
-  it('should list Manage Requests under Personal for super users', async function () {
+  it('should list Manage Requests under Plugins for super users', async function () {
     await page.goto('?module=UsersManager&action=userSettings&idSite=1&period=day&date=yesterday');
-    await page.waitForNetworkIdle();
+    await page.waitForSelector('#secondNavBar .menuTab');
 
-    const menu = await page.evaluate(() => document.querySelector('#secondNavBar').textContent);
-    expect(menu).to.contain('Manage Requests');
+    const pluginsMenu = await page.evaluate(() => Array.from(document.querySelectorAll('#secondNavBar .menuTab'))
+      .map((tab) => tab.textContent)
+      .find((text) => text.trim().startsWith('Plugins')));
+    expect(pluginsMenu).to.contain('Manage Requests');
   });
 
   it('should list the pending requests of each plugin', async function () {
@@ -119,18 +121,14 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     expect(await page.screenshotSelector('.manageRequestsSuperUser')).to.matchImage('pending');
   });
 
-  it('should keep the row and show the Marketplace error when the trial does not start', async function () {
-    await page.click('.manageRequestsSuperUser__startTrial');
-    await page.waitForSelector('#startFreeTrial .trial-start-error', { visible: true });
+  it('should link the trial to the shop in a new tab', async function () {
+    const link = await page.evaluate(() => {
+      const startTrial = document.querySelector('.manageRequestsSuperUser__startTrial');
+      return { href: startTrial.getAttribute('href'), target: startTrial.getAttribute('target') };
+    });
 
-    const error = await page.evaluate(() => document.querySelector('#startFreeTrial .trial-start-error').textContent);
-    expect(error).to.contain('There was an error starting your free trial.');
-
-    await page.click('#startFreeTrial .modal-close');
-    await page.waitForSelector('#startFreeTrial', { hidden: true });
-
-    const rows = await page.evaluate(() => document.querySelectorAll('.manageRequestsSuperUser__row').length);
-    expect(rows).to.equal(1);
+    expect(link.href).to.match(/^https:\/\/plugins\.piwik\.org\/PaidPlugin1\?add-to-cart=/);
+    expect(link.target).to.equal('_blank');
   });
 
   it('should ask for confirmation and an optional message before declining', async function () {
@@ -155,7 +153,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     await page.waitForSelector('.notification-success', { visible: true });
 
     const notification = await page.evaluate(() => document.querySelector('.notification-success').textContent);
-    expect(notification).to.contain('Request declined for 2 users. They\'ll be notified by email where possible.');
+    expect(notification).to.contain('Request declined for 2 users. They\'ll be notified by email.');
 
     await page.waitForSelector('.manageRequestsSuperUser__empty', { visible: true });
     const tab = await page.evaluate(() => document.querySelector('[data-tab="pending"]').textContent);

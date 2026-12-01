@@ -38,8 +38,6 @@ class API extends \Piwik\Plugin\API
 {
     private const MAX_NOTE_LENGTH = 1000;
 
-    private const MAX_HISTORY_LIMIT = 100;
-
     /**
      * @internal plans for more users are set up by the sales team, and the Marketplace gives no limit of its own
      */
@@ -271,38 +269,6 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Starts a free trial of a requested plugin, and approves all of its pending requests once the trial started.
-     *
-     * @unsanitized
-     * @internal
-     * @return int the number of requests approved
-     */
-    public function approvePluginTrial(string $pluginName): int
-    {
-        Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
-        // checked first, so no trial is started for requests another super user has already decided on
-        $this->checkHasPendingRequests($pluginName);
-
-        // free plugins have no trial, and are installed instead
-        $pluginInfo = $this->marketplaceClient->getPluginInfo($pluginName);
-        if (!empty($pluginInfo['isFree'])) {
-            throw new BadRequestException(Piwik::translate('Marketplace_FreePluginHasNoTrial'));
-        }
-
-        $numUsers = $this->environment->getNumUsers();
-        if ($numUsers > self::SHOP_USER_LIMIT) {
-            throw new BadRequestException(Piwik::translate('Marketplace_ShopUserLimitExceeded', [$numUsers, self::SHOP_USER_LIMIT]));
-        }
-
-        $this->startFreeTrial($pluginName);
-
-        // the trial is running now, so the requests another super user declined while it was started are left declined
-        // rather than reporting a failure for a trial that started
-        return $this->pluginTrialService->decide($pluginName, RequestHistory::DECISION_APPROVED, null, false);
-    }
-
-    /**
      * Returns the current user's plugin requests, newest first.
      *
      * @internal
@@ -336,10 +302,12 @@ class API extends \Piwik\Plugin\API
      *
      * @internal
      * @return list<array{pluginName: string, displayName: string, isFree: bool|null, priceFrom: array<string, mixed>|null,
-     *                    canBeInstalled: bool, requestType: string, numRequests: int, lastRequestedAt: string,
+     *                    cartUrl: string|null, offersFreeTrial: bool, canBeInstalled: bool, requestType: string,
+     *                    numRequests: int, lastRequestedAt: string,
      *                    requesters: list<array{login: string|null, email: string|null, requestedAt: string, message: string|null}>}>
      *         isFree and priceFrom are null when the Marketplace cannot be reached or does not list the plugin;
-     *         priceFrom is the shop variation the plugin is sold from; canBeInstalled is whether a free plugin can be
+     *         priceFrom is the shop variation the plugin is sold from; cartUrl adds a paid plugin to the cart for this
+     *         Matomo's number of users, and offersFreeTrial is whether that starts a free trial; canBeInstalled is whether a free plugin can be
      *         installed and activated from Manage Requests; requestType is that of the latest request; a
      *         deleted requester has no login or email; dates in UTC as `Y-m-d H:i:s`
      */
@@ -368,16 +336,22 @@ class API extends \Piwik\Plugin\API
         }
 
         $pluginInfos = $this->marketplaceClient->getInfoOfPlugins(array_keys($plugins), true);
+        $displayNames = $this->requestHistory->getDisplayNames(array_keys($plugins), $pluginInfos);
 
         $pending = [];
         foreach ($plugins as $pluginName => $plugin) {
             $pluginInfo = $pluginInfos[$pluginName] ?? null;
+            $cartLink = $pluginInfo !== null && empty($pluginInfo['isFree'])
+                ? $this->marketplacePlugins->getCartLinkForUsers($pluginInfo)
+                : ['url' => null, 'offersFreeTrial' => false];
 
             $pending[] = [
                 'pluginName' => $pluginName,
-                'displayName' => ($pluginInfo['displayName'] ?? '') ?: $pluginName,
+                'displayName' => $displayNames[$pluginName],
                 'isFree' => $pluginInfo === null ? null : !empty($pluginInfo['isFree']),
-                'priceFrom' => $pluginInfo === null ? null : MarketplacePlugins::getPriceFrom($pluginInfo),
+                'priceFrom' => $pluginInfo === null ? null : $this->marketplacePlugins->getPriceFromWithCampaignParameters($pluginInfo),
+                'cartUrl' => $cartLink['url'],
+                'offersFreeTrial' => $cartLink['offersFreeTrial'],
                 'canBeInstalled' => $pluginInfo !== null && $this->marketplacePlugins->canRequestedPluginBeInstalled($pluginInfo),
                 'requestType' => $plugin['requestType'],
                 'numRequests' => count($plugin['requesters']),
@@ -392,59 +366,45 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns one page of the decisions on plugin requests, newest first.
+     * Returns all decisions on plugin requests, newest first
      *
      * @internal
-     * @param int $offset the number of decisions to skip
-     * @param int $limit the number of decisions to return, at most 100
-     * @return array{total: int, decisions: list<array{pluginName: string, displayName: string, numRequests: int,
-     *                                                 decision: string, decidedBy: string|null, note: string|null,
-     *                                                 decidedAt: string}>}
+     * @return list<array{pluginName: string, displayName: string, numRequests: int, decision: string,
+     *                    decidedBy: string|null, note: string|null, decidedAt: string}>
      *         decidedBy is null for a decision Matomo made when the plugin was activated, or by a deleted user;
      *         decidedAt in UTC as `Y-m-d H:i:s`
      */
-    public function getPluginRequestHistory(int $offset = 0, int $limit = 20): array
+    public function getPluginRequestHistory(): array
     {
         Piwik::checkUserHasSuperUserAccess();
         $this->checkPluginRequestsActive();
 
-        if ($offset < 0 || $limit < 1 || $limit > self::MAX_HISTORY_LIMIT) {
-            throw new BadRequestException('The offset must be 0 or more, and the limit between 1 and ' . self::MAX_HISTORY_LIMIT);
-        }
-
-        $decisions = $this->requestHistory->getDecisions($offset, $limit);
+        $decisions = $this->requestHistory->getDecisions();
         $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
 
-        return [
-            'total' => $this->requestHistory->getNumDecisions(),
-            'decisions' => array_map(fn (array $decision) => [
-                'pluginName' => $decision['plugin_name'],
-                'displayName' => $displayNames[$decision['plugin_name']],
-                'numRequests' => (int) $decision['num_requests'],
-                'decision' => $decision['decision'],
-                'decidedBy' => $decision['decided_by'],
-                'note' => $decision['note'],
-                'decidedAt' => $decision['ts_decided'],
-            ], $decisions),
-        ];
+        return array_map(fn (array $decision) => [
+            'pluginName' => $decision['plugin_name'],
+            'displayName' => $displayNames[$decision['plugin_name']],
+            'numRequests' => (int) $decision['num_requests'],
+            'decision' => $decision['decision'],
+            'decidedBy' => $decision['decided_by'],
+            'note' => $decision['note'],
+            'decidedAt' => $decision['ts_decided'],
+        ], $decisions);
     }
 
     /**
      * @param string[] $pluginNames
      * @param bool $fetchMissing also asks the Marketplace about plugins its cached lists do not hold, which a list of
      *                           many plugins must not, as that is one request per plugin
-     * @return array<string, string> keyed by plugin name, the plugin name itself when no display name is known
+     * @return array<string, string> keyed by plugin name
      */
     private function getDisplayNames(array $pluginNames, bool $fetchMissing = false): array
     {
-        $pluginInfos = $this->marketplaceClient->getInfoOfPlugins($pluginNames, $fetchMissing);
-
-        $displayNames = [];
-        foreach ($pluginNames as $pluginName) {
-            $displayNames[$pluginName] = ($pluginInfos[$pluginName]['displayName'] ?? '') ?: $pluginName;
-        }
-
-        return $displayNames;
+        return $this->requestHistory->getDisplayNames(
+            $pluginNames,
+            $this->marketplaceClient->getInfoOfPlugins($pluginNames, $fetchMissing)
+        );
     }
 
     /**

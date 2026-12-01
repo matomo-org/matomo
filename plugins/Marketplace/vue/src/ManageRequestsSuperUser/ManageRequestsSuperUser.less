@@ -81,8 +81,50 @@
   overflow-x: auto;
 }
 
-.manageRequestsSuperUser__table {
+// fixed layouts, so the columns keep their widths whatever the rows hold, and the requesters' Requested on column
+// starts under the Requests column of the pending table, as both tables share the plugin column's width
+.manageRequestsSuperUser__table,
+.manageRequestsSuperUser__requesterTable {
   width: 100%;
+  table-layout: fixed;
+}
+
+.manageRequestsSuperUser__table--pending {
+  min-width: 960px;
+}
+
+.manageRequestsSuperUser__table--history {
+  min-width: 800px;
+}
+
+.manageRequestsSuperUser__pluginColumn {
+  width: 28%;
+}
+
+.manageRequestsSuperUser__table--history .manageRequestsSuperUser__pluginColumn {
+  width: 24%;
+}
+
+.manageRequestsSuperUser__numRequestsColumn {
+  width: 12%;
+}
+
+.manageRequestsSuperUser__lastRequestedColumn,
+.manageRequestsSuperUser__priceColumn {
+  width: 16%;
+}
+
+.manageRequestsSuperUser__requestedOnColumn {
+  width: 28%;
+}
+
+.manageRequestsSuperUser__decisionColumn,
+.manageRequestsSuperUser__decidedAtColumn {
+  width: 12%;
+}
+
+.manageRequestsSuperUser__decidedByColumn {
+  width: 16%;
 }
 
 .manageRequestsSuperUser__headRow {
@@ -124,10 +166,6 @@
 
 .manageRequestsSuperUser__headCell--indented {
   padding-left: 40px;
-}
-
-.manageRequestsSuperUser__headCell--alignEnd {
-  text-align: right;
 }
 
 .manageRequestsSuperUser__row,
@@ -204,7 +242,6 @@
 .manageRequestsSuperUser__actionList {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: safe center;
   gap: 24px;
 }
@@ -230,6 +267,14 @@
 .manageRequestsSuperUser__contactSales,
 .manageRequestsSuperUser__installAllFree {
   white-space: nowrap;
+}
+
+// each fills the cell after Decline, so every row's button is as wide whichever label it shows
+.manageRequestsSuperUser__startTrial,
+.manageRequestsSuperUser__approveAndInstall,
+.manageRequestsSuperUser__contactSales {
+  flex: 1 1 auto;
+  text-align: center;
 }
 
 .manageRequestsSuperUser__requesterPanelCell {
@@ -258,10 +303,6 @@
   .manageRequestsSuperUser__requesterReveal--sliding {
     transition: none;
   }
-}
-
-.manageRequestsSuperUser__requesterTable {
-  width: 100%;
 }
 
 .manageRequestsSuperUser__requesterHeadRow {
@@ -314,15 +355,7 @@
 }
 
 .manageRequestsSuperUser__status--declined {
-  color: @theme-color-warning;
-}
-
-.manageRequestsSuperUser__pagination {
-  display: flex;
-  justify-content: flex-end;
-  align-items: safe center;
-  gap: 12px;
-  margin-top: 16px;
+  color: @theme-color-danger;
 }
 
 .manageRequestsSuperUser__empty {

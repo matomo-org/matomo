@@ -720,12 +720,48 @@ class Plugins
     }
 
     /**
+     * Returns getPriceFrom() of a plugin as the Marketplace returns it, with the add-to-cart link tagged as on the
+     * Marketplace's own pages
+     *
+     * @param array<string, mixed> $plugin as the Marketplace returns it
+     * @return array<string, mixed>|null
+     */
+    public function getPriceFromWithCampaignParameters(array $plugin): ?array
+    {
+        $this->addCampaignParametersToShopUrls($plugin);
+
+        return self::getPriceFrom($plugin);
+    }
+
+    /**
+     * Returns the add-to-cart link of a paid plugin's variation for this Matomo's number of users, as its details
+     * offer it, and whether the cart starts a free trial. The listed entry already carries the variation the
+     * Marketplace recommends, so no further request is made.
+     *
+     * @param array<string, mixed> $listedPlugin as the Marketplace lists it
+     * @return array{url: string|null, offersFreeTrial: bool}
+     */
+    public function getCartLinkForUsers(array $listedPlugin): array
+    {
+        $plugin = $this->enrichPluginInformation($listedPlugin);
+
+        $variations = is_array($plugin['shop']['variations'] ?? null) ? $plugin['shop']['variations'] : [];
+        $recommended = array_values(array_filter($variations, fn ($variation) => !empty($variation['recommended'])));
+        $variation = $recommended[0] ?? $plugin['priceFrom'] ?? null;
+
+        return [
+            'url' => $variation['addToCartUrl'] ?? null,
+            'offersFreeTrial' => !empty($plugin['isEligibleForFreeTrial']) || !empty($plugin['isNewBundle']),
+        ];
+    }
+
+    /**
      * Returns the shop variation the Marketplace flags as cheapest, else its first one, or null for a plugin not sold
      *
      * @param array<string, mixed> $plugin as the Marketplace returns it
      * @return array<string, mixed>|null
      */
-    public static function getPriceFrom(array $plugin): ?array
+    private static function getPriceFrom(array $plugin): ?array
     {
         $variations = $plugin['shop']['variations'] ?? [];
 

@@ -24,8 +24,8 @@
         <tr>
           <th>{{ translate('General_Plugin') }}</th>
           <th>{{ translate('Marketplace_RequestedOn') }}</th>
-          <th>{{ translate('Marketplace_YourNote') }}</th>
           <th>{{ translate('CorePluginsAdmin_Status') }}</th>
+          <th>{{ translate('Marketplace_YourNote') }}</th>
           <th>{{ translate('Marketplace_SuperUserNote') }}</th>
         </tr>
         </thead>
@@ -40,15 +40,15 @@
           <td class="manageRequests__requestedOn">{{ request.requestedAtPretty }}</td>
           <td>
             <span
-              class="manageRequests__note"
-              :title="request.message || undefined"
-            >{{ request.message || '-' }}</span>
-          </td>
-          <td>
-            <span
               class="manageRequests__status"
               :class="`manageRequests__status--${request.status}`"
             >{{ statusLabel(request.status) }}</span>
+          </td>
+          <td>
+            <span
+              class="manageRequests__note"
+              :title="request.message || undefined"
+            >{{ request.message || '-' }}</span>
           </td>
           <td>
             <span

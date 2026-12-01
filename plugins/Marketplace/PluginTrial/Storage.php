@@ -95,7 +95,7 @@ class Storage
                 $this->deleteStoredWithoutRequest();
             }
 
-            if (!$history->add($this->pluginName, $login, $requestTime, $requestType, $message)) {
+            if (!$history->add($this->pluginName, $login, $requestTime, $requestType, $message, $pluginDisplayName ?: null)) {
                 return;
             }
 

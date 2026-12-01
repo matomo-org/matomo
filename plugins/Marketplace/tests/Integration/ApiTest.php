@@ -26,7 +26,6 @@ use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\Marketplace\PluginTrial\Storage;
 use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
 use Piwik\Plugins\Marketplace\tests\Framework\Mock\Service;
-use Piwik\Plugins\UsersManager\Model as UsersModel;
 use Piwik\Plugins\UsersManager\SystemSettings;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
@@ -690,108 +689,11 @@ class ApiTest extends IntegrationTestCase
     {
         yield 'request install' => ['requestInstall', false];
         yield 'decline' => ['declinePluginRequest', true];
-        yield 'approve trial' => ['approvePluginTrial', true];
     }
 
     public function dataDecisionMethods(): iterable
     {
         yield 'decline' => ['declinePluginRequest'];
-        yield 'approve trial' => ['approvePluginTrial'];
-    }
-
-    public function testApprovePluginTrialApprovesOnceTheTrialStarted(): void
-    {
-        $this->setUser();
-        $this->returnPluginInfo('PaidPlugin1');
-        $this->api->requestTrial('PaidPlugin1');
-
-        $this->setSuperUser();
-        $this->service->setOnDownloadCallback(static function () {
-            return ['status' => 201, 'headers' => [], 'data' => ''];
-        });
-
-        self::assertSame(1, $this->api->approvePluginTrial('PaidPlugin1'));
-        self::assertSame(['approved'], $this->getStoredDecisions());
-    }
-
-    public function testApprovePluginTrialIsRefusedWithMoreUsersThanTheShopSellsPlansFor(): void
-    {
-        // added first, as the number of users is counted once and then cached
-        for ($i = 0; $i <= API::SHOP_USER_LIMIT; $i++) {
-            (new UsersModel())->addUser('user' . $i, 'password', 'user' . $i . '@example.org', date('Y-m-d H:i:s'));
-        }
-        $this->setUser();
-        $this->returnPluginInfo('PaidPlugin1');
-        $this->api->requestTrial('PaidPlugin1');
-
-        $this->setSuperUser();
-        $this->service->setOnDownloadCallback(static function () {
-            self::fail('A trial was started for more users than the shop sells plans for');
-        });
-
-        try {
-            $this->api->approvePluginTrial('PaidPlugin1');
-            self::fail('The trial was approved for more users than the shop sells plans for');
-        } catch (Exception $e) {
-            self::assertSame(400, $e->getCode());
-        }
-
-        self::assertSame([], $this->getStoredDecisions());
-    }
-
-    public function testApprovePluginTrialRefusesAFreePluginAsFreeAboveTheShopUserLimit(): void
-    {
-        for ($i = 0; $i <= API::SHOP_USER_LIMIT; $i++) {
-            (new UsersModel())->addUser('user' . $i, 'password', 'user' . $i . '@example.org', date('Y-m-d H:i:s'));
-        }
-        $this->setUser();
-        (new Storage('Barometer'))->setRequested('Barometer', RequestHistory::REQUEST_TYPE_INSTALL);
-
-        $this->setSuperUser();
-        $this->returnPluginInfo('Barometer');
-
-        try {
-            $this->api->approvePluginTrial('Barometer');
-            self::fail('A free plugin was approved for a trial');
-        } catch (Exception $e) {
-            self::assertSame('Marketplace_FreePluginHasNoTrial', $e->getMessage());
-        }
-    }
-
-    /**
-     * @dataProvider dataFreePluginRequestTypes
-     */
-    public function testApprovePluginTrialRefusesAFreePluginWithoutStartingATrial(string $requestType): void
-    {
-        $this->setUser();
-        // stored directly, as requestTrial() refuses a free plugin, which a request made before it did is not
-        (new Storage('Barometer'))->setRequested('Barometer', $requestType);
-
-        $this->setSuperUser();
-        $service = $this->service;
-        $this->service->setOnDownloadCallback(static function ($action) use ($service) {
-            if (str_ends_with($action, '/freeTrial')) {
-                self::fail('A trial was started for a free plugin');
-            }
-            return $service->getFixtureContent('v2.0_plugins_Barometer_info.json');
-        });
-
-        try {
-            $this->api->approvePluginTrial('Barometer');
-            self::fail('A free plugin was approved for a trial');
-        } catch (Exception $e) {
-            self::assertSame('Marketplace_FreePluginHasNoTrial', $e->getMessage());
-            self::assertSame(400, $e->getCode());
-        }
-
-        self::assertSame([], $this->getStoredDecisions());
-        self::assertTrue((new Storage('Barometer'))->wasRequested());
-    }
-
-    public function dataFreePluginRequestTypes(): iterable
-    {
-        yield 'install request' => [RequestHistory::REQUEST_TYPE_INSTALL];
-        yield 'trial request' => [RequestHistory::REQUEST_TYPE_TRIAL];
     }
 
     /**
@@ -854,47 +756,6 @@ class ApiTest extends IntegrationTestCase
         $this->expectExceptionMessage('Marketplace_NoPendingPluginRequests');
         $this->expectExceptionCode(400);
         $this->api->$method('Marketplace');
-    }
-
-    public function testApprovePluginTrialKeepsTheRequestsPendingWhenTheTrialFails(): void
-    {
-        $this->setUser();
-        $this->returnPluginInfo('PaidPlugin1');
-        $this->api->requestTrial('PaidPlugin1');
-
-        $this->setSuperUser();
-        $this->service->setOnDownloadCallback(static function () {
-            return ['status' => 500, 'headers' => [], 'data' => ''];
-        });
-
-        try {
-            $this->api->approvePluginTrial('PaidPlugin1');
-            self::fail('A failed trial approved the requests');
-        } catch (Exception $e) {
-            self::assertSame('Marketplace_TrialStartErrorAPI', $e->getMessage());
-        }
-
-        self::assertSame([], $this->getStoredDecisions());
-        self::assertTrue((new Storage('PaidPlugin1'))->wasRequested());
-    }
-
-    public function testApprovePluginTrialReportsNoFailureWhenAnotherSuperUserDeclinedWhileTheTrialStarted(): void
-    {
-        $this->setUser();
-        $this->returnPluginInfo('PaidPlugin1');
-        $this->api->requestTrial('PaidPlugin1');
-
-        $this->setSuperUser();
-        $this->service->setOnDownloadCallback(static function () {
-            (new Storage('PaidPlugin1'))->setDecided(RequestHistory::DECISION_DECLINED);
-            Piwik::addAction('Marketplace.pluginRequestDecided', function () {
-                self::fail('An approval that ended no request posted the event');
-            });
-            return ['status' => 201, 'headers' => [], 'data' => ''];
-        });
-
-        self::assertSame(0, $this->api->approvePluginTrial('PaidPlugin1'));
-        self::assertSame(['declined'], $this->getStoredDecisions());
     }
 
     public function testGetMyPluginRequestsReturnsOnlyTheUsersOwnRequestsWithTheirStatus(): void
@@ -1036,6 +897,9 @@ class ApiTest extends IntegrationTestCase
         self::assertFalse($byPlugin['PaidPlugin1']['isFree']);
         self::assertSame('150', $byPlugin['PaidPlugin1']['priceFrom']['price']);
         self::assertSame('EUR', $byPlugin['PaidPlugin1']['priceFrom']['currency']);
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=', $byPlugin['PaidPlugin1']['priceFrom']['addToCartUrl']);
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=', $byPlugin['PaidPlugin1']['cartUrl']);
+        self::assertIsBool($byPlugin['PaidPlugin1']['offersFreeTrial']);
         self::assertSame(2, $byPlugin['PaidPlugin1']['numRequests']);
         self::assertSame('trial', $byPlugin['PaidPlugin1']['requestType']);
         self::assertSame(
@@ -1048,6 +912,8 @@ class ApiTest extends IntegrationTestCase
         self::assertTrue($byPlugin['Barometer']['isFree']);
         self::assertTrue($byPlugin['Barometer']['canBeInstalled']);
         self::assertNull($byPlugin['Barometer']['priceFrom']);
+        self::assertNull($byPlugin['Barometer']['cartUrl']);
+        self::assertFalse($byPlugin['Barometer']['offersFreeTrial']);
         self::assertSame(1, $byPlugin['Barometer']['numRequests']);
         self::assertSame('install', $byPlugin['Barometer']['requestType']);
     }
@@ -1072,8 +938,12 @@ class ApiTest extends IntegrationTestCase
 
         self::assertSame(1, $numInfoRequests);
         self::assertSame(['Barometer', 'PaidPlugin1'], $this->sortedRows(array_column($pending, 'pluginName')));
+        // the names stored with the requests stand in for the Marketplace's
+        self::assertSame(
+            ['Barometer' => 'Barometer', 'PaidPlugin1' => 'Paid Plugin 1'],
+            $this->sortedByKey(array_column($pending, 'displayName', 'pluginName'))
+        );
         foreach ($pending as $plugin) {
-            self::assertSame($plugin['pluginName'], $plugin['displayName']);
             self::assertNull($plugin['isFree']);
             self::assertNull($plugin['priceFrom']);
         }
@@ -1091,7 +961,7 @@ class ApiTest extends IntegrationTestCase
         self::assertSame([], $this->api->getPendingPluginRequests());
     }
 
-    public function testGetPluginRequestHistoryReturnsOnePageOfDecisionsNewestFirst(): void
+    public function testGetPluginRequestHistoryReturnsEveryDecisionNewestFirst(): void
     {
         $this->returnPluginInfos();
 
@@ -1104,38 +974,36 @@ class ApiTest extends IntegrationTestCase
             (new Storage($pluginName))->setDecided(RequestHistory::DECISION_DECLINED, 'Note ' . $i);
         }
 
-        $page = $this->api->getPluginRequestHistory(1, 1);
+        $history = $this->api->getPluginRequestHistory();
 
-        self::assertSame(3, $page['total']);
-        self::assertCount(1, $page['decisions']);
-        self::assertSame('Barometer', $page['decisions'][0]['pluginName']);
-        self::assertSame(1, $page['decisions'][0]['numRequests']);
-        self::assertSame('declined', $page['decisions'][0]['decision']);
-        self::assertSame(FakeAccess::$superUserLogin, $page['decisions'][0]['decidedBy']);
-        self::assertSame('Note 1', $page['decisions'][0]['note']);
+        self::assertSame(['TreemapVisualization', 'Barometer', 'PaidPlugin1'], array_column($history, 'pluginName'));
+        self::assertSame(1, $history[1]['numRequests']);
+        self::assertSame('declined', $history[1]['decision']);
+        self::assertSame(FakeAccess::$superUserLogin, $history[1]['decidedBy']);
+        self::assertSame('Note 1', $history[1]['note']);
+    }
+
+    public function testGetPluginRequestHistoryIsEmptyWithoutDecisions(): void
+    {
+        self::assertSame([], $this->api->getPluginRequestHistory());
+    }
+
+    public function testGetPluginRequestHistoryNamesAnUnlistedPluginByTheNameStoredWithItsRequest(): void
+    {
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        $start = strtotime('2026-11-01 10:00:00');
+        // the newest stored name is used, and a request stored without one does not hide it
+        $requestHistory->add('RemovedPlugin', 'user1', $start, RequestHistory::REQUEST_TYPE_TRIAL, null, 'Old Name');
+        $requestHistory->add('RemovedPlugin', 'user2', $start + 60, RequestHistory::REQUEST_TYPE_TRIAL, null, 'Removed Plugin');
+        $requestHistory->add('RemovedPlugin', 'user3', $start + 120, RequestHistory::REQUEST_TYPE_TRIAL);
+        $requestHistory->addDecision('RemovedPlugin', RequestHistory::DECISION_DECLINED, null, null, $start + 180);
+        $requestHistory->add('UnnamedPlugin', 'user1', $start + 240, RequestHistory::REQUEST_TYPE_TRIAL);
+        $requestHistory->addDecision('UnnamedPlugin', RequestHistory::DECISION_DECLINED, null, null, $start + 300);
+
         self::assertSame(
-            ['TreemapVisualization', 'Barometer', 'PaidPlugin1'],
-            array_column($this->api->getPluginRequestHistory(0, 100)['decisions'], 'pluginName')
+            ['UnnamedPlugin' => 'UnnamedPlugin', 'RemovedPlugin' => 'Removed Plugin'],
+            array_column($this->api->getPluginRequestHistory(), 'displayName', 'pluginName')
         );
-    }
-
-    /**
-     * @dataProvider dataInvalidHistoryPages
-     */
-    public function testGetPluginRequestHistoryRejectsAnInvalidPage(int $offset, int $limit): void
-    {
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('The offset must be 0 or more, and the limit between 1 and 100');
-        $this->expectExceptionCode(400);
-
-        $this->api->getPluginRequestHistory($offset, $limit);
-    }
-
-    public function dataInvalidHistoryPages(): iterable
-    {
-        yield 'negative offset' => [-1, 20];
-        yield 'zero limit' => [0, 0];
-        yield 'limit over 100' => [0, 101];
     }
 
     public function testSaveLicenseKeyRequiresSuperUserAccessIfUser()
@@ -1384,6 +1252,17 @@ class ApiTest extends IntegrationTestCase
     private function sortedRows(array $rows): array
     {
         sort($rows);
+
+        return $rows;
+    }
+
+    /**
+     * @param array<string, mixed> $rows
+     * @return array<string, mixed>
+     */
+    private function sortedByKey(array $rows): array
+    {
+        ksort($rows);
 
         return $rows;
     }

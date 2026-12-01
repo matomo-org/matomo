@@ -28,6 +28,8 @@ class RequestHistory
     public const DECISION_APPROVED = 'approved';
     public const DECISION_DECLINED = 'declined';
 
+    private const DECISION_FIELDS = 'plugin_name, decision, decided_by, note, num_requests, ts_decided';
+
     /**
      * @var array<string, string[]|null> the plugins each login has requested, so the Marketplace catalogue checks
      * all of its plugins with one query
@@ -43,14 +45,16 @@ class RequestHistory
         string $login,
         int $requestTime,
         string $requestType = self::REQUEST_TYPE_TRIAL,
-        ?string $message = null
+        ?string $message = null,
+        ?string $displayName = null
     ): bool {
         $requestedAt = Date::factory($requestTime)->getDatetime();
 
         try {
             return $this->write(
-                'INSERT INTO ' . $this->getTable() . ' (plugin_name, login, ts_requested, request_type, message) VALUES (?, ?, ?, ?, ?)',
-                [$pluginName, $login, $requestedAt, $requestType, $message]
+                'INSERT INTO ' . $this->getTable()
+                . ' (plugin_name, login, ts_requested, request_type, message, display_name) VALUES (?, ?, ?, ?, ?, ?)',
+                [$pluginName, $login, $requestedAt, $requestType, $message, $displayName]
             );
         } catch (\Exception $e) {
             if (!Db::get()->isErrNo($e, Migration\Db::ERROR_CODE_UNKNOWN_COLUMN)) {
@@ -58,7 +62,7 @@ class RequestHistory
             }
         }
 
-        // until the 6.1.0-b1 update adds the columns, a request is stored as every request was before
+        // until the 6.1.0-b3 update adds the columns, a request is stored as every request was before
         return $this->write(
             'INSERT INTO ' . $this->getTable() . ' (plugin_name, login, ts_requested) VALUES (?, ?, ?)',
             [$pluginName, $login, $requestedAt]
@@ -71,7 +75,7 @@ class RequestHistory
      *
      * @param string $decision one of the DECISION_* constants
      * @param string|null $decidedBy the deciding super user, or null for a decision Matomo made itself
-     * @return Decision|null null when no request was pending or the 6.1.0-b1 update has not yet run
+     * @return Decision|null null when no request was pending or the 6.1.0-b3 update has not yet run
      */
     public function addDecision(string $pluginName, string $decision, ?string $decidedBy, ?string $note, int $decisionTime): ?Decision
     {
@@ -184,26 +188,55 @@ class RequestHistory
     }
 
     /**
-     * Returns one page of decisions, newest first
+     * Names each plugin as the Marketplace does, else as the Marketplace did when the plugin was last requested, as
+     * its cached lists may not hold the plugin, else by its plugin name
+     *
+     * @param string[] $pluginNames
+     * @param array<string, array<string, mixed>> $pluginInfos the Marketplace's infos keyed by plugin name
+     * @return array<string, string> keyed by plugin name
+     */
+    public function getDisplayNames(array $pluginNames, array $pluginInfos): array
+    {
+        $displayNames = [];
+        foreach ($pluginNames as $pluginName) {
+            if (($pluginInfos[$pluginName]['displayName'] ?? '') !== '') {
+                $displayNames[$pluginName] = (string) $pluginInfos[$pluginName]['displayName'];
+            }
+        }
+
+        $unnamed = array_values(array_unique(array_diff($pluginNames, array_keys($displayNames))));
+        $storedNames = [];
+        if ($unnamed !== []) {
+            $table = $this->getTable();
+            $storedNames = array_column($this->readDecisionAware(
+                'SELECT r.plugin_name, r.display_name FROM ' . $table . ' r'
+                . ' WHERE r.idrequest IN (SELECT MAX(l.idrequest) FROM ' . $table . ' l'
+                . ' WHERE l.plugin_name IN (' . Common::getSqlStringFieldsArray($unnamed) . ') AND l.display_name IS NOT NULL'
+                . ' GROUP BY l.plugin_name)',
+                $unnamed
+            ), 'display_name', 'plugin_name');
+        }
+
+        foreach ($unnamed as $pluginName) {
+            $displayNames[$pluginName] = $storedNames[$pluginName] ?? $pluginName;
+        }
+
+        return $displayNames;
+    }
+
+    /**
+     * Returns all decisions, newest first
      *
      * @return list<array{plugin_name: string, decision: string, decided_by: string|null, note: string|null,
      *                    num_requests: int|string, ts_decided: string}>
      */
-    public function getDecisions(int $offset, int $limit): array
+    public function getDecisions(): array
     {
         return $this->readDecisionAware(
-            'SELECT plugin_name, decision, decided_by, note, num_requests, ts_decided'
-            . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
-            . ' ORDER BY ts_decided DESC, iddecision DESC LIMIT ' . $offset . ', ' . $limit,
+            'SELECT ' . self::DECISION_FIELDS . ' FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME)
+            . ' ORDER BY ts_decided DESC, iddecision DESC',
             []
         );
-    }
-
-    public function getNumDecisions(): int
-    {
-        $rows = $this->readDecisionAware('SELECT COUNT(*) AS num FROM ' . Common::prefixTable(self::DECISION_TABLE_NAME), []);
-
-        return (int) ($rows[0]['num'] ?? 0);
     }
 
     /**
@@ -322,7 +355,7 @@ class RequestHistory
     }
 
     /**
-     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.1.0-b1 update has run
+     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.1.0-b3 update has run
      */
     public function hasPendingRequests(string $pluginName): bool
     {
@@ -434,7 +467,7 @@ class RequestHistory
     }
 
     /**
-     * Reads nothing until the 6.1.0-b1 update has added the decisions
+     * Reads nothing until the 6.1.0-b3 update has added the decisions
      *
      * @param list<mixed> $bind
      * @return list<array<string, mixed>>

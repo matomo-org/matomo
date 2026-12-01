@@ -49,7 +49,7 @@ class PluginRequestDecidedEmailTest extends IntegrationTestCase
 
         self::assertSame('Your request for the Premium Plugin plugin was declined', $email->getSubject());
         self::assertStringContainsString('Your request for the Premium Plugin plugin was declined.', $body);
-        self::assertStringContainsString('The Super User added this message:', $body);
+        self::assertStringContainsString('The superuser added this message:', $body);
         self::assertStringContainsString('Not this year &lt;b&gt;sorry&lt;/b&gt;<br />', $body);
         self::assertStringContainsString('index.php?module=UsersManager&action=userSettings', html_entity_decode($body));
         self::assertStringContainsString('>Unsubscribe</a> from emails about your plugin requests in your personal settings.', $body);
@@ -59,7 +59,7 @@ class PluginRequestDecidedEmailTest extends IntegrationTestCase
     {
         $email = new PluginRequestDecidedEmail('some.user', 'some.user@example.org', 'PremiumPlugin', 'Premium Plugin', RequestHistory::DECISION_DECLINED);
 
-        self::assertStringNotContainsString('The Super User added this message:', $email->getBodyHtml());
+        self::assertStringNotContainsString('The superuser added this message:', $email->getBodyHtml());
     }
 
     public function testAnApprovedRequestSaysSo(): void

@@ -28,7 +28,9 @@ class Menu extends \Piwik\Plugin\Menu
             );
         }
 
-        if (!Piwik::isUserIsAnonymous() && StaticContainer::get(PluginTrialService::class)->isEnabled()) {
+        $isPluginRequestsEnabled = !Piwik::isUserIsAnonymous() && StaticContainer::get(PluginTrialService::class)->isEnabled();
+
+        if ($isPluginRequestsEnabled && !Piwik::hasUserSuperUserAccess()) {
             $menu->addPersonalItem('Marketplace_ManageRequests', $this->urlForAction('manageRequests', $idSiteParameter), 30);
         }
 
@@ -43,6 +45,9 @@ class Menu extends \Piwik\Plugin\Menu
                 $this->urlForAction('subscriptionOverview', $idSiteParameter),
                 20
             );
+            if ($isPluginRequestsEnabled) {
+                $menu->addPluginItem('Marketplace_ManageRequests', $this->urlForAction('manageRequests', $idSiteParameter), 30);
+            }
         }
     }
 }
