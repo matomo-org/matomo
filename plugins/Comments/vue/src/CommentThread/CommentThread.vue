@@ -238,6 +238,8 @@ export interface ThreadState {
   highlightedId: number|null;
   items: Record<number, { focus: () => void }>;
   replyCounter: number;
+  // increases with each (re)load: responses of an older load are ignored
+  loadGeneration: number;
 }
 
 let threadCounter = 0;
@@ -291,6 +293,7 @@ export default defineComponent({
       highlightedId: null,
       items: {},
       replyCounter: threadCounter * 1000,
+      loadGeneration: 0,
     };
   },
   created() {
@@ -361,14 +364,22 @@ export default defineComponent({
       });
     },
     load(): Promise<void> {
+      this.loadGeneration += 1;
+      const generation = this.loadGeneration;
       this.isLoading = !this.thread;
       this.loadError = '';
       return fetchThread(this.reference, this.sort).then((thread) => {
-        this.thread = thread;
+        if (generation === this.loadGeneration) {
+          this.thread = thread;
+        }
       }).catch((error) => {
-        this.loadError = errorMessage(error);
+        if (generation === this.loadGeneration) {
+          this.loadError = errorMessage(error);
+        }
       }).finally(() => {
-        this.isLoading = false;
+        if (generation === this.loadGeneration) {
+          this.isLoading = false;
+        }
       });
     },
     loadMore(): Promise<void> {
@@ -377,7 +388,11 @@ export default defineComponent({
         return Promise.resolve();
       }
       this.isLoadingMore = true;
+      const generation = this.loadGeneration;
       return fetchThread(this.reference, this.sort, thread.nextCursor).then((next) => {
+        if (generation !== this.loadGeneration) {
+          return;
+        }
         const known = new Set(thread.comments.map((comment) => comment.id));
         thread.comments.push(...next.comments.filter((comment) => !known.has(comment.id)));
         thread.hasMore = next.hasMore;

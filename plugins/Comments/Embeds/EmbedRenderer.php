@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Piwik\Plugins\Comments\Embeds;
 
 use Piwik\API\Request;
+use Piwik\Context;
 use Piwik\DataTable;
 use Piwik\NumberFormatter;
 use Piwik\Period\Factory as PeriodFactory;
@@ -197,7 +198,9 @@ class EmbedRenderer
     private function fetch(int $idSite, array $embed, string $period, string $date, array $extra)
     {
         $parameters = is_array($embed['parameters'] ?? null) ? $embed['parameters'] : [];
-        $processed = Request::processRequest('API.getProcessedReport', array_merge($parameters, [
+        // the report request inside API.getProcessedReport reads the current request's parameters: the stored segment
+        // (also when empty) must win over a segment of the page the comment is viewed on
+        $processed = Context::executeWithQueryParameters(['segment' => (string) $embed['segment']], static fn () => Request::processRequest('API.getProcessedReport', array_merge($parameters, [
             'idSite' => $idSite,
             'period' => $period,
             'date' => $date,
@@ -208,7 +211,7 @@ class EmbedRenderer
             'showTimer' => 0,
             'hideMetricsDoc' => 1,
             'disable_queued_filters' => 0,
-        ], $extra), []);
+        ], $extra), []));
 
         $data = is_array($processed) ? ($processed['reportData'] ?? null) : null;
 

@@ -335,10 +335,12 @@ class API extends \Piwik\Plugin\API
         if (strtoupper((string) $method) !== 'POST') {
             throw new \Exception(Piwik::translate('Comments_ErrorPostRequired'));
         }
-        // a browser session's token must come in the POST body, also when this call is nested in another request
-        // (a bulk request is a "get" method, for which core accepts the session token in the URL)
+        // A browser session's token must come in the POST body, also when this call is nested in another request (a
+        // bulk request is a "get" method, for which core accepts the session token in the URL). Nested calls copy
+        // their parameters into $_GET and $_POST, so the untouched query string of the HTTP request decides.
+        parse_str((string) ($_SERVER['QUERY_STRING'] ?? ''), $query);
         $token = StaticContainer::get(AuthenticationToken::class);
-        if ($token->isSessionToken() && !$token->wasTokenAuthProvidedSecurely()) {
+        if (isset($query['token_auth']) && (!empty($query['force_api_session']) || $token->isSessionToken() || !$token->wasTokenAuthProvidedSecurely())) {
             throw new \Exception(Piwik::translate('Comments_ErrorPostRequired'));
         }
     }

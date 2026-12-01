@@ -108,7 +108,8 @@ class ReactionDao
     public function cleanUpDeletedSitesAndUsers(): void
     {
         Db::query('DELETE r FROM ' . $this->table() . ' r LEFT JOIN ' . Common::prefixTable(CommentDao::TABLE) . ' c ON c.idcomment = r.idcomment WHERE c.idcomment IS NULL');
-        Db::query('DELETE r FROM ' . $this->table() . ' r LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = r.login WHERE u.login IS NULL');
+        Db::query('DELETE r FROM ' . $this->table() . ' r LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = r.login
+                    WHERE u.login IS NULL OR u.date_registered > r.created_at');
     }
 
     private function table(): string

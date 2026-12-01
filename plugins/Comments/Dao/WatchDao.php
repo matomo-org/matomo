@@ -113,7 +113,8 @@ class WatchDao
     public function cleanUpDeletedSitesAndUsers(): void
     {
         Db::query('DELETE w FROM ' . $this->table() . ' w LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = w.idsite WHERE s.idsite IS NULL');
-        Db::query('DELETE w FROM ' . $this->table() . ' w LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = w.login WHERE u.login IS NULL');
+        Db::query('DELETE w FROM ' . $this->table() . ' w LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = w.login
+                    WHERE u.login IS NULL OR u.date_registered > w.created_at');
     }
 
     private function table(): string

@@ -182,12 +182,14 @@ class CommentDao
 
     /**
      * Applies the deletions that happened while the plugin was deactivated (it then gets no events): comments of
-     * deleted websites go, comments of deleted users lose their login.
+     * deleted websites go, comments of deleted users lose their login. A user registered after a comment was written
+     * can't be its author: the login was deleted and created again meanwhile.
      */
     public function cleanUpDeletedSitesAndUsers(): void
     {
         Db::query('DELETE c FROM ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = c.idsite WHERE s.idsite IS NULL');
-        Db::query('UPDATE ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('user') . " u ON u.login = c.login SET c.login = '' WHERE c.login <> '' AND u.login IS NULL");
+        Db::query('UPDATE ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('user') . " u ON u.login = c.login SET c.login = ''
+                    WHERE c.login <> '' AND (u.login IS NULL OR u.date_registered > c.created_at)");
     }
 
     private function table(): string

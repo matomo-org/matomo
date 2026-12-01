@@ -103,6 +103,27 @@ class LifecycleTest extends CommentsTestCase
         $this->assertNotContains('2', $this->column('comment_watch', 'idsite'));
     }
 
+    public function testALoginDeletedAndCreatedAgainWhileThePluginWasDeactivatedDoesNotInheritComments(): void
+    {
+        $this->as('deleted');
+        $comment = $this->addComment('written by the first account');
+        $this->api->toggleReaction(1, $comment['id'], 'eyes');
+        Db::query('UPDATE ' . Common::prefixTable('comment') . " SET created_at = '2026-01-02 00:00:00'");
+        Db::query('UPDATE ' . Common::prefixTable('comment_reaction') . " SET created_at = '2026-01-02 00:00:00'");
+        Db::query('UPDATE ' . Common::prefixTable('comment_watch') . " SET created_at = '2026-01-02 00:00:00'");
+        // deactivated: deleted and created again, the plugin gets no events
+        $model = new UsersModel();
+        $model->deleteUser('deleted');
+        $model->addUser('deleted', password_hash('x', PASSWORD_DEFAULT), 'second@example.invalid', '2026-06-01 00:00:00');
+        $model->addUserAccess('deleted', 'view', [1]);
+
+        (new Comments())->activate();
+
+        $this->assertSame([''], $this->column('comment', 'login'));
+        $this->assertSame([], $this->column('comment_reaction', 'login'));
+        $this->assertNotContains('deleted', $this->column('comment_watch', 'login'));
+    }
+
     public function testUninstallDropsTheTablesAndInstallCreatesThem(): void
     {
         $plugin = new Comments();

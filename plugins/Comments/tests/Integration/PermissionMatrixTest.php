@@ -151,6 +151,24 @@ class PermissionMatrixTest extends CommentsTestCase
         $this->assertTrue($this->api->setWatching(1, self::REF, 'obj-1', 0)['success']);
     }
 
+    public function testAWriteRejectsASessionTokenSentInTheUrlEvenWhenNested(): void
+    {
+        // e.g. a bulk request (a "get" method) carrying the browser session's token in its URL; nested calls copy
+        // their parameters into $_POST, so only the raw query string shows where the token came from
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['QUERY_STRING'] = 'module=API&method=API.getBulkRequest&token_auth=abc&force_api_session=1';
+        $_POST['token_auth'] = 'abc';
+        try {
+            $this->addComment('via a URL token');
+            $this->fail('A write with the session token in the URL succeeded');
+        } catch (\Exception $e) {
+            $this->assertSame(Piwik::translate('Comments_ErrorPostRequired'), $e->getMessage());
+        } finally {
+            unset($_SERVER['QUERY_STRING'], $_POST['token_auth']);
+        }
+        $this->assertSame(0, $this->thread()['total']);
+    }
+
     private function can(callable $call): bool
     {
         try {

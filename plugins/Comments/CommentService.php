@@ -211,8 +211,9 @@ class CommentService
         $idComment = (int) $comment['idcomment'];
 
         $before = $this->parser->mentionedLogins((string) $comment['content']);
-        $updated = $this->commentDao->updateContent($idSite, $idComment, $content) ? $this->commentDao->get($idSite, $idComment) : null;
-        if ($updated === null) {
+        $this->commentDao->updateContent($idSite, $idComment, $content);
+        $updated = $this->commentDao->get($idSite, $idComment);
+        if ($updated === null || !empty($updated['deleted_at'])) {
             // deleted by someone else since it was loaded: no event, no email
             throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
         }

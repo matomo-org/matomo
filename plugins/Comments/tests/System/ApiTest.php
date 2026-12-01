@@ -75,6 +75,12 @@ class ApiTest extends SystemTestCase
                 'otherRequestParameters' => ['idComment' => CommentsUiFixture::COMMENT_WITH_EMBEDS, 'index' => 1],
                 'testSuffix' => 'table',
             ]],
+            // viewed on a page with a segment: the embed keeps its own (none), same values as without
+            ['Comments.getEmbed', $base + [
+                'segment' => 'browserCode==XX',
+                'otherRequestParameters' => ['idComment' => CommentsUiFixture::COMMENT_WITH_EMBEDS, 'index' => 0],
+                'testSuffix' => 'kpiOnSegmentedPage',
+            ]],
             ['Comments.getEmbed', $base + [
                 'otherRequestParameters' => ['idComment' => CommentsUiFixture::COMMENT_WITH_EMBEDS, 'index' => 2],
                 'testSuffix' => 'unavailable',
