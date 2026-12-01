@@ -52,7 +52,7 @@ class DefaultReportDate extends UserPreference
             !is_string($value)
             || (
                 !array_key_exists($value, $this->getSelectableDates(true))
-                && !preg_match('/^(last|previous)[0-9]+$/', $value)
+                && !preg_match('/^(last|previous)[0-9]+$/D', $value)
             )
         ) {
             throw new BadRequestException('Invalid default date');
