@@ -1,94 +1,7 @@
 parameters:
 	ignoreErrors:
-		-
-			message: '#^Instanceof between Piwik\\DataTable and Piwik\\DataTable\\Map will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: core/API/DataTableGenericFilter.php
 
-		-
-			message: '#^Instanceof between Piwik\\Plugin\\ProcessedMetric and Piwik\\Plugin\\ProcessedMetric will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: core/API/DataTableGenericFilter.php
 
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: core/API/DataTableGenericFilter.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: core/API/DataTableManipulator.php
-
-		-
-			message: '#^Instanceof between Piwik\\DataTable and Piwik\\DataTable will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: core/API/DataTableManipulator.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: core/API/DataTableManipulator/Flattener.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between Piwik\\DataTable and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/API/DataTableManipulator/Flattener.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/DataTableManipulator/LabelFilter.php
-
-		-
-			message: '#^Call to an undefined method Piwik\\DataTable\\DataTableInterface\:\:getRows\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: core/API/DataTableManipulator/ReportTotalsCalculator.php
-
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: core/API/DataTableManipulator/ReportTotalsCalculator.php
-
-		-
-			message: '#^Property Piwik\\API\\DataTableManipulator\\ReportTotalsCalculator\:\:\$report \(Piwik\\Plugin\\Report\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/API/DataTableManipulator/ReportTotalsCalculator.php
-
-		-
-			message: '#^Parameter \#1 \$dataTable of method Piwik\\API\\DataTableManipulator\\Flattener\:\:flatten\(\) expects Piwik\\DataTable, Piwik\\DataTable\\DataTableInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/DataTablePostProcessor.php
-
-		-
-			message: '#^Parameter \#1 \$table of method Piwik\\API\\DataTableGenericFilter\:\:filter\(\) expects Piwik\\DataTable, Piwik\\DataTable\\DataTableInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/DataTablePostProcessor.php
-
-		-
-			message: '#^Parameter \#1 \$table of method Piwik\\API\\DataTableManipulator\\ReportTotalsCalculator\:\:calculate\(\) expects Piwik\\DataTable, Piwik\\DataTable\\DataTableInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/DataTablePostProcessor.php
-
-		-
-			message: '#^Parameter \#2 \$dataTable of method Piwik\\API\\DataTableManipulator\\LabelFilter\:\:filter\(\) expects Piwik\\DataTable, Piwik\\DataTable\\DataTableInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/DataTablePostProcessor.php
 
 		-
 			message: '#^Call to an undefined method ReflectionType\:\:getName\(\)\.$#'
@@ -114,27 +27,10 @@ parameters:
 			count: 1
 			path: core/API/Request.php
 
-		-
-			message: '#^Parameter \#2 \$columnToFilter of class Piwik\\DataTable\\Filter\\Pattern constructor expects string, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/API/ResponseBuilder.php
-
-		-
-			message: '#^Property Piwik\\API\\ResponseBuilder\:\:\$outputFormat is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: core/API/ResponseBuilder.php
 
 
 
 
-
-		-
-			message: '#^Property Piwik\\Archive\\ArchivePurger\:\:\$today is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: core/Archive/ArchivePurger.php
 
 		-
 			message: '#^Parameter \#3 \$archiveIdsFlipped of method Piwik\\Archive\\ArchiveState\:\:checkArchiveStates\(\) expects array\<string, array\<int, bool\>\>, array\<string, array\<int, \(int\|string\)\>\> given\.$#'
@@ -142,17 +38,7 @@ parameters:
 			count: 1
 			path: core/Archive/ArchiveState.php
 
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: core/Archive/DataTableFactory.php
 
-		-
-			message: '#^Strict comparison using \=\=\= between array and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/Archive/DataTableFactory.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
@@ -567,12 +453,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: core/DataTable/Filter/ColumnCallbackDeleteRow.php
-
-		-
-			message: '#^Property Piwik\\DataTable\\Filter\\Pattern\:\:\$columnToFilter \(array\|string\) is never assigned array so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: core/DataTable/Filter/Pattern.php
 
 		-
 			message: '#^Property Piwik\\DataTable\\Filter\\Pattern\:\:\$patternToSearch is never read, only written\.$#'
@@ -1233,12 +1113,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: core/Session/SessionAuth.php
-
-		-
-			message: '#^Method Piwik\\Settings\\Plugin\\SystemSettings\:\:makeSettingManagedInConfigOnly\(\) should return Piwik\\Settings\\Plugin\\SystemSetting but returns Piwik\\Settings\\Plugin\\SystemConfigSetting\.$#'
-			identifier: return.type
-			count: 1
-			path: core/Settings/Plugin/SystemSettings.php
 
 		-
 			message: '#^Instanceof between Closure and Closure will always evaluate to true\.$#'
@@ -2181,18 +2055,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: plugins/BulkTracking/Tracker/Handler.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: plugins/Contents/RecordBuilders/ContentRecords.php
-
-		-
-			message: '#^Variable \$subLabel in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: plugins/Contents/RecordBuilders/ContentRecords.php
 
 		-
 			message: '#^Call to function property_exists\(\) with Piwik\\ViewDataTable\\Config and ''selectable_columns'' will always evaluate to true\.$#'

@@ -15,6 +15,7 @@ use Piwik\Exception\UnexpectedWebsiteFoundException;
 use Piwik\Piwik;
 use Piwik\Site;
 use Piwik\ProxyHttp;
+use Piwik\SettingsPiwik;
 use Piwik\Plugins\CoreHome\SystemSummary;
 use Piwik\Settings\Storage\Backend\PluginSettingsTable;
 
@@ -34,7 +35,21 @@ class CoreAdminHome extends \Piwik\Plugin
             'Translate.getClientSideTranslationKeys' => 'getClientSideTranslationKeys',
             'System.addSystemSummaryItems' => 'addSystemSummaryItems',
             'FrontController.modifyErrorPage' => 'onModifyErrorPage',
+            'Controller.triggerAdminNotifications' => 'onTriggerAdminNotifications',
         );
+    }
+
+    public function onTriggerAdminNotifications(): void
+    {
+        SmtpBasicAuthRetirementNotification::notifyIfNeeded();
+    }
+
+    /**
+     * Whether the general settings page shows the email server settings.
+     */
+    public static function areMailSettingsShownInUi(): bool
+    {
+        return Controller::isGeneralSettingsAdminEnabled() && !SettingsPiwik::isMultiServerEnvironment();
     }
 
     public function onModifyErrorPage(&$output, $exception)
@@ -222,6 +237,22 @@ class CoreAdminHome extends \Piwik\Plugin
         $translationKeys[] = 'General_GiveUsYourFeedback';
         $translationKeys[] = 'CoreAdminHome_CustomLogoFeedbackInfo';
         $translationKeys[] = 'CoreAdminHome_EmailServerSettings';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthAuthenticationHelp';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthCertificate';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthCertificateConfigured';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthCertificateNotConfigured';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthCertificateServerLocked';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthClientId';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthClientIdHelp';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthClientSecret';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthClientSecretHelp';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthClientSecretUsed';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthCredentialType';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthScope';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthScopeHelp';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthTokenUrl';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthTokenUrlHelp';
+        $translationKeys[] = 'CoreAdminHome_SmtpOAuthUsernameHelp';
         $translationKeys[] = 'General_UseSMTPServerForEmail';
         $translationKeys[] = 'General_SelectYesIfYouWantToSendEmailsViaServer';
         $translationKeys[] = 'General_SmtpServerAddress';

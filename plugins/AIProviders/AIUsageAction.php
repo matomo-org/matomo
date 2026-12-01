@@ -50,10 +50,20 @@ final class AIUsageAction
     }
 
     /**
+     * The JSON API entity-decodes every string it returns, once and with these flags
+     * ({@see \Piwik\DataTable\Renderer\Json}), so the URL must also be safe in that form: an
+     * accepted `javascript&#58;` would otherwise reach the browser as `javascript:`.
+     */
+    private static function isSupportedUrl(string $url): bool
+    {
+        return self::isSupportedForm($url) && self::isSupportedForm(html_entity_decode($url, ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
      * Whitespace and control characters are refused anywhere because browsers strip them before
      * parsing, which would turn `java\tscript:` into a scheme or `/\t/host` into another host.
      */
-    private static function isSupportedUrl(string $url): bool
+    private static function isSupportedForm(string $url): bool
     {
         // Every check fails closed: preg_match() returns false on a PCRE error.
         if ($url === '' || preg_match('/[\x00-\x20\x7F]/', $url) !== 0) {
