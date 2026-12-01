@@ -511,6 +511,29 @@ class DbTest extends IntegrationTestCase
         $this->assertEquals(array(), $val);
     }
 
+    public function testConnectDropsTheExceptionOfTheConnectCall(): void
+    {
+        $config = Config::getInstance();
+        $databaseConfig = $config->database;
+
+        // nothing listens on this port
+        $config->database = array_merge($databaseConfig, [
+            'host' => '127.0.0.1',
+            'port' => 1,
+            'username' => 'someTrackerDbUser',
+        ]);
+
+        try {
+            Tracker\Db::connectPiwikTrackerDb();
+            $this->fail('The connection should have failed');
+        } catch (DbException $e) {
+            $this->assertNull($e->getPrevious());
+            $this->assertStringNotContainsString('someTrackerDbUser', $e->getTraceAsString());
+        } finally {
+            $config->database = $databaseConfig;
+        }
+    }
+
     public function testConnectionCollationDefault(): void
     {
         $config = Config::getInstance();

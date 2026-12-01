@@ -206,6 +206,11 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Passing help by writing a `<div class="inlineHelp">` into the `EnrichedHeadline` slot is no longer supported; use the `inline-help` attribute instead.
 * The conditional fallback definitions for functions and constants that every supported PHP version provides natively (`mysqli_set_charset()`, `file_get_contents()`, `utf8_encode()`, `utf8_decode()`, `fnmatch()`, the `Error` class, `PHP_INT_SIZE` and `PHP_INT_MAX`) have been removed from `libs/upgradephp/upgrade.php`, as has the `gzopen()` alias for builds whose zlib exposes only `gzopen64()`; `Piwik\Unzip` falls back to `PclZip` on such a build.
 
+## Matomo 5.14.4
+
+### Deprecations
+* `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
+
 ## Matomo 5.14.3
 
 ### New config.ini.php settings
