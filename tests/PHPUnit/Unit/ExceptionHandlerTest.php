@@ -81,8 +81,10 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
         Config::getInstance()->database['password'] = 'myTestDbPass';
         Config::getInstance()->mail['username'] = 'myTestSmtpUser';
         Config::getInstance()->mail['password'] = 'myTestSmtpPass';
+        Config::getInstance()->mail['oauth_client_secret'] = 'myTestOAuthSecret';
+        Config::getInstance()->mail['oauth_private_key_password'] = 'myTestKeyPass';
 
-        $credentials = 'myTestDbUser, myTestDbPass, myTestSmtpUser, myTestSmtpPass';
+        $credentials = 'myTestDbUser, myTestDbPass, myTestSmtpUser, myTestSmtpPass, myTestOAuthSecret, myTestKeyPass';
         $testMessage = 'Error in ' . PIWIK_DOCUMENT_ROOT . "/index.php containing myTestToken, myTestSalt, $credentials";
 
         $this->assertSame(
@@ -90,7 +92,8 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
             \Piwik\ExceptionHandler::redactForDisplay($testMessage)
         );
         $this->assertSame(
-            'Error in /index.php containing tokenauth, generalSalt, dbuser, dbpass, smtpuser, smtppass',
+            'Error in /index.php containing tokenauth, generalSalt, dbuser, dbpass, smtpuser, smtppass, '
+                . 'smtpoauthclientsecret, smtpoauthprivatekeypassword',
             \Piwik\ExceptionHandler::redactForDebugOutput($testMessage)
         );
     }
@@ -107,6 +110,8 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
         Config::getInstance()->database['password'] = 'myTestDbPass';
         Config::getInstance()->mail['username'] = 'myTestSmtpUser';
         Config::getInstance()->mail['password'] = 'myTestSmtpPass';
+        Config::getInstance()->mail['oauth_client_secret'] = 'myTestOAuthSecret';
+        Config::getInstance()->mail['oauth_private_key_password'] = 'myTestKeyPass';
 
         $this->assertSame($expected, \Piwik\ExceptionHandler::getMessageForResponse(new \Exception($message)));
         $this->assertSame($expected, \Piwik\ExceptionHandler::getMessageForResponse(new \PDOException($message)));
@@ -152,8 +157,10 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
                 'Error in /index.php containing tokenauth and generalSalt',
             ],
             'other text' => [
-                "Something failed for 'myTestDbUser', myTestDbPass, myTestSmtpUser and myTestSmtpPass.",
-                "Something failed for 'myTestDbUser', myTestDbPass, myTestSmtpUser and myTestSmtpPass.",
+                "Something failed for 'myTestDbUser', myTestDbPass, myTestSmtpUser, myTestSmtpPass, "
+                    . 'myTestOAuthSecret and myTestKeyPass.',
+                "Something failed for 'myTestDbUser', myTestDbPass, myTestSmtpUser, myTestSmtpPass, "
+                    . 'myTestOAuthSecret and myTestKeyPass.',
             ],
         ];
     }
