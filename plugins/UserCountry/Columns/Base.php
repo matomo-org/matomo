@@ -58,7 +58,7 @@ abstract class Base extends VisitDimension
      * still takes precedence.
      *
      * @param Action|null $action
-     * @return mixed|false
+     * @return mixed|false|null null clears a value nothing was detected for
      */
     protected function getLocationForExistingVisit(string $urlParamToOverride, Request $request, Visitor $visitor, $action)
     {
@@ -68,7 +68,11 @@ abstract class Base extends VisitDimension
             return $value;
         }
 
-        return $this->onNewVisit($request, $visitor, $action);
+        // nothing detected for this column clears it, rather than keeping the value detected from
+        // the IP it replaces: the visit is located as one that started with consent would be
+        $value = $this->onNewVisit($request, $visitor, $action);
+
+        return false === $value ? null : $value;
     }
 
     public function getRequiredVisitFields()

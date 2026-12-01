@@ -48,6 +48,9 @@ class LocationConsentTest extends IntegrationTestCase
         '192.168.0.0' => ['Masked city', 'de'],
         '10.20.30.40' => ['Other full city', 'it'],
         '10.20.0.0' => ['Other masked city', 'at'],
+        // a location database that knows only the country of the full IP, as city databases often do
+        '172.16.5.6' => [null, 'es'],
+        '172.16.0.0' => ['Third masked city', 'pt'],
     ];
 
     /** @var int */
@@ -81,6 +84,10 @@ class LocationConsentTest extends IntegrationTestCase
             public function getLocation($info)
             {
                 [$city, $country] = $this->byIp[$info['ip']] ?? ['Unknown city', 'xx'];
+
+                if (null === $city) {
+                    return [LocationProvider::COUNTRY_CODE_KEY => $country];
+                }
 
                 return [
                     LocationProvider::CITY_NAME_KEY => $city,
@@ -217,6 +224,42 @@ class LocationConsentTest extends IntegrationTestCase
         $this->trackPageView('1', 'other', self::IP);
 
         $this->assertVisits([['192.168.0.0', 'Masked city'], [self::IP, 'Full city']]);
+    }
+
+    /**
+     * @return iterable<string, array{0: ?string}>
+     */
+    public function getCountryOnlyCases(): iterable
+    {
+        yield 'consent on the arrival page' => [null];
+        yield 'consent from the first request' => ['1'];
+    }
+
+    /**
+     * Where the location database knows only the country of the IP consent brings into a visit,
+     * the rest of the location detected from the masked IP is not kept alongside it: the visit is
+     * located as one that started with consent would be, and does not mix two locations.
+     *
+     * @dataProvider getCountryOnlyCases
+     */
+    public function testAVisitLocatedAgainKeepsNothingOfTheLocationItReplaced(?string $firstConsent): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $useStoredIp = true);
+
+        $this->trackPageView($firstConsent, 'landing', '172.16.5.6');
+        $this->trackPageView('1', 'landing', '172.16.5.6');
+
+        $row = Db::fetchRow(
+            'SELECT location_ip, location_country, location_region, location_city, location_latitude, location_longitude FROM '
+            . Common::prefixTable('log_visit') . ' WHERE idsite = ?',
+            [$this->idSite]
+        );
+
+        $this->assertSame('172.16.5.6', IPUtils::binaryToStringIP($row['location_ip']));
+        $this->assertSame(
+            ['es', null, null, null, null],
+            [$row['location_country'], $row['location_region'], $row['location_city'], $row['location_latitude'], $row['location_longitude']]
+        );
     }
 
     /**
