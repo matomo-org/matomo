@@ -888,6 +888,22 @@ class ModelTest extends IntegrationTestCase
         self::assertNotEmpty($invalidations[1]['process_id']);
     }
 
+    public function testStartArchiveSetsTsStartedFromPhpTime()
+    {
+        Date::$now = strtotime('2020-03-03 04:00:00');
+
+        $this->insertInvalidations([
+            ['idsite' => 1, 'date1' => '2020-02-03', 'date2' => '2020-02-03', 'period' => Day::PERIOD_ID, 'name' => 'done'],
+        ]);
+
+        $invalidation = Db::fetchRow("SELECT * FROM " . Common::prefixTable('archive_invalidations'));
+
+        self::assertTrue($this->model->startArchive($invalidation));
+
+        $tsStarted = Db::fetchOne("SELECT ts_started FROM " . Common::prefixTable('archive_invalidations'));
+        self::assertEquals('2020-03-03 04:00:00', $tsStarted);
+    }
+
     public function testGetInvalidationsInProgress()
     {
         $this->insertInvalidations([

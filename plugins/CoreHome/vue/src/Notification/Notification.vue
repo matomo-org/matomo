@@ -27,8 +27,9 @@
                 data-dismiss="alert"
                 v-if="canClose"
                 v-on:click="closeNotification($event)"
+                :aria-label="translate('General_Close')"
               >
-                &times;
+                <span class="icon-close" aria-hidden="true"></span>
               </button>
               <strong v-if="title">{{ title }}</strong>
               <!-- ng-transclude causes directive child elements to be added here -->
