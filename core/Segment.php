@@ -482,6 +482,12 @@ class Segment
 
         if ($matchType == SegmentExpression::MATCH_IDVISIT_NOT_IN) {
             $segmentObj = new Segment($value, $this->idSites);
+            if (
+                strlen($value) > self::SEGMENT_TRUNCATE_LIMIT
+                && $segmentObj->getString() === substr($value, 0, self::SEGMENT_TRUNCATE_LIMIT)
+            ) {
+                throw new Exception('The segment is too long.');
+            }
 
             $select = 'log_visit.idvisit';
             $from = 'log_visit';
