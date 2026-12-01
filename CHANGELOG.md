@@ -208,6 +208,9 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 5.14.4
 
+### New APIs
+* New `Piwik\Notification::$expiresAt`: a Unix timestamp from which the notification is no longer shown.
+
 ### Deprecations
 * `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
 
