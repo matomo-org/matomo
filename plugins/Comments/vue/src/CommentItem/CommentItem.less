@@ -1,0 +1,253 @@
+.commentItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px;
+  border-radius: 6px;
+  transition: background-color 0.6s ease-out;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid @theme-color-focus-ring;
+    outline-offset: 2px;
+  }
+
+  &--highlighted {
+    background: @theme-color-background-tinyContrast;
+  }
+
+  &__avatar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: @theme-color-background-contrast;
+    color: @theme-color-text;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &--reply &__avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  &__avatar--deleted {
+    border: 1px dashed @theme-color-border;
+    background: transparent;
+    color: @theme-color-text-lighter;
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 2px;
+  }
+
+  &__author {
+    font-weight: 600;
+    color: @theme-color-text;
+    overflow-wrap: anywhere;
+  }
+
+  &__author--deleted {
+    font-style: italic;
+    font-weight: normal;
+    color: @theme-color-text-light;
+  }
+
+  &__time,
+  &__edited {
+    font-size: 12px;
+    color: @theme-color-text-lighter;
+  }
+
+  &__edited {
+    cursor: help;
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__content {
+    color: @theme-color-text;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+
+  &__link {
+    color: @theme-color-link;
+    text-decoration: underline;
+  }
+
+  &__mention {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: @theme-color-background-tinyContrast;
+    color: @theme-color-link;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__deletedText {
+    margin: 4px 0;
+    font-style: italic;
+    color: @theme-color-text-light;
+  }
+
+  &__embeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0 4px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 4px;
+  }
+
+  &__action {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: @theme-color-text-light;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      color: @theme-color-link;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__reactions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid @theme-color-border;
+    border-radius: 12px;
+    background: transparent;
+    color: @theme-color-text;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  &__reaction--mine {
+    border-color: @theme-color-link;
+    background: @theme-color-background-tinyContrast;
+  }
+
+  &__reactionCount {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__reactionPicker {
+    position: relative;
+    display: inline-block;
+  }
+
+  &__reactionMenu {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    bottom: 100%;
+    display: flex;
+    gap: 2px;
+    margin-bottom: 4px;
+    padding: 4px;
+    border: 1px solid @theme-color-border;
+    border-radius: 6px;
+    background: @theme-color-background-base;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &__reactionOption {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: @theme-color-background-tinyContrast;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__editor {
+    margin: 4px 0;
+  }
+
+  &__confirm {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commentItem {
+    transition: none;
+  }
+}
+
+// relative times change between runs of the screenshot tests
+.uiTest .commentItem__time {
+  visibility: hidden;
+}

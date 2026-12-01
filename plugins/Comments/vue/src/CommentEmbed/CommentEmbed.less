@@ -1,0 +1,169 @@
+.commentEmbed {
+  box-sizing: border-box;
+  flex: 0 1 260px;
+  min-width: 200px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid @theme-color-border;
+  border-radius: 6px;
+  background: @theme-color-background-base;
+
+  &--table {
+    flex-basis: 340px;
+  }
+
+  &--unavailable {
+    border-style: dashed;
+  }
+
+  &__loading {
+    min-height: 40px;
+  }
+
+  &__unavailable {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: @theme-color-text-light;
+    font-size: 13px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: @theme-color-background-tinyContrast;
+    color: @theme-color-link;
+  }
+
+  &__titles {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__report {
+    color: @theme-color-text;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__period {
+    color: @theme-color-text-lighter;
+    font-size: 12px;
+  }
+
+  &__open {
+    flex: 0 0 auto;
+    color: @theme-color-text-light;
+
+    &:hover {
+      color: @theme-color-link;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__metric {
+    display: block;
+    color: @theme-color-text-light;
+    font-size: 12px;
+  }
+
+  &__valueRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+
+  &__value {
+    color: @theme-color-text;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__change {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+  }
+
+  &__change--up {
+    color: @theme-color-success;
+  }
+
+  &__change--down {
+    color: @theme-color-danger;
+  }
+
+  &__change--flat {
+    color: @theme-color-text-light;
+  }
+
+  &__sparkline {
+    display: block;
+    margin-top: 6px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th {
+      padding: 4px 0;
+      border-bottom: 1px solid @theme-color-border;
+      color: @theme-color-text-light;
+      font-weight: normal;
+      text-align: start;
+    }
+
+    td {
+      padding: 4px 0;
+      border-bottom: 1px solid @theme-color-border;
+      color: @theme-color-text;
+    }
+  }
+
+  &__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__label {
+    padding-right: 8px !important;
+    overflow-wrap: anywhere;
+  }
+
+  &__number {
+    text-align: end !important;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    color: @theme-color-text-light !important;
+    font-style: italic;
+  }
+}

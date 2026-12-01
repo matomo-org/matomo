@@ -1,0 +1,142 @@
+.reportPicker {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid @theme-color-border;
+  border-radius: 6px;
+  background: @theme-color-background-base;
+
+  &__label {
+    display: block;
+    margin-bottom: 4px;
+    color: @theme-color-text-light;
+    font-size: 13px;
+  }
+
+  &__search,
+  &__date,
+  &__metric,
+  &__limit,
+  &__period {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid @theme-color-border;
+    border-radius: 4px;
+    background: @theme-color-background-base;
+    color: @theme-color-text;
+    font-size: 13px;
+  }
+
+  &__search {
+    width: 100%;
+  }
+
+  &__list {
+    max-height: 260px;
+    margin: 8px 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__item,
+  &__none {
+    margin: 0;
+    list-style: none;
+  }
+
+  &__none {
+    padding: 8px;
+    color: @theme-color-text-light;
+  }
+
+  &__choose {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: @theme-color-text;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: @theme-color-background-tinyContrast;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__reportName {
+    font-weight: 600;
+  }
+
+  &__category {
+    margin-left: auto;
+    color: @theme-color-text-lighter;
+    font-size: 12px;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: @theme-color-text;
+  }
+
+  &__typeBadge {
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: @theme-color-background-tinyContrast;
+    color: @theme-color-text-light;
+    font-size: 11px;
+    font-weight: normal;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+
+    > label {
+      min-width: 90px;
+      color: @theme-color-text-light;
+      font-size: 13px;
+    }
+  }
+
+  &__help {
+    color: @theme-color-text-lighter;
+    font-size: 12px;
+  }
+
+  &__checkbox {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    color: @theme-color-text !important;
+
+    input[type="checkbox"] {
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}

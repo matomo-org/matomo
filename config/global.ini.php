@@ -1364,6 +1364,7 @@ Plugins[] = Live
 Plugins[] = PrivacyManager
 Plugins[] = ImageGraph
 Plugins[] = Annotations
+Plugins[] = Comments
 Plugins[] = MobileMessaging
 Plugins[] = Overlay
 Plugins[] = SegmentEditor

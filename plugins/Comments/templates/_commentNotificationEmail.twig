@@ -1,0 +1,24 @@
+<p>{{ 'Comments_EmailGreeting'|translate(recipient) }}</p>
+
+<p>
+    {% if isMention %}
+        {{ 'Comments_EmailMentionIntro'|translate(author, referenceLabel, referenceTitle, siteName) }}
+    {% else %}
+        {{ 'Comments_EmailCommentIntro'|translate(author, referenceLabel, referenceTitle, siteName) }}
+    {% endif %}
+</p>
+
+{% if not isMention and parentAuthor is not null %}
+    <p>{{ 'Comments_EmailInReplyTo'|translate(parentAuthor) }}</p>
+{% endif %}
+
+<blockquote style="margin: 0 0 16px 0; padding: 8px 16px; border-left: 3px solid #d4d4d4; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere;">{{ excerpt }}</blockquote>
+
+<p>
+    <a href="{{ commentUrl }}" style="font-weight: bold;">{% if isMention %}{{ 'Comments_EmailViewAndReply'|translate }}{% else %}{{ 'Comments_EmailViewConversation'|translate }}{% endif %}</a>
+</p>
+
+<p style="color: #6b6b6b; font-size: 13px;">
+    {% if isMention %}{{ 'Comments_EmailMentionWatchNote'|translate }}{% else %}{{ 'Comments_EmailWatchNote'|translate }}{% endif %}<br/>
+    <a href="{{ unwatchUrl }}">{{ 'Comments_EmailStopWatching'|translate }}</a>
+</p>

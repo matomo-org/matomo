@@ -1,0 +1,587 @@
+<!--
+  Matomo - free/libre analytics platform
+
+  @link    https://matomo.org
+  @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+-->
+
+<template>
+  <section
+    class="commentThread card"
+    :aria-labelledby="headingId"
+  >
+    <div class="card-content">
+      <header class="commentThread__header">
+        <h3
+          :id="headingId"
+          class="commentThread__title"
+        >
+          <span
+            class="icon-annotation commentThread__titleIcon"
+            aria-hidden="true"
+          />
+          {{ translate('Comments_CommentsAndDiscussion') }}
+          <span
+            v-if="thread"
+            class="commentThread__count"
+            :title="translate('Comments_NumberOfComments', `${thread.total}`)"
+            :aria-label="translate('Comments_NumberOfComments', `${thread.total}`)"
+          >{{ thread.total }}</span>
+        </h3>
+        <div
+          v-if="thread"
+          class="commentThread__controls"
+        >
+          <label
+            class="commentThread__sortLabel"
+            :for="`${headingId}-sort`"
+          >{{ translate('Comments_Sort') }}</label>
+          <select
+            :id="`${headingId}-sort`"
+            class="browser-default commentThread__sort"
+            :value="sort"
+            @change="changeSort(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="oldest">{{ translate('Comments_OldestFirst') }}</option>
+            <option value="newest">{{ translate('Comments_NewestFirst') }}</option>
+          </select>
+          <button
+            type="button"
+            class="commentThread__watch"
+            :class="{ 'commentThread__watch--on': thread.watching }"
+            :aria-pressed="thread.watching ? 'true' : 'false'"
+            :aria-label="watchLabel"
+            :title="watchLabel"
+            :disabled="isChangingWatch"
+            @click="toggleWatching"
+          ><span
+            class="icon-notifications_on"
+            aria-hidden="true"
+          /></button>
+        </div>
+      </header>
+
+      <div
+        v-if="isLoading"
+        class="commentThread__loading"
+      >
+        <ActivityIndicator :loading="true" />
+      </div>
+
+      <div
+        v-else-if="loadError"
+        class="commentThread__error"
+      >
+        <Alert severity="danger">
+          {{ loadError }}
+          <button
+            type="button"
+            class="btn btn-flat commentThread__retry"
+            @click="load()"
+          >{{ translate('Comments_TryAgain') }}</button>
+        </Alert>
+      </div>
+
+      <template v-else-if="thread">
+        <p
+          v-if="!thread.comments.length"
+          class="commentThread__empty"
+        >{{ translate('Comments_EmptyState') }}</p>
+
+        <ol
+          v-else
+          class="commentThread__list"
+        >
+          <li
+            v-for="comment in thread.comments"
+            :key="comment.id"
+            class="commentThread__item"
+          >
+            <CommentItem
+              :ref="(el) => registerItem(comment.id, el)"
+              :comment="comment"
+              :reference="reference"
+              :is-highlighted="highlightedId === comment.id"
+              @reply="startReply"
+              @updated="replaceComment"
+              @deleted="removeComment"
+              @reactions="setReactions"
+            >
+              <ol
+                v-if="comment.replies.length"
+                class="commentThread__replies"
+              >
+                <li
+                  v-for="reply in comment.replies"
+                  :key="reply.id"
+                  class="commentThread__reply"
+                >
+                  <CommentItem
+                    :ref="(el) => registerItem(reply.id, el)"
+                    :comment="reply"
+                    :reference="reference"
+                    :is-reply="true"
+                    :is-highlighted="highlightedId === reply.id"
+                    @reply="startReply"
+                    @updated="replaceComment"
+                    @deleted="removeComment"
+                    @reactions="setReactions"
+                  />
+                </li>
+              </ol>
+              <div
+                v-if="replyTo && replyTo.threadId === comment.id"
+                class="commentThread__replyComposer"
+              >
+                <CommentComposer
+                  :key="replyTo.key"
+                  mode="reply"
+                  :reference="reference"
+                  :initial-text="replyTo.prefill"
+                  :initial-mentions="replyTo.mentions"
+                  :embed-defaults="embedDefaults"
+                  :aria-label="translate('Comments_ReplyLabel', replyTo.authorName)"
+                  :submit-label="translate('Comments_Reply')"
+                  :autofocus="true"
+                  :submit="postReply"
+                  @cancel="cancelReply"
+                />
+              </div>
+            </CommentItem>
+          </li>
+        </ol>
+
+        <div
+          v-if="thread.hasMore"
+          class="commentThread__more"
+        >
+          <button
+            type="button"
+            class="btn btn-outline commentThread__loadMore"
+            :disabled="isLoadingMore"
+            @click="loadMore()"
+          >{{ translate('Comments_LoadMore') }}</button>
+          <ActivityIndicator
+            v-if="isLoadingMore"
+            :loading="true"
+          />
+        </div>
+
+        <div class="commentThread__composer">
+          <span
+            v-if="currentInitials"
+            class="commentThread__avatar"
+            aria-hidden="true"
+          >{{ currentInitials }}</span>
+          <CommentComposer
+            ref="composer"
+            mode="comment"
+            :reference="reference"
+            :embed-defaults="embedDefaults"
+            :submit="postComment"
+          />
+        </div>
+      </template>
+    </div>
+  </section>
+</template>
+
+<script lang="ts">
+import { defineComponent, PropType } from 'vue';
+import {
+  ActivityIndicator,
+  Alert,
+  Matomo,
+  MatomoUrl,
+  NotificationsStore,
+  translate,
+} from 'CoreHome';
+import CommentItem from '../CommentItem/CommentItem.vue';
+import CommentComposer from '../CommentComposer/CommentComposer.vue';
+import {
+  addComment,
+  errorMessage,
+  fetchThread,
+  setWatching,
+} from '../api';
+import {
+  Comment,
+  EmbedDefaults,
+  EmbedInput,
+  Reaction,
+  Thread,
+  ThreadReference,
+} from '../types';
+
+// how many further pages are read to reach a comment a link points to
+const MAX_PAGES_FOR_DEEP_LINK = 10;
+const HIGHLIGHT_MS = 3000;
+
+export interface ReplyTarget {
+  threadId: number;
+  idParent: number;
+  prefill: string;
+  mentions: string[];
+  authorName: string;
+  key: number;
+}
+
+export interface ThreadState {
+  thread: Thread|null;
+  sort: 'oldest'|'newest';
+  isLoading: boolean;
+  isLoadingMore: boolean;
+  loadError: string;
+  isChangingWatch: boolean;
+  replyTo: ReplyTarget|null;
+  highlightedId: number|null;
+  items: Record<number, { focus: () => void }>;
+  replyCounter: number;
+}
+
+let threadCounter = 0;
+
+/**
+ * The conversation about one object: comments with their replies, reactions and attached reports, the composer, and
+ * the bell to watch it.
+ *
+ * Other plugins show it with `<CommentThread :site-id :reference-type :reference-id />`, imported from the Comments
+ * plugin. A link to `#comment-<id>` (or `comment=<id>` in the hash parameters) scrolls to that comment and highlights
+ * it.
+ */
+export default defineComponent({
+  props: {
+    siteId: {
+      type: [Number, String],
+      required: true,
+    },
+    referenceType: {
+      type: String,
+      required: true,
+    },
+    referenceId: {
+      type: [String, Number],
+      required: true,
+    },
+    // the period, date and segment the report picker starts with (for an insight: its data range)
+    embedDefaults: {
+      type: Object as PropType<EmbedDefaults>,
+      default: () => ({}),
+    },
+  },
+  components: {
+    ActivityIndicator,
+    Alert,
+    CommentComposer,
+    CommentItem,
+  },
+  data(): ThreadState {
+    threadCounter += 1;
+
+    return {
+      thread: null,
+      sort: 'oldest',
+      isLoading: true,
+      isLoadingMore: false,
+      loadError: '',
+      isChangingWatch: false,
+      replyTo: null,
+      highlightedId: null,
+      items: {},
+      replyCounter: threadCounter * 1000,
+    };
+  },
+  created() {
+    this.load().then(() => this.showLinkedComment());
+  },
+  watch: {
+    reference(newValue: ThreadReference, oldValue: ThreadReference) {
+      if (JSON.stringify(newValue) !== JSON.stringify(oldValue)) {
+        this.thread = null;
+        this.replyTo = null;
+        this.load();
+      }
+    },
+  },
+  computed: {
+    reference(): ThreadReference {
+      return {
+        siteId: parseInt(`${this.siteId}`, 10),
+        referenceType: this.referenceType,
+        referenceId: `${this.referenceId}`,
+      };
+    },
+    headingId(): string {
+      return `commentThread${this.reference.referenceType}${this.reference.referenceId}`.replace(/[^A-Za-z0-9_-]/g, '_');
+    },
+    watchLabel(): string {
+      return this.thread && this.thread.watching
+        ? translate('Comments_WatchingTooltip')
+        : translate('Comments_NotWatchingTooltip');
+    },
+    currentInitials(): string {
+      const login = `${Matomo.userLogin || ''}`;
+      if (!login) {
+        return '';
+      }
+      const local = login.split('@')[0] || login;
+      const words = local.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== '');
+      return ((words[0] || local).charAt(0) + (words[1] ? words[1].charAt(0) : '')).toUpperCase();
+    },
+  },
+  methods: {
+    translate,
+    registerItem(id: number, el: unknown) {
+      if (el) {
+        this.items[id] = el as { focus: () => void };
+      } else {
+        delete this.items[id];
+      }
+    },
+    showError(error: unknown) {
+      NotificationsStore.show({
+        message: errorMessage(error),
+        context: 'error',
+        type: 'toast',
+        id: 'commentsError',
+      });
+    },
+    load(): Promise<void> {
+      this.isLoading = !this.thread;
+      this.loadError = '';
+      return fetchThread(this.reference, this.sort).then((thread) => {
+        this.thread = thread;
+      }).catch((error) => {
+        this.loadError = errorMessage(error);
+      }).finally(() => {
+        this.isLoading = false;
+      });
+    },
+    loadMore(): Promise<void> {
+      const { thread } = this;
+      if (!thread || !thread.hasMore || thread.nextCursor === null) {
+        return Promise.resolve();
+      }
+      this.isLoadingMore = true;
+      return fetchThread(this.reference, this.sort, thread.nextCursor).then((next) => {
+        const known = new Set(thread.comments.map((comment) => comment.id));
+        thread.comments.push(...next.comments.filter((comment) => !known.has(comment.id)));
+        thread.hasMore = next.hasMore;
+        thread.nextCursor = next.nextCursor;
+        thread.total = next.total;
+      }).catch((error) => {
+        this.showError(error);
+      }).finally(() => {
+        this.isLoadingMore = false;
+      });
+    },
+    changeSort(sort: string) {
+      this.sort = sort === 'newest' ? 'newest' : 'oldest';
+      this.replyTo = null;
+      this.load();
+    },
+    linkedCommentId(): number|null {
+      const hashParam = parseInt(`${MatomoUrl.hashParsed.value.comment || ''}`, 10);
+      if (!Number.isNaN(hashParam) && hashParam > 0) {
+        return hashParam;
+      }
+      const match = /(?:^#|[#&])comment-(\d+)/.exec(window.location.hash);
+      return match ? parseInt(match[1], 10) : null;
+    },
+    contains(id: number): boolean {
+      return !!this.thread && this.thread.comments.some(
+        (comment) => comment.id === id || comment.replies.some((reply) => reply.id === id),
+      );
+    },
+    async showLinkedComment() {
+      const id = this.linkedCommentId();
+      if (!id || !this.thread) {
+        return;
+      }
+      let pages = 0;
+      while (!this.contains(id) && this.thread.hasMore && pages < MAX_PAGES_FOR_DEEP_LINK) {
+        // eslint-disable-next-line no-await-in-loop
+        await this.loadMore();
+        pages += 1;
+      }
+      if (!this.contains(id)) {
+        return;
+      }
+      this.$nextTick(() => {
+        const element = document.getElementById(`comment-${id}`);
+        if (element) {
+          element.scrollIntoView({ block: 'center' });
+          element.focus({ preventScroll: true });
+        }
+        this.highlight(id);
+      });
+    },
+    highlight(id: number) {
+      this.highlightedId = id;
+      setTimeout(() => {
+        if (this.highlightedId === id) {
+          this.highlightedId = null;
+        }
+      }, HIGHLIGHT_MS);
+    },
+    toggleWatching() {
+      if (!this.thread) {
+        return;
+      }
+      const watching = !this.thread.watching;
+      this.isChangingWatch = true;
+      setWatching(this.reference, watching).then(() => {
+        if (this.thread) {
+          this.thread.watching = watching;
+        }
+        NotificationsStore.show({
+          message: watching
+            ? translate('Comments_StartedWatching')
+            : translate('Comments_StoppedWatchingNotification'),
+          context: 'success',
+          type: 'toast',
+          id: 'commentsWatching',
+        });
+      }).catch((error) => {
+        this.showError(error);
+      }).finally(() => {
+        this.isChangingWatch = false;
+      });
+    },
+    postComment(text: string, embeds: EmbedInput[]): Promise<void> {
+      return addComment(this.reference, text, 0, embeds).then((result) => {
+        const { thread } = this;
+        if (!thread) {
+          return;
+        }
+        thread.total += 1;
+        // posting watches the conversation, unless the user stopped watching it on purpose
+        if (!thread.hasMore || this.sort === 'newest') {
+          if (this.sort === 'newest') {
+            thread.comments.unshift(result.comment);
+          } else {
+            thread.comments.push(result.comment);
+          }
+        }
+        this.reloadWatchState();
+        this.highlight(result.comment.id);
+      }).catch((error) => {
+        this.showError(error);
+        throw error;
+      });
+    },
+    startReply(target: Comment) {
+      const threadId = target.parentId || target.id;
+      const isOwnComment = target.isOwn;
+      const prefill = target.parentId && !isOwnComment && !target.author.isDeleted
+        ? `@${target.author.login} `
+        : '';
+      this.replyCounter += 1;
+      this.replyTo = {
+        threadId,
+        idParent: target.id,
+        prefill,
+        mentions: prefill ? [target.author.login] : [],
+        authorName: target.author.name,
+        key: this.replyCounter,
+      };
+    },
+    cancelReply() {
+      const threadId = this.replyTo ? this.replyTo.threadId : null;
+      this.replyTo = null;
+      if (threadId) {
+        this.$nextTick(() => this.items[threadId]?.focus());
+      }
+    },
+    postReply(text: string, embeds: EmbedInput[]): Promise<void> {
+      const target = this.replyTo;
+      if (!target) {
+        return Promise.resolve();
+      }
+      return addComment(this.reference, text, target.idParent, embeds).then((result) => {
+        const parent = this.thread?.comments.find((comment) => comment.id === target.threadId);
+        if (parent && this.thread) {
+          parent.replies.push(result.comment);
+          this.thread.total += 1;
+        }
+        this.replyTo = null;
+        this.reloadWatchState();
+        this.highlight(result.comment.id);
+        this.$nextTick(() => this.items[result.comment.id]?.focus());
+      }).catch((error) => {
+        this.showError(error);
+        throw error;
+      });
+    },
+    reloadWatchState() {
+      fetchThread(this.reference, this.sort).then((fresh) => {
+        if (this.thread) {
+          this.thread.watching = fresh.watching;
+          this.thread.total = fresh.total;
+        }
+      }).catch(() => {
+        // the thread itself is up to date
+      });
+    },
+    findComment(id: number): { comment: Comment, list: Comment[], parent: Comment|null }|null {
+      if (!this.thread) {
+        return null;
+      }
+      for (let i = 0; i < this.thread.comments.length; i += 1) {
+        const comment = this.thread.comments[i];
+        if (comment.id === id) {
+          return { comment, list: this.thread.comments, parent: null };
+        }
+        const reply = comment.replies.find((candidate) => candidate.id === id);
+        if (reply) {
+          return { comment: reply, list: comment.replies, parent: comment };
+        }
+      }
+      return null;
+    },
+    replaceComment(updated: Comment) {
+      const found = this.findComment(updated.id);
+      if (found) {
+        Object.assign(found.comment, { ...updated, replies: found.comment.replies });
+      }
+    },
+    setReactions(id: number, reactions: Reaction[]) {
+      const found = this.findComment(id);
+      if (found) {
+        found.comment.reactions = reactions;
+      }
+    },
+    removeComment(id: number) {
+      const found = this.findComment(id);
+      if (!found || !this.thread) {
+        return;
+      }
+      this.thread.total = Math.max(0, this.thread.total - 1);
+      const { comment, list, parent } = found;
+      if (!parent && comment.replies.length) {
+        // the replies keep their context: "This comment was deleted"
+        Object.assign(comment, {
+          isDeleted: true,
+          canEdit: false,
+          canDelete: false,
+          canReact: false,
+          canReply: false,
+          contentParts: [],
+          embeds: [],
+          reactions: [],
+        });
+      } else {
+        list.splice(list.indexOf(comment), 1);
+        // a deleted top-level comment whose last reply goes is not shown either
+        if (parent && parent.isDeleted && !parent.replies.length) {
+          this.thread.comments.splice(this.thread.comments.indexOf(parent), 1);
+        }
+      }
+      if (this.replyTo && this.replyTo.idParent === id) {
+        this.replyTo = null;
+      }
+      this.$nextTick(() => (this.$refs.composer as { focus?: () => void }|undefined)?.focus?.());
+    },
+  },
+});
+</script>

@@ -1,0 +1,152 @@
+.commentThread {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: @theme-color-text;
+  }
+
+  &__titleIcon {
+    color: @theme-color-text-light;
+  }
+
+  &__count {
+    display: inline-block;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 11px;
+    background: @theme-color-background-tinyContrast;
+    color: @theme-color-text-light;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__sortLabel {
+    font-size: 13px;
+    color: @theme-color-text-light;
+  }
+
+  &__sort {
+    height: 30px;
+    padding: 0 6px;
+    border: 1px solid @theme-color-border;
+    border-radius: 4px;
+    background: @theme-color-background-base;
+    color: @theme-color-text;
+    font-size: 13px;
+  }
+
+  &__watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid @theme-color-border;
+    border-radius: 50%;
+    background: transparent;
+    color: @theme-color-text-lighter;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  &__watch--on {
+    border-color: @theme-color-link;
+    background: @theme-color-background-tinyContrast;
+    color: @theme-color-link;
+  }
+
+  &__loading,
+  &__more {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 16px;
+  }
+
+  &__empty {
+    margin: 8px 0 16px;
+    color: @theme-color-text-light;
+  }
+
+  &__list,
+  &__replies {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    margin: 0 0 16px;
+    list-style: none;
+  }
+
+  &__replies {
+    margin-top: 12px;
+    padding-left: 12px;
+    border-left: 2px solid @theme-color-border;
+  }
+
+  &__reply {
+    margin: 0 0 12px;
+    list-style: none;
+  }
+
+  &__replyComposer {
+    margin-top: 8px;
+  }
+
+  &__composer {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid @theme-color-border;
+
+    .commentComposer {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  &__avatar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: @theme-color-link;
+    color: @theme-color-background-base;
+    font-size: 12px;
+    font-weight: 600;
+  }
+}

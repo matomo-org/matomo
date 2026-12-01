@@ -1,0 +1,212 @@
+// the text area is transparent over a copy of its text that highlights mentions like chips: both must lay out the
+// text the same way
+@comment-composer-font-size: 14px;
+@comment-composer-line-height: 20px;
+@comment-composer-padding: 8px 10px;
+
+.commentComposer {
+  &__field {
+    position: relative;
+    border: 1px solid @theme-color-border;
+    border-radius: 6px;
+    background: @theme-color-background-base;
+
+    &:focus-within {
+      border-color: @theme-color-link;
+      box-shadow: 0 0 0 1px @theme-color-link;
+    }
+  }
+
+  &__backdrop,
+  &__textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: @comment-composer-padding;
+    border: 0;
+    font-family: inherit;
+    font-size: @comment-composer-font-size;
+    line-height: @comment-composer-line-height;
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+
+  &__backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+  }
+
+  &__mention {
+    border-radius: 3px;
+    background: @theme-color-background-tinyContrast;
+    box-shadow: 0 0 0 1px @theme-color-border;
+  }
+
+  &__textarea {
+    position: relative;
+    display: block;
+    min-height: 60px;
+    max-height: 400px;
+    overflow-y: auto;
+    resize: none;
+    background: transparent;
+    color: @theme-color-text;
+    outline: none;
+
+    &::placeholder {
+      color: @theme-color-text-lighter;
+    }
+  }
+
+  &--compact &__textarea {
+    min-height: 44px;
+  }
+
+  &__suggestions {
+    position: absolute;
+    z-index: 30;
+    left: 8px;
+    top: 100%;
+    min-width: 220px;
+    max-width: calc(100% - 16px);
+    margin: 4px 0 0;
+    padding: 4px 0;
+    border: 1px solid @theme-color-border;
+    border-radius: 6px;
+    background: @theme-color-background-base;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    list-style: none;
+  }
+
+  &__suggestions--empty {
+    padding: 8px 12px;
+    color: @theme-color-text-light;
+    font-size: 13px;
+  }
+
+  &__suggestion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 12px;
+    color: @theme-color-text;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  &__suggestion--active {
+    background: @theme-color-background-tinyContrast;
+  }
+
+  &__suggestionAvatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: @theme-color-background-contrast;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  &__suggestionName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__embeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__embed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid @theme-color-border;
+    border-radius: 12px;
+    color: @theme-color-text;
+    font-size: 13px;
+    list-style: none;
+  }
+
+  &__embedLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__embedRemove {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: @theme-color-text-light;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  &__tools,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 8px;
+    color: @theme-color-text-light;
+    text-transform: none;
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__counter {
+    font-size: 12px;
+    color: @theme-color-text-light;
+  }
+
+  &__counter--over {
+    color: @theme-color-danger;
+    font-weight: 600;
+  }
+}
