@@ -269,11 +269,14 @@
   white-space: nowrap;
 }
 
-// each fills the cell after Decline, so every row's button is as wide whichever label it shows
+// one width for every row's button whichever label it shows; a minimum rather than a fixed width, so a wider
+// fallback font grows the button instead of pushing the label into the padding
 .manageRequestsSuperUser__startTrial,
 .manageRequestsSuperUser__approveAndInstall,
 .manageRequestsSuperUser__contactSales {
-  flex: 1 1 auto;
+  flex: none;
+  min-width: 184px;
+  padding: 0 32px;
   text-align: center;
 }
 
