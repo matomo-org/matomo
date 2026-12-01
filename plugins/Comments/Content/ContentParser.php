@@ -81,10 +81,18 @@ class ContentParser
         $stored = '';
         $offset = 0;
         preg_match_all(self::MENTION_PATTERN, $text, $matches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+        // an @ inside a link (https://example.org/@name) is part of the link, never a mention
+        preg_match_all(self::URL_PATTERN, $text, $urls, PREG_OFFSET_CAPTURE);
+        $urlSpans = array_map(static fn ($url) => [$url[1], $url[1] + strlen($url[0])], $urls[0]);
 
         foreach ($matches as $match) {
             [$whole, $start] = $match[0];
             $candidate = $match[1][0];
+            foreach ($urlSpans as [$urlStart, $urlEnd]) {
+                if ($start >= $urlStart && $start < $urlEnd) {
+                    continue 2;
+                }
+            }
 
             $stored .= $this->escapeText(substr($text, $offset, $start - $offset));
             $offset = $start + strlen($whole);

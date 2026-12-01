@@ -140,7 +140,7 @@
                   :initial-text="replyTo.prefill"
                   :initial-mentions="replyTo.mentions"
                   :embed-defaults="embedDefaults"
-                  :aria-label="translate('Comments_ReplyLabel', replyTo.authorName)"
+                  :aria-label="translate('Comments_ReplyTo', replyTo.authorName)"
                   :submit-label="translate('Comments_Reply')"
                   :autofocus="true"
                   :submit="postReply"
@@ -469,13 +469,11 @@ export default defineComponent({
           return;
         }
         thread.total += 1;
-        // posting watches the conversation, unless the user stopped watching it on purpose
-        if (!thread.hasMore || this.sort === 'newest') {
-          if (this.sort === 'newest') {
-            thread.comments.unshift(result.comment);
-          } else {
-            thread.comments.push(result.comment);
-          }
+        // shown right away, also when older pages are not loaded yet (loading them later skips it)
+        if (this.sort === 'newest') {
+          thread.comments.unshift(result.comment);
+        } else {
+          thread.comments.push(result.comment);
         }
         this.reloadWatchState();
         this.highlight(result.comment.id);

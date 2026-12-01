@@ -54,13 +54,15 @@ class ReactionDao
             return false;
         }
 
-        // INSERT IGNORE: two quick clicks must not fail on the primary key
-        Db::query(
-            'INSERT IGNORE INTO ' . $this->table() . ' (idcomment, login, emoji, created_at) VALUES (?, ?, ?, ?)',
-            [$idComment, $login, $emoji, Date::now()->getDatetime()]
-        );
+        // INSERT IGNORE: two quick clicks must not fail on the primary key. Only while the comment is not deleted, so a
+        // reaction can't outlive a delete that happened after the comment was loaded.
+        $inserted = Db::query(
+            'INSERT IGNORE INTO ' . $this->table() . ' (idcomment, login, emoji, created_at)
+             SELECT idcomment, ?, ?, ? FROM ' . Common::prefixTable(CommentDao::TABLE) . ' WHERE idcomment = ? AND deleted_at IS NULL',
+            [$login, $emoji, Date::now()->getDatetime(), $idComment]
+        )->rowCount();
 
-        return true;
+        return $inserted > 0;
     }
 
     /**
@@ -98,6 +100,15 @@ class ReactionDao
     public function deleteUser(string $login): void
     {
         Db::query('DELETE FROM ' . $this->table() . ' WHERE login = ?', [$login]);
+    }
+
+    /**
+     * Removes the reactions of comments that are gone and of deleted users (see CommentDao::cleanUpDeletedSitesAndUsers()).
+     */
+    public function cleanUpDeletedSitesAndUsers(): void
+    {
+        Db::query('DELETE r FROM ' . $this->table() . ' r LEFT JOIN ' . Common::prefixTable(CommentDao::TABLE) . ' c ON c.idcomment = r.idcomment WHERE c.idcomment IS NULL');
+        Db::query('DELETE r FROM ' . $this->table() . ' r LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = r.login WHERE u.login IS NULL');
     }
 
     private function table(): string

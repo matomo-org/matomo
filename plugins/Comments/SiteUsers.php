@@ -70,12 +70,13 @@ class SiteUsers
     {
         $users = $this->withAccess($idSite);
         if (isset($users[$typed])) {
-            return $typed;
+            return $users[$typed]['login'];
         }
         $lower = mb_strtolower($typed, 'UTF-8');
-        foreach ($users as $login => $user) {
-            if (mb_strtolower($login, 'UTF-8') === $lower) {
-                return $login;
+        foreach ($users as $user) {
+            // (array keys of numeric logins are integers: use the login of the row)
+            if (mb_strtolower($user['login'], 'UTF-8') === $lower) {
+                return $user['login'];
             }
         }
 

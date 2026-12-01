@@ -78,6 +78,8 @@ class Notifier
         $sent = ['mention' => [], 'comment' => []];
 
         try {
+            // read access again: it may have changed since the comment's mentions were resolved
+            $this->siteUsers->reset();
             $users = $this->siteUsers->withAccess($idSite);
             $canReceive = function (string $login) use ($users, $idSite, $type, $referenceId): bool {
                 return isset($users[$login]) && $users[$login]['email'] !== ''
@@ -132,7 +134,6 @@ class Notifier
             'author' => (string) $comment['login'],
             'content' => (string) $comment['content'],
             'embeds' => $embeds,
-            'referenceTitle' => $type->getTitle($idSite, $referenceId),
             'siteName' => Site::getNameFor($idSite),
             'commentUrl' => self::commentUrl($url, (int) $comment['idcomment']),
             'unwatchUrl' => SettingsPiwik::getPiwikUrl() . 'index.php?' . Url::getQueryStringFromParameters([
@@ -164,7 +165,9 @@ class Notifier
                 'author' => $displayName((string) $context['author']),
                 'recipient' => $login,
                 'referenceLabel' => $context['type']->getLabel(),
-                'referenceTitle' => (string) $context['referenceTitle'],
+                // in the recipient's language
+                'referenceTitle' => $context['type']->getTitle((int) $context['idSite'], (string) $context['referenceId']),
+                'isWatching' => $this->watchDao->get((int) $context['idSite'], $context['type']->getId(), (string) $context['referenceId'], $login) === true,
                 'siteName' => (string) $context['siteName'],
                 'excerpt' => $this->excerpt($context, $displayName),
                 'commentUrl' => (string) $context['commentUrl'],

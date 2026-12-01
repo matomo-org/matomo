@@ -58,13 +58,13 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $notification = new Notification(Piwik::translate('Comments_StoppedWatchingNotification'));
             $notification->context = Notification::CONTEXT_SUCCESS;
             $notification->type = Notification::TYPE_TRANSIENT;
-            Notification\Manager::notify('Comments_stoppedWatching', $notification);
+            Notification\Manager::notify('CommentsStoppedWatching', $notification);
 
             Url::redirectToUrl($url);
         }
 
         return $this->renderTemplate('@Comments/unwatch', [
-            'title' => $type->getTitle($idSite, $referenceId),
+            'referenceTitle' => $type->getTitle($idSite, $referenceId),
             'referenceLabel' => $type->getLabel(),
             'conversationUrl' => $url,
             'idSite' => $idSite,

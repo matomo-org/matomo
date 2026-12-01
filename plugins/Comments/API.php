@@ -11,8 +11,10 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\Comments;
 
+use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugins\Comments\Embeds\EmbedValidator;
+use Piwik\Request\AuthenticationToken;
 use Piwik\Plugins\Comments\Embeds\ReportCatalog;
 
 /**
@@ -326,7 +328,17 @@ class API extends \Piwik\Plugin\API
     private function checkIsPostRequest(): void
     {
         $method = $_SERVER['REQUEST_METHOD'] ?? null;
-        if ($method !== null && strtoupper((string) $method) !== 'POST') {
+        if ($method === null) {
+            // not an HTTP request (console, scheduled task)
+            return;
+        }
+        if (strtoupper((string) $method) !== 'POST') {
+            throw new \Exception(Piwik::translate('Comments_ErrorPostRequired'));
+        }
+        // a browser session's token must come in the POST body, also when this call is nested in another request
+        // (a bulk request is a "get" method, for which core accepts the session token in the URL)
+        $token = StaticContainer::get(AuthenticationToken::class);
+        if ($token->isSessionToken() && !$token->wasTokenAuthProvidedSecurely()) {
             throw new \Exception(Piwik::translate('Comments_ErrorPostRequired'));
         }
     }

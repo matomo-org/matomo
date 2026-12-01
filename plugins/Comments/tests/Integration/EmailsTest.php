@@ -99,9 +99,12 @@ class EmailsTest extends CommentsTestCase
         // removed lost access, view2 never had it, admin1 stopped watching but is mentioned (mentions always notify)
         $this->assertSame(['admin1@example.invalid', 'view1@example.invalid'], array_column($this->sentMails(), 'to'));
 
-        // a stopped watcher is not watching again automatically after being mentioned
+        // a stopped watcher is not watching again automatically after being mentioned, and the email says so
         $this->as('admin1');
         $this->assertFalse($this->thread()['watching']);
+        $toAdmin = $this->sentMails()[0];
+        $this->assertStringContainsString('You stopped watching this conversation, so you only get an email when someone mentions you.', $toAdmin['text']);
+        $this->assertStringNotContainsString('module=Comments&action=unwatch', $toAdmin['text']);
     }
 
     public function testTheObjectsOwnVisibilityCheckIsAppliedToRecipients(): void

@@ -91,7 +91,7 @@ class EmbedValidator
         if (!in_array($period, self::PERIODS, true)) {
             throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidEmbed'));
         }
-        $date = $this->freezeDate($idSite, $period, $this->string($embed, 'date'));
+        [$period, $date] = $this->freezeDate($idSite, $period, $this->string($embed, 'date'));
 
         $segment = $this->string($embed, 'segment');
         if (strlen($segment) > self::MAX_SEGMENT_LENGTH) {
@@ -145,10 +145,13 @@ class EmbedValidator
     }
 
     /**
-     * The fixed dates a period and date mean now, in the website's timezone: `2026-04-29` for a day, week, month or
-     * year (the first day of the period), `2026-04-29,2026-05-05` for a range.
+     * The fixed period and dates a period and date mean now, in the website's timezone: `day` and `2026-04-29` for
+     * a day, week, month or year (its first day), `range` and `2026-04-29,2026-05-05` for a range. Several periods
+     * (`day` with `last7`, or `2026-04-01,2026-04-07`) become the range they cover.
+     *
+     * @return array{0: string, 1: string}
      */
-    public function freezeDate(int $idSite, string $period, string $date): string
+    public function freezeDate(int $idSite, string $period, string $date): array
     {
         if ($date === '' || strlen($date) > 50) {
             throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidEmbed'));
@@ -156,16 +159,23 @@ class EmbedValidator
 
         try {
             PeriodFactory::checkPeriodIsEnabled($period);
-            $built = PeriodFactory::build($period, $date, Site::getTimezoneFor($idSite));
+            $timezone = Site::getTimezoneFor($idSite);
+            if ($period !== 'range' && Period::isMultiplePeriod($date, $period)) {
+                // the days, weeks... it covers, as one range
+                $built = new Period\Range($period, $date, $timezone);
+                $period = 'range';
+            } else {
+                $built = PeriodFactory::makePeriodFromQueryParams($timezone, $period, $date);
+            }
         } catch (\Exception $e) {
             throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidEmbed'));
         }
 
-        if ($built instanceof Period\Range || $period === 'range') {
-            return $built->getDateStart()->toString() . ',' . $built->getDateEnd()->toString();
+        if ($period === 'range') {
+            return ['range', $built->getDateStart()->toString() . ',' . $built->getDateEnd()->toString()];
         }
 
-        return $built->getDateStart()->toString();
+        return [$period, $built->getDateStart()->toString()];
     }
 
     /**

@@ -41,6 +41,18 @@ class Comments extends \Piwik\Plugin
         }
     }
 
+    /**
+     * While deactivated the plugin got no events: apply the website and user deletions that happened meanwhile, so a
+     * user created later with a deleted user's login doesn't become the author of their comments.
+     */
+    public function activate()
+    {
+        // comments first: the reactions of their comments go with them
+        foreach ([new CommentDao(), new ReactionDao(), new WatchDao()] as $dao) {
+            $dao->cleanUpDeletedSitesAndUsers();
+        }
+    }
+
     public function uninstall()
     {
         foreach ($this->daos() as $dao) {

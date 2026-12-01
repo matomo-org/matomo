@@ -211,10 +211,10 @@ class CommentService
         $idComment = (int) $comment['idcomment'];
 
         $before = $this->parser->mentionedLogins((string) $comment['content']);
-        $this->commentDao->updateContent($idSite, $idComment, $content);
-        $updated = $this->commentDao->get($idSite, $idComment);
+        $updated = $this->commentDao->updateContent($idSite, $idComment, $content) ? $this->commentDao->get($idSite, $idComment) : null;
         if ($updated === null) {
-            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentNotFound'));
+            // deleted by someone else since it was loaded: no event, no email
+            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
         }
 
         /**
@@ -260,7 +260,13 @@ class CommentService
      */
     public function toggleReaction(int $idSite, array $comment, string $emoji, string $login, bool $isSuperUser): array
     {
-        $this->reactionDao->toggle((int) $comment['idcomment'], $login, $emoji);
+        if (!$this->reactionDao->toggle((int) $comment['idcomment'], $login, $emoji)) {
+            // removed, or not added because the comment was deleted since it was loaded
+            $current = $this->commentDao->get($idSite, (int) $comment['idcomment']);
+            if ($current === null || !empty($current['deleted_at'])) {
+                throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
+            }
+        }
 
         return $this->formatOne($idSite, $comment, $login, $isSuperUser)['reactions'];
     }
@@ -282,7 +288,9 @@ class CommentService
         $query = mb_strtolower(trim($query), 'UTF-8');
         $starting = [];
         $containing = [];
-        foreach ($this->siteUsers->withAccess($idSite) as $login => $user) {
+        foreach ($this->siteUsers->withAccess($idSite) as $user) {
+            // (array keys of numeric logins are integers: use the login of the row)
+            $login = $user['login'];
             $position = $query === '' ? 0 : mb_strpos(mb_strtolower($login, 'UTF-8'), $query, 0, 'UTF-8');
             if ($position === 0) {
                 $starting[] = ['login' => $login, 'name' => $login];

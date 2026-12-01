@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace Piwik\Plugins\Comments\Embeds;
 
 use Piwik\API\Request;
+use Piwik\Container\StaticContainer;
+use Piwik\Translation\Translator;
 
 /**
  * The reports a user may attach to a comment: Matomo's report metadata for a website, read with the current user's
@@ -35,7 +37,8 @@ class ReportCatalog
      */
     public function getReports(int $idSite, string $period, string $date): array
     {
-        $key = $idSite . '|' . $period . '|' . $date;
+        // the names are translated: one entry per language (emails are written in each recipient's language)
+        $key = $idSite . '|' . $period . '|' . $date . '|' . StaticContainer::get(Translator::class)->getCurrentLanguage();
         if (!isset($this->cache[$key])) {
             $reports = Request::processRequest('API.getReportMetadata', [
                 'idSite' => $idSite,

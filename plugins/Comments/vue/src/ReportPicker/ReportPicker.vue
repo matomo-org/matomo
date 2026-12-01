@@ -33,7 +33,7 @@
       </div>
       <ul
         class="reportPicker__list"
-        :aria-label="translate('Comments_Reports')"
+        :aria-label="translate('General_Reports')"
       >
         <li
           v-for="report in filteredReports"

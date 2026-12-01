@@ -113,9 +113,10 @@
                 v-for="(row, index) in data.rows"
                 :key="index"
               >
-                <td class="label first"><span class="label"><span class="value">{{
-                  row.label
-                }}</span></span></td>
+                <td
+                  class="label first"
+                  :title="row.label"
+                ><span class="label"><span class="value">{{ row.label }}</span></span></td>
                 <td class="column"><span class="value">{{ row.value }}</span></td>
               </tr>
               <tr

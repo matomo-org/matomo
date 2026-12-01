@@ -201,7 +201,7 @@
             type="button"
             class="commentItem__iconButton commentItem__edit"
             :title="translate('General_Edit')"
-            :aria-label="translate('Comments_EditComment')"
+            :aria-label="translate('Comments_EditCommentLabel')"
             @click="startEdit"
           ><span
             class="icon-edit"

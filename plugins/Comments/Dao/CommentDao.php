@@ -31,8 +31,8 @@ class CommentDao
         DbHelper::createTable(self::TABLE, "
             `idcomment` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             `idsite` INT UNSIGNED NOT NULL,
-            `reference_type` VARCHAR(50) NOT NULL,
-            `reference_id` VARCHAR(100) NOT NULL,
+            `reference_type` VARCHAR(50) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `reference_id` VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
             `parent_id` BIGINT UNSIGNED NULL DEFAULT NULL,
             `login` VARCHAR(100) NOT NULL,
             `content` TEXT NOT NULL,
@@ -75,12 +75,15 @@ class CommentDao
         return empty($row) ? null : $row;
     }
 
-    public function updateContent(int $idSite, int $idComment, string $content): void
+    /**
+     * @return bool false when the comment was deleted in the meantime (nothing changed)
+     */
+    public function updateContent(int $idSite, int $idComment, string $content): bool
     {
-        Db::query(
+        return Db::query(
             'UPDATE ' . $this->table() . ' SET content = ?, updated_at = ? WHERE idcomment = ? AND idsite = ? AND deleted_at IS NULL',
             [$content, $this->now(), $idComment, $idSite]
-        );
+        )->rowCount() > 0;
     }
 
     /**
@@ -175,6 +178,16 @@ class CommentDao
     public function anonymiseAuthor(string $login): void
     {
         Db::query('UPDATE ' . $this->table() . ' SET login = ? WHERE login = ?', ['', $login]);
+    }
+
+    /**
+     * Applies the deletions that happened while the plugin was deactivated (it then gets no events): comments of
+     * deleted websites go, comments of deleted users lose their login.
+     */
+    public function cleanUpDeletedSitesAndUsers(): void
+    {
+        Db::query('DELETE c FROM ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = c.idsite WHERE s.idsite IS NULL');
+        Db::query('UPDATE ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('user') . " u ON u.login = c.login SET c.login = '' WHERE c.login <> '' AND u.login IS NULL");
     }
 
     private function table(): string

@@ -28,8 +28,8 @@ class WatchDao
     {
         DbHelper::createTable(self::TABLE, "
             `idsite` INT UNSIGNED NOT NULL,
-            `reference_type` VARCHAR(50) NOT NULL,
-            `reference_id` VARCHAR(100) NOT NULL,
+            `reference_type` VARCHAR(50) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `reference_id` VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
             `login` VARCHAR(100) NOT NULL,
             `watching` TINYINT UNSIGNED NOT NULL,
             `created_at` DATETIME NOT NULL,
@@ -105,6 +105,15 @@ class WatchDao
     public function deleteUser(string $login): void
     {
         Db::query('DELETE FROM ' . $this->table() . ' WHERE login = ?', [$login]);
+    }
+
+    /**
+     * Removes the watches of deleted websites and users (see CommentDao::cleanUpDeletedSitesAndUsers()).
+     */
+    public function cleanUpDeletedSitesAndUsers(): void
+    {
+        Db::query('DELETE w FROM ' . $this->table() . ' w LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = w.idsite WHERE s.idsite IS NULL');
+        Db::query('DELETE w FROM ' . $this->table() . ' w LEFT JOIN ' . Common::prefixTable('user') . ' u ON u.login = w.login WHERE u.login IS NULL');
     }
 
     private function table(): string

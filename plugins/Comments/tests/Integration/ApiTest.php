@@ -327,6 +327,68 @@ class ApiTest extends CommentsTestCase
         $this->assertContains('superuser', array_column($this->api->getMentionableUsers(2, self::REF, 'site2-a', 'sup'), 'login'));
     }
 
+    public function testNumericLoginsCanBeSuggestedAndMentioned(): void
+    {
+        $model = new \Piwik\Plugins\UsersManager\Model();
+        $model->addUser('12345', password_hash('x', PASSWORD_DEFAULT), 'numeric@example.invalid', '2026-01-01 00:00:00');
+        $model->addUserAccess('12345', 'view', [1]);
+        $this->as('view1');
+
+        $this->assertSame([['login' => '12345', 'name' => '12345']], $this->api->getMentionableUsers(1, self::REF, 'obj-1', '123'));
+        $this->assertContains('12345', array_column($this->api->getMentionableUsers(1, self::REF, 'obj-1', ''), 'login'));
+        $comment = $this->addComment('hi @12345');
+        $this->assertSame(['type' => 'mention', 'text' => '@12345', 'login' => '12345'], $comment['contentParts'][1]);
+    }
+
+    public function testReferenceIdsAreCaseSensitive(): void
+    {
+        $this->addComment('upper', 'OBJ-A');
+        $this->addComment('lower', 'obj-a');
+
+        $this->assertSame(1, $this->thread('OBJ-A')['total']);
+        $this->assertSame('upper', $this->thread('OBJ-A')['comments'][0]['contentParts'][0]['text']);
+    }
+
+    public function testAnEditOrReactionThatLosesARaceWithADeleteChangesNothing(): void
+    {
+        $this->as('view1');
+        $comment = $this->addComment('loaded before the delete');
+        $stored = \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->get(1, $comment['id']);
+        $type = new \Piwik\Plugins\Comments\tests\Framework\TestReferenceType();
+        $service = \Piwik\Container\StaticContainer::get(CommentService::class);
+        // deleted by someone else after the API loaded it
+        \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->markDeleted(1, $comment['id']);
+
+        foreach (
+            [
+            fn () => $service->update(1, $type, $stored, 'too late @write1', 'view1', false),
+            fn () => $service->toggleReaction(1, $stored, 'heart', 'view1', false),
+            ] as $call
+        ) {
+            try {
+                $call();
+                $this->fail('A write after the delete succeeded');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertSame(Piwik::translate('Comments_ErrorCommentDeleted'), $e->getMessage());
+            }
+        }
+        $this->assertSame(0, (int) Db::fetchOne('SELECT COUNT(*) FROM ' . Common::prefixTable('comment_reaction')));
+        $this->assertSame('loaded before the delete', \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->get(1, $comment['id'])['content']);
+        $this->assertSame([], $this->sentMails());
+    }
+
+    public function testSeveralPeriodsAreStoredAsTheRangeTheyCover(): void
+    {
+        $comment = $this->addComment('a week of days', 'obj-1', 0, 1, [
+            ['report' => 'VisitsSummary_get', 'metric' => 'nb_visits', 'period' => 'day', 'date' => '2026-04-29,2026-05-05', 'segment' => ''],
+        ]);
+        $stored = json_decode((string) Db::fetchOne('SELECT embeds FROM ' . Common::prefixTable('comment') . ' WHERE idcomment = ?', [$comment['id']]), true);
+
+        $this->assertSame('range', $stored[0]['period']);
+        $this->assertSame('2026-04-29,2026-05-05', $stored[0]['date']);
+        $this->assertTrue($this->api->getEmbed(1, $comment['id'], 0)['available']);
+    }
+
     public function testMentionSuggestionsNeverLeakUsersOfAnotherSite(): void
     {
         $this->as('view2');

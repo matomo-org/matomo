@@ -123,7 +123,7 @@
           type="button"
           class="btn-flat commentComposer__tool commentComposer__attach"
           :disabled="embeds.length >= maxEmbeds || isSubmitting"
-          :title="embeds.length >= maxEmbeds ? translate('Comments_MaxReportsAttached', maxEmbeds) : ''"
+          :title="embeds.length >= maxEmbeds ? translate('Comments_ErrorTooManyEmbeds', maxEmbeds) : ''"
           :aria-expanded="isPicking ? 'true' : 'false'"
           @click="togglePicker"
         >

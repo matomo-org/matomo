@@ -125,12 +125,26 @@
     width: 100%;
     overflow-x: auto;
 
+    // long labels (URLs) are cut with an ellipsis, as in Matomo's report tables; the value always shows
     table.dataTable {
       width: 100%;
+      table-layout: fixed;
+    }
+
+    th.first,
+    td.label {
+      width: 70%;
     }
 
     td.label {
-      overflow-wrap: anywhere;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    th.last,
+    td.column {
+      white-space: nowrap;
     }
   }
 

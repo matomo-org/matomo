@@ -72,6 +72,16 @@ class ContentParserTest extends TestCase
         $this->assertSame('@[mike@example.com] hi', $this->parser->encode('@mike@example.com hi', $this->resolve));
     }
 
+    public function testAnAtInsideALinkIsNotAMention(): void
+    {
+        $stored = $this->parser->encode('see https://example.org/@root/profile and @root', $this->resolve);
+
+        $this->assertSame(['root'], $this->parser->mentionedLogins($stored));
+        $parts = $this->parser->render($stored, static fn (): bool => true);
+        $this->assertSame(['type' => 'link', 'text' => 'https://example.org/@root/profile', 'url' => 'https://example.org/@root/profile'], $parts[1]);
+        $this->assertSame('mention', $parts[3]['type']);
+    }
+
     public function testEncodeLeavesUnknownMentionsAndEmailAddressesAsText(): void
     {
         $stored = $this->parser->encode('mail info@root.com or @nobody', $this->resolve);

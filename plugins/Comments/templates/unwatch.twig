@@ -6,7 +6,7 @@
     <div class="card commentsUnwatch">
         <div class="card-content">
             <h2 class="card-title">{{ 'Comments_StopWatchingTitle'|translate }}</h2>
-            <p>{{ 'Comments_StopWatchingQuestion'|translate(referenceLabel, title) }}</p>
+            <p>{{ 'Comments_StopWatchingQuestion'|translate(referenceLabel, referenceTitle) }}</p>
             <form method="post" action="{{ linkTo({'module': 'Comments', 'action': 'unwatch', 'idSite': idSite, 'referenceType': referenceType, 'referenceId': referenceId}) }}">
                 <input type="hidden" name="nonce" value="{{ nonce }}"/>
                 <button type="submit" class="btn commentsUnwatch__confirm">{{ 'Comments_StopWatching'|translate }}</button>

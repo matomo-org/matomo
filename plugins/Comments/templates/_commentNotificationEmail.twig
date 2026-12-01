@@ -19,6 +19,6 @@
 </p>
 
 <p style="color: #6b6b6b; font-size: 13px;">
-    {% if isMention %}{{ 'Comments_EmailMentionWatchNote'|translate }}{% else %}{{ 'Comments_EmailWatchNote'|translate }}{% endif %}<br/>
-    <a href="{{ unwatchUrl }}">{{ 'Comments_EmailStopWatching'|translate }}</a>
+    {{ watchNote }}
+    {% if isWatching %}<br/><a href="{{ unwatchUrl }}">{{ 'Comments_EmailStopWatching'|translate }}</a>{% endif %}
 </p>

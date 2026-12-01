@@ -29,8 +29,8 @@ class CommentNotificationEmail extends Mail
     private string $recipientLogin;
 
     /**
-     * @param array{author: string, recipient: string, referenceLabel: string, referenceTitle: string, siteName: string,
-     *              excerpt: string, commentUrl: string, unwatchUrl: string, parentAuthor: ?string} $variables
+     * @param array{author: string, recipient: string, referenceLabel: string, referenceTitle: string, isWatching: bool,
+     *              siteName: string, excerpt: string, commentUrl: string, unwatchUrl: string, parentAuthor: ?string} $variables
      */
     public function __construct(string $type, string $recipientLogin, string $emailAddress, array $variables)
     {
@@ -57,7 +57,7 @@ class CommentNotificationEmail extends Mail
     }
 
     /**
-     * @param array<string, ?string> $variables
+     * @param array<string, string|bool|null> $variables
      */
     private function subject(array $variables): string
     {
@@ -72,12 +72,13 @@ class CommentNotificationEmail extends Mail
     }
 
     /**
-     * @param array<string, ?string> $variables
+     * @param array<string, string|bool|null> $variables
      */
     private function htmlView(array $variables): View
     {
         $view = new View('@Comments/_commentNotificationEmail.twig');
         $view->isMention = $this->type === self::TYPE_MENTION;
+        $view->watchNote = $this->watchNote($variables);
         foreach ($variables as $name => $value) {
             $view->$name = $value;
         }
@@ -88,7 +89,7 @@ class CommentNotificationEmail extends Mail
     /**
      * The plain-text part, with the same content as the HTML part.
      *
-     * @param array<string, ?string> $variables
+     * @param array<string, string|bool|null> $variables
      */
     private function text(array $variables): string
     {
@@ -112,9 +113,27 @@ class CommentNotificationEmail extends Mail
         $lines[] = ($this->type === self::TYPE_MENTION ? Piwik::translate('Comments_EmailViewAndReply') : Piwik::translate('Comments_EmailViewConversation'))
             . '  →  ' . $variables['commentUrl'];
         $lines[] = '';
-        $lines[] = $this->type === self::TYPE_MENTION ? Piwik::translate('Comments_EmailMentionWatchNote') : Piwik::translate('Comments_EmailWatchNote');
-        $lines[] = Piwik::translate('Comments_EmailStopWatching') . ': ' . $variables['unwatchUrl'];
+        $lines[] = $this->watchNote($variables);
+        if (!empty($variables['isWatching'])) {
+            $lines[] = Piwik::translate('Comments_EmailStopWatching') . ': ' . $variables['unwatchUrl'];
+        }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Why the recipient gets the email. A mentioned user who stopped watching the conversation keeps it that way.
+     *
+     * @param array<string, mixed> $variables
+     */
+    private function watchNote(array $variables): string
+    {
+        if ($this->type !== self::TYPE_MENTION) {
+            return Piwik::translate('Comments_EmailWatchNote');
+        }
+
+        return empty($variables['isWatching'])
+            ? Piwik::translate('Comments_EmailMentionNotWatchingNote')
+            : Piwik::translate('Comments_EmailMentionWatchNote');
     }
 }

@@ -83,6 +83,26 @@ class LifecycleTest extends CommentsTestCase
         $this->api->updateComment(1, $comment['id'], 'taking over');
     }
 
+    public function testDeletionsWhileThePluginWasDeactivatedAreAppliedOnActivation(): void
+    {
+        $this->as('deleted');
+        $comment = $this->addComment('mine');
+        $this->api->toggleReaction(1, $comment['id'], 'eyes');
+        $this->as('superuser');
+        $this->addComment('on site 2', 'site2-a', 0, 2);
+        // deactivated: the plugin gets no events
+        (new UsersModel())->deleteUser('deleted');
+        Db::query('DELETE FROM ' . Common::prefixTable('site') . ' WHERE idsite = 2');
+
+        (new Comments())->activate();
+
+        $this->assertSame(['1'], $this->column('comment', 'idsite'));
+        $this->assertSame([''], $this->column('comment', 'login'));
+        $this->assertSame([], $this->column('comment_reaction', 'login'));
+        $this->assertNotContains('deleted', $this->column('comment_watch', 'login'));
+        $this->assertNotContains('2', $this->column('comment_watch', 'idsite'));
+    }
+
     public function testUninstallDropsTheTablesAndInstallCreatesThem(): void
     {
         $plugin = new Comments();
