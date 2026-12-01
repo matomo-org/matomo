@@ -6,7 +6,9 @@
 -->
 
 <template>
+  <!-- comments are never shown to the anonymous user (the API refuses them too) -->
   <section
+    v-if="isLoggedIn"
     class="commentThread card"
     :aria-labelledby="headingId"
   >
@@ -292,7 +294,9 @@ export default defineComponent({
     };
   },
   created() {
-    this.load().then(() => this.showLinkedComment());
+    if (this.isLoggedIn) {
+      this.load().then(() => this.showLinkedComment());
+    }
   },
   watch: {
     reference(newValue: ThreadReference, oldValue: ThreadReference) {
@@ -310,6 +314,10 @@ export default defineComponent({
         referenceType: this.referenceType,
         referenceId: `${this.referenceId}`,
       };
+    },
+    isLoggedIn(): boolean {
+      const login = `${Matomo.userLogin || ''}`;
+      return login !== '' && login !== 'anonymous';
     },
     headingId(): string {
       return `commentThread${this.reference.referenceType}${this.reference.referenceId}`.replace(/[^A-Za-z0-9_-]/g, '_');

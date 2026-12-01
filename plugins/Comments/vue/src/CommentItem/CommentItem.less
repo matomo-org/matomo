@@ -2,7 +2,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 4px;
+  padding: 6px;
   border-radius: 6px;
   transition: background-color 0.6s ease-out;
 
@@ -55,8 +55,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    margin-bottom: 2px;
+    gap: 4px 10px;
+    min-height: 32px;
+    padding-top: 6px;
+    margin-bottom: 6px;
   }
 
   &__author {
@@ -87,7 +89,8 @@
 
   &__content {
     color: @theme-color-text;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -118,33 +121,41 @@
   &__embeds {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin: 10px 0 4px;
+    gap: 16px;
+    margin: 14px 0 4px;
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
-    margin-top: 4px;
+    gap: 6px 4px;
+    margin-top: 10px;
   }
 
-  &__action {
-    padding: 2px 0;
+  // the reply, add reaction, edit and "more" actions: icons, as in other comment tools
+  &__iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
     border: 0;
-    background: none;
+    border-radius: 6px;
+    background: transparent;
     color: @theme-color-text-light;
-    font-size: 13px;
+    font-size: 16px;
     cursor: pointer;
 
-    &:hover {
-      color: @theme-color-link;
+    &:hover:not(:disabled) {
+      background: @theme-color-background-tinyContrast;
+      color: @theme-color-text;
     }
 
     &:focus-visible {
       outline: 2px solid @theme-color-focus-ring;
-      outline-offset: 2px;
+      outline-offset: 1px;
     }
 
     &:disabled {
@@ -153,8 +164,60 @@
     }
   }
 
-  &__spacer {
-    flex: 1 1 auto;
+  &__popup {
+    position: relative;
+    display: inline-block;
+  }
+
+  &__popupMenu {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    bottom: 100%;
+    margin: 0 0 4px;
+    padding: 4px;
+    border: 1px solid @theme-color-border;
+    border-radius: 6px;
+    background: @theme-color-background-base;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    list-style: none;
+  }
+
+  &__menu {
+    min-width: 140px;
+
+    li {
+      margin: 0;
+      list-style: none;
+    }
+  }
+
+  &__menuItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: @theme-color-text;
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: @theme-color-background-tinyContrast;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @theme-color-focus-ring;
+    }
+  }
+
+  &__delete {
+    color: @theme-color-danger;
   }
 
   &__reactions {
@@ -162,14 +225,19 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+
+    &:empty {
+      display: none;
+    }
   }
 
   &__reaction {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 24px;
-    padding: 0 8px;
+    height: 26px;
+    margin: 0 2px;
+    padding: 0 9px;
     border: 1px solid @theme-color-border;
     border-radius: 12px;
     background: transparent;
@@ -193,24 +261,9 @@
     font-weight: 600;
   }
 
-  &__reactionPicker {
-    position: relative;
-    display: inline-block;
-  }
-
   &__reactionMenu {
-    position: absolute;
-    z-index: 20;
-    left: 0;
-    bottom: 100%;
     display: flex;
     gap: 2px;
-    margin-bottom: 4px;
-    padding: 4px;
-    border: 1px solid @theme-color-border;
-    border-radius: 6px;
-    background: @theme-color-background-base;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
 
   &__reactionOption {

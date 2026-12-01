@@ -112,19 +112,24 @@
   }
 
   &__item {
-    margin: 0 0 16px;
+    margin: 0 0 24px;
     list-style: none;
   }
 
   &__replies {
-    margin-top: 12px;
-    padding-left: 12px;
+    margin-top: 16px;
+    margin-left: -26px;
+    padding-left: 24px;
     border-left: 2px solid @theme-color-border;
   }
 
   &__reply {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
     list-style: none;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
 
   &__replyComposer {

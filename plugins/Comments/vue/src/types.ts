@@ -43,7 +43,10 @@ export interface Comment {
   canReact: boolean;
   canReply: boolean;
   createdAt: string;
+  /** the date and time in the website's timezone */
+  createdAtLabel: string;
   updatedAt: string|null;
+  updatedAtLabel: string|null;
   contentParts: ContentPart[];
   text: string|null;
   embeds: EmbedRef[];

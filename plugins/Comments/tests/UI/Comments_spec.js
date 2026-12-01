@@ -81,6 +81,18 @@ describe('Comments', function () {
     expect(await capture('.commentThread__list')).to.matchImage('thread');
   });
 
+  it('offers delete in the more menu', async function () {
+    await mountThread('obj-1');
+    const own = '.commentThread__list > li:nth-child(3) > .commentItem';
+    await page.click(`${own} .commentItem__moreToggle`);
+    await page.waitForSelector(`${own} .commentItem__delete`);
+
+    expect(await page.$eval(`${own} .commentItem__delete`, (el) => el.textContent.trim())).to.equal('Delete');
+    expect(await page.$eval(`${own} .commentItem__moreToggle`, (el) => el.getAttribute('aria-expanded'))).to.equal('true');
+    const comment = await page.$(own);
+    expect(await comment.screenshot()).to.matchImage('more_menu');
+  });
+
   it('shows a KPI embed', async function () {
     await mountThread('obj-1');
     await page.waitForSelector('.commentEmbed--kpi .commentEmbed__value');
@@ -154,7 +166,7 @@ describe('Comments', function () {
     await page.waitForSelector('.commentEmbed__dataTable table.dataTable');
 
     expect(await page.$$eval('.commentItem__edit', (els) => els.length)).to.equal(0);
-    expect(await page.$$eval('.commentItem__delete', (els) => els.length)).to.equal(0);
+    expect(await page.$$eval('.commentItem__moreToggle', (els) => els.length)).to.equal(0);
     expect(await page.$$eval('.commentItem__reply', (els) => els.length)).to.be.above(0);
     expect(await capture('.commentThread__list')).to.matchImage('view_user');
   });

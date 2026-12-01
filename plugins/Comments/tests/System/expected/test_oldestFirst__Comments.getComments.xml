@@ -20,7 +20,9 @@
 			<canReact>1</canReact>
 			<canReply>1</canReply>
 			<createdAt>2026-05-06T09:00:00Z</createdAt>
+			<createdAtLabel>May 6, 2026 09:00</createdAtLabel>
 			<updatedAt />
+			<updatedAtLabel />
 			<contentParts>
 				<row>
 					<type>text</type>
@@ -78,7 +80,9 @@ Any obvious campaigns targeting Switzerland, </text>
 					<canReact>1</canReact>
 					<canReply>1</canReply>
 					<createdAt>2026-05-06T09:30:00Z</createdAt>
+					<createdAtLabel>May 6, 2026 09:30</createdAtLabel>
 					<updatedAt>2026-05-06T09:45:00Z</updatedAt>
+					<updatedAtLabel>May 6, 2026 09:45</updatedAtLabel>
 					<contentParts>
 						<row>
 							<type>mention</type>
@@ -117,7 +121,9 @@ Any obvious campaigns targeting Switzerland, </text>
 					<canReact>1</canReact>
 					<canReply>1</canReply>
 					<createdAt>2026-05-06T10:00:00Z</createdAt>
+					<createdAtLabel>May 6, 2026 10:00</createdAtLabel>
 					<updatedAt />
+					<updatedAtLabel />
 					<contentParts>
 						<row>
 							<type>text</type>
@@ -148,7 +154,9 @@ Any obvious campaigns targeting Switzerland, </text>
 			<canReact>0</canReact>
 			<canReply>0</canReply>
 			<createdAt>2026-05-06T10:15:00Z</createdAt>
+			<createdAtLabel>May 6, 2026 10:15</createdAtLabel>
 			<updatedAt />
+			<updatedAtLabel />
 			<contentParts>
 			</contentParts>
 			<text />
@@ -173,7 +181,9 @@ Any obvious campaigns targeting Switzerland, </text>
 					<canReact>1</canReact>
 					<canReply>1</canReply>
 					<createdAt>2026-05-06T10:18:00Z</createdAt>
+					<createdAtLabel>May 6, 2026 10:18</createdAtLabel>
 					<updatedAt />
+					<updatedAtLabel />
 					<contentParts>
 						<row>
 							<type>text</type>
@@ -204,7 +214,9 @@ Any obvious campaigns targeting Switzerland, </text>
 			<canReact>1</canReact>
 			<canReply>1</canReply>
 			<createdAt>2026-05-06T11:00:00Z</createdAt>
+			<createdAtLabel>May 6, 2026 11:00</createdAtLabel>
 			<updatedAt />
+			<updatedAtLabel />
 			<contentParts>
 				<row>
 					<type>text</type>
@@ -247,7 +259,9 @@ Any obvious campaigns targeting Switzerland, </text>
 			<canReact>1</canReact>
 			<canReply>1</canReply>
 			<createdAt>2026-05-06T12:00:00Z</createdAt>
+			<createdAtLabel>May 6, 2026 12:00</createdAtLabel>
 			<updatedAt />
+			<updatedAtLabel />
 			<contentParts>
 				<row>
 					<type>text</type>

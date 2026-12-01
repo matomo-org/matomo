@@ -20,6 +20,7 @@ use Piwik\Plugins\Comments\Dao\WatchDao;
 use Piwik\Plugins\Comments\Embeds\EmbedRenderer;
 use Piwik\Plugins\Comments\Embeds\EmbedValidator;
 use Piwik\Plugins\Comments\Notifications\Notifier;
+use Piwik\Site;
 
 /**
  * What the API does once permissions are checked: reading a thread, writing comments, reactions and watching.
@@ -109,7 +110,7 @@ class CommentService
         $existing = $this->siteUsers->existing(array_map('strval', $logins));
         $mentionable = $this->siteUsers->withAccess($idSite);
 
-        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $existing, $mentionable);
+        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $existing, $mentionable, Site::getTimezoneFor($idSite));
         $reactionsByComment = [];
         foreach ($reactions as $reaction) {
             $reactionsByComment[(int) $reaction['idcomment']][] = $reaction;
@@ -317,7 +318,7 @@ class CommentService
     {
         $reactions = $this->reactionDao->getForComments([(int) $comment['idcomment']]);
         $logins = array_merge([(string) $comment['login']], array_column($reactions, 'login'), $this->parser->mentionedLogins((string) $comment['content']));
-        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $this->siteUsers->existing(array_map('strval', $logins)), $this->siteUsers->withAccess($idSite));
+        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $this->siteUsers->existing(array_map('strval', $logins)), $this->siteUsers->withAccess($idSite), Site::getTimezoneFor($idSite));
 
         $formatted = $formatter->format($comment, $reactions);
         $formatted['replies'] = [];

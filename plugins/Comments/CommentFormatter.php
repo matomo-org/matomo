@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\Comments;
 
+use Piwik\Container\StaticContainer;
+use Piwik\Date;
+use Piwik\Intl\Data\Provider\DateTimeFormatProvider;
 use Piwik\Piwik;
 use Piwik\Plugins\Comments\Content\ContentParser;
 
@@ -25,6 +28,10 @@ class CommentFormatter
     private ContentParser $parser;
 
     private string $login;
+
+    private string $siteTimezone;
+
+    private ?string $dateTimePattern = null;
 
     private bool $isSuperUser;
 
@@ -41,10 +48,12 @@ class CommentFormatter
     /**
      * @param array<string, true> $existingUsers the logins that still exist
      * @param array<string, mixed> $mentionable the users with access to the website, by login
+     * @param string $siteTimezone dates are shown in the website's timezone
      */
-    public function __construct(ContentParser $parser, string $login, bool $isSuperUser, array $existingUsers, array $mentionable)
+    public function __construct(ContentParser $parser, string $login, bool $isSuperUser, array $existingUsers, array $mentionable, string $siteTimezone = 'UTC')
     {
         $this->parser = $parser;
+        $this->siteTimezone = $siteTimezone;
         $this->login = $login;
         $this->isSuperUser = $isSuperUser;
         $this->existingUsers = $existingUsers;
@@ -74,7 +83,9 @@ class CommentFormatter
             'canReact' => !$isDeleted,
             'canReply' => !$isDeleted,
             'createdAt' => CommentService::toIso((string) $row['created_at']),
+            'createdAtLabel' => $this->siteDateTime((string) $row['created_at']),
             'updatedAt' => $isDeleted ? null : CommentService::toIso($row['updated_at'] ?? null),
+            'updatedAtLabel' => $isDeleted || empty($row['updated_at']) ? null : $this->siteDateTime((string) $row['updated_at']),
             'contentParts' => [],
             'text' => null,
             'embeds' => [],
@@ -164,6 +175,27 @@ class CommentFormatter
         }
 
         return $reactions;
+    }
+
+    /**
+     * A stored UTC datetime as the date and time in the website's timezone, e.g. "May 6, 2026 11:30" (in the user's
+     * language and 12/24-hour preference).
+     */
+    private function siteDateTime(string $datetime): string
+    {
+        if ($this->dateTimePattern === null) {
+            $pattern = StaticContainer::get(DateTimeFormatProvider::class)->getFormatPattern(Date::DATETIME_FORMAT_SHORT);
+            // minutes are enough for a comment
+            $this->dateTimePattern = (string) preg_replace('/:ss/', '', $pattern);
+        }
+
+        try {
+            $local = Date::adjustForTimezone(Date::factory($datetime)->getTimestamp(), $this->siteTimezone);
+        } catch (\Exception $e) {
+            $local = Date::factory($datetime)->getTimestamp();
+        }
+
+        return Date::factory($local)->getLocalized($this->dateTimePattern);
     }
 
     /**

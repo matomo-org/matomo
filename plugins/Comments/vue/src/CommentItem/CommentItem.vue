@@ -41,12 +41,12 @@
           <time
             class="commentItem__time"
             :datetime="comment.createdAt"
-            :title="absolute(comment.createdAt)"
-          >{{ relative(comment.createdAt) }}</time>
+            :title="comment.createdAtLabel"
+          >{{ shownTime(comment.createdAt, comment.createdAtLabel) }}</time>
           <span
             v-if="comment.updatedAt"
             class="commentItem__edited"
-            :title="translate('Comments_EditedAt', absolute(comment.updatedAt))"
+            :title="translate('Comments_EditedAt', comment.updatedAtLabel || '')"
             tabindex="0"
           >{{ translate('Comments_Edited') }}</span>
         </div>
@@ -97,13 +97,33 @@
           />
         </div>
 
-        <div class="commentItem__actions">
+        <div
+          v-if="!isEditing"
+          class="commentItem__actions"
+        >
           <button
             v-if="comment.canReply"
             type="button"
-            class="commentItem__action commentItem__reply"
+            class="commentItem__iconButton commentItem__reply"
+            :title="translate('Comments_Reply')"
+            :aria-label="translate('Comments_ReplyTo', comment.author.name)"
             @click="$emit('reply', comment)"
-          >{{ translate('Comments_Reply') }}</button>
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              focusable="false"
+            ><path
+              d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5V20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg>
+          </button>
 
           <div
             class="commentItem__reactions"
@@ -125,54 +145,106 @@
               <span aria-hidden="true">{{ reaction.emoji }}</span>
               <span class="commentItem__reactionCount">{{ reaction.count }}</span>
             </button>
+          </div>
+
+          <div
+            v-if="comment.canReact"
+            class="commentItem__popup commentItem__reactionPicker"
+            @keydown.esc.stop.prevent="closePicker(true)"
+          >
+            <button
+              ref="pickerToggle"
+              type="button"
+              class="commentItem__iconButton commentItem__addReaction"
+              :aria-label="translate('Comments_AddReaction')"
+              :title="translate('Comments_AddReaction')"
+              :aria-expanded="isPickerOpen ? 'true' : 'false'"
+              :disabled="isReacting"
+              @click="togglePicker"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+                focusable="false"
+              ><g
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ><path d="M21 12a9 9 0 1 1-8-8.95" /><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8" /><path
+                d="M9 9.5h.01M15 9.5h.01M18 2.5v5M15.5 5h5"
+              /></g></svg>
+            </button>
             <div
-              v-if="comment.canReact"
-              class="commentItem__reactionPicker"
-              @keydown.esc.stop.prevent="closePicker(true)"
+              v-if="isPickerOpen"
+              class="commentItem__popupMenu commentItem__reactionMenu"
+              role="group"
+              :aria-label="translate('Comments_AddReaction')"
             >
               <button
-                ref="pickerToggle"
+                v-for="option in reactionOptions"
+                :key="option.code"
                 type="button"
-                class="commentItem__action commentItem__addReaction"
-                :aria-label="translate('Comments_AddReaction')"
-                :title="translate('Comments_AddReaction')"
-                :aria-expanded="isPickerOpen ? 'true' : 'false'"
-                :disabled="isReacting"
-                @click="togglePicker"
-              ><span aria-hidden="true">☺︎+</span></button>
-              <div
-                v-if="isPickerOpen"
-                class="commentItem__reactionMenu"
-                role="group"
-                :aria-label="translate('Comments_AddReaction')"
-              >
-                <button
-                  v-for="option in reactionOptions"
-                  :key="option.code"
-                  type="button"
-                  class="commentItem__reactionOption"
-                  :aria-label="reactionName(option.code)"
-                  :title="reactionName(option.code)"
-                  @click="react(option.code, true)"
-                >{{ option.emoji }}</button>
-              </div>
+                class="commentItem__reactionOption"
+                :aria-label="reactionName(option.code)"
+                :title="reactionName(option.code)"
+                @click="react(option.code, true)"
+              >{{ option.emoji }}</button>
             </div>
           </div>
 
-          <span class="commentItem__spacer" />
-
           <button
-            v-if="comment.canEdit && !isEditing"
+            v-if="comment.canEdit"
             type="button"
-            class="commentItem__action commentItem__edit"
+            class="commentItem__iconButton commentItem__edit"
+            :title="translate('General_Edit')"
+            :aria-label="translate('Comments_EditComment')"
             @click="startEdit"
-          >{{ translate('General_Edit') }}</button>
-          <button
+          ><span
+            class="icon-edit"
+            aria-hidden="true"
+          /></button>
+
+          <div
             v-if="comment.canDelete"
-            type="button"
-            class="commentItem__action commentItem__delete"
-            @click="confirmDelete"
-          >{{ translate('General_Delete') }}</button>
+            class="commentItem__popup commentItem__more"
+            @keydown.esc.stop.prevent="closeMenu(true)"
+          >
+            <button
+              ref="menuToggle"
+              type="button"
+              class="commentItem__iconButton commentItem__moreToggle"
+              :title="translate('Comments_MoreActions')"
+              :aria-label="translate('Comments_MoreActions')"
+              aria-haspopup="menu"
+              :aria-expanded="isMenuOpen ? 'true' : 'false'"
+              @click="toggleMenu"
+            ><span
+              class="icon-more-horiz"
+              aria-hidden="true"
+            /></button>
+            <ul
+              v-if="isMenuOpen"
+              class="commentItem__popupMenu commentItem__menu"
+              role="menu"
+            >
+              <li role="none">
+                <button
+                  ref="deleteItem"
+                  type="button"
+                  role="menuitem"
+                  class="commentItem__menuItem commentItem__delete"
+                  @click="confirmDelete"
+                ><span
+                  class="icon-delete"
+                  aria-hidden="true"
+                /> {{ translate('General_Delete') }}</button>
+              </li>
+            </ul>
+          </div>
         </div>
       </template>
 
@@ -213,7 +285,7 @@ import {
   toggleReaction,
   updateComment,
 } from '../api';
-import { absoluteTime, relativeTime } from '../time';
+import { shownTime } from '../time';
 import { Comment, Reaction, ThreadReference } from '../types';
 
 // the reactions users can add, in display order (as on the server)
@@ -237,6 +309,7 @@ export interface ItemState {
   isEditing: boolean;
   isReacting: boolean;
   isPickerOpen: boolean;
+  isMenuOpen: boolean;
 }
 
 /**
@@ -266,7 +339,14 @@ export default defineComponent({
       isEditing: false,
       isReacting: false,
       isPickerOpen: false,
+      isMenuOpen: false,
     };
+  },
+  mounted() {
+    document.addEventListener('mousedown', this.onDocumentMousedown);
+  },
+  beforeUnmount() {
+    document.removeEventListener('mousedown', this.onDocumentMousedown);
   },
   computed: {
     reactionOptions(): { code: string, emoji: string }[] {
@@ -280,11 +360,34 @@ export default defineComponent({
   },
   methods: {
     translate,
-    relative(iso: string): string {
-      return relativeTime(iso);
+    shownTime(iso: string, label: string): string {
+      return shownTime(iso, label);
     },
-    absolute(iso: string): string {
-      return absoluteTime(iso);
+    onDocumentMousedown(event: MouseEvent) {
+      // a click elsewhere closes the open menus
+      const target = event.target as Node;
+      const root = this.$el as HTMLElement;
+      root.querySelectorAll('.commentItem__popup').forEach((popup) => {
+        if (!popup.contains(target)) {
+          if (popup.classList.contains('commentItem__more')) {
+            this.isMenuOpen = false;
+          } else {
+            this.isPickerOpen = false;
+          }
+        }
+      });
+    },
+    toggleMenu() {
+      this.isMenuOpen = !this.isMenuOpen;
+      if (this.isMenuOpen) {
+        this.$nextTick(() => (this.$refs.deleteItem as HTMLElement|undefined)?.focus());
+      }
+    },
+    closeMenu(refocus = false) {
+      this.isMenuOpen = false;
+      if (refocus) {
+        this.$nextTick(() => (this.$refs.menuToggle as HTMLElement|undefined)?.focus());
+      }
     },
     reactionName(code: string): string {
       return REACTION_NAMES[code] ? translate(REACTION_NAMES[code]) : code;
@@ -351,6 +454,7 @@ export default defineComponent({
       });
     },
     confirmDelete() {
+      this.isMenuOpen = false;
       Matomo.helper.modalConfirm(this.$refs.confirmDelete as HTMLElement, {
         yes: () => {
           deleteComment(this.reference.siteId, this.comment.id).then(() => {

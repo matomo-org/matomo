@@ -41,8 +41,10 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
 }
 
 /**
- * The date and time in full, in the user's language and timezone, for tooltips.
+ * What is shown next to the author: "40 minutes ago" for a day, then the date and time in the
+ * website's timezone (formatted by the server).
  */
-export function absoluteTime(iso: string): string {
-  return new Intl.DateTimeFormat(language(), { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
+export function shownTime(iso: string, siteLabel: string, now: Date = new Date()): string {
+  const age = now.getTime() - new Date(iso).getTime();
+  return age < 24 * 3600 * 1000 || !siteLabel ? relativeTime(iso, now) : siteLabel;
 }
