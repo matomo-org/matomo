@@ -11,11 +11,8 @@ declare(strict_types=1);
 
 namespace Piwik\Tests\Integration\Tracker;
 
-use Piwik\Common;
 use Piwik\Config;
 use Piwik\Cookie;
-use Piwik\Db;
-use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
@@ -26,9 +23,13 @@ use Piwik\Tracker\Request;
 use Piwik\Tracker\Visit;
 
 /**
- * A compliance policy requiring third-party cookies to be off keeps the cookie from every
- * visitor, including one who has consented. Consent lifts what the policy required and falls
- * back to what the admin configured: it never sets the cookie where the admin left it off.
+ * Consent does not lift a compliance policy's "third-party cookies disabled" requirement, unlike
+ * the other restrictions consent-aware analytics relaxes.
+ *
+ * The cookie could not be read back to recognise a consenting visitor without their visitor ID
+ * changing with the consent a request reports. Written but not read, its only effect would be to
+ * link the visitor on the instance's other websites. So it stays off for every visitor of a
+ * website whose policy keeps it off, whether or not they consented.
  *
  * @group Core
  * @group Tracker
@@ -57,9 +58,6 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     {
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         Config::getInstance()->Tracker = $this->trackerConfigBackup;
-        Config::getInstance()->{'Tracker_' . $this->idSite} = [];
-        $config = new PrivacyManagerConfig();
-        $config->forceCookielessTracking = false;
         unset($_COOKIE['_pk_uid']);
         Cache::deleteTrackerCache();
 
@@ -67,153 +65,15 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     }
 
     /**
-     * @dataProvider getResolutionCases
-     */
-    public function testConsentLiftsThePolicyBackToTheConfiguredValueOnly(
-        bool $policy,
-        bool $optedIn,
-        ?int $globalValue,
-        ?int $siteValue,
-        array $consentParam,
-        bool $expected
-    ): void {
-        $this->prepare($policy, $optedIn, $globalValue, $siteValue);
-
-        $request = $this->buildRequest($consentParam);
-
-        $this->assertSame($expected, (bool) $request->shouldUseThirdPartyCookieForConsent($request->hasConsent()));
-    }
-
-    /**
-     * @return iterable<string, array{bool, bool, ?int, ?int, array<string, mixed>, bool}>
-     */
-    public function getResolutionCases(): iterable
-    {
-        $consent = ['consent' => '1'];
-
-        yield 'policy, opted in, admin on, consent' => [true, true, 1, null, $consent, true];
-        yield 'policy, opted in, admin on for the site, consent' => [true, true, null, 1, $consent, true];
-        yield 'policy, opted in, admin off, consent' => [true, true, 0, null, $consent, false];
-        yield 'policy, opted in, admin off for the site but on globally, consent' => [true, true, 1, 0, $consent, false];
-        yield 'policy, opted in, admin unset, consent' => [true, true, null, null, $consent, false];
-        yield 'policy, opted in, admin on, no consent' => [true, true, 1, null, [], false];
-        yield 'policy, opted in, admin on, consent 0' => [true, true, 1, null, ['consent' => '0'], false];
-        yield 'policy, opted in, admin on, consent empty' => [true, true, 1, null, ['consent' => ''], false];
-        yield 'policy, opted in, admin on, consent true' => [true, true, 1, null, ['consent' => 'true'], false];
-        yield 'policy, opted in, admin on, consent 2' => [true, true, 1, null, ['consent' => '2'], false];
-        yield 'policy, opted in, admin on, consent with a trailing space' => [true, true, 1, null, ['consent' => '1 '], false];
-        yield 'policy, opted in, admin on, consent as an array' => [true, true, 1, null, ['consent' => ['1']], false];
-        yield 'policy, not opted in, admin on, consent' => [true, false, 1, null, $consent, false];
-        // the unaffected state: without a policy the admin's value applies, consent or not
-        yield 'no policy, opted in, admin on, consent' => [false, true, 1, null, $consent, true];
-        yield 'no policy, opted in, admin on, no consent' => [false, true, 1, null, [], true];
-        yield 'no policy, not opted in, admin on, no consent' => [false, false, 1, null, [], true];
-        yield 'no policy, opted in, admin off, consent' => [false, true, 0, null, $consent, false];
-    }
-
-    public function testForcedCookielessTrackingKeepsThePolicyValue(): void
-    {
-        $this->prepare(true, true, 1, null);
-        $config = new PrivacyManagerConfig();
-        $config->forceCookielessTracking = true;
-        Cache::deleteTrackerCache();
-
-        $request = $this->buildRequest(['consent' => '1']);
-
-        $this->assertFalse((bool) $request->shouldUseThirdPartyCookieForConsent($request->hasConsent()));
-    }
-
-    /**
-     * @dataProvider getInvalidSiteCases
-     */
-    public function testARequestWithoutAValidSiteKeepsTheDefaultAnswer($idSite): void
-    {
-        $this->prepare(true, true, 1, null);
-
-        $request = new Request(['idsite' => $idSite, 'rec' => '1', 'consent' => '1']);
-
-        $this->assertFalse($request->hasConsent());
-        $this->assertSame(
-            (bool) $request->shouldUseThirdPartyCookie(),
-            (bool) $request->shouldUseThirdPartyCookieForConsent($request->hasConsent())
-        );
-    }
-
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public function getInvalidSiteCases(): iterable
-    {
-        yield 'zero' => ['0'];
-        yield 'not numeric' => ['abc'];
-    }
-
-    /**
-     * The request the JavaScript tracker file is served with has no site and reports no consent,
-     * so it is answered as before.
-     */
-    public function testTheTrackerFileRequestIsAnsweredAsBefore(): void
-    {
-        $this->prepare(true, true, 1, null);
-
-        $request = new Request([]);
-
-        $this->assertSame(
-            (bool) $request->shouldUseThirdPartyCookie(),
-            (bool) $request->shouldUseThirdPartyCookieForConsent($request->hasConsent())
-        );
-    }
-
-    /**
      * @dataProvider getWriteCases
      */
-    public function testTheCookieIsWrittenOnlyWhereConsentLiftsThePolicy(
+    public function testConsentDoesNotWriteTheCookieWhereAPolicyKeepsItOff(
         bool $policy,
-        bool $optedIn,
-        int $adminValue,
+        ?bool $optedInForTheInstance,
         array $consentParam,
         bool $expectWritten
     ): void {
-        $this->prepare($policy, $optedIn, $adminValue, null);
-
-        $request = $this->buildCapturingRequest($consentParam);
-        $this->trackWith($request);
-
-        if ($expectWritten) {
-            $this->assertSame([self::FIRST_PARTY_ID], $request->savedCookieValues);
-        } else {
-            $this->assertSame([], $request->savedCookieValues);
-        }
-    }
-
-    /**
-     * @return iterable<string, array{bool, bool, int, array<string, mixed>, bool}>
-     */
-    public function getWriteCases(): iterable
-    {
-        $consent = ['consent' => '1'];
-
-        yield 'policy, opted in, admin on, consent' => [true, true, 1, $consent, true];
-        yield 'policy, opted in, admin off, consent' => [true, true, 0, $consent, false];
-        yield 'policy, opted in, admin on, no consent' => [true, true, 1, [], false];
-        yield 'policy, not opted in, admin on, consent' => [true, false, 1, $consent, false];
-        yield 'no policy, not opted in, admin on, no consent' => [false, false, 1, [], true];
-        yield 'no policy, opted in, admin on, no consent' => [false, true, 1, [], true];
-        yield 'no policy, opted in, admin off, consent' => [false, true, 0, $consent, false];
-    }
-
-    /**
-     * A site also measures consent-aware analytics when it is turned on for the whole instance
-     * rather than for the site.
-     *
-     * @dataProvider getInstanceWideCases
-     */
-    public function testConsentAwareAnalyticsOnForTheInstanceLiftsThePolicyToo(
-        array $consentParam,
-        bool $expectWritten
-    ): void {
-        $this->prepare(true, false, 1, null);
-        ConsentAwareAnalytics::setEnabled(true);
+        $this->prepare($policy, $optedInForTheInstance);
 
         $request = $this->buildCapturingRequest($consentParam);
         $this->trackWith($request);
@@ -222,36 +82,29 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, bool}>
+     * @return iterable<string, array{bool, ?bool, array<string, string>, bool}>
      */
-    public function getInstanceWideCases(): iterable
+    public function getWriteCases(): iterable
     {
-        yield 'consent' => [['consent' => '1'], true];
-        yield 'no consent' => [[], false];
+        $consent = ['consent' => '1'];
+
+        // policy, consent-aware analytics (null: off, false: for the site, true: for the instance)
+        yield 'policy, opted in for the site, consent' => [true, false, $consent, false];
+        yield 'policy, opted in for the instance, consent' => [true, true, $consent, false];
+        yield 'policy, opted in for the site, no consent' => [true, false, [], false];
+        yield 'policy, not opted in, consent' => [true, null, $consent, false];
+        // the admin's own value still applies wherever no policy keeps the cookie off
+        yield 'no policy, opted in for the site, consent' => [false, false, $consent, true];
+        yield 'no policy, not opted in, no consent' => [false, null, [], true];
     }
 
     /**
-     * The cookie is shared by every site tracked through this Matomo. A consented visitor who
-     * already has one keeps its value rather than having it replaced by this site's visitor ID.
+     * A visitor's identifier does not change with the consent a request reports, so a cookie the
+     * visitor already has from another website is not used to recognise them here.
      */
-    public function testAConsentedWriteKeepsTheSharedCookieValue(): void
+    public function testConsentDoesNotRecogniseTheVisitorByTheCookieWhereAPolicyKeepsItOff(): void
     {
-        $this->prepare(true, true, 1, null);
-        $this->setExistingThirdPartyCookie(self::SHARED_COOKIE_ID);
-
-        $request = $this->buildCapturingRequest(['consent' => '1']);
-        $this->trackWith($request);
-
-        $this->assertSame([self::SHARED_COOKIE_ID], $request->savedCookieValues);
-    }
-
-    /**
-     * A visitor's identifier may not change with the consent a request reports, so the cookie
-     * is not read back to recognise them where a policy keeps it off.
-     */
-    public function testRecognitionDoesNotChangeWithConsent(): void
-    {
-        $this->prepare(true, true, 1, null);
+        $this->prepare(true, false);
         $this->setExistingThirdPartyCookie(self::SHARED_COOKIE_ID);
 
         $withConsent = $this->buildRequest(['consent' => '1']);
@@ -263,87 +116,34 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     }
 
     /**
-     * The cookie follows the consent the request states, not the visit's: a later request in a
-     * consented visit that does not repeat the flag leaves it as the consented one wrote it.
+     * Positive control: without a policy, the shared cookie recognises the visitor as before.
      */
-    public function testARequestWithoutTheFlagInAConsentedVisitDoesNotWriteTheCookie(): void
+    public function testTheCookieStillRecognisesTheVisitorWhereNoPolicyKeepsItOff(): void
     {
-        $this->prepare(true, true, 1, null);
+        $this->prepare(false, false);
+        $this->setExistingThirdPartyCookie(self::SHARED_COOKIE_ID);
 
-        $consented = $this->buildCapturingRequest(['consent' => '1']);
-        $this->trackWith($consented);
-        $this->assertSame([self::FIRST_PARTY_ID], $consented->savedCookieValues);
+        $request = $this->buildRequest(['consent' => '1']);
 
-        $flagless = $this->buildCapturingRequest(['url' => 'http://example.com/second']);
-        $this->trackWith($flagless);
-
-        $this->assertSame([], $flagless->savedCookieValues);
-        $this->assertSame(1, $this->countVisits(), 'the flagless request joined the consented visit');
+        $this->assertSame(self::SHARED_COOKIE_ID, bin2hex((string) $request->getVisitorId()));
     }
 
     /**
-     * A consent ping landing on a visit measured before consent, once the visitor has moved on,
-     * cannot start a visit and leaves the visit unconsented. It still writes the cookie, as the
-     * consented visit the ping goes on to start would: the cookie is stored in the browser, not
-     * measured against the visit.
+     * @param bool|null $optedInForTheInstance null: not opted in, false: for the site, true: for the instance
      */
-    public function testAConsentPingAfterNavigatingWritesTheCookieButLeavesTheVisitUnconsented(): void
-    {
-        $this->prepare(true, true, 1, null);
-
-        $this->trackWith($this->buildCapturingRequest([]));
-        $this->trackWith($this->buildCapturingRequest(['url' => 'http://example.com/second']));
-
-        $ping = $this->buildCapturingRequest(['url' => 'http://example.com/second', 'ping' => '1', 'consent' => '1']);
-        $this->trackWith($ping);
-
-        $this->assertSame([self::FIRST_PARTY_ID], $ping->savedCookieValues);
-        $this->assertSame(1, $this->countVisits(), 'a ping cannot start a visit');
-        $this->assertEmpty(Db::fetchOne('SELECT consent FROM ' . Common::prefixTable('log_visit')));
-    }
-
-    public function testTheIgnoreCookieStillPreventsTheWrite(): void
-    {
-        $this->prepare(true, true, 1, null);
-        $ignoreCookieName = Config::getInstance()->Tracker['ignore_visits_cookie_name'];
-        $_COOKIE[$ignoreCookieName] = 'ignore=' . base64_encode('*');
-
-        try {
-            $request = $this->buildCapturingRequest(['consent' => '1']);
-            $request->setThirdPartyCookie(hex2bin(self::FIRST_PARTY_ID));
-        } finally {
-            unset($_COOKIE[$ignoreCookieName]);
-        }
-
-        $this->assertSame([], $request->savedCookieValues);
-    }
-
-    private function prepare(bool $policy, bool $optedIn, ?int $globalValue, ?int $siteValue): void
+    private function prepare(bool $policy, ?bool $optedInForTheInstance): void
     {
         $tracker = Config::getInstance()->Tracker;
-        if (null === $globalValue) {
-            unset($tracker['use_third_party_id_cookie']);
-        } else {
-            $tracker['use_third_party_id_cookie'] = $globalValue;
-        }
+        $tracker['use_third_party_id_cookie'] = 1;
         Config::getInstance()->Tracker = $tracker;
-
-        if (null !== $siteValue) {
-            Config::getInstance()->{'Tracker_' . $this->idSite} = ['use_third_party_id_cookie' => $siteValue];
-        }
 
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, $policy, $this->idSite);
 
-        if ($optedIn) {
-            $this->optIn();
+        if (null !== $optedInForTheInstance) {
+            ConsentAwareAnalytics::setEnabled(true, $optedInForTheInstance ? null : $this->idSite);
         }
 
         Cache::deleteTrackerCache();
-    }
-
-    private function optIn(): void
-    {
-        ConsentAwareAnalytics::setEnabled(true, $this->idSite);
     }
 
     private function setExistingThirdPartyCookie(string $idVisitor): void
@@ -355,7 +155,7 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     }
 
     /**
-     * @param array<string, mixed> $params
+     * @param array<string, string> $params
      */
     private function buildRequest(array $params): Request
     {
@@ -363,7 +163,7 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
     }
 
     /**
-     * @param array<string, mixed> $params
+     * @param array<string, string> $params
      */
     private function buildCapturingRequest(array $params): ThirdPartyCookieCapturingRequest
     {
@@ -381,11 +181,6 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
             'url' => 'http://example.com/landing',
             '_id' => self::FIRST_PARTY_ID,
         ];
-    }
-
-    private function countVisits(): int
-    {
-        return (int) Db::fetchOne('SELECT COUNT(*) FROM ' . Common::prefixTable('log_visit') . ' WHERE idsite = ?', [$this->idSite]);
     }
 
     private function trackWith(Request $request): void

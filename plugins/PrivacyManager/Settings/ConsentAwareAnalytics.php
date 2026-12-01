@@ -201,8 +201,9 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
             return true;
         }
 
-        // The third-party cookie is deliberately not counted: consent lifts it per request (see
-        // Request::shouldUseThirdPartyCookieForConsent()) and nothing stored on the visit depends on it.
+        // The third-party cookie is deliberately not counted: consent does not lift it. It could
+        // not be read back to recognise a consenting visitor without their visitor ID changing
+        // with consent, so writing it would only link them on the instance's other websites.
 
         // every privacy setting consent lifts back to the admin's own value
         return (new PrivacyManagerConfig($idSite))->isConfiguredValueOverriddenByPolicy();
