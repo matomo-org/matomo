@@ -726,6 +726,95 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(30, (int) $rows['bbbbbb']['time_spent']);
     }
 
+    public function testAPageViewThatClosesThePreviousOneSendsBothWritesInOneTransaction()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        $db = Tracker::getDatabase();
+        try {
+            $beginsBefore = $this->countTrackerStatements('Com_begin');
+            $commitsBefore = $this->countTrackerStatements('Com_commit');
+            $updatesBefore = $this->countTrackerUpdates();
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(1, $this->countTrackerStatements('Com_begin') - $beginsBefore);
+            $this->assertSame(1, $this->countTrackerStatements('Com_commit') - $commitsBefore);
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore);
+            $this->assertFalse($db->isInTransaction());
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function getPageViewsWithNothingToClose(): iterable
+    {
+        yield 'previous row would not change' => [false, 0];
+        yield 'first pageview of a new visit' => [true, 20];
+    }
+
+    /**
+     * @dataProvider getPageViewsWithNothingToClose
+     */
+    public function testAPageViewWithNothingToCloseOpensNoTransaction(bool $isNewVisit, int $secondsAfterBase)
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        try {
+            $beginsBefore = $this->countTrackerStatements('Com_begin');
+            $updatesBefore = $this->countTrackerUpdates();
+
+            (new PageViewTimeWriter())->write(
+                $pageView,
+                new VisitProperties(['idvisit' => $idVisit]),
+                $this->makeRequest('bbbbbb', $secondsAfterBase, $isNewVisit)
+            );
+
+            $this->assertSame(0, $this->countTrackerStatements('Com_begin') - $beginsBefore);
+            $this->assertSame(0, $this->countTrackerUpdates() - $updatesBefore);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function testAPageViewInsideATransactionJoinsItAndLeavesItOpen()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        $db = Tracker::getDatabase();
+        $transactionId = $db->beginTransaction();
+        try {
+            $beginsBefore = $this->countTrackerStatements('Com_begin');
+            $commitsBefore = $this->countTrackerStatements('Com_commit');
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(0, $this->countTrackerStatements('Com_begin') - $beginsBefore);
+            $this->assertSame(0, $this->countTrackerStatements('Com_commit') - $commitsBefore);
+            $this->assertTrue($db->isInTransaction());
+
+            // The batch decides: rolling it back takes both writes with it.
+            $db->rollBack($transactionId);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertArrayNotHasKey('bbbbbb', $rows);
+    }
+
     public function testAHitOnALongVisitReadsOneRowToFindTheOneItUpdates()
     {
         // 300 pageviews in one visit, one per second. Finding the newest must not read or sort them all.
@@ -939,6 +1028,11 @@ class PageViewTimeWriterTest extends IntegrationTestCase
     private function countTrackerSelects(): int
     {
         return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Com_select'")['Value'];
+    }
+
+    private function countTrackerStatements(string $statusName): int
+    {
+        return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE '$statusName'")['Value'];
     }
 
     private function countTrackerUpdates(): int

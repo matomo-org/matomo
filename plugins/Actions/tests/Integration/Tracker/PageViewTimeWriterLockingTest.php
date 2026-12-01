@@ -103,6 +103,81 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         });
     }
 
+    public function testAPageViewThatCannotCloseThePreviousOneIsStillStoredAndLeavesNoTransactionOpen()
+    {
+        $this->insertRow(2, 1, 'aaaaaa', 0);
+
+        // Another connection holds the previous row, so the writer's UPDATE runs into the lock timeout.
+        $this->startOtherWorker();
+        $this->queryOtherWorker("SELECT idlink_va FROM `{$this->table()}` WHERE idvisit = 2 AND idlink_va = 1 FOR UPDATE");
+
+        $pageView = $this->createMock(Action::class);
+        $pageView->method('getActionType')->willReturn(Action::TYPE_PAGE_URL);
+        $pageView->method('getIdLinkVisitAction')->willReturn(10);
+        $pageView->method('getIdActionUrl')->willReturn(1);
+        $pageView->method('getIdActionName')->willReturn(2);
+
+        $db = Tracker::getDatabase();
+        $db->query('SET SESSION innodb_lock_wait_timeout = 1');
+
+        $writerError = null;
+        try {
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => 2]), $this->makeRequest('bbbbbb', false));
+        } catch (\Exception $e) {
+            $writerError = $e->getMessage();
+        }
+        $this->otherWorker->rollback();
+
+        $this->assertNotNull($writerError, 'The caller has to hear about the failed update');
+        $this->assertStringContainsString('Lock wait timeout', $writerError);
+        $this->assertFalse($db->isInTransaction(), 'The visit update that follows must not end up in a transaction');
+
+        $rows = Db::fetchAll("SELECT idlink_va, time_spent FROM `{$this->table()}` WHERE idvisit = 2 ORDER BY idlink_va");
+        $this->assertEquals([['idlink_va' => 1, 'time_spent' => 0], ['idlink_va' => 10, 'time_spent' => 0]], $rows);
+    }
+
+    public function testTwoWorkersClosingTheSamePageViewWaitForEachOtherWithoutADeadlock()
+    {
+        $this->insertRow(2, 1, 'aaaaaa', 0);
+
+        // The other worker has closed the previous row in its batch and stores one more pageview
+        // of the same visit while the writer waits for that row.
+        $this->startOtherWorker();
+        $this->queryOtherWorker("UPDATE `{$this->table()}` SET time_spent = 5 WHERE idvisit = 2 AND idlink_va = 1");
+        $this->queryOtherWorker($this->getInsertSql(2, 3, 'cccccc', 20, delayed: true), MYSQLI_ASYNC);
+
+        $pageView = $this->createMock(Action::class);
+        $pageView->method('getActionType')->willReturn(Action::TYPE_PAGE_URL);
+        $pageView->method('getIdLinkVisitAction')->willReturn(10);
+        $pageView->method('getIdActionUrl')->willReturn(1);
+        $pageView->method('getIdActionName')->willReturn(2);
+
+        $db = Tracker::getDatabase();
+        $db->query('SET SESSION innodb_lock_wait_timeout = 2');
+
+        // The other worker never commits here, so the writer gives up waiting. Neither may be picked as a deadlock victim.
+        $writerError = '';
+        try {
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => 2]), $this->makeRequest('bbbbbb', false));
+        } catch (\Exception $e) {
+            $writerError = $e->getMessage();
+        }
+
+        $otherWorkerError = null;
+        try {
+            if ($this->otherWorker->reap_async_query() === false) {
+                $otherWorkerError = $this->otherWorker->error;
+            }
+        } catch (\mysqli_sql_exception $e) {
+            $otherWorkerError = $e->getMessage();
+        }
+        $this->otherWorker->rollback();
+
+        $this->assertStringContainsString('Lock wait timeout', $writerError);
+        $this->assertNull($otherWorkerError, 'The other worker failed');
+        $this->assertFalse($db->isInTransaction());
+    }
+
     private function assertNoDeadlock(callable $writeInTrackerTransaction): void
     {
         $db = Tracker::getDatabase();
