@@ -662,13 +662,14 @@ const {
 BrandingSettingsvue_type_script_lang_ts.render = BrandingSettingsvue_type_template_id_68734f11_render
 
 /* harmony default export */ var BrandingSettings = (BrandingSettingsvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpSettings.vue?vue&type=template&id=3c763ca6
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpSettings.vue?vue&type=template&id=31884e16
 
-const SmtpSettingsvue_type_template_id_3c763ca6_hoisted_1 = {
+const SmtpSettingsvue_type_template_id_31884e16_hoisted_1 = {
   id: "smtpSettings"
 };
-function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, $setup, $data, $options) {
+function SmtpSettingsvue_type_template_id_31884e16_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Field = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Field");
+  const _component_SmtpOAuthClientCredentials = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("SmtpOAuthClientCredentials");
   const _component_SaveButton = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("SaveButton");
   const _component_PasswordConfirmation = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("PasswordConfirmation");
   const _component_ContentBlock = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ContentBlock");
@@ -685,13 +686,15 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
       "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => _ctx.enabled = $event),
       title: _ctx.translate('General_UseSMTPServerForEmail'),
       "inline-help": _ctx.translate('General_SelectYesIfYouWantToSendEmailsViaServer')
-    }, null, 8, ["modelValue", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", SmtpSettingsvue_type_template_id_3c763ca6_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    }, null, 8, ["modelValue", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", SmtpSettingsvue_type_template_id_31884e16_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "text",
       name: "mailHost",
       "model-value": _ctx.mailHost,
       "onUpdate:modelValue": _cache[1] || (_cache[1] = $event => _ctx.onUpdateMailHost($event)),
-      title: _ctx.translate('General_SmtpServerAddress')
-    }, null, 8, ["model-value", "title"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+      title: _ctx.translate('General_SmtpServerAddress'),
+      disabled: _ctx.isMailHostLocked,
+      "inline-help": _ctx.mailHostHelp
+    }, null, 8, ["model-value", "title", "disabled", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "text",
       name: "mailPort",
       modelValue: _ctx.mailPort,
@@ -700,36 +703,17 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
       "inline-help": _ctx.translate('General_OptionalSmtpPort')
     }, null, 8, ["modelValue", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "select",
-      name: "mailType",
-      modelValue: _ctx.mailType,
-      "onUpdate:modelValue": _cache[3] || (_cache[3] = $event => _ctx.mailType = $event),
-      title: _ctx.translate('General_AuthenticationMethodSmtp'),
-      options: _ctx.mailTypes,
-      "inline-help": _ctx.translate('General_OnlyUsedIfUserPwdIsSet')
+      name: "mailEncryption",
+      modelValue: _ctx.mailEncryption,
+      "onUpdate:modelValue": _cache[3] || (_cache[3] = $event => _ctx.mailEncryption = $event),
+      title: _ctx.translate('General_SmtpEncryption'),
+      options: _ctx.mailEncryptions,
+      "inline-help": _ctx.translate('General_EncryptedSmtpTransport')
     }, null, 8, ["modelValue", "title", "options", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
-      uicontrol: "text",
-      name: "mailUsername",
-      modelValue: _ctx.mailUsername,
-      "onUpdate:modelValue": _cache[4] || (_cache[4] = $event => _ctx.mailUsername = $event),
-      title: _ctx.translate('General_SmtpUsername'),
-      "inline-help": _ctx.translate('General_OnlyEnterIfRequired'),
-      autocomplete: 'off'
-    }, null, 8, ["modelValue", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
-      uicontrol: "password",
-      name: "mailPassword",
-      "model-value": _ctx.mailPassword,
-      "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => _ctx.onMailPasswordChange($event)),
-      onClick: _cache[6] || (_cache[6] = $event => {
-        !_ctx.passwordChanged && $event.target.select();
-      }),
-      title: _ctx.translate('General_SmtpPassword'),
-      "inline-help": _ctx.passwordHelp,
-      autocomplete: 'off'
-    }, null, 8, ["model-value", "title", "inline-help"]), [[_directive_auto_clear_password]]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "text",
       name: "mailFromAddress",
       modelValue: _ctx.mailFromAddress,
-      "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => _ctx.mailFromAddress = $event),
+      "onUpdate:modelValue": _cache[4] || (_cache[4] = $event => _ctx.mailFromAddress = $event),
       title: _ctx.translate('General_SmtpFromAddress'),
       "inline-help": _ctx.translate('General_SmtpFromEmailHelp', _ctx.mailHost),
       autocomplete: 'off'
@@ -737,32 +721,207 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
       uicontrol: "text",
       name: "mailFromName",
       modelValue: _ctx.mailFromName,
-      "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => _ctx.mailFromName = $event),
+      "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => _ctx.mailFromName = $event),
       title: _ctx.translate('General_SmtpFromName'),
       "inline-help": _ctx.translate('General_NameShownInTheSenderColumn'),
       autocomplete: 'off'
     }, null, 8, ["modelValue", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "select",
-      name: "mailEncryption",
-      modelValue: _ctx.mailEncryption,
-      "onUpdate:modelValue": _cache[9] || (_cache[9] = $event => _ctx.mailEncryption = $event),
-      title: _ctx.translate('General_SmtpEncryption'),
-      options: _ctx.mailEncryptions,
-      "inline-help": _ctx.translate('General_EncryptedSmtpTransport')
-    }, null, 8, ["modelValue", "title", "options", "inline-help"])], 512), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vShow"], _ctx.enabled]]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_SaveButton, {
-      onConfirm: _cache[10] || (_cache[10] = $event => _ctx.showPasswordConfirmation = true),
+      name: "mailType",
+      modelValue: _ctx.mailType,
+      "onUpdate:modelValue": _cache[6] || (_cache[6] = $event => _ctx.mailType = $event),
+      title: _ctx.translate('General_AuthenticationMethodSmtp'),
+      options: _ctx.mailTypes,
+      "inline-help": _ctx.mailTypeHelp
+    }, null, 8, ["modelValue", "title", "options", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+      uicontrol: "text",
+      name: "mailUsername",
+      modelValue: _ctx.mailUsername,
+      "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => _ctx.mailUsername = $event),
+      title: _ctx.translate('General_SmtpUsername'),
+      "inline-help": _ctx.usernameHelp,
+      autocomplete: 'off'
+    }, null, 8, ["modelValue", "title", "inline-help"]), !_ctx.isOAuth ? Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])((Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Field, {
+      key: 0,
+      uicontrol: "password",
+      name: "mailPassword",
+      "model-value": _ctx.mailPassword,
+      "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => _ctx.onMailPasswordChange($event)),
+      onClick: _cache[9] || (_cache[9] = $event => {
+        !_ctx.passwordChanged && $event.target.select();
+      }),
+      title: _ctx.translate('General_SmtpPassword'),
+      "inline-help": _ctx.passwordHelp,
+      autocomplete: 'off'
+    }, null, 8, ["model-value", "title", "inline-help"])), [[_directive_auto_clear_password]]) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_SmtpOAuthClientCredentials, {
+      key: 1,
+      id: "smtpOAuthSettings",
+      modelValue: _ctx.oauthSettings,
+      "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => _ctx.oauthSettings = $event),
+      "has-stored-client-secret": _ctx.savedOAuthSettings.hasClientSecret,
+      "certificate-path": _ctx.savedOAuthSettings.certificatePath
+    }, null, 8, ["modelValue", "has-stored-client-secret", "certificate-path"]))], 512), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vShow"], _ctx.enabled]]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_SaveButton, {
+      onConfirm: _cache[11] || (_cache[11] = $event => _ctx.showPasswordConfirmation = true),
       saving: _ctx.isLoading
     }, null, 8, ["saving"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_PasswordConfirmation, {
       modelValue: _ctx.showPasswordConfirmation,
-      "onUpdate:modelValue": _cache[11] || (_cache[11] = $event => _ctx.showPasswordConfirmation = $event),
-      onConfirmed: _cache[12] || (_cache[12] = $event => _ctx.save($event))
+      "onUpdate:modelValue": _cache[12] || (_cache[12] = $event => _ctx.showPasswordConfirmation = $event),
+      onConfirmed: _cache[13] || (_cache[13] = $event => _ctx.save($event))
     }, null, 8, ["modelValue"])])), [[_directive_form]])]),
     _: 1
   }, 8, ["content-title"]);
 }
-// CONCATENATED MODULE: ./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpSettings.vue?vue&type=template&id=3c763ca6
+// CONCATENATED MODULE: ./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpSettings.vue?vue&type=template&id=31884e16
 
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpOAuthClientCredentials.vue?vue&type=template&id=5538096a
+
+function SmtpOAuthClientCredentialsvue_type_template_id_5538096a_render(_ctx, _cache, $props, $setup, $data, $options) {
+  const _component_Field = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Field");
+  const _directive_auto_clear_password = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveDirective"])("auto-clear-password");
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    uicontrol: "text",
+    name: "mailOAuthTokenUrl",
+    "model-value": _ctx.modelValue.tokenUrl,
+    "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => _ctx.updateSettingTiedToSecret({
+      tokenUrl: $event
+    })),
+    title: _ctx.translate('CoreAdminHome_SmtpOAuthTokenUrl'),
+    "inline-help": _ctx.tokenUrlHelp,
+    autocomplete: 'off'
+  }, null, 8, ["model-value", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    uicontrol: "text",
+    name: "mailOAuthClientId",
+    "model-value": _ctx.modelValue.clientId,
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = $event => _ctx.updateSettingTiedToSecret({
+      clientId: $event
+    })),
+    title: _ctx.translate('CoreAdminHome_SmtpOAuthClientId'),
+    "inline-help": _ctx.translate('CoreAdminHome_SmtpOAuthClientIdHelp'),
+    autocomplete: 'off'
+  }, null, 8, ["model-value", "title", "inline-help"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    uicontrol: "radio",
+    name: "mailOAuthCredentialType",
+    "model-value": _ctx.modelValue.credentialType,
+    "onUpdate:modelValue": _cache[2] || (_cache[2] = $event => _ctx.update({
+      credentialType: $event
+    })),
+    title: _ctx.translate('CoreAdminHome_SmtpOAuthCredentialType'),
+    options: _ctx.credentialTypeOptions,
+    "inline-help": _ctx.credentialTypeHelp
+  }, null, 8, ["model-value", "title", "options", "inline-help"]), !_ctx.isCertificate ? Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])((Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Field, {
+    key: 0,
+    uicontrol: "password",
+    name: "mailOAuthClientSecret",
+    "model-value": _ctx.clientSecret,
+    "onUpdate:modelValue": _cache[3] || (_cache[3] = $event => _ctx.update({
+      clientSecret: $event
+    })),
+    onClick: _cache[4] || (_cache[4] = $event => {
+      !_ctx.clientSecretChanged && $event.target.select();
+    }),
+    title: _ctx.translate('CoreAdminHome_SmtpOAuthClientSecret'),
+    "inline-help": _ctx.translate('CoreAdminHome_SmtpOAuthClientSecretHelp', '<strong>', '</strong>'),
+    autocomplete: 'off'
+  }, null, 8, ["model-value", "title", "inline-help"])), [[_directive_auto_clear_password]]) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    uicontrol: "text",
+    name: "mailOAuthScope",
+    "model-value": _ctx.modelValue.scope,
+    "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => _ctx.updateSettingTiedToSecret({
+      scope: $event
+    })),
+    title: _ctx.translate('CoreAdminHome_SmtpOAuthScope'),
+    "inline-help": _ctx.translate('CoreAdminHome_SmtpOAuthScopeHelp', 'https://outlook.office365.com/.default'),
+    autocomplete: 'off'
+  }, null, 8, ["model-value", "title", "inline-help"])]);
+}
+// CONCATENATED MODULE: ./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpOAuthClientCredentials.vue?vue&type=template&id=5538096a
+
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpOAuthClientCredentials.vue?vue&type=script&lang=ts
+
+
+
+/* harmony default export */ var SmtpOAuthClientCredentialsvue_type_script_lang_ts = (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["defineComponent"])({
+  props: {
+    modelValue: {
+      type: Object,
+      required: true
+    },
+    hasStoredClientSecret: Boolean,
+    certificatePath: {
+      type: String,
+      default: ''
+    }
+  },
+  emits: ['update:modelValue'],
+  components: {
+    Field: external_CorePluginsAdmin_["Field"]
+  },
+  directives: {
+    AutoClearPassword: external_CoreHome_["AutoClearPassword"]
+  },
+  computed: {
+    isCertificate() {
+      return this.modelValue.credentialType === 'certificate';
+    },
+    credentialTypeOptions() {
+      return {
+        secret: Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthClientSecret'),
+        certificate: Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthCertificate')
+      };
+    },
+    // shown as HTML. It is never empty: Field only fills the help box when it is already shown,
+    // so a box that disappears for one type would come back empty
+    credentialTypeHelp() {
+      if (!this.isCertificate) {
+        return Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthClientSecretUsed');
+      }
+      if (this.certificatePath) {
+        return Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthCertificateConfigured', external_CoreHome_["Matomo"].helper.htmlEntities(this.certificatePath));
+      }
+      return Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthCertificateNotConfigured');
+    },
+    clientSecretChanged() {
+      return this.modelValue.clientSecret !== undefined;
+    },
+    clientSecret() {
+      if (this.modelValue.clientSecret !== undefined) {
+        return this.modelValue.clientSecret;
+      }
+      return this.hasStoredClientSecret ? '******' : '';
+    },
+    // the example is in a computed property, Vue would decode its &lt; in the template
+    tokenUrlHelp() {
+      return Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthTokenUrlHelp', 'https://login.microsoftonline.com/&lt;tenant-id&gt;/oauth2/v2.0/token');
+    }
+  },
+  methods: {
+    update(changes) {
+      this.$emit('update:modelValue', Object.assign(Object.assign({}, this.modelValue), changes));
+    },
+    updateSettingTiedToSecret(changes) {
+      if (this.clientSecretChanged) {
+        this.update(changes);
+        return;
+      }
+      // the stored client secret must not be sent to another token URL,
+      // or be used with another client ID or scope
+      this.update(Object.assign(Object.assign({}, changes), {}, {
+        clientSecret: ''
+      }));
+    }
+  }
+}));
+// CONCATENATED MODULE: ./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpOAuthClientCredentials.vue?vue&type=script&lang=ts
+ 
+// CONCATENATED MODULE: ./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpOAuthClientCredentials.vue
+
+
+
+SmtpOAuthClientCredentialsvue_type_script_lang_ts.render = SmtpOAuthClientCredentialsvue_type_template_id_5538096a_render
+
+/* harmony default export */ var SmtpOAuthClientCredentials = (SmtpOAuthClientCredentialsvue_type_script_lang_ts);
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/SmtpSettings/SmtpSettings.vue?vue&type=script&lang=ts
+
 
 
 
@@ -793,6 +952,16 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
       mailType: mail.type,
       mailUsername: mail.username,
       mailPassword: mail.password ? '******' : '',
+      oauthSettings: {
+        tokenUrl: mail.oauth_token_url,
+        clientId: mail.oauth_client_id,
+        scope: mail.oauth_scope,
+        credentialType: (mail.oauth_credential_type || '').trim().toLowerCase() === 'certificate' ? 'certificate' : 'secret'
+      },
+      savedOAuthSettings: {
+        certificatePath: mail.oauth_certificate_path || '',
+        hasClientSecret: !!mail.oauth_client_secret
+      },
       mailFromAddress: mail.noreply_email_address,
       mailFromName: mail.noreply_email_name,
       mailEncryption: mail.encryption
@@ -802,13 +971,31 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
     ContentBlock: external_CoreHome_["ContentBlock"],
     Field: external_CorePluginsAdmin_["Field"],
     SaveButton: external_CorePluginsAdmin_["SaveButton"],
-    PasswordConfirmation: external_CorePluginsAdmin_["PasswordConfirmation"]
+    PasswordConfirmation: external_CorePluginsAdmin_["PasswordConfirmation"],
+    SmtpOAuthClientCredentials: SmtpOAuthClientCredentials
   },
   directives: {
     Form: external_CorePluginsAdmin_["Form"],
     AutoClearPassword: external_CoreHome_["AutoClearPassword"]
   },
   computed: {
+    isOAuth() {
+      return this.mailType === 'Xoauth2';
+    },
+    // the access token is sent to the SMTP server, so with a certificate only the config
+    // file may set it
+    isMailHostLocked() {
+      return !!this.savedOAuthSettings.certificatePath;
+    },
+    mailHostHelp() {
+      return this.isMailHostLocked ? Object(external_CoreHome_["translate"])('CoreAdminHome_SmtpOAuthCertificateServerLocked') : undefined;
+    },
+    mailTypeHelp() {
+      return Object(external_CoreHome_["translate"])(this.isOAuth ? 'CoreAdminHome_SmtpOAuthAuthenticationHelp' : 'General_OnlyUsedIfUserPwdIsSet');
+    },
+    usernameHelp() {
+      return Object(external_CoreHome_["translate"])(this.isOAuth ? 'CoreAdminHome_SmtpOAuthUsernameHelp' : 'General_OnlyEnterIfRequired');
+    },
     passwordHelp() {
       const part1 = `${Object(external_CoreHome_["translate"])('General_OnlyEnterIfRequiredPassword')}<br/>`;
       const part2 = `${Object(external_CoreHome_["translate"])('General_WarningPasswordStored', '<strong>', '</strong>')}<br/>`;
@@ -818,6 +1005,12 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
   methods: {
     onUpdateMailHost(newValue) {
       this.mailHost = newValue;
+      // neither the stored client secret nor the stored password may be used with another server
+      if (this.oauthSettings.clientSecret === undefined) {
+        this.oauthSettings = Object.assign(Object.assign({}, this.oauthSettings), {}, {
+          clientSecret: ''
+        });
+      }
       if (this.passwordChanged) {
         return;
       }
@@ -839,17 +1032,43 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
         mailFromAddress: this.mailFromAddress,
         mailFromName: this.mailFromName,
         mailEncryption: this.mailEncryption,
+        mailOAuthTokenUrl: this.oauthSettings.tokenUrl,
+        mailOAuthClientId: this.oauthSettings.clientId,
+        mailOAuthScope: this.oauthSettings.scope,
+        mailOAuthCredentialType: this.oauthSettings.credentialType,
         passwordConfirmation: password
       };
       if (this.passwordChanged) {
         mailSettings.mailPassword = this.mailPassword;
+      }
+      // a secret entered before switching to the certificate or another login method is not used,
+      // so it isn't sent either
+      if (this.oauthSettings.clientSecret !== undefined && this.isOAuth && this.oauthSettings.credentialType === 'secret') {
+        mailSettings.mailOAuthClientSecret = this.oauthSettings.clientSecret;
       }
       external_CoreHome_["AjaxHelper"].post({
         module: 'CoreAdminHome',
         action: 'setMailSettings'
       }, mailSettings, {
         withTokenInUrl: true
-      }).then(() => {
+      }).then(response => {
+        // the server drops a client secret the new settings don't use, so show what it kept
+        this.savedOAuthSettings = Object.assign(Object.assign({}, this.savedOAuthSettings), {}, {
+          hasClientSecret: response.hasClientSecret
+        });
+        // the saved client secret must be entered again before it is sent to another token URL
+        this.oauthSettings = Object.assign(Object.assign({}, this.oauthSettings), {}, {
+          clientSecret: undefined
+        });
+        if (mailSettings.mailType === 'Xoauth2') {
+          // the server removes the password when OAuth 2.0 is used
+          this.mailPassword = '';
+          this.passwordChanged = false;
+        }
+        // the server drops the Microsoft 365 password login warning once it no longer applies
+        if (!response.smtpPasswordLoginWarningApplies) {
+          external_CoreHome_["NotificationsStore"].remove('SmtpBasicAuthRetirementMicrosoft');
+        }
         const notificationInstanceId = external_CoreHome_["NotificationsStore"].show({
           message: Object(external_CoreHome_["translate"])('CoreAdminHome_SettingsSaveSuccess'),
           type: 'transient',
@@ -869,7 +1088,7 @@ function SmtpSettingsvue_type_template_id_3c763ca6_render(_ctx, _cache, $props, 
 
 
 
-SmtpSettingsvue_type_script_lang_ts.render = SmtpSettingsvue_type_template_id_3c763ca6_render
+SmtpSettingsvue_type_script_lang_ts.render = SmtpSettingsvue_type_template_id_31884e16_render
 
 /* harmony default export */ var SmtpSettings = (SmtpSettingsvue_type_script_lang_ts);
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/CoreAdminHome/vue/src/JsTrackingCodeGenerator/JsTrackingCodeGenerator.vue?vue&type=template&id=259cef04
