@@ -12,6 +12,7 @@ namespace Piwik\Plugins\CoreAdminHome\tests\Integration;
 use Piwik\API\Request;
 use Piwik\Archive\ArchiveInvalidator;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
@@ -150,6 +151,52 @@ class APITest extends \Piwik\Tests\Framework\TestCase\IntegrationTestCase
         $saved = $this->api->setTrackingFailuresNotificationSettings(true, '2,999');
 
         $this->assertSame([['id' => 2, 'name' => 'Site 2']], $saved);
+    }
+
+    public function testSetTrackingFailuresNotificationSettingsReturnsDecodedWebsiteNames()
+    {
+        $this->setSuperUser();
+        // a request stores the name HTML entity encoded
+        Request::processRequest('SitesManager.updateSite', ['idSite' => 2, 'siteName' => 'A & B'], []);
+
+        $saved = $this->api->setTrackingFailuresNotificationSettings(true, '2');
+
+        $this->assertSame([['id' => 2, 'name' => 'A & B']], $saved);
+    }
+
+    /**
+     * @dataProvider getConfigSettingsThatLockTheSwitch
+     */
+    public function testSetTrackingFailuresNotificationSettingsRejectsASwitchChangeWhenConfigIsNotManagedInTheUi(
+        string $setting,
+        int $value
+    ) {
+        $numConfigSaves = 0;
+        $this->replaceConfigWithFileBackedConfig()->onSave(function () use (&$numConfigSaves) {
+            $numConfigSaves++;
+        });
+        $this->setSuperUser();
+        $this->api->setTrackingFailuresNotificationSettings(true, '1');
+        Config::getInstance()->General[$setting] = $value;
+
+        try {
+            $this->api->setTrackingFailuresNotificationSettings(false, '2,3');
+            $this->fail('Expected a BadRequestException');
+        } catch (BadRequestException $e) {
+            $this->assertSame(0, $numConfigSaves);
+            $this->assertTrue((new TrackingFailuresNotificationSettings())->isEnabled());
+            $this->assertSame([1], (new TrackingFailuresNotificationSettings())->getExcludedSiteIds());
+        }
+
+        // the websites are an option, so they can still be changed
+        $this->api->setTrackingFailuresNotificationSettings(true, '2,3');
+        $this->assertSame([2, 3], (new TrackingFailuresNotificationSettings())->getExcludedSiteIds());
+    }
+
+    public function getConfigSettingsThatLockTheSwitch(): iterable
+    {
+        yield 'general settings admin is off' => ['enable_general_settings_admin', 0];
+        yield 'multi server environment' => ['multi_server_environment', 1];
     }
 
     public function testSetTrackingFailuresNotificationSettingsDisablesAndReEnablesTheEmailInConfig()

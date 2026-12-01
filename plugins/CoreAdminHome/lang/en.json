@@ -189,6 +189,7 @@
         "TrackingFailuresSendEmailsDisabled": "Disabled for this Matomo instance",
         "TrackingFailuresSendEmailsEnabled": "Enabled for this Matomo instance",
         "TrackingFailuresSendEmailsHelp": "Turn this off to stop these emails for every website and every super user.",
+        "TrackingFailuresSendEmailsReadOnly": "This setting is managed in the Matomo config file and cannot be changed here.",
         "TrackingURL": "Tracking URL",
         "TrustedHostConfirm": "Are you sure you want to change the trusted Matomo hostname?",
         "TrustedHostSettings": "Trusted Matomo Hostname",

@@ -78,6 +78,17 @@ describe('CoreAdminHome/TrackingFailuresNotificationSettings', () => {
     expect(add.attributes('disabled')).toBeDefined();
   });
 
+  it('locks the switch and says why when it cannot be changed', () => {
+    const enabled = createWrapper().find(`${block}__enabled`);
+    expect(enabled.attributes('disabled')).toBeUndefined();
+    expect(createWrapper().find(`${block}__readOnly`).exists()).toBe(false);
+
+    const wrapper = createWrapper({ canChangeNotificationsEnabled: false });
+    expect(wrapper.find(`${block}__enabled`).attributes('disabled')).toBeDefined();
+    expect(wrapper.find(`${block}__readOnly`).text())
+      .toEqual('CoreAdminHome_TrackingFailuresSendEmailsReadOnly');
+  });
+
   it('removes a website and says when none are excluded', async () => {
     const wrapper = createWrapper();
 

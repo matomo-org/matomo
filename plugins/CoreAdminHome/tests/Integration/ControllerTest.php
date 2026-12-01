@@ -96,7 +96,8 @@ class ControllerTest extends IntegrationTestCase
         $this->controller = new Controller(
             new Translator(new DevelopmentLoader(new JsonFileLoader())),
             new OptOutManager(),
-            new PasswordVerifier()
+            new PasswordVerifier(),
+            new TrackingFailuresNotificationSettings()
         );
     }
 
@@ -532,6 +533,17 @@ class ControllerTest extends IntegrationTestCase
             [['id' => 1, 'name' => 'A & B']],
             json_decode($this->getVueEntryAttribute($output, 'excluded-sites'), true)
         );
+    }
+
+    public function testTrackingFailuresSaysWhenTheSwitchCannotBeChanged(): void
+    {
+        $output = $this->controller->trackingFailures();
+        $this->assertSame('true', $this->getVueEntryAttribute($output, 'can-change-notifications-enabled'));
+
+        Config::getInstance()->General['enable_general_settings_admin'] = 0;
+
+        $output = $this->controller->trackingFailures();
+        $this->assertSame('false', $this->getVueEntryAttribute($output, 'can-change-notifications-enabled'));
     }
 
     private function getVueEntryAttribute(string $output, string $attribute): string

@@ -61,11 +61,18 @@ class Controller extends ControllerAdmin
 
     private PasswordVerifier $passwordVerify;
 
-    public function __construct(Translator $translator, OptOutManager $optOutManager, PasswordVerifier $passwordVerify)
-    {
+    private TrackingFailuresNotificationSettings $trackingFailuresNotificationSettings;
+
+    public function __construct(
+        Translator $translator,
+        OptOutManager $optOutManager,
+        PasswordVerifier $passwordVerify,
+        TrackingFailuresNotificationSettings $trackingFailuresNotificationSettings
+    ) {
         $this->translator = $translator;
         $this->optOutManager = $optOutManager;
         $this->passwordVerify = $passwordVerify;
+        $this->trackingFailuresNotificationSettings = $trackingFailuresNotificationSettings;
 
         parent::__construct();
     }
@@ -116,20 +123,21 @@ class Controller extends ControllerAdmin
     {
         Piwik::checkUserHasSomeAdminAccess();
 
-        $settings = new TrackingFailuresNotificationSettings();
+        $settings = $this->trackingFailuresNotificationSettings;
         $adminIdSites = Piwik::hasUserSuperUserAccess() ? null : Access::getInstance()->getSitesIdWithAdminAccess();
 
         $excludedSites = [];
         foreach ($settings->getExcludedSites() as $site) {
             // admins only see the websites they manage
             if ($adminIdSites === null || in_array($site['id'], $adminIdSites)) {
-                $excludedSites[] = ['id' => $site['id'], 'name' => Common::unsanitizeInputValue($site['name'])];
+                $excludedSites[] = $site;
             }
         }
 
         return $this->renderTemplate('trackingFailures', [
             'isSuperUser' => Piwik::hasUserSuperUserAccess(),
             'notificationsEnabled' => $settings->isEnabled(),
+            'canChangeNotificationsEnabled' => $settings->canChangeEnabled(),
             'excludedSites' => $excludedSites,
         ]);
     }

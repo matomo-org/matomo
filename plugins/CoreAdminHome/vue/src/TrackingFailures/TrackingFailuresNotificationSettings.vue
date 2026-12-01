@@ -17,6 +17,12 @@
         <div class="trackingFailuresNotificationSettings__help">
           {{ translate('CoreAdminHome_TrackingFailuresSendEmailsHelp') }}
         </div>
+        <div
+          v-if="!canChangeNotificationsEnabled"
+          class="trackingFailuresNotificationSettings__help trackingFailuresNotificationSettings__readOnly"
+        >
+          {{ translate('CoreAdminHome_TrackingFailuresSendEmailsReadOnly') }}
+        </div>
       </div>
       <div class="trackingFailuresNotificationSettings__control">
         <div class="switch">
@@ -25,7 +31,7 @@
               v-model="enabled"
               class="trackingFailuresNotificationSettings__enabled"
               :aria-label="translate('CoreAdminHome_TrackingFailuresSendEmails')"
-              :disabled="isSaving"
+              :disabled="isSaving || !canChangeNotificationsEnabled"
               type="checkbox"
             />
             <span class="lever" />
@@ -116,6 +122,10 @@ export default defineComponent({
     notificationsEnabled: {
       type: Boolean,
       required: true,
+    },
+    canChangeNotificationsEnabled: {
+      type: Boolean,
+      default: true,
     },
     excludedSites: {
       type: Array as PropType<SiteRef[]>,

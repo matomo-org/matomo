@@ -9,6 +9,7 @@
   <TrackingFailuresNotificationSettings
     v-if="isSuperUser"
     :notifications-enabled="notificationsEnabled"
+    :can-change-notifications-enabled="canChangeNotificationsEnabled"
     :excluded-sites="excludedSites"
     @saved="excludedIdSites = $event"
   />
@@ -120,6 +121,10 @@ export default defineComponent({
   props: {
     isSuperUser: Boolean,
     notificationsEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    canChangeNotificationsEnabled: {
       type: Boolean,
       default: true,
     },

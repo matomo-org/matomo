@@ -221,6 +221,7 @@ class CoreAdminHome extends \Piwik\Plugin
         $translationKeys[] = 'CoreAdminHome_TrackingFailuresSendEmailsDisabled';
         $translationKeys[] = 'CoreAdminHome_TrackingFailuresSendEmailsEnabled';
         $translationKeys[] = 'CoreAdminHome_TrackingFailuresSendEmailsHelp';
+        $translationKeys[] = 'CoreAdminHome_TrackingFailuresSendEmailsReadOnly';
         $translationKeys[] = 'CoreAdminHome_TrackingURL';
         $translationKeys[] = 'CoreAdminHome_NoKnownFailures';
         $translationKeys[] = 'CoreAdminHome_JSTracking_CodeNoteBeforeClosingHead';
