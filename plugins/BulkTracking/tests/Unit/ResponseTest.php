@@ -47,6 +47,41 @@ class ResponseTest extends UnitTestCase
         $this->assertEquals('{"status":"error","tracked":5,"invalid":0}', $content);
     }
 
+    /**
+     * @dataProvider getStatusCodesAndErrorLogWrites
+     */
+    public function testOutputExceptionShouldWriteOnlyServerErrorsToPhpErrorLog(int $statusCode, bool $isWritten)
+    {
+        // the output goes to the buffer setUp() started
+        $response = new Response();
+
+        $errorLogFile = tempnam(sys_get_temp_dir(), 'tracker_error_log');
+        $previousErrorLog = ini_set('error_log', $errorLogFile);
+        try {
+            $response->outputException($this->getTrackerWithCountedRequests(), new Exception('My Custom Message'), $statusCode);
+            $errorLog = (string) file_get_contents($errorLogFile);
+        } finally {
+            ini_set('error_log', (string) $previousErrorLog);
+            unlink($errorLogFile);
+        }
+        $response->getOutput();
+
+        if ($isWritten) {
+            $this->assertStringContainsString('Error in Matomo (tracker): My Custom Message', $errorLog);
+        } else {
+            $this->assertSame('', $errorLog);
+        }
+    }
+
+    public function getStatusCodesAndErrorLogWrites(): iterable
+    {
+        yield 'bad request' => [400, false];
+        yield 'unauthorized' => [401, false];
+        yield 'forbidden' => [403, false];
+        yield 'server error' => [500, true];
+        yield 'service unavailable' => [503, true];
+    }
+
     public function testOutputExceptionShouldOutputDebugMessageIfEnabled()
     {
         $tracker = $this->getTrackerWithCountedRequests();

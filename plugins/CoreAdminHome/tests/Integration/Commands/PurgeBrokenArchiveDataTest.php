@@ -44,7 +44,6 @@ class PurgeBrokenArchiveDataTest extends IntegrationTestCase
         Date::$now = Date::factory('2015-02-27')->getTimestamp();
 
         $archivePurger = new ArchivePurger();
-        $archivePurger->setTodayDate(Date::factory('2015-02-27'));
         $archivePurger->setYesterdayDate(Date::factory('2015-02-26'));
         $archivePurger->setNow(Date::factory('2015-02-27 08:00:00')->getTimestamp());
 

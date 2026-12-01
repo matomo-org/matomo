@@ -104,6 +104,17 @@ class ExceptionHandlerApiResponseTest extends IntegrationTestCase
         $this->assertArrayNotHasKey('Content-Security-Policy', Common::$headersSentInTests);
     }
 
+    public function testErrorResponseForAPageRequestHidesTheLimitErrorsOfTheDatabaseAccount()
+    {
+        $_GET = ['module' => 'CoreHome', 'action' => 'index'];
+
+        $message = "SQLSTATE[42000]: Syntax error or access violation: 1226 User 'some' has exceeded the 'max_questions' resource (current value: 5)";
+        $response = $this->getErrorResponse(new \Zend_Db_Statement_Exception($message, 42000));
+
+        $this->assertStringContainsString('General_ExceptionDatabaseResourceLimit', $response);
+        $this->assertStringNotContainsString('max_questions', $response);
+    }
+
     /**
      * The module and method may be sent in the request body, as the bulk requests of the UI do, so
      * the response of such a request has to be formatted as API output like any other.
