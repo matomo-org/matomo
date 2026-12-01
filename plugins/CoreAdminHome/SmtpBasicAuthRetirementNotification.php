@@ -122,7 +122,8 @@ class SmtpBasicAuthRetirementNotification
         NotificationManager::cancel(self::NOTIFICATION_ID);
 
         $session = self::getSession();
-        if ($session !== null) {
+        // unsetting a missing key raises a notice on PHP 7 when there is no $_SESSION yet
+        if ($session !== null && isset($session->shown)) {
             unset($session->shown);
         }
     }
