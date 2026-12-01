@@ -1141,6 +1141,33 @@ class SegmentTest extends IntegrationTestCase
         $this->assertEquals($this->removeExtraWhiteSpaces($expected), $this->removeExtraWhiteSpaces($query));
     }
 
+    public function testGetSelectQueryKeepsAnEncodedDelimiterInANegatedSegmentValueInsideTheSubQuery()
+    {
+        // the parsed value is 'a%3BvisitorType==new', which must not become a second condition in the subquery
+        $segment = new Segment('siteSearchCategory!=a%2525253BvisitorType%3D%3Dnew', [], Date::factory('2020-02-02 02:00:00'));
+
+        $query = $segment->getSelectQuery('log_visit.*', 'log_visit', false, []);
+
+        $logVisitTable = Common::prefixTable('log_visit');
+        $logLinkVisitActionTable = Common::prefixTable('log_link_visit_action');
+        $expectedSql = " SELECT log_visit.* FROM $logVisitTable AS log_visit
+                        WHERE ( log_visit.idvisit NOT IN (
+                            SELECT log_visit.idvisit FROM $logVisitTable AS log_visit LEFT JOIN $logLinkVisitActionTable AS log_link_visit_action ON log_link_visit_action.idvisit = log_visit.idvisit
+                            WHERE ( log_visit.visit_last_action_time >= ? ) AND ( log_link_visit_action.search_cat = ? )) ) ";
+        $this->assertEquals($this->removeExtraWhiteSpaces($expectedSql), $this->removeExtraWhiteSpaces($query['sql']));
+        $this->assertCount(2, $query['bind']);
+    }
+
+    public function testGetSelectQueryBuildsTheSubQueryForAWhitespaceOnlyNegatedSegmentValueWithDates()
+    {
+        $segment = new Segment('actionUrl!@%20', [], Date::factory('2020-02-02 02:00:00'), Date::factory('2020-02-29 02:00:00'));
+
+        $query = $segment->getSelectQuery('log_visit.*', 'log_visit', false, []);
+
+        $this->assertStringContainsString('log_visit.idvisit NOT IN (', $query['sql']);
+        $this->assertEquals(['2020-02-02 02:00:00', '2020-02-29 02:00:00', '% %', '% %', '% %', '% %'], $query['bind']);
+    }
+
     public function testGetSelectQueryWhenUsingNotEqualsAndNotContainsCompareOnActionDimensionWithIdSitesAndDates()
     {
         $select = 'log_visit.*';
