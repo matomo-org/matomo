@@ -35,6 +35,7 @@ use Piwik\Period\Day;
 use Piwik\Period\Factory as PeriodFactory;
 use Piwik\Period\Month;
 use Piwik\Period\Week;
+use Piwik\Piwik;
 use Piwik\Plugins\Live\Exception\MaxExecutionTimeExceededException;
 use Piwik\Plugins\PrivacyManager\API as PrivacyManagerAPI;
 use Piwik\Plugins\PrivacyManager\PrivacyManager;
@@ -332,6 +333,7 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
     public function testRecordsOfAnInvalidatedArchiveAreNotServed(): void
     {
         $this->setBrowserArchiving(false);
+        $this->archiveDaysWithoutVisits();
         $idPage = $this->selectPage(self::PAGE_URL);
         $this->archive($idPage, 'month', self::DAY);
         $day = $this->request('day', self::DAY);
@@ -365,6 +367,7 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
     public function testTodayInvalidatedByCronArchivingIsServedWithItsLongerPeriods(): void
     {
         $this->setBrowserArchiving(false);
+        $this->archiveDaysWithoutVisits();
         $idPage = $this->selectPage(self::PAGE_URL);
         $this->setNow(self::TODAY . ' 12:00:00');
         $this->archive($idPage, 'year', self::TODAY);
@@ -823,6 +826,45 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
         self::assertSame(1, $this->countPartialArchives(self::TODAY));
     }
 
+    /**
+     * As with browser archiving only, when nothing requested Wednesday since it ended.
+     */
+    public function testAWeekWithAPastDayNotArchivedSinceItWasIsServedAsItIs(): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->trackPageviews('2010-03-08 10:00:00', 1);
+        $this->trackPageviews('2010-03-09 10:00:00', 1);
+        $this->setNow('2010-03-09 12:00:00');
+        $this->archive($idPage, 'week', '2010-03-09');
+        $week = $this->request('week', '2010-03-09');
+
+        $this->trackPageviews('2010-03-10 10:00:00', 2);
+        $this->trackPageviews('2010-03-12 10:00:00', 3);
+        $this->setNow('2010-03-12 12:20:00');
+
+        $report = $this->request('week', '2010-03-12');
+        self::assertSame($week['pageMetrics']['pageviews'], $report['pageMetrics']['pageviews']);
+        self::assertSame('2010-03-09 12:00:00', $report['preprocessedAt']);
+        self::assertSame(0, $this->countPartialArchives('2010-03-12'));
+    }
+
+    public function testAnInvalidatedMonthWithADayWithoutAnArchiveIsAnsweredFromTheLogs(): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->setNow('2010-04-15 12:00:00');
+        $this->archive($idPage, 'month', self::DAY);
+        $month = $this->request('month', self::DAY);
+        self::assertSame(1, $month['preprocessed']);
+
+        // late data on a day without visits, which therefore has no archive
+        $this->trackPageviews('2010-03-10 10:00:00', 2);
+        StaticContainer::get(ArchiveInvalidator::class)->markArchivesAsInvalidated([1], [Date::factory('2010-03-10')], false);
+
+        $report = $this->request('month', self::DAY);
+        self::assertArrayNotHasKey('preprocessed', $report);
+        self::assertSame($month['pageMetrics']['pageviews'] + 2, $report['pageMetrics']['pageviews']);
+    }
+
     public function testThePreProcessedSegmentOfTodayIsRebuilt(): void
     {
         $this->addPreProcessedSegment();
@@ -1041,6 +1083,17 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
         $cronArchive = new CronArchive();
         $cronArchive->init();
         $cronArchive->invalidateArchivedReportsForSitesThatNeedToBeArchivedAgain(1);
+    }
+
+    /**
+     * Days without visits get archives too, so an invalidated period can be summed from its days: a day without an
+     * archive may have had visits since.
+     */
+    private function archiveDaysWithoutVisits(): void
+    {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
+            $idSites[] = 1;
+        });
     }
 
     private function setBrowserArchiving(bool $enabled): void

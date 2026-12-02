@@ -33,14 +33,16 @@ use Piwik\Site;
  *
  * - A selected page's records of today, or of yesterday until it is archived again, that were built before the day
  *   ended and are older than `preprocessed_refresh_after` are rebuilt for that page only. A longer period holding such
- *   a day is summed from its subperiods instead of its own archive.
+ *   a day is summed from its subperiods instead of its own archive, unless a past day of it without records may have
+ *   had visits: then its own archive is used as it is.
  * - Without cron archiving, a requested single day without records is built for a selected page, and a longer period
  *   without records is summed from the stored records of its subperiods, down to days. Nothing else is built.
  * - Records read from an invalidated archive are never used: a longer period is summed from its subperiods instead,
- *   and a day is built where one of the above allows it. Partial archives, like other plugins' ones, are not
- *   invalidated by core, so their records are used until a newer archive of the period replaces them. A day whose logs
- *   were deleted is never built. With browser archiving, the invalidations remembered for the days of the request,
- *   for example by the deletion of a data subject's visits, are applied first.
+ *   if none of its past days lacks both records and an archive, and a day is built where one of the above allows it.
+ *   Partial archives, like other plugins' ones, are not invalidated by core, so their records are used until a newer
+ *   archive of the period replaces them. A day whose logs were deleted is never built. With browser archiving, the
+ *   invalidations remembered for the days of the request, for example by the deletion of a data subject's visits,
+ *   are applied first.
  *
  * Records are served and built for all visits and pre-processed segments only, as a partial archive of the page's
  * records. At most {@link MAX_SUMMED_PERIODS} periods are summed for a request.
@@ -146,8 +148,10 @@ final class StoredRecordsLoader
      * The subperiods of all periods of one level are looked at together, the longest stored periods first.
      *
      * @param list<Period> $periods
-     * @param bool $isWithinOutdatedPeriod whether the periods make up a covered period that is outdated: its past days
-     *                                     without records had no visits, and today and yesterday may be built
+     * @param bool $isWithinOutdatedPeriod whether the periods make up a covered period that is outdated or invalidated:
+     *                                     its past days without records may have had no visits, and today and
+     *                                     yesterday may be built
+     * @param string|null $archivedAt when the outdated period was archived, see {@link resolveUncoveredDays()}
      * @return list<Period>|null null if they can't be covered
      */
     private function resolve(
@@ -158,7 +162,8 @@ final class StoredRecordsLoader
         bool $mayRefresh,
         bool $mayBuildDay,
         bool $mayDecompose,
-        bool $isWithinOutdatedPeriod
+        bool $isWithinOutdatedPeriod,
+        ?string $archivedAt = null
     ): ?array {
         if (count($periods) > $this->maxSummedPeriods) {
             return null;
@@ -216,7 +221,7 @@ final class StoredRecordsLoader
         }
 
         if (!empty($uncoveredDays)) {
-            $days = $this->resolveUncoveredDays($site, $uncoveredDays, $segment, $idPage, $mayRefresh);
+            $days = $this->resolveUncoveredDays($site, $uncoveredDays, $segment, $idPage, $mayRefresh, $archivedAt);
             if ($days === null) {
                 return null;
             }
@@ -229,7 +234,7 @@ final class StoredRecordsLoader
                 return null;
             }
 
-            $subperiods = $this->resolve($site, $subperiods, $segment, $idPage, $mayRefresh, false, $mayDecompose, $isWithinOutdatedPeriod);
+            $subperiods = $this->resolve($site, $subperiods, $segment, $idPage, $mayRefresh, false, $mayDecompose, $isWithinOutdatedPeriod, $archivedAt);
             if ($subperiods === null) {
                 return null;
             }
@@ -253,8 +258,9 @@ final class StoredRecordsLoader
         if (!empty($outdated)) {
             // summed from their subperiods as far as they are stored, else used as they are
             $subperiods = $this->getSubperiods($outdated);
+            $outdatedArchivedAt = min(array_map(fn(Period $period): string => (string) $coverage[$period->getRangeString()], $outdated));
             if (count($resolved) + count($subperiods) <= $this->maxSummedPeriods) {
-                $subperiods = $this->resolve($site, $subperiods, $segment, $idPage, true, false, $mayDecompose, true);
+                $subperiods = $this->resolve($site, $subperiods, $segment, $idPage, true, false, $mayDecompose, true, $outdatedArchivedAt);
             } else {
                 $subperiods = null;
             }
@@ -265,29 +271,43 @@ final class StoredRecordsLoader
     }
 
     /**
-     * Days without records of an outdated period: today and yesterday are built, past days are left out when they had
-     * no visits, which archiving skips.
+     * Days without records of an outdated or invalidated period: today and yesterday are built, past days are left out
+     * when they had no visits. That is known when the day's archive has none, or, as archiving skips a day without
+     * visits, when the day has no archive but had ended when the outdated period holding it was archived. A day
+     * without an archive is unknown otherwise, for example as it wasn't archived yet.
      *
      * @param list<Period> $days
-     * @return list<Period>|null the days to sum, or null if a day with visits has no records
+     * @param string|null $archivedAt the UTC time the outdated period was archived, null if unknown
+     * @return list<Period>|null the days to sum, or null if a day with visits, or an unknown one, has no records
      */
-    private function resolveUncoveredDays(Site $site, array $days, Segment $segment, int $idPage, bool $mayRefresh): ?array
+    private function resolveUncoveredDays(Site $site, array $days, Segment $segment, int $idPage, bool $mayRefresh, ?string $archivedAt): ?array
     {
         $visits = $this->reader->getVisits((int) $site->getId(), $days, $segment);
 
-        $resolved = [];
+        $toBuild = [];
         foreach ($days as $day) {
+            $visitsOfDay = $visits[$day->getRangeString()] ?? null;
             if ($this->isTodayOrYesterday($site, $day)) {
-                if (!$mayRefresh || !$this->buildDay($site, $day, $segment, $idPage, false)) {
-                    return null;
-                }
-                $resolved[] = $day;
-            } elseif (($visits[$day->getRangeString()] ?? 0) > 0) {
+                $toBuild[] = $day;
+            } elseif ($visitsOfDay === null ? !$this->hadEndedAt($site, $day, $archivedAt) : $visitsOfDay > 0) {
                 return null;
             }
         }
 
-        return $resolved;
+        foreach ($toBuild as $day) {
+            if (!$mayRefresh || !$this->buildDay($site, $day, $segment, $idPage, false)) {
+                return null;
+            }
+        }
+
+        return $toBuild;
+    }
+
+    private function hadEndedAt(Site $site, Period $day, ?string $time): bool
+    {
+        $dayEnd = $day->getDateEnd()->setTimezone($site->getTimezone())->getEndOfDay()->getTimestamp();
+
+        return $time !== null && $dayEnd < Date::factory($time)->getTimestamp();
     }
 
     /**
