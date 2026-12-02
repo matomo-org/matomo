@@ -43,7 +43,7 @@
           :title="translate('Comments_OpenReport')"
           :aria-label="translate('Comments_OpenReportNamed', data.reportName || '')"
         ><span
-          class="icon-newtab"
+          class="icon-show"
           aria-hidden="true"
         /></a>
       </div>

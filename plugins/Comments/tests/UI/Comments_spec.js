@@ -45,6 +45,16 @@ describe('Comments', function () {
     await page.evaluate(() => window.scrollTo(0, 0));
   }
 
+  // the sparkline image renders a few pixels differently between runs: the KPI test captures it on its own
+  // (a style rule: the image's own style binding would undo an inline style when it re-renders)
+  async function hideSparklines() {
+    await page.evaluate(() => {
+      const style = document.createElement('style');
+      style.textContent = '.commentThread__list .commentEmbed__sparkline { visibility: hidden !important; }';
+      document.head.appendChild(style);
+    });
+  }
+
   async function capture(selector) {
     await page.mouse.move(-10, -10);
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
@@ -78,6 +88,7 @@ describe('Comments', function () {
     expect(await page.$eval('.commentItem__reaction', (el) => el.textContent.replace(/\s+/g, ''))).to.equal('👍2');
     expect(await page.$eval('.commentThread__count', (el) => el.textContent.trim())).to.equal('6');
 
+    await hideSparklines();
     expect(await capture('.commentThread__list')).to.matchImage('thread');
   });
 
@@ -172,6 +183,7 @@ describe('Comments', function () {
     expect(await page.$$eval('.commentItem__edit', (els) => els.length)).to.equal(0);
     expect(await page.$$eval('.commentItem__moreToggle', (els) => els.length)).to.equal(0);
     expect(await page.$$eval('.commentItem__reply', (els) => els.length)).to.be.above(0);
+    await hideSparklines();
     expect(await capture('.commentThread__list')).to.matchImage('view_user');
   });
 
