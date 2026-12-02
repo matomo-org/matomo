@@ -2,7 +2,7 @@
 
 For the content editor. Part 1 is new FAQs to publish when the feature ships (Matomo 6.1). Part 2 lists existing
 matomo.org pages that should change, with the suggested text. Feature names follow the UI: the section is called
-**Comments & discussion** and appears on an insight's detail view (Insights).
+**Comments & discussion** and appears on the pages of the items that can be discussed.
 
 Searches done on matomo.org (December 2026): comments, annotations, collaboration, email notifications, user
 permissions, roles, scheduled email reports. No existing page covers comments.
@@ -29,9 +29,8 @@ Click **Attach report**, search for a report and choose it:
   sparkline and the change compared to the previous period.
 - A report with a dimension, such as *Countries*, is attached as a **table** of its top rows (1 to 10, 5 by default).
 
-The period, date and segment start from the insight you're discussing; you can change them before attaching. For an
-insight of a period that was still running (for example this week), the dates start as the days the insight looked
-at. A live preview shows the report as it will appear; **Attach** is available once the preview has loaded. You can
+The period, date and segment start from the item you're discussing; you can change them before attaching. A live
+preview shows the report as it will appear; **Attach** is available once the preview has loaded. You can
 attach up to 3 reports to one comment. Each attachment has an **Open report** link to the full report.
 
 An attached report keeps its own segment: it shows the same data whatever segment is selected on the page you're
@@ -95,8 +94,8 @@ Users with at least *view* access to the website, including super users. If some
 removed, they no longer see its comments or get emails about them; the comments they wrote stay. If a user is
 deleted, their comments stay and show "Deleted user" as the author.
 
-When a website is deleted, all its comments are deleted too. When the object a conversation is about is deleted (for
-example an insight removed by the report retention), its comments are deleted as well.
+When a website is deleted, all its comments are deleted too. When the item a conversation is about is deleted, its
+comments are deleted as well.
 
 If a user is deleted and a new user later gets the same login, the new user is not the author of the old comments and
 doesn't inherit reactions, watching or mentions.
@@ -172,7 +171,7 @@ instead. Reports attached for a longer range before this limit existed show "Thi
 ### Can I turn comments off?
 
 Yes. A super user can deactivate the **Comments** plugin under *Administration → System → Plugins*. The
-*Comments & discussion* section then disappears; insights keep working. Comments are kept and come back if the plugin
+*Comments & discussion* section then disappears; everything else keeps working. Comments are kept and come back if the plugin
 is activated again.
 
 ---
@@ -186,15 +185,15 @@ Add at the end:
 
 > **Annotations or comments?** Annotations mark a date on evolution graphs (for example a campaign launch) for
 > everyone looking at the website's reports. To discuss a specific finding with your team, use **Comments &
-> discussion** on an insight: you can mention teammates, attach reports, and get emails about replies. See
-> *How do I comment on an insight?*
+> discussion**: you can mention teammates, attach reports, and get emails about replies. See the *Comments &
+> discussion* FAQs.
 
 ### 2. User Roles in Matomo
 URL: https://matomo.org/faq/general/user-roles-in-matomo/
 
 In the *View* role description, add:
 
-> Users with the View role can also read and write comments on insights, mention teammates, react and watch
+> Users with the View role can also read and write comments, mention teammates, react and watch
 > conversations. They can edit and delete only their own comments.
 
 In the *Superuser* description, add:
@@ -206,7 +205,7 @@ URL: https://matomo.org/faq/general/faq_70/
 
 Add:
 
-> With view access you can also take part in *Comments & discussion* on insights: read, post, reply, react, watch
+> With view access you can also take part in *Comments & discussion*: read, post, reply, react, watch
 > conversations and mention other users who have access to the website.
 
 ### 4. What is the 'write' permission in Matomo?
@@ -245,5 +244,5 @@ URL: https://matomo.org/guide/manage-matomo/email-reports/
 
 Add a short "See also":
 
-> To discuss a specific change with your team, use **Comments & discussion** on an insight: mentioned teammates get
+> To discuss a specific change with your team, use **Comments & discussion**: mentioned teammates get
 > an email with a link straight to the comment.
