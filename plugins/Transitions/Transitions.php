@@ -168,6 +168,7 @@ class Transitions extends \Piwik\Plugin
         $translationKeys[] = 'Transitions_PreprocessedPageRemoved';
         $translationKeys[] = 'Transitions_PreprocessedPagesLimitReachedHelp';
         $translationKeys[] = 'Transitions_PreprocessedPagesLimitReachedShort';
+        $translationKeys[] = 'Transitions_PreprocessedPagesAddingDisabledShort';
         $translationKeys[] = 'Transitions_PreprocessedPageAddedRebuild';
         $translationKeys[] = 'Transitions_PreprocessedPageAddedRebuildOneMonth';
         $translationKeys[] = 'Transitions_PreprocessedPageAddedNewDataOnly';
@@ -196,6 +197,7 @@ class Transitions extends \Piwik\Plugin
         $translationKeys[] = 'Transitions_TopPagesAddedOne';
         $translationKeys[] = 'Transitions_TopPagesAlreadySelected';
         $translationKeys[] = 'Transitions_TopPagesNoData';
+        $translationKeys[] = 'Transitions_TopPagesNoDataMonth';
         $translationKeys[] = 'Transitions_ColumnDateAdded';
         $translationKeys[] = 'Transitions_ColumnAddedBy';
         $translationKeys[] = 'Transitions_UnknownUserHelp';

@@ -360,6 +360,8 @@ export interface ManagePreprocessedPagesState {
    */
   suggestionPeriod: string;
   isSuggestionPoolRequested: boolean;
+  /** Whether the last 30 days couldn't be read, so the suggestions say nothing about them. */
+  hasLast30Failed: boolean;
   /** Why the suggestions couldn't be read, eg a network error; empty when they could. */
   suggestionPoolError: string;
   /** While the most viewed pages are read before the confirmation, and while they are added. */
@@ -437,6 +439,7 @@ export default defineComponent({
       suggestionPool: null,
       suggestionPeriod: 'last30',
       isSuggestionPoolRequested: false,
+      hasLast30Failed: false,
       suggestionPoolError: '',
       isAddingTopPages: false,
       isTopPagesDialogOpen: false,
@@ -674,9 +677,13 @@ export default defineComponent({
 
       this.isSuggestionPoolRequested = true;
       this.suggestionPeriod = 'last30';
+      this.hasLast30Failed = false;
       this.suggestionPoolError = '';
       this.suggestionPoolLoad.promise = this.fetchSuggestionRows('range', 'last30')
-        .catch(() => [] as PageUrlSuggestion[])
+        .catch(() => {
+          this.hasLast30Failed = true;
+          return [] as PageUrlSuggestion[];
+        })
         .then((rows) => {
           if (rows.length) {
             return rows;
@@ -789,7 +796,10 @@ export default defineComponent({
         if (this.suggestionPoolError) {
           this.addError = this.suggestionPoolError;
         } else if (!this.suggestionPool?.length) {
-          this.showInfo(translate('Transitions_TopPagesNoData', this.suggestionMonth));
+          this.showInfo(translate(
+            this.hasLast30Failed ? 'Transitions_TopPagesNoDataMonth' : 'Transitions_TopPagesNoData',
+            this.suggestionMonth,
+          ));
         } else if (this.canAdd) {
           this.topPagesLimit = this.maxPages - this.pages.length;
           this.isTopPagesDialogOpen = true;

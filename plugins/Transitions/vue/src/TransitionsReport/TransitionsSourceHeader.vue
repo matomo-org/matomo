@@ -47,7 +47,7 @@
             tabindex="0"
             :title="limitReachedHelp"
             :aria-describedby="limitHelpId"
-          >{{ translate('Transitions_PreprocessedPagesLimitReachedShort') }}</span>
+          >{{ limitLabel }}</span>
           <span
             :id="limitHelpId"
             class="u-visuallyHidden"
@@ -263,6 +263,11 @@ export default defineComponent({
       return !!this.status && !this.status.selected && this.status.used >= this.status.limit;
     },
     /** Why the page can't be added, worded as on the admin page. */
+    limitLabel(): string {
+      return (this.status?.limit ?? 0) <= 0
+        ? translate('Transitions_PreprocessedPagesAddingDisabledShort')
+        : translate('Transitions_PreprocessedPagesLimitReachedShort');
+    },
     limitReachedHelp(): string {
       const used = this.status?.used ?? 0;
       const limit = this.status?.limit ?? 0;

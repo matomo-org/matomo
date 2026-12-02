@@ -1199,17 +1199,21 @@ describe('Transitions/ManagePreprocessedPages', () => {
       }));
     });
 
-    it('should explain instead of asking when neither period has pages', async () => {
+    it.each([
+      ['has no pages', [], 'Transitions_TopPagesNoData:Intl_Month_Long_StandAlone_5'],
+      // eg where a range can't be archived on request: nothing is known about it
+      ['fails', new Error('No data'), 'Transitions_TopPagesNoDataMonth:Intl_Month_Long_StandAlone_5'],
+    ])('should explain instead of asking when the last 30 days %s and the month has no pages', async (_, last30, message) => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date('2026-06-15T10:00:00Z'));
-      answerTop(() => pages(2), new Error('No data'), []);
+      answerTop(() => pages(2), last30, []);
       const wrapper = await mountPage({}, document.body);
 
       await clickTop(wrapper);
       expect(topDialogOf(wrapper).props('modelValue')).toBe(false);
       expect(state.post).not.toHaveBeenCalled();
       expect(state.notify).toHaveBeenCalledWith(expect.objectContaining({
-        message: 'Transitions_TopPagesNoData:Intl_Month_Long_StandAlone_5',
+        message,
         context: 'info',
         type: 'toast',
       }));
