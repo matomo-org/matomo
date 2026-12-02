@@ -2,7 +2,7 @@
 
 For the content editor. Part 1 is new FAQs to publish when the feature ships (Matomo 6.1). Part 2 lists existing
 matomo.org pages that should change, with the suggested text. Feature names follow the UI: the section is called
-**Comments & discussion** and appears on an insight's detail view (Insights, the Opportunities plugin).
+**Comments & discussion** and appears on an insight's detail view (Insights).
 
 Searches done on matomo.org (December 2026): comments, annotations, collaboration, email notifications, user
 permissions, roles, scheduled email reports. No existing page covers comments.
