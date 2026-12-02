@@ -76,7 +76,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ### Archiving
 * The Transitions report of a pre-processed page rebuilds that page's records of today and yesterday within the request, also when browser archiving is disabled or `browser_archiving_disabled_enforce = 1`.
 * A partial archive, one written for `Piwik\ArchiveProcessor\Parameters::setArchiveOnlyReport()`, is now always stored under the done flag of its plugin, also outside `core:archive`.
-* Archives of other invalidations, and of other single reports, no longer wait for a single report's archive in progress.
+* Archives of other invalidations, except of ranges, and of other single reports no longer wait for a single report's archive in progress.
 * A single report of a period with today is archived again also when a recent archive of the period exists.
 * Different `core:archive` processes can now archive "All visits" and segments of the same site and an overlapping period at the same time. State that an archiver shares across a site's segments must therefore also be safe to use while the "All visits" archive is processed.
 * Plugins reading `nb_uniq_visitors` or `nb_users` from the `VisitsSummary` archive of an estimated period get the estimate. The archive's `uniques_estimated` record is `1` when the value was estimated.

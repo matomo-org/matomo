@@ -415,8 +415,13 @@ class QueueConsumer
                 continue;
             }
 
-            // a single report is archived again for its own invalidations of the longer periods, which wait for it
-            if (empty($archiveToProcess['report']) && !empty($archiveBeingProcessed['report'])) {
+            // a single report is archived again for its own invalidations of the longer periods, which wait for it;
+            // ranges get none, so they still wait
+            if (
+                empty($archiveToProcess['report'])
+                && !empty($archiveBeingProcessed['report'])
+                && $periods[$archiveToProcess['period']] !== 'range'
+            ) {
                 continue;
             }
 
