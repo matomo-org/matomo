@@ -21,6 +21,7 @@ use Piwik\Tracker\Db\DbException;
 use Piwik\Tracker\Handler;
 use Piwik\Tracker\Request;
 use Piwik\Tracker\RequestSet;
+use Piwik\Tracker\Response;
 use Piwik\Tracker\TrackerConfig;
 use Piwik\Tracker\Visit;
 use Piwik\Plugin\Manager as PluginManager;
@@ -398,8 +399,45 @@ class Tracker
 
                 // PHP writes the fatal error to its own error log
                 $this->log(LogLevel::ERROR, 'Fatal error encountered: {exception}', $lastError, ['ignoreInScreenWriter' => true]);
+
+                // only a tracking pixel gets it (a GET without send_image=0, so never a bulk request), and not
+                // once a response was sent, eg by QueuedTracking before it processes the queue
+                if (!Common::isPhpCliMode()) {
+                    $this->outputTrackingImage();
+                }
             }
         });
+    }
+
+    /**
+     * Answers an error thrown outside the tracking handler, eg while the handler is created, with its
+     * status code, and the tracking image for a tracking pixel. Other requests get no body, as there is
+     * no handler to format one.
+     *
+     * @internal
+     */
+    public function handleUncaughtError(Throwable $e): void
+    {
+        $this->logError($e);
+
+        // a recorded request keeps its success status, as clients resend failed requests
+        if (!$this->hasLoggedRequests()) {
+            Common::sendResponseCode(Handler::getStatusCodeForException($e));
+        }
+
+        $this->outputTrackingImage();
+    }
+
+    /**
+     * So a tracking pixel doesn't show a broken image for a request that failed before it got a response.
+     */
+    private function outputTrackingImage(): void
+    {
+        try {
+            (new Response())->outputTrackingImage($this);
+        } catch (Throwable) {
+            // a failing custom image config must not replace the status code
+        }
     }
 
     /**
@@ -432,6 +470,13 @@ class Tracker
         }
 
         $this->log(LogLevel::ERROR, 'Exception: {exception}', $e);
+
+        // as for server errors answered by a tracking handler
+        try {
+            (new Response())->logServerErrorToErrorLog($e);
+        } catch (Throwable) {
+            // logging must not replace the response
+        }
     }
 
     /**

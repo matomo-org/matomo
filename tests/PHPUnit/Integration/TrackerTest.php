@@ -16,6 +16,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Exception\ThingNotFoundException;
 use Piwik\Log\LoggerInterface;
+use Piwik\NoAccessException;
 use Piwik\Option;
 use Piwik\Piwik;
 use Piwik\SettingsServer;
@@ -440,7 +441,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertSame(500, $response->statusCode);
         $this->assertSame('TypeError: first error', $response->exception->getMessage());
         $this->assertSame([[LogLevel::ERROR, $response->exception], [LogLevel::ERROR, $endException]], $logger->errors);
-        $this->assertSame('', $errorLog, 'Tracker errors only go to the configured log writers');
+        $this->assertStringContainsString('Error in Matomo (tracker):', $errorLog, 'Server errors also go to PHP\'s error log');
     }
 
     public function testMainShouldKeepSuccessResponseAndLogTrackerEndErrorIfRequestsWereRecorded()
@@ -461,7 +462,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertFalse($response->isExceptionOutput);
         $this->assertTrue($response->isResponseOutput);
         $this->assertSame([[LogLevel::ERROR, $endException]], $logger->errors);
-        $this->assertSame('', $errorLog, 'Tracker errors only go to the configured log writers');
+        $this->assertStringContainsString('Error in Matomo (tracker):', $errorLog, 'Server errors also go to PHP\'s error log');
     }
 
     public function testMainShouldOnlyDebugLogAClientErrorOfATrackerEndListenerIfRequestsWereRecorded()
@@ -481,6 +482,96 @@ class TrackerTest extends IntegrationTestCase
         $this->assertSame([], $logger->errors);
         $this->assertContains([LogLevel::DEBUG, $exception], $logger->records);
         $this->assertSame('', $errorLog);
+    }
+
+    public function testHandleUncaughtErrorShouldAnswerATrackingPixelWithServerErrorAndTheTrackingImageAndLogIt()
+    {
+        $logger = $this->useRecordingLogger();
+        Common::$headersSentInTests = [];
+        $error = new \TypeError('handler failed');
+
+        $output = '';
+        $errorLog = $this->captureErrorLog(function () use ($error, &$output) {
+            $output = $this->handleUncaughtErrorForRequest($error, 'GET', []);
+        });
+
+        Fixture::checkResponse($output);
+        $this->assertSame('HTTP/1.1 500 Internal Server Error', $this->getLastSentStatusLine());
+        $this->assertSame([[LogLevel::ERROR, $error]], $logger->errors);
+        $this->assertStringContainsString('Error in Matomo (tracker): handler failed', $errorLog);
+    }
+
+    /**
+     * @dataProvider getRequestsWithoutTrackingImage
+     * @param array<string, string> $get
+     */
+    public function testHandleUncaughtErrorShouldAnswerWithServerErrorWithoutBodyIfNoImageIsRequested(string $method, array $get)
+    {
+        $logger = $this->useRecordingLogger();
+        Common::$headersSentInTests = [];
+        $error = new \TypeError('handler failed');
+
+        $output = '';
+        $this->captureErrorLog(function () use ($error, $method, $get, &$output) {
+            $output = $this->handleUncaughtErrorForRequest($error, $method, $get);
+        });
+
+        $this->assertSame('', $output);
+        $this->assertSame('HTTP/1.1 500 Internal Server Error', $this->getLastSentStatusLine());
+        $this->assertSame([[LogLevel::ERROR, $error]], $logger->errors);
+    }
+
+    public function getRequestsWithoutTrackingImage(): iterable
+    {
+        yield 'POST, eg a bulk request' => ['POST', []];
+        yield 'GET with send_image=0' => ['GET', ['send_image' => '0']];
+    }
+
+    public function testHandleUncaughtErrorShouldKeepTheStatusCodeOfAClientErrorWithoutLoggingIt()
+    {
+        $logger = $this->useRecordingLogger();
+        Common::$headersSentInTests = [];
+
+        $errorLog = $this->captureErrorLog(function () {
+            $this->handleUncaughtErrorForRequest(new NoAccessException('no access', 403), 'POST', []);
+        });
+
+        $this->assertSame('HTTP/1.1 403 Forbidden', $this->getLastSentStatusLine());
+        $this->assertSame([], $logger->errors);
+        $this->assertSame('', $errorLog);
+    }
+
+    public function testHandleUncaughtErrorShouldAnswerWithServerErrorIfLoggerFails()
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->method('log')->willThrowException(new \UnexpectedValueException('log file not writable'));
+        StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
+        Common::$headersSentInTests = [];
+
+        $errorLog = $this->captureErrorLog(function () {
+            $this->handleUncaughtErrorForRequest(new \RuntimeException('handler failed'), 'POST', []);
+        });
+
+        $this->assertSame('HTTP/1.1 500 Internal Server Error', $this->getLastSentStatusLine());
+        $this->assertStringContainsString('Error in Matomo (tracker):', $errorLog, 'Server errors also go to PHP\'s error log');
+    }
+
+    public function testHandleUncaughtErrorShouldKeepSuccessStatusIfRequestsWereRecorded()
+    {
+        $logger = $this->useRecordingLogger();
+        Common::$headersSentInTests = [];
+        $error = new \RuntimeException('response failed');
+        $tracker = new TestTracker();
+        $tracker->setCountOfLoggedRequests(2);
+
+        $output = '';
+        $this->captureErrorLog(function () use ($error, $tracker, &$output) {
+            $output = $this->handleUncaughtErrorForRequest($error, 'GET', [], $tracker);
+        });
+
+        Fixture::checkResponse($output);
+        $this->assertNull($this->getLastSentStatusLine());
+        $this->assertSame([[LogLevel::ERROR, $error]], $logger->errors);
     }
 
     public function testArchiveInvalidationDifferentServerAndWebsiteTimezones()
@@ -581,6 +672,41 @@ class TrackerTest extends IntegrationTestCase
             ini_set('error_log', (string) $previousErrorLog);
             unlink($errorLogFile);
         }
+    }
+
+    /**
+     * @param array<string, string> $get
+     */
+    private function handleUncaughtErrorForRequest(\Throwable $error, string $method, array $get, ?Tracker $tracker = null): string
+    {
+        $previousMethod = $_SERVER['REQUEST_METHOD'] ?? null;
+        $previousGet = $_GET;
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $_GET = $get;
+
+        ob_start();
+        try {
+            ($tracker ?? new TestTracker())->handleUncaughtError($error);
+        } finally {
+            $output = ob_get_clean();
+            $_GET = $previousGet;
+            if ($previousMethod === null) {
+                unset($_SERVER['REQUEST_METHOD']);
+            } else {
+                $_SERVER['REQUEST_METHOD'] = $previousMethod;
+            }
+        }
+
+        return (string) $output;
+    }
+
+    private function getLastSentStatusLine(): ?string
+    {
+        $statusLines = array_filter(array_keys(Common::$headersSentInTests), function ($header) {
+            return str_starts_with($header, 'HTTP/');
+        });
+
+        return end($statusLines) ?: null;
     }
 
     private function getEmptyRequestSet()
