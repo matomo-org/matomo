@@ -21,7 +21,7 @@ use Piwik\Tracker\Visit\VisitProperties;
 /**
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
  *
- * Writes per tracked hit, each to a single row found by its primary key (idvisit, idlink_va):
+ * Writes per tracked hit, each row found by its primary key (idvisit, idlink_va):
  *  - Pageview or site search: its own row is inserted and the visit's previous row updated.
  *    One statement does both, so a request that is not in a transaction already commits once
  *    for them instead of twice. A new visit's first hit has no previous row and only inserts.
@@ -321,8 +321,8 @@ class PageViewTimeWriter
         $table = Common::prefixTable(self::TABLE);
         $db = Tracker::getDatabase();
 
-        // The row this hit just inserted is excluded by idlink_va and by the strict
-        // server_time bound. GREATEST() lets out-of-order heartbeats only grow time_spent.
+        // This hit's own row, when it is already stored, is excluded by idlink_va and by the
+        // strict server_time bound. GREATEST() lets out-of-order heartbeats only grow time_spent.
         //
         // A plain read, then an update by primary key. A locking read takes next-key locks that
         // cover the index gap just before this visit's first row, and the neighbouring visit's
@@ -430,8 +430,9 @@ class PageViewTimeWriter
         // The first tuple only names the previous row. That row exists, so the tuple runs into
         // its key and becomes the UPDATE of its time_spent; VALUES(server_time) is this hit's
         // time. The second tuple is the new row, upserted as above. The previous row comes
-        // first because statements that go through many of a visit's rows, like the ones that
-        // anonymise or delete visits, lock them in that order too.
+        // first: it is the older row unless hits were processed out of order, and statements
+        // that go through many of a visit's rows, like the ones that anonymise or delete
+        // visits, lock the older row first too.
         $newTimeSpentSql = str_replace('?', 'VALUES(server_time)', $this->getTimeSpentUntilSql($cap));
         $sql = "INSERT INTO `$table`
                     (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
@@ -491,7 +492,7 @@ class PageViewTimeWriter
 
         // A page-view and its site-search hit share one pv_id, so (idvisit, pv_id) can match
         // several rows; the most recent is the active one. Plain read and inlined $cap for the same
-        // reasons as closePreviousPageView(). No index holds idpageview, so the pinned one walks
+        // reasons as findPreviousPageView(). No index holds idpageview, so the pinned one walks
         // the visit's rows newest first and stops at the first with this pv_id. A hit for the
         // page the visitor is on stops after a row or two; one for a pv_id the visit has no row
         // for reads all of the visit's rows.

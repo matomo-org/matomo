@@ -11,7 +11,7 @@ namespace Piwik\Plugins\Actions;
 
 use Piwik\Columns\Dimension;
 use Piwik\Common;
-use Piwik\DbHelper;
+use Piwik\Db;
 use Piwik\Plugins\Actions\Tracker\PageViewTimeWriter;
 use Piwik\Site;
 use Piwik\Plugin\ViewDataTable;
@@ -49,10 +49,28 @@ class Actions extends \Piwik\Plugin
      */
     public function setTrackerCacheGeneral(array &$cacheGeneral): void
     {
-        // Until core:update has run, the table is missing or still has the auto-increment key of Matomo 6.0.
+        $cacheGeneral[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED] = $this->isPageViewTimeTableConverted();
+    }
+
+    /**
+     * Whether core:update has made (idvisit, idlink_va) the primary key of log_page_view_time. Until then the
+     * table is missing or still has the auto-increment key of Matomo 6.0.
+     */
+    private function isPageViewTimeTableConverted(): bool
+    {
         $table = Common::prefixTable(PageViewTimeWriter::TABLE);
-        $cacheGeneral[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED] = DbHelper::tableExists($table)
-            && !array_key_exists('idpageviewtime', DbHelper::getTableColumns($table));
+
+        try {
+            $primaryKey = Db::fetchAll("SHOW INDEX FROM `$table` WHERE Key_name = 'PRIMARY'");
+        } catch (\Exception $e) {
+            // no table yet
+            return false;
+        }
+
+        $columns = array_column($primaryKey, 'Column_name', 'Seq_in_index');
+        ksort($columns);
+
+        return array_values($columns) === ['idvisit', 'idlink_va'];
     }
 
     public function addMetricSemanticTypes(array &$types): void

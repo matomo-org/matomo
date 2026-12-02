@@ -151,8 +151,13 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         $pageView->method('getIdActionUrl')->willReturn(1);
         $pageView->method('getIdActionName')->willReturn(2);
 
+        $this->waitUntilOtherWorkerHoldsARowLock();
+
+        $deletesBefore = $this->countTrackerDeletes();
         (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => 2]), $this->makeRequest('bbbbbb', false));
         $this->otherWorker->reap_async_query();
+
+        $this->assertSame(1, $this->countTrackerDeletes() - $deletesBefore, 'The writer removes the row its statement left');
 
         $rows = Db::fetchAll("SELECT idlink_va, idpageview, time_spent FROM `{$this->table()}` WHERE idvisit = 2 ORDER BY idlink_va");
         $this->assertEquals([['idlink_va' => 10, 'idpageview' => 'bbbbbb', 'time_spent' => 0]], $rows);
@@ -162,11 +167,13 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
     {
         $this->insertRow(2, 1, 'aaaaaa', 0);
 
-        // The other worker has closed the previous row in its batch and stores one more pageview
-        // of the same visit while the writer waits for that row.
+        // The other worker has closed the previous row in its batch and stores the writer's
+        // pageview too, as a retry of that request would, while the writer waits for the previous
+        // row. The writer's statement names the previous row first, so it holds nothing yet. If
+        // it wrote its new row first, each would wait for the other's row.
         $this->startOtherWorker();
         $this->queryOtherWorker("UPDATE `{$this->table()}` SET time_spent = 5 WHERE idvisit = 2 AND idlink_va = 1");
-        $this->queryOtherWorker($this->getInsertSql(2, 3, 'cccccc', 20, delayed: true), MYSQLI_ASYNC);
+        $this->queryOtherWorker($this->getInsertSql(2, 10, 'bbbbbb', 30, delayed: true), MYSQLI_ASYNC);
 
         $pageView = $this->createMock(Action::class);
         $pageView->method('getActionType')->willReturn(Action::TYPE_PAGE_URL);
@@ -198,6 +205,25 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         $this->assertStringContainsString('Lock wait timeout', $writerError);
         $this->assertNull($otherWorkerError, 'The other worker failed');
         $this->assertFalse($db->isInTransaction());
+    }
+
+    private function waitUntilOtherWorkerHoldsARowLock(): void
+    {
+        $sql = 'SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_mysql_thread_id = ? AND trx_rows_locked > 0';
+
+        for ($try = 0; $try < 300; $try++) {
+            if (Db::fetchOne($sql, [$this->otherWorker->thread_id]) > 0) {
+                return;
+            }
+            usleep(10000);
+        }
+
+        $this->fail('The other worker did not lock a row');
+    }
+
+    private function countTrackerDeletes(): int
+    {
+        return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Com_delete'")['Value'];
     }
 
     private function assertNoDeadlock(callable $writeInTrackerTransaction): void
