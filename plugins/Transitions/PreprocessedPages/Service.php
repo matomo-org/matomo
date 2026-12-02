@@ -129,28 +129,22 @@ class Service
     {
         $createdBy = $this->getCreatedBy();
 
-        $numToAdd = min($limit, $this->getFreeSlots($idSite));
-        $urls = $this->iterateTopPageUrls($idSite, $period, $date, $numToAdd + $this->dao->getNumPagesForSite($idSite) + self::TOP_PAGES_MARGIN);
-
-        // reads the first part before locking: archiving the report can take long, and the lock holds back the page
-        // changes of all websites
-        $urls->current();
+        // read before locking: archiving the report can take long, and the lock holds back the page changes of all
+        // websites
+        $candidates = $this->getTopPageCandidates($idSite, $period, $date, min($limit, $this->getFreeSlots($idSite)));
 
         $locks = $this->lockPages($idSite);
         $pages = [];
 
         try {
             $numToAdd = min($limit, $this->getFreeSlots($idSite));
+            // pages selected meanwhile are skipped, so fewer may be added
             $selectedHashes = array_fill_keys(array_column($this->dao->getPagesForSite($idSite), 'url_hash'), true);
 
-            for (; $urls->valid() && count($pages) < $numToAdd; $urls->next()) {
-                try {
-                    $url = $this->normalizeUrl($idSite, $urls->current());
-                } catch (BadRequestException $e) {
-                    continue;
+            foreach ($candidates as $urlHash => $url) {
+                if (count($pages) >= $numToAdd) {
+                    break;
                 }
-
-                $urlHash = self::getUrlHash($url);
                 if (isset($selectedHashes[$urlHash])) {
                     continue;
                 }
@@ -163,6 +157,37 @@ class Service
         }
 
         return $this->toAddedEntries($pages);
+    }
+
+    /**
+     * The normalized URLs of the most viewed pages that aren't selected, most viewed first.
+     *
+     * @return array<string, string> up to `$count` URLs by URL hash
+     */
+    private function getTopPageCandidates(int $idSite, string $period, string $date, int $count): array
+    {
+        $selectedHashes = array_fill_keys(array_column($this->dao->getPagesForSite($idSite), 'url_hash'), true);
+
+        $candidates = [];
+        foreach ($this->iterateTopPageUrls($idSite, $period, $date, $count + count($selectedHashes) + self::TOP_PAGES_MARGIN) as $topPageUrl) {
+            try {
+                $url = $this->normalizeUrl($idSite, $topPageUrl);
+            } catch (BadRequestException $e) {
+                continue;
+            }
+
+            $urlHash = self::getUrlHash($url);
+            if (isset($selectedHashes[$urlHash]) || isset($candidates[$urlHash])) {
+                continue;
+            }
+
+            $candidates[$urlHash] = $url;
+            if (count($candidates) >= $count) {
+                break;
+            }
+        }
+
+        return $candidates;
     }
 
     /**
