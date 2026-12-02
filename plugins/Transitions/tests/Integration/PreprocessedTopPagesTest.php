@@ -184,6 +184,26 @@ class PreprocessedTopPagesTest extends IntegrationTestCase
         self::assertSame(3, $reads->count);
     }
 
+    public function testReadsTheRankingBeforeLockingTheWebsitesPages(): void
+    {
+        $pageviews = [];
+        for ($i = 1; $i <= 40; $i++) {
+            $pageviews['android-app://com.example/screen' . $i] = 10;
+        }
+        $this->trackPageviews($pageviews + ['http://example.com/web' => 5]);
+        $isUnlockedByRead = [];
+        Piwik::addAction('API.Actions.getPageUrls', function () use (&$isUnlockedByRead): void {
+            $lock = new Lock(StaticContainer::get(LockBackend::class), Service::LOCK_NAMESPACE);
+            $isUnlockedByRead[] = $lock->acquireLock('1');
+            $lock->unlock();
+        });
+
+        $added = $this->api->addTopPreprocessedPages(1, 1, 'month', self::DATE);
+
+        self::assertSame(['http://example.com/web'], array_column($added, 'url'));
+        self::assertSame([true, true, true], $isUnlockedByRead);
+    }
+
     /**
      * Over HTTP, as the admin page calls it.
      */
