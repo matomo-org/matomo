@@ -275,34 +275,35 @@ final class StoredRecordsReader
     {
         [, $statesBySite] = ArchiveSelector::getArchiveIdsAndStates([$idSite], $periods, $segment, ['Transitions']);
 
-        $invalidatedIdArchives = [];
+        // idarchives are unique per archive table only
+        $invalidatedIdArchivesByPeriod = [];
         foreach ($statesBySite as $statesByDoneFlag) {
             foreach ($statesByDoneFlag as $statesByPeriod) {
-                foreach ($statesByPeriod as $statesByIdArchive) {
+                foreach ($statesByPeriod as $rangeString => $statesByIdArchive) {
                     foreach ($statesByIdArchive as $idArchive => $state) {
                         if ($state === ArchiveWriter::DONE_INVALIDATED) {
-                            $invalidatedIdArchives[] = (int) $idArchive;
+                            $invalidatedIdArchivesByPeriod[(string) $rangeString][] = (int) $idArchive;
                         }
                     }
                 }
             }
         }
-        if (empty($invalidatedIdArchives)) {
-            return [];
-        }
 
         $periodsByTable = [];
+        $invalidatedIdArchivesByTable = [];
         foreach ($periods as $period) {
             $table = ArchiveTableCreator::getNumericTable($period->getDateStart(), false);
-            if (!empty($table)) {
+            $idArchives = $invalidatedIdArchivesByPeriod[$period->getRangeString()] ?? [];
+            if (!empty($table) && !empty($idArchives)) {
                 $periodsByTable[$table][] = $period;
+                $invalidatedIdArchivesByTable[$table] = array_merge($invalidatedIdArchivesByTable[$table] ?? [], $idArchives);
             }
         }
 
         $invalidated = [];
         foreach ($periodsByTable as $table => $periodsOfTable) {
             $rows = Db::fetchAll(
-                'SELECT r.date1, r.date2, r.ts_archived FROM ' . $table . ' r WHERE r.idarchive IN (' . implode(',', $invalidatedIdArchives) . ') AND r.name = ?',
+                'SELECT r.date1, r.date2, r.ts_archived FROM ' . $table . ' r WHERE r.idarchive IN (' . implode(',', $invalidatedIdArchivesByTable[$table]) . ') AND r.name = ?',
                 [$recordName]
             );
             foreach ($periodsOfTable as $period) {
