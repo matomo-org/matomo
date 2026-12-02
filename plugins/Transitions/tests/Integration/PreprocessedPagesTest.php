@@ -345,6 +345,18 @@ class PreprocessedPagesTest extends IntegrationTestCase
         self::assertSame([$added['idpage'] => $idAction], StaticContainer::get(Service::class)->getIdActionsByPage(1));
     }
 
+    public function testTruncatesUrlsThatEncodingTheQueryMakesTooLongAsTheTrackerDoes(): void
+    {
+        // shorter than the limit, but not once each ' is encoded as &#039;
+        $url = 'https://example.com/a?b=' . str_repeat("x'", 400);
+        $idAction = $this->trackPageview($url);
+
+        $added = Request::processRequest('Transitions.addPreprocessedPage', ['idSite' => 1, 'pageUrl' => $url]);
+
+        self::assertSame((int) Config::getInstance()->Tracker['page_maximum_length'], strlen($added['url']));
+        self::assertSame([$added['idpage'] => $idAction], StaticContainer::get(Service::class)->getIdActionsByPage(1));
+    }
+
     public function testRejectsUnknownSites(): void
     {
         foreach (

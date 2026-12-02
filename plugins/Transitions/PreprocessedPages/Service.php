@@ -576,8 +576,8 @@ class Service
     }
 
     /**
-     * Normalizes the URL the way the tracker stores it: excluded query parameters are removed, the host is lowercased
-     * and the fragment is dropped unless the website keeps it.
+     * Normalizes the URL the way the tracker stores it: excluded query parameters are removed, the host is lowercased,
+     * the fragment is dropped unless the website keeps it, and the result is truncated to `page_maximum_length`.
      */
     public function normalizeUrl(int $idSite, string $pageUrl): string
     {
@@ -589,6 +589,8 @@ class Service
         }
 
         $url = preg_match('~^https?://~i', $pageUrl) ? PageUrl::excludeQueryParametersFromUrl($pageUrl, $idSite) : false;
+        // as the tracker, which truncates again after the query values were encoded
+        $url = is_string($url) ? PageUrl::getUrlIfLookValid($url) : false;
 
         if (!is_string($url) || empty(parse_url($url, PHP_URL_HOST))) {
             throw new BadRequestException(Piwik::translate('Transitions_PreprocessedPageInvalidUrl'));
