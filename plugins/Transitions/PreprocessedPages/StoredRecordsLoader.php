@@ -398,9 +398,11 @@ final class StoredRecordsLoader
     }
 
     /**
-     * Builds the page's day records unless another request does or did meanwhile. A request waits for another one
-     * building the same records, and uses the stored records if that takes too long. Older records of the page built
-     * alone are deleted once the new ones are written. A day whose logs were deleted isn't built, so its stored records stay.
+     * Builds the page's day records unless another request does or did meanwhile. A request doesn't wait for another
+     * one building the same records, nor for a build that failed or was cut off recently: it uses the stored records,
+     * else the logs. It waits for the lock only while another request checks the records before building. Older
+     * records of the page built alone are deleted once the new ones are written. A day whose logs were deleted isn't
+     * built, so its stored records stay.
      *
      * @param bool $isRefresh whether existing records are rebuilt, else missing ones are built
      * @return bool whether the records exist now, or, for a refresh, whether stored records may be served
@@ -431,12 +433,14 @@ final class StoredRecordsLoader
 
         $lock = new Lock($this->lockBackend, self::LOCK_NAMESPACE);
         $lockId = $idSite . '.' . $idPage . '.' . $day->getDateStart()->toString() . '.' . $segment->getHash();
-        if (!$this->acquireLock($lock, $lockId, $lockTtl)) {
-            return $isRefresh;
-        }
-
         $cache = Cache::getLazyCache();
         $attemptId = self::ATTEMPT_CACHE_ID_PREFIX . md5($lockId);
+
+        // a build that failed, or was cut off, is not tried again by every request, and its lock, which a killed
+        // build leaves behind, is not waited for
+        if ($this->hasFailedRecently($attemptId) || !$this->acquireLock($lock, $lockId, $lockTtl)) {
+            return $isRefresh;
+        }
 
         try {
             // another request may have built them while this one waited
@@ -446,8 +450,8 @@ final class StoredRecordsLoader
                 return true;
             }
 
-            // a build that failed, or was cut off, is not tried again by every request
-            if ($cache->contains($attemptId)) {
+            // another request's build may have failed while this one waited
+            if ($this->hasFailedRecently($attemptId)) {
                 return $isRefresh;
             }
             $cache->save($attemptId, 1, max(self::MIN_RETRY_AFTER_SECONDS, $this->getRefreshAfter($idSite)));
@@ -500,6 +504,16 @@ final class StoredRecordsLoader
         });
 
         return $idArchive;
+    }
+
+    /**
+     * Whether a build failed, or was cut off, within the time it isn't tried again.
+     *
+     * @phpstan-impure as other requests change it
+     */
+    private function hasFailedRecently(string $attemptId): bool
+    {
+        return Cache::getLazyCache()->contains($attemptId);
     }
 
     private function acquireLock(Lock $lock, string $lockId, int $ttl): bool
