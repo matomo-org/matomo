@@ -13,9 +13,9 @@ describe('Comments', function () {
 
   const pageUrl = '?module=UsersManager&action=userSettings&idSite=1&period=day&date=2026-05-06';
 
-  async function mountThread(referenceId) {
+  async function mountThread(referenceId, hash = '') {
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    await page.goto(pageUrl);
+    await page.goto(pageUrl + hash);
     await page.waitForNetworkIdle();
     await page.evaluate((id) => {
       const host = document.createElement('div');
@@ -169,7 +169,37 @@ describe('Comments', function () {
     await page.waitForTimeout(300);
     expect(await page.$$eval('.reportPicker__preview tbody tr:not(.nodata)', (els) => els.length)).to.equal(4);
     expect(await page.$eval('.reportPicker__limit input.select-dropdown', (el) => el.value)).to.equal('5');
+    // what previewed can be attached
+    expect(await page.$eval('.reportPicker__attach', (el) => el.disabled)).to.equal(false);
     expect(await composer.screenshot()).to.matchImage('report_picker_table');
+  });
+
+  it('keeps what is being typed when the list is sorted again', async function () {
+    await mountThread('obj-1');
+    await page.type('.commentThread__composer textarea', 'A draft that must survive');
+    await page.click('.commentThread__list > li:first-child .commentItem__reply');
+    await page.waitForSelector('.commentThread__replyComposer textarea');
+    await page.type('.commentThread__replyComposer textarea', ' and a reply draft');
+
+    await page.click('.commentThread__sort input.select-dropdown');
+    await page.waitForSelector('.commentThread__sort li span');
+    await page.evaluate(() => {
+      Array.from(document.querySelectorAll('.commentThread__sort li span'))
+        .find((el) => el.textContent.trim() === 'Newest first').click();
+    });
+    await page.waitForFunction(() => document.querySelector('.commentThread__list > li:first-child .commentItem').id === 'comment-7');
+    await page.waitForNetworkIdle();
+
+    expect(await page.$eval('.commentThread__composer textarea', (el) => el.value)).to.equal('A draft that must survive');
+    expect(await page.$eval('.commentThread__replyComposer textarea', (el) => el.value)).to.contain('and a reply draft');
+  });
+
+  it('scrolls to and highlights a linked reply', async function () {
+    await mountThread('obj-1', '#comment-5');
+    // focused (and highlighted for a few seconds) once its page is loaded
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'comment-5');
+
+    expect(await page.$eval('#comment-5', (el) => el.textContent)).to.contain('Keeping my reply for context.');
   });
 
   it('shows no edit or delete on the comments of others to a view user', async function () {
