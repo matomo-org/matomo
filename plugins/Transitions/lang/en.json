@@ -46,6 +46,7 @@
         "PreprocessedPageNotSelected": "This page is not selected for pre-processed Transitions.",
         "PreprocessedPageRemoved": "Pre-processing stopped for %s. Data already prepared stays available.",
         "PreprocessedPagesAddingDisabled": "No pages can be selected for pre-processed Transitions on this website.",
+        "PreprocessedPagesAddingDisabledShort": "Adding disabled",
         "PreprocessedPagesBusy": "Another change to the pre-processed pages of this website is in progress. Please try again.",
         "PreprocessedPagesEmpty": "No pages selected yet. Add the pages your team analyses most, such as the home page, landing pages or checkout steps.",
         "PreprocessedPagesIntro": "The Transitions report for these pages is prepared during archiving, so it opens quickly for long periods and keeps working after raw visit data is deleted. Other pages use raw data as before.",
@@ -81,6 +82,7 @@
         "TopPagesAddedOne": "Added 1 page.",
         "TopPagesAlreadySelected": "No pages added. The most viewed pages are already selected.",
         "TopPagesNoData": "No pages were viewed in the last 30 days or in %s, so there are no pages to add.",
+        "TopPagesNoDataMonth": "No pages were viewed in %s, so there are no pages to add.",
         "TransitionsSubcategoryHelp1": "Transitions is a report showing the things your visitors did directly before and after viewing a given page. This page explains how to access, understand, and use the powerful \"Transitions\" report.",
         "TransitionsSubcategoryHelp2": "More details",
         "UnknownUserHelp": "This user has since been deleted."

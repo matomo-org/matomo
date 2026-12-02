@@ -338,16 +338,16 @@ describe('Transitions/TransitionsSourceHeader', () => {
     });
 
     it.each([
-      [{ used: 0, limit: 0 }, 'Transitions_PreprocessedPagesAddingDisabled'],
-      [{ used: 3, limit: 0 }, 'Transitions_PreprocessedPagesAddingDisabled'],
-      [{ used: 25, limit: 20 }, 'Transitions_PreprocessedPagesOverLimit:25|20|6'],
-    ])('should explain why adding is disabled (%o)', async (counts, help) => {
+      [{ used: 0, limit: 0 }, 'Transitions_PreprocessedPagesAddingDisabledShort', 'Transitions_PreprocessedPagesAddingDisabled'],
+      [{ used: 3, limit: 0 }, 'Transitions_PreprocessedPagesAddingDisabledShort', 'Transitions_PreprocessedPagesAddingDisabled'],
+      [{ used: 25, limit: 20 }, 'Transitions_PreprocessedPagesLimitReachedShort', 'Transitions_PreprocessedPagesOverLimit:25|20|6'],
+    ])('should explain why adding is disabled (%o)', async (counts, text, help) => {
       state.fetch.mockResolvedValue(status(counts));
       const wrapper = await mountHeader();
 
       expect(wrapper.find('.transitionsSourceHeader__toggle').exists()).toBe(false);
       const label = wrapper.find('.transitionsSourceHeader__limit');
-      expect(label.text()).toBe('Transitions_PreprocessedPagesLimitReachedShort');
+      expect(label.text()).toBe(text);
       expect(label.attributes('title')).toBe(help);
       expect(wrapper.find(`#${label.attributes('aria-describedby')}`).text()).toBe(help);
     });
