@@ -16,8 +16,11 @@ use Piwik\Common;
 use Piwik\Cache;
 use Piwik\Db;
 use Piwik\NoAccessException;
+use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
+use Piwik\Request\AuthenticationToken;
+use Piwik\Session\SessionAuth;
 use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -724,6 +727,55 @@ class AccessTest extends IntegrationTestCase
             $access->reloadAccess();
             AccessTest::assertTrue($access->hasSuperUserAccess());
         });
+    }
+
+    /**
+     * @dataProvider getSessionTokenInUrlApiMethodsTestData
+     */
+    public function testReloadAccessUsesSessionAuthForSessionTokenInUrlOnlyForReadOnlyApiMethods(string $apiMethod, bool $expectSessionAuthUsed)
+    {
+        $_GET['module'] = 'API';
+        $_GET['method'] = $apiMethod;
+
+        try {
+            $tokenAuthentication = $this->getMockBuilder(AuthenticationToken::class)
+                ->onlyMethods(['isSessionToken', 'wasTokenAuthProvidedSecurely', 'getAuthToken'])
+                ->getMock();
+            $tokenAuthentication->method('isSessionToken')->willReturn(true);
+            $tokenAuthentication->method('wasTokenAuthProvidedSecurely')->willReturn(false);
+            $tokenAuthentication->method('getAuthToken')->willReturn('sessionToken');
+            StaticContainer::getContainer()->set(AuthenticationToken::class, $tokenAuthentication);
+
+            $sessionAuth = $this->getMockBuilder(SessionAuth::class)
+                ->disableOriginalConstructor()
+                ->onlyMethods(['authenticate'])
+                ->getMock();
+            $sessionAuth->expects($expectSessionAuthUsed ? $this->once() : $this->never())
+                ->method('authenticate')
+                ->willReturn(new AuthResult(AuthResult::FAILURE, 'testuser', 'sessionToken'));
+            StaticContainer::getContainer()->set(SessionAuth::class, $sessionAuth);
+
+            $auth = $this->createPiwikAuthMockInstance();
+            $auth->expects($this->once())
+                ->method('authenticate')
+                ->willReturn(new AuthResult(AuthResult::FAILURE, 'testuser', 'sessionToken'));
+
+            Access::getInstance()->setSuperUserAccess(false);
+            $this->assertFalse(Access::getInstance()->reloadAccess($auth));
+        } finally {
+            unset($_GET['module'], $_GET['method']);
+        }
+    }
+
+    public function getSessionTokenInUrlApiMethodsTestData(): array
+    {
+        return [
+            'read-only method' => ['VisitsSummary.get', true],
+            'write method' => ['UsersManager.setUserAccess', false],
+            'bulk request' => ['API.getBulkRequest', false],
+            'bulk request, different case' => ['API.getbulkrequest', false],
+            'bulk request, padded with whitespace' => [' API.getBulkRequest ', false],
+        ];
     }
 
     public function testGetAccessForSiteWhenUserHasAdminAccess()
