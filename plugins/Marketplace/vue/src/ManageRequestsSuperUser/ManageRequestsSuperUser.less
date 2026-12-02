@@ -269,15 +269,35 @@
   white-space: nowrap;
 }
 
-// one width for every row's button whichever label it shows; a minimum rather than a fixed width, so a wider
-// fallback font grows the button instead of pushing the label into the padding
 .manageRequestsSuperUser__startTrial,
 .manageRequestsSuperUser__approveAndInstall,
 .manageRequestsSuperUser__contactSales {
   flex: none;
-  min-width: 184px;
-  padding: 0 32px;
-  text-align: center;
+}
+
+// matches the 1px border of the outline buttons, so all three are the same width
+.manageRequestsSuperUser__startTrial {
+  border: 1px solid transparent;
+}
+
+// every label the row buttons can show sits in one grid cell, hidden but for the button's own, so all the buttons
+// are as wide as the longest label in the current language and font
+.manageRequestsSuperUser__actionText {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.manageRequestsSuperUser__actionSizer,
+.manageRequestsSuperUser__actionLabel {
+  grid-area: 1 / 1;
+}
+
+.manageRequestsSuperUser__actionSizer {
+  visibility: hidden;
+
+  &::before {
+    content: attr(data-label);
+  }
 }
 
 .manageRequestsSuperUser__requesterPanelCell {
