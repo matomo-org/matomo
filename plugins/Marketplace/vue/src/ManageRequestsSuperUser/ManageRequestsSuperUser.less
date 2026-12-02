@@ -79,6 +79,7 @@
 
 .manageRequestsSuperUser__tableScroll {
   overflow-x: auto;
+  container: manageRequestsTable / inline-size;
 }
 
 // fixed layouts, so the columns keep their widths whatever the rows hold, and the requesters' Requested on column
@@ -90,7 +91,7 @@
 }
 
 .manageRequestsSuperUser__table--pending {
-  min-width: 960px;
+  min-width: 680px;
 }
 
 .manageRequestsSuperUser__table--history {
@@ -117,6 +118,33 @@
 // whatever is left. A length, as a fixed table layout treats a width mixing % and px, such as max(), as auto
 .manageRequestsSuperUser__actionColumn {
   width: 300px;
+}
+
+// keyed to the table's own box rather than the window, as the admin menu beside it shows or hides by window width.
+// Narrower than the side-by-side layout needs, each row's button stacks over Decline, so the table still fits the
+// content area beside the menu at its narrowest instead of scrolling
+@container manageRequestsTable (max-width: 959px) {
+  .manageRequestsSuperUser__table--pending {
+    .manageRequestsSuperUser__pluginColumn {
+      width: 22%;
+    }
+
+    // as wide as its heading needs, which is all a count of requests takes
+    .manageRequestsSuperUser__numRequestsColumn {
+      width: 88px;
+    }
+
+    .manageRequestsSuperUser__actionColumn {
+      width: 228px;
+    }
+
+    .manageRequestsSuperUser__actionList {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px 0;
+    }
+  }
 }
 
 .manageRequestsSuperUser__requestedOnColumn {
@@ -353,6 +381,8 @@
 
 .manageRequestsSuperUser__requesterCell {
   padding: 12px 16px;
+  // a long login or email breaks inside its column rather than running into the next one
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 16px;
   vertical-align: top;
