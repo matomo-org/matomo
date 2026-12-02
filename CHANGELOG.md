@@ -20,6 +20,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Where `enable_userid_overwrites_visitorid` is on, a User ID that a policy withholds is never used for `idvisitor`, even with consent, so `nb_uniq_visitors` keeps counting browsers.
 
 ### New config.ini.php settings
+* `[General] gdpr_tools_max_visits` (default `400`) sets how many visits the GDPR tools list for one search, and so how many can be exported or deleted at once. Above 450, the GDPR tools export and delete in several API requests, so the `PrivacyManager.exportDataSubjects` and `PrivacyManager.deleteDataSubjects` events fire once per request.
 * `[PrivacyManager] consent_aware_analytics` sets consent-aware measurement for the whole instance and locks that value on the *Privacy → Compliance* page. It does not lock the websites: each one keeps its own value, which takes effect while the instance value is off. A website measures it when either the instance or the website has it on.
 * `[log] log_format` (and `log_format_<writer>` per writer) lets the file, database, errorlog and syslog log writers write `json`, `loggly` or `logstash` instead of `text`.
 * `[General] enable_processing_estimated_unique_visitors_week`, `_month`, `_year` and `_range` (default `0`) estimate a website's unique visitors and users for that period instead of counting them from the visit logs. To estimate periods archived before, invalidate their days.
@@ -42,6 +43,8 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The new event `SitesManager.globalSettingsUpdated` is posted after the global website settings were saved on the global settings page. Its single array parameter holds the current settings after the save, with the same keys as the `SitesManager.getGlobalSettings` controller action, except `exclusionTypeForQueryParamsPolicyControlled`. If the save fails part way, the event is posted only if the values saved before the failure changed a setting.
 * The new event `CoreAdminHome.mailSettingsUpdated` is posted after the email server settings were saved on the general settings page. Its single array parameter holds the saved settings and `password_set`, but never the password.
 * Settings, DI and service APIs are now tagged `@api`: `Piwik\Container\StaticContainer::get()` (its other methods are now `@internal`), `Piwik\Exception\DI\NotFoundException`, `Piwik\Exception\DI\DependencyException`, `Piwik\Settings\Settings::init()`, `$title`, `getSetting()` and `getPluginName()`, `Piwik\Settings\Plugin\UserSetting`, `Piwik\Settings\Measurable\MeasurableSetting`, `makeSetting()` of system, user and measurable settings, `Piwik\Settings\Plugin\SystemSettings::makeSettingManagedInConfigOnly()`, `Piwik\Settings\Measurable\MeasurableSettings::$idSite` and `hasMeasurableType()`, `Piwik\Settings\Setting::setConfigureCallback()` and `configureField()`, `Piwik\Log\LoggerInterface`, `Piwik\Mail\Transport`, `Piwik\Access\Capability`, the `Access.Capability.addCapabilities` event, the `ID` constants of `Piwik\Access\Role\View`, `Write` and `Admin`, `Piwik\Piwik::checkUserHasCapability()`, `Piwik\Plugins\Login\PasswordVerifier::requirePasswordVerifiedRecently()` and `hasBeenVerified()`, and `Piwik\Plugin\API::confirmCurrentUserPassword()`.
+* Exceptions plugins throw or catch, the setting and parameter validators and the controller attribute for JSON actions are now tagged `@api`: `Piwik\Http\BadRequestException`, `Piwik\Http\HttpCodeException`, `Piwik\Http\EgressBlockedException`, `Piwik\Exception\ThingNotFoundException`, `Piwik\Exception\NoPrivilegesException`, `Piwik\Exception\InvalidRequestParameterException`, `Piwik\Exception\UnexpectedWebsiteFoundException`, `Piwik\Scheduler\RetryableException`, the validators `Piwik\Validators\BaseValidator`, `Exception`, `NotEmpty`, `NumberRange`, `CharacterLength`, `UrlLike`, `Email` and `WhitelistedValue`, and `Piwik\Http\JsonResponse`.
+* Static core helpers are now tagged `@api`: `Piwik\Common::sendHeader()`, `isPhpCliMode()` and the `Piwik\Common::REFERRER_TYPE_*` constants, `Piwik\SettingsPiwik::isInternetEnabled()` and `isMatomoInstalled()`, `Piwik\SettingsServer::isTrackerApiRequest()`, `Piwik\Development::isEnabled()`, `Piwik\DbHelper::addMaxExecutionTimeHintToQuery()` and `tableExists()`, and `Piwik\Url::addCampaignParametersToMatomoLink()`.
 
 ### New commands
 * `core:archive-failures` lists the archives `core:archive` failed to process and resets them, so they are retried in the next run.
@@ -205,6 +208,14 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The help panel a headline opens is now the standalone `mtm-helpPanel` block (`plugins/Morpheus/stylesheets/ui/_help-panel.less`) in place of the `.inlineHelp` markup scoped inside `.enrichedHeadline`: its `.readMore` link becomes `.mtm-helpPanel__readMore` and the headline's `.helpDate` becomes `.mtm-helpPanel__date` (the DataTable's separate `.helpDate` is untouched). `ReportHeader` places it in a row of its own below the header; the headline keeps it in `.enrichedHeadline__help` otherwise. The panel is removed from the DOM while closed rather than hidden, so code looking for it has to account for it being absent.
 * Passing help by writing a `<div class="inlineHelp">` into the `EnrichedHeadline` slot is no longer supported; use the `inline-help` attribute instead.
 * The conditional fallback definitions for functions and constants that every supported PHP version provides natively (`mysqli_set_charset()`, `file_get_contents()`, `utf8_encode()`, `utf8_decode()`, `fnmatch()`, the `Error` class, `PHP_INT_SIZE` and `PHP_INT_MAX`) have been removed from `libs/upgradephp/upgrade.php`, as has the `gzopen()` alias for builds whose zlib exposes only `gzopen64()`; `Piwik\Unzip` falls back to `PclZip` on such a build.
+
+## Matomo 5.14.4
+
+### New APIs
+* New `Piwik\Notification::$expiresAt`: a Unix timestamp from which the notification is no longer shown.
+
+### Deprecations
+* `Piwik\ExceptionHandler::replaceSensitiveValues()` is deprecated and will be removed in Matomo 7; use `Piwik\ExceptionHandler::redactForDisplay()` for text shown to users or written to logs, or `Piwik\ExceptionHandler::redactForDebugOutput()` for output that includes a backtrace.
 
 ## Matomo 5.14.3
 

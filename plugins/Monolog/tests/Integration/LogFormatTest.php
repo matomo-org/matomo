@@ -11,11 +11,11 @@ namespace Piwik\Plugins\Monolog\tests\Integration;
 
 use Piwik\Application\Environment;
 use Piwik\Common;
-use Piwik\Config;
 use Piwik\Container\Container;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Log;
+use Piwik\Piwik;
 use Piwik\Plugins\Monolog\Formatter\JsonFormatter;
 use Piwik\Plugins\Monolog\Formatter\LineMessageFormatter;
 use Piwik\Plugins\Monolog\Formatter\LogglyFormatter;
@@ -92,37 +92,48 @@ class LogFormatTest extends IntegrationTestCase
     {
         $this->recreateLogSingleton('file', ['ini.log.log_format' => 'json']);
 
-        Config::getInstance()->mail['password'] = 'smtp-secret-value';
-
         Log::warning('url is %s', 'index.php?token_auth=9b1cefc915ff6180071fb7dcd13ec5a4');
-        Log::error(new \Exception('exception mentions smtp-secret-value', 0, new \Exception('caused by smtp-secret-value')));
+        Log::error(new \Exception("exception mentions 'secret-user'@'localhost'", 0, new \Exception("caused by 'secret-user'@'localhost'")));
 
         $contents = file_get_contents(self::getLogFileLocation());
-        $this->assertStringNotContainsString('smtp-secret-value', $contents);
+        $this->assertStringNotContainsString('secret-user', $contents);
         $this->assertStringNotContainsString('9b1cefc915ff6180071fb7dcd13ec5a4', $contents);
 
         $records = $this->getLogFileRecords();
         $this->assertSame('url is index.php?token_auth=removed', $records[0]['message']);
         $this->assertSame(['index.php?token_auth=removed'], $records[0]['context']);
-        $this->assertSame('exception mentions smtppass', $records[1]['context']['exception']['message']);
+        $this->assertSame("exception mentions 'dbuser'@'localhost'", $records[1]['context']['exception']['message']);
         $this->assertStringStartsWith('/plugins/Monolog/tests/Integration/LogFormatTest.php:', $records[1]['context']['exception']['file']);
-        $this->assertSame('caused by smtppass', $records[1]['context']['exception']['previous']['message']);
+        $this->assertSame("caused by 'dbuser'@'localhost'", $records[1]['context']['exception']['previous']['message']);
+    }
+
+    public function testJsonFileLoggingHidesTheLimitErrorsOfTheDatabaseAccount()
+    {
+        $this->recreateLogSingleton('file', ['ini.log.log_format' => 'json']);
+
+        $message = "SQLSTATE[42000]: Syntax error or access violation: 1226 User 'some' has exceeded the 'max_questions' resource (current value: 5)";
+        Log::error(new \Exception('query failed', 0, new \Zend_Db_Statement_Exception($message, 42000)));
+
+        $this->assertStringNotContainsString('max_questions', file_get_contents(self::getLogFileLocation()));
+
+        $records = $this->getLogFileRecords();
+        $expected = Piwik::translate('General_ExceptionDatabaseResourceLimit');
+        $this->assertSame($expected, $records[0]['context']['exception']['message']);
+        $this->assertSame($expected, $records[0]['context']['exception']['previous']['message']);
     }
 
     public function testJsonFileLoggingRedactsExceptionsUnderAnyContextKey()
     {
         $logger = $this->recreateLogSingleton('file', ['ini.log.log_format' => 'json']);
 
-        Config::getInstance()->mail['password'] = 'smtp-secret-value';
-
-        $logger->warning('Tracker encountered an exception: {ex}', [new \Exception('mentions smtp-secret-value')]);
+        $logger->warning('Tracker encountered an exception: {ex}', [new \Exception("mentions 'secret-user'@'localhost'")]);
 
         $contents = file_get_contents(self::getLogFileLocation());
-        $this->assertStringNotContainsString('smtp-secret-value', $contents);
+        $this->assertStringNotContainsString('secret-user', $contents);
         $this->assertStringNotContainsString(PIWIK_DOCUMENT_ROOT, $contents);
 
         $records = $this->getLogFileRecords();
-        $this->assertSame('mentions smtppass', $records[0]['context'][0]['message']);
+        $this->assertSame("mentions 'dbuser'@'localhost'", $records[0]['context'][0]['message']);
         $this->assertStringStartsWith('/plugins/Monolog/tests/Integration/LogFormatTest.php:', $records[0]['context'][0]['file']);
     }
 
@@ -130,15 +141,13 @@ class LogFormatTest extends IntegrationTestCase
     {
         $logger = $this->recreateLogSingleton('file', ['ini.log.log_format' => 'json']);
 
-        Config::getInstance()->mail['password'] = 'smtp-secret-value';
-
         $logger->error('Fatal error encountered: {exception}', [
             'exception' => [
                 'type' => E_ERROR,
-                'message' => 'fatal mentions smtp-secret-value',
+                'message' => "fatal mentions 'secret-user'@'localhost'",
                 'file' => PIWIK_DOCUMENT_ROOT . '/core/Fatal.php',
                 'line' => 12,
-                'backtrace' => ' on ' . PIWIK_DOCUMENT_ROOT . "/core/Fatal.php(12)\n#0 smtp-secret-value",
+                'backtrace' => ' on ' . PIWIK_DOCUMENT_ROOT . "/core/Fatal.php(12)\n#0 'secret-user'@'localhost'",
             ],
         ]);
         $logger->warning('Notice: something', [
@@ -150,13 +159,13 @@ class LogFormatTest extends IntegrationTestCase
         ]);
 
         $contents = file_get_contents(self::getLogFileLocation());
-        $this->assertStringNotContainsString('smtp-secret-value', $contents);
+        $this->assertStringNotContainsString('secret-user', $contents);
         $this->assertStringNotContainsString(PIWIK_DOCUMENT_ROOT, $contents);
 
         $records = $this->getLogFileRecords();
-        $this->assertSame('fatal mentions smtppass', $records[0]['context']['exception']['message']);
+        $this->assertSame("fatal mentions 'dbuser'@'localhost'", $records[0]['context']['exception']['message']);
         $this->assertSame('/core/Fatal.php', $records[0]['context']['exception']['file']);
-        $this->assertSame(" on /core/Fatal.php(12)\n#0 smtppass", $records[0]['context']['exception']['backtrace']);
+        $this->assertSame(" on /core/Fatal.php(12)\n#0 'dbuser'@'localhost'", $records[0]['context']['exception']['backtrace']);
         $this->assertSame('/core/Notice.php', $records[1]['context']['trace'][0]['file']);
         $this->assertSame('{closure:/config/global.php:12}', $records[1]['context']['trace'][0]['function']);
     }
@@ -195,16 +204,14 @@ class LogFormatTest extends IntegrationTestCase
     {
         $this->recreateLogSingleton('file', ['ini.log.log_format' => 'logstash']);
 
-        Config::getInstance()->mail['password'] = 'smtp-secret-value';
-
-        Log::error(new \Exception('exception mentions smtp-secret-value'));
+        Log::error(new \Exception("exception mentions 'secret-user'@'localhost'"));
 
         $contents = file_get_contents(self::getLogFileLocation());
-        $this->assertStringNotContainsString('smtp-secret-value', $contents);
+        $this->assertStringNotContainsString('secret-user', $contents);
         $this->assertStringNotContainsString(PIWIK_DOCUMENT_ROOT, $contents);
 
         $records = $this->getLogFileRecords();
-        $this->assertSame('exception mentions smtppass', $records[0]['context']['exception']['message']);
+        $this->assertSame("exception mentions 'dbuser'@'localhost'", $records[0]['context']['exception']['message']);
         $this->assertNotEmpty($records[0]['context']['exception']['trace']);
         foreach ($records[0]['context']['exception']['trace'] as $frame) {
             $this->assertStringStartsNotWith(PIWIK_DOCUMENT_ROOT, $frame);
