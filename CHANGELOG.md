@@ -26,7 +26,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
 
 ### HTTP API
-* The new `Comments` API reads and writes the comments of an object of a website: `Comments.getComments`, `Comments.addComment`, `Comments.updateComment`, `Comments.deleteComment`, `Comments.toggleReaction`, `Comments.setWatching`, `Comments.getMentionableUsers`, `Comments.getEmbeddableReports`, `Comments.getEmbed` and `Comments.previewEmbed`. Methods that change data only accept POST requests.
+* The new `Comments` API reads and writes the comments of an object of a website: `Comments.getComments`, `Comments.addComment`, `Comments.updateComment`, `Comments.deleteComment`, `Comments.toggleReaction`, `Comments.setWatching`, `Comments.getMentionableUsers`, `Comments.getEmbeddableReports`, `Comments.getEmbed`, `Comments.previewEmbed` and `Comments.getCommentLocation`. Methods that change data only accept POST requests.
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
 * `prettyDate` of `API.getProcessedReport` now names the period the report's rows were archived for:
   * For a relative date such as `today`, `yesterday`, `lastN` or `previousN` with the period `day`, `week`, `month` or `year` on a single site whose day differs from UTC's, it names the site's days instead of UTC's, and so do the date line and file name of the scheduled reports generated from it.
@@ -40,7 +40,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### New PHP events
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
-* The new core plugin Comments adds threaded comments to Matomo. Plugins register the objects users can comment on by answering the new event `Comments.addReferenceTypes` with a `Piwik\Plugins\Comments\ReferenceType`, and show a conversation with the `CommentThread` Vue component of the Comments plugin. The new events `Comments.commentAdded`, `Comments.commentUpdated` and `Comments.commentDeleted` are posted when a comment changes.
+* The new core plugin Comments adds threaded comments to Matomo. Plugins register the objects users can comment on by answering the new event `Comments.addReferenceTypes` with a `Piwik\Plugins\Comments\ReferenceType`, and show a conversation with the `CommentThread` Vue component of the Comments plugin. A reference type states who may get emails about an object (`isVisibleToUser()`) and which objects still exist (`getExistingReferenceIds()`, used by a daily clean-up). The new events `Comments.commentAdded`, `Comments.commentUpdated` and `Comments.commentDeleted` are posted when a comment changes. Plugins post the new event `Comments.deleteReferences` when they delete objects, so the comments about them are deleted too.
 
 ### Other changes
 * Action names stored in `log_action.name` are now truncated to 4096 characters if they exceed the column limit.

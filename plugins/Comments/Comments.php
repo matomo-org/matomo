@@ -113,7 +113,7 @@ class Comments extends \Piwik\Plugin
      *
      * @param int $idSite The website of the deleted objects.
      * @param string $referenceType The id of the reference type, e.g. `opportunity`.
-     * @param array $referenceIds The ids of the deleted objects.
+     * @param mixed $referenceIds The ids of the deleted objects (an array of strings; anything else is ignored).
      */
     public function onReferencesDeleted($idSite, $referenceType, $referenceIds): void
     {

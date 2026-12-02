@@ -222,6 +222,7 @@ class CommentService
         }
 
         // the comment and the watches it implies are saved together, or not at all
+        /** @var \Zend_Db_Adapter_Abstract $db (Matomo's database adapters extend it) */
         $db = Db::get();
         $db->beginTransaction();
         try {
@@ -267,6 +268,7 @@ class CommentService
         $referenceId = (string) $comment['reference_id'];
         $users = $this->siteUsers->withAccess($idSite);
 
+        /** @var \Zend_Db_Adapter_Abstract $db (Matomo's database adapters extend it) */
         $db = Db::get();
         $db->beginTransaction();
         try {
