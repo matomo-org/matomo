@@ -5680,8 +5680,6 @@ if ($mysql) {
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
-    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
-    // assertion count for this test is not stable
     test("Test API - the visitor id survives consent and its withdrawal", function() {
         stop();
 
@@ -5920,6 +5918,86 @@ if ($mysql) {
         );
 
         deleteCookies();
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - an ignored source does not move the referrer time on consent", function() {
+        stop();
+
+        deleteCookies();
+
+        // The arrival carries campaign parameters the tracker ignores anyway, so consent has
+        // nothing to look again for. Re-running the session-start block would rewrite the
+        // attribution cookie and date the referrer from the consent instead of the arrival.
+        // The referrer matters: without one the block writes nothing either way, and the test
+        // would pass whether or not the guard is there.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'ignoredsource');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?utm_source=chatgpt.com&utm_campaign=ai');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        // the consent has to land in a later second than the arrival: the referrer time is
+        // stored in seconds, so an immediate consent would read the same either way and the
+        // test would pass whether or not the guard is there
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=afterConsent');
+
+            setTimeout(function () {
+                var ordered = fetchTrackedRequests(getConsentToken() + 'ignoredsource', true),
+                    stamps = [],
+                    match,
+                    i;
+
+                for (i = 0; i < ordered.length; i++) {
+                    match = /[?&]_refts=([0-9]+)/.exec(ordered[i]);
+                    if (match) {
+                        stamps.push(match[1]);
+                    }
+                }
+
+                ok(stamps.length >= 2, "fewer than two requests carried a referrer time: " + stamps.length);
+                strictEqual(stamps[0], stamps[stamps.length - 1], "the referrer time moved to the consent for a campaign the tracker ignores: " + stamps.join(', '));
+
+                deleteCookies();
+                start();
+            }, 3000);
+        }, 2500);
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - answering both questions on one page reports the consent once", function() {
+        stop();
+
+        deleteCookies();
+
+        // A banner that asks about cookies and measurement together answers both on the arrival
+        // page. The server only needs telling once: the request setConsentGiven() sends reaches
+        // it already, so enabling the cookies afterwards must not send a second one.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'bothanswers');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setConsentGiven();
+        tracker.setCookieConsentGiven();
+
+        setTimeout(function () {
+            var requests = fetchTrackedRequests(getConsentToken() + 'bothanswers');
+            strictEqual(1, (requests.match(/ping=1/g) || []).length, "the consent was reported more than once for one page view");
+
+            deleteCookies();
+            start();
+        }, 3000);
     });
 
     test("Test API - measurement consent is not consent to cookies", function() {

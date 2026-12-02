@@ -2506,6 +2506,10 @@ if (typeof window.Matomo !== 'object') {
                 // yet, so the request that first carries it may detect it then
                 campaignWithheldPendingConsent = false,
 
+                // whether this page view already told the server the consent was given, so a
+                // cookie consent answered afterwards does not tell it a second time
+                sentRestrictedDataConsentPing = false,
+
                 // whether consent to being measured came from its cookie, which is the only form
                 // of it another window can withdraw in a way this one can observe
                 configMeasurementConsentRemembered = false,
@@ -4080,34 +4084,45 @@ if (typeof window.Matomo !== 'object') {
             }
 
             /*
-             * Whether the given URL carries any campaign parameter, without deciding anything
-             * about it. Used to tell an arrival whose campaign is waiting on consent from one
-             * that simply has no campaign.
+             * Read the campaign a URL carries, as [name, keyword, hasCampaign]: the first name
+             * and keyword found, and whether it announces a campaign at all - a URL can do that
+             * through a known parameter without naming one. Both the detection below and the
+             * decision to look again once consent arrives read it here, so the two cannot drift
+             * apart. An array rather than an object, as loadReferrerAttributionCookie() returns.
              */
-            function hasCampaignInCurrentUrl(url) {
-                var i;
+            function readCampaignFromUrl(url) {
+                var i,
+                    name = '',
+                    keyword = '',
+                    hasCampaign;
 
                 for (i in configCampaignNameParameters) {
-                    if (Object.prototype.hasOwnProperty.call(configCampaignNameParameters, i)
-                        && getUrlParameter(url, configCampaignNameParameters[i]).length) {
-                        return true;
+                    if (Object.prototype.hasOwnProperty.call(configCampaignNameParameters, i)) {
+                        name = getUrlParameter(url, configCampaignNameParameters[i]);
+
+                        if (name.length) {
+                            break;
+                        }
                     }
                 }
 
                 for (i in configCampaignKeywordParameters) {
-                    if (Object.prototype.hasOwnProperty.call(configCampaignKeywordParameters, i)
-                        && getUrlParameter(url, configCampaignKeywordParameters[i]).length) {
-                        return true;
+                    if (Object.prototype.hasOwnProperty.call(configCampaignKeywordParameters, i)) {
+                        keyword = getUrlParameter(url, configCampaignKeywordParameters[i]);
+
+                        if (keyword.length) {
+                            break;
+                        }
                     }
                 }
 
-                for (i = 0; i < configCampaignKnownParameters.length; i++) {
-                    if (getUrlParameter(url, configCampaignKnownParameters[i]).length) {
-                        return true;
-                    }
+                hasCampaign = !!(name.length || keyword.length);
+
+                for (i = 0; !hasCampaign && i < configCampaignKnownParameters.length; i++) {
+                    hasCampaign = !!getUrlParameter(url, configCampaignKnownParameters[i]).length;
                 }
 
-                return false;
+                return [name, keyword, hasCampaign];
             }
 
             function detectReferrerAttribution() {
@@ -4130,6 +4145,7 @@ if (typeof window.Matomo !== 'object') {
                     campaignKeywordFromUrl = '',
                     hasNewReferrer,
                     hasCampaignInUrl = false,
+                    campaignFromUrl,
                     mayDetectCampaign,
                     redetectForConsent,
                     attributionValues = {};
@@ -4160,30 +4176,10 @@ if (typeof window.Matomo !== 'object') {
                         && mayDetectCampaign
                         && !shouldIgnoreCampaignForReferrer(configReferrerUrl)
                         && !shouldIgnoreCampaignAttributionForSource(currentUrl)) {
-                          for (i in configCampaignNameParameters) {
-                              if (Object.prototype.hasOwnProperty.call(configCampaignNameParameters, i)) {
-                                  campaignNameFromUrl = getUrlParameter(currentUrl, configCampaignNameParameters[i]);
-
-                                  if (campaignNameFromUrl.length) {
-                                      break;
-                                  }
-                              }
-                          }
-
-                          for (i in configCampaignKeywordParameters) {
-                              if (Object.prototype.hasOwnProperty.call(configCampaignKeywordParameters, i)) {
-                                  campaignKeywordFromUrl = getUrlParameter(currentUrl, configCampaignKeywordParameters[i]);
-
-                                  if (campaignKeywordFromUrl.length) {
-                                      break;
-                                  }
-                              }
-                          }
-
-                          hasCampaignInUrl = campaignNameFromUrl.length || campaignKeywordFromUrl.length;
-                          for (i = 0; !hasCampaignInUrl && i < configCampaignKnownParameters.length; i++) {
-                              hasCampaignInUrl = getUrlParameter(currentUrl, configCampaignKnownParameters[i]).length;
-                          }
+                          campaignFromUrl = readCampaignFromUrl(currentUrl);
+                          campaignNameFromUrl = campaignFromUrl[0];
+                          campaignKeywordFromUrl = campaignFromUrl[1];
+                          hasCampaignInUrl = campaignFromUrl[2];
                     }
 
                     // Store the referrer URL and time in the cookie;
@@ -4236,12 +4232,15 @@ if (typeof window.Matomo !== 'object') {
                     !cookieSessionValue
                     && !mayDetectCampaign
                     && configRestrictedDataConsentRequired
-                    && hasCampaignInCurrentUrl(currentUrl)
+                    && !shouldIgnoreCampaignForReferrer(configReferrerUrl)
+                    && !shouldIgnoreCampaignAttributionForSource(currentUrl)
+                    && readCampaignFromUrl(currentUrl)[2]
                 ) {
                     // only a site that asked for consent under an exemption looks again later,
-                    // and only where this arrival actually carries a campaign: re-running the
-                    // block for an arrival without one would rewrite the attribution cookie and
-                    // date the referrer it holds from the consent instead of the arrival
+                    // and only where this arrival carries a campaign the detection above would
+                    // actually have taken: re-running the block for an arrival without one, or
+                    // with one from a source that is ignored anyway, would rewrite the
+                    // attribution cookie and date the referrer it holds from the consent
                     campaignWithheldPendingConsent = true;
                 }
 
@@ -6676,6 +6675,14 @@ if (typeof window.Matomo !== 'object') {
                     if (!configBrowserFeatureDetection) {
                         this.enableBrowserFeatureDetection();
                     }
+                    // A banner that answers both questions on the arrival page would otherwise
+                    // send the consent twice: once from setConsentGiven() reaching the server
+                    // while the visitor is still on that page, and again here. Only a site
+                    // measuring under an exemption can have sent that first one.
+                    if (configRestrictedDataConsentRequired && sentRestrictedDataConsentPing) {
+                        return false;
+                    }
+
                     if (configTrackerSiteId && hasSentTrackingRequestYet) {
                         setVisitorIdCookie();
 
@@ -6717,8 +6724,8 @@ if (typeof window.Matomo !== 'object') {
              * its cookies are withheld, so it reports it on every page view, as any site
              * tracking without cookies already does. Pushed to `_paq`, the two are applied in
              * a fixed order whichever way round you push them; calling them on a tracker object
-             * yourself, call `requireCookieConsent()` first, so that this call can tell whether
-             * a remembered consent is readable.
+             * yourself, call `requireCookieConsent()` or `disableCookies()` first, so that this
+             * call can tell whether a remembered consent is readable.
              *
              * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
              * views - when the visitor consents.
@@ -7771,6 +7778,7 @@ if (typeof window.Matomo !== 'object') {
                     && configTrackerSiteId
                     && hasSentTrackingRequestYet
                 ) {
+                    sentRestrictedDataConsentPing = true;
                     sendRequest(getRequest('ping=1', null, 'ping'), configTrackerPause);
                 }
             };
