@@ -64,8 +64,10 @@ class DeletionTest extends CommentsTestCase
 
         $scheduled = [];
         foreach ($tasks->getScheduledTasks() as $task) {
-            $this->assertInstanceOf(Daily::class, $task->getScheduledTime());
-            $scheduled[] = $task->getMethodName();
+            if (in_array($task->getMethodName(), ['cleanUpDeletedSitesAndUsers', 'deleteConversationsOfDeletedObjects'], true)) {
+                $this->assertInstanceOf(Daily::class, $task->getScheduledTime());
+                $scheduled[] = $task->getMethodName();
+            }
         }
         $this->assertSame(['cleanUpDeletedSitesAndUsers', 'deleteConversationsOfDeletedObjects'], $scheduled);
     }

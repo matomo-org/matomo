@@ -11,6 +11,11 @@
 export const MAX_LENGTH = 5000;
 
 /**
+ * The most users one comment may mention, as the server checks it (CommentService::MAX_MENTIONS).
+ */
+export const MAX_MENTIONS = 20;
+
+/**
  * The counter is shown from this many characters on.
  */
 export const COUNTER_THRESHOLD = 4500;
@@ -104,4 +109,17 @@ export function highlightMentions(text: string, logins: string[]): TextSegment[]
   }
 
   return segments;
+}
+
+/**
+ * How many distinct users the text mentions, of the given logins.
+ */
+export function countMentions(text: string, logins: string[]): number {
+  const mentioned = new Set<string>();
+  highlightMentions(text, logins).forEach((segment) => {
+    if (segment.isMention) {
+      mentioned.add(segment.text.substring(1).toLowerCase());
+    }
+  });
+  return mentioned.size;
 }

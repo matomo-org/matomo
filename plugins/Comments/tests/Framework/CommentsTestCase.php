@@ -15,8 +15,10 @@ use PHPMailer\PHPMailer\PHPMailer;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Option;
 use Piwik\Plugins\Comments\API;
 use Piwik\Plugins\Comments\Embeds\ReportCatalog;
+use Piwik\Plugins\Comments\Notifications\DigestSender;
 use Piwik\Plugins\Comments\ReferenceTypes;
 use Piwik\Plugins\Comments\SiteUsers;
 use Piwik\Plugins\UsersManager\Model as UsersModel;
@@ -94,8 +96,9 @@ abstract class CommentsTestCase extends IntegrationTestCase
         StaticContainer::get(SiteUsers::class)->reset();
         StaticContainer::get(ReportCatalog::class)->reset();
 
-        if ($login === 'superuser') {
-            FakeAccess::clearAccess(true, [], [], 'superuser');
+        $user = (new UsersModel())->getUser($login);
+        if ($login === 'superuser' || !empty($user['superuser_access'])) {
+            FakeAccess::clearAccess(true, [], [], $login);
             return;
         }
 
@@ -120,6 +123,27 @@ abstract class CommentsTestCase extends IntegrationTestCase
     protected function thread(string $referenceId = 'obj-1', string $sort = 'oldest', int $idSite = 1, int $after = 0): array
     {
         return $this->api->getComments($idSite, self::REF, $referenceId, $sort, $after);
+    }
+
+    /**
+     * Starts the watchers' digest from now on: the first run only sets the cursor.
+     */
+    protected function startDigest(): void
+    {
+        Option::delete(DigestSender::CURSOR_OPTION);
+        $this->runDigest();
+        $this->mails = [];
+        $this->mailLanguages = [];
+    }
+
+    /**
+     * @return array{digests: int, single: int}
+     */
+    protected function runDigest(): array
+    {
+        StaticContainer::get(SiteUsers::class)->reset();
+
+        return StaticContainer::get(DigestSender::class)->run();
     }
 
     /**

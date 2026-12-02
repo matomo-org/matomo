@@ -22,6 +22,37 @@ use Piwik\Piwik;
 class Transport
 {
     /**
+     * @var PHPMailer|null the mailer reused while a batch is sent, see sendBatch()
+     */
+    private $batchMailer = null;
+
+    /**
+     * @var int how many sendBatch() calls are running (they can be nested)
+     */
+    private $batchDepth = 0;
+
+    /**
+     * Sends the mails that the callback sends (with Mail::send()) over one SMTP connection, instead of one connection
+     * per mail, and closes it at the end. Without SMTP (e.g. PHP's mail()), mails are sent as usual.
+     *
+     * @param callable $sendMails sends the mails
+     * @return mixed what the callback returns
+     */
+    public function sendBatch(callable $sendMails)
+    {
+        $this->batchDepth++;
+        try {
+            return $sendMails();
+        } finally {
+            $this->batchDepth--;
+            if ($this->batchDepth === 0 && $this->batchMailer !== null) {
+                $this->batchMailer->smtpClose();
+                $this->batchMailer = null;
+            }
+        }
+    }
+
+    /**
      * Sends the given mail
      *
      * @return bool
@@ -31,7 +62,7 @@ class Transport
      */
     public function send(Mail $mail)
     {
-        $phpMailer = new PHPMailer(true);
+        $phpMailer = $this->batchDepth > 0 ? $this->getBatchMailer() : new PHPMailer(true);
 
         //check self-signed config in mail
         $phpMailer->SMTPOptions = [
@@ -108,11 +139,41 @@ class Transport
              * @ignore
              * @internal
              */
-            Piwik::postTestEvent("Test.Mail.send", array($phpMailer));
+            // (a copy in a batch: the batch's mailer is reused for the next mail; the copy shares its SMTP connection)
+            Piwik::postTestEvent("Test.Mail.send", array($this->batchDepth > 0 ? clone $phpMailer : $phpMailer));
             return true;
         }
 
         return $phpMailer->send();
+    }
+
+    /**
+     * The mailer of the running batch, emptied for the next mail: its SMTP connection stays open (SMTPKeepAlive)
+     */
+    private function getBatchMailer(): PHPMailer
+    {
+        if ($this->batchMailer === null) {
+            $this->batchMailer = new PHPMailer(true);
+            $this->batchMailer->SMTPKeepAlive = true;
+            // created now, so copies of the mailer share it
+            $this->batchMailer->getSMTPInstance();
+
+            return $this->batchMailer;
+        }
+
+        $phpMailer = $this->batchMailer;
+        $phpMailer->clearAllRecipients();
+        $phpMailer->clearReplyTos();
+        $phpMailer->clearAttachments();
+        $phpMailer->clearCustomHeaders();
+        $phpMailer->isHTML(false);
+        $phpMailer->Subject = '';
+        $phpMailer->Body = '';
+        $phpMailer->AltBody = '';
+        $phpMailer->MessageDate = '';
+        $phpMailer->SMTPDebug = SMTP::DEBUG_OFF;
+
+        return $phpMailer;
     }
 
     /**

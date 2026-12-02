@@ -43,6 +43,7 @@ final class ClientTranslations
         'Comments_ErrorTooManyEmbeds',
         'Comments_LoadMore',
         'Comments_Mention',
+        'Comments_MentionLimitHint',
         'Comments_MentionSuggestions',
         'Comments_MoreActions',
         'Comments_NewestFirst',

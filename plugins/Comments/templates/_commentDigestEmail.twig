@@ -1,0 +1,24 @@
+<p>{{ 'Comments_EmailGreeting'|translate(recipient) }}</p>
+
+<p>{{ 'Comments_EmailDigestIntro'|translate(authors, count, referenceLabel, referenceTitle, siteName) }}</p>
+
+{% for entry in entries %}
+    <p style="margin: 16px 0 4px 0;"><strong>{{ entry.author }}</strong> · <span style="color: #6b6b6b;">{{ entry.dateTime }}</span></p>
+    {% if entry.parentAuthor is not null %}
+        <p style="margin: 0 0 4px 0; color: #6b6b6b;">{{ 'Comments_EmailInReplyTo'|translate(entry.parentAuthor) }}</p>
+    {% endif %}
+    <blockquote style="margin: 0 0 8px 0; padding: 8px 16px; border-left: 3px solid #d4d4d4; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere;">{{ entry.excerpt }}</blockquote>
+{% endfor %}
+
+{% if moreText %}
+    <p>{{ moreText }}</p>
+{% endif %}
+
+<p>
+    <a href="{{ commentUrl }}" style="font-weight: bold;">{{ 'Comments_EmailViewConversation'|translate }}</a>
+</p>
+
+<p style="color: #6b6b6b; font-size: 13px;">
+    {{ 'Comments_EmailWatchNote'|translate }}
+    <br/><a href="{{ unwatchUrl }}">{{ 'Comments_StopWatchingConversation'|translate }}</a>
+</p>

@@ -130,6 +130,39 @@ describe('Comments/CommentComposer', () => {
     });
   });
 
+  describe('the mention cap', () => {
+    it('stops suggesting people at 20 mentions and says why', async () => {
+      const logins = Array.from({ length: 20 }, (v, i) => `member${i + 1}`);
+      const wrapper = mountComposer({
+        initialText: logins.map((login) => `@${login}`).join(' '),
+        initialMentions: logins,
+      });
+
+      await type(wrapper, `${logins.map((login) => `@${login}`).join(' ')} @mem`);
+      vi.runAllTimers();
+      await flushPromises();
+
+      expect(fetchMentionableUsers).not.toHaveBeenCalled();
+      expect(wrapper.find('.commentComposer__mentionLimit').text()).toBe('Comments_MentionLimitHint|20');
+      expect(wrapper.findAll('.commentComposer__suggestion').length).toBe(0);
+      wrapper.unmount();
+    });
+
+    it('still suggests people below the cap', async () => {
+      vi.mocked(fetchMentionableUsers).mockResolvedValueOnce([user('member20')]);
+      const logins = Array.from({ length: 19 }, (v, i) => `member${i + 1}`);
+      const wrapper = mountComposer({ initialMentions: logins });
+
+      await type(wrapper, `${logins.map((login) => `@${login}`).join(' ')} @mem`);
+      vi.runAllTimers();
+      await flushPromises();
+
+      expect(wrapper.find('.commentComposer__mentionLimit').exists()).toBe(false);
+      expect(wrapper.findAll('.commentComposer__suggestionName').map((s) => s.text())).toEqual(['member20']);
+      wrapper.unmount();
+    });
+  });
+
   describe('a failed post (e.g. the rate limit)', () => {
     it('shows the error inline and keeps the text, the attachments and the draft', async () => {
       const key = draftKey(REFERENCE, 'reply-7');

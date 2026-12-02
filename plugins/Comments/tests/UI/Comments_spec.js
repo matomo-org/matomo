@@ -200,6 +200,51 @@ describe('Comments', function () {
     expect(await capture('.commentThread__replyComposer')).to.matchImage('rate_limit');
   });
 
+  it('shows the global limit inline and keeps the comment being written', async function () {
+    // one comment on this Matomo in a window that covers the fixture's comments: the next one is over the limit
+    testEnvironment.overrideConfig('Comments', {
+      rate_limit_burst_comments: 0,
+      rate_limit_daily_comments: 0,
+      rate_limit_global_burst_comments: 1,
+      rate_limit_global_burst_seconds: 100000000,
+      rate_limit_global_daily_comments: 0,
+    });
+    testEnvironment.save();
+
+    await mountThread('obj-1');
+    await page.type('.commentThread__composer textarea', 'A comment that must not get lost');
+    await page.click('.commentThread__composer .commentComposer__submit');
+    await page.waitForSelector('.commentThread__composer .commentComposer__error');
+
+    expect(await page.$eval('.commentThread__composer .commentComposer__error', (el) => el.textContent.trim()))
+      .to.equal('Too many comments are being posted on this Matomo right now. Please try again in a few minutes.');
+    expect(await page.$eval('.commentThread__composer textarea', (el) => el.value)).to.equal('A comment that must not get lost');
+    expect(await capture('.commentThread__composer')).to.matchImage('global_limit');
+  });
+
+  it('stops suggesting people at the mention cap', async function () {
+    await mountThread('obj-empty');
+    const textarea = '.commentThread__composer textarea';
+    for (let i = 1; i <= 20; i += 1) {
+      const login = `member${i < 10 ? '0' : ''}${i}`;
+      await page.type(textarea, `@${login}`);
+      await page.waitForFunction((expected) => {
+        const active = document.querySelector('.commentThread__composer .commentComposer__suggestion--active');
+        return active && active.textContent.includes(expected);
+      }, {}, login);
+      await page.keyboard.press('Enter');
+    }
+    await page.type(textarea, '@mem');
+    await page.waitForSelector('.commentThread__composer .commentComposer__mentionLimit');
+
+    expect(await page.$eval('.commentThread__composer .commentComposer__mentionLimit', (el) => el.textContent.trim()))
+      .to.equal('You can mention at most 20 people in one comment.');
+    expect(await page.$$eval('.commentThread__composer .commentComposer__suggestion', (els) => els.length)).to.equal(0);
+    await page.mouse.move(-10, -10);
+    const composer = await page.$('.commentThread__composer');
+    expect(await composer.screenshot()).to.matchImage('mention_cap');
+  });
+
   it('explains that a report cannot be attached for more than a year', async function () {
     await mountThread('obj-1');
     await page.click('.commentThread__composer .commentComposer__attach');

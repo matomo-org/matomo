@@ -185,18 +185,35 @@ class CommentFormatter
     private function siteDateTime(string $datetime): string
     {
         if ($this->dateTimePattern === null) {
-            $pattern = StaticContainer::get(DateTimeFormatProvider::class)->getFormatPattern(Date::DATETIME_FORMAT_SHORT);
-            // minutes are enough for a comment
-            $this->dateTimePattern = (string) preg_replace('/:ss/', '', $pattern);
+            $this->dateTimePattern = self::shortDateTimePattern();
         }
 
+        return self::formatSiteDateTime($datetime, $this->siteTimezone, $this->dateTimePattern);
+    }
+
+    /**
+     * The pattern of a short date and time without seconds (minutes are enough for a comment), in the current
+     * language and the current user's 12/24-hour preference.
+     */
+    public static function shortDateTimePattern(): string
+    {
+        $pattern = StaticContainer::get(DateTimeFormatProvider::class)->getFormatPattern(Date::DATETIME_FORMAT_SHORT);
+
+        return (string) preg_replace('/:ss/', '', $pattern);
+    }
+
+    /**
+     * A stored UTC datetime in a website's timezone, formatted with the pattern.
+     */
+    public static function formatSiteDateTime(string $datetime, string $timezone, string $pattern): string
+    {
         try {
-            $local = Date::adjustForTimezone(Date::factory($datetime)->getTimestamp(), $this->siteTimezone);
+            $local = Date::adjustForTimezone(Date::factory($datetime)->getTimestamp(), $timezone);
         } catch (\Exception $e) {
             $local = Date::factory($datetime)->getTimestamp();
         }
 
-        return Date::factory($local)->getLocalized($this->dateTimePattern);
+        return Date::factory($local)->getLocalized($pattern);
     }
 
     /**

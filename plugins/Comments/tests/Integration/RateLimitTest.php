@@ -56,6 +56,10 @@ class RateLimitTest extends CommentsTestCase
             RateLimit::BURST_SECONDS => 300,
             RateLimit::DAILY_COMMENTS => 150,
             RateLimit::DAILY_SECONDS => 86400,
+            RateLimit::GLOBAL_BURST_COMMENTS => 75,
+            RateLimit::GLOBAL_BURST_SECONDS => 300,
+            RateLimit::GLOBAL_DAILY_COMMENTS => 500,
+            RateLimit::GLOBAL_DAILY_SECONDS => 86400,
         ], $global['Comments']);
     }
 
@@ -172,8 +176,103 @@ class RateLimitTest extends CommentsTestCase
         $this->assertMatchesRegularExpression('/"access_type": "range"|"index_access_type": "index_range_scan"/', $plan);
     }
 
+    // global limits
+
+    public function testTheDefaultGlobalBurstLimitAllows75CommentsIn5MinutesFromEveryone(): void
+    {
+        Config::getInstance()->Comments = [RateLimit::BURST_COMMENTS => 0, RateLimit::DAILY_COMMENTS => 0];
+        $this->insertOld('view1', 74, Date::now()->subSeconds(60)->getDatetime());
+        $this->as('write1');
+        $this->addComment('the 75th');
+
+        $this->as('admin1');
+        $this->expectLimit('Comments_ErrorGlobalRateLimit', fn () => $this->addComment('the 76th, by someone else'));
+    }
+
+    public function testTheGlobalBurstLimitCountsEveryoneRepliesAndDeletedComments(): void
+    {
+        $this->globalLimits(3, 300, 0, 86400);
+        $this->as('write1');
+        $first = $this->addComment('by write1');
+        $this->as('view1');
+        $this->addComment('a reply by view1', 'obj-1', $first['id']);
+        $this->as('superuser');
+        $deleted = $this->addComment('by superuser on website 2', 'site2-a', 0, 2);
+        $this->api->deleteComment(2, $deleted['id']);
+
+        $this->as('admin1');
+        $this->expectLimit('Comments_ErrorGlobalRateLimit', fn () => $this->addComment('the 4th'));
+        $this->assertSame(3, $this->rows());
+    }
+
+    public function testTheGlobalDailyLimitCountsCommentsOutsideTheBurstWindow(): void
+    {
+        $this->globalLimits(0, 300, 5, 86400);
+        $this->insertOld('view1', 4, Date::now()->subSeconds(7200)->getDatetime());
+        $this->as('write1');
+        $this->addComment('the 5th today');
+
+        $this->expectLimit('Comments_ErrorGlobalRateLimit', fn () => $this->addComment('the 6th today'));
+    }
+
+    public function testCommentsOlderThanTheGlobalWindowsDontCount(): void
+    {
+        $this->globalLimits(3, 300, 5, 86400);
+        $this->insertOld('view1', 10, Date::now()->subSeconds(86400 + 60)->getDatetime());
+        $this->as('write1');
+
+        $this->assertNotEmpty($this->addComment('a quiet day')['id']);
+    }
+
+    public function testZeroDisablesAGlobalLimit(): void
+    {
+        $this->globalLimits(0, 300, 0, 86400);
+        $this->insertOld('view1', 30, Date::now()->subSeconds(60)->getDatetime());
+        $this->as('write1');
+
+        $this->assertNotEmpty($this->addComment('no global limit')['id']);
+    }
+
+    public function testThePerUserLimitsAreCheckedFirst(): void
+    {
+        $this->globalLimits(3, 300, 0, 86400);
+        Config::getInstance()->Comments = [RateLimit::BURST_COMMENTS => 3] + Config::getInstance()->Comments;
+        $this->as('write1');
+        for ($i = 1; $i <= 3; $i++) {
+            $this->addComment('mine ' . $i);
+        }
+
+        $this->expectLimit('Comments_ErrorRateLimit', fn () => $this->addComment('too many'));
+    }
+
+    public function testTheGlobalCheckIsABoundedPrimaryKeyScan(): void
+    {
+        $this->insertOld('view1', 100, Date::now()->subSeconds(60)->getDatetime());
+        Db::query('ANALYZE TABLE ' . Common::prefixTable('comment'));
+
+        $plan = (string) Db::fetchOne('EXPLAIN FORMAT=JSON SELECT created_at FROM ' . Common::prefixTable('comment') . ' ORDER BY idcomment DESC LIMIT 1 OFFSET 74');
+        $plan = (string) preg_replace('/\\s+/', ' ', $plan);
+
+        // MySQL 5.7 to 8.3 and MariaDB: "key": "PRIMARY"; MySQL 8.4+ (JSON format 2): "index_name": "PRIMARY"
+        $this->assertMatchesRegularExpression('/"(key|index_name)": "PRIMARY"/', $plan);
+        $this->assertDoesNotMatchRegularExpression('/"using_filesort": true|"operation": "Sort/', $plan);
+    }
+
+    private function globalLimits(int $burst, int $burstSeconds, int $daily, int $dailySeconds): void
+    {
+        Config::getInstance()->Comments = [
+            RateLimit::BURST_COMMENTS => 0,
+            RateLimit::DAILY_COMMENTS => 0,
+            RateLimit::GLOBAL_BURST_COMMENTS => $burst,
+            RateLimit::GLOBAL_BURST_SECONDS => $burstSeconds,
+            RateLimit::GLOBAL_DAILY_COMMENTS => $daily,
+            RateLimit::GLOBAL_DAILY_SECONDS => $dailySeconds,
+        ];
+    }
+
     private function limits(int $burst, int $burstSeconds, int $daily, int $dailySeconds): void
     {
+        // (the global limits stay at their defaults)
         Config::getInstance()->Comments = [
             RateLimit::BURST_COMMENTS => $burst,
             RateLimit::BURST_SECONDS => $burstSeconds,

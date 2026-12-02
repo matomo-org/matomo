@@ -1,7 +1,7 @@
 [
     {
         "title": "New: Comments & discussion on insights",
-        "description": "Discuss your data where it lives. Open an insight and use the new Comments & discussion section to ask questions, mention teammates with @ so they get an email, attach live KPIs and the top rows of reports, react with emoji, and watch a conversation with the bell icon to get an email for every new comment.",
+        "description": "Discuss your data where it lives. Open an insight and use the new Comments & discussion section to ask questions, mention teammates with @ so they get an email, attach live KPIs and the top rows of reports, react with emoji, and watch a conversation with the bell icon to get an email about new comments, at most once an hour.",
         "link_name": "Open your insights",
         "link": "/index.php?module=CoreHome&action=index&category=Opportunities_Insights&subcategory=Opportunities_InsightsOverview&idSite=1&period=day&date=yesterday",
         "version": "6.1.0"

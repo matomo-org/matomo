@@ -199,6 +199,58 @@ class CommentDao
      * user created later with the same login does not become their author.
      */
     /**
+     * The id of the newest comment, 0 when there is none.
+     */
+    public function getMaxId(): int
+    {
+        return (int) Db::fetchOne('SELECT MAX(idcomment) FROM ' . $this->table());
+    }
+
+    /**
+     * The comments and replies with an id in (afterId, upToId], not deleted, oldest first, on all websites (for the
+     * watchers' digest).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getNotDeletedInIdRange(int $afterId, int $upToId): array
+    {
+        return Db::fetchAll(
+            'SELECT ' . self::COLUMNS . ' FROM ' . $this->table() . '
+              WHERE idcomment > ? AND idcomment <= ? AND deleted_at IS NULL
+              ORDER BY idcomment ASC',
+            [$afterId, $upToId]
+        );
+    }
+
+    /**
+     * @param int[] $idComments
+     * @return array<int, string> idcomment => login ('' for a deleted user)
+     */
+    public function getLogins(array $idComments): array
+    {
+        $logins = [];
+        foreach (array_chunk(array_values(array_unique(array_map('intval', $idComments))), self::BATCH_SIZE) as $ids) {
+            foreach (Db::fetchAll('SELECT idcomment, login FROM ' . $this->table() . ' WHERE idcomment IN (' . implode(',', $ids) . ')') as $row) {
+                $logins[(int) $row['idcomment']] = (string) $row['login'];
+            }
+        }
+
+        return $logins;
+    }
+
+    /**
+     * When the comment `$offset` places before the newest one was created (0: the newest), by primary key: a bounded
+     * scan of the primary key's last entries, without an index on created_at (for the global rate limits). Null when
+     * there are not that many comments.
+     */
+    public function getCreatedAtFromNewest(int $offset): ?string
+    {
+        $createdAt = Db::fetchOne('SELECT created_at FROM ' . $this->table() . ' ORDER BY idcomment DESC LIMIT 1 OFFSET ' . max(0, $offset));
+
+        return $createdAt === false || $createdAt === null ? null : (string) $createdAt;
+    }
+
+    /**
      * How many comments and replies the user created since the given time, on any website, deleted ones included
      * (for the rate limits; an index range scan on `index_login_created_at`).
      */

@@ -11,8 +11,12 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\Comments\Notifications;
 
+use Piwik\Container\StaticContainer;
+use Piwik\Mail\Transport;
+use Piwik\Plugins\Comments\CommentFormatter;
 use Piwik\Plugins\Comments\Content\ContentParser;
 use Piwik\Plugins\Comments\Dao\WatchDao;
+use Piwik\Plugins\Comments\Emails\CommentDigestEmail;
 use Piwik\Plugins\Comments\Emails\CommentNotificationEmail;
 use Piwik\Plugins\Comments\ReferenceType;
 use Piwik\Plugins\Comments\SiteUsers;
@@ -26,9 +30,13 @@ use Piwik\Url;
 use Psr\Log\LoggerInterface;
 
 /**
- * Sends the emails about a new or edited comment, synchronously, right after it was saved.
+ * Sends the emails about comments:
  *
- * Nothing here may make saving the comment fail: every error is logged and swallowed.
+ * - mention emails, for a new comment or the mentions an edit adds, after the response was sent (AfterResponse);
+ * - for the hourly digest (DigestSender): the single-comment email and the digest of several comments.
+ *
+ * The emails of one batch go over one SMTP connection. Nothing here may make saving a comment fail: every error is
+ * logged and swallowed; nothing is retried.
  */
 class Notifier
 {
@@ -46,13 +54,16 @@ class Notifier
 
     private LoggerInterface $logger;
 
+    private AfterResponse $afterResponse;
+
     public function __construct(
         WatchDao $watchDao,
         SiteUsers $siteUsers,
         ContentParser $parser,
         RecipientCalculator $calculator,
         Translator $translator,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        AfterResponse $afterResponse
     ) {
         $this->watchDao = $watchDao;
         $this->siteUsers = $siteUsers;
@@ -60,17 +71,34 @@ class Notifier
         $this->calculator = $calculator;
         $this->translator = $translator;
         $this->logger = $logger;
+        $this->afterResponse = $afterResponse;
     }
 
     /**
+     * Sends the mention emails of a saved comment after the response (right away on the command line). Watchers get
+     * new comments in the hourly digest instead.
+     *
      * @param array<string, mixed> $comment the stored comment
      * @param string[] $mentioned the users the comment mentions (for an edit: only the new ones)
-     * @param string|null $parentAuthor for a reply, the author of the comment it replies to ('' for a deleted user)
-     * @return array{mention: string[], comment: string[]} who was sent which email (tests, logs)
      */
-    public function notify(int $idSite, ReferenceType $type, string $referenceId, array $comment, array $mentioned, bool $isNewComment, ?string $parentAuthor = null): array
+    public function notifyMentions(int $idSite, ReferenceType $type, string $referenceId, array $comment, array $mentioned): void
     {
-        $sent = ['mention' => [], 'comment' => []];
+        if (empty($mentioned)) {
+            return;
+        }
+        $this->afterResponse->run(function () use ($idSite, $type, $referenceId, $comment, $mentioned): void {
+            $this->sendMentionEmails($idSite, $type, $referenceId, $comment, $mentioned);
+        });
+    }
+
+    /**
+     * @param array<string, mixed> $comment
+     * @param string[] $mentioned
+     * @return string[] who was sent the email (tests, logs)
+     */
+    public function sendMentionEmails(int $idSite, ReferenceType $type, string $referenceId, array $comment, array $mentioned): array
+    {
+        $sent = [];
 
         try {
             // Read access once more right before sending: it may have changed since the mentions were resolved. The
@@ -78,33 +106,19 @@ class Notifier
             // Access.modifyUserAccess event only adjusts the current request's user.
             $this->siteUsers->reset();
             $users = $this->siteUsers->withAccess($idSite);
-            $canReceive = function (string $login) use ($users, $idSite, $type, $referenceId): bool {
-                return isset($users[$login]) && $users[$login]['email'] !== ''
-                    && $type->isVisibleToUser($idSite, $referenceId, $login);
-            };
-
-            $watchers = [];
-            if ($isNewComment) {
-                foreach ($this->watchDao->getWatchers($idSite, $type->getId(), $referenceId) as $watcher => $watchedSince) {
-                    // a watch left by a deleted account with the same login sends nothing
-                    if (isset($users[$watcher]) && ($users[$watcher]['registered'] === null || $users[$watcher]['registered'] <= $watchedSince)) {
-                        $watchers[] = (string) $watcher;
-                    }
-                }
-            }
-            $recipients = $this->calculator->compute((string) $comment['login'], $mentioned, $watchers, $canReceive, $isNewComment);
-            if (empty($recipients['mention']) && empty($recipients['comment'])) {
+            $recipients = $this->calculator->compute((string) $comment['login'], $mentioned, [], $this->canReceive($users, $idSite, $type, $referenceId), false);
+            if (empty($recipients['mention'])) {
                 return $sent;
             }
 
             $context = $this->context($idSite, $type, $referenceId, $comment);
-            foreach ([CommentNotificationEmail::TYPE_MENTION => $recipients['mention'], CommentNotificationEmail::TYPE_COMMENT => $recipients['comment']] as $emailType => $logins) {
-                foreach ($logins as $login) {
-                    if ($this->send($emailType, $login, $users[$login]['email'], $users[$login]['registered'], $context, $parentAuthor)) {
-                        $sent[$emailType][] = $login;
+            $this->inOneConnection(function () use ($recipients, $users, $context, &$sent): void {
+                foreach ($recipients['mention'] as $login) {
+                    if ($this->send(CommentNotificationEmail::TYPE_MENTION, $login, $users[$login]['email'], $users[$login]['registered'], $context, null)) {
+                        $sent[] = $login;
                     }
                 }
-            }
+            });
         } catch (\Throwable $e) {
             $this->logger->error('Comments: could not send the emails about comment {idComment}: {exception}', [
                 'idComment' => $comment['idcomment'] ?? '',
@@ -113,6 +127,104 @@ class Notifier
         }
 
         return $sent;
+    }
+
+    /**
+     * The email about one new comment in a conversation the recipient watches (from the digest, when only one
+     * comment is new for them).
+     *
+     * @param array{login: string, email: string, registered: ?string} $recipient
+     * @param array<string, mixed> $comment the stored comment
+     * @param string|null $parentAuthor for a reply, the author of the comment it replies to ('' for a deleted user)
+     */
+    public function sendCommentEmail(array $recipient, int $idSite, ReferenceType $type, string $referenceId, array $comment, ?string $parentAuthor): bool
+    {
+        return $this->send(CommentNotificationEmail::TYPE_COMMENT, $recipient['login'], $recipient['email'], $recipient['registered'], $this->context($idSite, $type, $referenceId, $comment), $parentAuthor);
+    }
+
+    /**
+     * The digest of several new comments in a conversation the recipient watches, oldest first.
+     *
+     * @param array{login: string, email: string, registered: ?string} $recipient
+     * @param array<int, array{comment: array<string, mixed>, parentAuthor: ?string}> $items
+     */
+    public function sendDigestEmail(array $recipient, int $idSite, ReferenceType $type, string $referenceId, array $items): bool
+    {
+        $login = $recipient['login'];
+        $previousLanguage = $this->translator->getCurrentLanguage();
+
+        try {
+            $this->translator->setCurrentLanguage($this->languageOf($login));
+
+            $deletedUser = Piwik::translate('Comments_DeletedUser');
+            $displayName = static fn (string $name): string => $name === '' ? $deletedUser : $name;
+            $timezone = Site::getTimezoneFor($idSite);
+            $pattern = CommentFormatter::shortDateTimePattern();
+            $first = $this->context($idSite, $type, $referenceId, $items[0]['comment']);
+
+            $entries = [];
+            $authors = [];
+            foreach ($items as $item) {
+                $context = $this->context($idSite, $type, $referenceId, $item['comment']);
+                $authors[] = $displayName((string) $context['author']);
+                $entries[] = [
+                    'author' => $displayName((string) $context['author']),
+                    'dateTime' => CommentFormatter::formatSiteDateTime((string) $item['comment']['created_at'], $timezone, $pattern),
+                    'parentAuthor' => $item['parentAuthor'] === null ? null : $displayName($item['parentAuthor']),
+                    'excerpt' => $this->excerpt($context, $displayName),
+                ];
+            }
+
+            $email = new CommentDigestEmail($login, $recipient['email'], [
+                'recipient' => $login,
+                'authors' => CommentDigestEmail::authorsText($authors),
+                'count' => count($items),
+                'referenceLabel' => $type->getLabel(),
+                'referenceTitle' => $type->getTitle($idSite, $referenceId),
+                'siteName' => (string) $first['siteName'],
+                'entries' => array_slice($entries, 0, CommentDigestEmail::MAX_EXCERPTS),
+                'more' => max(0, count($entries) - CommentDigestEmail::MAX_EXCERPTS),
+                'commentUrl' => (string) $first['commentUrl'],
+                'unwatchUrl' => (string) $first['unwatchUrl'],
+            ]);
+            $email->send();
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->logger->warning('Comments: could not send the digest email to {login}: {exception}', [
+                'login' => $login,
+                'exception' => $e,
+            ]);
+
+            return false;
+        } finally {
+            $this->translator->setCurrentLanguage($previousLanguage);
+        }
+    }
+
+    /**
+     * Sends the emails the callback sends over one SMTP connection.
+     *
+     * @return mixed what the callback returns
+     */
+    public function inOneConnection(callable $sendEmails)
+    {
+        return StaticContainer::get(Transport::class)->sendBatch($sendEmails);
+    }
+
+    /**
+     * Who may get an email about the object: access to the website (Matomo's access table, read just now), an email
+     * address, and the reference type's own rule.
+     *
+     * @param array<string, array{login: string, email: string, registered: ?string}> $users
+     * @return callable(string): bool
+     */
+    public function canReceive(array $users, int $idSite, ReferenceType $type, string $referenceId): callable
+    {
+        return static function (string $login) use ($users, $idSite, $type, $referenceId): bool {
+            return isset($users[$login]) && $users[$login]['email'] !== ''
+                && $type->isVisibleToUser($idSite, $referenceId, $login);
+        };
     }
 
     /**

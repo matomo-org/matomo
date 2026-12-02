@@ -48,33 +48,42 @@ class EmailsTest extends CommentsTestCase
         $this->assertTrue($this->thread()['watching']);
     }
 
-    public function testWatchersGetTheNewCommentEmailExceptTheAuthorAndTheMentioned(): void
+    public function testPostingOnlySendsMentionEmailsWatchersGetTheDigest(): void
     {
         foreach (['view1', 'admin1', 'write1'] as $login) {
             $this->as($login);
             $this->api->setWatching(1, self::REF, 'obj-1', 1);
         }
-        $this->mails = [];
+        $this->startDigest();
 
         $this->as('write1');
         $this->addComment('Hello @admin1');
 
         $mails = $this->sentMails();
-        $this->assertSame(['admin1@example.invalid', 'view1@example.invalid'], array_column($mails, 'to'));
+        $this->assertSame(['admin1@example.invalid'], array_column($mails, 'to'));
         $this->assertSame('write1 mentioned you in "Test object obj-1 <b>bold</b>"', $mails[0]['subject']);
-        $this->assertSame('write1 commented on "Test object obj-1 <b>bold</b>"', $mails[1]['subject']);
-        $this->assertStringContainsString("You're getting this email because you're watching this conversation.", $mails[1]['text']);
+        $this->assertStringContainsString("You were mentioned, so you're now watching this conversation. We'll send you at most one email per hour about new comments in it.", $mails[0]['text']);
+        $this->mails = [];
+
+        // the author and the mentioned user are left out of the digest
+        $this->runDigest();
+        $mails = $this->sentMails();
+        $this->assertSame(['view1@example.invalid'], array_column($mails, 'to'));
+        $this->assertSame('write1 commented on "Test object obj-1 <b>bold</b>"', $mails[0]['subject']);
+        $this->assertStringContainsString("You're getting this email because you're watching this conversation. We send at most one email per conversation per hour.", $mails[0]['text']);
     }
 
     public function testAReplyEmailNamesTheParentAuthor(): void
     {
         $this->as('view1');
         $top = $this->addComment('Question');
-        $this->mails = [];
+        $this->startDigest();
 
         $this->as('write1');
         $this->addComment('Answer', 'obj-1', $top['id']);
+        $this->assertSame([], $this->sentMails());
 
+        $this->runDigest();
         $mails = $this->sentMails();
         $this->assertCount(1, $mails);
         $this->assertSame('view1@example.invalid', $mails[0]['to']);
@@ -91,13 +100,13 @@ class EmailsTest extends CommentsTestCase
         $this->as('admin1');
         $this->api->setWatching(1, self::REF, 'obj-1', 0);
         (new UsersModel())->removeUserAccess('removed', 'view', [1]);
-        $this->mails = [];
+        $this->startDigest();
 
         $this->as('write1');
         $this->addComment('hi @removed @view2 @admin1');
 
         // removed lost access, view2 never had it, admin1 stopped watching but is mentioned (mentions always notify)
-        $this->assertSame(['admin1@example.invalid', 'view1@example.invalid'], array_column($this->sentMails(), 'to'));
+        $this->assertSame(['admin1@example.invalid'], array_column($this->sentMails(), 'to'));
 
         // a stopped watcher is not watching again automatically after being mentioned, and the email says so
         $this->as('admin1');
@@ -105,6 +114,11 @@ class EmailsTest extends CommentsTestCase
         $toAdmin = $this->sentMails()[0];
         $this->assertStringContainsString('You stopped watching this conversation, so you only get an email when someone mentions you.', $toAdmin['text']);
         $this->assertStringNotContainsString('module=Comments&action=unwatch', $toAdmin['text']);
+
+        // the digest: view1 only (removed has no access, admin1 doesn't watch)
+        $this->mails = [];
+        $this->runDigest();
+        $this->assertSame(['view1@example.invalid'], array_column($this->sentMails(), 'to'));
     }
 
     public function testTheObjectsOwnVisibilityCheckIsAppliedToRecipients(): void

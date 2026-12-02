@@ -73,6 +73,12 @@
         <!-- eslint-enable vuejs-accessibility/mouse-events-have-key-events -->
       </ul>
       <div
+        v-else-if="mentionQuery !== null && isAtMentionLimit"
+        class="commentComposer__suggestions commentComposer__suggestions--empty
+          commentComposer__mentionLimit"
+        role="status"
+      >{{ translate('Comments_MentionLimitHint', maxMentions) }}</div>
+      <div
         v-else-if="mentionQuery !== null && !isLoadingSuggestions && noSuggestions"
         class="commentComposer__suggestions commentComposer__suggestions--empty"
         role="status"
@@ -192,10 +198,12 @@ import { errorText, fetchMentionableUsers } from '../api';
 import { clearDraft, getDraft, saveDraft } from '../drafts';
 import {
   characterCount,
+  countMentions,
   COUNTER_THRESHOLD,
   highlightMentions,
   insertMention,
   MAX_LENGTH,
+  MAX_MENTIONS,
   mentionQueryAt,
   TextSegment,
 } from '../text';
@@ -359,7 +367,14 @@ export default defineComponent({
     },
     isSuggesting(): boolean {
       return this.mentionQuery !== null && this.suggestionsQuery === this.mentionQuery
-        && this.suggestions.length > 0;
+        && this.suggestions.length > 0 && !this.isAtMentionLimit;
+    },
+    // the comment mentions as many users as allowed: no more suggestions, a hint instead
+    isAtMentionLimit(): boolean {
+      return countMentions(this.text, this.knownLogins) >= MAX_MENTIONS;
+    },
+    maxMentions(): number {
+      return MAX_MENTIONS;
     },
     noSuggestions(): boolean {
       return this.mentionQuery !== null && this.mentionQuery.length > 0
@@ -455,6 +470,10 @@ export default defineComponent({
       this.suggestions = [];
       this.suggestionsQuery = null;
       this.activeIndex = 0;
+      if (this.isAtMentionLimit) {
+        // nothing to suggest: the hint is shown
+        return;
+      }
       this.loadSuggestions(found.query);
     },
     loadSuggestions(query: string) {

@@ -47,6 +47,11 @@ class CommentService
      */
     public const MAX_REPLIES = 100;
 
+    /**
+     * The most users one comment may mention (distinct users, in the whole comment, also after an edit).
+     */
+    public const MAX_MENTIONS = 20;
+
     public const MAX_MENTION_SUGGESTIONS = 10;
 
     public const SORT_OLDEST = 'oldest';
@@ -195,7 +200,6 @@ class CommentService
         $text = $this->checkText($text);
         $referenceType = $type->getId();
 
-        $parent = null;
         $parentId = null;
         if ($idParent > 0) {
             $target = $this->commentDao->get($idSite, $idParent);
@@ -205,7 +209,6 @@ class CommentService
             if (!empty($target['deleted_at'])) {
                 throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
             }
-            $parent = $target;
             $parentId = (int) $target['idcomment'];
             if (!empty($target['parent_id'])) {
                 // one level of replies: the reply goes under the same top-level comment
@@ -218,6 +221,7 @@ class CommentService
 
         $embeds = $this->embedValidator->normalise($idSite, $embeds);
         $content = $this->encode($idSite, $text);
+        $this->checkMentionCount($content);
         $mentioned = $this->mentionedWithAccess($idSite, $content);
         $users = $this->siteUsers->withAccess($idSite);
         $watchers = [$login => $users[$login]['registered'] ?? null];
@@ -256,7 +260,8 @@ class CommentService
          */
         $this->postEventSafely('Comments.commentAdded', [$comment]);
 
-        $this->notifier->notify($idSite, $type, $referenceId, $comment, $mentioned, true, $parent === null ? null : (string) $parent['login']);
+        // after the response; watchers get it in the hourly digest
+        $this->notifier->notifyMentions($idSite, $type, $referenceId, $comment, $mentioned);
 
         return $this->formatOne($idSite, $comment, $login, $isSuperUser);
     }
@@ -271,6 +276,7 @@ class CommentService
     {
         $text = $this->checkText($text);
         $content = $this->encode($idSite, $text);
+        $this->checkMentionCount($content);
         $idComment = (int) $comment['idcomment'];
         $referenceId = (string) $comment['reference_id'];
         $users = $this->siteUsers->withAccess($idSite);
@@ -313,7 +319,7 @@ class CommentService
         $this->postEventSafely('Comments.commentUpdated', [$updated, $current]);
 
         if (!empty($newMentions)) {
-            $this->notifier->notify($idSite, $type, $referenceId, $updated, $newMentions, false);
+            $this->notifier->notifyMentions($idSite, $type, $referenceId, $updated, $newMentions);
         }
 
         return $this->formatOne($idSite, $updated, $login, $isSuperUser);
@@ -525,6 +531,16 @@ class CommentService
         }
 
         return $text;
+    }
+
+    /**
+     * @throws \InvalidArgumentException when the comment mentions more than MAX_MENTIONS users
+     */
+    private function checkMentionCount(string $content): void
+    {
+        if (count(array_unique($this->parser->mentionedLogins($content))) > self::MAX_MENTIONS) {
+            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorTooManyMentions', [self::MAX_MENTIONS]));
+        }
     }
 
     private function encode(int $idSite, string $text): string

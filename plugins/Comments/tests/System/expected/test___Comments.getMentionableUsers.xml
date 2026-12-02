@@ -13,11 +13,31 @@
 		<name>carla.rossi</name>
 	</row>
 	<row>
-		<login>superUserLogin</login>
-		<name>superUserLogin</name>
+		<login>member01</login>
+		<name>member01</name>
 	</row>
 	<row>
-		<login>viewer</login>
-		<name>viewer</name>
+		<login>member02</login>
+		<name>member02</name>
+	</row>
+	<row>
+		<login>member03</login>
+		<name>member03</name>
+	</row>
+	<row>
+		<login>member04</login>
+		<name>member04</name>
+	</row>
+	<row>
+		<login>member05</login>
+		<name>member05</name>
+	</row>
+	<row>
+		<login>member06</login>
+		<name>member06</name>
+	</row>
+	<row>
+		<login>member07</login>
+		<name>member07</name>
 	</row>
 </result>

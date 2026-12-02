@@ -161,6 +161,8 @@ class ConsistencyTest extends CommentsTestCase
 
     public function testTheLocationOfACommentFarDownTheConversationIsItsPage(): void
     {
+        // 120 comments inserted at once: not a flood for the global rate limit
+        \Piwik\Config::getInstance()->Comments = ['rate_limit_global_burst_comments' => 0];
         $table = Common::prefixTable('comment');
         $now = Date::now()->getDatetime();
         for ($i = 1; $i <= 120; $i++) {

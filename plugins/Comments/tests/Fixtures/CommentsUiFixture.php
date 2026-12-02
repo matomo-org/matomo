@@ -81,6 +81,10 @@ class CommentsUiFixture extends Fixture
     {
         $model = new UsersModel();
         $users = ['anna.schmidt' => 'view', 'ben.miller' => 'write', 'carla.rossi' => 'admin', 'viewer' => 'view'];
+        // enough people to reach the mention cap (CommentService::MAX_MENTIONS) in the UI test
+        for ($i = 1; $i <= 20; $i++) {
+            $users[sprintf('member%02d', $i)] = 'view';
+        }
         foreach ($users as $login => $role) {
             if (!$model->getUser($login)) {
                 $model->addUser($login, password_hash('secret', PASSWORD_DEFAULT), $login . '@example.invalid', '2026-01-01 00:00:00');

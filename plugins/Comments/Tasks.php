@@ -14,6 +14,7 @@ namespace Piwik\Plugins\Comments;
 use Piwik\Plugins\Comments\Dao\CommentDao;
 use Piwik\Plugins\Comments\Dao\ReactionDao;
 use Piwik\Plugins\Comments\Dao\WatchDao;
+use Piwik\Plugins\Comments\Notifications\DigestSender;
 use Psr\Log\LoggerInterface;
 
 class Tasks extends \Piwik\Plugin\Tasks
@@ -24,17 +25,34 @@ class Tasks extends \Piwik\Plugin\Tasks
 
     private LoggerInterface $logger;
 
-    public function __construct(CommentService $comments, ReferenceTypes $referenceTypes, LoggerInterface $logger)
+    private DigestSender $digestSender;
+
+    public function __construct(CommentService $comments, ReferenceTypes $referenceTypes, LoggerInterface $logger, DigestSender $digestSender)
     {
         $this->comments = $comments;
         $this->referenceTypes = $referenceTypes;
         $this->logger = $logger;
+        $this->digestSender = $digestSender;
     }
 
     public function schedule()
     {
+        $this->hourly('sendWatcherDigests');
         $this->daily('cleanUpDeletedSitesAndUsers', null, self::LOWEST_PRIORITY);
         $this->daily('deleteConversationsOfDeletedObjects', null, self::LOWEST_PRIORITY);
+    }
+
+    /**
+     * Emails the users watching a conversation about the comments added since the last run: at most one email per
+     * conversation and hour (see DigestSender). How soon it runs depends on how scheduled tasks are triggered (cron or
+     * browser-triggered archiving).
+     */
+    public function sendWatcherDigests(): void
+    {
+        $sent = $this->digestSender->run();
+        if ($sent['digests'] + $sent['single'] > 0) {
+            $this->logger->info('Comments: sent {digests} digest emails and {single} single-comment emails to watchers', $sent);
+        }
     }
 
     /**
