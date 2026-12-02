@@ -271,10 +271,10 @@ class Dao
      */
     public function getPagesRemovedBefore(string $removedBefore): array
     {
-        $rows = Db::fetchAll(
+        $rows = $this->readIfTableExists(fn() => Db::fetchAll(
             'SELECT idpage, idsite, removed_date FROM ' . $this->getTable() . ' WHERE removed_date IS NOT NULL AND removed_date < ?',
             [$removedBefore]
-        );
+        ), []);
 
         return array_map(fn(array $row): array => [
             'idpage' => (int) $row['idpage'],
