@@ -113,6 +113,7 @@
               :period="period"
               :date="dateParameter"
               :allowed-periods="allowedPeriods"
+              :max-range-days="maxRangeDays"
               @change="changeDate($event)"
             />
           </div>
@@ -209,6 +210,8 @@ export interface PickerState {
   uid: number;
   // the periods enabled in Matomo's UI
   allowedPeriods: string[];
+  // the longest date range that can be attached
+  maxRangeDays: number;
   // the report list was loaded for another period or date: the selected report may not exist there
   selectedUnavailable: boolean;
   // the input the preview last showed successfully (JSON), Attach is only possible for it
@@ -264,6 +267,7 @@ export default defineComponent({
       useSegment: true,
       uid: pickerCounter,
       allowedPeriods: [],
+      maxRangeDays: 0,
       selectedUnavailable: false,
       previewedKey: '',
       catalogRequest: 0,
@@ -357,6 +361,7 @@ export default defineComponent({
         }
         this.reports = catalog.reports;
         this.allowedPeriods = catalog.periods;
+        this.maxRangeDays = catalog.maxRangeDays || 0;
         if (this.selected) {
           const { uniqueId } = this.selected;
           const current = catalog.reports.find((report) => report.uniqueId === uniqueId);

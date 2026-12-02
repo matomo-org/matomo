@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Piwik\Plugins\Comments\tests\Framework;
 
 use PHPMailer\PHPMailer\PHPMailer;
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Plugins\Comments\API;
@@ -51,6 +52,8 @@ abstract class CommentsTestCase extends IntegrationTestCase
     {
         parent::setUp();
         Fixture::loadAllTranslations();
+        // the rate limits' defaults, whatever the local config says (RateLimitTest sets its own)
+        Config::getInstance()->Comments = [];
 
         Fixture::createWebsite('2026-01-01 00:00:00', 0, 'Site One');
         Fixture::createWebsite('2026-01-01 00:00:00', 0, 'Site Two');

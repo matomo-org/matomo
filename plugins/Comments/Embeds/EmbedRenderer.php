@@ -50,6 +50,11 @@ class EmbedRenderer
      */
     public function render(int $idSite, array $embed): array
     {
+        if (EmbedValidator::exceedsMaxRange((string) ($embed['period'] ?? ''), (string) ($embed['date'] ?? ''))) {
+            // stored before the cap existed (or changed in the database): no report is requested
+            return ['available' => false];
+        }
+
         try {
             $report = $this->findReport($idSite, $embed);
             if ($report === null) {

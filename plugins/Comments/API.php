@@ -94,6 +94,9 @@ class API extends \Piwik\Plugin\API
      * `@login` mentions users with access to the website: they get an email and watch the conversation. Everyone
      * watching the conversation gets an email too.
      *
+     * Rate limited per user across all websites (`[Comments]` config: by default 25 comments in 5 minutes and 150 in
+     * 24 hours, deleted comments included). A range of an attached report can be at most 366 days long.
+     *
      * @unsanitized
      * @param int $idSite The website.
      * @param string $referenceType The kind of object, for example `opportunity`.
@@ -102,7 +105,7 @@ class API extends \Piwik\Plugin\API
      * @param int $idParent The comment to reply to, 0 for a new top-level comment.
      * @param string|array $embeds Up to 3 reports to attach, as a list or its JSON: each with `report` (the
      *                             report's `uniqueId` from getEmbeddableReports), `metric`, `period`, `date`, `segment`
-     *                             and, for tables, `limit` (1 to 5).
+     *                             and, for tables, `limit` (1 to 10).
      * @return array{success: bool, comment: array<string, mixed>}
      */
     public function addComment(int $idSite, string $referenceType, string $referenceId, string $content, int $idParent = 0, $embeds = ''): array
@@ -223,8 +226,9 @@ class API extends \Piwik\Plugin\API
      * @param int $idSite The website.
      * @param string $period The period the reports are listed for.
      * @param string $date The date the reports are listed for.
-     * @return array{periods: string[], reports: array<int, array{uniqueId: string, name: string, category: string, subcategory: string, type: string, metrics: array<int, array{id: string, name: string}>}>}
-     *         `periods`: the periods enabled in Matomo's UI (only those can be attached).
+     * @return array{periods: string[], maxRangeDays: int, reports: array<int, array{uniqueId: string, name: string, category: string, subcategory: string, type: string, metrics: array<int, array{id: string, name: string}>}>}
+     *         `periods`: the periods enabled in Matomo's UI (only those can be attached); `maxRangeDays`: the longest
+     *         date range that can be attached.
      */
     public function getEmbeddableReports(int $idSite, string $period = 'day', string $date = 'yesterday'): array
     {
@@ -251,6 +255,7 @@ class API extends \Piwik\Plugin\API
 
         return [
             'periods' => array_values((new PeriodValidator())->getPeriodsAllowedForUI()),
+            'maxRangeDays' => EmbedValidator::MAX_RANGE_DAYS,
             'reports' => $reports,
         ];
     }

@@ -48,7 +48,7 @@ class CommentDao
             PRIMARY KEY (`idcomment`),
             INDEX `index_reference` (`idsite`, `reference_type`, `reference_id`, `idcomment`),
             INDEX `index_parent` (`parent_id`),
-            INDEX `index_login` (`login`)
+            INDEX `index_login_created_at` (`login`, `created_at`)
         ");
     }
 
@@ -114,7 +114,8 @@ class CommentDao
     public function markDeleted(int $idSite, int $idComment): void
     {
         Db::query(
-            'UPDATE ' . $this->table() . ' SET deleted_at = ? WHERE idcomment = ? AND idsite = ? AND deleted_at IS NULL',
+            // the text and the attached reports go: deleted content leaves no trace (the row stays for its replies)
+            'UPDATE ' . $this->table() . " SET deleted_at = ?, content = '', embeds = NULL WHERE idcomment = ? AND idsite = ? AND deleted_at IS NULL",
             [$this->now(), $idComment, $idSite]
         );
     }
@@ -197,6 +198,18 @@ class CommentDao
      * The comments of a deleted user stay; they lose the login, so they show as written by a deleted user and a new
      * user created later with the same login does not become their author.
      */
+    /**
+     * How many comments and replies the user created since the given time, on any website, deleted ones included
+     * (for the rate limits; an index range scan on `index_login_created_at`).
+     */
+    public function countCreatedSince(string $login, string $since): int
+    {
+        return (int) Db::fetchOne(
+            'SELECT COUNT(*) FROM ' . $this->table() . ' WHERE login = ? AND created_at >= ?',
+            [$login, $since]
+        );
+    }
+
     public function anonymiseAuthor(string $login): void
     {
         Db::query('UPDATE ' . $this->table() . ' SET login = ? WHERE login = ?', ['', $login]);

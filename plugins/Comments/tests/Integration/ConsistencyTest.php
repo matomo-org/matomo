@@ -166,7 +166,7 @@ class ConsistencyTest extends CommentsTestCase
         for ($i = 1; $i <= 120; $i++) {
             Db::query(
                 'INSERT INTO ' . $table . ' (idsite, reference_type, reference_id, parent_id, login, content, created_at) VALUES (1, ?, ?, NULL, ?, ?, ?)',
-                [self::REF, 'obj-1', 'write1', 'comment ' . $i, $now]
+                [self::REF, 'obj-1', 'admin1', 'comment ' . $i, $now]
             );
         }
         $ids = array_map('intval', array_column(Db::fetchAll('SELECT idcomment FROM ' . $table . ' ORDER BY idcomment'), 'idcomment'));

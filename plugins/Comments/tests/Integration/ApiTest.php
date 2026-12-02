@@ -373,7 +373,8 @@ class ApiTest extends CommentsTestCase
             }
         }
         $this->assertSame(0, (int) Db::fetchOne('SELECT COUNT(*) FROM ' . Common::prefixTable('comment_reaction')));
-        $this->assertSame('loaded before the delete', \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->get(1, $comment['id'])['content']);
+        // the late edit wrote nothing: the deleted comment's text stays wiped
+        $this->assertSame('', \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->get(1, $comment['id'])['content']);
         $this->assertSame([], $this->sentMails());
     }
 

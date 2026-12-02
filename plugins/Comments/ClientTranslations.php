@@ -39,6 +39,7 @@ final class ClientTranslations
         'Comments_EditedAt',
         'Comments_EmbedTypeKpi',
         'Comments_EmptyState',
+        'Comments_ErrorEmbedRangeTooLong',
         'Comments_ErrorTooManyEmbeds',
         'Comments_LoadMore',
         'Comments_Mention',

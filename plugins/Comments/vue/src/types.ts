@@ -83,6 +83,8 @@ export interface EmbeddableReport {
 export interface EmbeddableReports {
   /** the periods enabled in Matomo's UI */
   periods: string[];
+  /** the longest date range that can be attached, in days */
+  maxRangeDays: number;
   reports: EmbeddableReport[];
 }
 

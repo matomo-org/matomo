@@ -89,6 +89,13 @@
             :end-date="endDate"
             @range-change="selectRange($event.start, $event.end)"
           />
+          <!-- (a div: pages style paragraphs in cards with an id selector, which would win
+            over the colour) -->
+          <div
+            v-if="rangeError"
+            class="embedPeriodSelector__rangeError"
+            role="alert"
+          >{{ rangeError }}</div>
         </div>
       </div>
     </div>
@@ -131,6 +138,11 @@ export default defineComponent({
       type: String,
       required: true,
     },
+    // the longest range that can be attached, in days (0: no limit)
+    maxRangeDays: {
+      type: Number,
+      default: 0,
+    },
     // the periods enabled in Matomo's UI (config `enabled_periods_UI`)
     allowedPeriods: {
       type: Array as PropType<string[]>,
@@ -147,7 +159,7 @@ export default defineComponent({
   },
   data() {
     selectorCounter += 1;
-    return { uid: `embedPeriodSelector${selectorCounter}` };
+    return { uid: `embedPeriodSelector${selectorCounter}`, rangeError: '' };
   },
   computed: {
     range(): Date[] {
@@ -189,6 +201,7 @@ export default defineComponent({
       this.$emit('change', value);
     },
     changePeriod(period: string) {
+      this.rangeError = '';
       if (period === 'range') {
         // the range starts as the period that was chosen
         this.emitChange('range', this.range[0], this.range[1]);
@@ -204,8 +217,21 @@ export default defineComponent({
     },
     selectRange(start: string|null, end: string|null) {
       if (start && end && parseDate(start) <= parseDate(end)) {
+        if (this.exceedsMaxRange(parseDate(start), parseDate(end))) {
+          // not applied: the report couldn't be attached
+          this.rangeError = translate('Comments_ErrorEmbedRangeTooLong', `${this.maxRangeDays}`);
+          return;
+        }
+        this.rangeError = '';
         this.emitChange('range', parseDate(start), parseDate(end));
       }
+    },
+    exceedsMaxRange(start: Date, end: Date): boolean {
+      if (!this.maxRangeDays) {
+        return false;
+      }
+      const days = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+      return days > this.maxRangeDays;
     },
     // the previous or next period of the same length, as the arrows of Matomo's period selector
     move(direction: number) {

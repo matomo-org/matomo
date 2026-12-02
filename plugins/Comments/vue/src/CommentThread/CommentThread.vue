@@ -217,6 +217,7 @@ import CommentComposer from '../CommentComposer/CommentComposer.vue';
 import {
   addComment,
   errorMessage,
+  errorText,
   fetchCommentLocation,
   fetchThread,
   setWatching,
@@ -430,7 +431,7 @@ export default defineComponent({
       }).catch((error) => {
         if (generation === this.loadGeneration) {
           // the loaded comments (if any) and the composers stay, with their drafts
-          this.loadError = errorMessage(error);
+          this.loadError = errorText(error);
         }
       }).finally(() => {
         if (generation === this.loadGeneration) {
@@ -564,9 +565,6 @@ export default defineComponent({
         thread.comments = mergeComments(thread.comments, [result.comment], this.sort);
         this.reloadWatchState();
         this.highlight(result.comment.id);
-      }).catch((error) => {
-        this.showError(error);
-        throw error;
       });
     },
     startReply(target: Comment) {
@@ -611,9 +609,6 @@ export default defineComponent({
         this.reloadWatchState();
         this.highlight(result.comment.id);
         this.$nextTick(() => this.items[result.comment.id]?.focus());
-      }).catch((error) => {
-        this.showError(error);
-        throw error;
       });
     },
     reloadWatchState() {

@@ -1429,6 +1429,16 @@ time_dom_completion_cap_duration_ms = 0
 ; Cap for On load time: avg/high 10ms (recommended value: 1000)
 time_on_load_cap_duration_ms = 0
 
+[Comments]
+; Rate limits for new comments and replies, per user and counted across all websites. Deleted comments count too.
+; A user may post at most rate_limit_burst_comments within rate_limit_burst_seconds, and at most
+; rate_limit_daily_comments within rate_limit_daily_seconds. Set a number of comments to 0 to disable that limit.
+; Editing comments and reacting are not limited.
+rate_limit_burst_comments = 25
+rate_limit_burst_seconds = 300
+rate_limit_daily_comments = 150
+rate_limit_daily_seconds = 86400
+
 [SitesManager]
 CommonPIIParams[] = account
 CommonPIIParams[] = accountnum

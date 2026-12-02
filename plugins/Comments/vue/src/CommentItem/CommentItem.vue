@@ -457,9 +457,6 @@ export default defineComponent({
         this.isEditing = false;
         this.$emit('updated', result.comment);
         this.$nextTick(() => this.focus());
-      }).catch((error) => {
-        this.showError(error);
-        throw error;
       });
     },
     confirmDelete() {

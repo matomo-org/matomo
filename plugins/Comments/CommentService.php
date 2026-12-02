@@ -70,6 +70,8 @@ class CommentService
 
     private LoggerInterface $logger;
 
+    private RateLimit $rateLimit;
+
     public function __construct(
         CommentDao $commentDao,
         ReactionDao $reactionDao,
@@ -79,7 +81,8 @@ class CommentService
         EmbedValidator $embedValidator,
         EmbedRenderer $embedRenderer,
         Notifier $notifier,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        RateLimit $rateLimit
     ) {
         $this->commentDao = $commentDao;
         $this->reactionDao = $reactionDao;
@@ -90,6 +93,7 @@ class CommentService
         $this->embedRenderer = $embedRenderer;
         $this->notifier = $notifier;
         $this->logger = $logger;
+        $this->rateLimit = $rateLimit;
     }
 
     /**
@@ -220,6 +224,9 @@ class CommentService
         foreach ($mentioned as $mention) {
             $watchers[$mention] = $users[$mention]['registered'] ?? null;
         }
+
+        // counted before saving, without a lock: see RateLimit
+        $this->rateLimit->check($login);
 
         // the comment and the watches it implies are saved together, or not at all
         /** @var \Zend_Db_Adapter_Abstract $db (Matomo's database adapters extend it) */

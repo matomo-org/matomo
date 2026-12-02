@@ -35,6 +35,7 @@ vi.mock('../CommentComposer/CommentComposer.vue', () => ({
 vi.mock('../api', () => ({
   addComment: vi.fn(),
   errorMessage: (error: Error) => error.message,
+  errorText: (error: Error) => error.message,
   fetchCommentLocation: vi.fn(),
   fetchThread: vi.fn(),
   setWatching: vi.fn(),

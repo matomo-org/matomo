@@ -8,11 +8,16 @@
 import { flushPromises, mount } from '@vue/test-utils';
 
 vi.mock('CoreHome', () => ({
+  Alert: { template: '<div class="alert"><slot /></div>' },
   NumberFormatter: { formatNumber: (value: number) => `${value}` },
   translate: (key: string, ...args: unknown[]) => (args.length ? `${key}|${args.join(',')}` : key),
 }));
 vi.mock('../ReportPicker/ReportPicker.vue', () => ({ default: { template: '<div class="picker" />' } }));
-vi.mock('../api', () => ({ fetchMentionableUsers: vi.fn() }));
+vi.mock('../api', () => ({
+  errorMessage: (error: Error) => error.message,
+  errorText: (error: Error) => error.message,
+  fetchMentionableUsers: vi.fn(),
+}));
 
 import CommentComposer from './CommentComposer.vue';
 import { fetchMentionableUsers } from '../api';
@@ -121,6 +126,42 @@ describe('Comments/CommentComposer', () => {
         expect.objectContaining({ referenceId: 'b' }),
         'al',
       );
+      wrapper.unmount();
+    });
+  });
+
+  describe('a failed post (e.g. the rate limit)', () => {
+    it('shows the error inline and keeps the text, the attachments and the draft', async () => {
+      const key = draftKey(REFERENCE, 'reply-7');
+      clearDraft(key);
+      const message = "You've posted a lot of comments in a short time.";
+      const submit = vi.fn(() => Promise.reject(new Error(message)));
+      const wrapper = mountComposer({ draftKey: key, submit });
+      await type(wrapper, 'keep me');
+      wrapper.vm.$data.embeds.push({
+        report: 'VisitsSummary_get',
+        metric: 'nb_visits',
+        period: 'day',
+        date: '2026-05-06',
+        segment: '',
+        type: 'kpi',
+        label: 'Visits Summary: Visits',
+      });
+      await flushPromises();
+
+      await wrapper.find('textarea').trigger('keydown', { key: 'Enter', ctrlKey: true });
+      await flushPromises();
+
+      expect(wrapper.find('.commentComposer__error').text()).toBe(message);
+      expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('keep me');
+      expect(wrapper.findAll('.commentComposer__embed').length).toBe(1);
+      expect(getDraft(key)?.text).toBe('keep me');
+      expect(getDraft(key)?.embeds.length).toBe(1);
+
+      // typing again hides the error; a successful post clears everything
+      await type(wrapper, 'keep me!');
+      expect(wrapper.find('.commentComposer__error').exists()).toBe(false);
+      clearDraft(key);
       wrapper.unmount();
     });
   });

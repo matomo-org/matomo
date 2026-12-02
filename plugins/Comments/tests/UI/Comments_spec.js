@@ -65,6 +65,9 @@ describe('Comments', function () {
   afterEach(function () {
     delete testEnvironment.idSitesViewAccess;
     delete testEnvironment.fakeIdentity;
+    if (testEnvironment.configOverride) {
+      delete testEnvironment.configOverride.Comments;
+    }
     testEnvironment.save();
   });
 
@@ -172,6 +175,58 @@ describe('Comments', function () {
     // what previewed can be attached
     expect(await page.$eval('.reportPicker__attach', (el) => el.disabled)).to.equal(false);
     expect(await composer.screenshot()).to.matchImage('report_picker_table');
+  });
+
+  it('shows the rate limit inline and keeps the reply being written', async function () {
+    // one comment allowed in a window that covers the fixture's comments: the next one is over the limit
+    testEnvironment.overrideConfig('Comments', {
+      rate_limit_burst_comments: 1,
+      rate_limit_burst_seconds: 100000000,
+      rate_limit_daily_comments: 0,
+      rate_limit_daily_seconds: 86400,
+    });
+    testEnvironment.save();
+
+    await mountThread('obj-1');
+    await page.click('.commentThread__list > li:first-child .commentItem__reply');
+    await page.waitForSelector('.commentThread__replyComposer textarea');
+    await page.type('.commentThread__replyComposer textarea', 'A reply that must not get lost');
+    await page.click('.commentThread__replyComposer .commentComposer__submit');
+    await page.waitForSelector('.commentThread__replyComposer .commentComposer__error');
+
+    expect(await page.$eval('.commentThread__replyComposer .commentComposer__error', (el) => el.textContent.trim()))
+      .to.equal("You've posted a lot of comments in a short time. Please wait a few minutes and try again.");
+    expect(await page.$eval('.commentThread__replyComposer textarea', (el) => el.value)).to.contain('A reply that must not get lost');
+    expect(await capture('.commentThread__replyComposer')).to.matchImage('rate_limit');
+  });
+
+  it('explains that a report cannot be attached for more than a year', async function () {
+    await mountThread('obj-1');
+    await page.click('.commentThread__composer .commentComposer__attach');
+    await page.waitForSelector('.reportPicker__choose');
+    await page.type('.reportPicker__search input', 'visits overview');
+    await page.waitForTimeout(300);
+    await page.click('.reportPicker__choose');
+    await page.waitForSelector('.reportPicker__preview .commentEmbed__value');
+    await page.click('.reportPicker .embedPeriodSelector .title');
+    await page.evaluate(() => {
+      Array.from(document.querySelectorAll('.reportPicker .embedPeriodSelector__period'))
+        .find((el) => el.textContent.trim() === 'Date range').querySelector('input').click();
+    });
+    await page.waitForSelector('.reportPicker #inputCalendarFrom');
+    const before = await page.$eval('.reportPicker .embedPeriodSelector .title', (el) => el.textContent.trim());
+    await page.click('.reportPicker #inputCalendarFrom', { clickCount: 3 });
+    await page.type('.reportPicker #inputCalendarFrom', '2024-01-01');
+    await page.waitForSelector('.embedPeriodSelector__rangeError');
+
+    expect(await page.$eval('.embedPeriodSelector__rangeError', (el) => el.textContent.trim()))
+      .to.equal('A report can be attached for a date range of at most 366 days. Please choose a shorter range.');
+    // not applied
+    expect(await page.$eval('.reportPicker .embedPeriodSelector .title', (el) => el.textContent.trim())).to.equal(before);
+    await page.mouse.move(-10, -10);
+    await page.waitForTimeout(200);
+    const dropdown = await page.$('.reportPicker .embedPeriodSelector__dropdown');
+    expect(await dropdown.screenshot()).to.matchImage('range_cap');
   });
 
   it('keeps what is being typed when the list is sorted again', async function () {

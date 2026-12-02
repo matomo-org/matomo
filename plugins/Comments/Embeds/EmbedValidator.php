@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\Comments\Embeds;
 
+use Piwik\Date;
 use Piwik\Period;
 use Piwik\Period\Factory as PeriodFactory;
 use Piwik\Piwik;
@@ -37,6 +38,12 @@ class EmbedValidator
     public const MAX_TABLE_LIMIT = 10;
 
     public const DEFAULT_TABLE_LIMIT = 5;
+
+    /**
+     * The longest date range a report can be attached for, in days (one year, leap years included). Longer ranges
+     * are refused when attaching and shown as "not available" when stored earlier: they are expensive to archive.
+     */
+    public const MAX_RANGE_DAYS = 366;
 
     private const PERIODS = ['day', 'week', 'month', 'year', 'range'];
 
@@ -92,6 +99,9 @@ class EmbedValidator
             throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidEmbed'));
         }
         [$period, $date] = $this->freezeDate($idSite, $period, $this->string($embed, 'date'));
+        if (self::exceedsMaxRange($period, $date)) {
+            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorEmbedRangeTooLong', [self::MAX_RANGE_DAYS]));
+        }
 
         $segment = $this->string($embed, 'segment');
         if (strlen($segment) > self::MAX_SEGMENT_LENGTH) {
@@ -142,6 +152,30 @@ class EmbedValidator
             'segment' => $segment,
             'limit' => $limit,
         ];
+    }
+
+    /**
+     * Whether a frozen period and date (see freezeDate()) is a range longer than {@see MAX_RANGE_DAYS}. A malformed
+     * range counts as too long.
+     */
+    public static function exceedsMaxRange(string $period, string $date): bool
+    {
+        if ($period !== 'range') {
+            return false;
+        }
+        $parts = explode(',', $date);
+        if (count($parts) !== 2) {
+            return true;
+        }
+        try {
+            $start = Date::factory($parts[0]);
+            $end = Date::factory($parts[1]);
+        } catch (\Exception $e) {
+            return true;
+        }
+        $days = (int) round(($end->getTimestamp() - $start->getTimestamp()) / 86400) + 1;
+
+        return $days > self::MAX_RANGE_DAYS;
     }
 
     /**

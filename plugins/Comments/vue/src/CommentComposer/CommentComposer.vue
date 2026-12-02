@@ -79,6 +79,15 @@
       >{{ translate('Comments_NoMentionSuggestions') }}</div>
     </div>
 
+    <!-- a failed post or save (e.g. the rate limit): what was typed and attached stays -->
+    <div
+      v-if="submitError"
+      class="commentComposer__error"
+      role="alert"
+    >
+      <Alert severity="danger">{{ submitError }}</Alert>
+    </div>
+
     <ul
       v-if="embeds.length"
       class="commentComposer__embeds"
@@ -177,9 +186,9 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from 'vue';
-import { NumberFormatter, translate } from 'CoreHome';
+import { Alert, NumberFormatter, translate } from 'CoreHome';
 import ReportPicker from '../ReportPicker/ReportPicker.vue';
-import { fetchMentionableUsers } from '../api';
+import { errorText, fetchMentionableUsers } from '../api';
 import { clearDraft, getDraft, saveDraft } from '../drafts';
 import {
   characterCount,
@@ -208,6 +217,8 @@ export interface ComposerState {
   embeds: PendingEmbed[];
   isPicking: boolean;
   isSubmitting: boolean;
+  // why the last post or save failed, shown under the text area until it is changed or sent again
+  submitError: string;
   mentionQuery: string|null;
   mentionStart: number;
   suggestions: MentionableUser[];
@@ -280,6 +291,7 @@ export default defineComponent({
   },
   emits: ['cancel'],
   components: {
+    Alert,
     ReportPicker,
   },
   data(): ComposerState {
@@ -291,6 +303,7 @@ export default defineComponent({
       embeds: draft ? [...draft.embeds] : [],
       isPicking: false,
       isSubmitting: false,
+      submitError: '',
       mentionQuery: null,
       mentionStart: 0,
       suggestions: [],
@@ -397,6 +410,7 @@ export default defineComponent({
     },
     onInput(event: Event) {
       this.text = (event.target as HTMLTextAreaElement).value;
+      this.submitError = '';
       this.resize();
       this.updateMentionQuery();
     },
@@ -597,6 +611,7 @@ export default defineComponent({
         return;
       }
       this.isSubmitting = true;
+      this.submitError = '';
       this.closeSuggestions();
       const embeds: EmbedInput[] = this.embeds.map((embed) => ({
         report: embed.report,
@@ -620,8 +635,10 @@ export default defineComponent({
             this.focus();
           });
         }
-      }).catch(() => {
-        // the error was shown; the text stays so nothing is lost
+      }).catch((error) => {
+        // shown here, inline; the text, the attached reports and the reply target stay (also in
+        // drafts.ts)
+        this.submitError = errorText(error);
         this.$nextTick(() => this.focus());
       }).finally(() => {
         this.isSubmitting = false;

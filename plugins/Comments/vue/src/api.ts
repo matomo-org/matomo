@@ -162,3 +162,16 @@ export function errorMessage(error: unknown): string {
   }
   return `${error}`;
 }
+
+/**
+ * The message of a failed request as plain text, for showing it inline (as text, never as
+ * HTML): Matomo escapes API error messages for HTML and, in development mode, appends a
+ * backtrace ("#0 /core/…"). Notifications render HTML, so they keep using errorMessage().
+ */
+export function errorText(error: unknown): string {
+  const withoutTrace = errorMessage(error).split(/\s#0\s/)[0];
+  // decoded by a detached textarea, which never runs or loads anything
+  const decoder = document.createElement('textarea');
+  decoder.innerHTML = withoutTrace;
+  return decoder.value.trim();
+}
