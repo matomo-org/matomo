@@ -109,17 +109,19 @@ class WatchDao
     }
 
     /**
-     * Deletes the watches of these conversations, in batches.
+     * Deletes the watches of these conversations, in batches. Only deletes when there is something to delete: owning
+     * plugins report every object they delete (e.g. a retention run), most of which have no conversation.
      *
      * @param string[] $referenceIds
      */
     public function deleteForReferences(int $idSite, string $referenceType, array $referenceIds): void
     {
         foreach (array_chunk(array_values(array_map('strval', $referenceIds)), CommentDao::BATCH_SIZE) as $ids) {
-            Db::query(
-                'DELETE FROM ' . $this->table() . ' WHERE idsite = ? AND reference_type = ? AND reference_id IN (' . Common::getSqlStringFieldsArray($ids) . ')',
-                array_merge([$idSite, $referenceType], $ids)
-            );
+            $where = 'WHERE idsite = ? AND reference_type = ? AND reference_id IN (' . Common::getSqlStringFieldsArray($ids) . ')';
+            $bind = array_merge([$idSite, $referenceType], $ids);
+            if (Db::fetchOne('SELECT 1 FROM ' . $this->table() . ' ' . $where . ' LIMIT 1', $bind)) {
+                Db::query('DELETE FROM ' . $this->table() . ' ' . $where, $bind);
+            }
         }
     }
 
