@@ -120,14 +120,15 @@ final class StoredRecordsReader
     }
 
     /**
-     * Returns which of the pages have records of the period in its archives, also invalidated ones. The archives of a
-     * period hold the records of every page they were built for with a positive `days` counter, as periods without
-     * visits aren't archived.
+     * Returns which of the pages have records of any of the periods in their archives, also invalidated ones. The
+     * archives of a period hold the records of every page they were built for with a positive `days` counter, as
+     * periods without visits aren't archived.
      *
+     * @param list<Period> $periods periods other than ranges
      * @param list<int> $idPages
      * @return list<int>
      */
-    public function getPagesWithRecords(int $idSite, Period $period, Segment $segment, array $idPages): array
+    public function getPagesWithRecords(int $idSite, array $periods, Segment $segment, array $idPages): array
     {
         $names = [];
         foreach ($idPages as $idPage) {
@@ -135,16 +136,24 @@ final class StoredRecordsReader
         }
 
         try {
-            $archive = $this->buildArchive($idSite, [$period], $segment);
+            $archive = $this->buildArchive($idSite, $periods, $segment);
             $rows = $archive === null ? [] : $this->getNumericRows($archive, array_values($names));
         } catch (UnprocessedSegmentException $e) {
             $rows = [];
         }
 
-        $row = $rows[$period->getRangeString()] ?? [];
-
         // a page without records gets the default value 0
-        return array_values(array_filter($idPages, fn(int $idPage): bool => is_numeric($row[$names[$idPage]] ?? null) && $row[$names[$idPage]] > 0));
+        $hasRecords = function (int $idPage) use ($rows, $names): bool {
+            foreach ($rows as $row) {
+                if (is_numeric($row[$names[$idPage]] ?? null) && $row[$names[$idPage]] > 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        return array_values(array_filter($idPages, $hasRecords));
     }
 
     /**

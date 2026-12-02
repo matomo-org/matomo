@@ -517,6 +517,21 @@ class PreprocessedPagesArchivingTest extends IntegrationTestCase
         self::assertSame([], $this->getStoredRecordNames(2, '2010-03-08', $this->getLatestIdArchive(2, '2010-03-08')));
     }
 
+    public function testArchivingALongerPeriodAgainBuildsOnlyTheRemovedPagesWhoseSubperiodsHoldTheirRecords(): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->archive('month', self::DAY);
+        // selected and removed while nothing was archived
+        $otherIdPage = $this->selectPage(self::OTHER_PAGE_URL);
+        StaticContainer::get(Service::class)->removePage(1, $otherIdPage);
+        StaticContainer::get(Service::class)->removePage(1, $idPage);
+
+        StaticContainer::get(ArchiveInvalidator::class)->markArchivesAsInvalidated([1], [Date::factory(self::DAY)], 'month');
+        $this->archive('month', self::DAY);
+
+        self::assertSame($this->getExpectedRecordNames($idPage), $this->getStoredRecordNames(3, '2010-03-01', $this->getLatestIdArchive(3, '2010-03-01')));
+    }
+
     public function testArchivingADayAgainKeepsTheRecordsOfAPageRemovedSince(): void
     {
         $idPage = $this->selectPage(self::PAGE_URL);
