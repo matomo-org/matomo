@@ -425,7 +425,7 @@
             <div
               class='entityCancel'
               v-show="showEditGoal"
-              @click="showListOfReports()"
+              @click="onCancelClick($event)"
               v-html="$sanitize(cancelText)"
              >
             </div>
@@ -641,6 +641,12 @@ export default defineComponent({
       this.goal.event_value_as_revenue = useEventValueAsRevenue;
       this.submitText = submitText;
       this.goal.idgoal = goalId;
+    },
+    onCancelClick(event: MouseEvent) {
+      // The link comes from v-html, so the handler sits on the full-width row around it
+      if ((event.target as HTMLElement).closest('.entityCancelLink')) {
+        this.showListOfReports();
+      }
     },
     showListOfReports() {
       Matomo.postEvent('Goals.cancelForm');
