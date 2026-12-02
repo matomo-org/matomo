@@ -109,9 +109,14 @@
   width: 12%;
 }
 
-.manageRequestsSuperUser__lastRequestedColumn,
-.manageRequestsSuperUser__priceColumn {
+.manageRequestsSuperUser__lastRequestedColumn {
   width: 16%;
+}
+
+// room for Decline beside the widest row button, so the button does not wrap under it; the Price column takes
+// whatever is left. A length, as a fixed table layout treats a width mixing % and px, such as max(), as auto
+.manageRequestsSuperUser__actionColumn {
+  width: 300px;
 }
 
 .manageRequestsSuperUser__requestedOnColumn {

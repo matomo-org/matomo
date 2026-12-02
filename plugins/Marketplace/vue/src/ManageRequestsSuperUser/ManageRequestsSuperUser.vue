@@ -70,8 +70,8 @@
               <col class="manageRequestsSuperUser__pluginColumn">
               <col class="manageRequestsSuperUser__numRequestsColumn">
               <col class="manageRequestsSuperUser__lastRequestedColumn">
-              <col class="manageRequestsSuperUser__priceColumn">
               <col>
+              <col class="manageRequestsSuperUser__actionColumn">
             </colgroup>
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
