@@ -830,6 +830,8 @@ class PreprocessedReportTest extends IntegrationTestCase
             self::assertFalse($dao->hasPagesForSite(1));
             self::assertFalse($dao->hasAnyPagesForSite(1));
             self::assertSame(0, StaticContainer::get(Service::class)->getPageStatus(1, self::PAGE_URL)['used']);
+            // the daily task, which can run before the update
+            self::assertSame([], $dao->getPagesRemovedBefore('2100-01-01 00:00:00'));
 
             Cache::getTransientCache()->flushAll();
             $archive = Archive::build(1, 'day', self::LATER_DAY);
