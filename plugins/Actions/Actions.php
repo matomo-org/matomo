@@ -10,6 +10,9 @@
 namespace Piwik\Plugins\Actions;
 
 use Piwik\Columns\Dimension;
+use Piwik\Common;
+use Piwik\DbHelper;
+use Piwik\Plugins\Actions\Tracker\PageViewTimeWriter;
 use Piwik\Site;
 use Piwik\Plugin\ViewDataTable;
 use Piwik\Tracker\Action;
@@ -37,7 +40,19 @@ class Actions extends \Piwik\Plugin
             'Metrics.getDefaultMetricSemanticTypes' => 'addMetricSemanticTypes',
             'Metrics.getDefaultMetricDocumentationTranslations' => 'addMetricDocumentationTranslations',
             'Actions.addActionTypes' => 'addActionTypes',
+            'Tracker.setTrackerCacheGeneral' => 'setTrackerCacheGeneral',
         );
+    }
+
+    /**
+     * @param array<string, mixed> $cacheGeneral
+     */
+    public function setTrackerCacheGeneral(array &$cacheGeneral): void
+    {
+        // Until core:update has run, the table is missing or still has the auto-increment key of Matomo 6.0.
+        $table = Common::prefixTable(PageViewTimeWriter::TABLE);
+        $cacheGeneral[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED] = DbHelper::tableExists($table)
+            && !array_key_exists('idpageviewtime', DbHelper::getTableColumns($table));
     }
 
     public function addMetricSemanticTypes(array &$types): void

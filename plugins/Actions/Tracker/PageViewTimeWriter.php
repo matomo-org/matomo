@@ -13,6 +13,7 @@ use Piwik\Common;
 use Piwik\Config;
 use Piwik\Tracker;
 use Piwik\Tracker\Action;
+use Piwik\Tracker\Cache;
 use Piwik\Tracker\Request;
 use Piwik\Tracker\TrackerConfig;
 use Piwik\Tracker\Visit\VisitProperties;
@@ -24,6 +25,7 @@ use Piwik\Tracker\Visit\VisitProperties;
  *  - Pageview or site search: its own row is inserted and the visit's previous row updated.
  *    One statement does both, so a request that is not in a transaction already commits once
  *    for them instead of twice. A new visit's first hit has no previous row and only inserts.
+ *    While the table still has its Matomo 6.0 layout the two writes are two statements.
  *  - Any other hit that carries a `pv_id` (event, content, download, outlink, heartbeat): one
  *    UPDATE of that pageview's row.
  *  - Any other hit without a `pv_id`: one UPDATE of the visit's latest row. A ping without a
@@ -59,6 +61,7 @@ class PageViewTimeWriter
 {
     public const TABLE = 'log_page_view_time';
     public const CONFIG_KEY = 'record_accurate_page_view_time';
+    public const CACHE_KEY_TABLE_IS_CONVERTED = 'log_page_view_time_is_converted';
     public const PARAM_PV_TIME = 'pv_time';
     public const DEFAULT_VISIT_STANDARD_LENGTH = 1800;
 
@@ -138,6 +141,15 @@ class PageViewTimeWriter
             if ($request->getMetadata('CoreHome', 'isNewVisit')) {
                 // A new visit's first hit has no earlier row, so it skips the close and its lookup.
                 $insertPageView();
+                return;
+            }
+
+            if (!$this->isTableConverted()) {
+                // The statement that does both writes deadlocks on the auto-increment primary key
+                // the table has before core:update converted it: it adds the previous row's
+                // tuple at the end of that key first, where every other pageview does the same.
+                $insertPageView();
+                $this->closePreviousPageView($idVisit, $idLinkVa, $serverTimeSql, $cap);
                 return;
             }
 
@@ -230,6 +242,15 @@ class PageViewTimeWriter
         }
 
         $db->query('SELECT idvisit FROM `' . Common::prefixTable('log_visit') . '` WHERE idvisit = ? FOR UPDATE', [$idVisit]);
+    }
+
+    /**
+     * A tracker cache built by older code or before the update finished does not say so. The
+     * two statements sent then are right for either layout.
+     */
+    private function isTableConverted(): bool
+    {
+        return (Cache::getCacheGeneral()[self::CACHE_KEY_TABLE_IS_CONVERTED] ?? null) === true;
     }
 
     private function isRecordableAction(Action $action): bool

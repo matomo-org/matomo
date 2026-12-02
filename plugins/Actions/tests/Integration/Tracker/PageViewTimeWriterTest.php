@@ -758,6 +758,35 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(date('Y-m-d H:i:s', strtotime($this->baseTime) + 20), $rows['bbbbbb']['server_time']);
     }
 
+    public function testAPageViewSendsBothWritesOnTheirOwnWhenTheTrackerCacheDoesNotSayTheTableIsConverted()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        // as left behind by the code of an earlier version
+        $cache = Cache::getCacheGeneral();
+        $this->assertTrue($cache[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+        unset($cache[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+        Cache::setCacheGeneral($cache);
+
+        try {
+            $insertsBefore = $this->countTrackerStatements('Com_insert');
+            $updatesBefore = $this->countTrackerUpdates();
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(1, $this->countTrackerStatements('Com_insert') - $insertsBefore);
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertCount(2, $this->fetchPageViewTimeRows());
+        $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+    }
+
     public function testARetriedPageViewThatClosesThePreviousOneKeepsItsRowAndRefreshesItsActions()
     {
         $pageView = $this->trackPageViewAndMakeTheNextOne();
@@ -936,14 +965,24 @@ class PageViewTimeWriterTest extends IntegrationTestCase
               INDEX index_idvisit_idaction_url_time (idvisit, idaction_url, time_spent),
               INDEX index_idvisit_idaction_name_time (idvisit, idaction_name, time_spent)
             )");
+        Cache::deleteTrackerCache();
 
         try {
+            $this->assertFalse(Cache::getCacheGeneral()[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+
             $writer = new PageViewTimeWriter();
             $visit = new VisitProperties(['idvisit' => 1]);
             $event = $this->makeAction(Action::TYPE_EVENT, 1000);
 
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 998), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+
+            // The statement that does both writes deadlocks on this table's primary key.
+            $insertsBefore = $this->countTrackerStatements('Com_insert');
+            $updatesBefore = $this->countTrackerUpdates();
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
+            $this->assertSame(1, $this->countTrackerStatements('Com_insert') - $insertsBefore);
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore);
+
             // a retried request must not add a second row
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
             $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
@@ -956,6 +995,7 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         } finally {
             Db::exec("DROP TABLE `$table`");
             Db::exec(DbHelper::getTableCreateSql('log_page_view_time'));
+            Cache::deleteTrackerCache();
         }
     }
 
