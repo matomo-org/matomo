@@ -392,6 +392,18 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       ]);
     });
 
+    it('sizes the row button by every label it could show', () => {
+      const sizers = row(mountPage(), 'Funnels').findAll('.manageRequestsSuperUser__startTrial .manageRequestsSuperUser__actionSizer');
+
+      expect(sizers.map((sizer) => sizer.attributes('data-label'))).toEqual([
+        'Marketplace_ApproveAndInstall',
+        'Marketplace_ContactSales',
+        'Marketplace_StartTrial30Days',
+        'Marketplace_AddToCart',
+      ]);
+      expect(sizers.every((sizer) => sizer.attributes('aria-hidden') === 'true')).toBe(true);
+    });
+
     it('offers only a decline for a free plugin', () => {
       const wrapper = mountPage([makePending({ isFree: true, priceFrom: null })]);
 

@@ -149,14 +149,36 @@
                       :aria-disabled="isInstalling || isBusy(plugin) ? 'true' : undefined"
                       :href="installLink(plugin.pluginName)"
                       @click="onInstallClick($event, isBusy(plugin))"
-                    >{{ translate('Marketplace_ApproveAndInstall') }}</a>
+                    >
+                      <span class="manageRequestsSuperUser__actionText">
+                        <span
+                          v-for="label in actionLabels"
+                          :key="label"
+                          class="manageRequestsSuperUser__actionSizer"
+                          :data-label="label"
+                          aria-hidden="true"
+                        />
+                        <span class="manageRequestsSuperUser__actionLabel">{{ translate('Marketplace_ApproveAndInstall') }}</span>
+                      </span>
+                    </a>
                     <a
                       v-else-if="plugin.isFree === false && isOverShopUserLimit"
                       class="btn btn-outline manageRequestsSuperUser__contactSales"
                       :href="contactSalesUrl"
                       target="_blank"
                       rel="noreferrer noopener"
-                    >{{ translate('Marketplace_ContactSales') }}</a>
+                    >
+                      <span class="manageRequestsSuperUser__actionText">
+                        <span
+                          v-for="label in actionLabels"
+                          :key="label"
+                          class="manageRequestsSuperUser__actionSizer"
+                          :data-label="label"
+                          aria-hidden="true"
+                        />
+                        <span class="manageRequestsSuperUser__actionLabel">{{ translate('Marketplace_ContactSales') }}</span>
+                      </span>
+                    </a>
                     <a
                       v-else-if="plugin.isFree === false && plugin.cartUrl"
                       class="btn manageRequestsSuperUser__startTrial"
@@ -166,7 +188,18 @@
                       target="_blank"
                       rel="noreferrer noopener"
                       @click="onTrialClick($event, isBusy(plugin))"
-                    >{{ translate(plugin.offersFreeTrial ? 'Marketplace_StartTrial30Days' : 'Marketplace_AddToCart') }}</a>
+                    >
+                      <span class="manageRequestsSuperUser__actionText">
+                        <span
+                          v-for="label in actionLabels"
+                          :key="label"
+                          class="manageRequestsSuperUser__actionSizer"
+                          :data-label="label"
+                          aria-hidden="true"
+                        />
+                        <span class="manageRequestsSuperUser__actionLabel">{{ translate(plugin.offersFreeTrial ? 'Marketplace_StartTrial30Days' : 'Marketplace_AddToCart') }}</span>
+                      </span>
+                    </a>
                   </div>
                 </td>
               </tr>
@@ -580,6 +613,15 @@ export default defineComponent({
     window.removeEventListener('pageshow', this.onPageShow);
   },
   computed: {
+    /** Every label a row's action button can show, so each button is sized by the longest. */
+    actionLabels(): string[] {
+      return [
+        translate('Marketplace_ApproveAndInstall'),
+        translate('Marketplace_ContactSales'),
+        translate('Marketplace_StartTrial30Days'),
+        translate('Marketplace_AddToCart'),
+      ];
+    },
     tabs(): { id: Tab, label: string }[] {
       return [
         { id: 'pending', label: translate('Marketplace_PendingRequestsTab', `${this.pending.length}`) },

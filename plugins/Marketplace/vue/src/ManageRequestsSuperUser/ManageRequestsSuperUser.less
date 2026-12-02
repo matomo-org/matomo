@@ -269,12 +269,35 @@
   white-space: nowrap;
 }
 
-// each fills the cell after Decline, so every row's button is as wide whichever label it shows
 .manageRequestsSuperUser__startTrial,
 .manageRequestsSuperUser__approveAndInstall,
 .manageRequestsSuperUser__contactSales {
-  flex: 1 1 auto;
-  text-align: center;
+  flex: none;
+}
+
+// matches the 1px border of the outline buttons, so all three are the same width
+.manageRequestsSuperUser__startTrial {
+  border: 1px solid transparent;
+}
+
+// every label the row buttons can show sits in one grid cell, hidden but for the button's own, so all the buttons
+// are as wide as the longest label in the current language and font
+.manageRequestsSuperUser__actionText {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.manageRequestsSuperUser__actionSizer,
+.manageRequestsSuperUser__actionLabel {
+  grid-area: 1 / 1;
+}
+
+.manageRequestsSuperUser__actionSizer {
+  visibility: hidden;
+
+  &::before {
+    content: attr(data-label);
+  }
 }
 
 .manageRequestsSuperUser__requesterPanelCell {
