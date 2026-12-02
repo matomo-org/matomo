@@ -1851,6 +1851,15 @@ class QueueConsumerTest extends IntegrationTestCase
             'expected' => null,
         ];
 
+        // a range gets no invalidations of the single report, which would archive it again
+        yield 'a single report in progress holds back the archive of all plugins of a range containing it' => [
+            'existingInvalidations' => [
+                ['name' => 'done.Actions', 'report' => 'testReport', 'idsite' => 1, 'date1' => '2020-03-04', 'date2' => '2020-03-04', 'period' => Day::PERIOD_ID, 'status' => 1, 'ts_started' => date('Y-m-d H:i:s')],
+            ],
+            'archiveToProcess' => ['name' => 'done', 'idsite' => 1, 'date1' => '2020-03-01', 'date2' => '2020-03-10', 'period' => Range::PERIOD_ID],
+            'expected' => 'lower or same period in progress (period = day, date = 2020-03-04)',
+        ];
+
         yield 'a single report in progress does not hold back the archive of a plugin of the same period' => [
             'existingInvalidations' => [
                 ['name' => 'done.Actions', 'report' => 'testReport', 'idsite' => 1, 'date1' => '2020-03-04', 'date2' => '2020-03-04', 'period' => Day::PERIOD_ID, 'status' => 1, 'ts_started' => date('Y-m-d H:i:s')],
