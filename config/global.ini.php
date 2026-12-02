@@ -1729,7 +1729,7 @@ max_preprocessed_pages = 20
 preprocessed_refresh_after = 900
 
 ; Most rows per list a Transitions report served from pre-processed data shows, at most
-; datatable_archiving_maximum_rows_transitions. Requests for more rows use the raw logs.
+; datatable_archiving_maximum_rows_transitions. Requests for more rows use the raw logs; 0 always uses them.
 ; Override it for one website in a [Transitions_idSite] section.
 preprocessed_max_rows_served = 500
 

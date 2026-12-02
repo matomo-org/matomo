@@ -27,7 +27,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * `[General] unique_visitors_estimate_precision` (default `14`, from `4` to `18`) sets how accurate the estimate is.
 * `[Transitions] max_preprocessed_pages` (default `20`) limits the pages per website whose Transitions report is pre-processed.
 * `[Transitions] preprocessed_refresh_after` (default `900` seconds, `0` turns it off) sets when the pre-processed Transitions data of today or yesterday is rebuilt in a request.
-* `[Transitions] preprocessed_max_rows_served` (default `500`) sets the most rows per list a Transitions report served from pre-processed data shows; larger `limitBeforeGrouping` values use the raw logs.
+* `[Transitions] preprocessed_max_rows_served` (default `500`, `0` turns it off) sets the most rows per list a Transitions report served from pre-processed data shows; larger `limitBeforeGrouping` values use the raw logs.
 * `[General] datatable_archiving_maximum_rows_transitions` (default `1000`) sets the rows kept per list of a pre-processed Transitions page.
 * The three `[Transitions]` settings above can be overridden for one website in a `[Transitions_idSite]` section.
 * `[General] archive_failure_retry_delays` and `[General] archive_failure_max_attempts` set how long `core:archive` waits before retrying a failed archive and after how many failed attempts it stops retrying. Jobs still running after `[General] archive_failure_recovery_timeout` now count as a failed attempt instead of being queued again right away.

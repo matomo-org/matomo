@@ -167,11 +167,11 @@ final class Records
 
     /**
      * The most rows a report served from the records shows: `[Transitions_<idSite>]` or `[Transitions]`
-     * `preprocessed_max_rows_served`, at most {@link getMaxRows()}.
+     * `preprocessed_max_rows_served`, at most {@link getMaxRows()}; 0 serves none, so the logs answer.
      */
     public static function getMaxRowsServed(int $idSite): int
     {
-        return min(self::getConfigValue($idSite, 'preprocessed_max_rows_served', self::DEFAULT_MAX_ROWS_SERVED, 1), self::getMaxRows($idSite));
+        return min(self::getConfigValue($idSite, 'preprocessed_max_rows_served', self::DEFAULT_MAX_ROWS_SERVED), self::getMaxRows($idSite));
     }
 
     /**

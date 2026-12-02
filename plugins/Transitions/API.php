@@ -20,6 +20,7 @@ use Piwik\DataTable;
 use Piwik\DataTable\Row;
 use Piwik\Db;
 use Piwik\Http\BadRequestException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Metrics;
 use Piwik\Period;
 use Piwik\Piwik;
@@ -45,6 +46,13 @@ use Piwik\Tracker\TableLogAction;
  */
 class API extends \Piwik\Plugin\API
 {
+    /**
+     * Websites whose invalid `preprocessed_max_rows_served` was logged, so it is logged once per process.
+     *
+     * @var array<int, true>
+     */
+    private static array $loggedConfigErrors = [];
+
     /**
      * Returns transition data for the specified page title.
      *
@@ -233,15 +241,21 @@ class API extends \Piwik\Plugin\API
             return null;
         }
 
-        // reports served from the stored lists show at most the configured rows; an invalid setting only fails
-        // requests that stored records would answer under the default settings, others use the logs as before
+        // reports served from the stored lists show at most the configured rows, none with 0; with an invalid
+        // setting, which is logged once, the logs answer
         $limit = (int) $limitBeforeGrouping ?: $this->limitBeforeGrouping;
         try {
             $maxRowsServed = Records::getMaxRowsServed($idSite);
-            $configError = null;
         } catch (\Exception $e) {
-            $maxRowsServed = min(Records::DEFAULT_MAX_ROWS_SERVED, Records::DEFAULT_MAX_ROWS);
-            $configError = $e;
+            if (!isset(self::$loggedConfigErrors[$idSite])) {
+                self::$loggedConfigErrors[$idSite] = true;
+                StaticContainer::get(LoggerInterface::class)->error(
+                    'The Transitions reports of website {idSite} are not served from pre-processed data: {message}',
+                    ['idSite' => $idSite, 'message' => $e->getMessage()]
+                );
+            }
+
+            return null;
         }
         if ($limit < 1 || $limit > $maxRowsServed) {
             return null;
@@ -288,10 +302,6 @@ class API extends \Piwik\Plugin\API
         $records = StaticContainer::get(StoredRecordsLoader::class)->load($idSite, $periodObject, $segmentObject, $page['idpage'], $tableParts, $isPeriodAllowed);
         if ($records === null) {
             return null;
-        }
-
-        if ($configError !== null) {
-            throw $configError;
         }
 
         // as the log query, for a URL that isn't tracked, whichever parts are requested

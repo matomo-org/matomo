@@ -41,6 +41,7 @@ use Piwik\Plugins\Transitions\Transitions;
 use Piwik\Tests\Fixtures\SomeVisitsManyPageviewsWithTransitions;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
+use Piwik\Tests\Framework\Mock\TestLogger;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\PageUrl;
@@ -476,13 +477,13 @@ class PreprocessedReportTest extends IntegrationTestCase
         Config::getInstance()->General['datatable_archiving_maximum_rows_transitions'] = 10;
         self::assertSame(10, Records::getMaxRowsServed(1));
 
-        foreach (['0', 'many', '-3', '1.5'] as $value) {
+        foreach (['many', '-3', '1.5'] as $value) {
             Config::setSetting('Transitions_1', 'preprocessed_max_rows_served', $value);
             try {
                 Records::getMaxRowsServed(1);
                 self::fail('Expected an exception for ' . $value);
             } catch (\Exception $e) {
-                self::assertSame('Invalid value for [Transitions_1] preprocessed_max_rows_served: expected an integer >= 1.', $e->getMessage());
+                self::assertSame('Invalid value for [Transitions_1] preprocessed_max_rows_served: expected an integer >= 0.', $e->getMessage());
             }
         }
     }
@@ -709,19 +710,36 @@ class PreprocessedReportTest extends IntegrationTestCase
         self::assertSame($this->toArray($raw), $this->toArray($this->request('range', self::RANGE)));
     }
 
-    public function testAnInvalidRowsServedSettingOnlyFailsStoredReports(): void
+    public function testAnInvalidRowsServedSettingIsLoggedOnceAndTheLogsAnswer(): void
     {
-        $rawOther = $this->request('day', self::DAY, '', 0, 'all', self::OTHER_PAGE_URL);
+        $raw = $this->request('day', self::DAY);
         $this->archive($this->selectPage(self::PAGE_URL), 'day', self::DAY);
         Config::setSetting('Transitions', 'preprocessed_max_rows_served', 'many');
+        $logger = new TestLogger();
+        StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
+        (new \ReflectionProperty(API::class, 'loggedConfigErrors'))->setValue(null, []);
 
-        self::assertSame($this->toArray($rawOther), $this->toArray($this->request('day', self::DAY, '', 0, 'all', self::OTHER_PAGE_URL)));
-        self::assertNotEmpty($this->getRows(OverlayAPI::getInstance()->getFollowingPages(self::OTHER_PAGE_URL, 1, 'day', self::DAY)));
-        // more rows than served by default are answered from the logs, also for the pre-processed page
-        self::assertArrayNotHasKey('preprocessed', $this->request('day', self::DAY, '', Records::DEFAULT_MAX_ROWS_SERVED + 1));
+        self::assertSame($this->toArray($raw), $this->toArray($this->request('day', self::DAY)));
+        self::assertSame($this->toArray($raw), $this->toArray($this->request('day', self::DAY)));
+        self::assertNotEmpty($this->getRows(OverlayAPI::getInstance()->getFollowingPages(self::PAGE_URL, 1, 'day', self::DAY)));
 
-        $this->expectExceptionMessage('Invalid value for [Transitions] preprocessed_max_rows_served: expected an integer >= 1.');
-        $this->request('day', self::DAY);
+        self::assertCount(1, $logger->recordsByLevel['error'] ?? []);
+        self::assertSame(
+            'Invalid value for [Transitions] preprocessed_max_rows_served: expected an integer >= 0.',
+            $logger->recordsByLevel['error'][0]['context']['message']
+        );
+    }
+
+    public function testNoRowsServedTurnsServingFromStoredDataOff(): void
+    {
+        $raw = $this->request('day', self::DAY);
+        $this->archive($this->selectPage(self::PAGE_URL), 'day', self::DAY);
+        self::assertSame(1, $this->request('day', self::DAY)['preprocessed']);
+
+        Config::setSetting('Transitions_1', 'preprocessed_max_rows_served', 0);
+
+        self::assertSame(0, Records::getMaxRowsServed(1));
+        self::assertSame($this->toArray($raw), $this->toArray($this->request('day', self::DAY)));
     }
 
     public function testAStorageRowLimitBelowOneIsRejected(): void
