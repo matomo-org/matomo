@@ -160,7 +160,7 @@
         "SmtpOAuthScope": "Scope",
         "SmtpOAuthScopeHelp": "The scope to request the access token for. For Microsoft 365: %s",
         "SmtpOAuthTokenUrl": "Token URL",
-        "SmtpOAuthTokenUrlHelp": "The token endpoint of your email provider. Matomo requests an access token from it with the client credentials flow. For Microsoft 365: %s",
+        "SmtpOAuthTokenUrlHelp": "The token endpoint of your email provider. Matomo requests an access token from it with the client credentials flow. It has to be on a public address, unless its range is listed in allowed_private_egress_ranges in the [General] section of the config file. For Microsoft 365: %s",
         "SmtpOAuthUsernameHelp": "The address of the mailbox that sends the emails.",
         "Solution": "Solution",
         "StableReleases": "If Matomo is a critical part of your business, we recommend you use the latest stable release. If you use the latest beta and you find a bug or have a suggestion, please %1$ssee here%2$s.",
