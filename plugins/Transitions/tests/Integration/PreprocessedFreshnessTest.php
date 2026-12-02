@@ -931,6 +931,31 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
         self::assertFalse(Cache::getLazyCache()->contains($this->getAttemptCacheId($idPage, self::TODAY)));
     }
 
+    public function testABuildKilledEarlierHoldsBackNoRequest(): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->setNow(self::TODAY . ' 12:00:00');
+        $this->archive($idPage, 'day', self::TODAY);
+        $report = $this->request('day', self::TODAY);
+        $this->trackPageviews(self::TODAY . ' 13:00:00', 2);
+        $this->setNow(self::TODAY . ' 12:20:00');
+
+        // a killed build leaves its lock and its attempt behind
+        $this->setLoader(10000);
+        $lock = new Lock(StaticContainer::get(LockBackend::class), 'Transitions.buildPreprocessedDay.');
+        self::assertTrue($lock->acquireLock('1.' . $idPage . '.' . self::TODAY . '.'));
+        Cache::getLazyCache()->save($this->getAttemptCacheId($idPage, self::TODAY), 1, 300);
+
+        try {
+            $start = microtime(true);
+            self::assertSame($this->toArray($report), $this->toArray($this->request('day', self::TODAY)));
+            self::assertLessThan(5, microtime(true) - $start);
+        } finally {
+            $lock->unlock();
+            Cache::getLazyCache()->delete($this->getAttemptCacheId($idPage, self::TODAY));
+        }
+    }
+
     public function testWithoutCronADayWithoutVisitsIsBuiltOnce(): void
     {
         $this->addPreProcessedSegment();
