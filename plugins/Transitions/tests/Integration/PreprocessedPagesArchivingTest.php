@@ -13,6 +13,7 @@ namespace Piwik\Plugins\Transitions\tests\Integration;
 
 use Piwik\Archive;
 use Piwik\Archive\ArchiveInvalidator;
+use Piwik\ArchiveProcessor;
 use Piwik\ArchiveProcessor\Loader;
 use Piwik\ArchiveProcessor\Parameters;
 use Piwik\ArchiveProcessor\Rules;
@@ -22,6 +23,7 @@ use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\DataAccess\ArchiveWriter;
+use Piwik\DataAccess\LogAggregator;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
@@ -32,6 +34,7 @@ use Piwik\Plugins\SegmentEditor\API as SegmentEditorAPI;
 use Piwik\Plugins\Transitions\API;
 use Piwik\Plugins\Transitions\PreprocessedPages\Records;
 use Piwik\Plugins\Transitions\PreprocessedPages\Service;
+use Piwik\Plugins\Transitions\RecordBuilders\PageTransitions;
 use Piwik\Segment;
 use Piwik\Site;
 use Piwik\Tests\Fixtures\SomeVisitsManyPageviewsWithTransitions;
@@ -255,6 +258,28 @@ class PreprocessedPagesArchivingTest extends IntegrationTestCase
 
         self::assertSame([], $this->getStoredRecordNames(5, '2010-03-05'));
         self::assertNotEmpty(array_intersect($this->getExpectedRecordNames($idPage), $this->getStoredRecordNames(1, self::DAY)));
+    }
+
+    public function testArchivesOfSeveralWebsitesHoldNoRecords(): void
+    {
+        $this->selectPage(self::PAGE_URL);
+        // as a roll-up's archives aggregate those of its websites
+        $isMultiSite = false;
+        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites) use (&$isMultiSite): void {
+            if ($isMultiSite) {
+                $idSites = [1, 2];
+            }
+        });
+
+        foreach (['day', 'week'] as $period) {
+            $params = new Parameters(new Site(1), PeriodFactory::build($period, self::DAY), new Segment('', [1]));
+            $archiveProcessor = new ArchiveProcessor($params, new ArchiveWriter($params), new LogAggregator($params));
+
+            $isMultiSite = false;
+            self::assertTrue((new PageTransitions())->isEnabled($archiveProcessor), $period);
+            $isMultiSite = true;
+            self::assertFalse((new PageTransitions())->isEnabled($archiveProcessor), $period);
+        }
     }
 
     public function testListsOfSeveralPagesKeepTheirOwnRowsAndOthers(): void
