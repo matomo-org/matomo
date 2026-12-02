@@ -12,9 +12,11 @@ namespace Piwik\Mail;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
+use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Http\OAuth\TokenRequestFailedException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Mail;
 use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Mail\OAuth\XOAuth2Authenticator;
@@ -125,7 +127,22 @@ class Transport
                 StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
             }
 
-            throw $e;
+            if (Common::isPhpCliMode()) {
+                throw $e;
+            }
+
+            StaticContainer::get(LoggerInterface::class)->warning('Could not send email: {exception}', [
+                'exception' => $e,
+                'ignoreInScreenWriter' => true,
+            ]);
+
+            // the details, like the reply of the mail server, are only written to the log,
+            // and only a super user can do something to see them
+            $message = Piwik::hasUserSuperUserAccess()
+                ? Piwik::translate('General_ExceptionEmailNotSentSuperUser', ['core:test-email'])
+                : Piwik::translate('General_ExceptionEmailNotSent');
+
+            throw new PHPMailerException($message, $e->getCode(), $e);
         }
     }
 

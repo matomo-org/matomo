@@ -975,7 +975,7 @@ class Url
      * used for different parts of the application, no personally identifiable information is included, just the area
      * of the application from which the link originated.
      *
-     * @param string|null $url      eg. www.matomo.org/faq/123 or https://matomo.org/faq/456
+     * @param string|null $url      The absolute URL to add the parameters to, eg. `https://matomo.org/faq/456`.
      * @param string|null $campaign Optional campaign override, defaults to 'Matomo_App'
      * @param string|null $source   Optional campaign source override, defaults to either 'Matomo_App_OnPremise' or
      *                              'Matomo_App_Cloud'
@@ -985,7 +985,12 @@ class Url
      * @param string|null $content   Optional campaign content, omitted when not given
      * @param string|null $placement Optional campaign placement, omitted when not given
      *
-     * @return ($url is string ? string : null)      www.matomo.org/faq/123?mtm_campaign=Matomo_App&mtm_source=Matomo_App_OnPremise&mtm_medium=App.CoreAdminHome.trackingCodeGenerator
+     * @return ($url is string ? string : null) The https URL with the campaign parameters; the unchanged URL if its
+     *                                          host is not matomo.org or its www, developer, plugins or shop
+     *                                          subdomain, if disabled by the `disable_tracking_matomo_app_links`
+     *                                          setting, or if no medium is given and there is no current module and
+     *                                          action.
+     * @api
      */
     public static function addCampaignParametersToMatomoLink(
         ?string $url = null,

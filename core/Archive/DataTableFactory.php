@@ -206,9 +206,8 @@ class DataTableFactory
         $hasSiteIndex   = isset($resultIndices[self::TABLE_METADATA_SITE_INDEX]);
         $hasPeriodIndex = isset($resultIndices[self::TABLE_METADATA_PERIOD_INDEX]);
 
-        $isNumeric = $this->isNumericDataType();
         // to be backwards compatible use a Simple table if needed as it will be formatted differently
-        $useSimpleDataTable = !$hasSiteIndex && $isNumeric;
+        $useSimpleDataTable = !$hasSiteIndex;
 
         if (!$hasSiteIndex) {
             $firstIdSite = reset($this->sitesId);
@@ -216,9 +215,9 @@ class DataTableFactory
         }
 
         if ($hasPeriodIndex) {
-            $dataTable = $this->makeMergedTableWithPeriodAndSiteIndex($index, $resultIndices, $useSimpleDataTable, $isNumeric);
+            $dataTable = $this->makeMergedTableWithPeriodAndSiteIndex($index, $resultIndices, $useSimpleDataTable);
         } else {
-            $dataTable = $this->makeMergedWithSiteIndex($index, $useSimpleDataTable, $isNumeric);
+            $dataTable = $this->makeMergedWithSiteIndex($index, $useSimpleDataTable);
         }
 
         return $dataTable;
@@ -235,7 +234,7 @@ class DataTableFactory
      * If expandDataTable was called, and only one record is being queried,
      * the created DataTable's subtables will be expanded.
      *
-     * @param array $blobRow
+     * @param array|false $blobRow
      * @return DataTable|DataTable\Map
      */
     private function makeFromBlobRow($blobRow, $keyMetadata)
@@ -510,7 +509,7 @@ class DataTableFactory
         return $result;
     }
 
-    private function makeMergedTableWithPeriodAndSiteIndex($index, $resultIndices, $useSimpleDataTable, $isNumeric)
+    private function makeMergedTableWithPeriodAndSiteIndex($index, $resultIndices, $useSimpleDataTable)
     {
         $map = new DataTable\Map();
         $map->setKeyName($resultIndices[self::TABLE_METADATA_PERIOD_INDEX]);
@@ -544,7 +543,7 @@ class DataTableFactory
                     $tables[$range]->addRow(new Row(array(
                         Row::COLUMNS  => $row,
                         Row::METADATA => $rowMeta)));
-                } elseif ($isNumeric) {
+                } else {
                     $tables[$range]->addRow(new Row(array(
                         Row::COLUMNS  => $this->defaultRow,
                         Row::METADATA => $rowMeta)));
@@ -555,7 +554,7 @@ class DataTableFactory
         return $map;
     }
 
-    private function makeMergedWithSiteIndex($index, $useSimpleDataTable, $isNumeric)
+    private function makeMergedWithSiteIndex($index, $useSimpleDataTable)
     {
         if ($useSimpleDataTable) {
             $table = new DataTable\Simple();
@@ -577,7 +576,7 @@ class DataTableFactory
                 $table->addRow(new Row(array(
                     Row::COLUMNS  => $row,
                     Row::METADATA => $meta)));
-            } elseif ($isNumeric) {
+            } else {
                 $table->addRow(new Row(array(
                     Row::COLUMNS  => $this->defaultRow,
                     Row::METADATA => $meta)));
