@@ -5765,14 +5765,16 @@ if ($mysql) {
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
-    test("Test API - a withdrawn campaign stops being sent and leaves the device", function() {
+    test("Test API - a withdrawn campaign stops being sent", function() {
         stop();
 
         deleteCookies();
 
         // The attribution cookie outlives the consent that filled it. Keeping cookies means it
         // exists at all on such a site, so a visitor who consents and then withdraws must stop
-        // sending the campaign that consent collected, and it must not stay on their device.
+        // sending the campaign that consent collected. The cookie itself is left alone: it is the
+        // site's own first-party attribution cookie, and rewriting it would also throw away a
+        // campaign collected under the exemption on a site that never restricted campaigns.
         var tracker = Piwik.getTracker();
         tracker.disableBrowserFeatureDetection();
         tracker.setCustomData('token', getConsentToken() + 'withdrawncampaign');
@@ -5788,7 +5790,6 @@ if ($mysql) {
 
         setTimeout(function () {
             var ordered = fetchTrackedRequests(getConsentToken() + 'withdrawncampaign', true),
-                attribution = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('ref')) || '',
                 withdrawn = '',
                 i;
 
@@ -5800,11 +5801,125 @@ if ($mysql) {
 
             ok(withdrawn, "the request sent after the withdrawal was not found");
             strictEqual(-1, withdrawn.indexOf('_rcn='), "the campaign was still sent after the visitor withdrew their consent");
-            strictEqual(-1, attribution.indexOf('spring'), "the campaign stayed in the attribution cookie after it was withdrawn");
 
             deleteCookies();
             start();
         }, 3000);
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - a stored campaign is still reported for a site that asked for no consent", function() {
+        stop();
+
+        deleteCookies();
+
+        // A site that only calls disableCampaignParameters() asked for nothing this feature
+        // offers, so what it sends must not change. Its attribution cookie can already hold a
+        // campaign - written before it added the call, or by another tracker sharing the cookie -
+        // and that campaign is still reported from it.
+        var seeding = Piwik.getTracker();
+        seeding.disableBrowserFeatureDetection();
+        seeding.setCustomUrl('http://localhost.localdomain/?mtm_campaign=stored&mtm_kwd=kw');
+        seeding.trackRequest('myFoo=seedTheAttributionCookie');
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'storedcampaign');
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/no-campaign-here');
+        tracker.trackRequest('myFoo=plainSite');
+
+        setTimeout(function () {
+            var requests = fetchTrackedRequests(getConsentToken() + 'storedcampaign');
+            ok(requests.indexOf('_rcn=stored') > 0, "a site that asked for no consent stopped sending the campaign it had stored");
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - withdrawing consent keeps a campaign the exemption collected", function() {
+        stop();
+
+        deleteCookies();
+
+        // This site never called disableCampaignParameters(), so its campaign was collected
+        // under the exemption and never waited on consent. Withdrawing consent takes away what
+        // consent gave and nothing else, so the campaign stays in the attribution cookie and a
+        // later visit's conversion is still credited to it.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'exemptcampaign');
+        tracker.requireConsentForRestrictedData();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=exempt&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=beforeConsent');
+        tracker.rememberConsentGiven();
+        tracker.forgetConsentGiven();
+        tracker.trackRequest('myFoo=afterWithdrawal');
+
+        setTimeout(function () {
+            var attribution = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('ref')) || '';
+            ok(attribution.indexOf('exempt') > 0, "withdrawing consent threw away a campaign the exemption had collected without it");
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
+    test("Test API - a withdrawal reaches the consent cookie while cookies are withheld", function() {
+        deleteCookies();
+
+        // The consent has to leave the device even where cookies are off, or enabling them again
+        // reads it back as a consent the visitor had withdrawn.
+        var tracker = Piwik.getTracker();
+        tracker.requireConsentForRestrictedData();
+        tracker.rememberConsentGiven();
+
+        ok(tracker.hook.test._getCookie('mtm_measurement_consent'), 'the consent was not remembered');
+
+        tracker.disableCookies();
+        tracker.forgetConsentGiven();
+
+        // read the document rather than the tracker: getCookie() cannot see any cookie while
+        // cookies are off, so asking the tracker would pass whether or not it is still there
+        strictEqual(
+            false,
+            /mtm_measurement_consent/.test(document.cookie),
+            'the withdrawn consent stayed on the device while cookies were off'
+        );
+
+        deleteCookies();
+    });
+
+    test("Test API - an opted-out visitor is treated as on any other site", function() {
+        deleteCookies();
+
+        // Opting out is answered the same way whether or not the site measures under an
+        // exemption. Matomo's own cookies are still written on a later page view and no request
+        // is sent, exactly as on a site that never called requireConsentForRestrictedData() -
+        // the exemption does not make Matomo stricter here than it is everywhere else.
+        var optingOut = Piwik.getTracker();
+        optingOut.requireConsentForRestrictedData();
+        optingOut.optUserOut();
+
+        // a later page view meets the opt-out cookie with fresh trackers
+        var exempt = Piwik.getTracker();
+        exempt.requireConsentForRestrictedData();
+
+        var plain = Piwik.getTracker();
+
+        ok(exempt.isUserOptedOut(), 'the opt-out was not carried to the next page view');
+        strictEqual(
+            plain.areCookiesEnabled(),
+            exempt.areCookiesEnabled(),
+            'an opted-out visitor is treated differently on a site measuring under an exemption'
+        );
+
+        deleteCookies();
     });
 
     test("Test API - measurement consent is not consent to cookies", function() {
