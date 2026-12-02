@@ -241,8 +241,9 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
         } catch (EgressBlockedException $e) {
             // the reason alone does not tell the administrator which setting allows the token URL
             throw new \Exception(
-                $e->getMessage() . ' The token URL is requested with curl and without the configured proxy,'
-                . ' and it has to be on a public address unless its range is listed in allowed_private_egress_ranges'
+                $e->getMessage() . ' The token URL is requested with curl and never through a proxy: when a proxy is'
+                . ' configured, add the host of the token URL to exclude in the [proxy] section of the config file.'
+                . ' The token URL has to be on a public address, unless its range is listed in allowed_private_egress_ranges'
                 . ' in the [General] section of the config file.',
                 0,
                 $e

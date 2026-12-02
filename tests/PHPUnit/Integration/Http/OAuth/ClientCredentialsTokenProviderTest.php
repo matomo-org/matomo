@@ -87,6 +87,7 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
             $this->assertSame('The SMTP OAuth token endpoint could not be reached.', $e->getMessage());
             $this->assertStringContainsString($expectedDetail, $e->getDetail());
             $this->assertStringContainsString('allowed_private_egress_ranges in the [General] section', $e->getDetail());
+            $this->assertStringContainsString('add the host of the token URL to exclude in the [proxy] section', $e->getDetail());
         }
 
         $this->assertSame([], $this->requests);
@@ -122,6 +123,16 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
     public function testRequestsTheTokenFromAHostInTheAllowedRanges(): void
     {
         $this->setResolvedIps(['10.0.0.5'], ['10.0.0.0/8']);
+
+        $this->assertSame('the-access-token', $this->getTokenProvider('https://login.example.test/token')->getAccessToken());
+
+        $this->assertCount(1, $this->requests);
+    }
+
+    public function testRequestsTheTokenWhenTheTokenUrlHostIsExcludedFromTheProxy(): void
+    {
+        $this->setResolvedIps([self::PUBLIC_IP]);
+        Config::getInstance()->proxy = ['host' => 'proxy.example.test', 'exclude' => 'login.example.test'] + Config::getInstance()->proxy;
 
         $this->assertSame('the-access-token', $this->getTokenProvider('https://login.example.test/token')->getAccessToken());
 
