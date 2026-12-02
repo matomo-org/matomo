@@ -3294,11 +3294,6 @@ if (typeof window.Matomo !== 'object') {
                 if (configMeasurementConsentRemembered && !getCookie(MEASUREMENT_CONSENT_COOKIE_NAME)) {
                     configConsentGiven = false;
                     configMeasurementConsentRemembered = false;
-
-                    // Cookies are left alone. The window that withdrew the consent no longer
-                    // takes them away, so this one does not either: the visitor keeps the
-                    // identifier they were recognised by, and forgetCookieConsentGiven() is what
-                    // withdraws consent to cookies.
                 }
             }
 
@@ -4104,13 +4099,10 @@ if (typeof window.Matomo !== 'object') {
 
                 mayDetectCampaign = configEnableCampaignParameters || configConsentRequired || hasGivenConsent();
 
-                // A campaign is withheld from a request carrying no consent. On a site measuring
-                // under a compliance exemption the visitor may consent while still on the page
-                // they arrived on, and while that call withheld cookies the consent request was
-                // itself the session start and detected the campaign for the attribution cookie.
-                // A session cookie now exists by then, so the request that first carries the
-                // consent looks again instead - otherwise the campaign is lost from the cookie a
-                // later visit's conversion is credited from.
+                // A campaign is withheld from a request without consent. When the visitor
+                // consents on the page they arrived on, the session cookie already exists, so the
+                // first request with the consent detects the campaign again for the attribution
+                // cookie.
                 redetectForConsent = campaignWithheldPendingConsent && mayDetectCampaign;
 
                 if (!hasIgnoreReferrerParameter(currentUrl) && (!cookieSessionValue || redetectForConsent)) {
@@ -4204,11 +4196,14 @@ if (typeof window.Matomo !== 'object') {
                     campaignWithheldPendingConsent = true;
                 }
 
-                if (campaignNameDetected.length) {
+                // The attribution cookie outlives the consent that filled it, so a request
+                // that may not detect a campaign may not report the stored one either: otherwise
+                // a visitor who withdrew would keep sending what they withdrew.
+                if (mayDetectCampaign && campaignNameDetected.length) {
                     attributionValues._rcn = encodeWrapper(campaignNameDetected);
                 }
 
-                if (campaignKeywordDetected.length) {
+                if (mayDetectCampaign && campaignKeywordDetected.length) {
                     attributionValues._rck = encodeWrapper(campaignKeywordDetected);
                 }
 
@@ -6668,7 +6663,10 @@ if (typeof window.Matomo !== 'object') {
              * consent to being measured never turns cookies on, and `setCookieConsentGiven()`
              * still answers for those. Such a site cannot remember the measurement consent while
              * its cookies are withheld, so it reports it on every page view, as any site
-             * tracking without cookies already does.
+             * tracking without cookies already does. Pushed to `_paq`, the two are applied in
+             * a fixed order whichever way round you push them; calling them on a tracker object
+             * yourself, call `requireCookieConsent()` first, so that this call can tell whether
+             * a remembered consent is readable.
              *
              * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
              * views - when the visitor consents.
@@ -7643,9 +7641,13 @@ if (typeof window.Matomo !== 'object') {
              * page view to be sent. Please note that the given consent won't be remembered across page views. If you
              * want to remember consent across page views, call {@link rememberConsentGiven()} instead.
              *
-             * It will also automatically enable cookies if they were disabled previously.
+             * It will also automatically enable cookies if they were disabled previously, unless the page
+             * called {@link requireConsentForRestrictedData()}: consent to being measured is not an
+             * answer about cookies there, and {@link setCookieConsentGiven()} is what turns them on.
              *
-             * @param {boolean} [setCookieConsent=true] Internal parameter. Defines whether cookies should be enabled or not.
+             * @param {boolean} [setCookieConsent] Internal parameter. Defines whether cookies should be enabled or not.
+             *                  Defaults to true, and to false where the page called
+             *                  {@link requireConsentForRestrictedData()}.
              */
             this.setConsentGiven = function (setCookieConsent, isMeasurementConsent) {
                 // whether the requests from this page already carry the consent: where they do,
@@ -7800,10 +7802,22 @@ if (typeof window.Matomo !== 'object') {
                 // hasRememberedConsent() true for a banner keyed on it
                 deleteCookie(CONSENT_COOKIE_NAME, configCookiePath, configCookieDomain);
 
-                // Cookies are left alone. requireConsentForRestrictedData() never took any
-                // away, so withdrawing the consent it waits on does not either, and a site that
-                // did gate its cookies on consent called requireCookieConsent() - which
-                // forgetCookieConsentGiven() is what withdraws.
+                // The campaign and keyword in the attribution cookie were only collected
+                // because consent had been given, so withdrawing it takes them off the device
+                // as well. The referrer stays: it needs no consent.
+                var attribution = loadReferrerAttributionCookie();
+
+                if (attribution[0] || attribution[1]) {
+                    setCookie(
+                        getCookieName('ref'),
+                        windowAlias.JSON.stringify(['', '', attribution[2], attribution[3]]),
+                        configReferralCookieTimeout,
+                        configCookiePath,
+                        configCookieDomain,
+                        configCookieIsSecure,
+                        configCookieSameSite
+                    );
+                }
             };
 
             /**

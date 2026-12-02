@@ -5654,8 +5654,6 @@ if ($mysql) {
         // An exemption that measures a visitor without consent ordinarily covers the cookies
         // that measurement uses, so this call takes none away and the visitor stays recognisable
         // across page views while the data the policy restricts still waits for their consent.
-        // The call disabled cookies when it was first written, having been modelled on
-        // requireCookieConsent(), which cost every visitor who did not consent that recognition.
         var tracker = Piwik.getTracker();
 
         strictEqual(true, tracker.areCookiesEnabled(), 'cookies were already off before the call');
@@ -5765,57 +5763,91 @@ if ($mysql) {
         }, 3000);
     });
 
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - a withdrawn campaign stops being sent and leaves the device", function() {
+        stop();
+
+        deleteCookies();
+
+        // The attribution cookie outlives the consent that filled it. Keeping cookies means it
+        // exists at all on such a site, so a visitor who consents and then withdraws must stop
+        // sending the campaign that consent collected, and it must not stay on their device.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'withdrawncampaign');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spring&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=beforeConsent');
+        tracker.rememberConsentGiven();
+        tracker.trackRequest('myFoo=consented');
+        tracker.forgetConsentGiven();
+        tracker.trackRequest('myFoo=afterWithdrawal');
+
+        setTimeout(function () {
+            var ordered = fetchTrackedRequests(getConsentToken() + 'withdrawncampaign', true),
+                attribution = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('ref')) || '',
+                withdrawn = '',
+                i;
+
+            for (i = 0; i < ordered.length; i++) {
+                if (ordered[i].indexOf('myFoo=afterWithdrawal') > 0) {
+                    withdrawn = ordered[i];
+                }
+            }
+
+            ok(withdrawn, "the request sent after the withdrawal was not found");
+            strictEqual(-1, withdrawn.indexOf('_rcn='), "the campaign was still sent after the visitor withdrew their consent");
+            strictEqual(-1, attribution.indexOf('spring'), "the campaign stayed in the attribution cookie after it was withdrawn");
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
     test("Test API - measurement consent is not consent to cookies", function() {
         deleteCookies();
 
         // The two answer for one thing each: a site whose exemption does not cover its cookies
         // asks for cookie consent as well, and only the cookie-consent methods answer that one.
         var tracker = Piwik.getTracker();
-        tracker.requireConsentForRestrictedData();
         tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
 
         strictEqual(false, tracker.areCookiesEnabled(), 'requireCookieConsent did not withhold cookies');
+        ok(tracker.isRestrictedDataConsentRequired(), 'the restricted-data gate was lost');
 
         tracker.setConsentGiven();
         strictEqual(false, tracker.areCookiesEnabled(), 'consent to being measured turned cookies on, which nobody answered for');
 
-        tracker.setCookieConsentGiven();
-        strictEqual(true, tracker.areCookiesEnabled(), 'accepting cookies did not turn them on');
-
-        deleteCookies();
-    });
-
-    test("Test API - the two calls behave the same in either order", function() {
-        deleteCookies();
-
-        // requireCookieConsent() first, then the exemption call: the posture is the same
-        var tracker = Piwik.getTracker();
-        tracker.requireCookieConsent();
-        tracker.requireConsentForRestrictedData();
-
-        strictEqual(false, tracker.areCookiesEnabled(), 'cookies were on although cookie consent was required');
-        ok(tracker.isRestrictedDataConsentRequired(), 'the restricted-data gate was lost');
-
         tracker.rememberConsentGiven();
         strictEqual(false, tracker.areCookiesEnabled(), 'remembering the measurement consent turned cookies on');
 
+        tracker.setCookieConsentGiven();
+        strictEqual(true, tracker.areCookiesEnabled(), 'accepting cookies did not turn them back on');
+
         deleteCookies();
     });
 
-    test("Test API - requireCookieConsent still withholds cookies alongside it", function() {
+    test("Test API - a remembered consent cannot be read while cookies are withheld", function() {
         deleteCookies();
 
-        // the two answer for one thing each and can be combined, so a site whose exemption does
-        // not cover its cookies asks for both and gets what the single call used to do by itself
+        // Pushed to _paq the tracker applies requireCookieConsent() first whichever way round
+        // they are pushed, so that is the order a site calling the two directly should use: once
+        // cookies are off the consent cookie cannot be read, and the answer has to say so rather
+        // than report a consent this page view will never send.
+        var remembering = Piwik.getTracker();
+        remembering.requireConsentForRestrictedData();
+        remembering.rememberConsentGiven();
+
+        ok(remembering.hook.test._getCookie('mtm_measurement_consent'), 'the consent was not remembered');
+
         var tracker = Piwik.getTracker();
-        tracker.requireConsentForRestrictedData();
         tracker.requireCookieConsent();
 
-        strictEqual(false, tracker.areCookiesEnabled(), 'requireCookieConsent did not withhold cookies');
-        ok(tracker.isRestrictedDataConsentRequired(), 'the restricted-data gate was lost');
-
-        tracker.setCookieConsentGiven();
-        strictEqual(true, tracker.areCookiesEnabled(), 'accepting cookies did not turn them back on');
+        strictEqual(true, tracker.requireConsentForRestrictedData(), 'a consent that cannot be read was reported as already given');
 
         deleteCookies();
     });
