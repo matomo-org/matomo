@@ -79,6 +79,7 @@
 
 .manageRequestsSuperUser__tableScroll {
   overflow-x: auto;
+  container: manageRequestsTable / inline-size;
 }
 
 // fixed layouts, so the columns keep their widths whatever the rows hold, and the requesters' Requested on column
@@ -90,7 +91,7 @@
 }
 
 .manageRequestsSuperUser__table--pending {
-  min-width: 960px;
+  min-width: 680px;
 }
 
 .manageRequestsSuperUser__table--history {
@@ -109,9 +110,41 @@
   width: 12%;
 }
 
-.manageRequestsSuperUser__lastRequestedColumn,
-.manageRequestsSuperUser__priceColumn {
+.manageRequestsSuperUser__lastRequestedColumn {
   width: 16%;
+}
+
+// room for Decline beside the widest row button, so the button does not wrap under it; the Price column takes
+// whatever is left. A length, as a fixed table layout treats a width mixing % and px, such as max(), as auto
+.manageRequestsSuperUser__actionColumn {
+  width: 300px;
+}
+
+// keyed to the table's own box rather than the window, as the admin menu beside it shows or hides by window width.
+// Narrower than the side-by-side layout needs, each row's button stacks over Decline, so the table still fits the
+// content area beside the menu at its narrowest instead of scrolling
+@container manageRequestsTable (max-width: 960px) {
+  .manageRequestsSuperUser__table--pending {
+    .manageRequestsSuperUser__pluginColumn {
+      width: 22%;
+    }
+
+    // as wide as its heading needs, which is all a count of requests takes
+    .manageRequestsSuperUser__numRequestsColumn {
+      width: 88px;
+    }
+
+    .manageRequestsSuperUser__actionColumn {
+      width: 228px;
+    }
+
+    .manageRequestsSuperUser__actionList {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px 0;
+    }
+  }
 }
 
 .manageRequestsSuperUser__requestedOnColumn {
@@ -241,7 +274,6 @@
 
 .manageRequestsSuperUser__actionList {
   display: flex;
-  flex-wrap: wrap;
   align-items: safe center;
   gap: 24px;
 }
@@ -272,7 +304,15 @@
 .manageRequestsSuperUser__startTrial,
 .manageRequestsSuperUser__approveAndInstall,
 .manageRequestsSuperUser__contactSales {
-  flex: none;
+  // a label longer than the column has room for, as in some translations, wraps inside the button rather than
+  // pushing it out of the cell
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 36px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  line-height: 20px;
+  white-space: normal;
 }
 
 // matches the 1px border of the outline buttons, so all three are the same width
@@ -284,6 +324,7 @@
 // are as wide as the longest label in the current language and font
 .manageRequestsSuperUser__actionText {
   display: inline-grid;
+  align-items: center;
   justify-items: center;
 }
 
@@ -348,6 +389,8 @@
 
 .manageRequestsSuperUser__requesterCell {
   padding: 12px 16px;
+  // a long login or email breaks inside its column rather than running into the next one
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 16px;
   vertical-align: top;

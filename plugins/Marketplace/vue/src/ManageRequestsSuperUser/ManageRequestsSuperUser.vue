@@ -70,8 +70,8 @@
               <col class="manageRequestsSuperUser__pluginColumn">
               <col class="manageRequestsSuperUser__numRequestsColumn">
               <col class="manageRequestsSuperUser__lastRequestedColumn">
-              <col class="manageRequestsSuperUser__priceColumn">
               <col>
+              <col class="manageRequestsSuperUser__actionColumn">
             </colgroup>
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
@@ -152,8 +152,8 @@
                     >
                       <span class="manageRequestsSuperUser__actionText">
                         <span
-                          v-for="label in actionLabels"
-                          :key="label"
+                          v-for="(label, index) in actionLabels"
+                          :key="index"
                           class="manageRequestsSuperUser__actionSizer"
                           :data-label="label"
                           aria-hidden="true"
@@ -170,8 +170,8 @@
                     >
                       <span class="manageRequestsSuperUser__actionText">
                         <span
-                          v-for="label in actionLabels"
-                          :key="label"
+                          v-for="(label, index) in actionLabels"
+                          :key="index"
                           class="manageRequestsSuperUser__actionSizer"
                           :data-label="label"
                           aria-hidden="true"
@@ -191,8 +191,8 @@
                     >
                       <span class="manageRequestsSuperUser__actionText">
                         <span
-                          v-for="label in actionLabels"
-                          :key="label"
+                          v-for="(label, index) in actionLabels"
+                          :key="index"
                           class="manageRequestsSuperUser__actionSizer"
                           :data-label="label"
                           aria-hidden="true"

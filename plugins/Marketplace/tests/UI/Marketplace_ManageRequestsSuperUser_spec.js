@@ -131,6 +131,27 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     expect(link.target).to.equal('_blank');
   });
 
+  it('should stack each row button over Decline beside the admin menu at a smaller window', async function () {
+    // the admin menu still shows at this width, leaving the table less room than the side-by-side layout needs
+    await page.webpage.setViewport({ width: 1000, height: 768 });
+    try {
+      const layout = await page.evaluate(() => {
+        const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
+        return {
+          menuShows: document.querySelector('#secondNavBar').getBoundingClientRect().width > 0,
+          flexDirection: getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList')).flexDirection,
+          scrolls: scroll.scrollWidth > scroll.clientWidth,
+        };
+      });
+
+      expect(layout.menuShows).to.equal(true);
+      expect(layout.flexDirection).to.equal('column-reverse');
+      expect(layout.scrolls).to.equal(false);
+    } finally {
+      await page.webpage.setViewport({ width: 1350, height: 768 });
+    }
+  });
+
   it('should ask for confirmation and an optional message before declining', async function () {
     await page.click('.manageRequestsSuperUser__decline');
     await page.waitForSelector('.modal.open', { visible: true });
