@@ -77,14 +77,23 @@ abstract class ReferenceType
     abstract public function getUrl(int $idSite, string $referenceId): string;
 
     /**
-     * Whether an email about the conversation may be sent to a user. Called while the comment's author is the current
-     * user, for users who have at least view access to the website, after {@see checkAccess()} passed for the
-     * author. Override it when an object is only visible to some of the users of a website.
+     * Whether an email about the conversation may be sent to a user: its excerpt, the object's title and a link. Called
+     * while the comment's author is the current user, for users who have at least view access to the website, after
+     * {@see checkAccess()} passed for the author. Every reference type states its policy: apply the same rules as the
+     * page that shows the object (return true when view access to the website is enough).
      *
      * @param string $login The user who would receive the email.
      */
-    public function isVisibleToUser(int $idSite, string $referenceId, string $login): bool
-    {
-        return true;
-    }
+    abstract public function isVisibleToUser(int $idSite, string $referenceId, string $login): bool;
+
+    /**
+     * Which of the given objects of the website still exist. Called in batches by a daily task that deletes the
+     * conversations about objects that no longer exist, as a safety net for objects deleted without posting the
+     * `Comments.deleteReferences` event. Return the ids of the objects that exist; soft-deleted objects (e.g. a goal
+     * marked as deleted) count as gone. No permission check: the task runs without a user.
+     *
+     * @param string[] $referenceIds At most a few hundred.
+     * @return string[] The ids of `$referenceIds` whose object exists.
+     */
+    abstract public function getExistingReferenceIds(int $idSite, array $referenceIds): array;
 }

@@ -36,9 +36,9 @@ class CommentFormatter
     private bool $isSuperUser;
 
     /**
-     * @var array<string, true>
+     * @var array<string, ?string> login => registration time of the users that exist
      */
-    private array $existingUsers;
+    private array $registrations;
 
     /**
      * @var array<string, mixed>
@@ -46,30 +46,34 @@ class CommentFormatter
     private array $mentionable;
 
     /**
-     * @param array<string, true> $existingUsers the logins that still exist
+     * @param array<string, ?string> $registrations login => registration time of the users that exist, see
+     *                                              {@see SiteUsers::registrations()}
      * @param array<string, mixed> $mentionable the users with access to the website, by login
      * @param string $siteTimezone dates are shown in the website's timezone
      */
-    public function __construct(ContentParser $parser, string $login, bool $isSuperUser, array $existingUsers, array $mentionable, string $siteTimezone = 'UTC')
+    public function __construct(ContentParser $parser, string $login, bool $isSuperUser, array $registrations, array $mentionable, string $siteTimezone = 'UTC')
     {
         $this->parser = $parser;
         $this->siteTimezone = $siteTimezone;
         $this->login = $login;
         $this->isSuperUser = $isSuperUser;
-        $this->existingUsers = $existingUsers;
+        $this->registrations = $registrations;
         $this->mentionable = $mentionable;
     }
 
     /**
      * @param array<string, mixed> $row a stored comment
-     * @param array<int, array<string, mixed>> $reactions its reactions, oldest first
+     * @param array<string, array{count: int, users: string[], reacted: bool}> $reactions its reactions by emoji, see
+     *                                                                              {@see ReactionDao::getSummaries()}
      * @return array<string, mixed>
      */
     public function format(array $row, array $reactions): array
     {
         $isDeleted = !empty($row['deleted_at']);
         $author = (string) $row['login'];
-        $authorExists = $author !== '' && isset($this->existingUsers[$author]);
+        $createdAt = (string) $row['created_at'];
+        // the account that has the login now wrote it (not a deleted user whose login was created again)
+        $authorExists = SiteUsers::isSameAccount($this->registrations, $author, $createdAt);
         $isOwn = $authorExists && $author === $this->login;
 
         $comment = [
@@ -98,8 +102,10 @@ class CommentFormatter
         }
 
         $content = (string) $row['content'];
-        $comment['contentParts'] = $this->parser->render($content, function (string $login): bool {
-            return isset($this->mentionable[$login]);
+        $comment['contentParts'] = $this->parser->render($content, function (string $login) use ($createdAt): bool {
+            // a mention of a deleted user whose login was created again later is plain text
+            return isset($this->mentionable[$login])
+                && ($this->mentionable[$login]['registered'] === null || $this->mentionable[$login]['registered'] <= $createdAt);
         });
         if ($isOwn) {
             // what the author edits: mentions as they type them
@@ -145,32 +151,27 @@ class CommentFormatter
     }
 
     /**
-     * @param array<int, array<string, mixed>> $rows
+     * In the order of {@see Reactions::EMOJI}: count, whether the current user reacted, and up to
+     * {@see Dao\ReactionDao::ROSTER_SIZE} names with the number of others.
+     *
+     * @param array<string, array{count: int, users: string[], reacted: bool}> $summaries
      * @return array<int, array<string, mixed>>
      */
-    private function reactions(array $rows): array
+    private function reactions(array $summaries): array
     {
-        $byCode = [];
-        foreach ($rows as $row) {
-            $code = (string) $row['emoji'];
-            $login = (string) $row['login'];
-            if (!Reactions::isValid($code) || !isset($this->existingUsers[$login])) {
-                continue;
-            }
-            $byCode[$code][] = $login;
-        }
-
         $reactions = [];
         foreach (Reactions::EMOJI as $code => $emoji) {
-            if (empty($byCode[$code])) {
+            if (empty($summaries[$code]['count'])) {
                 continue;
             }
+            $summary = $summaries[$code];
             $reactions[] = [
                 'code' => $code,
                 'emoji' => $emoji,
-                'count' => count($byCode[$code]),
-                'reacted' => in_array($this->login, $byCode[$code], true),
-                'users' => $byCode[$code],
+                'count' => $summary['count'],
+                'reacted' => $summary['reacted'],
+                'users' => $summary['users'],
+                'others' => max(0, $summary['count'] - count($summary['users'])),
             ];
         }
 

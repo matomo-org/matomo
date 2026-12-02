@@ -13,6 +13,7 @@ namespace Piwik\Plugins\Comments\Embeds;
 
 use Piwik\API\Request;
 use Piwik\Container\StaticContainer;
+use Piwik\Piwik;
 use Piwik\Translation\Translator;
 
 /**
@@ -37,8 +38,9 @@ class ReportCatalog
      */
     public function getReports(int $idSite, string $period, string $date): array
     {
-        // the names are translated: one entry per language (emails are written in each recipient's language)
-        $key = $idSite . '|' . $period . '|' . $date . '|' . StaticContainer::get(Translator::class)->getCurrentLanguage();
+        // what a user may see is read with their permissions, and names are translated: one entry per user and language
+        // (a bulk request can run sub-requests as different users)
+        $key = $idSite . '|' . $period . '|' . $date . '|' . Piwik::getCurrentUserLogin() . '|' . StaticContainer::get(Translator::class)->getCurrentLanguage();
         if (!isset($this->cache[$key])) {
             $reports = Request::processRequest('API.getReportMetadata', [
                 'idSite' => $idSite,

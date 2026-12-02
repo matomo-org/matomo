@@ -24,6 +24,11 @@ class CommentDao
 {
     public const TABLE = 'comment';
 
+    /**
+     * Rows read or changed per statement by the clean-ups and bulk deletes.
+     */
+    public const BATCH_SIZE = 500;
+
     private const COLUMNS = 'idcomment, idsite, reference_type, reference_id, parent_id, login, content, embeds, created_at, updated_at, deleted_at';
 
     public function install(): void
@@ -34,7 +39,7 @@ class CommentDao
             `reference_type` VARCHAR(50) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
             `reference_id` VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
             `parent_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-            `login` VARCHAR(100) NOT NULL,
+            `login` " . LoginColumn::definition() . " NOT NULL,
             `content` TEXT NOT NULL,
             `embeds` TEXT NULL DEFAULT NULL,
             `created_at` DATETIME NOT NULL,
@@ -42,7 +47,8 @@ class CommentDao
             `deleted_at` DATETIME NULL DEFAULT NULL,
             PRIMARY KEY (`idcomment`),
             INDEX `index_reference` (`idsite`, `reference_type`, `reference_id`, `idcomment`),
-            INDEX `index_parent` (`parent_id`)
+            INDEX `index_parent` (`parent_id`),
+            INDEX `index_login` (`login`)
         ");
     }
 
@@ -69,6 +75,22 @@ class CommentDao
     {
         $row = Db::fetchRow(
             'SELECT ' . self::COLUMNS . ' FROM ' . $this->table() . ' WHERE idcomment = ? AND idsite = ?',
+            [$idComment, $idSite]
+        );
+
+        return empty($row) ? null : $row;
+    }
+
+    /**
+     * The comment, locked until the end of the current transaction, so concurrent edits of it run one after the other
+     * and each sees the text the previous one saved.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getForUpdate(int $idSite, int $idComment): ?array
+    {
+        $row = Db::fetchRow(
+            'SELECT ' . self::COLUMNS . ' FROM ' . $this->table() . ' WHERE idcomment = ? AND idsite = ? FOR UPDATE',
             [$idComment, $idSite]
         );
 
@@ -181,15 +203,135 @@ class CommentDao
     }
 
     /**
-     * Applies the deletions that happened while the plugin was deactivated (it then gets no events): comments of
-     * deleted websites go, comments of deleted users lose their login. A user registered after a comment was written
-     * can't be its author: the login was deleted and created again meanwhile.
+     * Applies, in batches, the deletions that the plugin's event handlers missed (the plugin was deactivated, MySQL
+     * restarted, the request died, or another handler failed): comments of deleted websites go, comments of deleted
+     * users lose their login. A user registered after a comment was written can't be its author: the login was
+     * deleted and created again meanwhile. Idempotent, keeps no state.
+     *
+     * @return int the number of comments deleted or changed
      */
-    public function cleanUpDeletedSitesAndUsers(): void
+    public function cleanUpDeletedSitesAndUsers(): int
     {
-        Db::query('DELETE c FROM ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = c.idsite WHERE s.idsite IS NULL');
-        Db::query('UPDATE ' . $this->table() . ' c LEFT JOIN ' . Common::prefixTable('user') . " u ON u.login = c.login SET c.login = ''
-                    WHERE c.login <> '' AND (u.login IS NULL OR u.date_registered > c.created_at)");
+        $table = $this->table();
+        $changed = 0;
+
+        $ofDeletedSites = 'SELECT c.idcomment FROM ' . $table . ' c LEFT JOIN ' . Common::prefixTable('site') . ' s ON s.idsite = c.idsite
+                            WHERE s.idsite IS NULL LIMIT ' . self::BATCH_SIZE;
+        while ($ids = $this->ids($ofDeletedSites)) {
+            $changed += Db::query('DELETE FROM ' . $table . ' WHERE idcomment IN (' . implode(',', $ids) . ')')->rowCount();
+            if (count($ids) < self::BATCH_SIZE) {
+                break;
+            }
+        }
+
+        $ofDeletedUsers = 'SELECT c.idcomment FROM ' . $table . ' c LEFT JOIN ' . Common::prefixTable('user') . " u ON u.login = c.login
+                            WHERE c.login <> '' AND (u.login IS NULL OR u.date_registered > c.created_at) LIMIT " . self::BATCH_SIZE;
+        while ($ids = $this->ids($ofDeletedUsers)) {
+            $changed += Db::query('UPDATE ' . $table . " SET login = '' WHERE idcomment IN (" . implode(',', $ids) . ')')->rowCount();
+            if (count($ids) < self::BATCH_SIZE) {
+                break;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * The ids of the comments (deleted or not) of these conversations, at most `$limit`.
+     *
+     * @param string[] $referenceIds
+     * @return int[]
+     */
+    public function getIdsOfReferences(int $idSite, string $referenceType, array $referenceIds, int $limit = self::BATCH_SIZE): array
+    {
+        if (empty($referenceIds)) {
+            return [];
+        }
+        $referenceIds = array_values(array_map('strval', $referenceIds));
+
+        return array_map('intval', array_column(Db::fetchAll(
+            'SELECT idcomment FROM ' . $this->table() . '
+              WHERE idsite = ? AND reference_type = ? AND reference_id IN (' . Common::getSqlStringFieldsArray($referenceIds) . ')
+              LIMIT ' . (int) $limit,
+            array_merge([$idSite, $referenceType], $referenceIds)
+        ), 'idcomment'));
+    }
+
+    /**
+     * @param int[] $idComments
+     */
+    public function deleteByIds(array $idComments): int
+    {
+        if (empty($idComments)) {
+            return 0;
+        }
+
+        return Db::query('DELETE FROM ' . $this->table() . ' WHERE idcomment IN (' . implode(',', array_map('intval', $idComments)) . ')')->rowCount();
+    }
+
+    /**
+     * One batch of the conversations of a reference type that have comments, in a stable order: website and
+     * reference id after the given position.
+     *
+     * @return array<int, array{idsite: int, reference_id: string}>
+     */
+    public function getReferencesAfter(string $referenceType, int $afterIdSite, string $afterReferenceId, int $limit = self::BATCH_SIZE): array
+    {
+        $rows = Db::fetchAll(
+            'SELECT DISTINCT idsite, reference_id FROM ' . $this->table() . '
+              WHERE reference_type = ? AND (idsite > ? OR (idsite = ? AND reference_id > ?))
+              ORDER BY idsite ASC, reference_id ASC
+              LIMIT ' . (int) $limit,
+            [$referenceType, $afterIdSite, $afterIdSite, $afterReferenceId]
+        );
+
+        return array_map(static fn ($row) => ['idsite' => (int) $row['idsite'], 'reference_id' => (string) $row['reference_id']], $rows);
+    }
+
+    /**
+     * Where a top-level comment is listed: the number of listed top-level comments before it in the order (`asc` or
+     * `desc`), counted as {@see getTopLevelPage()} lists them.
+     */
+    public function countTopLevelBefore(int $idSite, string $referenceType, string $referenceId, int $idComment, string $order): int
+    {
+        $table = $this->table();
+
+        return (int) Db::fetchOne(
+            'SELECT COUNT(*) FROM ' . $table . ' c
+              WHERE c.idsite = ? AND c.reference_type = ? AND c.reference_id = ? AND c.parent_id IS NULL
+                AND c.idcomment ' . ($order === 'asc' ? '<' : '>') . ' ?
+                AND (c.deleted_at IS NULL OR EXISTS (
+                    SELECT 1 FROM ' . $table . ' r WHERE r.parent_id = c.idcomment AND r.deleted_at IS NULL
+                ))',
+            [$idSite, $referenceType, $referenceId, $idComment]
+        );
+    }
+
+    /**
+     * The id of the listed top-level comment at a position in the order (0 = first), or 0.
+     */
+    public function getTopLevelIdAt(int $idSite, string $referenceType, string $referenceId, int $position, string $order): int
+    {
+        $table = $this->table();
+
+        return (int) Db::fetchOne(
+            'SELECT c.idcomment FROM ' . $table . ' c
+              WHERE c.idsite = ? AND c.reference_type = ? AND c.reference_id = ? AND c.parent_id IS NULL
+                AND (c.deleted_at IS NULL OR EXISTS (
+                    SELECT 1 FROM ' . $table . ' r WHERE r.parent_id = c.idcomment AND r.deleted_at IS NULL
+                ))
+              ORDER BY c.idcomment ' . ($order === 'asc' ? 'ASC' : 'DESC') . '
+              LIMIT ' . max(0, $position) . ', 1',
+            [$idSite, $referenceType, $referenceId]
+        );
+    }
+
+    /**
+     * @return int[]
+     */
+    private function ids(string $select): array
+    {
+        return array_map('intval', array_column(Db::fetchAll($select), 'idcomment'));
     }
 
     private function table(): string

@@ -52,6 +52,7 @@ Any obvious campaigns targeting Switzerland, </text>
 						<row>ben.miller</row>
 						<row>carla.rossi</row>
 					</users>
+					<others>0</others>
 				</row>
 				<row>
 					<code>smile</code>
@@ -61,6 +62,7 @@ Any obvious campaigns targeting Switzerland, </text>
 					<users>
 						<row>superUserLogin</row>
 					</users>
+					<others>0</others>
 				</row>
 			</reactions>
 			<replies>

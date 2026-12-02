@@ -179,6 +179,9 @@ export default defineComponent({
       required: true,
     },
   },
+  // a preview tells which input it shows and whether that input can be shown (the picker only
+  // attaches what was previewed successfully)
+  emits: ['previewed'],
   components: {
     ActivityIndicator,
     Sparkline,
@@ -241,16 +244,23 @@ export default defineComponent({
       this.requestCounter += 1;
       const request = this.requestCounter;
       this.isLoading = true;
+      const previewKey = this.preview ? JSON.stringify(this.preview) : '';
       const fetched = this.preview
         ? fetchEmbedPreview(this.siteId, this.preview)
         : fetchEmbed(this.siteId, this.commentId, this.index);
       fetched.then((data) => {
         if (request === this.requestCounter) {
           this.data = data;
+          if (previewKey) {
+            this.$emit('previewed', { key: previewKey, available: !!data.available });
+          }
         }
       }).catch(() => {
         if (request === this.requestCounter) {
           this.data = { available: false };
+          if (previewKey) {
+            this.$emit('previewed', { key: previewKey, available: false });
+          }
         }
       }).finally(() => {
         if (request === this.requestCounter) {

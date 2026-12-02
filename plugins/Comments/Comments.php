@@ -31,6 +31,7 @@ class Comments extends \Piwik\Plugin
             'SitesManager.deleteSite.end' => 'onSiteDeleted',
             'UsersManager.deleteUser' => 'onUserDeleted',
             'Db.getTablesInstalled' => 'getTablesInstalled',
+            'Comments.deleteReferences' => 'onReferencesDeleted',
         ];
     }
 
@@ -43,7 +44,8 @@ class Comments extends \Piwik\Plugin
 
     /**
      * While deactivated the plugin got no events: apply the website and user deletions that happened meanwhile, so a
-     * user created later with a deleted user's login doesn't become the author of their comments.
+     * user created later with a deleted user's login doesn't become the author of their comments. The daily task does
+     * the same (see Tasks).
      */
     public function activate()
     {
@@ -95,6 +97,30 @@ class Comments extends \Piwik\Plugin
         StaticContainer::get(ReactionDao::class)->deleteUser($login);
         StaticContainer::get(WatchDao::class)->deleteUser($login);
         StaticContainer::get(CommentDao::class)->anonymiseAuthor($login);
+    }
+
+    /**
+     * Deletes the conversations about objects that were deleted. Plugins post this event whenever they delete objects
+     * users can comment on; they need no dependency on the Comments plugin, and while it is deactivated the event
+     * does nothing (a daily task then catches up through {@see ReferenceType::getExistingReferenceIds()}).
+     *
+     * Comments, reactions and watches are deleted in batches; no emails are sent. Websites and users don't need it:
+     * the Comments plugin handles their deletion itself.
+     *
+     * **Example**
+     *
+     *     Piwik::postEvent('Comments.deleteReferences', [$idSite, 'goal', [(string) $idGoal]]);
+     *
+     * @param int $idSite The website of the deleted objects.
+     * @param string $referenceType The id of the reference type, e.g. `opportunity`.
+     * @param array $referenceIds The ids of the deleted objects.
+     */
+    public function onReferencesDeleted($idSite, $referenceType, $referenceIds): void
+    {
+        if (!is_array($referenceIds) || empty($referenceIds)) {
+            return;
+        }
+        StaticContainer::get(CommentService::class)->deleteReferences((int) $idSite, (string) $referenceType, $referenceIds);
     }
 
     /**

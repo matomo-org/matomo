@@ -88,6 +88,12 @@ class CommentsUiFixture extends Fixture
             $model->deleteUserAccess($login, [$this->idSite]);
             $model->addUserAccess($login, $role, [$this->idSite]);
         }
+        // the super user is created when the tests start: registered before the conversation, or it would be a deleted
+        // account with the same login (see SiteUsers::isSameAccount())
+        Db::query(
+            'UPDATE ' . Common::prefixTable('user') . ' SET date_registered = ? WHERE login = ?',
+            ['2026-01-01 00:00:00', self::ADMIN_USER_LOGIN]
+        );
     }
 
     private function createConversation(): void

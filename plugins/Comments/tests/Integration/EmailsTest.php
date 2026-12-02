@@ -159,14 +159,15 @@ class EmailsTest extends CommentsTestCase
 
         $mails = $this->sentMails();
         $this->assertSame(['view1@example.invalid', 'admin1@example.invalid'], array_column($mails, 'to'));
-        // the Comments texts come in German from Weblate (English until then); the date shows the language is used
-        $this->assertStringContainsString('Mai 2026]', $mails[0]['text']);
-        $this->assertStringContainsString('May 2026]', $mails[1]['text']);
+        // each email is written in its recipient's language (the Comments texts come in German from Weblate)
+        $this->assertSame(['de', 'en'], $this->mailLanguages);
+        // attached reports are never named in emails (B2), so no date either
+        $this->assertStringContainsString('[Attached report]', $mails[0]['text']);
         // the author's language is restored afterwards
         $this->assertSame('en', \Piwik\Container\StaticContainer::get(\Piwik\Translation\Translator::class)->getCurrentLanguage());
     }
 
-    public function testTheExcerptIsShortAndListsAttachedReports(): void
+    public function testTheExcerptIsShortAndCountsAttachedReportsWithoutNamingThem(): void
     {
         $this->as('write1');
         $this->addComment('@view1 ' . str_repeat('lorem ipsum ', 100), 'obj-1', 0, 1, [[
@@ -176,7 +177,8 @@ class EmailsTest extends CommentsTestCase
         $text = $this->sentMails()[0]['text'];
         $this->assertStringContainsString('  @view1 lorem ipsum', $text);
         $this->assertStringContainsString('…', $text);
-        $this->assertStringContainsString('[Report: Visits Summary, ', $text);
+        $this->assertStringContainsString('[Attached report]', $text);
+        $this->assertStringNotContainsString('Visits Summary', $text);
         $this->assertStringNotContainsString(str_repeat('lorem ipsum ', 60), $text);
     }
 

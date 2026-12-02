@@ -396,6 +396,10 @@ export default defineComponent({
       return REACTION_NAMES[code] ? translate(REACTION_NAMES[code]) : code;
     },
     reactedBy(reaction: Reaction): string {
+      // at most 10 names are sent, the others are counted
+      if (reaction.others > 0) {
+        return translate('Comments_ReactedByAndOthers', reaction.users.join(', '), `${reaction.others}`);
+      }
       return translate('Comments_ReactedBy', reaction.users.join(', '));
     },
     reactionLabel(reaction: Reaction): string {
@@ -403,7 +407,9 @@ export default defineComponent({
         'Comments_ReactionLabel',
         this.reactionName(reaction.code),
         `${reaction.count}`,
-        reaction.users.join(', '),
+        reaction.others > 0
+          ? translate('Comments_AndOthers', reaction.users.join(', '), `${reaction.others}`)
+          : reaction.users.join(', '),
       );
     },
     focus() {

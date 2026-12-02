@@ -70,27 +70,6 @@ class EmbedRenderer
     }
 
     /**
-     * A short description for emails: the report's name and the date range, or null when the report is not
-     * available to the current user.
-     *
-     * @param array<string, mixed> $embed
-     * @return array{report: string, period: string}|null
-     */
-    public function describeForText(int $idSite, array $embed): ?array
-    {
-        try {
-            $report = $this->findReport($idSite, $embed);
-            if ($report === null) {
-                return null;
-            }
-
-            return ['report' => (string) $report['name'], 'period' => $this->periodLabel($idSite, $embed)];
-        } catch (\Throwable $e) {
-            return null;
-        }
-    }
-
-    /**
      * @param array<string, mixed> $embed
      * @return array<string, mixed>|null
      */
@@ -198,9 +177,7 @@ class EmbedRenderer
     private function fetch(int $idSite, array $embed, string $period, string $date, array $extra)
     {
         $parameters = is_array($embed['parameters'] ?? null) ? $embed['parameters'] : [];
-        // the report request inside API.getProcessedReport reads the current request's parameters: the stored segment
-        // (also when empty) must win over a segment of the page the comment is viewed on
-        $processed = Context::executeWithQueryParameters(['segment' => (string) $embed['segment']], static fn () => Request::processRequest('API.getProcessedReport', array_merge($parameters, [
+        $processed = $this->withOwnSegment((string) $embed['segment'], static fn () => Request::processRequest('API.getProcessedReport', array_merge($parameters, [
             'idSite' => $idSite,
             'period' => $period,
             'date' => $date,
@@ -216,6 +193,37 @@ class EmbedRenderer
         $data = is_array($processed) ? ($processed['reportData'] ?? null) : null;
 
         return $data instanceof DataTable\DataTableInterface ? $data : null;
+    }
+
+    /**
+     * Runs a report request with the embed's own segment, also when it is empty (all visits). The report request inside
+     * API.getProcessedReport fills in missing parameters from the current HTTP request: from `$_GET` and `$_POST`, and
+     * the segment from the raw query string. A segment of the page the comment is viewed on must not leak into the
+     * embed, so both are set for the call and restored afterwards.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    private function withOwnSegment(string $segment, callable $callback)
+    {
+        $hadQueryString = array_key_exists('QUERY_STRING', $_SERVER);
+        $queryString = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        if ($queryString !== '') {
+            parse_str($queryString, $query);
+            unset($query['segment']);
+            $_SERVER['QUERY_STRING'] = http_build_query($query);
+        }
+
+        try {
+            return Context::executeWithQueryParameters(['segment' => $segment], $callback);
+        } finally {
+            if ($hadQueryString) {
+                $_SERVER['QUERY_STRING'] = $queryString;
+            } else {
+                unset($_SERVER['QUERY_STRING']);
+            }
+        }
     }
 
     /**

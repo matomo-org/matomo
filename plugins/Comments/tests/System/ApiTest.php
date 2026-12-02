@@ -85,6 +85,15 @@ class ApiTest extends SystemTestCase
                 'otherRequestParameters' => ['idComment' => CommentsUiFixture::COMMENT_WITH_EMBEDS, 'index' => 2],
                 'testSuffix' => 'unavailable',
             ]],
+            // a link to a reply: its top-level comment and the page that lists it (B9)
+            ['Comments.getCommentLocation', $base + [
+                'otherRequestParameters' => $reference + ['idComment' => 5],
+                'testSuffix' => 'reply',
+            ]],
+            ['Comments.getCommentLocation', $base + [
+                'otherRequestParameters' => $reference + ['idComment' => 999],
+                'testSuffix' => 'unknown',
+            ]],
         ];
     }
 

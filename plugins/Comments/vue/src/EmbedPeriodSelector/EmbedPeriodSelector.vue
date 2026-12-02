@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, PropType } from 'vue';
 import {
   DateRangePicker,
   ExpandOnClick,
@@ -130,6 +130,11 @@ export default defineComponent({
     date: {
       type: String,
       required: true,
+    },
+    // the periods enabled in Matomo's UI (config `enabled_periods_UI`)
+    allowedPeriods: {
+      type: Array as PropType<string[]>,
+      default: () => ['day', 'week', 'month', 'year', 'range'],
     },
   },
   emits: ['change'],
@@ -166,7 +171,9 @@ export default defineComponent({
       }
     },
     periods(): { key: string, value: string }[] {
-      return ['day', 'week', 'month', 'year', 'range'].map((period) => ({
+      return ['day', 'week', 'month', 'year', 'range'].filter(
+        (period) => this.allowedPeriods.indexOf(period) !== -1,
+      ).map((period) => ({
         key: period,
         value: ucfirst(Periods.get(period).getDisplayText()),
       }));

@@ -25,20 +25,25 @@ class SiteUsers
     private const ROLES = ['view', 'write', 'admin'];
 
     /**
-     * @var array<int, array<string, array{login: string, email: string}>>
+     * @var array<int, array<string, array{login: string, email: string, registered: ?string}>>
      */
     private array $withAccess = [];
 
     /**
-     * The users with at least view access to the website, by login, with their email (never sent to the browser).
+     * The users with at least view access to the website, by login, with their email (never sent to the browser) and
+     * the time they registered (see {@see isSameAccount()}).
      *
-     * @return array<string, array{login: string, email: string}>
+     * The access table is Matomo's record of other users' access (UsersManager reads it too): the
+     * `Access.modifyUserAccess` event only changes the access of the current request's user (a demo site, a token's
+     * scope), not the lasting access of another user.
+     *
+     * @return array<string, array{login: string, email: string, registered: ?string}>
      */
     public function withAccess(int $idSite): array
     {
         if (!isset($this->withAccess[$idSite])) {
             $rows = Db::fetchAll(
-                'SELECT u.login, u.email FROM ' . Common::prefixTable('user') . ' u
+                'SELECT u.login, u.email, u.date_registered FROM ' . Common::prefixTable('user') . ' u
                   WHERE u.login <> ? AND u.invite_token IS NULL
                     AND (u.superuser_access = 1 OR EXISTS (
                         SELECT 1 FROM ' . Common::prefixTable('access') . ' a
@@ -50,7 +55,11 @@ class SiteUsers
 
             $users = [];
             foreach ($rows as $row) {
-                $users[(string) $row['login']] = ['login' => (string) $row['login'], 'email' => (string) $row['email']];
+                $users[(string) $row['login']] = [
+                    'login' => (string) $row['login'],
+                    'email' => (string) $row['email'],
+                    'registered' => empty($row['date_registered']) ? null : (string) $row['date_registered'],
+                ];
             }
             $this->withAccess[$idSite] = $users;
         }
@@ -84,24 +93,49 @@ class SiteUsers
     }
 
     /**
-     * Which of the logins still exist (deleted users are shown as "Deleted user").
+     * When the accounts behind the logins were registered, for the users that exist (one query). Deleted users are
+     * missing.
      *
-     * @param string[] $logins
-     * @return array<string, true>
+     * @param array<string|int, mixed> $logins the logins, as values or as keys (`$keys = true`)
+     * @return array<string, ?string> login => registration time (null when unknown)
      */
-    public function existing(array $logins): array
+    public function registrations(array $logins, bool $keys = false): array
     {
+        $logins = $keys ? array_map('strval', array_keys($logins)) : array_map('strval', $logins);
         $logins = array_values(array_unique(array_filter($logins, static fn ($login) => $login !== '')));
         if (empty($logins)) {
             return [];
         }
 
         $rows = Db::fetchAll(
-            'SELECT login FROM ' . Common::prefixTable('user') . ' WHERE login IN (' . Common::getSqlStringFieldsArray($logins) . ')',
+            'SELECT login, date_registered FROM ' . Common::prefixTable('user') . ' WHERE login IN (' . Common::getSqlStringFieldsArray($logins) . ')',
             $logins
         );
 
-        return array_fill_keys(array_map('strval', array_column($rows, 'login')), true);
+        $registrations = [];
+        foreach ($rows as $row) {
+            $registrations[(string) $row['login']] = empty($row['date_registered']) ? null : (string) $row['date_registered'];
+        }
+
+        return $registrations;
+    }
+
+    /**
+     * Whether a login stored at `$storedAt` (a comment, reaction, watch or mention) belongs to the account that has the
+     * login now: the user exists and registered no later. A user deleted and created again later with the same login
+     * is another person: they are not the author, don't inherit reactions, watches or mentions, and get no emails for
+     * them.
+     *
+     * @param array<string, ?string> $registrations as returned by {@see registrations()}
+     */
+    public static function isSameAccount(array $registrations, string $login, string $storedAt): bool
+    {
+        if ($login === '' || !array_key_exists($login, $registrations)) {
+            return false;
+        }
+        $registered = $registrations[$login];
+
+        return $registered === null || $registered <= $storedAt;
     }
 
     /**

@@ -40,6 +40,11 @@ abstract class CommentsTestCase extends IntegrationTestCase
 
     protected bool $failMails = false;
 
+    /**
+     * @var string[] the language the translator used for each captured email
+     */
+    protected array $mailLanguages = [];
+
     protected API $api;
 
     public function setUp(): void
@@ -64,6 +69,7 @@ abstract class CommentsTestCase extends IntegrationTestCase
         $model->addUserAccess('anonymous', 'view', [1]);
 
         $this->mails = [];
+        $this->mailLanguages = [];
         $this->failMails = false;
         StaticContainer::get(ReferenceTypes::class)->reset();
         $this->api = API::getInstance();
@@ -145,6 +151,7 @@ abstract class CommentsTestCase extends IntegrationTestCase
                     }
                     $mail->preSend();
                     $this->mails[] = $mail;
+                    $this->mailLanguages[] = StaticContainer::get(\Piwik\Translation\Translator::class)->getCurrentLanguage();
                 })],
             ]),
         ];

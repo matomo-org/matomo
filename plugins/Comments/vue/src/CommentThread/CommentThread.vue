@@ -62,18 +62,20 @@
       </header>
 
       <div
-        v-if="isLoading"
+        v-if="isLoading && !thread"
         class="commentThread__loading"
       >
         <ActivityIndicator :loading="true" />
       </div>
 
+      <!-- a failed (re)load is shown here; what is loaded and what is being typed stay -->
       <div
-        v-else-if="loadError"
+        v-if="loadError"
         class="commentThread__error"
+        role="alert"
       >
         <Alert severity="danger">
-          {{ loadError }}
+          {{ thread ? translate('Comments_RefreshFailed', loadError) : loadError }}
           <button
             type="button"
             class="btn-flat commentThread__retry"
@@ -82,7 +84,18 @@
         </Alert>
       </div>
 
-      <template v-else-if="thread">
+      <template v-if="thread">
+        <div
+          v-if="startsLater"
+          class="commentThread__earlier"
+        >
+          <button
+            type="button"
+            class="btn-flat commentThread__showEarlier"
+            @click="load()"
+          >{{ translate('Comments_ShowEarlierComments') }}</button>
+        </div>
+
         <p
           v-if="!thread.comments.length"
           class="commentThread__empty"
@@ -136,6 +149,7 @@
                 <CommentComposer
                   :key="replyTo.key"
                   mode="reply"
+                  :draft-key="replyDraftKey"
                   :reference="reference"
                   :initial-text="replyTo.prefill"
                   :initial-mentions="replyTo.mentions"
@@ -176,6 +190,7 @@
           <CommentComposer
             ref="composer"
             mode="comment"
+            :draft-key="newDraftKey"
             :reference="reference"
             :embed-defaults="embedDefaults"
             :submit="postComment"
@@ -202,9 +217,11 @@ import CommentComposer from '../CommentComposer/CommentComposer.vue';
 import {
   addComment,
   errorMessage,
+  fetchCommentLocation,
   fetchThread,
   setWatching,
 } from '../api';
+import { draftKey } from '../drafts';
 import {
   Comment,
   EmbedDefaults,
@@ -215,8 +232,24 @@ import {
 } from '../types';
 
 // how many further pages are read to reach a comment a link points to
-const MAX_PAGES_FOR_DEEP_LINK = 10;
 const HIGHLIGHT_MS = 3000;
+
+/**
+ * Comments of loaded pages and comments posted meanwhile, each once, in the order of the sort
+ * (comment ids grow with time). A posted comment may belong to a page not loaded yet: it is shown
+ * where it belongs, and the page doesn't repeat it when it comes.
+ */
+export function mergeComments(current: Comment[], incoming: Comment[], sort: string): Comment[] {
+  const byId = new Map<number, Comment>();
+  current.forEach((comment) => byId.set(comment.id, comment));
+  incoming.forEach((comment) => {
+    if (!byId.has(comment.id)) {
+      byId.set(comment.id, comment);
+    }
+  });
+
+  return Array.from(byId.values()).sort((a, b) => (sort === 'newest' ? b.id - a.id : a.id - b.id));
+}
 
 export interface ReplyTarget {
   threadId: number;
@@ -240,6 +273,10 @@ export interface ThreadState {
   replyCounter: number;
   // increases with each (re)load: responses of an older load are ignored
   loadGeneration: number;
+  // the list starts after the first page (a link opened a comment further down)
+  startsLater: boolean;
+  // the linked comment was shown (a link is followed once)
+  linkHandled: boolean;
 }
 
 let threadCounter = 0;
@@ -294,18 +331,22 @@ export default defineComponent({
       items: {},
       replyCounter: threadCounter * 1000,
       loadGeneration: 0,
+      startsLater: false,
+      linkHandled: false,
     };
   },
   created() {
     if (this.isLoggedIn) {
-      this.load().then(() => this.showLinkedComment());
+      this.load();
     }
   },
   watch: {
     reference(newValue: ThreadReference, oldValue: ThreadReference) {
       if (JSON.stringify(newValue) !== JSON.stringify(oldValue)) {
+        // another object: its own list (what was typed for this one stays in drafts.ts)
         this.thread = null;
         this.replyTo = null;
+        this.linkHandled = false;
         this.load();
       }
     },
@@ -317,6 +358,15 @@ export default defineComponent({
         referenceType: this.referenceType,
         referenceId: `${this.referenceId}`,
       };
+    },
+    referenceKey(): string {
+      return JSON.stringify(this.reference);
+    },
+    newDraftKey(): string {
+      return draftKey(this.reference, 'new');
+    },
+    replyDraftKey(): string {
+      return this.replyTo ? draftKey(this.reference, `reply-${this.replyTo.idParent}`) : '';
     },
     isLoggedIn(): boolean {
       const login = `${Matomo.userLogin || ''}`;
@@ -366,14 +416,20 @@ export default defineComponent({
     load(): Promise<void> {
       this.loadGeneration += 1;
       const generation = this.loadGeneration;
-      this.isLoading = !this.thread;
+      const { referenceKey } = this;
+      this.isLoading = true;
       this.loadError = '';
       return fetchThread(this.reference, this.sort).then((thread) => {
-        if (generation === this.loadGeneration) {
-          this.thread = thread;
+        if (generation !== this.loadGeneration || referenceKey !== this.referenceKey) {
+          return;
         }
+        this.thread = thread;
+        this.startsLater = false;
+        // also after a retry: the link is followed once the thread could be loaded
+        this.showLinkedComment();
       }).catch((error) => {
         if (generation === this.loadGeneration) {
+          // the loaded comments (if any) and the composers stay, with their drafts
           this.loadError = errorMessage(error);
         }
       }).finally(() => {
@@ -389,12 +445,14 @@ export default defineComponent({
       }
       this.isLoadingMore = true;
       const generation = this.loadGeneration;
+      const { referenceKey } = this;
       return fetchThread(this.reference, this.sort, thread.nextCursor).then((next) => {
-        if (generation !== this.loadGeneration) {
+        if (generation !== this.loadGeneration || referenceKey !== this.referenceKey
+          || this.thread !== thread) {
           return;
         }
-        const known = new Set(thread.comments.map((comment) => comment.id));
-        thread.comments.push(...next.comments.filter((comment) => !known.has(comment.id)));
+        // the cursor follows the server's pages; comments posted meanwhile keep their place
+        thread.comments = mergeComments(thread.comments, next.comments, this.sort);
         thread.hasMore = next.hasMore;
         thread.nextCursor = next.nextCursor;
         thread.total = next.total;
@@ -406,7 +464,8 @@ export default defineComponent({
     },
     changeSort(sort: string) {
       this.sort = sort === 'newest' ? 'newest' : 'oldest';
-      this.replyTo = null;
+      // the reply being written stays open (and its text in drafts.ts if its comment moves to
+      // another page)
       this.load();
     },
     linkedCommentId(): number|null {
@@ -424,18 +483,33 @@ export default defineComponent({
     },
     async showLinkedComment() {
       const id = this.linkedCommentId();
-      if (!id || !this.thread) {
+      if (!id || !this.thread || this.linkHandled) {
         return;
-      }
-      let pages = 0;
-      while (!this.contains(id) && this.thread.hasMore && pages < MAX_PAGES_FOR_DEEP_LINK) {
-        // eslint-disable-next-line no-await-in-loop
-        await this.loadMore();
-        pages += 1;
       }
       if (!this.contains(id)) {
-        return;
+        // further down: load the page that lists it directly, however far it is
+        const generation = this.loadGeneration;
+        const { referenceKey } = this;
+        try {
+          const location = await fetchCommentLocation(this.reference, id, this.sort);
+          if (!location.found || generation !== this.loadGeneration
+            || referenceKey !== this.referenceKey) {
+            return;
+          }
+          const page = await fetchThread(this.reference, this.sort, location.after || 0);
+          if (generation !== this.loadGeneration || referenceKey !== this.referenceKey) {
+            return;
+          }
+          this.thread = page;
+          this.startsLater = (location.after || 0) > 0;
+        } catch (e) {
+          return;
+        }
+        if (!this.contains(id)) {
+          return;
+        }
       }
+      this.linkHandled = true;
       this.$nextTick(() => {
         const element = document.getElementById(`comment-${id}`);
         if (element) {
@@ -458,9 +532,10 @@ export default defineComponent({
         return;
       }
       const watching = !this.thread.watching;
+      const { referenceKey } = this;
       this.isChangingWatch = true;
       setWatching(this.reference, watching).then(() => {
-        if (this.thread) {
+        if (this.thread && referenceKey === this.referenceKey) {
           this.thread.watching = watching;
         }
         NotificationsStore.show({
@@ -478,18 +553,15 @@ export default defineComponent({
       });
     },
     postComment(text: string, embeds: EmbedInput[]): Promise<void> {
+      const { referenceKey } = this;
       return addComment(this.reference, text, 0, embeds).then((result) => {
         const { thread } = this;
-        if (!thread) {
+        if (!thread || referenceKey !== this.referenceKey) {
           return;
         }
         thread.total += 1;
-        // shown right away, also when older pages are not loaded yet (loading them later skips it)
-        if (this.sort === 'newest') {
-          thread.comments.unshift(result.comment);
-        } else {
-          thread.comments.push(result.comment);
-        }
+        // shown where it belongs in the order; a page loaded later doesn't repeat it
+        thread.comments = mergeComments(thread.comments, [result.comment], this.sort);
         this.reloadWatchState();
         this.highlight(result.comment.id);
       }).catch((error) => {
@@ -525,7 +597,11 @@ export default defineComponent({
       if (!target) {
         return Promise.resolve();
       }
+      const { referenceKey } = this;
       return addComment(this.reference, text, target.idParent, embeds).then((result) => {
+        if (referenceKey !== this.referenceKey) {
+          return;
+        }
         const parent = this.thread?.comments.find((comment) => comment.id === target.threadId);
         if (parent && this.thread) {
           parent.replies.push(result.comment);
@@ -541,8 +617,9 @@ export default defineComponent({
       });
     },
     reloadWatchState() {
+      const { referenceKey } = this;
       fetchThread(this.reference, this.sort).then((fresh) => {
-        if (this.thread) {
+        if (this.thread && referenceKey === this.referenceKey) {
           this.thread.watching = fresh.watching;
           this.thread.total = fresh.total;
         }

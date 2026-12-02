@@ -18,6 +18,7 @@ final class ClientTranslations
 {
     public const KEYS = [
         'Comments_AddReaction',
+        'Comments_AndOthers',
         'Comments_ApplySegment',
         'Comments_Attach',
         'Comments_AttachReport',
@@ -37,7 +38,6 @@ final class ClientTranslations
         'Comments_Edited',
         'Comments_EditedAt',
         'Comments_EmbedTypeKpi',
-        'Comments_EmbedTypeTable',
         'Comments_EmptyState',
         'Comments_ErrorTooManyEmbeds',
         'Comments_LoadMore',
@@ -55,6 +55,7 @@ final class ClientTranslations
         'Comments_PostComment',
         'Comments_Preview',
         'Comments_ReactedBy',
+        'Comments_ReactedByAndOthers',
         'Comments_ReactionEyes',
         'Comments_ReactionHeart',
         'Comments_ReactionLabel',
@@ -62,13 +63,16 @@ final class ClientTranslations
         'Comments_ReactionTada',
         'Comments_ReactionThumbsUp',
         'Comments_Reactions',
+        'Comments_RefreshFailed',
         'Comments_RemoveReport',
         'Comments_Reply',
         'Comments_ReplyTo',
         'Comments_ReportNotAvailable',
+        'Comments_ReportNotAvailableForPeriod',
         'Comments_RowsToShow',
         'Comments_SearchReports',
         'Comments_SearchReportsPlaceholder',
+        'Comments_ShowEarlierComments',
         'Comments_Sort',
         'Comments_SortedBy',
         'Comments_StartedWatching',
@@ -88,5 +92,6 @@ final class ClientTranslations
         'General_Previous',
         'General_Reports',
         'General_Save',
+        'General_Table',
     ];
 }

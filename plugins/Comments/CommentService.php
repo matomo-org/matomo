@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Piwik\Plugins\Comments;
 
 use Piwik\Date;
+use Piwik\Db;
 use Piwik\Piwik;
 use Piwik\Plugins\Comments\Content\ContentParser;
 use Piwik\Plugins\Comments\Dao\CommentDao;
@@ -21,6 +22,7 @@ use Piwik\Plugins\Comments\Embeds\EmbedRenderer;
 use Piwik\Plugins\Comments\Embeds\EmbedValidator;
 use Piwik\Plugins\Comments\Notifications\Notifier;
 use Piwik\Site;
+use Psr\Log\LoggerInterface;
 
 /**
  * What the API does once permissions are checked: reading a thread, writing comments, reactions and watching.
@@ -66,6 +68,8 @@ class CommentService
 
     private Notifier $notifier;
 
+    private LoggerInterface $logger;
+
     public function __construct(
         CommentDao $commentDao,
         ReactionDao $reactionDao,
@@ -74,7 +78,8 @@ class CommentService
         ContentParser $parser,
         EmbedValidator $embedValidator,
         EmbedRenderer $embedRenderer,
-        Notifier $notifier
+        Notifier $notifier,
+        LoggerInterface $logger
     ) {
         $this->commentDao = $commentDao;
         $this->reactionDao = $reactionDao;
@@ -84,6 +89,7 @@ class CommentService
         $this->embedValidator = $embedValidator;
         $this->embedRenderer = $embedRenderer;
         $this->notifier = $notifier;
+        $this->logger = $logger;
     }
 
     /**
@@ -100,30 +106,32 @@ class CommentService
 
         $replies = $this->commentDao->getReplies($idSite, $referenceType, $referenceId, array_map(static fn ($row) => (int) $row['idcomment'], $page));
         $rows = array_merge($page, $replies);
-        $idComments = array_map(static fn ($row) => (int) $row['idcomment'], $rows);
-        $reactions = $this->reactionDao->getForComments($idComments);
+        $reactions = $this->reactionDao->getSummaries(array_map(static fn ($row) => (int) $row['idcomment'], $rows), $login);
 
-        $logins = array_merge(array_column($rows, 'login'), array_column($reactions, 'login'));
+        // the logins whose accounts are looked up, each once (authors, the reactors shown, the current user)
+        $logins = [$login => true];
         foreach ($rows as $row) {
-            $logins = array_merge($logins, $this->parser->mentionedLogins((string) $row['content']));
+            $logins[(string) $row['login']] = true;
         }
-        $existing = $this->siteUsers->existing(array_map('strval', $logins));
-        $mentionable = $this->siteUsers->withAccess($idSite);
+        foreach ($reactions as $byEmoji) {
+            foreach ($byEmoji as $summary) {
+                foreach ($summary['users'] as $reactor) {
+                    $logins[$reactor] = true;
+                }
+            }
+        }
+        $registrations = $this->siteUsers->registrations($logins, true);
 
-        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $existing, $mentionable, Site::getTimezoneFor($idSite));
-        $reactionsByComment = [];
-        foreach ($reactions as $reaction) {
-            $reactionsByComment[(int) $reaction['idcomment']][] = $reaction;
-        }
+        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $registrations, $this->siteUsers->withAccess($idSite), Site::getTimezoneFor($idSite));
 
         $repliesByParent = [];
         foreach ($replies as $reply) {
-            $repliesByParent[(int) $reply['parent_id']][] = $formatter->format($reply, $reactionsByComment[(int) $reply['idcomment']] ?? []);
+            $repliesByParent[(int) $reply['parent_id']][] = $formatter->format($reply, $reactions[(int) $reply['idcomment']] ?? []);
         }
 
         $comments = [];
         foreach ($page as $row) {
-            $comment = $formatter->format($row, $reactionsByComment[(int) $row['idcomment']] ?? []);
+            $comment = $formatter->format($row, $reactions[(int) $row['idcomment']] ?? []);
             $comment['replies'] = $repliesByParent[(int) $row['idcomment']] ?? [];
             $comments[] = $comment;
         }
@@ -132,12 +140,43 @@ class CommentService
 
         return [
             'total' => $this->commentDao->countVisible($idSite, $referenceType, $referenceId),
-            'watching' => $this->watchDao->get($idSite, $referenceType, $referenceId, $login) === true,
+            'watching' => $this->isWatching($idSite, $referenceType, $referenceId, $login, $registrations),
             'sort' => $sort,
             'comments' => $comments,
             'hasMore' => $hasMore,
             'nextCursor' => $hasMore && $last ? (int) $last['idcomment'] : null,
         ];
+    }
+
+    /**
+     * Where a comment of the conversation is listed, so a link to it can load its page directly: its top-level
+     * comment and the cursor (`after` of getComments) of the page that lists it. Null when the comment isn't listed
+     * (unknown, of another conversation, or deleted without replies).
+     *
+     * @return array{idComment: int, topLevelId: int, after: int}|null
+     */
+    public function locate(int $idSite, ReferenceType $type, string $referenceId, int $idComment, string $sort): ?array
+    {
+        $comment = $this->commentDao->get($idSite, $idComment);
+        if ($comment === null || $comment['reference_type'] !== $type->getId() || (string) $comment['reference_id'] !== $referenceId) {
+            return null;
+        }
+        if (!empty($comment['parent_id']) && !empty($comment['deleted_at'])) {
+            return null;
+        }
+        $topLevelId = empty($comment['parent_id']) ? $idComment : (int) $comment['parent_id'];
+        $order = $sort === self::SORT_NEWEST ? 'desc' : 'asc';
+
+        $top = $topLevelId === $idComment ? $comment : $this->commentDao->get($idSite, $topLevelId);
+        if ($top === null || (!empty($top['deleted_at']) && $this->commentDao->countReplies($idSite, $topLevelId) === 0)) {
+            return null;
+        }
+
+        $position = $this->commentDao->countTopLevelBefore($idSite, $type->getId(), $referenceId, $topLevelId, $order);
+        $pageStart = intdiv($position, self::PAGE_SIZE) * self::PAGE_SIZE;
+        $after = $pageStart === 0 ? 0 : $this->commentDao->getTopLevelIdAt($idSite, $type->getId(), $referenceId, $pageStart - 1, $order);
+
+        return ['idComment' => $idComment, 'topLevelId' => $topLevelId, 'after' => $after];
     }
 
     /**
@@ -175,23 +214,39 @@ class CommentService
 
         $embeds = $this->embedValidator->normalise($idSite, $embeds);
         $content = $this->encode($idSite, $text);
-        $idComment = $this->commentDao->add($idSite, $referenceType, $referenceId, $parentId, $login, $content, empty($embeds) ? null : (string) json_encode($embeds));
-        $comment = $this->commentDao->get($idSite, $idComment);
-        if ($comment === null) {
-            throw new \RuntimeException('The comment was not saved.');
+        $mentioned = $this->mentionedWithAccess($idSite, $content);
+        $users = $this->siteUsers->withAccess($idSite);
+        $watchers = [$login => $users[$login]['registered'] ?? null];
+        foreach ($mentioned as $mention) {
+            $watchers[$mention] = $users[$mention]['registered'] ?? null;
         }
 
-        $mentioned = $this->mentionedWithAccess($idSite, $content);
-        $this->watchDao->watchAutomatically($idSite, $referenceType, $referenceId, array_merge([$login], $mentioned));
+        // the comment and the watches it implies are saved together, or not at all
+        $db = Db::get();
+        $db->beginTransaction();
+        try {
+            $idComment = $this->commentDao->add($idSite, $referenceType, $referenceId, $parentId, $login, $content, empty($embeds) ? null : (string) json_encode($embeds));
+            $this->watchDao->watchAutomatically($idSite, $referenceType, $referenceId, $watchers);
+            $comment = $this->commentDao->get($idSite, $idComment);
+            if ($comment === null) {
+                throw new \RuntimeException('The comment was not saved.');
+            }
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
+        }
 
+        // saved: from here on nothing may make the request fail (it would be retried and the comment posted twice)
         /**
-         * Triggered after a comment or a reply was added, before the emails are sent.
+         * Triggered after a comment or a reply was added, before the emails are sent. An exception thrown by a
+         * listener is logged and doesn't fail the request.
          *
          * @param array $comment The stored comment: `idcomment`, `idsite`, `reference_type`, `reference_id`,
          *                       `parent_id` (null for a top-level comment), `login`, `content` (mentions as
          *                       `@[login]` tokens), `embeds` (JSON or null) and `created_at`.
          */
-        Piwik::postEvent('Comments.commentAdded', [$comment]);
+        $this->postEventSafely('Comments.commentAdded', [$comment]);
 
         $this->notifier->notify($idSite, $type, $referenceId, $comment, $mentioned, true, $parent === null ? null : (string) $parent['login']);
 
@@ -209,27 +264,47 @@ class CommentService
         $text = $this->checkText($text);
         $content = $this->encode($idSite, $text);
         $idComment = (int) $comment['idcomment'];
+        $referenceId = (string) $comment['reference_id'];
+        $users = $this->siteUsers->withAccess($idSite);
 
-        $before = $this->parser->mentionedLogins((string) $comment['content']);
-        $this->commentDao->updateContent($idSite, $idComment, $content);
-        $updated = $this->commentDao->get($idSite, $idComment);
-        if ($updated === null || !empty($updated['deleted_at'])) {
-            // deleted by someone else since it was loaded: no event, no email
-            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
+        $db = Db::get();
+        $db->beginTransaction();
+        try {
+            // the text as saved now (an edit made meanwhile in another tab counts): the last write wins, and only the
+            // mentions this edit adds to it are notified
+            $current = $this->commentDao->getForUpdate($idSite, $idComment);
+            if ($current === null || !empty($current['deleted_at'])) {
+                // deleted by someone else since it was loaded: no change, no event, no email
+                throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
+            }
+            $newMentions = array_values(array_diff($this->mentionedWithAccess($idSite, $content), $this->parser->mentionedLogins((string) $current['content'])));
+
+            $this->commentDao->updateContent($idSite, $idComment, $content);
+            if (!empty($newMentions)) {
+                $watchers = [];
+                foreach ($newMentions as $mention) {
+                    $watchers[$mention] = $users[$mention]['registered'] ?? null;
+                }
+                $this->watchDao->watchAutomatically($idSite, $type->getId(), $referenceId, $watchers);
+            }
+            $updated = $this->commentDao->get($idSite, $idComment);
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
         }
 
         /**
-         * Triggered after a comment's text was changed.
+         * Triggered after a comment's text was changed. An exception thrown by a listener is logged and doesn't fail
+         * the request.
          *
          * @param array $comment The stored comment after the change, see `Comments.commentAdded`.
          * @param array $previous The stored comment before the change.
          */
-        Piwik::postEvent('Comments.commentUpdated', [$updated, $comment]);
+        $this->postEventSafely('Comments.commentUpdated', [$updated, $current]);
 
-        $newMentions = array_values(array_diff($this->mentionedWithAccess($idSite, $content), $before));
         if (!empty($newMentions)) {
-            $this->watchDao->watchAutomatically($idSite, $type->getId(), (string) $comment['reference_id'], $newMentions);
-            $this->notifier->notify($idSite, $type, (string) $comment['reference_id'], $updated, $newMentions, false);
+            $this->notifier->notify($idSite, $type, $referenceId, $updated, $newMentions, false);
         }
 
         return $this->formatOne($idSite, $updated, $login, $isSuperUser);
@@ -248,11 +323,12 @@ class CommentService
 
         /**
          * Triggered after a comment was deleted. The comment stays in the database, marked as deleted, so that a
-         * deleted top-level comment keeps its replies.
+         * deleted top-level comment keeps its replies. An exception thrown by a listener is logged and doesn't fail the
+         * request.
          *
          * @param array $comment The stored comment before it was deleted, see `Comments.commentAdded`.
          */
-        Piwik::postEvent('Comments.commentDeleted', [$comment]);
+        $this->postEventSafely('Comments.commentDeleted', [$comment]);
     }
 
     /**
@@ -325,14 +401,108 @@ class CommentService
      */
     private function formatOne(int $idSite, array $comment, string $login, bool $isSuperUser): array
     {
-        $reactions = $this->reactionDao->getForComments([(int) $comment['idcomment']]);
-        $logins = array_merge([(string) $comment['login']], array_column($reactions, 'login'), $this->parser->mentionedLogins((string) $comment['content']));
-        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $this->siteUsers->existing(array_map('strval', $logins)), $this->siteUsers->withAccess($idSite), Site::getTimezoneFor($idSite));
+        $idComment = (int) $comment['idcomment'];
+        $reactions = $this->reactionDao->getSummaries([$idComment], $login);
+        $logins = [$login => true, (string) $comment['login'] => true];
+        foreach ($reactions[$idComment] ?? [] as $summary) {
+            foreach ($summary['users'] as $reactor) {
+                $logins[$reactor] = true;
+            }
+        }
+        $formatter = new CommentFormatter($this->parser, $login, $isSuperUser, $this->siteUsers->registrations($logins, true), $this->siteUsers->withAccess($idSite), Site::getTimezoneFor($idSite));
 
-        $formatted = $formatter->format($comment, $reactions);
+        $formatted = $formatter->format($comment, $reactions[$idComment] ?? []);
         $formatted['replies'] = [];
 
         return $formatted;
+    }
+
+    /**
+     * Deletes the conversations about objects that were deleted: comments, reactions and watches, in batches, without
+     * emails. See the `Comments.deleteReferences` event.
+     *
+     * @param array<int|string> $referenceIds
+     * @return int the number of comments deleted
+     */
+    public function deleteReferences(int $idSite, string $referenceType, array $referenceIds): int
+    {
+        $referenceIds = array_values(array_unique(array_filter(array_map('strval', $referenceIds), static fn ($id) => $id !== '')));
+        $deleted = 0;
+        foreach (array_chunk($referenceIds, CommentDao::BATCH_SIZE) as $batch) {
+            while ($ids = $this->commentDao->getIdsOfReferences($idSite, $referenceType, $batch)) {
+                // reactions first: they are found through their comments
+                $this->reactionDao->deleteForComments($ids);
+                $deleted += $this->commentDao->deleteByIds($ids);
+            }
+            $this->watchDao->deleteForReferences($idSite, $referenceType, $batch);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Deletes the conversations about objects that no longer exist, for the reference types registered now (a type
+     * whose plugin is deactivated is never swept: its objects may still exist). Asks each type in batches through
+     * {@see ReferenceType::getExistingReferenceIds()}.
+     *
+     * @param ReferenceType[] $types
+     * @return int the number of comments deleted
+     */
+    public function deleteReferencesOfDeletedObjects(array $types): int
+    {
+        $deleted = 0;
+        foreach ($types as $type) {
+            $afterIdSite = 0;
+            $afterReferenceId = '';
+            while ($references = $this->commentDao->getReferencesAfter($type->getId(), $afterIdSite, $afterReferenceId)) {
+                $bySite = [];
+                foreach ($references as $reference) {
+                    $bySite[$reference['idsite']][] = $reference['reference_id'];
+                }
+                foreach ($bySite as $idSite => $referenceIds) {
+                    $existing = array_map('strval', $type->getExistingReferenceIds((int) $idSite, $referenceIds));
+                    $gone = array_values(array_diff($referenceIds, $existing));
+                    if (!empty($gone)) {
+                        $deleted += $this->deleteReferences((int) $idSite, $type->getId(), $gone);
+                    }
+                }
+                $last = end($references);
+                $afterIdSite = $last['idsite'];
+                $afterReferenceId = $last['reference_id'];
+                if (count($references) < CommentDao::BATCH_SIZE) {
+                    break;
+                }
+            }
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Whether the user watches the conversation: a watch stored before the user registered belongs to a deleted
+     * account with the same login.
+     *
+     * @param array<string, ?string> $registrations
+     */
+    private function isWatching(int $idSite, string $referenceType, string $referenceId, string $login, array $registrations): bool
+    {
+        $watch = $this->watchDao->get($idSite, $referenceType, $referenceId, $login);
+
+        return $watch !== null && $watch['watching'] && SiteUsers::isSameAccount($registrations, $login, $watch['created_at']);
+    }
+
+    /**
+     * Posts an event after a change was saved: a failing listener is logged, the request still succeeds.
+     *
+     * @param array<int, mixed> $parameters
+     */
+    private function postEventSafely(string $event, array $parameters): void
+    {
+        try {
+            Piwik::postEvent($event, $parameters);
+        } catch (\Throwable $e) {
+            $this->logger->error('Comments: a listener of {event} failed: {exception}', ['event' => $event, 'exception' => $e]);
+        }
     }
 
     private function checkText(string $text): string

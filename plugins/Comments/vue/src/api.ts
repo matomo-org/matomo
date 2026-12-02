@@ -9,7 +9,8 @@ import { AjaxHelper } from 'CoreHome';
 import {
   Comment,
   EmbedData,
-  EmbeddableReport,
+  CommentLocation,
+  EmbeddableReports,
   EmbedInput,
   MentionableUser,
   Reaction,
@@ -34,6 +35,23 @@ export function fetchThread(ref: ThreadReference, sort: string, after = 0): Prom
     ...reference(ref),
     sort,
     after,
+  }, OPTIONS);
+}
+
+/**
+ * Where a comment is listed in the given order: its top-level comment and the cursor of the page
+ * that lists it.
+ */
+export function fetchCommentLocation(
+  ref: ThreadReference,
+  idComment: number,
+  sort: string,
+): Promise<CommentLocation> {
+  return AjaxHelper.fetch<CommentLocation>({
+    method: 'Comments.getCommentLocation',
+    ...reference(ref),
+    idComment,
+    sort,
   }, OPTIONS);
 }
 
@@ -104,8 +122,8 @@ export function fetchEmbeddableReports(
   siteId: number,
   period: string,
   date: string,
-): Promise<EmbeddableReport[]> {
-  return AjaxHelper.fetch<EmbeddableReport[]>({
+): Promise<EmbeddableReports> {
+  return AjaxHelper.fetch<EmbeddableReports>({
     method: 'Comments.getEmbeddableReports',
     idSite: siteId,
     period,
@@ -120,6 +138,8 @@ export function fetchEmbed(siteId: number, idComment: number, index: number): Pr
     idSite: siteId,
     idComment,
     index,
+    // an embed has its own segment: never the one of the page it is shown on
+    segment: '',
   }, OPTIONS);
 }
 
@@ -127,7 +147,7 @@ export function fetchEmbed(siteId: number, idComment: number, index: number): Pr
  * The live data a report would show once attached (nothing is stored).
  */
 export function fetchEmbedPreview(siteId: number, embed: EmbedInput): Promise<EmbedData> {
-  return AjaxHelper.post<EmbedData>({ method: 'Comments.previewEmbed' }, {
+  return AjaxHelper.post<EmbedData>({ method: 'Comments.previewEmbed', segment: '' }, {
     idSite: siteId,
     embed: JSON.stringify(embed),
   }, OPTIONS);

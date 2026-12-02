@@ -115,7 +115,7 @@ class CommentNotificationEmail extends Mail
         $lines[] = '';
         $lines[] = $this->watchNote($variables);
         if (!empty($variables['isWatching'])) {
-            $lines[] = Piwik::translate('Comments_EmailStopWatching') . ': ' . $variables['unwatchUrl'];
+            $lines[] = Piwik::translate('Comments_StopWatchingConversation') . ': ' . $variables['unwatchUrl'];
         }
 
         return implode("\n", $lines);

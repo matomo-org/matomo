@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Piwik\Plugins\Comments;
 
 use Piwik\Container\StaticContainer;
+use Piwik\Period\PeriodValidator;
 use Piwik\Piwik;
 use Piwik\Plugins\Comments\Embeds\EmbedRenderer;
 use Piwik\Plugins\Comments\Embeds\EmbedValidator;
@@ -45,13 +46,16 @@ class API extends \Piwik\Plugin\API
 
     private EmbedRenderer $embedRenderer;
 
+    private SiteUsers $siteUsers;
+
     public function __construct(
         CommentService $comments,
         ReferenceTypes $referenceTypes,
         Dao\CommentDao $commentDao,
         ReportCatalog $reportCatalog,
         EmbedValidator $embedValidator,
-        EmbedRenderer $embedRenderer
+        EmbedRenderer $embedRenderer,
+        SiteUsers $siteUsers
     ) {
         $this->comments = $comments;
         $this->referenceTypes = $referenceTypes;
@@ -59,6 +63,7 @@ class API extends \Piwik\Plugin\API
         $this->reportCatalog = $reportCatalog;
         $this->embedValidator = $embedValidator;
         $this->embedRenderer = $embedRenderer;
+        $this->siteUsers = $siteUsers;
     }
 
     /**
@@ -123,7 +128,7 @@ class API extends \Piwik\Plugin\API
     {
         [$comment, $type] = $this->checkCanWriteComment($idSite, $idComment);
         $login = Piwik::getCurrentUserLogin();
-        if ((string) $comment['login'] === '' || (string) $comment['login'] !== $login) {
+        if (!$this->isAuthor($comment, $login)) {
             throw new \Exception(Piwik::translate('Comments_ErrorEditOwnOnly'));
         }
 
@@ -143,8 +148,7 @@ class API extends \Piwik\Plugin\API
     public function deleteComment(int $idSite, int $idComment): array
     {
         [$comment] = $this->checkCanWriteComment($idSite, $idComment);
-        $isAuthor = (string) $comment['login'] !== '' && (string) $comment['login'] === Piwik::getCurrentUserLogin();
-        if (!$isAuthor && !Piwik::hasUserSuperUserAccess()) {
+        if (!$this->isAuthor($comment, Piwik::getCurrentUserLogin()) && !Piwik::hasUserSuperUserAccess()) {
             throw new \Exception(Piwik::translate('Comments_ErrorDeleteNotAllowed'));
         }
 
@@ -219,7 +223,8 @@ class API extends \Piwik\Plugin\API
      * @param int $idSite The website.
      * @param string $period The period the reports are listed for.
      * @param string $date The date the reports are listed for.
-     * @return array<int, array{uniqueId: string, name: string, category: string, subcategory: string, type: string, metrics: array<int, array{id: string, name: string}>}>
+     * @return array{periods: string[], reports: array<int, array{uniqueId: string, name: string, category: string, subcategory: string, type: string, metrics: array<int, array{id: string, name: string}>}>}
+     *         `periods`: the periods enabled in Matomo's UI (only those can be attached).
      */
     public function getEmbeddableReports(int $idSite, string $period = 'day', string $date = 'yesterday'): array
     {
@@ -244,7 +249,10 @@ class API extends \Piwik\Plugin\API
             ];
         }
 
-        return $reports;
+        return [
+            'periods' => array_values((new PeriodValidator())->getPeriodsAllowedForUI()),
+            'reports' => $reports,
+        ];
     }
 
     /**
@@ -291,6 +299,46 @@ class API extends \Piwik\Plugin\API
         $normalised = $this->embedValidator->normalise($idSite, [$embed]);
 
         return $this->embedRenderer->render($idSite, $normalised[0]);
+    }
+
+    /**
+     * Where a comment is listed, so a link to it (e.g. from an email) can load its page directly, however far down
+     * the conversation it is: its top-level comment and the `after` cursor of the getComments page that lists it, in
+     * the given sort order. `found` is false when the comment isn't listed in the conversation (unknown, of another
+     * conversation or website, or deleted).
+     *
+     * @param int $idSite The website.
+     * @param string $referenceType The kind of object.
+     * @param string $referenceId The object's id.
+     * @param int $idComment The comment the link points to (a top-level comment or a reply).
+     * @param string $sort `oldest` (default) or `newest`, as for getComments.
+     * @return array{found: bool, idComment?: int, topLevelId?: int, after?: int}
+     */
+    public function getCommentLocation(int $idSite, string $referenceType, string $referenceId, int $idComment, string $sort = 'oldest'): array
+    {
+        $type = $this->checkCanReadReference($idSite, $referenceType, $referenceId);
+        if (!in_array($sort, [CommentService::SORT_OLDEST, CommentService::SORT_NEWEST], true)) {
+            throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorInvalidSort'));
+        }
+
+        $location = $this->comments->locate($idSite, $type, $referenceId, $idComment, $sort);
+
+        return $location === null ? ['found' => false] : ['found' => true] + $location;
+    }
+
+    /**
+     * Whether the current user wrote the comment: same login, and the account registered no later than the comment
+     * was written (a deleted user's login created again later is another person).
+     *
+     * @param array<string, mixed> $comment
+     */
+    private function isAuthor(array $comment, string $login): bool
+    {
+        if ((string) $comment['login'] === '' || (string) $comment['login'] !== $login) {
+            return false;
+        }
+
+        return SiteUsers::isSameAccount($this->siteUsers->registrations([$login]), $login, (string) $comment['created_at']);
     }
 
     /**

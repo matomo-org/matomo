@@ -24,7 +24,10 @@ export interface Reaction {
   emoji: string;
   count: number;
   reacted: boolean;
+  /** the first ones (at most 10) */
   users: string[];
+  /** how many more reacted */
+  others: number;
 }
 
 export interface EmbedRef {
@@ -75,6 +78,20 @@ export interface EmbeddableReport {
   subcategory: string;
   type: 'kpi'|'table';
   metrics: { id: string, name: string }[];
+}
+
+export interface EmbeddableReports {
+  /** the periods enabled in Matomo's UI */
+  periods: string[];
+  reports: EmbeddableReport[];
+}
+
+export interface CommentLocation {
+  found: boolean;
+  idComment?: number;
+  topLevelId?: number;
+  /** the cursor of the page listing the comment (0: the first page) */
+  after?: number;
 }
 
 /** what is sent to the server for a new attached report */

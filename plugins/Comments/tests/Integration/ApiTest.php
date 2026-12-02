@@ -274,7 +274,7 @@ class ApiTest extends CommentsTestCase
         $reactions = $this->api->toggleReaction(1, $comment['id'], 'thumbsup')['reactions'];
 
         $this->assertSame([[
-            'code' => 'thumbsup', 'emoji' => '👍', 'count' => 2, 'reacted' => true, 'users' => ['view1', 'write1'],
+            'code' => 'thumbsup', 'emoji' => '👍', 'count' => 2, 'reacted' => true, 'users' => ['view1', 'write1'], 'others' => 0,
         ]], $reactions);
 
         $after = $this->api->toggleReaction(1, $comment['id'], 'thumbsup')['reactions'];
@@ -528,8 +528,11 @@ class ApiTest extends CommentsTestCase
 
     public function testReportsAboutAllWebsitesAreNotOffered(): void
     {
-        $modules = array_unique(array_map(static fn ($report) => explode('_', $report['uniqueId'])[0], $this->api->getEmbeddableReports(1, 'day', '2026-05-01')));
+        $catalog = $this->api->getEmbeddableReports(1, 'day', '2026-05-01');
+        $modules = array_unique(array_map(static fn ($report) => explode('_', $report['uniqueId'])[0], $catalog['reports']));
 
+        // M2: only the periods enabled in Matomo's UI can be chosen
+        $this->assertSame(array_values((new \Piwik\Period\PeriodValidator())->getPeriodsAllowedForUI()), $catalog['periods']);
         $this->assertContains('VisitsSummary', $modules);
         $this->assertNotContains('MultiSites', $modules);
     }

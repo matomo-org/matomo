@@ -180,6 +180,7 @@ import { defineComponent, PropType } from 'vue';
 import { NumberFormatter, translate } from 'CoreHome';
 import ReportPicker from '../ReportPicker/ReportPicker.vue';
 import { fetchMentionableUsers } from '../api';
+import { clearDraft, getDraft, saveDraft } from '../drafts';
 import {
   characterCount,
   COUNTER_THRESHOLD,
@@ -210,12 +211,16 @@ export interface ComposerState {
   mentionQuery: string|null;
   mentionStart: number;
   suggestions: MentionableUser[];
+  // the query the suggestions are for: only those can be selected
+  suggestionsQuery: string|null;
+  suggestionRequest: number;
   isLoadingSuggestions: boolean;
   activeIndex: number;
   knownLogins: string[];
   uid: number;
   suggestionTimer: ReturnType<typeof setTimeout>|null;
-  suggestionCache: Record<string, MentionableUser[]>;
+  // (a Map: typed text such as "constructor" must never hit a property of a plain object)
+  suggestionCache: Map<string, MentionableUser[]>;
 }
 
 /**
@@ -262,6 +267,11 @@ export default defineComponent({
       default: '',
     },
     autofocus: Boolean,
+    // where what is typed is kept until it is posted (see drafts.ts); empty for none
+    draftKey: {
+      type: String,
+      default: '',
+    },
     // posts the comment; rejects to keep the text
     submit: {
       type: Function as PropType<(text: string, embeds: EmbedInput[]) => Promise<void>>,
@@ -274,22 +284,44 @@ export default defineComponent({
   },
   data(): ComposerState {
     instanceCounter += 1;
+    const draft = this.draftKey ? getDraft(this.draftKey) : undefined;
 
     return {
-      text: this.initialText,
-      embeds: [],
+      text: draft ? draft.text : this.initialText,
+      embeds: draft ? [...draft.embeds] : [],
       isPicking: false,
       isSubmitting: false,
       mentionQuery: null,
       mentionStart: 0,
       suggestions: [],
+      suggestionsQuery: null,
+      suggestionRequest: 0,
       isLoadingSuggestions: false,
       activeIndex: 0,
-      knownLogins: [...this.initialMentions],
+      knownLogins: draft ? [...draft.mentions] : [...this.initialMentions],
       uid: instanceCounter,
       suggestionTimer: null,
-      suggestionCache: {},
+      suggestionCache: new Map(),
     };
+  },
+  watch: {
+    text() {
+      this.keepDraft();
+    },
+    embeds: {
+      deep: true,
+      handler() {
+        this.keepDraft();
+      },
+    },
+    reference: {
+      deep: true,
+      handler() {
+        // other conversation, maybe other users: forget what was suggested
+        this.suggestionCache = new Map();
+        this.closeSuggestions();
+      },
+    },
   },
   mounted() {
     this.resize();
@@ -313,11 +345,12 @@ export default defineComponent({
       return this.isSuggesting ? `${this.listId}-${this.activeIndex}` : undefined;
     },
     isSuggesting(): boolean {
-      return this.mentionQuery !== null && this.suggestions.length > 0;
+      return this.mentionQuery !== null && this.suggestionsQuery === this.mentionQuery
+        && this.suggestions.length > 0;
     },
     noSuggestions(): boolean {
       return this.mentionQuery !== null && this.mentionQuery.length > 0
-        && this.suggestions.length === 0;
+        && this.suggestionsQuery === this.mentionQuery && this.suggestions.length === 0;
     },
     length(): number {
       return characterCount(this.text);
@@ -403,40 +436,68 @@ export default defineComponent({
       }
       this.mentionQuery = found.query;
       this.mentionStart = found.start;
+      // the suggestions of the previous query can't be selected any more (Enter would mention the
+      // wrong person)
+      this.suggestions = [];
+      this.suggestionsQuery = null;
+      this.activeIndex = 0;
       this.loadSuggestions(found.query);
     },
     loadSuggestions(query: string) {
       if (this.suggestionTimer) {
         clearTimeout(this.suggestionTimer);
       }
-      const cached = this.suggestionCache[query];
+      this.suggestionRequest += 1;
+      const request = this.suggestionRequest;
+      const cached = this.suggestionCache.get(query);
       if (cached) {
-        this.showSuggestions(cached);
+        this.showSuggestions(query, cached);
         return;
       }
       this.isLoadingSuggestions = true;
+      const reference = { ...this.reference };
       this.suggestionTimer = setTimeout(() => {
-        fetchMentionableUsers(this.reference, query).then((users) => {
-          this.suggestionCache[query] = users;
-          if (this.mentionQuery === query) {
-            this.showSuggestions(users);
+        fetchMentionableUsers(reference, query).then((users) => {
+          this.suggestionCache.set(query, users);
+          // only the answer to the latest request, for the conversation it was asked for
+          if (request === this.suggestionRequest && this.mentionQuery === query
+            && JSON.stringify(reference) === JSON.stringify(this.reference)) {
+            this.showSuggestions(query, users);
           }
         }).catch(() => {
-          this.showSuggestions([]);
+          if (request === this.suggestionRequest && this.mentionQuery === query
+            && JSON.stringify(reference) === JSON.stringify(this.reference)) {
+            this.showSuggestions(query, []);
+          }
         }).finally(() => {
-          this.isLoadingSuggestions = false;
+          if (request === this.suggestionRequest) {
+            this.isLoadingSuggestions = false;
+          }
         });
       }, SUGGESTION_DELAY_MS);
     },
-    showSuggestions(users: MentionableUser[]) {
+    showSuggestions(query: string, users: MentionableUser[]) {
       this.suggestions = users;
+      this.suggestionsQuery = query;
       this.activeIndex = 0;
       this.isLoadingSuggestions = false;
     },
     closeSuggestions() {
+      this.suggestionRequest += 1;
       this.mentionQuery = null;
       this.suggestions = [];
+      this.suggestionsQuery = null;
       this.activeIndex = 0;
+      this.isLoadingSuggestions = false;
+    },
+    keepDraft() {
+      if (this.draftKey) {
+        saveDraft(this.draftKey, {
+          text: this.text,
+          embeds: this.embeds,
+          mentions: this.knownLogins,
+        });
+      }
     },
     selectMention(login: string) {
       const textarea = this.$refs.textarea as HTMLTextAreaElement;
@@ -526,6 +587,9 @@ export default defineComponent({
       this.$nextTick(() => this.focus(true));
     },
     cancel() {
+      if (this.draftKey) {
+        clearDraft(this.draftKey);
+      }
       this.$emit('cancel');
     },
     submitComment() {
@@ -544,6 +608,9 @@ export default defineComponent({
       }));
 
       this.submit(this.text, embeds).then(() => {
+        if (this.draftKey) {
+          clearDraft(this.draftKey);
+        }
         if (this.mode === 'comment') {
           this.text = '';
           this.embeds = [];

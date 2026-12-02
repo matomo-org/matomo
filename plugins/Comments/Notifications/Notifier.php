@@ -14,7 +14,6 @@ namespace Piwik\Plugins\Comments\Notifications;
 use Piwik\Plugins\Comments\Content\ContentParser;
 use Piwik\Plugins\Comments\Dao\WatchDao;
 use Piwik\Plugins\Comments\Emails\CommentNotificationEmail;
-use Piwik\Plugins\Comments\Embeds\EmbedRenderer;
 use Piwik\Plugins\Comments\ReferenceType;
 use Piwik\Plugins\Comments\SiteUsers;
 use Piwik\Plugins\LanguagesManager\API as LanguagesManagerApi;
@@ -43,8 +42,6 @@ class Notifier
 
     private RecipientCalculator $calculator;
 
-    private EmbedRenderer $embedRenderer;
-
     private Translator $translator;
 
     private LoggerInterface $logger;
@@ -54,7 +51,6 @@ class Notifier
         SiteUsers $siteUsers,
         ContentParser $parser,
         RecipientCalculator $calculator,
-        EmbedRenderer $embedRenderer,
         Translator $translator,
         LoggerInterface $logger
     ) {
@@ -62,7 +58,6 @@ class Notifier
         $this->siteUsers = $siteUsers;
         $this->parser = $parser;
         $this->calculator = $calculator;
-        $this->embedRenderer = $embedRenderer;
         $this->translator = $translator;
         $this->logger = $logger;
     }
@@ -78,7 +73,9 @@ class Notifier
         $sent = ['mention' => [], 'comment' => []];
 
         try {
-            // read access again: it may have changed since the comment's mentions were resolved
+            // Read access once more right before sending: it may have changed since the mentions were resolved. The
+            // access table is Matomo's record of other users' access (see SiteUsers::withAccess()); the
+            // Access.modifyUserAccess event only adjusts the current request's user.
             $this->siteUsers->reset();
             $users = $this->siteUsers->withAccess($idSite);
             $canReceive = function (string $login) use ($users, $idSite, $type, $referenceId): bool {
@@ -86,7 +83,15 @@ class Notifier
                     && $type->isVisibleToUser($idSite, $referenceId, $login);
             };
 
-            $watchers = $isNewComment ? $this->watchDao->getWatchers($idSite, $type->getId(), $referenceId) : [];
+            $watchers = [];
+            if ($isNewComment) {
+                foreach ($this->watchDao->getWatchers($idSite, $type->getId(), $referenceId) as $watcher => $watchedSince) {
+                    // a watch left by a deleted account with the same login sends nothing
+                    if (isset($users[$watcher]) && ($users[$watcher]['registered'] === null || $users[$watcher]['registered'] <= $watchedSince)) {
+                        $watchers[] = (string) $watcher;
+                    }
+                }
+            }
             $recipients = $this->calculator->compute((string) $comment['login'], $mentioned, $watchers, $canReceive, $isNewComment);
             if (empty($recipients['mention']) && empty($recipients['comment'])) {
                 return $sent;
@@ -95,7 +100,7 @@ class Notifier
             $context = $this->context($idSite, $type, $referenceId, $comment);
             foreach ([CommentNotificationEmail::TYPE_MENTION => $recipients['mention'], CommentNotificationEmail::TYPE_COMMENT => $recipients['comment']] as $emailType => $logins) {
                 foreach ($logins as $login) {
-                    if ($this->send($emailType, $login, $users[$login]['email'], $context, $parentAuthor)) {
+                    if ($this->send($emailType, $login, $users[$login]['email'], $users[$login]['registered'], $context, $parentAuthor)) {
                         $sent[$emailType][] = $login;
                     }
                 }
@@ -147,11 +152,24 @@ class Notifier
     }
 
     /**
+     * Whether the recipient watches the conversation (a watch stored before the account was created belongs to a
+     * deleted account with the same login).
+     *
+     * @param array<string, mixed> $context
+     */
+    private function isWatching(array $context, string $login, ?string $registered): bool
+    {
+        $watch = $this->watchDao->get((int) $context['idSite'], $context['type']->getId(), (string) $context['referenceId'], $login);
+
+        return $watch !== null && $watch['watching'] && ($registered === null || $registered <= $watch['created_at']);
+    }
+
+    /**
      * Builds and sends one email in the recipient's language.
      *
      * @param array<string, mixed> $context
      */
-    private function send(string $emailType, string $login, string $emailAddress, array $context, ?string $parentAuthor): bool
+    private function send(string $emailType, string $login, string $emailAddress, ?string $registered, array $context, ?string $parentAuthor): bool
     {
         $previousLanguage = $this->translator->getCurrentLanguage();
 
@@ -167,7 +185,7 @@ class Notifier
                 'referenceLabel' => $context['type']->getLabel(),
                 // in the recipient's language
                 'referenceTitle' => $context['type']->getTitle((int) $context['idSite'], (string) $context['referenceId']),
-                'isWatching' => $this->watchDao->get((int) $context['idSite'], $context['type']->getId(), (string) $context['referenceId'], $login) === true,
+                'isWatching' => $this->isWatching($context, $login, $registered),
                 'siteName' => (string) $context['siteName'],
                 'excerpt' => $this->excerpt($context, $displayName),
                 'commentUrl' => (string) $context['commentUrl'],
@@ -191,8 +209,9 @@ class Notifier
     }
 
     /**
-     * The text of the comment for an email: the first characters, mentions as `@name`, attached reports as
-     * `[Report: name, date range]`.
+     * The text of the comment for an email: the first characters, mentions as `@name`, and the number of attached
+     * reports. Report names and dates are not included: they would be read with the author's permissions, and the
+     * recipient may not be allowed to see them. The link shows the reports with the recipient's own permissions.
      *
      * @param array<string, mixed> $context
      * @param callable(string): string $displayName
@@ -201,11 +220,11 @@ class Notifier
     {
         $excerpt = $this->parser->excerpt((string) $context['content'], $displayName, self::EXCERPT_LENGTH);
 
-        foreach ($context['embeds'] as $embed) {
-            $description = $this->embedRenderer->describeForText((int) $context['idSite'], $embed);
-            if ($description !== null) {
-                $excerpt .= "\n" . Piwik::translate('Comments_EmailEmbed', [$description['report'], $description['period']]);
-            }
+        $count = count($context['embeds']);
+        if ($count === 1) {
+            $excerpt .= "\n" . Piwik::translate('Comments_EmailAttachedReport');
+        } elseif ($count > 1) {
+            $excerpt .= "\n" . Piwik::translate('Comments_EmailAttachedReports', [$count]);
         }
 
         return $excerpt;

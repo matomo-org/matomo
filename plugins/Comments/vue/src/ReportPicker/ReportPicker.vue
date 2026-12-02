@@ -78,7 +78,7 @@
         {{ selected.name }}
         <span class="reportPicker__typeBadge">{{ selected.type === 'kpi'
           ? translate('Comments_EmbedTypeKpi')
-          : translate('Comments_EmbedTypeTable') }}</span>
+          : translate('General_Table') }}</span>
       </h4>
       <div class="reportPicker__columns">
         <div class="reportPicker__controls">
@@ -112,6 +112,7 @@
             <EmbedPeriodSelector
               :period="period"
               :date="dateParameter"
+              :allowed-periods="allowedPeriods"
               @change="changeDate($event)"
             />
           </div>
@@ -133,10 +134,16 @@
           role="region"
         >
           <span class="reportPicker__fieldLabel">{{ translate('Comments_Preview') }}</span>
+          <div
+            v-if="selectedUnavailable"
+            class="reportPicker__unavailable"
+          >{{ translate('Comments_ReportNotAvailableForPeriod') }}</div>
           <CommentEmbed
+            v-else
             :site-id="siteId"
             :type="selected.type"
             :preview="previewInput"
+            @previewed="onPreviewed($event)"
           />
         </div>
       </div>
@@ -144,7 +151,7 @@
         <button
           type="button"
           class="btn reportPicker__attach"
-          :disabled="!dateParameter"
+          :disabled="!canAttach"
           @click="attach"
         >{{ translate('Comments_Attach') }}</button>
         <button
@@ -178,6 +185,7 @@ import EmbedPeriodSelector from '../EmbedPeriodSelector/EmbedPeriodSelector.vue'
 import { errorMessage, fetchEmbeddableReports } from '../api';
 import {
   EmbeddableReport,
+  EmbeddableReports,
   EmbedDefaults,
   EmbedInput,
   PendingEmbed,
@@ -199,6 +207,13 @@ export interface PickerState {
   date: string;
   useSegment: boolean;
   uid: number;
+  // the periods enabled in Matomo's UI
+  allowedPeriods: string[];
+  // the report list was loaded for another period or date: the selected report may not exist there
+  selectedUnavailable: boolean;
+  // the input the preview last showed successfully (JSON), Attach is only possible for it
+  previewedKey: string;
+  catalogRequest: number;
 }
 
 /**
@@ -248,11 +263,19 @@ export default defineComponent({
       date: period === 'range' ? `${format(range[0])},${format(range[1])}` : format(range[0]),
       useSegment: true,
       uid: pickerCounter,
+      allowedPeriods: [],
+      selectedUnavailable: false,
+      previewedKey: '',
+      catalogRequest: 0,
     };
   },
   created() {
-    fetchEmbeddableReports(this.siteId, this.period, this.dateParameter).then((reports) => {
-      this.reports = reports;
+    this.loadReports().then((catalog) => {
+      if (catalog && catalog.periods.indexOf(this.period) === -1 && catalog.periods.length) {
+        // the object's period is disabled in this Matomo: start from an enabled one
+        const range = Periods.parse(catalog.periods[0], this.startDate).getDateRange();
+        this.changeDate({ period: catalog.periods[0], date: format(range[0]) });
+      }
     }).catch((error) => {
       NotificationsStore.show({
         message: errorMessage(error),
@@ -292,6 +315,13 @@ export default defineComponent({
     dateParameter(): string {
       return this.date;
     },
+    startDate(): string {
+      return this.date.split(',')[0];
+    },
+    canAttach(): boolean {
+      return !!this.previewInput && !this.selectedUnavailable && !!this.dateParameter
+        && this.previewedKey === JSON.stringify(this.previewInput);
+    },
     // what would be attached, for the preview
     previewInput(): EmbedInput|null {
       if (!this.selected) {
@@ -313,9 +343,55 @@ export default defineComponent({
   },
   methods: {
     translate,
+    /**
+     * The reports (names, metrics, availability) depend on the period and date: loaded again
+     * whenever they change. Only the answer to the latest request is used.
+     */
+    loadReports(): Promise<EmbeddableReports|null> {
+      this.catalogRequest += 1;
+      const request = this.catalogRequest;
+      const { siteId, period, dateParameter } = this;
+      return fetchEmbeddableReports(siteId, period, dateParameter).then((catalog) => {
+        if (request !== this.catalogRequest) {
+          return null;
+        }
+        this.reports = catalog.reports;
+        this.allowedPeriods = catalog.periods;
+        if (this.selected) {
+          const { uniqueId } = this.selected;
+          const current = catalog.reports.find((report) => report.uniqueId === uniqueId);
+          this.selectedUnavailable = !current;
+          if (current) {
+            this.selected = current;
+            if (!current.metrics.some((metric) => metric.id === this.metric)) {
+              this.metric = current.metrics.length ? current.metrics[0].id : '';
+            }
+          }
+        }
+        return catalog;
+      });
+    },
     changeDate(value: { period: string, date: string }) {
+      if (value.period === this.period && value.date === this.date) {
+        return;
+      }
       this.period = value.period;
       this.date = value.date;
+      this.loadReports().catch((error) => {
+        NotificationsStore.show({
+          message: errorMessage(error),
+          context: 'error',
+          type: 'toast',
+          id: 'commentsReportPicker',
+        });
+      });
+    },
+    onPreviewed(result: { key: string, available: boolean }) {
+      if (result.available) {
+        this.previewedKey = result.key;
+      } else if (result.key === this.previewedKey) {
+        this.previewedKey = '';
+      }
     },
     embedInput(report: EmbeddableReport): EmbedInput {
       const input: EmbedInput = {
@@ -340,6 +416,8 @@ export default defineComponent({
     },
     choose(report: EmbeddableReport) {
       this.selected = report;
+      this.selectedUnavailable = false;
+      this.previewedKey = '';
       this.metric = report.metrics.length ? report.metrics[0].id : '';
     },
     back() {
@@ -347,7 +425,7 @@ export default defineComponent({
       this.focusSearch();
     },
     attach() {
-      if (!this.selected) {
+      if (!this.selected || !this.canAttach) {
         return;
       }
       const report = this.selected;
