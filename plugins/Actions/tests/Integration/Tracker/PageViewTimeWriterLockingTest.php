@@ -107,7 +107,7 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
     {
         $this->insertRow(2, 1, 'aaaaaa', 0);
 
-        // Another connection holds the previous row, so the writer's UPDATE runs into the lock timeout.
+        // Another connection holds the previous row, so the writer's statement runs into the lock timeout.
         $this->startOtherWorker();
         $this->queryOtherWorker("SELECT idlink_va FROM `{$this->table()}` WHERE idvisit = 2 AND idlink_va = 1 FOR UPDATE");
 
@@ -134,6 +134,28 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
 
         $rows = Db::fetchAll("SELECT idlink_va, time_spent FROM `{$this->table()}` WHERE idvisit = 2 ORDER BY idlink_va");
         $this->assertEquals([['idlink_va' => 1, 'time_spent' => 0], ['idlink_va' => 10, 'time_spent' => 0]], $rows);
+    }
+
+    public function testAPreviousPageViewDeletedWhileThePageViewIsWrittenLeavesNoRowBehind()
+    {
+        $this->insertRow(2, 1, 'aaaaaa', 0);
+
+        // The other worker deletes the visit's row and commits a second later. Until then the
+        // writer still finds the row and waits for it.
+        $this->startOtherWorker(inTransaction: false);
+        $this->queryOtherWorker("DELETE FROM `{$this->table()}` WHERE idvisit = 2 AND idlink_va = 1 AND SLEEP(1) = 0", MYSQLI_ASYNC);
+
+        $pageView = $this->createMock(Action::class);
+        $pageView->method('getActionType')->willReturn(Action::TYPE_PAGE_URL);
+        $pageView->method('getIdLinkVisitAction')->willReturn(10);
+        $pageView->method('getIdActionUrl')->willReturn(1);
+        $pageView->method('getIdActionName')->willReturn(2);
+
+        (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => 2]), $this->makeRequest('bbbbbb', false));
+        $this->otherWorker->reap_async_query();
+
+        $rows = Db::fetchAll("SELECT idlink_va, idpageview, time_spent FROM `{$this->table()}` WHERE idvisit = 2 ORDER BY idlink_va");
+        $this->assertEquals([['idlink_va' => 10, 'idpageview' => 'bbbbbb', 'time_spent' => 0]], $rows);
     }
 
     public function testTwoWorkersClosingTheSamePageViewWaitForEachOtherWithoutADeadlock()
@@ -211,7 +233,7 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         $this->assertNull($otherWorkerError, 'The other worker failed');
     }
 
-    private function startOtherWorker(): void
+    private function startOtherWorker(bool $inTransaction = true): void
     {
         $config = Db::getDatabaseConfig();
 
@@ -220,7 +242,9 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
             throw new \Exception('The other worker could not connect: ' . $this->otherWorker->connect_error);
         }
         $this->queryOtherWorker('SET SESSION innodb_lock_wait_timeout = 3');
-        $this->queryOtherWorker('START TRANSACTION');
+        if ($inTransaction) {
+            $this->queryOtherWorker('START TRANSACTION');
+        }
     }
 
     /**

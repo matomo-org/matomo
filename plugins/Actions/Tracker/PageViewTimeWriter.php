@@ -21,8 +21,8 @@ use Piwik\Tracker\Visit\VisitProperties;
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
  *
  * Writes per tracked hit, each to a single row found by its primary key (idvisit, idlink_va):
- *  - Pageview or site search: one INSERT, then one UPDATE of the visit's previous row. The two
- *    share one transaction, so a request that is not in a transaction already commits once
+ *  - Pageview or site search: its own row is inserted and the visit's previous row updated.
+ *    One statement does both, so a request that is not in a transaction already commits once
  *    for them instead of twice. A new visit's first hit has no previous row and only inserts.
  *  - Any other hit that carries a `pv_id` (event, content, download, outlink, heartbeat): one
  *    UPDATE of that pageview's row.
@@ -120,7 +120,8 @@ class PageViewTimeWriter
 
             $this->lockVisitInTransaction($idVisit, $request);
 
-            $insertPageView = function () use ($idSite, $idVisit, $idLinkVa, $pvId, $action, $serverTimeSql): void {
+            // Given the previous row's idlink_va, the same statement also closes that row.
+            $insertPageView = function (?int $previousIdLinkVa = null) use ($idSite, $idVisit, $idLinkVa, $pvId, $action, $serverTimeSql, $cap): void {
                 $this->insertPageView(
                     $idSite,
                     $idVisit,
@@ -128,7 +129,9 @@ class PageViewTimeWriter
                     $pvId,
                     (int) $action->getIdActionUrl(),
                     (int) $action->getIdActionName(),
-                    $serverTimeSql
+                    $serverTimeSql,
+                    $previousIdLinkVa,
+                    $cap
                 );
             };
 
@@ -247,13 +250,13 @@ class PageViewTimeWriter
      * gets now that the visitor has left that page.
      *
      * The previous row is looked up first. When there is nothing to change on it, the INSERT goes
-     * alone. Otherwise the INSERT and the UPDATE share one transaction, so the hit costs this
-     * table one commit instead of two. A bulk or queued-tracking request already has a
-     * transaction open, and both statements simply join it.
+     * alone. Otherwise one statement stores the new row and updates the previous one, so the hit
+     * costs this table one commit instead of two and no extra round trip.
      *
      * The new row has to exist whatever happens to the previous one: without it the next hit
-     * would reach past this pageview and count the gap twice. So when the lookup or the
-     * transaction fails, the INSERT is sent again on its own before the error is passed on.
+     * would reach past this pageview and count the gap twice. So when the lookup or that
+     * statement fails, the INSERT is sent on its own before the error is passed on. Inside a
+     * bulk or queued-tracking transaction it is not: the error ends the batch.
      */
     private function insertPageViewAndClosePrevious(
         callable $insertPageView,
@@ -278,19 +281,10 @@ class PageViewTimeWriter
             return;
         }
 
-        // null when a transaction is already open
-        $transactionId = $db->isInTransaction() ? null : $db->beginTransaction();
-
         try {
-            $insertPageView();
-            $this->setTimeSpentIfItChanges($previous, $idVisit, $this->getTimeSpentUntilSql($cap), [$serverTimeSql]);
-            if ($transactionId !== null) {
-                $db->commit($transactionId);
-            }
+            $insertPageView((int) $previous['idlink_va']);
         } catch (\Throwable $e) {
-            if ($transactionId !== null) {
-                // Never leave it open: the visit update that follows would end up inside it.
-                $db->rollBack($transactionId);
+            if (!$db->isInTransaction()) {
                 $insertPageView();
             }
             throw $e;
@@ -371,6 +365,10 @@ class PageViewTimeWriter
         );
     }
 
+    /**
+     * Stores the pageview's row. Given $previousIdLinkVa, the same statement also sets the time
+     * the visit's previous row gets now that the visitor has left that page.
+     */
     private function insertPageView(
         int $idSite,
         int $idVisit,
@@ -378,20 +376,14 @@ class PageViewTimeWriter
         ?string $pvId,
         int $idActionUrl,
         int $idActionName,
-        string $serverTimeSql
+        string $serverTimeSql,
+        ?int $previousIdLinkVa,
+        int $cap
     ): void {
         $table = Common::prefixTable(self::TABLE);
         $db = Tracker::getDatabase();
 
-        // A retried request must not reset time_spent accumulated since the first run, so the
-        // upsert refreshes the idaction columns only.
-        $sql = "INSERT INTO `$table`
-                    (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-                ON DUPLICATE KEY UPDATE
-                    idaction_url  = VALUES(idaction_url),
-                    idaction_name = VALUES(idaction_name)";
-        $db->query($sql, [
+        $newRowBinds = [
             $idSite,
             $idVisit,
             $idLinkVa,
@@ -399,7 +391,53 @@ class PageViewTimeWriter
             $idActionUrl > 0 ? $idActionUrl : null,
             $idActionName > 0 ? $idActionName : null,
             $serverTimeSql,
-        ]);
+        ];
+
+        if ($previousIdLinkVa === null) {
+            // A retried request must not reset time_spent accumulated since the first run, so the
+            // upsert refreshes the idaction columns only.
+            $sql = "INSERT INTO `$table`
+                        (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+                    ON DUPLICATE KEY UPDATE
+                        idaction_url  = VALUES(idaction_url),
+                        idaction_name = VALUES(idaction_name)";
+            $db->query($sql, $newRowBinds);
+            return;
+        }
+
+        // The first tuple only names the previous row. That row exists, so the tuple runs into
+        // its key and becomes the UPDATE of its time_spent; VALUES(server_time) is this hit's
+        // time. The second tuple is the new row, upserted as above. The previous row comes
+        // first because statements that go through many of a visit's rows, like the ones that
+        // anonymise or delete visits, lock them in that order too.
+        $newTimeSpentSql = str_replace('?', 'VALUES(server_time)', $this->getTimeSpentUntilSql($cap));
+        $sql = "INSERT INTO `$table`
+                    (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
+                VALUES (?, ?, ?, NULL, NULL, NULL, ?, 0),
+                       (?, ?, ?, ?, ?, ?, ?, 0)
+                ON DUPLICATE KEY UPDATE
+                    time_spent    = IF(idlink_va = ?, $newTimeSpentSql, time_spent),
+                    idaction_url  = IF(idlink_va = ?, idaction_url, VALUES(idaction_url)),
+                    idaction_name = IF(idlink_va = ?, idaction_name, VALUES(idaction_name))";
+        $result = $db->query($sql, array_merge(
+            [$idSite, $idVisit, $previousIdLinkVa, $serverTimeSql],
+            $newRowBinds,
+            [$previousIdLinkVa, $previousIdLinkVa, $previousIdLinkVa]
+        ));
+
+        // The changed previous row counts 2 and the inserted new row 1. Less can mean the
+        // previous row was deleted after the lookup, and its tuple was then inserted as a row.
+        // Only such a row has that key together with this hit's time: the lookup takes earlier
+        // rows only.
+        if ($db->rowCount($result) < 3) {
+            $db->query(
+                "DELETE FROM `$table`
+                  WHERE idvisit = ? AND idlink_va = ? AND server_time = ?
+                    AND idpageview IS NULL AND idaction_url IS NULL AND idaction_name IS NULL",
+                [$idVisit, $previousIdLinkVa, $serverTimeSql]
+            );
+        }
     }
 
     private function updateTimeSpent(
