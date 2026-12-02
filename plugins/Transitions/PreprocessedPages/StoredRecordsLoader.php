@@ -258,6 +258,7 @@ final class StoredRecordsLoader
         if (!empty($outdated)) {
             // summed from their subperiods as far as they are stored, else used as they are
             $subperiods = $this->getSubperiods($outdated);
+            // the oldest, as the subperiods of all are resolved together
             $outdatedArchivedAt = min(array_map(fn(Period $period): string => (string) $coverage[$period->getRangeString()], $outdated));
             if (count($resolved) + count($subperiods) <= $this->maxSummedPeriods) {
                 $subperiods = $this->resolve($site, $subperiods, $segment, $idPage, true, false, $mayDecompose, true, $outdatedArchivedAt);
@@ -272,12 +273,11 @@ final class StoredRecordsLoader
 
     /**
      * Days without records of an outdated or invalidated period: today and yesterday are built, past days are left out
-     * when they had no visits. That is known when the day's archive has none, or, as archiving skips a day without
-     * visits, when the day has no archive but had ended when the outdated period holding it was archived. A day
-     * without an archive is unknown otherwise, for example as it wasn't archived yet.
+     * when they had no visits.
+     * A day without an archive had none only if it ended before the outdated (not invalidated) period was archived.
      *
      * @param list<Period> $days
-     * @param string|null $archivedAt the UTC time the outdated period was archived, null if unknown
+     * @param string|null $archivedAt the UTC time the outdated period was archived, null in an invalidated one
      * @return list<Period>|null the days to sum, or null if a day with visits, or an unknown one, has no records
      */
     private function resolveUncoveredDays(Site $site, array $days, Segment $segment, int $idPage, bool $mayRefresh, ?string $archivedAt): ?array

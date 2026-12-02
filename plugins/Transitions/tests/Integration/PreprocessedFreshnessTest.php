@@ -827,6 +827,65 @@ class PreprocessedFreshnessTest extends IntegrationTestCase
     }
 
     /**
+     * Friday has no visits, so no archive: it is known to have had none only if it had ended when the week was archived.
+     *
+     * @dataProvider getWeekArchiveTimesAroundTheEndOfADayWithoutVisits
+     */
+    public function testAPastDayWithoutAnArchiveIsLeftOutOnlyIfItEndedBeforeThePeriodWasArchived(string $archivedAt, bool $isRefreshed): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->trackPageviews('2010-03-08 10:00:00', 1);
+        $this->setNow($archivedAt);
+        $this->archive($idPage, 'week', '2010-03-08');
+        $week = $this->request('week', '2010-03-08');
+
+        $this->trackPageviews(self::TODAY . ' 13:00:00', 2);
+        $this->setNow(self::TODAY . ' 12:20:00');
+
+        $pageviews = $this->request('week', self::TODAY)['pageMetrics']['pageviews'];
+        if ($isRefreshed) {
+            self::assertGreaterThanOrEqual($week['pageMetrics']['pageviews'] + 2, $pageviews);
+        } else {
+            self::assertSame($week['pageMetrics']['pageviews'], $pageviews);
+        }
+        self::assertSame($isRefreshed ? 1 : 0, $this->countPartialArchives(self::TODAY));
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public function getWeekArchiveTimesAroundTheEndOfADayWithoutVisits(): array
+    {
+        return [
+            'archived after Friday ended' => ['2010-03-13 00:00:30', true],
+            'archived before Friday ended' => ['2010-03-12 23:59:00', false],
+        ];
+    }
+
+    /**
+     * Late data, such as an import, makes the tracker remember the day, which the request applies first.
+     */
+    public function testLateDataOnAPastDayWithoutVisitsIsAnsweredFromTheLogs(): void
+    {
+        $idPage = $this->selectPage(self::PAGE_URL);
+        $this->setNow(self::TODAY . ' 12:00:00');
+        $this->archive($idPage, 'week', self::TODAY);
+        self::assertSame(1, $this->request('week', self::TODAY)['preprocessed']);
+
+        $this->trackPageviews('2010-03-10 10:00:00', 2);
+        StaticContainer::get(ArchiveInvalidator::class)->rememberToInvalidateArchivedReportsLater(1, Date::factory('2010-03-10'));
+        $this->setNow(self::TODAY . ' 12:20:00');
+        $this->setBrowserArchiving(true);
+
+        $report = $this->request('week', self::TODAY);
+        self::assertArrayNotHasKey('preprocessed', $report);
+        self::assertSame(
+            $this->toArray($this->request('week', self::TODAY, self::PAGE_URL, '', Records::getMaxRowsServed(1) + 1))['pageMetrics'],
+            $this->toArray($report)['pageMetrics']
+        );
+    }
+
+    /**
      * As with browser archiving only, when nothing requested Wednesday since it ended.
      */
     public function testAWeekWithAPastDayNotArchivedSinceItWasIsServedAsItIs(): void
