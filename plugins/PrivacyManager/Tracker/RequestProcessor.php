@@ -122,8 +122,6 @@ class RequestProcessor extends Tracker\RequestProcessor
         // not kept on the request any longer than it takes to decide
         $request->setMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID, null);
 
-        $this->provideIdSiteToPrivacyManagerConfig($request);
-
         // by the same answer as the User ID: a consent ping that lands on a visit measured
         // without consent belongs to the visit it goes on to start, so the order stays
         // anonymised on this one

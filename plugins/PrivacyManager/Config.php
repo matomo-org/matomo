@@ -262,8 +262,20 @@ class Config
         // may be less strict than what the admin chose
         $config = $this->getPropertyConfig($name);
         $config['default'] = $this->__get($name);
+        $cacheName = $name . self::CONFIGURED_VALUE_CACHE_SUFFIX;
 
-        return $this->getFromTrackerCache($name . self::CONFIGURED_VALUE_CACHE_SUFFIX, $config);
+        if ($this->idSite) {
+            // a site's entry always holds this value once written, so an entry without it is one
+            // written before it was cached: the general entry would then stand in for a value the
+            // admin may have configured for this site alone
+            return $this->getFromSpecificTrackerCache(
+                $this->prefix($cacheName, false),
+                Cache::getCacheWebsiteAttributes($this->idSite),
+                $config
+            );
+        }
+
+        return $this->getFromTrackerCache($cacheName, $config);
     }
 
     /**

@@ -296,6 +296,30 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
         $this->assertTrue($this->config->getConfiguredValue('anonymizeOrderId'));
     }
 
+    /**
+     * Right after a deploy, a site's tracker cache entry can predate the configured value while
+     * the general entry already holds it. The general value says nothing about a site whose admin
+     * turned order ID anonymisation on for that site alone, so the enforced value stands until the
+     * site's entry is rewritten.
+     */
+    public function testGetConfiguredOrderIdAnonymisationKeepsTheEnforcedValueWhereOnlyTheSitesEntryLacksIt()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+        $idSite = Fixture::createWebsite('2024-01-01 00:00:00');
+
+        $siteCache = TrackerCache::getCacheWebsiteAttributes($idSite);
+        unset($siteCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+        TrackerCache::$cache->save($idSite, $siteCache);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        $generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue'] = false;
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $config = new PrivacyManagerConfig($idSite);
+
+        $this->assertTrue($config->getConfiguredValue('anonymizeOrderId'));
+    }
+
     public function testGetConfiguredValueRejectsASettingItIsNotCachedFor()
     {
         $this->expectException(\Exception::class);
