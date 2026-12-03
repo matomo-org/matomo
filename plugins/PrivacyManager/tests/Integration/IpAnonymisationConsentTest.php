@@ -171,23 +171,26 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
     }
 
     /**
-     * @return iterable<string, array{0: ?string}>
+     * @return iterable<string, array{0: bool, 1: ?string}>
      */
     public function getConsentOnAVisitForcedWhereNoPolicyAppliesCases(): iterable
     {
-        yield 'without consent' => [null];
-        yield 'with consent' => ['1'];
+        yield 'without consent' => [false, null];
+        yield 'with consent' => [false, '1'];
+        // the policy's other restrictions still apply, but its IP anonymisation is the admin's own
+        yield 'with consent, under a policy anonymising the IP as the admin does' => [true, '1'];
     }
 
     /**
-     * Where no policy restriction is in force, consent has nothing to lift, so a visit forced to
-     * start by a new campaign gets the same IP whether or not the request carries consent.
+     * Where no policy anonymises the IP more than the admin does, consent has nothing to lift
+     * about it, so a visit forced to start by a new campaign gets the same IP whether or not the
+     * request carries consent.
      *
      * @dataProvider getConsentOnAVisitForcedWhereNoPolicyAppliesCases
      */
-    public function testConsentChangesNothingOnAVisitForcedWhereNoPolicyApplies(?string $consent): void
+    public function testConsentChangesNothingOnAVisitForcedWhereNoPolicyApplies(bool $policy, ?string $consent): void
     {
-        $this->configureSite($policy = false, $optedIn = true, $adminAnonymises = true, $adminMaskLength = 2);
+        $this->configureSite($policy, $optedIn = true, $adminAnonymises = true, $adminMaskLength = 2);
 
         $this->trackPageView($consent, 'landing?mtm_campaign=a');
         $this->trackPageView($consent, 'landing?mtm_campaign=b', '10.20.30.40');

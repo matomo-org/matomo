@@ -16,6 +16,7 @@ use Matomo\Network\IPUtils;
 use Piwik\Piwik;
 use Piwik\Plugin\Dimension\VisitDimension;
 use Piwik\Plugin\Segment;
+use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Segment\SegmentsList;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\Request;
@@ -42,8 +43,9 @@ class VisitIp extends VisitDimension
      *
      * A consented visit starts from the IP of the request that starts it, rather than the one stored
      * on the visit it was recognised as, whose anonymisation did not have the consent to lift. Both
-     * apply only where a policy restriction is in force: elsewhere consent has nothing to lift, and
-     * the IP is taken exactly as it would be without it.
+     * apply only where a policy anonymises the IP more than the site's own settings do, see
+     * {@see isAnonymisationLiftedByConsent()}: elsewhere consent has nothing to lift about the IP,
+     * and it is taken exactly as it would be without it.
      *
      * The value written is the one {@see \Piwik\Plugins\CoreHome\Tracker\VisitRequestProcessor}
      * already prepared for this request, anonymised as the consent allows.
@@ -53,11 +55,40 @@ class VisitIp extends VisitDimension
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        if (!Consent::isBroughtIntoVisitBy($request, $visitor, $action)) {
+        if (!self::isTakenAgainBy($request, $visitor, $action)) {
             return false;
         }
 
         return $visitor->getVisitorColumn($this->columnName);
+    }
+
+    /**
+     * Whether this request brings consent into a visit measured without it, on a site where that
+     * consent lifts the IP anonymisation a policy enforces, so that the visit's IP is taken again
+     * from this request. Consent lifting only other settings leaves the IP, and the location
+     * detected from it, as they were.
+     *
+     * @param Action|null $action
+     */
+    public static function isTakenAgainBy(Request $request, Visitor $visitor, $action = null): bool
+    {
+        return Consent::isBroughtIntoVisitBy($request, $visitor, $action)
+            && self::isAnonymisationLiftedByConsent((int) $request->getIdSiteIfExists());
+    }
+
+    /**
+     * Whether a compliance policy anonymises the IP on this site more than the site's own
+     * settings do, so that consent has something to lift about it. Reads the tracker cache.
+     */
+    public static function isAnonymisationLiftedByConsent(int $idSite): bool
+    {
+        if ($idSite <= 0) {
+            return false;
+        }
+
+        return (new PrivacyManagerConfig($idSite))->isConfiguredValueOverriddenByPolicy(
+            ['ipAnonymizerEnabled', 'ipAddressMaskLength']
+        );
     }
 
     public function getAcceptValues()

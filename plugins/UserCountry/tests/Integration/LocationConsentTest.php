@@ -163,12 +163,14 @@ class LocationConsentTest extends IntegrationTestCase
         yield 'a second request without consent keeps the location' => [true, true, false, true, null, self::OTHER_IP, '192.168.0.0', 'Masked city'];
         yield 'a site that has not opted in keeps the location' => [true, false, false, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
         yield 'with no policy, consent has nothing to lift and the location stays' => [false, true, true, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
+        yield 'consent lifting nothing about the IP keeps the IP and location' => [true, true, true, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
 
         // located from the request IP, as by default, an existing visit keeps the location its
         // first request was located at, whatever address later requests come from
         yield 'from the request IP, a second request without consent keeps the location' => [true, true, false, false, null, self::OTHER_IP, '192.168.0.0', 'Full city'];
         yield 'from the request IP, a site that has not opted in keeps the location' => [true, false, false, false, '1', self::OTHER_IP, '192.168.0.0', 'Full city'];
         yield 'from the request IP, with no policy the location stays' => [false, true, true, false, '1', self::OTHER_IP, '192.168.0.0', 'Full city'];
+        yield 'from the request IP, consent lifting nothing about the IP keeps the location' => [true, true, true, false, '1', self::OTHER_IP, '192.168.0.0', 'Full city'];
     }
 
     /**
@@ -263,7 +265,8 @@ class LocationConsentTest extends IntegrationTestCase
     }
 
     /**
-     * A location set through the tracking API still takes precedence over the one detected.
+     * A location set through the tracking API on the request bringing consent takes precedence
+     * over the one detected.
      */
     public function testALocationSetThroughTheTrackingApiStillWins(): void
     {
@@ -276,6 +279,24 @@ class LocationConsentTest extends IntegrationTestCase
         Fixture::checkResponse($this->tracker->doTrackPageView('Landing'));
 
         $this->assertVisits([[self::IP, 'Given city']]);
+    }
+
+    /**
+     * A location set through the tracking API on an earlier request of the visit is replaced by
+     * the one detected from the IP consent brings into it, as the IP it went with is.
+     */
+    public function testALocationSetThroughTheTrackingApiEarlierInTheVisitIsReplaced(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $useStoredIp = true);
+
+        $this->prepareRequest(null, 'landing', self::IP);
+        $this->tracker->setCity('Given city');
+        Fixture::checkResponse($this->tracker->doTrackPageView('Landing'));
+        $this->assertVisits([['192.168.0.0', 'Given city']], 'precondition');
+
+        $this->trackPageView('1', 'landing', self::IP);
+
+        $this->assertVisits([[self::IP, 'Full city']]);
     }
 
     private function configureSite(bool $policy, bool $optedIn, bool $adminAnonymises, bool $useStoredIp): void
@@ -304,6 +325,8 @@ class LocationConsentTest extends IntegrationTestCase
         $this->testDate = $this->testDate->addPeriod(1, 'minute');
         $this->tracker->setForceVisitDateTime($this->testDate->getDatetime());
         $this->tracker->clearCustomTrackingParameters();
+        // the tracker sends a city it was given again on every request until it is cleared
+        $this->tracker->setCity('');
         $this->tracker->setIp($ip);
 
         if (null !== $consent) {
@@ -319,12 +342,17 @@ class LocationConsentTest extends IntegrationTestCase
     private function assertVisits(array $expected, string $message = ''): void
     {
         $rows = Db::fetchAll(
-            'SELECT location_ip, location_city, location_country, location_region FROM '
+            'SELECT location_ip, location_city, location_country, location_region, location_latitude FROM '
             . Common::prefixTable('log_visit') . ' WHERE idsite = ? ORDER BY idvisit ASC',
             [$this->idSite]
         );
 
         $countryByCity = array_column(self::LOCATIONS, 1, 0);
+        // the mock gives each IP a latitude of its own, see setUp()
+        $latitudeByCity = [];
+        foreach (array_values(self::LOCATIONS) as $index => [$city]) {
+            $latitudeByCity[$city] = 10 + $index;
+        }
 
         $actual = [];
         foreach ($rows as $row) {
@@ -335,6 +363,7 @@ class LocationConsentTest extends IntegrationTestCase
             if (isset($countryByCity[$city])) {
                 $this->assertSame($countryByCity[$city], $row['location_country'], $message . ' country of ' . $city);
                 $this->assertSame(strtoupper($countryByCity[$city]), $row['location_region'], $message . ' region of ' . $city);
+                $this->assertEquals($latitudeByCity[$city], (float) $row['location_latitude'], $message . ' latitude of ' . $city);
             }
         }
 

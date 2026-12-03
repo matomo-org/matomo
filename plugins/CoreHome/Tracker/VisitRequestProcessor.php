@@ -24,7 +24,7 @@ use Piwik\Tracker\VisitExcluded;
 use Piwik\Tracker\VisitorRecognizer;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\CoreHome\Columns\Consent;
-use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
+use Piwik\Plugins\CoreHome\Columns\VisitIp;
 
 /**
  * Encapsulates core tracking logic related to visits.
@@ -153,14 +153,14 @@ class VisitRequestProcessor extends RequestProcessor
             $action = $request->getMetadata('Actions', 'action');
             $hasConsent = Consent::visitConsentApplies($request, $visitor, $action);
 
-            // Where consent lifts a policy's anonymisation, start from this request's IP rather than
-            // the one stored on the visit, see VisitIp::onExistingVisit()
+            // Where consent lifts a policy's anonymisation of the IP, start from this request's IP
+            // rather than the one stored on the visit, see VisitIp::onExistingVisit()
             if (
                 $hasConsent
                 && (
                     ($request->getMetadata('CoreHome', 'isNewVisit')
-                        && ConsentAwareAnalytics::hasRelaxableRestriction((int) $request->getIdSiteIfExists()))
-                    || Consent::isBroughtIntoVisitBy($request, $visitor, $action)
+                        && VisitIp::isAnonymisationLiftedByConsent((int) $request->getIdSiteIfExists()))
+                    || VisitIp::isTakenAgainBy($request, $visitor, $action)
                 )
             ) {
                 $ip = $request->getIp();
