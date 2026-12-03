@@ -22,6 +22,7 @@ use Piwik\Plugins\Actions\Columns\Metrics\BounceRate;
 use Piwik\Plugins\Actions\Columns\Metrics\ExitRate;
 use Piwik\Plugin\ReportsProvider;
 use Piwik\Request;
+use Piwik\Site;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\PageUrl;
 
@@ -711,6 +712,12 @@ class API extends \Piwik\Plugin\API
     /**
      * Searches an actions report for the first row whose label matches the requested value.
      *
+     * A page URL can be recorded under two URLs, see
+     * PageUrl::excludeQueryParametersFromUrlForEitherConsent(). Both are searched, each period of
+     * each site on its own and by that site's settings, and where both are found their rows are
+     * summed into one, so that the page is reported whole. Visit and visitor counts are summed
+     * too, so a visit that viewed the page before and after consent counts twice.
+     *
      * @param list<mixed> $callBackParameters
      * @param string $search
      * @param int $actionType
@@ -718,19 +725,29 @@ class API extends \Piwik\Plugin\API
      */
     protected function getFilterPageDatatableSearch($callBackParameters, $search, $actionType)
     {
-        // build the query parts that are searched inside the tree
-        if ($actionType == Action::TYPE_PAGE_TITLE) {
-            $searchedString = Common::unsanitizeInputValue($search);
-        } else {
-            $idSite = $callBackParameters[1];
-            try {
-                $searchedString = PageUrl::excludeQueryParametersFromUrl($search, $idSite);
-            } catch (Exception $e) {
-                $searchedString = $search;
-            }
-        }
         ArchivingHelper::reloadConfig();
-        $searchTree = ArchivingHelper::getActionExplodedNames($searchedString, $actionType);
+
+        // build the query parts that are searched inside the tree, for the site searched
+        $getSearchTrees = function ($idSite) use ($search, $actionType): array {
+            if ($actionType == Action::TYPE_PAGE_TITLE) {
+                $searchedStrings = [Common::unsanitizeInputValue($search)];
+            } else {
+                try {
+                    $searchedStrings = $actionType == Action::TYPE_PAGE_URL
+                        ? PageUrl::excludeQueryParametersFromUrlForEitherConsent($search, (int) $idSite)
+                        : [PageUrl::excludeQueryParametersFromUrl($search, $idSite)];
+                } catch (Exception $e) {
+                    $searchedStrings = [$search];
+                }
+            }
+
+            $searchTrees = [];
+            foreach ($searchedStrings as $searchedString) {
+                $searchTrees[] = ArchivingHelper::getActionExplodedNames($searchedString, $actionType);
+            }
+
+            return $searchTrees;
+        };
 
         /** @var DataTable|DataTable\Map $table */
         $table = call_user_func_array('\Piwik\Archive::createDataTableFromArchive', $callBackParameters);
@@ -742,7 +759,7 @@ class API extends \Piwik\Plugin\API
             $dataTableMap = $table->getEmptyClone();
 
             foreach ($table->getDataTables() as $label => $subTable) {
-                $newSubTable = $this->doFilterPageDatatableSearch($callBackParameters, $subTable, $searchTree);
+                $newSubTable = $this->filterPageDatatableSearchInEachTable($callBackParameters, $subTable, $getSearchTrees);
 
                 $dataTableMap->addTable($newSubTable, $label);
             }
@@ -750,7 +767,70 @@ class API extends \Piwik\Plugin\API
             return $dataTableMap;
         }
 
-        return $this->doFilterPageDatatableSearch($callBackParameters, $table, $searchTree);
+        return $this->filterPageDatatableSearchInEachTable($callBackParameters, $table, $getSearchTrees);
+    }
+
+    /**
+     * As doFilterPageDatatableSearch(), with every search tree of the table's site searched in the
+     * same table - one period of one site - and the rows found summed into the first one.
+     *
+     * @param list<mixed> $callBackParameters
+     * @param DataTable|DataTable\Map $table
+     * @param callable(int|string): list<list<string>> $getSearchTrees
+     * @return DataTable
+     */
+    private function filterPageDatatableSearchInEachTable($callBackParameters, $table, callable $getSearchTrees)
+    {
+        if ($table instanceof DataTable\Map) {
+            foreach ($table->getDataTables() as $subTable) {
+                $filteredSubTable = $this->filterPageDatatableSearchInEachTable($callBackParameters, $subTable, $getSearchTrees);
+
+                if ($filteredSubTable->getRowsCount() > 0) {
+                    // match found in a sub table, return and stop searching the others
+                    return $filteredSubTable;
+                }
+            }
+
+            // nothing found in all sub tables
+            $result = new DataTable();
+            $subTables = $table->getDataTables();
+            if (count($subTables) > 0) {
+                // use the first subtable's metadata to ensure basic metadata like `period` is available in response
+                $subTable = reset($subTables);
+                $result->setAllTableMetadata($subTable->getAllTableMetadata());
+            }
+            return $result;
+        }
+
+        $site = $table->getMetadata('site');
+        if ($site instanceof Site) {
+            // the rows below this one are read for the same site
+            $callBackParameters[1] = $site->getId();
+        }
+
+        $result = null;
+
+        foreach ($getSearchTrees($callBackParameters[1]) as $searchTree) {
+            $found = $this->doFilterPageDatatableSearch($callBackParameters, $table, $searchTree);
+
+            if (null === $result || $result->getRowsCount() === 0) {
+                $result = $found;
+                continue;
+            }
+
+            $foundRow = $found->getFirstRow();
+            $resultRow = $result->getFirstRow();
+
+            if ($foundRow && $resultRow && $foundRow !== $resultRow) {
+                $resultRow->sumRow(
+                    $foundRow,
+                    $enableCopyMetadata = false,
+                    Metrics::getColumnsAggregationOperation()
+                );
+            }
+        }
+
+        return $result;
     }
 
     /**
