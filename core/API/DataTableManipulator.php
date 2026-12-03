@@ -11,6 +11,7 @@ namespace Piwik\API;
 
 use Exception;
 use Piwik\Archive\DataTableFactory;
+use Piwik\Cache;
 use Piwik\Container\StaticContainer;
 use Piwik\DataTable\Row;
 use Piwik\DataTable;
@@ -160,6 +161,15 @@ abstract class DataTableManipulator
                 }
             }
 
+            // building the report metadata is expensive, and the answer is the same for every period of a report
+            $cache = Cache::getTransientCache();
+            $cacheId = 'DataTableManipulator.apiMethodForSubtable.'
+                . md5(json_encode([$idSite, $this->apiModule, $this->apiMethod, $apiParameters]));
+            if ($cache->contains($cacheId)) {
+                $this->apiMethodForSubtable = $cache->fetch($cacheId);
+                return $this->apiMethodForSubtable;
+            }
+
             $meta = API::getInstance()->getMetadata($idSite, $this->apiModule, $this->apiMethod, $apiParameters);
 
             if (empty($meta) && array_key_exists('idGoal', $apiParameters)) {
@@ -181,6 +191,8 @@ abstract class DataTableManipulator
             } else {
                 $this->apiMethodForSubtable = $this->apiMethod;
             }
+
+            $cache->save($cacheId, $this->apiMethodForSubtable);
         }
         return $this->apiMethodForSubtable;
     }

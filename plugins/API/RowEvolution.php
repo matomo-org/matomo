@@ -468,10 +468,8 @@ class RowEvolution
             return $value !== null && $value !== false;
         });
 
-        $request = new Request($parameters);
-
         try {
-            $dataTable = $request->process();
+            $dataTable = $this->loadPeriodByPeriod($parameters, (int) $idSite, $period, $date);
         } catch (Exception $e) {
             throw new Exception("API returned an error: " . $e->getMessage() . "\n");
         }
@@ -481,6 +479,59 @@ class RowEvolution
         }
 
         return $dataTable;
+    }
+
+    /**
+     * Loads the report one period at a time and frees every table that load created, except the
+     * one holding the requested rows. Loading all periods in one request keeps each period's
+     * full report, and the subtables read to find the label, in memory until the request ends.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    private function loadPeriodByPeriod(array $parameters, int $idSite, string $period, string $date): mixed
+    {
+        // without a label the full reports are the result, and comparison rows live in tables of their own
+        if (empty($parameters['label']) || !empty($parameters['compare'])) {
+            return (new Request($parameters))->process();
+        }
+
+        $subperiods = Period\Factory::build($period, $date, Site::getTimezoneFor($idSite))->getSubperiods();
+        if (count($subperiods) <= 1) {
+            return (new Request($parameters))->process();
+        }
+
+        $manager = DataTable\Manager::getInstance();
+        $result = null;
+
+        foreach ($subperiods as $subperiod) {
+            $firstTableId = $manager->getMostRecentTableId() + 1;
+
+            $parameters['date'] = $subperiod->getDateStart()->toString() . ',' . $subperiod->getDateEnd()->toString();
+            $periodTables = (new Request($parameters))->process();
+
+            if (!($periodTables instanceof DataTable\Map)) {
+                return $periodTables;
+            }
+
+            $idsToKeep = [];
+            foreach ($periodTables->getDataTables() as $periodLabel => $table) {
+                if (!($table instanceof DataTable)) {
+                    // not one table per period, load it the plain way
+                    $parameters['date'] = $date;
+                    return (new Request($parameters))->process();
+                }
+
+                $idsToKeep[] = $table->getId();
+                if ($result !== null) {
+                    $result->addTable($table, $periodLabel);
+                }
+            }
+
+            $result = $result ?? $periodTables;
+            $manager->deleteTablesExceptIgnored($idsToKeep, $firstTableId);
+        }
+
+        return $result;
     }
 
     /**
