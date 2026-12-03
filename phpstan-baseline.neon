@@ -66,12 +66,6 @@ parameters:
 			path: core/ArchiveProcessor/PluginsArchiver.php
 
 		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 2
-			path: core/ArchiveProcessor/RecordBuilder.php
-
-		-
 			message: '#^Instanceof between Piwik\\ArchiveProcessor\\Record and Piwik\\ArchiveProcessor\\Record will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
