@@ -474,7 +474,9 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
   });
 }
 
-.marketplacePluginDetails__buy {
+// nested so the padding outranks core's `.admin section { padding-bottom: 10px }`, which would
+// otherwise leave the CTA sitting low in the card
+.marketplacePluginDetails .marketplacePluginDetails__buy {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -482,7 +484,7 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
 }
 
 // a price to pay for: given the room and lift of the pricing card on plugins.matomo.org
-.marketplacePluginDetails__buy--highlighted {
+.marketplacePluginDetails .marketplacePluginDetails__buy--highlighted {
   padding: 32px;
   border-radius: 10px;
   box-shadow: 0 2px 8px @theme-color-boxShadow;
@@ -606,7 +608,8 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
     max-width: 360px;
   }
 
-  .marketplacePluginDetails__card {
+  .marketplacePluginDetails__card,
+  .marketplacePluginDetails .marketplacePluginDetails__buy {
     padding: @marketplace-details-gap;
   }
 
