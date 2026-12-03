@@ -784,6 +784,101 @@ class PiiParametersConsentTest extends IntegrationTestCase
         );
     }
 
+    public function getSiteOrders(): iterable
+    {
+        // the site that measures consent first: its two URLs can be found in different periods
+        yield 'opted-in site first' => [true];
+        // the site that does not first: the other site's consented URL must still be searched
+        yield 'opted-in site second' => [false];
+    }
+
+    /**
+     * Asked for several sites and periods at once, Actions.getPageUrl searches each site's periods
+     * by that site's own settings, and never adds a row of one period to a row of another.
+     *
+     * @dataProvider getSiteOrders
+     */
+    public function testAPageOfSeveralSitesAndPeriodsIsSearchedInEachOnItsOwn(bool $optedInSiteFirst): void
+    {
+        $idSiteNotOptedIn = $this->idSite;
+        $this->enforcePolicy();
+
+        $idSiteOptedIn = $this->createSite();
+        $this->idSite = $idSiteOptedIn;
+        $this->enableConsentAwareAnalytics();
+        $this->enforcePolicy();
+
+        // the opted-in site: with consent on the first day, without on the second
+        $this->tracker = $this->getTracker($idSiteOptedIn);
+        $this->trackPageView('1', 'p');
+        $this->testDate = Date::factory('2024-01-03 10:00:00');
+        $this->tracker = $this->getTracker($idSiteOptedIn);
+        $this->trackPageView(null, 'p');
+
+        // the other site: on the second day only
+        $this->idSite = $idSiteNotOptedIn;
+        $this->tracker = $this->getTracker($idSiteNotOptedIn);
+        $this->trackPageView(null, 'p');
+
+        $idSites = $optedInSiteFirst ? [$idSiteOptedIn, $idSiteNotOptedIn] : [$idSiteNotOptedIn, $idSiteOptedIn];
+        $result = Request::processRequest('Actions.getPageUrl', [
+            'idSite' => implode(',', $idSites), 'period' => 'day', 'date' => '2024-01-02,2024-01-03',
+            'pageUrl' => 'http://example.com/p?' . self::QUERY,
+        ]);
+
+        // the first day with the page, and only that day's row of it: the one recorded with consent
+        $optedIn = $result->getTable($idSiteOptedIn);
+        $this->assertSame('2024-01-02', $optedIn->getMetadata('period')->getDateStart()->toString());
+        $this->assertEquals(1, $optedIn->getFirstRow()->getColumn('nb_hits'));
+
+        $notOptedIn = $result->getTable($idSiteNotOptedIn);
+        $this->assertSame('2024-01-03', $notOptedIn->getMetadata('period')->getDateStart()->toString());
+        $this->assertEquals(1, $notOptedIn->getFirstRow()->getColumn('nb_hits'));
+    }
+
+    /**
+     * Where the URL has no query, the tracker removes the parameters from its fragment, and a page
+     * followed with and without consent is counted once all the same.
+     *
+     * @dataProvider getPageLookupCases
+     */
+    public function testAPageFollowedWithAFragmentIsCountedOnce(bool $enforcePolicy, bool $optIn): void
+    {
+        SitesManagerApi::getInstance()->setKeepURLFragmentsGlobal(true);
+        if ($optIn) {
+            $this->enableConsentAwareAnalytics();
+        }
+        if ($enforcePolicy) {
+            $this->enforcePolicy();
+        }
+        Cache::deleteTrackerCache();
+
+        foreach (['1', null] as $consent) {
+            $this->testDate = $this->testDate->addHour(2);
+            $this->tracker = $this->getTracker($this->idSite);
+            $this->prepareRequest($consent, 'plain');
+            $this->tracker->setUrl('http://example.com/plain');
+            Fixture::checkResponse($this->tracker->doTrackPageView('Plain'));
+            $this->prepareRequest(null, 'next');
+            $this->tracker->setUrl('http://example.com/next#' . self::QUERY);
+            Fixture::checkResponse($this->tracker->doTrackPageView('Next'));
+        }
+
+        $following = OverlayApi::getInstance()->getFollowingPages('http://example.com/plain', $this->idSite, 'day', '2024-01-02');
+
+        $this->assertSame(1, $following->getRowsCount());
+        $this->assertEquals(2, $following->getFirstRow()->getColumn('referrals'));
+
+        // under the name recorded for the visitor without consent, the last one tracked
+        $names = array_column(Db::fetchAll(
+            'SELECT a.name FROM ' . Common::prefixTable('log_link_visit_action') . ' l'
+            . ' JOIN ' . Common::prefixTable('log_action') . ' a ON a.idaction = l.idaction_url'
+            . ' WHERE l.idsite = ? AND a.name LIKE ? ORDER BY l.idlink_va ASC',
+            [$this->idSite, '%/next#%']
+        ), 'name');
+        $this->assertSame($names[1], $following->getFirstRow()->getColumn('label'));
+    }
+
     /**
      * Two visits to the same page and on to a second one: one with consent, one without.
      */

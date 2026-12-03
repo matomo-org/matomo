@@ -141,7 +141,8 @@ class API extends \Piwik\Plugin\API
 
     /**
      * A following page's label, as Transitions reports it (a URL without its scheme, as stored),
-     * without the given query parameters.
+     * without the given query parameters: removed from the query, or from the fragment where there
+     * is no query, as PageUrl::excludeQueryParametersFromUrl() removes them.
      *
      * @param string[] $parametersToExclude
      */
@@ -158,7 +159,22 @@ class API extends \Piwik\Plugin\API
 
         $queryStart = strpos($url, '?');
         if (false === $queryStart) {
-            return $label;
+            // as the tracker does, the parameters are removed from the fragment instead
+            $fragmentQuery = (string) substr($fragment, 1);
+            if ('' === $fragmentQuery) {
+                return $label;
+            }
+
+            $remainingFragmentQuery = UrlHelper::getQueryStringWithExcludedParameters(
+                UrlHelper::getArrayFromQueryString($fragmentQuery),
+                $parametersToExclude
+            );
+
+            if ($remainingFragmentQuery === $fragmentQuery) {
+                return $label;
+            }
+
+            return $url . ('' === $remainingFragmentQuery ? '' : '#' . $remainingFragmentQuery);
         }
 
         $query = substr($url, $queryStart + 1);
