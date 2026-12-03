@@ -85,7 +85,7 @@ class Locations extends RecordBuilder
      */
     protected function aggregateFromVisits(array $records, LogAggregator $logAggregator): void
     {
-        foreach ($this->getLabelExpressions() as $recordName => $labelExpression) {
+        foreach ($this->getLabelExpressions('log_visit') as $recordName => $labelExpression) {
             $isCityRecord = $recordName === Archiver::CITY_RECORD_NAME;
             $additionalSelects = [];
             if ($isCityRecord) {
@@ -122,16 +122,18 @@ class Locations extends RecordBuilder
     }
 
     /**
-     * SQL expressions that build the same labels as makeRegionCityLabelsUnique(), per record.
+     * SQL expressions that build each record's label: the region and city labels include the region and
+     * country they belong to. Visits and conversions use the same expressions, so the database groups
+     * both into the same rows, also when it treats differently cased values as equal.
      *
      * @return array<string, string>
      */
-    private function getLabelExpressions(): array
+    private function getLabelExpressions(string $table): array
     {
         $separator = "'" . Archiver::LOCATION_SEPARATOR . "'";
-        $country = "REPLACE(IFNULL(log_visit." . Archiver::COUNTRY_FIELD . ", ''), $separator, '')";
-        $region = "REPLACE(IFNULL(log_visit." . Archiver::REGION_FIELD . ", ''), $separator, '')";
-        $city = "REPLACE(IFNULL(log_visit." . Archiver::CITY_FIELD . ", ''), $separator, '')";
+        $country = "REPLACE(IFNULL($table." . Archiver::COUNTRY_FIELD . ", ''), $separator, '')";
+        $region = "REPLACE(IFNULL($table." . Archiver::REGION_FIELD . ", ''), $separator, '')";
+        $city = "REPLACE(IFNULL($table." . Archiver::CITY_FIELD . ", ''), $separator, '')";
 
         return [
             Archiver::COUNTRY_RECORD_NAME => $country,
@@ -139,28 +141,6 @@ class Locations extends RecordBuilder
             Archiver::REGION_RECORD_NAME => "CASE WHEN $region IN ('', '0') THEN $region ELSE CONCAT($region, $separator, $country) END",
             Archiver::CITY_RECORD_NAME => "CASE WHEN $city IN ('', '0') THEN $city ELSE CONCAT($city, $separator, $region, $separator, $country) END",
         ];
-    }
-
-    /**
-     * Makes sure the region and city of a query row are unique.
-     *
-     * @param array $row
-     */
-    private function makeRegionCityLabelsUnique(array &$row): void
-    {
-        // remove the location separator from the region/city/country we get from the query
-        foreach ($this->dimensions as $column) {
-            $row[$column] = str_replace(Archiver::LOCATION_SEPARATOR, '', $row[$column] ?? '');
-        }
-
-        // set city first, as containing region might be manipulated afterwards if not empty
-        if (!empty($row[Archiver::CITY_FIELD])) {
-            $row[Archiver::CITY_FIELD] = $row[Archiver::CITY_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::REGION_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::COUNTRY_FIELD];
-        }
-
-        if (!empty($row[Archiver::REGION_FIELD])) {
-            $row[Archiver::REGION_FIELD] = $row[Archiver::REGION_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::COUNTRY_FIELD];
-        }
     }
 
     protected function rememberCityLatLong(array $row): void
@@ -180,21 +160,16 @@ class Locations extends RecordBuilder
      */
     protected function aggregateFromConversions(array $records, LogAggregator $logAggregator): void
     {
-        $query = $logAggregator->queryConversionsByDimension(array_values($this->dimensions));
+        foreach ($this->getLabelExpressions('log_conversion') as $recordName => $labelExpression) {
+            $query = $logAggregator->queryConversionsByDimension(['label' => $labelExpression]);
 
-        while ($row = $query->fetch()) {
-            $this->makeRegionCityLabelsUnique($row);
-
-            foreach ($records as $recordName => $table) {
+            while ($row = $query->fetch()) {
                 $idGoal = (int) $row['idgoal'];
-                $columns = [
+                $records[$recordName]->sumRowWithLabel($row['label'], [
                     Metrics::INDEX_GOALS => [
                         $idGoal => Metrics::makeGoalColumnsRow($idGoal, $row),
                     ],
-                ];
-
-                $dimension = $this->dimensions[$recordName];
-                $table->sumRowWithLabel($row[$dimension], $columns);
+                ]);
             }
         }
 

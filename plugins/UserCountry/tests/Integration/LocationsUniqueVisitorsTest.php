@@ -16,6 +16,7 @@ use Piwik\Common;
 use Piwik\DataTable;
 use Piwik\Db;
 use Piwik\Metrics;
+use Piwik\Plugins\Goals\API as GoalsAPI;
 use Piwik\Plugins\UserCountry\Archiver;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -86,13 +87,32 @@ class LocationsUniqueVisitorsTest extends IntegrationTestCase
         }
     }
 
+    public function testVisitsAndConversionsShareTheRowOfARegionTrackedInTwoSpellings(): void
+    {
+        $idGoal = GoalsAPI::getInstance()->addGoal($this->idSite, 'goal', 'manually', '', 'contains');
+        $date = '2024-03-05';
+
+        // the database compares location values case-insensitively, so 'BY' and 'by' are one region
+        $this->trackVisit("$date 08:00:00", 'de', 'BY', 'Munich', null, 'cccccccccccccccc', $idGoal);
+        $this->trackVisit("$date 12:00:00", 'de', 'by', 'Nuremberg', null, 'dddddddddddddddd', $idGoal);
+
+        $table = Archive::build($this->idSite, 'day', $date)->getDataTable(Archiver::REGION_RECORD_NAME);
+
+        self::assertSame(1, $table->getRowsCount());
+        $row = $table->getFirstRow();
+        self::assertSame('by|de', strtolower($row->getColumn('label')));
+        self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_NB_VISITS));
+        self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_GOALS)[$idGoal][Metrics::INDEX_GOAL_NB_CONVERSIONS]);
+    }
+
     private function trackVisit(
         string $dateTime,
         string $country,
         ?string $region,
         ?string $city,
         ?string $userId,
-        ?string $visitorId = null
+        ?string $visitorId = null,
+        ?int $idGoal = null
     ): void {
         $tracker = Fixture::getTracker($this->idSite, $dateTime, $defaultInit = true, $useLocalTracker = true);
         $tracker->setTokenAuth(Fixture::getTokenAuth());
@@ -111,6 +131,9 @@ class LocationsUniqueVisitorsTest extends IntegrationTestCase
         }
 
         Fixture::checkResponse($tracker->doTrackPageView('page'));
+        if ($idGoal !== null) {
+            Fixture::checkResponse($tracker->doTrackGoal($idGoal));
+        }
     }
 
     /**
