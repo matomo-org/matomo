@@ -4,6 +4,7 @@ namespace Piwik\Plugins\Ecommerce\Settings;
 
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Settings\Interfaces\CustomSettingInterface;
 use Piwik\Settings\Interfaces\PolicyComparisonInterface;
@@ -56,12 +57,12 @@ class OrderIdAnonymization implements
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Ecommerce_OrderIdAnonymizationSettingWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Ecommerce_OrderIdAnonymizationSettingImpact');
     }
 
     public static function getComplianceRequirementNote(?int $idSite = null): string

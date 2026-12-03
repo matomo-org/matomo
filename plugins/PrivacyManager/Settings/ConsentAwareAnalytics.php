@@ -187,11 +187,11 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
         $siteAttributes = TrackerCache::getCacheWebsiteAttributes($idSite);
 
-        // The enforced value is the whole of this one, unlike User ID and the privacy settings
-        // below, because the measurable form of the setting is not registered anywhere and so
-        // cannot be set: what is cached here only ever comes from a policy. Were it ever exposed,
-        // the admin's own value would have to be kept apart from the policy's the way the others
-        // are, since consent lifts what a policy imposes and not what the admin chose themselves.
+        // The enforced value is the whole of this one, unlike the ones below, because the
+        // measurable form of the setting is not registered anywhere and so cannot be set: what
+        // is cached here only ever comes from a policy. Were it ever exposed, the admin's own
+        // value would have to be kept apart from the policy's the way the others are, since
+        // consent lifts what a policy imposes and not what the admin chose for themselves.
         if (true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)) {
             return true;
         }
@@ -212,6 +212,10 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
         ) {
             return true;
         }
+
+        // The third-party cookie is deliberately not counted: consent does not lift it. It could
+        // not be read back to recognise a consenting visitor without their visitor ID changing
+        // with consent, so writing it would only link them on the instance's other websites.
 
         // every privacy setting consent lifts back to the admin's own value
         return (new PrivacyManagerConfig($idSite))->isConfiguredValueOverriddenByPolicy();
