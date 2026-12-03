@@ -475,7 +475,9 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $this->assertEquals(2, $table->getFirstRow()->getColumn('nb_hits'), 'Actions.getPageUrl');
 
         $following = OverlayApi::getInstance()->getFollowingPages(Common::sanitizeInputValue($pageUrl), $this->idSite, 'day', '2024-01-02');
-        $this->assertEquals(2, array_sum($following->getColumn('referrals')), 'Overlay.getFollowingPages');
+        // one page followed, under the URL the Overlay client finds its links by
+        $this->assertSame(1, $following->getRowsCount(), 'Overlay.getFollowingPages');
+        $this->assertEquals(2, $following->getFirstRow()->getColumn('referrals'), 'Overlay.getFollowingPages');
 
         $flat = Request::processRequest('Actions.getPageUrls', [
             'idSite' => $this->idSite, 'period' => 'day', 'date' => '2024-01-02', 'flat' => 1,
@@ -491,6 +493,14 @@ class PiiParametersConsentTest extends IntegrationTestCase
             $_GET = [];
         }
         $this->assertMatchesRegularExpression('~overlayMetricValue">2</span>\s*' . preg_quote(Piwik::translate('General_ColumnPageviews'), '~') . '~', $sidebar, 'Overlay sidebar');
+
+        // the visitor log link of the sidebar covers every URL the page is recorded under
+        $expectedSegment = [];
+        foreach (PageUrl::excludeQueryParametersFromUrlForEitherConsent($pageUrl, $this->idSite) as $url) {
+            $expectedSegment[] = 'pageUrl==' . urlencode(urlencode($url));
+        }
+        $this->assertSame(1, preg_match('~value="([^"]*)" id="segment"~', $sidebar, $matches), 'Overlay sidebar segment');
+        $this->assertSame(implode(',', $expectedSegment), html_entity_decode($matches[1]), 'Overlay sidebar segment');
     }
 
     public function getGoalCases(): iterable

@@ -15,6 +15,7 @@ use Piwik\DataTable;
 use Piwik\Piwik;
 use Piwik\Plugins\Transitions\API as APITransitions;
 use Piwik\Tracker\PageUrl;
+use Piwik\UrlHelper;
 
 /**
  * The Overlay API exposes translation data and overlay-specific page transition reports.
@@ -98,12 +99,19 @@ class API extends \Piwik\Plugin\API
                     continue;
                 }
 
-                if ($rowsByReport[$reportName]->getRowsCount() === 0) {
-                    $rowsByReport[$reportName] = $transitionsReport[$reportName];
-                    continue;
-                }
-
                 foreach ($transitionsReport[$reportName]->getRows() as $row) {
+                    if (count($urls) === 1) {
+                        $rowsByReport[$reportName]->addRow($row);
+                        continue;
+                    }
+
+                    // the Overlay client looks a link up by its URL without the parameters a
+                    // visitor without consent has removed, so a page followed with consent is
+                    // added to that one
+                    if ($reportName === 'followingPages') {
+                        $row->setColumn('label', $this->removeParametersExcludedWithoutConsent((string) $row->getColumn('label'), $idSite));
+                    }
+
                     $existingRow = $rowsByReport[$reportName]->getRowFromLabel($row->getColumn('label'));
                     if ($existingRow) {
                         $existingRow->sumRow($row, $enableCopyMetadata = false);
@@ -123,5 +131,31 @@ class API extends \Piwik\Plugin\API
         }
 
         return $resultDataTable;
+    }
+
+    /**
+     * A following page's label, as Transitions reports it (a URL without its scheme), without the
+     * query parameters removed from the URLs of visitors who have not given their consent.
+     */
+    private function removeParametersExcludedWithoutConsent(string $label, int $idSite): string
+    {
+        $fragment = '';
+        $fragmentStart = strpos($label, '#');
+        if (false !== $fragmentStart) {
+            $fragment = substr($label, $fragmentStart);
+            $label = substr($label, 0, $fragmentStart);
+        }
+
+        $queryStart = strpos($label, '?');
+        if (false === $queryStart) {
+            return $label . $fragment;
+        }
+
+        $query = UrlHelper::getQueryStringWithExcludedParameters(
+            UrlHelper::getArrayFromQueryString(substr($label, $queryStart + 1)),
+            PageUrl::getQueryParametersToExclude($idSite)
+        );
+
+        return substr($label, 0, $queryStart) . ('' === $query ? '' : '?' . $query) . $fragment;
     }
 }

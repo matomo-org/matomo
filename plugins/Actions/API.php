@@ -713,7 +713,9 @@ class API extends \Piwik\Plugin\API
      *
      * A page URL can be recorded under two URLs, see
      * PageUrl::excludeQueryParametersFromUrlForEitherConsent(). Both are searched, and where both
-     * are found their rows are summed into one, so that the page is reported whole.
+     * are found their rows are summed into one, so that the page is reported whole. Visit and
+     * visitor counts are summed too, so a visit that viewed the page before and after consent
+     * counts twice.
      *
      * @param list<mixed> $callBackParameters
      * @param string $search
