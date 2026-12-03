@@ -2570,6 +2570,16 @@ if (typeof window.Matomo !== 'object') {
             configHasConsent = !getCookie(CONSENT_REMOVED_COOKIE_NAME);
 
             /*
+             * Whether a cookie is on the device, whatever the tracker's cookie posture. Reading
+             * it this way only ever takes a consent away: a cookie that is gone is gone for every
+             * tracker on the host, while one that is present is not acted on here. getCookie()
+             * answers about what this tracker may use, which is a different question.
+             */
+            function isCookieOnDevice(cookieName) {
+                return new RegExp('(^|;)[ ]*' + cookieName + '=').test(documentAlias.cookie);
+            }
+
+            /*
              * Set cookie value
              */
             function setCookie(cookieName, value, msToExpire, path, domain, isSecure, sameSite) {
@@ -3312,15 +3322,14 @@ if (typeof window.Matomo !== 'object') {
                 }
 
                 // Withdrawing it in another window deletes the cookie this one read it from, so
-                // stop reporting it rather than keep going until a reload. Only while this
-                // window can still read cookies: with them withheld getCookie() cannot tell an
-                // absent cookie from an unreadable one, and reading the second as the first
-                // drops a consent nobody withdrew every time a visitor answers no to cookies
-                // after answering yes to measurement. Nothing is lost by not guessing - a
-                // window that cannot read the cookie could not have seen the withdrawal either.
+                // stop reporting it rather than keep going until a reload. The device is asked
+                // rather than getCookie(), which answers that the cookie is unreadable once this
+                // window withholds cookies and cannot tell that apart from a withdrawal. Asked
+                // this way the two are distinct, so a withdrawal is still seen where cookies are
+                // off, and a visitor who only answered no to cookies keeps the measurement
+                // consent they never withdrew.
                 if (configMeasurementConsentRemembered
-                    && !configCookiesDisabled
-                    && !getCookie(MEASUREMENT_CONSENT_COOKIE_NAME)) {
+                    && !isCookieOnDevice(MEASUREMENT_CONSENT_COOKIE_NAME)) {
                     configConsentGiven = false;
                     configMeasurementConsentRemembered = false;
                 }
@@ -4197,6 +4206,7 @@ if (typeof window.Matomo !== 'object') {
                     currentUrl = configCustomUrl || locationHrefAlias,
                     campaignNameDetected,
                     campaignKeywordDetected,
+                    campaignUrl,
                     campaignNameFromUrl = '',
                     campaignKeywordFromUrl = '',
                     hasNewReferrer,
@@ -4216,13 +4226,16 @@ if (typeof window.Matomo !== 'object') {
                 // A campaign is withheld from a request without consent. When the visitor
                 // consents on the page they arrived on, the session cookie already exists, so the
                 // first request with the consent detects the campaign again for the attribution
-                // cookie. Only on the URL that was armed: setCustomUrl() may have moved the page
-                // on since, and the arrival's guards say nothing about where it moved to.
-                redetectForConsent = campaignWithheldOnUrl !== ''
-                    && campaignWithheldOnUrl === currentUrl
-                    && mayDetectCampaign;
+                // cookie.
+                redetectForConsent = campaignWithheldOnUrl !== '' && mayDetectCampaign;
 
-                if (!hasIgnoreReferrerParameter(currentUrl) && (!cookieSessionValue || redetectForConsent)) {
+                // The campaign the consent unlocks is the one the visitor arrived with, so it is
+                // read from the URL whose rules armed the re-run rather than from wherever the
+                // page has moved to since. A single-page app routes on while the banner is still
+                // up, and reading the new URL would find no campaign and drop the arrival's.
+                campaignUrl = redetectForConsent ? campaignWithheldOnUrl : currentUrl;
+
+                if (!hasIgnoreReferrerParameter(campaignUrl) && (!cookieSessionValue || redetectForConsent)) {
                     // cookie 'ses' was not found: we consider this the start of a 'session'
 
                     // Detect the campaign information from the current URL
@@ -4234,8 +4247,8 @@ if (typeof window.Matomo !== 'object') {
                         || !campaignNameDetected.length)
                         && mayDetectCampaign
                         && !shouldIgnoreCampaignForReferrer(configReferrerUrl)
-                        && !shouldIgnoreCampaignAttributionForSource(currentUrl)) {
-                          campaignFromUrl = readCampaignFromUrl(currentUrl);
+                        && !shouldIgnoreCampaignAttributionForSource(campaignUrl)) {
+                          campaignFromUrl = readCampaignFromUrl(campaignUrl);
                           campaignNameFromUrl = campaignFromUrl[0];
                           campaignKeywordFromUrl = campaignFromUrl[1];
                           hasCampaignInUrl = campaignFromUrl[2];
@@ -6728,12 +6741,7 @@ if (typeof window.Matomo !== 'object') {
             /**
              * Enables cookies if they were disabled previously.
              *
-             * @returns {boolean} whether a ping request was sent to carry the change to the
-             *                    server. A site measuring under an exemption that answered the
-             *                    measurement question first has already sent one of its own;
-             *                    this request is not a repeat of it, because it is the first on
-             *                    the page built with cookies enabled and so the one that writes
-             *                    them and carries the visitor id to the server.
+             * @returns {boolean} whether a ping request was sent to carry the change to the server
              */
             this.setCookieConsentGiven = function () {
                 if (configCookiesDisabled && !configDoNotTrack) {
@@ -7925,6 +7933,15 @@ if (typeof window.Matomo !== 'object') {
                 // than ending it. optUserOut() is the call that ends it.
                 configConsentGiven = false;
                 configMeasurementConsentRemembered = false;
+
+                // rememberConsentGiven() writes this one beside mtm_consent, so finding it on the
+                // device says this site wrote both, on this page view or an earlier one. The flag
+                // alone starts false on every page load, which left mtm_consent behind whenever
+                // the withdrawal came on a later page than the consent.
+                if (isCookieOnDevice(MEASUREMENT_CONSENT_COOKIE_NAME)) {
+                    wroteConsentCookie = true;
+                }
+
                 deleteCookie(MEASUREMENT_CONSENT_COOKIE_NAME, configCookiePath, configCookieDomain);
 
                 // rememberConsentGiven() wrote this one too, so leaving it behind would keep any
