@@ -257,6 +257,69 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
         $this->assertFalse($config->isConfiguredValueOverriddenByPolicy());
     }
 
+    public function testGetConfiguredValueOfTheOrderIdAnonymisationIgnoresThePolicy()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $this->assertTrue($this->config->anonymizeOrderId, 'the policy should be enforced');
+        $this->assertFalse($this->config->getConfiguredValue('anonymizeOrderId'));
+    }
+
+    /**
+     * An admin who turns order ID anonymisation on for the whole instance has it applied to every
+     * site, as it is where no policy is enforced, even one that stores its own value as off.
+     */
+    public function testConfiguredValueOfTheOrderIdAnonymisationIsTheStricterOfTheInstanceAndTheSite()
+    {
+        Option::set('PrivacyManager.anonymizeOrderId', '1');
+        Option::set('PrivacyManager.idSite(1).anonymizeOrderId', '0');
+
+        $trackerCache = [];
+        $this->config->setIdSite(1);
+        $content = $this->config->setTrackerCache($trackerCache);
+
+        $this->assertTrue($content['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+    }
+
+    /**
+     * A tracker cache written before the configured value was cached in it says nothing about
+     * what the admin configured, so the enforced value stands.
+     */
+    public function testGetConfiguredOrderIdAnonymisationFallsBackToTheEnforcedValueWhenItIsNotCached()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        unset($generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $this->assertTrue($this->config->getConfiguredValue('anonymizeOrderId'));
+    }
+
+    /**
+     * Right after a deploy, a site's tracker cache entry can predate the configured value while
+     * the general entry already holds it. The general value says nothing about a site whose admin
+     * turned order ID anonymisation on for that site alone, so the enforced value stands until the
+     * site's entry is rewritten.
+     */
+    public function testGetConfiguredOrderIdAnonymisationKeepsTheEnforcedValueWhereOnlyTheSitesEntryLacksIt()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+        $idSite = Fixture::createWebsite('2024-01-01 00:00:00');
+
+        $siteCache = TrackerCache::getCacheWebsiteAttributes($idSite);
+        unset($siteCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+        TrackerCache::$cache->save($idSite, $siteCache);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        $generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue'] = false;
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $config = new PrivacyManagerConfig($idSite);
+
+        $this->assertTrue($config->getConfiguredValue('anonymizeOrderId'));
+    }
+
     public function testGetConfiguredValueRejectsASettingItIsNotCachedFor()
     {
         $this->expectException(\Exception::class);
@@ -277,6 +340,7 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
             'PrivacyManager.doNotTrackEnabled'   => false,
             'PrivacyManager.anonymizeUserId'     => false,
             'PrivacyManager.anonymizeOrderId'    => false,
+            'PrivacyManager.anonymizeOrderIdConfiguredValue' => false,
             'PrivacyManager.anonymizeReferrer'   => '',
             'PrivacyManager.anonymizeReferrerConfiguredValue' => '',
             'PrivacyManager.useAnonymizedIpForVisitEnrichment' => false,
