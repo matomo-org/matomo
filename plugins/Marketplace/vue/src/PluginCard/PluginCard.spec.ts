@@ -335,7 +335,7 @@ describe('Marketplace/PluginCard', () => {
         expect(viewRequestLink(wrapper).text()).toBe('Marketplace_ViewRequest');
         expect(viewRequestLink(wrapper).attributes('href'))
           .toBe('?module=Marketplace&action=manageRequests&idSite=1');
-        expect(viewRequestLink(wrapper).attributes('target')).toBe('_blank');
+        expect(viewRequestLink(wrapper).attributes('target')).toBeUndefined();
       });
 
       it('shows a trial whose licence ended since it was approved as ended, with no link', () => {

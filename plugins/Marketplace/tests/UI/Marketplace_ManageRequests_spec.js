@@ -95,14 +95,13 @@ describe('Marketplace_ManageRequests', function () {
   });
 
   it('should open Manage Requests from View request and list the request', async function () {
-    const link = await page.evaluate(() => {
-      const viewRequest = document.querySelector('.pluginCard__actions .ctaContainer__viewRequest');
-      return { href: viewRequest.getAttribute('href'), target: viewRequest.getAttribute('target') };
-    });
-    // in a new tab, so the Marketplace stays where the user left it
-    expect(link.target).to.equal('_blank');
+    const target = await page.evaluate(() => document.querySelector('.pluginCard__actions .ctaContainer__viewRequest').getAttribute('target'));
+    expect(target).to.equal(null);
 
-    await page.goto(link.href);
+    await Promise.all([
+      page.waitForNavigation(),
+      page.click('.pluginCard__actions .ctaContainer__viewRequest'),
+    ]);
     await page.waitForSelector('.manageRequests__row', { visible: true });
 
     const row = await page.evaluate(() => document.querySelector('.manageRequests__row').textContent);
