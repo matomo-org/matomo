@@ -33,6 +33,9 @@ class CollapsedSections extends UserPreference
         return FieldConfig::TYPE_ARRAY;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getDefaultValue(string $userLogin)
     {
         return [];

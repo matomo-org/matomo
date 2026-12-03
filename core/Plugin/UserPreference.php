@@ -70,8 +70,8 @@ abstract class UserPreference
     }
 
     /**
-     * Checks a value before it is stored, after it matched the type. Throw an exception to reject it, for example a
-     * `Piwik\Http\BadRequestException`. Stored values are not checked again when they are read.
+     * Checks a value before it is stored, after it matched the type. Throw a `Piwik\Http\BadRequestException` to
+     * reject it, so API clients get a 400 error. Stored values are not checked again when they are read.
      *
      * @param mixed $value A value that matches the type.
      * @param string $userLogin The user the value is stored for, not necessarily the current user.
