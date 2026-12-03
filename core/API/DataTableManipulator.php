@@ -164,7 +164,7 @@ abstract class DataTableManipulator
             // building the report metadata is expensive, and the answer is the same for every period of a report
             $cache = Cache::getTransientCache();
             $cacheId = 'DataTableManipulator.apiMethodForSubtable.'
-                . md5(json_encode([$idSite, $this->apiModule, $this->apiMethod, $apiParameters]));
+                . md5(serialize([$idSite, $this->apiModule, $this->apiMethod, $apiParameters]));
             if ($cache->contains($cacheId)) {
                 $this->apiMethodForSubtable = $cache->fetch($cacheId);
                 return $this->apiMethodForSubtable;
