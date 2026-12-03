@@ -531,6 +531,58 @@ class ResolutionConsentTest extends IntegrationTestCase
     }
 
     /**
+     * A request for all websites keeps the segment only where every site the user can view stores
+     * the resolution for consented visitors.
+     *
+     * @dataProvider getOptInsForAllWebsites
+     */
+    public function testTheResolutionSegmentForAllWebsitesFollowsEverySite(bool $otherOptedIn, bool $expected): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $this->setConsentAwareAnalytics($this->idSiteOther, $otherOptedIn);
+
+        $this->assertSame($expected, in_array('resolution', $this->getSegmentNames('all'), true));
+    }
+
+    public function getOptInsForAllWebsites(): iterable
+    {
+        yield 'one site opted in' => [false, false];
+        yield 'every site opted in' => [true, true];
+    }
+
+    /**
+     * A site the user cannot view, named in a parameter the access check does not cover, does
+     * not keep the segment, so the segment list cannot tell them whether that site measures consent.
+     */
+    public function testTheResolutionSegmentIgnoresASiteTheUserCannotView(): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $this->setConsentAwareAnalytics($this->idSite, true);
+        $this->setConsentAwareAnalytics($this->idSiteOther, true);
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$idSitesView = [$this->idSiteOther];
+        $_GET['idsite'] = (string) $this->idSite;
+
+        try {
+            $this->assertNotContains('resolution', $this->getSegmentNames((string) $this->idSiteOther));
+        } finally {
+            unset($_GET['idsite']);
+        }
+    }
+
+    /**
+     * Baseline: a request for all websites where no site has opted in hides the segment, as today.
+     */
+    public function testTheResolutionSegmentForAllWebsitesStaysHiddenWhereNoSiteHasOptedIn(): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $this->setConsentAwareAnalytics($this->idSite, false);
+
+        $this->assertNotContains('resolution', $this->getSegmentNames('all'));
+    }
+
+    /**
      * @dataProvider getRequestedSitesForReportVisibility
      */
     public function testTheResolutionReportIsOfferedWhereARequestedSiteHasOptedIn($requested, bool $expected): void
@@ -553,6 +605,40 @@ class ResolutionConsentTest extends IntegrationTestCase
             $_GET['idSite'] = (string) $idSite;
             $this->assertTrue((new GetResolution())->isEnabled());
         }
+    }
+
+    /**
+     * A site the user cannot view does not decide whether the report is offered, so the report
+     * cannot tell them whether that site measures consent.
+     */
+    public function testTheResolutionReportIgnoresRequestedSitesTheUserCannotView(): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $_GET['idSite'] = $this->resolveSites('{other},{opted}');
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$idSitesView = [$this->idSiteOther];
+        $this->assertFalse((new GetResolution())->isEnabled());
+
+        FakeAccess::$idSitesView = [$this->idSiteOther, $this->idSite];
+        $this->assertTrue((new GetResolution())->isEnabled());
+    }
+
+    /**
+     * @dataProvider getRequestsNamingAnUnknownSite
+     */
+    public function testARequestedSiteThatDoesNotExistIsIgnored(string $requested, bool $expected): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $_GET['idSite'] = $this->resolveSites($requested);
+
+        $this->assertSame($expected, (new GetResolution())->isEnabled());
+    }
+
+    public function getRequestsNamingAnUnknownSite(): iterable
+    {
+        yield 'unknown site first, opted-in site after' => ['999,{opted}', true];
+        yield 'site not opted in, unknown site after' => ['{other},999', false];
     }
 
     public function getRequestedSitesForReportVisibility(): iterable

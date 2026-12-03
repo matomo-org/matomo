@@ -16,7 +16,6 @@ use Piwik\Plugin\ReportsProvider;
 use Piwik\Plugins\Resolution\Resolution as ResolutionPlugin;
 use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
 use Piwik\Request;
-use Piwik\Site;
 
 class GetResolution extends Base
 {
@@ -64,7 +63,7 @@ class GetResolution extends Base
     }
 
     /**
-     * @param mixed $idSites as accepted by Site::getIdSitesFromIdSitesString()
+     * @param mixed $idSites as accepted by \Piwik\Site::getIdSitesFromIdSitesString()
      */
     private function isEnabledForSites($idSites): bool
     {
@@ -73,9 +72,10 @@ class GetResolution extends Base
             return true;
         }
 
-        // a site storing the screen resolution for consented visitors has a report to offer
-        foreach (Site::getIdSitesFromIdSitesString($idSites) as $idSite) {
-            if (ResolutionPlugin::isScreenResolutionStoredForConsentedVisits((int) $idSite)) {
+        // a site storing the screen resolution for consented visitors has a report to offer. Only
+        // sites the user can view count, so that the report says nothing about any other site
+        foreach (ResolutionPlugin::getViewableSites($idSites) as $idSite) {
+            if (ResolutionPlugin::isScreenResolutionStoredForConsentedVisits($idSite)) {
                 return true;
             }
         }
