@@ -107,6 +107,37 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
         $this->assertSame($plainKey . 'ConsentAware', $getText($this->otherIdSite));
     }
 
+    /**
+     * Consent changes nothing where cookieless tracking is forced, so the plain text is what is
+     * true there, whether consent-aware analytics is on for the site or for the instance.
+     *
+     * @dataProvider getTextsThatDependOnConsentAwareAnalytics
+     */
+    public function testAScopeThatForcesCookielessTrackingDescribesThePlainBehaviour(
+        callable $getText,
+        string $plainKey
+    ): void {
+        ConsentAwareAnalytics::setEnabled(true);
+
+        $siteConfig = new PrivacyManagerConfig($this->idSite);
+        $siteConfig->forceCookielessTracking = true;
+        TrackerCache::deleteTrackerCache();
+
+        $this->assertSame($plainKey, $getText($this->idSite));
+        $this->assertSame($plainKey . 'ConsentAware', $getText($this->otherIdSite));
+        $this->assertSame($plainKey . 'ConsentAware', $getText(null));
+
+        $instanceConfig = new PrivacyManagerConfig();
+        $instanceConfig->forceCookielessTracking = true;
+        TrackerCache::deleteTrackerCache();
+
+        $this->assertSame($plainKey, $getText(null));
+        $this->assertSame($plainKey, $getText($this->otherIdSite));
+
+        $instanceConfig->forceCookielessTracking = false;
+        $siteConfig->forceCookielessTracking = false;
+    }
+
     public function getTextsThatDependOnConsentAwareAnalytics(): iterable
     {
         $settings = [

@@ -105,15 +105,19 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
     /**
      * The text a compliance setting shows for the given scope: the consent-aware variant, keyed
-     * `<key>ConsentAware`, where consent-aware analytics is on for that scope, and the plain one
-     * otherwise. A scope that does not measure it treats every visitor the same, so the plain
-     * text is what is true there.
+     * `<key>ConsentAware`, where consent-aware analytics is on for that scope and cookieless
+     * tracking is not forced there, and the plain one otherwise. A scope that does not measure
+     * consent treats every visitor the same, so the plain text is what is true there.
      *
      * @param array<int, mixed> $params as for Piwik::translate()
      */
     public static function translateForScope(?int $idSite, string $translationKey, array $params = []): string
     {
-        if (self::isEnabledForScope($idSite)) {
+        if (
+            self::isEnabledForScope($idSite)
+            // forced cookieless tracking ignores consent, see isMeasuredForSite()
+            && !(new PrivacyManagerConfig($idSite))->forceCookielessTracking
+        ) {
             return Piwik::translate($translationKey . 'ConsentAware', $params);
         }
 
