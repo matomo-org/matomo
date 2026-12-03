@@ -497,6 +497,9 @@ class RowEvolution
             return (new Request($parameters))->process();
         }
 
+        // only the labelled rows are used, summing every row of the report into totals is wasted time
+        $parameters['totals'] = 0;
+
         $subperiods = Period\Factory::build($period, $date, Site::getTimezoneFor($idSite))->getSubperiods();
         if (count($subperiods) <= 1) {
             return (new Request($parameters))->process();
