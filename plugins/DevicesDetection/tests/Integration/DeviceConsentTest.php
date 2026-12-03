@@ -303,6 +303,24 @@ class DeviceConsentTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * A conversion keeps the device details stored when it was recorded: consent later on the
+     * arrival page fills in the visit, not the conversions it already has. A conversion recorded
+     * after the consent reports the model.
+     */
+    public function testConsentDoesNotFillInConversionsAlreadyRecorded(): void
+    {
+        $this->enforcePolicy();
+
+        $this->trackPageView(null, 'landing');
+        $this->trackAction('goal', null, 'landing');
+        $this->trackPageView('1', 'landing');
+        $this->trackAction('goal', null, 'landing');
+
+        $this->assertVisits([[self::FULL, '1']]);
+        $this->assertSame(['generic smartphone', 'iPhone'], $this->fetchConversionModels());
+    }
+
     public function getDevicesDifferingInOnePart(): iterable
     {
         $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.71 Safari/537.36';
@@ -310,6 +328,11 @@ class DeviceConsentTest extends IntegrationTestCase
         $windowsFirefox = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0.1';
         $samsungPhone = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.43 Mobile Safari/537.36';
         $pixelPhone = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.43 Mobile Safari/537.36';
+        $windowsChrome119 = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.6045.160 Safari/537.36';
+        $windowsLaterMinor = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.130 Safari/537.36';
+        $otherSamsungPhone = 'Mozilla/5.0 (Linux; Android 13; SM-A536B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.6045.163 Mobile Safari/537.36';
+        $otherIphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 '
+            . '(KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
         $samsungInternetPhone = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) '
             . 'SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36';
         $samsungInternetTablet = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) '
@@ -319,6 +342,10 @@ class DeviceConsentTest extends IntegrationTestCase
         yield 'another browser' => [$windows, $windowsFirefox, false];
         yield 'another brand' => [$samsungPhone, $pixelPhone, false];
         yield 'another device type' => [$samsungInternetPhone, $samsungInternetTablet, false];
+        yield 'another major browser version' => [$windows, $windowsChrome119, false];
+        yield 'another phone of the same brand' => [$samsungPhone, $otherSamsungPhone, false];
+        yield 'another iPhone' => [self::IPHONE, $otherIphone, false];
+        yield 'the same browser on a later minor version' => [$windows, $windowsLaterMinor, true];
         yield 'the same desktop' => [$windows, $windows, true];
         yield 'the same phone' => [$samsungPhone, $samsungPhone, true];
     }
@@ -980,6 +1007,20 @@ class DeviceConsentTest extends IntegrationTestCase
             . ' WHERE idsite = ? ORDER BY idvisit ASC LIMIT 1 OFFSET ' . $offset,
             [$this->idSite]
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function fetchConversionModels(): array
+    {
+        $rows = Db::fetchAll(
+            'SELECT config_device_model FROM ' . Common::prefixTable('log_conversion')
+            . ' WHERE idsite = ? ORDER BY server_time ASC',
+            [$this->idSite]
+        );
+
+        return array_map('strval', array_column($rows, 'config_device_model'));
     }
 
     private function countVisits(): int
