@@ -22,25 +22,15 @@
       <table v-content-table class="manageRequests__table">
         <thead>
         <tr>
-          <th
+          <SortableHeader
             v-for="column in columns"
             :key="column.id"
-            :aria-sort="sortColumn === column.id ? `${sortOrder}ending` : 'none'"
-          >
-            <button
-              type="button"
-              class="manageRequests__sort"
-              :data-sort="column.id"
-              @click="sortBy(column.id)"
-            >
-              {{ column.label }}
-              <span
-                class="manageRequests__sortIcon"
-                :class="sortIconClass(column.id)"
-                aria-hidden="true"
-              />
-            </button>
-          </th>
+            :column="column.id"
+            :label="column.label"
+            :sort-column="sortColumn"
+            :sort-order="sortOrder"
+            @sort="sortBy"
+          />
           <th>{{ translate('Marketplace_YourNote') }}</th>
           <th>{{ translate('Marketplace_SuperUserNote') }}</th>
         </tr>
@@ -87,6 +77,8 @@ import {
   MatomoUrl,
   translate,
 } from 'CoreHome';
+import SortableHeader from '../SortableHeader/SortableHeader.vue';
+import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 
 export interface PluginRequestOfUser {
   pluginName: string;
@@ -106,8 +98,6 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 type SortColumn = 'displayName' | 'requestedAt' | 'status';
-
-type SortOrder = 'asc' | 'desc';
 
 const FIRST_SORT_ORDER: Record<SortColumn, SortOrder> = {
   displayName: 'asc',
@@ -144,6 +134,7 @@ export default defineComponent({
   },
   components: {
     ContentBlock,
+    SortableHeader,
   },
   directives: {
     ContentTable,
@@ -185,19 +176,8 @@ export default defineComponent({
   methods: {
     statusLabel,
     sortBy(column: SortColumn) {
-      if (this.sortColumn === column) {
-        this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-      } else {
-        this.sortColumn = column;
-        this.sortOrder = FIRST_SORT_ORDER[column];
-      }
-    },
-    sortIconClass(column: SortColumn): string {
-      if (this.sortColumn !== column) {
-        return 'icon-chevron-down manageRequests__sortIcon--inactive';
-      }
-
-      return this.sortOrder === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down';
+      this.sortOrder = nextSortOrder(column, this.sortColumn, this.sortOrder, FIRST_SORT_ORDER[column]);
+      this.sortColumn = column;
     },
   },
 });

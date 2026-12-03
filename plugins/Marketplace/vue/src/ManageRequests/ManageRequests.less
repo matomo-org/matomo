@@ -2,41 +2,6 @@
   margin-bottom: 16px;
 }
 
-.manageRequests__sort {
-  display: inline-flex;
-  align-items: safe center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-transform: inherit;
-}
-
-.manageRequests__sortIcon {
-  font-size: 10px;
-}
-
-// kept in the layout so the columns do not shift as the sort moves between them
-.manageRequests__sortIcon--inactive {
-  visibility: hidden;
-}
-
-// override: Materialize and Morpheus style every focused button, even after a mouse click, and
-// both outrank this single-class rule; the focus ring is kept for keyboard focus only
-.manageRequests__sort:focus {
-  outline: none;
-  background: none;
-}
-
-.manageRequests__sort:focus-visible {
-  outline: 2px solid @theme-color-focus-ring;
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
 // a long note would stretch its row, so it is cut after two lines and shown in full on hover
 .manageRequests__note {
   display: -webkit-box;
