@@ -77,37 +77,68 @@ class Locations extends RecordBuilder
     }
 
     /**
+     * Runs one query per record, grouped by that record's own label. Distinct counts such as unique
+     * visitors and users can't be summed: a visitor with visits from two cities of a country is one
+     * unique visitor of that country.
+     *
      * @param DataTable[] $records
      */
     protected function aggregateFromVisits(array $records, LogAggregator $logAggregator): void
     {
-        $additionalSelects = array('MAX(log_visit.location_latitude) as location_latitude',
-            'MAX(log_visit.location_longitude) as location_longitude');
-        $query = $logAggregator->queryVisitsByDimension(array_values($this->dimensions), $where = false, $additionalSelects);
-        if ($query === false) {
-            return;
-        }
+        foreach ($this->getLabelExpressions() as $recordName => $labelExpression) {
+            $isCityRecord = $recordName === Archiver::CITY_RECORD_NAME;
+            $additionalSelects = [];
+            if ($isCityRecord) {
+                $additionalSelects = [
+                    'MAX(log_visit.location_latitude) as location_latitude',
+                    'MAX(log_visit.location_longitude) as location_longitude',
+                ];
+            }
 
-        while ($row = $query->fetch()) {
-            $this->makeRegionCityLabelsUnique($row);
-            $this->rememberCityLatLong($row);
+            $query = $logAggregator->queryVisitsByDimension(['label' => $labelExpression], $where = false, $additionalSelects);
+            if ($query === false) {
+                return;
+            }
 
-            $columns = [
-                Metrics::INDEX_NB_UNIQ_VISITORS => $row[Metrics::INDEX_NB_UNIQ_VISITORS],
-                Metrics::INDEX_NB_VISITS => $row[Metrics::INDEX_NB_VISITS],
-                Metrics::INDEX_NB_ACTIONS => $row[Metrics::INDEX_NB_ACTIONS],
-                Metrics::INDEX_NB_USERS => $row[Metrics::INDEX_NB_USERS],
-                Metrics::INDEX_MAX_ACTIONS => $row[Metrics::INDEX_MAX_ACTIONS],
-                Metrics::INDEX_SUM_VISIT_LENGTH => $row[Metrics::INDEX_SUM_VISIT_LENGTH],
-                Metrics::INDEX_BOUNCE_COUNT => $row[Metrics::INDEX_BOUNCE_COUNT],
-                Metrics::INDEX_NB_VISITS_CONVERTED => $row[Metrics::INDEX_NB_VISITS_CONVERTED],
-            ];
+            while ($row = $query->fetch()) {
+                if ($isCityRecord) {
+                    // rememberCityLatLong() reads the city label from the city field
+                    $row[Archiver::CITY_FIELD] = $row['label'];
+                    $this->rememberCityLatLong($row);
+                }
 
-            foreach ($records as $recordName => $dataTable) {
-                $dimension = $this->dimensions[$recordName];
-                $dataTable->sumRowWithLabel($row[$dimension], $columns);
+                $records[$recordName]->sumRowWithLabel($row['label'], [
+                    Metrics::INDEX_NB_UNIQ_VISITORS => $row[Metrics::INDEX_NB_UNIQ_VISITORS],
+                    Metrics::INDEX_NB_VISITS => $row[Metrics::INDEX_NB_VISITS],
+                    Metrics::INDEX_NB_ACTIONS => $row[Metrics::INDEX_NB_ACTIONS],
+                    Metrics::INDEX_NB_USERS => $row[Metrics::INDEX_NB_USERS],
+                    Metrics::INDEX_MAX_ACTIONS => $row[Metrics::INDEX_MAX_ACTIONS],
+                    Metrics::INDEX_SUM_VISIT_LENGTH => $row[Metrics::INDEX_SUM_VISIT_LENGTH],
+                    Metrics::INDEX_BOUNCE_COUNT => $row[Metrics::INDEX_BOUNCE_COUNT],
+                    Metrics::INDEX_NB_VISITS_CONVERTED => $row[Metrics::INDEX_NB_VISITS_CONVERTED],
+                ]);
             }
         }
+    }
+
+    /**
+     * SQL expressions that build the same labels as makeRegionCityLabelsUnique(), per record.
+     *
+     * @return array<string, string>
+     */
+    private function getLabelExpressions(): array
+    {
+        $separator = "'" . Archiver::LOCATION_SEPARATOR . "'";
+        $country = "REPLACE(IFNULL(log_visit." . Archiver::COUNTRY_FIELD . ", ''), $separator, '')";
+        $region = "REPLACE(IFNULL(log_visit." . Archiver::REGION_FIELD . ", ''), $separator, '')";
+        $city = "REPLACE(IFNULL(log_visit." . Archiver::CITY_FIELD . ", ''), $separator, '')";
+
+        return [
+            Archiver::COUNTRY_RECORD_NAME => $country,
+            // a region or city of '' (unknown) or '0' keeps its label as is, as before, without the country appended
+            Archiver::REGION_RECORD_NAME => "CASE WHEN $region IN ('', '0') THEN $region ELSE CONCAT($region, $separator, $country) END",
+            Archiver::CITY_RECORD_NAME => "CASE WHEN $city IN ('', '0') THEN $city ELSE CONCAT($city, $separator, $region, $separator, $country) END",
+        ];
     }
 
     /**
