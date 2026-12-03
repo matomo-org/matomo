@@ -23,6 +23,9 @@ class ThemeMode extends UserPreference
         return API::PREFERENCE_THEME_MODE;
     }
 
+    /**
+     * @return string
+     */
     public function getDefaultValue(string $userLogin)
     {
         return API::PREFERENCE_DEFAULT_THEME_MODE;

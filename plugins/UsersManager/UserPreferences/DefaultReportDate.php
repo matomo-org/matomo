@@ -37,6 +37,9 @@ class DefaultReportDate extends UserPreference
         return API::PREFERENCE_DEFAULT_REPORT_DATE;
     }
 
+    /**
+     * @return string
+     */
     public function getDefaultValue(string $userLogin)
     {
         return GeneralConfig::getStringConfigValue('default_day', '');

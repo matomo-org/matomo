@@ -30,6 +30,9 @@ class DefaultReport extends UserPreference
         return API::PREFERENCE_DEFAULT_REPORT;
     }
 
+    /**
+     * @return int|false
+     */
     public function getDefaultValue(string $userLogin)
     {
         $viewableSiteIds = SitesManagerAPI::getInstance()->getSitesIdWithAtLeastViewAccess($userLogin);

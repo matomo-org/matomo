@@ -190,7 +190,7 @@ class Controller extends ControllerAdmin
      *
      * @param bool $includeDisabledPeriods whether to include dates whose period is disabled in
      *                                     [General] enabled_periods_UI
-     * @return array
+     * @return array<string, string>
      */
     protected function getDefaultDates(bool $includeDisabledPeriods = false)
     {
