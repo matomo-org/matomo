@@ -6075,6 +6075,11 @@ if ($mysql) {
         return listener;
     }
 
+    // ConsentGiven runs from a timer once the code that gave consent has finished
+    function afterConsentGivenHasRun(callback) {
+        setTimeout(callback, 50);
+    }
+
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
     test("Test API - hasGivenConsent and ConsentGiven leave a tracker that asked for neither consent alone", function() {
@@ -6117,6 +6122,8 @@ if ($mysql) {
     });
 
     test("Test API - hasGivenConsent and ConsentGiven with requireConsentForRestrictedData", function() {
+        stop();
+
         deleteCookies();
 
         var tracker = Piwik.getTracker();
@@ -6128,23 +6135,96 @@ if ($mysql) {
         var givenBefore = tracker.hasGivenConsent();
         var givenBeforeAgain = tracker.hasGivenConsent();
         tracker.setConsentGiven();
-        var callsAfterFirst = listener.calls;
         var givenAfter = tracker.hasGivenConsent();
-        tracker.setConsentGiven();
-        listener.stop();
 
         strictEqual(hadConsentBefore, true, "hasConsent() changed: it was always true before consent here");
         strictEqual(givenBefore, false, "hasGivenConsent() is true before consent is given");
         strictEqual(givenBeforeAgain, false, "reading hasGivenConsent() changed it");
-        strictEqual(callsAfterFirst, 1, "ConsentGiven did not run once when consent was given");
         strictEqual(givenAfter, true, "hasGivenConsent() is false after consent is given");
-        strictEqual(listener.calls, 1, "ConsentGiven ran again for consent that was already given");
-        strictEqual(listener.otherTrackers, 0, "ConsentGiven was not given the tracker that consent was given on");
+
+        afterConsentGivenHasRun(function () {
+            strictEqual(listener.calls, 1, "ConsentGiven did not run once when consent was given");
+            strictEqual(listener.otherTrackers, 0, "ConsentGiven was not given the tracker that consent was given on");
+
+            tracker.setConsentGiven();
+            afterConsentGivenHasRun(function () {
+                listener.stop();
+                strictEqual(listener.calls, 1, "ConsentGiven ran again for consent that was already given");
+
+                deleteCookies();
+                start();
+            });
+        });
+    });
+
+    test("Test API - ConsentGiven handlers run after the call that gave consent has finished", function() {
+        stop();
 
         deleteCookies();
+
+        // a handler that tracks something, as a plugin enrolling the visitor would, must not send
+        // its request ahead of the request whose building picked up the consent
+        var remembering = Piwik.getTracker();
+        remembering.disableBrowserFeatureDetection();
+        remembering.requireConsentForRestrictedData();
+        remembering.rememberConsentGiven();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.requireConsentForRestrictedData();
+        var listener = listenForConsentGiven(tracker);
+
+        tracker.trackRequest('myFoo=pickedUpConsent');
+        var callsDuringRequest = listener.calls;
+
+        var other = Piwik.getTracker();
+        other.disableBrowserFeatureDetection();
+        other.requireConsentForRestrictedData();
+        var otherListener = listenForConsentGiven(other);
+        other.setConsentGiven();
+        var callsDuringSetConsentGiven = otherListener.calls;
+
+        afterConsentGivenHasRun(function () {
+            listener.stop();
+            otherListener.stop();
+
+            strictEqual(callsDuringRequest, 0, "ConsentGiven ran while the tracking request was being built");
+            strictEqual(callsDuringSetConsentGiven, 0, "ConsentGiven ran inside setConsentGiven()");
+            strictEqual(listener.calls, 1, "ConsentGiven did not run once the tracking request was handled");
+            strictEqual(otherListener.calls, 1, "ConsentGiven did not run once setConsentGiven() had finished");
+
+            deleteCookies();
+            start();
+        });
+    });
+
+    test("Test API - ConsentGiven does not run for consent withdrawn before its handlers run", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.requireConsentForRestrictedData();
+        var listener = listenForConsentGiven(tracker);
+
+        tracker.setConsentGiven();
+        tracker.forgetConsentGiven();
+
+        afterConsentGivenHasRun(function () {
+            listener.stop();
+
+            strictEqual(tracker.hasGivenConsent(), false, "hasGivenConsent() is true after consent was withdrawn");
+            strictEqual(listener.calls, 0, "ConsentGiven ran for consent withdrawn before handlers could run");
+
+            deleteCookies();
+            start();
+        });
     });
 
     test("Test API - hasGivenConsent and ConsentGiven with requireConsent", function() {
+        stop();
+
         deleteCookies();
 
         var tracker = Piwik.getTracker();
@@ -6156,16 +6236,22 @@ if ($mysql) {
         tracker.setConsentGiven();
         var givenAfter = tracker.hasGivenConsent();
         tracker.setConsentGiven();
-        listener.stop();
 
         strictEqual(givenBefore, false, "hasGivenConsent() is true before consent is given");
         strictEqual(givenAfter, true, "hasGivenConsent() is false after consent is given");
-        strictEqual(listener.calls, 1, "ConsentGiven did not run exactly once");
 
-        deleteCookies();
+        afterConsentGivenHasRun(function () {
+            listener.stop();
+            strictEqual(listener.calls, 1, "ConsentGiven did not run exactly once");
+
+            deleteCookies();
+            start();
+        });
     });
 
     test("Test API - ConsentGiven runs when consent is given before requireConsentForRestrictedData", function() {
+        stop();
+
         deleteCookies();
 
         var tracker = Piwik.getTracker();
@@ -6174,19 +6260,28 @@ if ($mysql) {
 
         tracker.setConsentGiven();
         var givenBeforeAsking = tracker.hasGivenConsent();
-        var callsBeforeAsking = listener.calls;
-        tracker.requireConsentForRestrictedData();
-        listener.stop();
 
-        strictEqual(givenBeforeAsking, false, "hasGivenConsent() is true before the tracker asked for consent");
-        strictEqual(callsBeforeAsking, 0, "ConsentGiven ran before the tracker asked for consent");
-        strictEqual(tracker.hasGivenConsent(), true, "consent given before asking for it is not counted");
-        strictEqual(listener.calls, 1, "ConsentGiven did not run once when the earlier consent started to count");
+        afterConsentGivenHasRun(function () {
+            var callsBeforeAsking = listener.calls;
+            tracker.requireConsentForRestrictedData();
 
-        deleteCookies();
+            afterConsentGivenHasRun(function () {
+                listener.stop();
+
+                strictEqual(givenBeforeAsking, false, "hasGivenConsent() is true before the tracker asked for consent");
+                strictEqual(callsBeforeAsking, 0, "ConsentGiven ran before the tracker asked for consent");
+                strictEqual(tracker.hasGivenConsent(), true, "consent given before asking for it is not counted");
+                strictEqual(listener.calls, 1, "ConsentGiven did not run once when the earlier consent started to count");
+
+                deleteCookies();
+                start();
+            });
+        });
     });
 
     test("Test API - ConsentGiven does not run for a consent that is not consent to being measured", function() {
+        stop();
+
         deleteCookies();
 
         // forgetUserOptOut() restores tracking this way without the visitor having answered
@@ -6197,39 +6292,60 @@ if ($mysql) {
         var listener = listenForConsentGiven(tracker);
 
         tracker.setConsentGiven(false, false);
-        listener.stop();
 
-        strictEqual(tracker.hasGivenConsent(), false, "hasGivenConsent() is true without consent to being measured");
-        strictEqual(listener.calls, 0, "ConsentGiven ran without consent to being measured");
+        afterConsentGivenHasRun(function () {
+            listener.stop();
 
-        deleteCookies();
+            strictEqual(tracker.hasGivenConsent(), false, "hasGivenConsent() is true without consent to being measured");
+            strictEqual(listener.calls, 0, "ConsentGiven ran without consent to being measured");
+
+            deleteCookies();
+            start();
+        });
     });
 
     test("Test API - withdrawing consent runs no ConsentGiven, giving it again does", function() {
-        var modes = ['requireConsentForRestrictedData', 'requireConsent'];
-        var i, tracker, listener, givenAfterForget, callsAfterForget;
+        stop();
 
-        for (i = 0; i < modes.length; i++) {
+        var modes = ['requireConsentForRestrictedData', 'requireConsent'];
+
+        function checkMode(i) {
+            if (i >= modes.length) {
+                deleteCookies();
+                start();
+                return;
+            }
+
             deleteCookies();
 
-            tracker = Piwik.getTracker();
+            var tracker = Piwik.getTracker();
             tracker.disableBrowserFeatureDetection();
             tracker[modes[i]]();
-            listener = listenForConsentGiven(tracker);
+            var listener = listenForConsentGiven(tracker);
 
             tracker.setConsentGiven();
-            tracker.forgetConsentGiven();
-            givenAfterForget = tracker.hasGivenConsent();
-            callsAfterForget = listener.calls;
-            tracker.setConsentGiven();
-            listener.stop();
+            afterConsentGivenHasRun(function () {
+                tracker.forgetConsentGiven();
+                var givenAfterForget = tracker.hasGivenConsent();
 
-            strictEqual(givenAfterForget, false, modes[i] + ": hasGivenConsent() is true after consent was withdrawn");
-            strictEqual(callsAfterForget, 1, modes[i] + ": withdrawing consent ran ConsentGiven");
-            strictEqual(listener.calls, 2, modes[i] + ": giving consent again did not run ConsentGiven once more");
+                afterConsentGivenHasRun(function () {
+                    var callsAfterForget = listener.calls;
+                    tracker.setConsentGiven();
+
+                    afterConsentGivenHasRun(function () {
+                        listener.stop();
+
+                        strictEqual(givenAfterForget, false, modes[i] + ": hasGivenConsent() is true after consent was withdrawn");
+                        strictEqual(callsAfterForget, 1, modes[i] + ": withdrawing consent ran ConsentGiven");
+                        strictEqual(listener.calls, 2, modes[i] + ": giving consent again did not run ConsentGiven once more");
+
+                        checkMode(i + 1);
+                    });
+                });
+            });
         }
 
-        deleteCookies();
+        checkMode(0);
     });
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
@@ -6265,6 +6381,8 @@ if ($mysql) {
     });
 
     test("Test API - ConsentGiven runs when requireConsent finds consent remembered", function() {
+        stop();
+
         deleteCookies();
 
         var remembering = Piwik.getTracker();
@@ -6276,12 +6394,16 @@ if ($mysql) {
         tracker.disableBrowserFeatureDetection();
         var listener = listenForConsentGiven(tracker);
         tracker.requireConsent();
-        listener.stop();
 
-        strictEqual(tracker.hasGivenConsent(), true, "remembered consent is not picked up by requireConsent()");
-        strictEqual(listener.calls, 1, "ConsentGiven did not run once for remembered consent");
+        afterConsentGivenHasRun(function () {
+            listener.stop();
 
-        deleteCookies();
+            strictEqual(tracker.hasGivenConsent(), true, "remembered consent is not picked up by requireConsent()");
+            strictEqual(listener.calls, 1, "ConsentGiven did not run once for remembered consent");
+
+            deleteCookies();
+            start();
+        });
     });
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
@@ -6394,12 +6516,15 @@ if ($mysql) {
         } catch (e) {
             threw = true;
         }
-        Matomo.off('ConsentGiven', failing);
-        Matomo.off('ConsentGiven', earlier);
 
         strictEqual(threw, false, "a failing ConsentGiven handler broke setConsentGiven()");
-        strictEqual(earlierCalls, 1, "a handler added before the failing one did not run");
         strictEqual(tracker.hasGivenConsent(), true, "consent is not given after a failing handler");
+
+        afterConsentGivenHasRun(function () {
+            Matomo.off('ConsentGiven', failing);
+            Matomo.off('ConsentGiven', earlier);
+            strictEqual(earlierCalls, 1, "a handler added before the failing one did not run");
+        });
 
         setTimeout(function () {
             var requests = fetchTrackedRequests(getConsentToken() + 'givenThrows');
@@ -6411,6 +6536,8 @@ if ($mysql) {
     });
 
     test("Test API - a ConsentGiven handler that gives consent again runs once", function() {
+        stop();
+
         deleteCookies();
 
         var tracker = Piwik.getTracker();
@@ -6426,11 +6553,16 @@ if ($mysql) {
         Matomo.on('ConsentGiven', reentering);
 
         tracker.setConsentGiven();
-        Matomo.off('ConsentGiven', reentering);
 
-        strictEqual(calls, 1, "ConsentGiven ran again from inside its own handler");
+        afterConsentGivenHasRun(function () {
+            afterConsentGivenHasRun(function () {
+                Matomo.off('ConsentGiven', reentering);
+                strictEqual(calls, 1, "ConsentGiven ran again from inside its own handler");
 
-        deleteCookies();
+                deleteCookies();
+                start();
+            });
+        });
     });
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
@@ -6483,34 +6615,39 @@ if ($mysql) {
         remembering.requireConsentForRestrictedData();
         remembering.rememberConsentGiven();
 
-        var first = Piwik.getTracker();
-        first.disableBrowserFeatureDetection();
-        first.setCustomData('token', getConsentToken() + 'givenFirstOfTwo');
-        first.requireConsentForRestrictedData();
-        var second = Piwik.getTracker();
-        second.disableBrowserFeatureDetection();
-        second.setCustomData('token', getConsentToken() + 'givenSecondOfTwo');
-        second.requireConsentForRestrictedData();
+        // let the remembering tracker's own ConsentGiven run before listening
+        afterConsentGivenHasRun(function () {
+            var first = Piwik.getTracker();
+            first.disableBrowserFeatureDetection();
+            first.setCustomData('token', getConsentToken() + 'givenFirstOfTwo');
+            first.requireConsentForRestrictedData();
+            var second = Piwik.getTracker();
+            second.disableBrowserFeatureDetection();
+            second.setCustomData('token', getConsentToken() + 'givenSecondOfTwo');
+            second.requireConsentForRestrictedData();
 
-        var firstListener = listenForConsentGiven(first);
-        var secondListener = listenForConsentGiven(second);
-        first.trackRequest('myFoo=first');
-        second.trackRequest('myFoo=second');
+            var firstListener = listenForConsentGiven(first);
+            var secondListener = listenForConsentGiven(second);
+            first.trackRequest('myFoo=first');
+            second.trackRequest('myFoo=second');
 
-        setTimeout(function () {
-            firstListener.stop();
-            secondListener.stop();
+            setTimeout(function () {
+                firstListener.stop();
+                secondListener.stop();
 
-            strictEqual(firstListener.calls, 1, "ConsentGiven did not run once for the first tracker");
-            strictEqual(secondListener.calls, 1, "ConsentGiven did not run once for the second tracker");
-            strictEqual(firstListener.otherTrackers, 1, "ConsentGiven ran for a tracker other than the two that picked up consent");
+                strictEqual(firstListener.calls, 1, "ConsentGiven did not run once for the first tracker");
+                strictEqual(secondListener.calls, 1, "ConsentGiven did not run once for the second tracker");
+                strictEqual(firstListener.otherTrackers, 1, "ConsentGiven ran for a tracker other than the two that picked up consent");
 
-            deleteCookies();
-            start();
-        }, 3000);
+                deleteCookies();
+                start();
+            }, 3000);
+        });
     });
 
     test("Test API - ConsentGiven runs after the requests held back for consent are released", function() {
+        stop();
+
         deleteCookies();
 
         var tracker = Piwik.getTracker();
@@ -6525,12 +6662,16 @@ if ($mysql) {
         };
         Matomo.on('ConsentGiven', handler);
         tracker.setConsentGiven();
-        Matomo.off('ConsentGiven', handler);
 
-        strictEqual(queuedBefore, 1, "the request was not held back for consent");
-        strictEqual(queuedWhenHandled, 0, "ConsentGiven ran before the held-back requests were released");
+        afterConsentGivenHasRun(function () {
+            Matomo.off('ConsentGiven', handler);
 
-        deleteCookies();
+            strictEqual(queuedBefore, 1, "the request was not held back for consent");
+            strictEqual(queuedWhenHandled, 0, "ConsentGiven ran before the held-back requests were released");
+
+            deleteCookies();
+            start();
+        });
     });
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
@@ -6554,16 +6695,14 @@ if ($mysql) {
         var listener = listenForConsentGiven(tracker);
 
         var given = tracker.hasGivenConsent();
-        var callsAfterFirstRead = listener.calls;
         var givenAgain = tracker.hasGivenConsent();
-        listener.stop();
 
         strictEqual(given, true, "remembered consent is not known before the first tracking request");
-        strictEqual(callsAfterFirstRead, 1, "ConsentGiven did not run once when remembered consent was read");
         strictEqual(givenAgain, true, "reading hasGivenConsent() again changed it");
-        strictEqual(listener.calls, 1, "ConsentGiven ran again when hasGivenConsent() was read again");
 
         setTimeout(function () {
+            listener.stop();
+            strictEqual(listener.calls, 1, "ConsentGiven did not run exactly once when remembered consent was read");
             strictEqual(fetchTrackedRequests(getConsentToken() + 'givenBeforeRequest', true).length, 0, "reading hasGivenConsent() sent a request");
 
             deleteCookies();
@@ -6572,6 +6711,8 @@ if ($mysql) {
     });
 
     test("Test API - hasGivenConsent does not take remembered consent a tracker cannot read or that was withdrawn", function() {
+        stop();
+
         deleteCookies();
 
         var remembering = Piwik.getTracker();
@@ -6587,10 +6728,8 @@ if ($mysql) {
         cookieless.disableCookies();
         var cookielessListener = listenForConsentGiven(cookieless);
         var cookielessGiven = cookieless.hasGivenConsent();
-        cookielessListener.stop();
 
         strictEqual(cookielessGiven, false, "consent a tracker without cookies cannot read is counted");
-        strictEqual(cookielessListener.calls, 0, "ConsentGiven ran for consent a tracker without cookies cannot read");
 
         // as if consent had been withdrawn in a way that left the other cookies in place
         document.cookie = 'mtm_consent_removed=' + new Date().getTime() + '; path=/';
@@ -6600,12 +6739,19 @@ if ($mysql) {
         withdrawn.requireConsentForRestrictedData();
         var withdrawnListener = listenForConsentGiven(withdrawn);
         var withdrawnGiven = withdrawn.hasGivenConsent();
-        withdrawnListener.stop();
 
         strictEqual(withdrawnGiven, false, "withdrawn consent is counted before the first tracking request");
-        strictEqual(withdrawnListener.calls, 0, "ConsentGiven ran for withdrawn consent");
 
-        deleteCookies();
+        afterConsentGivenHasRun(function () {
+            cookielessListener.stop();
+            withdrawnListener.stop();
+
+            strictEqual(cookielessListener.calls, 0, "ConsentGiven ran for consent a tracker without cookies cannot read");
+            strictEqual(withdrawnListener.calls, 0, "ConsentGiven ran for withdrawn consent");
+
+            deleteCookies();
+            start();
+        });
     });
 
     test("Test API - set cookie domain", function() {

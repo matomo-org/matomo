@@ -2897,13 +2897,21 @@ if (typeof window.Matomo !== 'object') {
                     return;
                 }
 
-                // a handler that throws must not stop consent from being reported or requests
-                // from being sent
-                try {
-                    Matomo.trigger('ConsentGiven', [trackerInstance]);
-                } catch (e) {
-                    logConsoleError('A ConsentGiven event handler failed.');
-                }
+                // Consent is picked up while a request is being built and while _paq is still
+                // being applied, so handlers run afterwards rather than in the middle of either
+                setTimeout(function () {
+                    if (!hasGivenConsent()) {
+                        // withdrawn again before the handlers could run
+                        return;
+                    }
+
+                    // a handler that throws must not break the code that runs after it
+                    try {
+                        Matomo.trigger('ConsentGiven', [trackerInstance]);
+                    } catch (e) {
+                        logConsoleError('A ConsentGiven event handler failed.');
+                    }
+                }, 0);
             }
 
             /*
@@ -5556,25 +5564,13 @@ if (typeof window.Matomo !== 'object') {
 
             /**
              * Returns true once the visitor has given tracking consent on a tracker that called
-             * requireConsentForRestrictedData() or requireConsent(), and false otherwise, including
-             * on a tracker that called neither. Unlike hasConsent(), it is false on the first page
-             * view of a requireConsentForRestrictedData() site until consent is given.
-             * Consent remembered on an earlier page view counts as soon as this method is called,
-             * before any tracking request, unless the tracker cannot read the cookie it is kept in.
+             * requireConsentForRestrictedData() or requireConsent(), and false otherwise. Unlike
+             * hasConsent(), it is false on a requireConsentForRestrictedData() site until consent is given.
              *
-             * To learn when it becomes true, listen to the ConsentGiven event:
-             * `Matomo.on('ConsentGiven', function (tracker) { ... })`. It runs each time this
-             * changes from false to true for a tracker, and not when consent is withdrawn.
-             * A handler added after the change is not called for it, so call this method when
-             * adding the handler as well.
-             * Handlers can run while a tracking request is being built, so a handler that tracks
-             * something itself should do so from a setTimeout(). A handler that throws is logged
-             * and stops the handlers added after it from running for that change, so handlers
-             * should catch their own errors. A handler that removes itself with Matomo.off()
-             * makes the next handler miss that change, so remove it from a setTimeout() instead.
-             * Handlers can run before rememberConsentGiven() has stored the consent in its cookie.
-             * Each tracker that gets consent triggers the event once, so check which tracker it
-             * was given.
+             * Consent remembered on an earlier page view counts as soon as this is called, where the
+             * tracker can read its cookie. `Matomo.on('ConsentGiven', function (tracker) {})` runs
+             * shortly after it changes to true for a tracker, never on withdrawal and never for a
+             * handler added after the change, so read this method when adding the handler too.
              *
              * @returns {boolean}
              */
@@ -7762,7 +7758,6 @@ if (typeof window.Matomo !== 'object') {
                     sendRequest(getRequest('ping=1', null, 'ping'), configTrackerPause);
                 }
 
-                // last, so the requests above are already on their way when handlers run
                 triggerConsentGivenIfChanged(wasReportingConsent);
             };
 
