@@ -709,12 +709,12 @@ class PageViewTimeWriterTest extends IntegrationTestCase
 
             $writer->write($pageView, $visit, $this->makeRequest('bbbbbb', 20));
             $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
-            $this->assertSame(2, $this->countTrackerUpdates() - $updatesBefore, 'One closes the first page, one grows the second');
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'The pageview closes the first page with its INSERT, the event grows the second');
 
             $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
             $writer->write($event, $visit, $this->makeRequest('bbbbbb', 40));
             $writer->write($event, $visit, $this->makeRequest('', 50));
-            $this->assertSame(2, $this->countTrackerUpdates() - $updatesBefore, 'Same-second and out-of-order hits change nothing');
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'Same-second and out-of-order hits change nothing');
 
             $db->commit($transactionId);
         } finally {
@@ -724,6 +724,162 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $rows = $this->fetchRowsByPvId();
         $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
         $this->assertSame(30, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function testAPageViewThatClosesThePreviousOneSendsBothWritesInOneStatement()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        $db = Tracker::getDatabase();
+        try {
+            $insertsBefore = $this->countTrackerStatements('Com_insert');
+            $updatesBefore = $this->countTrackerUpdates();
+            $deletesBefore = $this->countTrackerStatements('Com_delete');
+            $commitsBefore = $this->countTrackerStatements('Com_commit');
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(1, $this->countTrackerStatements('Com_insert') - $insertsBefore);
+            $this->assertSame(0, $this->countTrackerUpdates() - $updatesBefore);
+            $this->assertSame(0, $this->countTrackerStatements('Com_delete') - $deletesBefore);
+            $this->assertSame(0, $this->countTrackerStatements('Com_commit') - $commitsBefore);
+            $this->assertFalse($db->isInTransaction());
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchPageViewTimeRows();
+        $this->assertCount(2, $rows);
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+        $this->assertSame(999, (int) $rows['bbbbbb']['idlink_va']);
+        $this->assertSame(date('Y-m-d H:i:s', strtotime($this->baseTime) + 20), $rows['bbbbbb']['server_time']);
+    }
+
+    public function testAPageViewSendsBothWritesOnTheirOwnWhenTheTrackerCacheDoesNotSayTheTableIsConverted()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        // as left behind by the code of an earlier version
+        $cache = Cache::getCacheGeneral();
+        $this->assertTrue($cache[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+        unset($cache[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+        Cache::setCacheGeneral($cache);
+
+        try {
+            $insertsBefore = $this->countTrackerStatements('Com_insert');
+            $updatesBefore = $this->countTrackerUpdates();
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(1, $this->countTrackerStatements('Com_insert') - $insertsBefore);
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertCount(2, $this->fetchPageViewTimeRows());
+        $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function testARetriedPageViewThatClosesThePreviousOneKeepsItsRowAndRefreshesItsActions()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+        $previousActions = Db::fetchRow(
+            'SELECT idaction_url, idaction_name FROM ' . Common::prefixTable(PageViewTimeWriter::TABLE) . " WHERE idpageview = 'aaaaaa'"
+        );
+
+        $retry = $this->makeAction(Action::TYPE_PAGE_URL, 999);
+        $retry->method('getIdActionUrl')->willReturn(5);
+        $retry->method('getIdActionName')->willReturn(6);
+
+        try {
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+            Db::query('UPDATE ' . Common::prefixTable(PageViewTimeWriter::TABLE) . " SET time_spent = 3 WHERE idpageview = 'bbbbbb'");
+
+            (new PageViewTimeWriter())->write($retry, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 25));
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $this->assertCount(2, $this->fetchPageViewTimeRows());
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(25, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertEquals($previousActions['idaction_url'], $rows['aaaaaa']['idaction_url']);
+        $this->assertEquals($previousActions['idaction_name'], $rows['aaaaaa']['idaction_name']);
+        $this->assertSame(3, (int) $rows['bbbbbb']['time_spent']);
+        $this->assertSame(5, (int) $rows['bbbbbb']['idaction_url']);
+        $this->assertSame(6, (int) $rows['bbbbbb']['idaction_name']);
+        $this->assertSame(date('Y-m-d H:i:s', strtotime($this->baseTime) + 20), $rows['bbbbbb']['server_time']);
+    }
+
+    public function getPageViewsWithNothingToClose(): iterable
+    {
+        yield 'previous row would not change' => [false, 0];
+        yield 'first pageview of a new visit' => [true, 20];
+    }
+
+    /**
+     * @dataProvider getPageViewsWithNothingToClose
+     */
+    public function testAPageViewWithNothingToCloseOpensNoTransaction(bool $isNewVisit, int $secondsAfterBase)
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        try {
+            $beginsBefore = $this->countTrackerStatements('Com_begin');
+            $updatesBefore = $this->countTrackerUpdates();
+
+            (new PageViewTimeWriter())->write(
+                $pageView,
+                new VisitProperties(['idvisit' => $idVisit]),
+                $this->makeRequest('bbbbbb', $secondsAfterBase, $isNewVisit)
+            );
+
+            $this->assertSame(0, $this->countTrackerStatements('Com_begin') - $beginsBefore);
+            $this->assertSame(0, $this->countTrackerUpdates() - $updatesBefore);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(0, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function testAPageViewInsideATransactionJoinsItAndLeavesItOpen()
+    {
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        $db = Tracker::getDatabase();
+        $transactionId = $db->beginTransaction();
+        try {
+            $beginsBefore = $this->countTrackerStatements('Com_begin');
+            $commitsBefore = $this->countTrackerStatements('Com_commit');
+
+            (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => $idVisit]), $this->makeRequest('bbbbbb', 20));
+
+            $this->assertSame(0, $this->countTrackerStatements('Com_begin') - $beginsBefore);
+            $this->assertSame(0, $this->countTrackerStatements('Com_commit') - $commitsBefore);
+            $this->assertTrue($db->isInTransaction());
+
+            // The batch decides: rolling it back takes both writes with it.
+            $db->rollBack($transactionId);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertArrayNotHasKey('bbbbbb', $rows);
     }
 
     public function testAHitOnALongVisitReadsOneRowToFindTheOneItUpdates()
@@ -809,14 +965,24 @@ class PageViewTimeWriterTest extends IntegrationTestCase
               INDEX index_idvisit_idaction_url_time (idvisit, idaction_url, time_spent),
               INDEX index_idvisit_idaction_name_time (idvisit, idaction_name, time_spent)
             )");
+        Cache::deleteTrackerCache();
 
         try {
+            $this->assertFalse(Cache::getCacheGeneral()[PageViewTimeWriter::CACHE_KEY_TABLE_IS_CONVERTED]);
+
             $writer = new PageViewTimeWriter();
             $visit = new VisitProperties(['idvisit' => 1]);
             $event = $this->makeAction(Action::TYPE_EVENT, 1000);
 
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 998), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+
+            // The statement that does both writes deadlocks on this table's primary key.
+            $insertsBefore = $this->countTrackerStatements('Com_insert');
+            $updatesBefore = $this->countTrackerUpdates();
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
+            $this->assertSame(1, $this->countTrackerStatements('Com_insert') - $insertsBefore);
+            $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore);
+
             // a retried request must not add a second row
             $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
             $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
@@ -829,6 +995,7 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         } finally {
             Db::exec("DROP TABLE `$table`");
             Db::exec(DbHelper::getTableCreateSql('log_page_view_time'));
+            Cache::deleteTrackerCache();
         }
     }
 
@@ -939,6 +1106,11 @@ class PageViewTimeWriterTest extends IntegrationTestCase
     private function countTrackerSelects(): int
     {
         return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Com_select'")['Value'];
+    }
+
+    private function countTrackerStatements(string $statusName): int
+    {
+        return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE '$statusName'")['Value'];
     }
 
     private function countTrackerUpdates(): int
