@@ -239,7 +239,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       const order = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__row')
         .map((tr) => tr.attributes('data-plugin'));
       const sortBy = (wrapper: Page, column: string) => wrapper
-        .find(`.manageRequestsSuperUser__sort[data-sort="${column}"]`).trigger('click');
+        .find(`.marketplaceSortableHeader__button[data-sort="${column}"]`).trigger('click');
       const ariaSorts = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__table > thead th')
         .map((th) => th.attributes('aria-sort'));
 
@@ -248,8 +248,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
         expect(order(wrapper)).toEqual(['MediaAnalytics', 'Funnels', 'ActivityLog', 'Cohorts']);
         expect(ariaSorts(wrapper)).toEqual(['none', 'none', 'descending', 'none', undefined]);
-        const shownIcons = wrapper.findAll('.manageRequestsSuperUser__sortIcon')
-          .filter((icon) => !icon.classes('manageRequestsSuperUser__sortIcon--inactive'));
+        const shownIcons = wrapper.findAll('.marketplaceSortableHeader__icon')
+          .filter((icon) => !icon.classes('marketplaceSortableHeader__icon--inactive'));
         expect(shownIcons).toHaveLength(1);
       });
 
@@ -969,7 +969,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
     describe('sorting', () => {
       const sortBy = (wrapper: Page, column: string) => wrapper
-        .find(`.manageRequestsSuperUser__sort[data-sort="${column}"]`).trigger('click');
+        .find(`.marketplaceSortableHeader__button[data-sort="${column}"]`).trigger('click');
       const ariaSorts = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__table > thead th')
         .map((th) => th.attributes('aria-sort'));
       const plugins = (wrapper: Page) => wrapper.findAll('.manageRequestsSuperUser__decision')
@@ -992,7 +992,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
         expect(plugins(wrapper)).toEqual(['B', 'C', 'A']);
         expect(ariaSorts(wrapper)).toEqual(['none', 'none', 'none', 'none', undefined, 'descending']);
-        expect(wrapper.findAll('.manageRequestsSuperUser__history .manageRequestsSuperUser__sort')
+        expect(wrapper.findAll('.manageRequestsSuperUser__history .marketplaceSortableHeader__button')
           .map((button) => button.attributes('data-sort')))
           .toEqual(['displayName', 'numRequests', 'decision', 'decidedBy', 'decidedAt']);
       });
