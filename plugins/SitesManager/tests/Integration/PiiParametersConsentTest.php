@@ -11,12 +11,16 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\SitesManager\tests\Integration;
 
+use Piwik\API\Request;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
 use Piwik\Piwik;
 use Piwik\Plugins\Goals\API as GoalsApi;
+use Piwik\Plugins\Overlay\API as OverlayApi;
+use Piwik\Plugins\Overlay\Controller as OverlayController;
 use Piwik\Plugins\PrivacyManager\API as PrivacyManagerApi;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareAnalyticsSetting;
 use Piwik\Plugins\SitesManager\API as SitesManagerApi;
@@ -425,8 +429,8 @@ class PiiParametersConsentTest extends IntegrationTestCase
     }
 
     /**
-     * Callers that clean a URL outside of tracking - searches, the overlay - have no visitor whose
-     * consent could apply, and keep removing what the policy requires.
+     * Cleaning a URL without saying it has a visitor's consent keeps removing what the policy
+     * requires. Looking a recorded page up asks for both of the URLs it can be recorded under.
      */
     public function testCleaningAUrlOutsideOfTrackingKeepsFilteringTheRecommendedParameters(): void
     {
@@ -436,6 +440,57 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $url = (string) PageUrl::excludeQueryParametersFromUrl('http://example.com/landing?' . self::QUERY, $this->idSite);
 
         $this->assertStoredQuery(false, $url);
+
+        $urls = PageUrl::excludeQueryParametersFromUrlForEitherConsent('http://example.com/landing?' . self::QUERY, $this->idSite);
+        $this->assertCount(2, $urls);
+        $this->assertSame($url, $urls[0]);
+        $this->assertStoredQuery(true, $urls[1]);
+    }
+
+    public function getPageLookupCases(): iterable
+    {
+        // the page is recorded under two URLs: with the parameters for the consented visit, without
+        // them for the other
+        yield 'policy enforced, opted in' => [true, true];
+        // one URL either way: the controls, which must report what they did before
+        yield 'policy enforced, not opted in' => [true, false];
+        yield 'no policy, opted in' => [false, true];
+    }
+
+    /**
+     * A page looked up by its URL - Actions.getPageUrl, the Overlay - is reported whole, whether a
+     * visitor's consent recorded it under one URL or two.
+     *
+     * @dataProvider getPageLookupCases
+     */
+    public function testAPageLookedUpByItsUrlIsReportedWhole(bool $enforcePolicy, bool $optIn): void
+    {
+        $this->prepareTheSamePageWithAndWithoutConsent($enforcePolicy, $optIn);
+        $pageUrl = 'http://example.com/p?' . self::QUERY;
+
+        $table = Request::processRequest('Actions.getPageUrl', [
+            'idSite' => $this->idSite, 'period' => 'day', 'date' => '2024-01-02', 'pageUrl' => $pageUrl,
+        ]);
+        $this->assertSame(1, $table->getRowsCount());
+        $this->assertEquals(2, $table->getFirstRow()->getColumn('nb_hits'), 'Actions.getPageUrl');
+
+        $following = OverlayApi::getInstance()->getFollowingPages(Common::sanitizeInputValue($pageUrl), $this->idSite, 'day', '2024-01-02');
+        $this->assertEquals(2, array_sum($following->getColumn('referrals')), 'Overlay.getFollowingPages');
+
+        $flat = Request::processRequest('Actions.getPageUrls', [
+            'idSite' => $this->idSite, 'period' => 'day', 'date' => '2024-01-02', 'flat' => 1,
+            'filter_pattern' => $pageUrl, 'filter_limit' => -1,
+        ]);
+        $this->assertEquals(2, array_sum($flat->getColumn('nb_hits')), 'search of the pages report by full URL');
+
+        $_GET = ['module' => 'Overlay', 'action' => 'renderSidebar', 'idSite' => $this->idSite,
+            'period' => 'day', 'date' => '2024-01-02', 'currentUrl' => $pageUrl];
+        try {
+            $sidebar = StaticContainer::get(OverlayController::class)->renderSidebar();
+        } finally {
+            $_GET = [];
+        }
+        $this->assertMatchesRegularExpression('~overlayMetricValue">2</span>\s*' . preg_quote(Piwik::translate('General_ColumnPageviews'), '~') . '~', $sidebar, 'Overlay sidebar');
     }
 
     public function getGoalCases(): iterable
@@ -670,6 +725,27 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $measurable->save();
 
         Cache::deleteTrackerCache();
+    }
+
+    /**
+     * Two visits to the same page and on to a second one: one with consent, one without.
+     */
+    private function prepareTheSamePageWithAndWithoutConsent(bool $enforcePolicy, bool $optIn): void
+    {
+        if ($optIn) {
+            $this->enableConsentAwareAnalytics();
+        }
+        if ($enforcePolicy) {
+            $this->enforcePolicy();
+        }
+
+        $this->trackPageView('1', 'p');
+        $this->trackPageView(null, 'next');
+
+        $this->testDate = $this->testDate->addHour(2);
+        $this->tracker = $this->getTracker($this->idSite);
+        $this->trackPageView(null, 'p');
+        $this->trackPageView(null, 'next');
     }
 
     private function trackPageView(?string $consent, string $page = 'landing', string $extraQuery = ''): void

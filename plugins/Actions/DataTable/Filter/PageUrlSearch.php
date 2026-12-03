@@ -29,7 +29,8 @@ use Piwik\Tracker\PageUrl;
  * and `/docs/index` are a single row, which holds only one of the two URLs.
  *
  * The URL is searched both without the parameters the site excludes today, and as pasted: a row
- * holds its URL as tracked, before a parameter was excluded.
+ * holds its URL as tracked, before a parameter was excluded. Where a visitor's consent keeps
+ * parameters a compliance policy excludes, it is also searched as recorded for such a visitor.
  *
  * Folders have no URL of their own: they are kept when one of the pages they hold matches.
  */
@@ -77,7 +78,7 @@ class PageUrlSearch extends BaseFilter
         $idSite = $site->getId();
         $urls = [PageUrl::cleanupUrl($this->searchedUrl)];
         try {
-            $urls[] = (string) PageUrl::excludeQueryParametersFromUrl(trim($this->searchedUrl), $idSite);
+            $urls = array_merge($urls, PageUrl::excludeQueryParametersFromUrlForEitherConsent(trim($this->searchedUrl), (int) $idSite));
         } catch (\Exception $e) {
             // for example when the site's tracker cache fails to build: the URL is searched as pasted only
         }

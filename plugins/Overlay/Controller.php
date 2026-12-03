@@ -96,7 +96,16 @@ class Controller extends \Piwik\Plugin\Controller
             $params['segment'] = $segment;
         }
 
-        $dataTable = Request::processRequest('Actions.getPageUrls', $params);
+        // A page recorded under more than one URL is reported whole by Actions.getPageUrl, which
+        // sums the rows of each, see PageUrl::excludeQueryParametersFromUrlForEitherConsent().
+        // Elsewhere there is one row, read through the label as always.
+        if (count(PageUrl::excludeQueryParametersFromUrlForEitherConsent($currentUrl, $this->idSite)) > 1) {
+            unset($params['label']);
+            $params['pageUrl'] = $currentUrl;
+            $dataTable = Request::processRequest('Actions.getPageUrl', $params);
+        } else {
+            $dataTable = Request::processRequest('Actions.getPageUrls', $params);
+        }
 
         $formatter = new Metrics\Formatter\Html();
 

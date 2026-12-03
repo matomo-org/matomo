@@ -15,6 +15,7 @@ use Piwik\Tracker\Cache as TrackerCache;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\SitesManager\API as APISitesManager;
 use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\UrlHelper;
@@ -91,6 +92,29 @@ class PageUrl
         $url = UrlHelper::getParseUrlReverse($parsedUrl);
 
         return $url;
+    }
+
+    /**
+     * Every URL a page view of the given URL can have been recorded under.
+     *
+     * A visitor's consent keeps URL parameters a compliance policy excludes, so on a site measuring
+     * consent-aware analytics one page can be recorded under two URLs: as for a visitor without
+     * consent, and as for one with it. Anything looking a recorded page up by its URL has to look
+     * for both. Where the two are the same, and on any other site, there is one.
+     *
+     * @param string $originalUrl
+     * @return string[] the URL as recorded without consent first, as excludeQueryParametersFromUrl()
+     *                  returns it
+     */
+    public static function excludeQueryParametersFromUrlForEitherConsent($originalUrl, int $idSite): array
+    {
+        $urls = [(string) self::excludeQueryParametersFromUrl($originalUrl, $idSite)];
+
+        if (ConsentAwareAnalytics::isMeasuredForSite($idSite)) {
+            $urls[] = (string) self::excludeQueryParametersFromUrl($originalUrl, $idSite, [], true);
+        }
+
+        return array_values(array_unique($urls));
     }
 
     /**

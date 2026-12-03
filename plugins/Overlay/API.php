@@ -64,33 +64,59 @@ class API extends \Piwik\Plugin\API
         // Check access before touching any site-specific data or caches below.
         Piwik::checkUserHasViewAccess($idSite);
 
-        $url = PageUrl::excludeQueryParametersFromUrl($url, $idSite);
+        // A page can be recorded under more than one URL, see
+        // PageUrl::excludeQueryParametersFromUrlForEitherConsent(). The pages followed from each are
+        // added up, so that the page is reported whole.
+        $urls = PageUrl::excludeQueryParametersFromUrlForEitherConsent($url, $idSite);
         // we don't unsanitize $url here. it will be done in the Transitions plugin.
 
-        $resultDataTable = new DataTable();
-
-        try {
-            $limitBeforeGrouping = GeneralConfig::getIntegerConfigValue('overlay_following_pages_limit', 0);
-            $transitionsReport = APITransitions::getInstance()->getTransitionsForAction(
-                $url,
-                $type = 'url',
-                $idSite,
-                $period,
-                $date,
-                $segment,
-                $limitBeforeGrouping,
-                $part = 'followingActions'
-            );
-        } catch (Exception $e) {
-            return $resultDataTable;
+        $limitBeforeGrouping = GeneralConfig::getIntegerConfigValue('overlay_following_pages_limit', 0);
+        $reports = array('followingPages', 'outlinks', 'downloads');
+        $rowsByReport = [];
+        foreach ($reports as $reportName) {
+            $rowsByReport[$reportName] = new DataTable();
         }
 
-        $reports = array('followingPages', 'outlinks', 'downloads');
-        foreach ($reports as $reportName) {
-            if (!isset($transitionsReport[$reportName])) {
+        foreach ($urls as $pageUrl) {
+            try {
+                $transitionsReport = APITransitions::getInstance()->getTransitionsForAction(
+                    $pageUrl,
+                    $type = 'url',
+                    $idSite,
+                    $period,
+                    $date,
+                    $segment,
+                    $limitBeforeGrouping,
+                    $part = 'followingActions'
+                );
+            } catch (Exception $e) {
                 continue;
             }
-            foreach ($transitionsReport[$reportName]->getRows() as $row) {
+
+            foreach ($reports as $reportName) {
+                if (!isset($transitionsReport[$reportName])) {
+                    continue;
+                }
+
+                if ($rowsByReport[$reportName]->getRowsCount() === 0) {
+                    $rowsByReport[$reportName] = $transitionsReport[$reportName];
+                    continue;
+                }
+
+                foreach ($transitionsReport[$reportName]->getRows() as $row) {
+                    $existingRow = $rowsByReport[$reportName]->getRowFromLabel($row->getColumn('label'));
+                    if ($existingRow) {
+                        $existingRow->sumRow($row, $enableCopyMetadata = false);
+                    } else {
+                        $rowsByReport[$reportName]->addRow($row);
+                    }
+                }
+            }
+        }
+
+        $resultDataTable = new DataTable();
+        foreach ($rowsByReport as $table) {
+            foreach ($table->getRows() as $row) {
                 // don't touch the row at all for performance reasons
                 $resultDataTable->addRow($row);
             }

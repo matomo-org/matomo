@@ -711,6 +711,10 @@ class API extends \Piwik\Plugin\API
     /**
      * Searches an actions report for the first row whose label matches the requested value.
      *
+     * A page URL can be recorded under two URLs, see
+     * PageUrl::excludeQueryParametersFromUrlForEitherConsent(). Both are searched, and where both
+     * are found their rows are summed into one, so that the page is reported whole.
+     *
      * @param list<mixed> $callBackParameters
      * @param string $search
      * @param int $actionType
@@ -720,17 +724,22 @@ class API extends \Piwik\Plugin\API
     {
         // build the query parts that are searched inside the tree
         if ($actionType == Action::TYPE_PAGE_TITLE) {
-            $searchedString = Common::unsanitizeInputValue($search);
+            $searchedStrings = [Common::unsanitizeInputValue($search)];
         } else {
             $idSite = $callBackParameters[1];
             try {
-                $searchedString = PageUrl::excludeQueryParametersFromUrl($search, $idSite);
+                $searchedStrings = $actionType == Action::TYPE_PAGE_URL
+                    ? PageUrl::excludeQueryParametersFromUrlForEitherConsent($search, (int) $idSite)
+                    : [PageUrl::excludeQueryParametersFromUrl($search, $idSite)];
             } catch (Exception $e) {
-                $searchedString = $search;
+                $searchedStrings = [$search];
             }
         }
         ArchivingHelper::reloadConfig();
-        $searchTree = ArchivingHelper::getActionExplodedNames($searchedString, $actionType);
+        $searchTrees = [];
+        foreach ($searchedStrings as $searchedString) {
+            $searchTrees[] = ArchivingHelper::getActionExplodedNames($searchedString, $actionType);
+        }
 
         /** @var DataTable|DataTable\Map $table */
         $table = call_user_func_array('\Piwik\Archive::createDataTableFromArchive', $callBackParameters);
@@ -742,7 +751,7 @@ class API extends \Piwik\Plugin\API
             $dataTableMap = $table->getEmptyClone();
 
             foreach ($table->getDataTables() as $label => $subTable) {
-                $newSubTable = $this->doFilterPageDatatableSearch($callBackParameters, $subTable, $searchTree);
+                $newSubTable = $this->filterPageDatatableSearchForEachTree($callBackParameters, $subTable, $searchTrees);
 
                 $dataTableMap->addTable($newSubTable, $label);
             }
@@ -750,7 +759,42 @@ class API extends \Piwik\Plugin\API
             return $dataTableMap;
         }
 
-        return $this->doFilterPageDatatableSearch($callBackParameters, $table, $searchTree);
+        return $this->filterPageDatatableSearchForEachTree($callBackParameters, $table, $searchTrees);
+    }
+
+    /**
+     * Searches the table for each search tree, and sums the rows found into the first one.
+     *
+     * @param list<mixed> $callBackParameters
+     * @param DataTable|DataTable\Map $table
+     * @param list<list<string>> $searchTrees
+     * @return DataTable
+     */
+    private function filterPageDatatableSearchForEachTree($callBackParameters, $table, array $searchTrees)
+    {
+        $result = null;
+
+        foreach ($searchTrees as $searchTree) {
+            $found = $this->doFilterPageDatatableSearch($callBackParameters, $table, $searchTree);
+
+            if (null === $result || $result->getRowsCount() === 0) {
+                $result = $found;
+                continue;
+            }
+
+            $foundRow = $found->getFirstRow();
+            $resultRow = $result->getFirstRow();
+
+            if ($foundRow && $resultRow && $foundRow !== $resultRow) {
+                $resultRow->sumRow(
+                    $foundRow,
+                    $enableCopyMetadata = false,
+                    Metrics::getColumnsAggregationOperation()
+                );
+            }
+        }
+
+        return $result;
     }
 
     /**
