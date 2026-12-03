@@ -36,12 +36,6 @@ parameters:
 
 
 		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: core/ArchiveProcessor/PluginsArchiver.php
-
-		-
 			message: '#^Instanceof between Piwik\\ArchiveProcessor\\Record and Piwik\\ArchiveProcessor\\Record will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
