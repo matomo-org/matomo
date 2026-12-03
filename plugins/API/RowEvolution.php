@@ -490,8 +490,10 @@ class RowEvolution
      */
     private function loadPeriodByPeriod(array $parameters, int $idSite, string $period, string $date): mixed
     {
-        // without a label the full reports are the result, and comparison rows live in tables of their own
-        if (empty($parameters['label']) || !empty($parameters['compare'])) {
+        // without a label the full reports are the result, and a comparison pairs the periods of the whole range.
+        // the report request inherits compare from the current request
+        $isComparing = Common::getRequestVar('compare', 0, 'int', Request::getRequestArrayFromString($parameters)) === 1;
+        if (empty($parameters['label']) || $isComparing) {
             return (new Request($parameters))->process();
         }
 

@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\API\tests\Integration;
 
+use Piwik\API\Request;
 use Piwik\DataTable;
 use Piwik\Plugins\API\RowEvolution;
 use Piwik\Tests\Framework\Fixture;
@@ -84,6 +85,30 @@ class RowEvolutionTest extends IntegrationTestCase
                 $this->assertLessThanOrEqual(1, $manager[$idTable]->getRowsCount());
             }
         }
+    }
+
+    public function testGetRowEvolutionComparesEveryPeriodWithItsOwnComparedPeriod(): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $result = Request::processRequest('API.getRowEvolution', [
+            'idSite' => 1,
+            'period' => 'day',
+            'date' => '2014-01-02,2014-01-04',
+            'apiModule' => 'Actions',
+            'apiAction' => 'getPageTitles',
+            'label' => 'page',
+            'labelSeries' => '1',
+            'compare' => '1',
+            'compareDates' => ['2014-01-04,2014-01-06'],
+            'comparePeriods' => ['day'],
+        ]);
+
+        // the row of the compared series: 2014-01-04, 2014-01-05 and 2014-01-06
+        $this->assertSame(
+            ['2014-01-02' => 3, '2014-01-03' => 0, '2014-01-04' => 5],
+            $this->getHitsPerPeriod($result['reportData'])
+        );
     }
 
     private function trackPageviewsOnConsecutiveDays(): void
