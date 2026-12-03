@@ -65,7 +65,7 @@ class RecipientCalculatorTest extends TestCase
         $this->assertSame(['mention' => [], 'comment' => []], $result);
     }
 
-    public function testAnEditOnlyNotifiesTheNewlyMentionedUsers(): void
+    public function testWithoutANewCommentOnlyTheMentionedUsersAreNotified(): void
     {
         $result = $this->calculator->compute('author', ['anna'], ['bob'], static fn (): bool => true, false);
 

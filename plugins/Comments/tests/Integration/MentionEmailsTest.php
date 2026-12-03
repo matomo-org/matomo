@@ -80,18 +80,19 @@ class MentionEmailsTest extends CommentsTestCase
         $this->assertSame(['view1@example.invalid', 'admin1@example.invalid'], array_column($this->sentMails(), 'to'));
     }
 
-    public function testMentionsAddedByAnEditAreSentAfterTheResponseToo(): void
+    public function testAnEditAddingAMentionLeavesNothingToSendAfterTheResponse(): void
     {
         $this->as('write1');
         $comment = $this->addComment('ping @view1');
         $this->finisher->shutdown();
         $this->mails = [];
 
+        // F-01: edits never send mention emails
         $this->api->updateComment(1, $comment['id'], 'ping @view1 and @admin1');
-        $this->assertSame([], $this->sentMails());
+        $this->assertSame(0, StaticContainer::get(AfterResponse::class)->countPending());
 
         $this->finisher->shutdown();
-        $this->assertSame(['admin1@example.invalid'], array_column($this->sentMails(), 'to'));
+        $this->assertSame([], $this->sentMails());
     }
 
     public function testTheEmailsOfARequestUseOneSmtpConnection(): void

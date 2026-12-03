@@ -118,8 +118,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Changes the text of one of your own comments. Attached reports stay. Users mentioned for the first time get
-     * an email; nobody else does.
+     * Changes the text of one of your own comments. Attached reports stay. Sends no emails: a mention added by the
+     * edit is shown, but the user isn't notified (post a reply to notify someone).
      *
      * @unsanitized
      * @param int $idSite The website the comment belongs to.
@@ -129,13 +129,13 @@ class API extends \Piwik\Plugin\API
      */
     public function updateComment(int $idSite, int $idComment, string $content): array
     {
-        [$comment, $type] = $this->checkCanWriteComment($idSite, $idComment);
+        [$comment] = $this->checkCanWriteComment($idSite, $idComment);
         $login = Piwik::getCurrentUserLogin();
         if (!$this->isAuthor($comment, $login)) {
             throw new \Exception(Piwik::translate('Comments_ErrorEditOwnOnly'));
         }
 
-        $updated = $this->comments->update($idSite, $type, $comment, $content, $login, Piwik::hasUserSuperUserAccess());
+        $updated = $this->comments->update($idSite, $comment, $content, $login, Piwik::hasUserSuperUserAccess());
 
         return ['success' => true, 'comment' => $updated];
     }

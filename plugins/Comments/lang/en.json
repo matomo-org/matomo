@@ -20,6 +20,7 @@
         "DeleteConfirmHelp": "Its replies stay visible. This can't be undone.",
         "DeletedUser": "Deleted user",
         "EditCommentLabel": "Edit your comment",
+        "EditMentionsHint": "Mentions added while editing don't send a notification. Post a reply to notify someone.",
         "Edited": "(edited)",
         "EditedAt": "Edited %1$s",
         "EmailAttachedReport": "[Attached report]",

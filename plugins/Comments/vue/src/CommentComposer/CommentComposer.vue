@@ -85,6 +85,14 @@
       >{{ translate('Comments_NoMentionSuggestions') }}</div>
     </div>
 
+    <!-- edits never notify (security finding F-01, see docs/REPORT.md) -->
+    <div
+      v-if="mode === 'edit'"
+      class="commentComposer__editHint"
+    >
+      <Alert severity="info">{{ translate('Comments_EditMentionsHint') }}</Alert>
+    </div>
+
     <!-- a failed post or save (e.g. the rate limit): what was typed and attached stays -->
     <div
       v-if="submitError"

@@ -354,14 +354,13 @@ class ApiTest extends CommentsTestCase
         $this->as('view1');
         $comment = $this->addComment('loaded before the delete');
         $stored = \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->get(1, $comment['id']);
-        $type = new \Piwik\Plugins\Comments\tests\Framework\TestReferenceType();
         $service = \Piwik\Container\StaticContainer::get(CommentService::class);
         // deleted by someone else after the API loaded it
         \Piwik\Container\StaticContainer::get(\Piwik\Plugins\Comments\Dao\CommentDao::class)->markDeleted(1, $comment['id']);
 
         foreach (
             [
-            fn () => $service->update(1, $type, $stored, 'too late @write1', 'view1', false),
+            fn () => $service->update(1, $stored, 'too late @write1', 'view1', false),
             fn () => $service->toggleReaction(1, $stored, 'heart', 'view1', false),
             ] as $call
         ) {

@@ -163,6 +163,20 @@ describe('Comments/CommentComposer', () => {
     });
   });
 
+  describe('F-01: editing', () => {
+    it('says that mentions added while editing do not notify, only in edit mode', () => {
+      ['edit', 'reply', 'comment'].forEach((mode) => {
+        const wrapper = mountComposer({ mode });
+        const hint = wrapper.find('.commentComposer__editHint');
+        expect(hint.exists()).toBe(mode === 'edit');
+        if (mode === 'edit') {
+          expect(hint.text()).toBe('Comments_EditMentionsHint');
+        }
+        wrapper.unmount();
+      });
+    });
+  });
+
   describe('a failed post (e.g. the rate limit)', () => {
     it('shows the error inline and keeps the text, the attachments and the draft', async () => {
       const key = draftKey(REFERENCE, 'reply-7');

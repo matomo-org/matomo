@@ -48,7 +48,8 @@ class CommentService
     public const MAX_REPLIES = 100;
 
     /**
-     * The most users one comment may mention (distinct users, in the whole comment, also after an edit).
+     * The most users one comment may mention (distinct users, in the whole comment, also after an edit, which
+     * notifies nobody).
      */
     public const MAX_MENTIONS = 20;
 
@@ -267,41 +268,30 @@ class CommentService
     }
 
     /**
-     * Changes the text of the author's own comment; only the users it newly mentions get an email.
+     * Changes the text of the author's own comment. Sends no email and adds no watchers, also for a mention the edit
+     * adds.
      *
      * @param array<string, mixed> $comment the stored comment, already checked to belong to the user
      * @return array<string, mixed> the comment, formatted as in a thread
      */
-    public function update(int $idSite, ReferenceType $type, array $comment, string $text, string $login, bool $isSuperUser): array
+    public function update(int $idSite, array $comment, string $text, string $login, bool $isSuperUser): array
     {
         $text = $this->checkText($text);
         $content = $this->encode($idSite, $text);
         $this->checkMentionCount($content);
         $idComment = (int) $comment['idcomment'];
-        $referenceId = (string) $comment['reference_id'];
-        $users = $this->siteUsers->withAccess($idSite);
 
         /** @var \Zend_Db_Adapter_Abstract $db (Matomo's database adapters extend it) */
         $db = Db::get();
         $db->beginTransaction();
         try {
-            // the text as saved now (an edit made meanwhile in another tab counts): the last write wins, and only the
-            // mentions this edit adds to it are notified
+            // the text as saved now (an edit made meanwhile in another tab counts): the last write wins
             $current = $this->commentDao->getForUpdate($idSite, $idComment);
             if ($current === null || !empty($current['deleted_at'])) {
-                // deleted by someone else since it was loaded: no change, no event, no email
+                // deleted by someone else since it was loaded: no change, no event
                 throw new \InvalidArgumentException(Piwik::translate('Comments_ErrorCommentDeleted'));
             }
-            $newMentions = array_values(array_diff($this->mentionedWithAccess($idSite, $content), $this->parser->mentionedLogins((string) $current['content'])));
-
             $this->commentDao->updateContent($idSite, $idComment, $content);
-            if (!empty($newMentions)) {
-                $watchers = [];
-                foreach ($newMentions as $mention) {
-                    $watchers[$mention] = $users[$mention]['registered'] ?? null;
-                }
-                $this->watchDao->watchAutomatically($idSite, $type->getId(), $referenceId, $watchers);
-            }
             $updated = $this->commentDao->get($idSite, $idComment);
             $db->commit();
         } catch (\Throwable $e) {
@@ -318,9 +308,9 @@ class CommentService
          */
         $this->postEventSafely('Comments.commentUpdated', [$updated, $current]);
 
-        if (!empty($newMentions)) {
-            $this->notifier->notifyMentions($idSite, $type, $referenceId, $updated, $newMentions);
-        }
+        // Deliberately no mention emails (and no automatic watching) for edits: removing and re-adding a mention would
+        // send an email per edit, past the rate limits (security finding F-01). See the F-01 decision in
+        // plugins/Comments/docs/REPORT.md; re-enabling this requires solving F-01 first.
 
         return $this->formatOne($idSite, $updated, $login, $isSuperUser);
     }

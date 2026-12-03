@@ -114,7 +114,9 @@ uses the page's.
 
 Listen to `Comments.commentAdded`, `Comments.commentUpdated` or `Comments.commentDeleted` (e.g. to log activity). The
 stored comment's `content` holds mentions as `@[login]` tokens. They are posted after the change was saved; an
-exception in your listener is logged and doesn't fail the request.
+exception in your listener is logged and doesn't fail the request. Only new comments and replies send mention emails:
+an edit sends none, also for mentions it adds. Don't send them from a `Comments.commentUpdated` listener either:
+edits aren't rate limited, so removing and re-adding a mention could send any number of emails.
 
 ### Step 4: delete comments when your object is deleted
 

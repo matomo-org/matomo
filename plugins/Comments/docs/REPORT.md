@@ -63,9 +63,8 @@ Where the brief was silent, "standard behaviour" from GitHub, Linear, Jira and G
 - Editing changes the text only; attached reports stay. Edited comments show "(edited)" with the time.
 - Saving is consistent: a new comment and the watches it implies are saved in one transaction. Events and emails run
   after the commit, each with its own error handling, so a failing listener never makes a saved comment look failed.
-- Concurrent edits of the same comment: the last write wins. The edit reads the current row with `SELECT … FOR UPDATE`
-  and only notifies mentions the saved text doesn't already have, so a stale tab sends no duplicate emails. An edit
-  of a comment deleted meanwhile changes nothing.
+- Concurrent edits of the same comment: the last write wins. The edit reads the current row with `SELECT … FOR UPDATE`,
+  so an edit of a comment deleted meanwhile changes nothing.
 - Reactions show the total and the first 10 names per emoji, then "and N others".
 
 **Layout**
@@ -118,7 +117,8 @@ Where the brief was silent, "standard behaviour" from GitHub, Linear, Jira and G
   focuses it and highlights it. After a failed first load, the lookup runs again on retry.
 
 **Emails and watching**
-- Mention emails (for a new comment, and for mentions an edit adds) are sent right after the API response: the work
+- Mention emails (for new comments and replies only; edits send none, see "No mention emails for edits") are sent
+  right after the API response: the work
   waits until PHP shuts down, then the response is completed (output flushed, session closed,
   `fastcgi_finish_request()` or `litespeed_finish_request()`) and the emails are sent. Without either (e.g. Apache with
   mod_php) they are sent at the end of the request; on the command line right away. A mail failure is logged and never
@@ -134,13 +134,31 @@ Where the brief was silent, "standard behaviour" from GitHub, Linear, Jira and G
   an email twice; its remaining digests are skipped.
 - The emails of one request, and of one digest run, go over one SMTP connection (a small core change, see
   Architecture).
-- You start watching when you post or reply, or when someone mentions you, unless you stopped watching that
+- You start watching when you post or reply, or when someone mentions you in a new comment or reply (not by
+  editing), unless you stopped watching that
   conversation before. A mentioned user who stopped watching keeps it that way; their email says so and has no "Stop
   watching" link.
 - "Stop watching" in an email needs a login, then shows a confirmation, then stops watching on a POST with a nonce,
   and goes back to the conversation with a notification.
 - Footers, the bell's tooltips and the "now watching" notification say that watchers get at most one email per
   conversation per hour.
+
+**No mention emails for edits (F-01)**
+- Deliberately, for now: editing a comment never sends mention emails, and a mention added while editing doesn't make
+  that user watch the conversation. Only new comments and replies send mention emails. A mention added by an edit
+  still shows as a mention chip. In edit mode the composer says "Mentions added while editing don't send a
+  notification. Post a reply to notify someone."
+- Reason: security finding F-01 (Medium). When edits notified newly added mentions, a user who owns a comment could
+  call `Comments.updateComment` repeatedly, removing and re-adding a mention, so that every re-add sent another
+  mention email. This bypassed the comment rate limits, because `CommentService::update()` only compared mentions with
+  the immediately preceding text.
+- Trade-off: to notify someone they forgot to mention, users post a reply. Also, the digest leaves out comments whose
+  current text mentions the recipient (it assumes the mention email was sent), so a watcher whose mention was added by
+  an edit before the hourly run gets no email about that comment.
+- Sending mention emails for edits later requires tackling that risk first. The approach: record the notified users
+  per comment in a table with `(idcomment, login)` as primary key, insert with `INSERT IGNORE`, and email only the
+  users whose row was newly inserted, so nobody is notified twice about the same comment however often it's edited.
+  Optionally add a cap on mention emails per author and recipient per hour.
 
 **Abuse limits**
 - Per user, across all websites: at most 25 comments and replies in a rolling 5 minutes and 150 in a rolling 24 hours.
@@ -158,7 +176,7 @@ Where the brief was silent, "standard behaviour" from GitHub, Linear, Jira and G
 - At most 20 distinct mentioned users per comment, on add and on edit (the whole resulting comment counts). The
   composer stops suggesting people at the cap and says why.
 - At most 3 attached reports per comment (`EmbedValidator::MAX_EMBEDS`).
-- Edits and reactions are not rate limited. All limits apply to super users too; they are configurable (see
+- Edits and reactions are not rate limited; neither sends emails. All limits apply to super users too; they are configurable (see
   Configuration).
 
 **Moderation log**
@@ -244,7 +262,7 @@ bulk request.
 |---|---|
 | `getComments(idSite, referenceType, referenceId, sort=oldest, after=0)` | A page of 50 top-level comments with replies, count, watch state |
 | `addComment(idSite, referenceType, referenceId, content, idParent=0, embeds)` | Comment or reply, up to 3 embeds and 20 mentions; rate limited |
-| `updateComment(idSite, idComment, content)` | Own comments only, at most 20 mentions |
+| `updateComment(idSite, idComment, content)` | Own comments only, at most 20 mentions; sends no emails |
 | `deleteComment(idSite, idComment)` | Own, or any as super user (soft delete, the text is removed) |
 | `toggleReaction(idSite, idComment, emoji)` | `thumbsup`, `heart`, `smile`, `tada`, `eyes` |
 | `setWatching(idSite, referenceType, referenceId, watching)` | Bell |
@@ -303,7 +321,7 @@ removes its text.
   `withOwnSegment()`, which temporarily changes `$_SERVER['QUERY_STRING']` around the inner request (restored in
   `finally`): the only way to stop `Request::getRequestArrayFromString()` from reading the page's segment.
 - `plugins/Comments/CommentService.php`, `add()` and `update()`: the transactions, what runs after commit, the
-  `FOR UPDATE` read, and the mention cap.
+  `FOR UPDATE` read, the mention cap, and that `update()` sends no emails and adds no watchers (F-01).
 - `plugins/Comments/SiteUsers.php`, `isSameAccount()`, and its uses in `CommentFormatter`, `API::isAuthor()`,
   `Notifier`, `DigestSender`, `ReactionDao::getSummaries()` and the clean-up queries: the rule for logins of deleted
   accounts.
@@ -370,8 +388,8 @@ removes its text.
 > - `@mentions` with autocomplete (users with access to the site, super users included, never emails).
 > - Attach up to 3 live reports: a KPI with sparkline and change, or a table of its top 1–10 rows, rendered with the
 >   viewer's permissions for the dates frozen at posting.
-> - 5 reactions, watching (bell, automatic for participants and mentioned users). Mention emails right after the
->   response; watchers get at most one email per conversation per hour (a digest). Emails are in the recipient's
+> - 5 reactions, watching (bell, automatic for participants and users mentioned in new comments). Mention emails (new comments and
+>   replies; edits never notify) right after the response; watchers get at most one email per conversation per hour (a digest). Emails are in the recipient's
 >   language and have a stop-watching link (login and confirmation required).
 > - Abuse limits: per-user and global rate limits (configurable in `[Comments]`), at most 20 mentions and 3 attached
 >   reports per comment, report ranges of at most 366 days.
@@ -396,6 +414,9 @@ removes its text.
 >   browser-triggered archiving), so on some installations the email comes later than hourly.
 > - **On mod_php, mention emails are still sent inside the request.** The response can only be completed early with
 >   PHP-FPM (`fastcgi_finish_request()`) or LiteSpeed; with Apache's mod_php the user waits for the emails as before.
+> - **Edits aren't rate limited.** Edits send no emails (a mention added while editing doesn't notify, see "No mention
+>   emails for edits (F-01)" under Decisions), so they're ordinary authenticated writes, like editing annotations or
+>   dashboards.
 > - **The global rate limit can block posting for everyone.** By default at most 75 comments in 5 minutes and 500 in
 >   24 hours on the whole Matomo. A few very active accounts can reach it, and then nobody can post until the window
 >   passes. It is configurable in `[Comments]` (0 disables a limit).

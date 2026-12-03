@@ -245,6 +245,19 @@ describe('Comments', function () {
     expect(await composer.screenshot()).to.matchImage('mention_cap');
   });
 
+  it('says in edit mode that added mentions do not notify', async function () {
+    await mountThread('obj-1');
+    const own = '.commentThread__list > li:nth-child(3) > .commentItem';
+    await page.click(`${own} .commentItem__edit`);
+    await page.waitForSelector(`${own} .commentItem__editor .commentComposer__editHint`);
+
+    expect(await page.$eval(`${own} .commentComposer__editHint`, (el) => el.textContent.trim()))
+      .to.equal("Mentions added while editing don't send a notification. Post a reply to notify someone.");
+    // only while editing: the composers for new comments don't show it
+    expect(await page.$$eval('.commentThread__composer .commentComposer__editHint', (els) => els.length)).to.equal(0);
+    expect(await capture(`${own} .commentItem__editor`)).to.matchImage('edit_mention_hint');
+  });
+
   it('explains that a report cannot be attached for more than a year', async function () {
     await mountThread('obj-1');
     await page.click('.commentThread__composer .commentComposer__attach');

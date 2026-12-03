@@ -43,13 +43,23 @@ person looking at them. If someone can't see a report (no access, report removed
 ### Can I edit or delete my comment?
 
 Yes. Click **Edit** under your comment to change its text, then **Save** (or Esc to cancel). Edited comments show
-*(edited)*; hover it to see when. If you add a new @mention while editing, only the newly mentioned person gets an
-email.
+*(edited)*; hover it to see when. Editing sends no emails, also when you add an @mention (see *Does editing a comment
+to add a mention notify that person?*).
 
 Click **Delete** to remove your comment. If it has replies, it's replaced by "This comment was deleted" so the replies
 keep their context. Super users can delete any comment; with the Activity Log plugin, deleting someone else's comment
 is recorded there (who deleted whose comment, and in which conversation, never the text). A deleted comment's text is
 removed from the database. Nobody can edit someone else's comment.
+
+### Does editing a comment to add a mention notify that person?
+
+No. A mention you add while editing shows as a mention, but the person doesn't get an email and doesn't start
+watching the conversation. While you edit, Matomo reminds you: "Mentions added while editing don't send a
+notification. Post a reply to notify someone." To notify someone you forgot to mention, post a reply that mentions
+them.
+
+This keeps comment emails within the posting limits (see *Why can't I post a comment right now?*): edits aren't
+limited, so they don't send emails.
 
 ### How do reactions work?
 
@@ -62,7 +72,8 @@ Click the **bell** icon in the *Comments & discussion* header to watch the conve
 new comments and replies, at most one per conversation per hour (see *When do I get emails about comments?*). Click
 the bell again to stop watching.
 
-You start watching automatically when you post a comment or reply, or when someone mentions you, unless you stopped
+You start watching automatically when you post a comment or reply, or when someone mentions you in a new comment or
+reply (not by editing), unless you stopped
 watching that conversation before.
 
 Every email has a **Stop watching this conversation** link. After logging in, confirm and you won't get emails about
@@ -73,13 +84,14 @@ your own permissions.
 
 ### When do I get emails about comments?
 
-- **When someone mentions you:** right away. You get an email as soon as the comment is posted, or when someone edits
-  a comment to add a mention of you.
+- **When someone mentions you:** right away. You get an email as soon as the comment or reply is posted. A mention
+  added by editing a comment sends no email.
 - **In conversations you're watching:** at most once an hour per conversation. Matomo collects the new comments and
   replies and sends you one email per conversation, listing up to 5 of them (oldest first) and how many more there
   are. If there's only one new comment for you, you get an email about that comment.
 
-Your own comments and comments that mention you (you already got the mention email) are not included, and you never
+Your own comments and comments that mention you are not included (you got the mention email; a comment edited to
+mention you before the hourly email is left out too, although editing sent no email), and you never
 get an email about a comment that was deleted in the meantime, or about a conversation you can no longer see. Edits
 and reactions don't send emails. Emails are written in the language set in your personal settings. Matomo must be
 able to send emails (see *How do I configure Matomo to send emails?*).

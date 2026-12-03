@@ -90,20 +90,18 @@ class ConsistencyTest extends CommentsTestCase
 
     // M4
 
-    public function testAnEditFromAStaleTabOnlyNotifiesMentionsTheSavedTextDoesNotHave(): void
+    public function testAnEditFromAStaleTabWinsAndSendsNoEmail(): void
     {
         $this->as('write1');
         $comment = $this->addComment('ping @view1');
         $this->mails = [];
         // tab A adds @admin1
         $this->api->updateComment(1, $comment['id'], 'ping @view1 and @admin1');
-        $this->assertSame(['admin1@example.invalid'], array_column($this->sentMails(), 'to'));
-        $this->mails = [];
 
-        // tab B still shows the first text and adds @admin1 and @superuser: last write wins, admin1 isn't told twice
+        // tab B still shows the first text and adds @admin1 and @superuser: last write wins; edits never email (F-01)
         $this->api->updateComment(1, $comment['id'], 'ping @view1, @admin1 and @superuser');
 
-        $this->assertSame(['superuser@example.invalid'], array_column($this->sentMails(), 'to'));
+        $this->assertSame([], $this->sentMails());
         $this->assertSame('ping @view1, @admin1 and @superuser', $this->thread()['comments'][0]['text']);
     }
 
@@ -116,7 +114,7 @@ class ConsistencyTest extends CommentsTestCase
         $this->api->deleteComment(1, $comment['id']);
 
         try {
-            StaticContainer::get(CommentService::class)->update(1, new TestReferenceType(), $stored, 'too late @view1', 'write1', false);
+            StaticContainer::get(CommentService::class)->update(1, $stored, 'too late @view1', 'write1', false);
             $this->fail('A deleted comment was edited');
         } catch (\InvalidArgumentException $e) {
             $this->assertStringContainsString('deleted', $e->getMessage());

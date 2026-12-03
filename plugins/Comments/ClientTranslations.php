@@ -35,6 +35,7 @@ final class ClientTranslations
         'Comments_DeleteConfirm',
         'Comments_DeleteConfirmHelp',
         'Comments_EditCommentLabel',
+        'Comments_EditMentionsHint',
         'Comments_Edited',
         'Comments_EditedAt',
         'Comments_EmbedTypeKpi',

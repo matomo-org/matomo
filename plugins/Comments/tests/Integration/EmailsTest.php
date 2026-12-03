@@ -129,7 +129,7 @@ class EmailsTest extends CommentsTestCase
         $this->assertSame([], $this->sentMails());
     }
 
-    public function testNoEmailsForReactionsDeletionsOrEditsWithoutNewMentions(): void
+    public function testNoEmailsForReactionsDeletionsOrEdits(): void
     {
         $this->as('view1');
         $this->api->setWatching(1, self::REF, 'obj-1', 1);
@@ -137,30 +137,13 @@ class EmailsTest extends CommentsTestCase
         $comment = $this->addComment('first @view1');
         $this->mails = [];
 
-        $this->api->updateComment(1, $comment['id'], 'first @view1 edited');
+        $this->api->updateComment(1, $comment['id'], 'first @view1 edited for @admin1');
         $this->as('view1');
         $this->api->toggleReaction(1, $comment['id'], 'heart');
         $this->as('write1');
         $this->api->deleteComment(1, $comment['id']);
 
         $this->assertSame([], $this->sentMails());
-    }
-
-    public function testAMentionAddedWhileEditingOnlyEmailsTheNewlyMentionedUser(): void
-    {
-        foreach (['view1', 'admin1'] as $login) {
-            $this->as($login);
-            $this->api->setWatching(1, self::REF, 'obj-1', 1);
-        }
-        $this->as('write1');
-        $comment = $this->addComment('ping @view1');
-        $this->mails = [];
-
-        $this->api->updateComment(1, $comment['id'], 'ping @view1 and @superuser');
-
-        $mails = $this->sentMails();
-        $this->assertSame(['superuser@example.invalid'], array_column($mails, 'to'));
-        $this->assertSame('write1 mentioned you in "Test object obj-1 <b>bold</b>"', $mails[0]['subject']);
     }
 
     public function testEmailsAreWrittenInTheRecipientsLanguage(): void
