@@ -38,6 +38,11 @@ class RenamedReportsTest extends IntegrationTestCase
      */
     private $idSite;
 
+    /**
+     * @var int
+     */
+    private $idGoal;
+
     public function setUp(): void
     {
         parent::setUp();
@@ -57,7 +62,7 @@ class RenamedReportsTest extends IntegrationTestCase
 
         $this->idSite = Fixture::createWebsite('2015-01-01 00:00:00');
 
-        GoalsApi::getInstance()->addGoal($this->idSite, 'Thank you page', 'url', 'thank-you', 'contains');
+        $this->idGoal = (int) GoalsApi::getInstance()->addGoal($this->idSite, 'Thank you page', 'url', 'thank-you', 'contains');
 
         APIScheduledReports::$cache = [];
     }
@@ -111,6 +116,68 @@ class RenamedReportsTest extends IntegrationTestCase
             MobileMessaging::SMS_FORMAT,
             [self::RETIRED_GOALS_GET],
             [MobileMessaging::PHONE_NUMBERS_PARAMETER => []]
+        );
+    }
+
+    public function testUpdatingAReportThatStillReferencesADeletedGoalDropsTheDeletedGoal(): void
+    {
+        $deletedGoalReport = 'Goals_get_idGoal--' . $this->idGoal;
+        $idReport = $this->addReport(['VisitsSummary_get', $deletedGoalReport]);
+
+        $this->deleteGoal();
+
+        $this->updateReport($idReport, ['VisitsSummary_get', $deletedGoalReport, 'Goals_get']);
+
+        self::assertSame(['VisitsSummary_get', 'Goals_get'], $this->getStoredReportsFromDb($idReport));
+    }
+
+    public function testUpdatingAReportWithANewlyAddedUnknownIdIsStillRejected(): void
+    {
+        $idReport = $this->addReport(['VisitsSummary_get']);
+
+        self::expectException(\Exception::class);
+        self::expectExceptionMessage("Report Goals_get_idGoal--999 is unknown or not available for report type 'email'.");
+
+        $this->updateReport($idReport, ['VisitsSummary_get', 'Goals_get_idGoal--999']);
+    }
+
+    public function testUpdatingAReportThatOnlyReferencesADeletedGoalRequiresAnotherReport(): void
+    {
+        $deletedGoalReport = 'Goals_get_idGoal--' . $this->idGoal;
+        $idReport = $this->addReport([$deletedGoalReport]);
+
+        $this->deleteGoal();
+
+        self::expectException(\Exception::class);
+        self::expectExceptionMessage('ScheduledReports_ReportMissingReports');
+
+        $this->updateReport($idReport, [$deletedGoalReport]);
+    }
+
+    private function deleteGoal(): void
+    {
+        GoalsApi::getInstance()->deleteGoal($this->idSite, $this->idGoal);
+        APIScheduledReports::$cache = [];
+    }
+
+    /**
+     * @param list<string> $reports
+     */
+    private function updateReport(int $idReport, array $reports): void
+    {
+        APIScheduledReports::getInstance()->updateReport(
+            $idReport,
+            $this->idSite,
+            'Test report',
+            Schedule::PERIOD_DAY,
+            0,
+            ScheduledReports::EMAIL_TYPE,
+            ReportRenderer::HTML_FORMAT,
+            $reports,
+            [
+                ScheduledReports::DISPLAY_FORMAT_PARAMETER => ScheduledReports::DISPLAY_FORMAT_TABLES_ONLY,
+                ScheduledReports::ENFORCE_ORDER_PARAMETER => false,
+            ]
         );
     }
 
