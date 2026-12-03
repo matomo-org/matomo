@@ -10,6 +10,7 @@
 namespace Piwik\Plugins\Overlay;
 
 use Exception;
+use Piwik\Common;
 use Piwik\Config\GeneralConfig;
 use Piwik\DataTable;
 use Piwik\Piwik;
@@ -139,30 +140,39 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * A following page's label, as Transitions reports it (a URL without its scheme), without the
-     * given query parameters.
+     * A following page's label, as Transitions reports it (a URL without its scheme, as stored),
+     * without the given query parameters.
      *
      * @param string[] $parametersToExclude
      */
     private function removeParameters(string $label, array $parametersToExclude): string
     {
+        $url = Common::unsanitizeInputValue($label);
+
         $fragment = '';
-        $fragmentStart = strpos($label, '#');
+        $fragmentStart = strpos($url, '#');
         if (false !== $fragmentStart) {
-            $fragment = substr($label, $fragmentStart);
-            $label = substr($label, 0, $fragmentStart);
+            $fragment = substr($url, $fragmentStart);
+            $url = substr($url, 0, $fragmentStart);
         }
 
-        $queryStart = strpos($label, '?');
+        $queryStart = strpos($url, '?');
         if (false === $queryStart) {
-            return $label . $fragment;
+            return $label;
         }
 
-        $query = UrlHelper::getQueryStringWithExcludedParameters(
-            UrlHelper::getArrayFromQueryString(substr($label, $queryStart + 1)),
+        $query = substr($url, $queryStart + 1);
+        $remainingQuery = UrlHelper::getQueryStringWithExcludedParameters(
+            UrlHelper::getArrayFromQueryString($query),
             $parametersToExclude
         );
 
-        return substr($label, 0, $queryStart) . ('' === $query ? '' : '?' . $query) . $fragment;
+        if ($remainingQuery === $query) {
+            return $label;
+        }
+
+        // as PageUrl::excludeQueryParametersFromUrl() rebuilds a URL: the query values come back
+        // encoded the way they are stored, the rest of the URL decoded
+        return substr($url, 0, $queryStart) . ('' === $remainingQuery ? '' : '?' . $remainingQuery) . $fragment;
     }
 }

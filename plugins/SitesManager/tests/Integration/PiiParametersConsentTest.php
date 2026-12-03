@@ -770,13 +770,18 @@ class PiiParametersConsentTest extends IntegrationTestCase
             $this->prepareRequest($consent, 'plain');
             $this->tracker->setUrl('http://example.com/plain');
             Fixture::checkResponse($this->tracker->doTrackPageView('Plain'));
-            $this->trackPageView(null, 'next');
+            $this->trackPageView(null, 'next', '&t=it\'s');
         }
 
         $following = OverlayApi::getInstance()->getFollowingPages('http://example.com/plain', $this->idSite, 'day', '2024-01-02');
 
         $this->assertSame(1, $following->getRowsCount());
         $this->assertEquals(2, $following->getFirstRow()->getColumn('referrals'));
+        // under the name recorded for the visitor without consent, the last one tracked
+        $this->assertSame(
+            $this->fetchActionNamesForPage('next')[1],
+            $following->getFirstRow()->getColumn('label')
+        );
     }
 
     /**
