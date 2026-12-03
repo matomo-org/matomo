@@ -73,7 +73,7 @@
     setDownloadClasses, setLinkClasses,
     setCampaignNameKey, setCampaignKeywordKey,
     getConsentRequestsQueue, requireConsent, requireConsentForRestrictedData, getRememberedConsent, hasRememberedConsent, isConsentRequired, isRestrictedDataConsentRequired,
-    setConsentGiven, rememberConsentGiven, forgetConsentGiven, unload, hasConsent,
+    setConsentGiven, rememberConsentGiven, forgetConsentGiven, unload, hasConsent, hasVisitorConsented, ConsentGiven,
     discardHashTag, alwaysUseSendBeacon, disableAlwaysUseSendBeacon, isUsingAlwaysUseSendBeacon,
     setCookieNamePrefix, setCookieDomain, setCookiePath, setSecureCookie, setVisitorIdCookie, getCookieDomain, hasCookies, setSessionCookie,
     setVisitorCookieTimeout, setSessionCookieTimeout, setReferralCookieTimeout, getCookie, getCookiePath, getSessionCookieTimeout,
@@ -2495,7 +2495,9 @@ if (typeof window.Matomo !== 'object') {
 
                 // whether the site reported that the visitor consented to being tracked, which is
                 // independent of requireConsent(): setConsentGiven() is documented as callable
-                // without it, and a site measuring under a compliance exemption does exactly that
+                // without it, and a site measuring under a compliance exemption does exactly that.
+                // Where a change to this or to the other flags hasVisitorConsented() reads can turn
+                // it on, triggerConsentGivenIfChanged() has to be called afterwards
                 configConsentGiven = false,
 
                 // whether the site measures under a compliance exemption and is asking for
@@ -2520,6 +2522,9 @@ if (typeof window.Matomo !== 'object') {
                 // whether optUserOut() is what required consent, rather than the site asking for
                 // it, so that opting back in lowers only the gate opting out put up
                 configConsentRequiredByOptOut = false,
+
+                // whether the site itself called requireConsent(), rather than only optUserOut()
+                configConsentRequiredBySite = false,
 
                 // we always have the concept of consent. by default consent is assumed unless the end user removes it,
                 // or unless a matomo user explicitly requires consent (via requireConsent())
@@ -2917,6 +2922,53 @@ if (typeof window.Matomo !== 'object') {
             }
 
             /*
+             * What the public hasVisitorConsented() and the ConsentGiven event report. It is
+             * hasGivenConsent(), except that a gate only optUserOut() raised is not the site asking
+             * for consent: opting back in through it is reported on requests as it always was, but
+             * not to tracker code, so a page that asked for neither consent stays without it.
+             */
+            function hasVisitorConsented() {
+                if (configRestrictedDataConsentRequired && configConsentGiven) {
+                    return true;
+                }
+
+                return configConsentRequiredBySite && configConsentRequired && configHasConsent;
+            }
+
+            /*
+             * Triggers the ConsentGiven event when hasVisitorConsented() has gone from false to true
+             * since wasGiven was read. Every place that can turn it on calls this afterwards, and
+             * the places that only turn it off need not: it never fires on withdrawal. A page that
+             * called neither requireConsent() nor requireConsentForRestrictedData() never gets it,
+             * as hasVisitorConsented() stays false there.
+             */
+            function triggerConsentGivenIfChanged(wasGiven) {
+                if (wasGiven || !hasVisitorConsented()) {
+                    return;
+                }
+
+                // Consent is picked up while a request is being built and while _paq is still
+                // being applied, so handlers run afterwards rather than in the middle of either
+                setTimeout(function () {
+                    if (!hasVisitorConsented()) {
+                        // withdrawn again before the handlers could run
+                        return;
+                    }
+
+                    // Each handler on its own and from a copy of the list, so one that throws or
+                    // removes itself cannot keep another plugin from hearing about the consent
+                    var handlers = (eventHandlers.ConsentGiven || []).slice(), i;
+                    for (i = 0; i < handlers.length; i++) {
+                        try {
+                            handlers[i].apply(windowAlias, [trackerInstance]);
+                        } catch (e) {
+                            logConsoleError('A ConsentGiven event handler failed.');
+                        }
+                    }
+                }, 0);
+            }
+
+            /*
              * Removes hash tag from the URL
              * Removes ignore_referrer/ignore_referer
              * Removes configVisitorIdUrlParameter
@@ -3292,6 +3344,8 @@ if (typeof window.Matomo !== 'object') {
              * change to the user opt-in/out status in another browser window will be respected.
              */
             function refreshConsentStatus() {
+                var wasGiven = hasVisitorConsented();
+
                 if (getCookie(CONSENT_REMOVED_COOKIE_NAME)) {
                     configHasConsent = false;
                     configConsentGiven = false;
@@ -3308,6 +3362,8 @@ if (typeof window.Matomo !== 'object') {
                     // may have written it. Only a site that asked for this consent itself may
                     // act on it; otherwise one site's banner would change what its neighbours
                     // collect.
+                    triggerConsentGivenIfChanged(wasGiven);
+
                     return;
                 }
 
@@ -3330,6 +3386,8 @@ if (typeof window.Matomo !== 'object') {
                     configConsentGiven = false;
                     configMeasurementConsentRemembered = false;
                 }
+
+                triggerConsentGivenIfChanged(wasGiven);
             }
 
             function injectBrowserFeaturesAndClientHints(request) {
@@ -5687,6 +5745,28 @@ if (typeof window.Matomo !== 'object') {
             };
 
             /**
+             * Returns true once the visitor has given tracking consent on a tracker that called
+             * requireConsentForRestrictedData() or requireConsent(), and false otherwise. Unlike
+             * hasConsent(), it is false on a requireConsentForRestrictedData() site until consent is given.
+             *
+             * Consent remembered on an earlier page view counts as soon as this is called, where the
+             * tracker can read its cookie, so a call can be what triggers ConsentGiven. That event,
+             * `Matomo.on('ConsentGiven', function (tracker) {})`, runs shortly after this changes to
+             * true for a tracker, never on withdrawal and never for a handler added after the change:
+             * read this method when adding a handler, and treat a later event for the same tracker
+             * as the same consent.
+             *
+             * @returns {boolean}
+             */
+            this.hasVisitorConsented = function () {
+                // read the consent cookies the way the next tracking request will, so consent
+                // remembered on an earlier page view is known before that request is built
+                refreshConsentStatus();
+
+                return hasVisitorConsented();
+            };
+
+            /**
              * Get the visitor information (from first party cookie)
              *
              * @returns {Array}
@@ -6837,7 +6917,12 @@ if (typeof window.Matomo !== 'object') {
                     return false;
                 }
 
+                var wasGiven = hasVisitorConsented();
+
                 configRestrictedDataConsentRequired = true;
+
+                // consent given before this call counts from here on
+                triggerConsentGivenIfChanged(wasGiven);
 
                 // consented on an earlier page view, so there is nothing left to wait for. The
                 // consent is not taken here: a tracker that goes on to withhold cookies must not
@@ -7768,6 +7853,12 @@ if (typeof window.Matomo !== 'object') {
              * time the user gives you consent, you do not need to ever call `_paq.push(['setConsentGiven'])`.
              */
             this.requireConsent = function (isFromOptUserOut) {
+                var wasGiven = hasVisitorConsented();
+
+                if (true !== isFromOptUserOut) {
+                    configConsentRequiredBySite = true;
+                }
+
                 if (configRestrictedDataConsentRequired && true !== isFromOptUserOut) {
                     // the two contradict each other. Withholding everything is the stricter of
                     // the two, so it is the one that stands
@@ -7782,6 +7873,10 @@ if (typeof window.Matomo !== 'object') {
                     // user might call `setConsentGiven` next
                     configCookiesDisabled = true;
                 }
+
+                // consent remembered on an earlier page view counts from here on
+                triggerConsentGivenIfChanged(wasGiven);
+
                 // Matomo.addPlugin might not be defined at this point, we add the plugin directly also to make JSLint happy
                 // We also want to make sure to define an unload listener for each tracker, not only one tracker.
                 coreConsentCounter++;
@@ -7811,7 +7906,8 @@ if (typeof window.Matomo !== 'object') {
             this.setConsentGiven = function (setCookieConsent, isMeasurementConsent) {
                 // whether the requests from this page already carry the consent: where they do,
                 // the server has been told and there is nothing for a request of our own to add
-                var wasReportingConsent = hasGivenConsent();
+                var wasReportingConsent = hasGivenConsent(),
+                    wasVisitorConsented = hasVisitorConsented();
 
                 configHasConsent = true;
 
@@ -7877,6 +7973,8 @@ if (typeof window.Matomo !== 'object') {
                 ) {
                     sendRequest(getRequest('ping=1', null, 'ping'), configTrackerPause);
                 }
+
+                triggerConsentGivenIfChanged(wasVisitorConsented);
             };
 
             /**
