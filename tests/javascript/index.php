@@ -6000,6 +6000,97 @@ if ($mysql) {
         }, 3000);
     });
 
+    test("Test API - a site that asked for nothing still keeps its consent cookie", function() {
+        deleteCookies();
+
+        // Deleting a consent cookie while cookies are off is for the exemption's own cookie and
+        // for a tracker that asked for it. mtm_consent is shared with every other tracker on the
+        // host, and a tracker that could never write it must not take it away.
+        var remembering = Piwik.getTracker();
+        remembering.rememberConsentGiven();
+
+        ok(/mtm_consent=/.test(document.cookie), 'the consent was not remembered');
+
+        var plain = Piwik.getTracker();
+        plain.disableCookies();
+        plain.optUserOut();
+
+        ok(/mtm_consent=/.test(document.cookie), 'a tracker that asked for nothing deleted a consent cookie it never wrote');
+
+        deleteCookies();
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - answering cookies after consent still writes the visitor id", function() {
+        stop();
+
+        deleteCookies();
+
+        // The consent request is built while cookies are still withheld, so it writes none. The
+        // call that turns cookies on is what writes the id the visitor is recognised by, and
+        // dropping its duplicate request must not drop that too.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'idafterboth');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setConsentGiven();
+        tracker.setCookieConsentGiven();
+
+        setTimeout(function () {
+            ok(
+                tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')),
+                "no visitor id cookie was written once the cookies were accepted"
+            );
+
+            deleteCookies();
+            start();
+        }, 3000);
+    });
+
+    // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
+    // assertion count for this test is not stable
+    test("Test API - a withdrawn campaign is not handed back by the attribution getters", function() {
+        stop();
+
+        deleteCookies();
+
+        // Suppressing the campaign on the request is not enough: a site reading these getters
+        // and forwarding them to its own server would otherwise report a campaign the visitor
+        // withdrew. The referrer in the same cookie never needed consent and stays.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'gettercampaign');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=getter&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                strictEqual('getter', tracker.getAttributionCampaignName(), 'the campaign was not readable while the consent stood');
+
+                tracker.forgetConsentGiven();
+
+                strictEqual('', tracker.getAttributionCampaignName(), 'the withdrawn campaign is still handed back by getAttributionCampaignName()');
+                strictEqual('', tracker.getAttributionCampaignKeyword(), 'the withdrawn keyword is still handed back by getAttributionCampaignKeyword()');
+                strictEqual('', tracker.getAttributionInfo()[0], 'the withdrawn campaign is still handed back by getAttributionInfo()');
+                ok(tracker.getAttributionInfo()[3].length > 0, 'the referrer was taken away with the campaign, and it never needed consent');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 2500);
+    });
+
     test("Test API - measurement consent is not consent to cookies", function() {
         deleteCookies();
 
