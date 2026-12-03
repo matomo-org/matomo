@@ -13,6 +13,7 @@ use Exception;
 use Piwik\Config\GeneralConfig;
 use Piwik\DataTable;
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\Transitions\API as APITransitions;
 use Piwik\Tracker\PageUrl;
 use Piwik\UrlHelper;
@@ -78,6 +79,13 @@ class API extends \Piwik\Plugin\API
             $rowsByReport[$reportName] = new DataTable();
         }
 
+        // Where consent is measured, a page followed from this one can be recorded under two URLs
+        // too, whatever this page's own URL. The Overlay client finds its links by the URL a
+        // visitor without consent is recorded under, so each page followed is counted under that.
+        $parametersExcludedWithoutConsent = ConsentAwareAnalytics::isMeasuredForSite($idSite)
+            ? PageUrl::getQueryParametersToExclude($idSite)
+            : null;
+
         foreach ($urls as $pageUrl) {
             try {
                 $transitionsReport = APITransitions::getInstance()->getTransitionsForAction(
@@ -100,16 +108,13 @@ class API extends \Piwik\Plugin\API
                 }
 
                 foreach ($transitionsReport[$reportName]->getRows() as $row) {
-                    if (count($urls) === 1) {
+                    if (null === $parametersExcludedWithoutConsent) {
                         $rowsByReport[$reportName]->addRow($row);
                         continue;
                     }
 
-                    // the Overlay client looks a link up by its URL without the parameters a
-                    // visitor without consent has removed, so a page followed with consent is
-                    // added to that one
                     if ($reportName === 'followingPages') {
-                        $row->setColumn('label', $this->removeParametersExcludedWithoutConsent((string) $row->getColumn('label'), $idSite));
+                        $row->setColumn('label', $this->removeParameters((string) $row->getColumn('label'), $parametersExcludedWithoutConsent));
                     }
 
                     $existingRow = $rowsByReport[$reportName]->getRowFromLabel($row->getColumn('label'));
@@ -135,9 +140,11 @@ class API extends \Piwik\Plugin\API
 
     /**
      * A following page's label, as Transitions reports it (a URL without its scheme), without the
-     * query parameters removed from the URLs of visitors who have not given their consent.
+     * given query parameters.
+     *
+     * @param string[] $parametersToExclude
      */
-    private function removeParametersExcludedWithoutConsent(string $label, int $idSite): string
+    private function removeParameters(string $label, array $parametersToExclude): string
     {
         $fragment = '';
         $fragmentStart = strpos($label, '#');
@@ -153,7 +160,7 @@ class API extends \Piwik\Plugin\API
 
         $query = UrlHelper::getQueryStringWithExcludedParameters(
             UrlHelper::getArrayFromQueryString(substr($label, $queryStart + 1)),
-            PageUrl::getQueryParametersToExclude($idSite)
+            $parametersToExclude
         );
 
         return substr($label, 0, $queryStart) . ('' === $query ? '' : '?' . $query) . $fragment;

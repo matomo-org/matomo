@@ -26,6 +26,7 @@ use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareA
 use Piwik\Plugins\SitesManager\API as SitesManagerApi;
 use Piwik\Plugins\SitesManager\Settings\FilterPIIParameters;
 use Piwik\Plugins\SitesManager\SitesManager;
+use Piwik\Segment;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Tests\Framework\Fixture;
@@ -501,6 +502,17 @@ class PiiParametersConsentTest extends IntegrationTestCase
         }
         $this->assertSame(1, preg_match('~value="([^"]*)" id="segment"~', $sidebar, $matches), 'Overlay sidebar segment');
         $this->assertSame(implode(',', $expectedSegment), html_entity_decode($matches[1]), 'Overlay sidebar segment');
+
+        // and it selects the visits of both (read from the logs: reports of a segment are rounded
+        // where the policy is enforced)
+        $segment = new Segment(
+            html_entity_decode($matches[1]),
+            [$this->idSite],
+            Date::factory('2024-01-02 00:00:00'),
+            Date::factory('2024-01-02 23:59:59')
+        );
+        $query = $segment->getSelectQuery('COUNT(DISTINCT log_visit.idvisit)', 'log_visit');
+        $this->assertEquals(2, Db::fetchOne($query['sql'], $query['bind']), 'visits of the Overlay sidebar segment');
     }
 
     public function getGoalCases(): iterable
@@ -735,6 +747,36 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $measurable->save();
 
         Cache::deleteTrackerCache();
+    }
+
+    /**
+     * A page with nothing to remove from its URL is recorded under one URL, but the page followed
+     * from it can still be recorded under two. The Overlay finds its links by one of them.
+     *
+     * @dataProvider getPageLookupCases
+     */
+    public function testAPageFollowedWithAndWithoutConsentIsCountedOnce(bool $enforcePolicy, bool $optIn): void
+    {
+        if ($optIn) {
+            $this->enableConsentAwareAnalytics();
+        }
+        if ($enforcePolicy) {
+            $this->enforcePolicy();
+        }
+
+        foreach (['1', null] as $consent) {
+            $this->testDate = $this->testDate->addHour(2);
+            $this->tracker = $this->getTracker($this->idSite);
+            $this->prepareRequest($consent, 'plain');
+            $this->tracker->setUrl('http://example.com/plain');
+            Fixture::checkResponse($this->tracker->doTrackPageView('Plain'));
+            $this->trackPageView(null, 'next');
+        }
+
+        $following = OverlayApi::getInstance()->getFollowingPages('http://example.com/plain', $this->idSite, 'day', '2024-01-02');
+
+        $this->assertSame(1, $following->getRowsCount());
+        $this->assertEquals(2, $following->getFirstRow()->getColumn('referrals'));
     }
 
     /**
