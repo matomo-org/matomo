@@ -42,24 +42,6 @@ parameters:
 			path: core/ArchiveProcessor/Loader.php
 
 		-
-			message: '#^Parameter \#1 \$archiveOnlyReport of method Piwik\\ArchiveProcessor\\Parameters\:\:setArchiveOnlyReport\(\) expects array\<string\>\|string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/ArchiveProcessor/Loader.php
-
-		-
-			message: '#^Call to function is_array\(\) with non\-falsy\-string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/ArchiveProcessor/Parameters.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/ArchiveProcessor/Parameters.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
