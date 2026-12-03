@@ -13,6 +13,7 @@ namespace Piwik\Plugins\PrivacyManager\Settings;
 
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Settings\FieldConfig;
 use Piwik\Settings\Interfaces\MeasurableSettingInterface;
@@ -198,6 +199,12 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
             ($siteAttributes[UserIdDisabled::class] ?? false)
             !== ($siteAttributes[UserIdDisabled::CONFIGURED_VALUE_CACHE_KEY] ?? false)
         ) {
+            return true;
+        }
+
+        // the URL query parameters a policy adds are lifted by consent, those the admin excluded
+        // themselves are not. A cache written before the two were kept apart has no answer here.
+        if (true === ($siteAttributes[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] ?? false)) {
             return true;
         }
 
