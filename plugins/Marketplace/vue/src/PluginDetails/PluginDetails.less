@@ -250,7 +250,12 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
   overflow-y: auto;
 }
 
-.marketplacePluginDetails__card {
+// override: CoreAdminHome's `.admin section` puts default spacing on every section of an admin
+// page and outranks a lone class, so the tag is the narrowest selector that reaches it. This file
+// is merged after generalSettings.less, so the equal specificity resolves here.
+section.marketplacePluginDetails__card {
+  margin-top: 0;
+  line-height: inherit;
   padding: 24px;
   border: 1px solid @theme-color-border;
   border-radius: @marketplace-card-radius;
@@ -474,9 +479,8 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
   });
 }
 
-// nested so the padding outranks core's `.admin section { padding-bottom: 10px }`, which would
-// otherwise leave the CTA sitting low in the card
-.marketplacePluginDetails .marketplacePluginDetails__buy {
+// tag-qualified like the card rule above, so this padding replaces the card's
+section.marketplacePluginDetails__buy {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -484,7 +488,7 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
 }
 
 // a price to pay for: given the room and lift of the pricing card on plugins.matomo.org
-.marketplacePluginDetails .marketplacePluginDetails__buy--highlighted {
+section.marketplacePluginDetails__buy--highlighted {
   padding: 32px;
   border-radius: 10px;
   box-shadow: 0 2px 8px @theme-color-boxShadow;
@@ -608,8 +612,8 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
     max-width: 360px;
   }
 
-  .marketplacePluginDetails__card,
-  .marketplacePluginDetails .marketplacePluginDetails__buy {
+  section.marketplacePluginDetails__card,
+  section.marketplacePluginDetails__buy {
     padding: @marketplace-details-gap;
   }
 
