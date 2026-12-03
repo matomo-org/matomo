@@ -5973,19 +5973,23 @@ if ($mysql) {
 
     // no expect() here: the surrounding consent tests finish on their own timers, so a fixed
     // assertion count for this test is not stable
-    test("Test API - answering both questions on one page reports the consent once", function() {
+    test("Test API - answering both questions on one page writes the cookies and reports the consent", function() {
         stop();
 
         deleteCookies();
 
         // A banner that asks about cookies and measurement together answers both on the arrival
-        // page. The server only needs telling once: the request setConsentGiven() sends reaches
-        // it already, so enabling the cookies afterwards must not send a second one.
+        // page, and both requests go. The second is not a repeat of the first: the first was
+        // built while cookies were still withheld, so it wrote none and carried no visitor id,
+        // and the second is the first one built with them on. Dropping it as a duplicate left
+        // the visitor with no identifier and lost the arrival referrer on the next page view.
         var tracker = Piwik.getTracker();
         tracker.disableBrowserFeatureDetection();
         tracker.setCustomData('token', getConsentToken() + 'bothanswers');
         tracker.requireCookieConsent();
         tracker.requireConsentForRestrictedData();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=both&mtm_kwd=kw');
 
         tracker.trackRequest('myFoo=arrival');
         tracker.setConsentGiven();
@@ -5993,7 +5997,11 @@ if ($mysql) {
 
         setTimeout(function () {
             var requests = fetchTrackedRequests(getConsentToken() + 'bothanswers');
-            strictEqual(1, (requests.match(/ping=1/g) || []).length, "the consent was reported more than once for one page view");
+            strictEqual(2, (requests.match(/ping=1/g) || []).length, "the request that turns the cookies on was dropped as a duplicate of the consent");
+
+            ok(/_pk_id/.test(document.cookie), 'the visitor id cookie was not written once cookies were accepted');
+            ok(/_pk_ses/.test(document.cookie), 'the session cookie was not written once cookies were accepted');
+            ok(/_pk_ref/.test(document.cookie), 'the attribution cookie was not written once cookies were accepted');
 
             deleteCookies();
             start();
@@ -6084,6 +6092,114 @@ if ($mysql) {
                 strictEqual('', tracker.getAttributionCampaignKeyword(), 'the withdrawn keyword is still handed back by getAttributionCampaignKeyword()');
                 strictEqual('', tracker.getAttributionInfo()[0], 'the withdrawn campaign is still handed back by getAttributionInfo()');
                 ok(tracker.getAttributionInfo()[3].length > 0, 'the referrer was taken away with the campaign, and it never needed consent');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 2500);
+    });
+
+    // catches the getters contradicting the request: the campaign gate was duplicated rather
+    // than shared, and the getters' copy did not know about configEnableCampaignParameters
+    test("Test API - a site that never restricted campaigns keeps its campaign in the getters", function() {
+        stop();
+
+        deleteCookies();
+
+        // The request and the getters answer about the same visitor, so they have to agree.
+        // This site never called disableCampaignParameters(), so consent decides nothing about
+        // its campaign: withholding it from the getters would throw away attribution the
+        // exemption collected without consent ever being involved.
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'unrestrictedgetter');
+        tracker.requireConsentForRestrictedData();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=open&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            var requests = fetchTrackedRequests(getConsentToken() + 'unrestrictedgetter');
+
+            ok(requests.indexOf('_rcn=open') > 0, 'the campaign was withheld from the request of a site that never restricted campaigns');
+            strictEqual('open', tracker.getAttributionCampaignName(), 'getAttributionCampaignName() withheld a campaign the request reported');
+            strictEqual('kw', tracker.getAttributionCampaignKeyword(), 'getAttributionCampaignKeyword() withheld a keyword the request reported');
+            strictEqual('open', tracker.getAttributionInfo()[0], 'getAttributionInfo() withheld a campaign the request reported');
+
+            deleteCookies();
+            start();
+        }, 2500);
+    });
+
+    // catches the getters reading a stale consent: they did not refresh it, so a withdrawal in
+    // another window went unseen until this page happened to send a request
+    test("Test API - the attribution getters see a consent withdrawn in another window", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'getterrefresh');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=refresh&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            tracker.rememberConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                strictEqual('refresh', tracker.getAttributionCampaignName(), 'the campaign was not readable while the consent stood');
+
+                // a second tracker stands in for another window: withdrawing there deletes the
+                // cookie this one read the consent from
+                var otherWindow = Piwik.getTracker();
+                otherWindow.requireConsentForRestrictedData();
+                otherWindow.forgetConsentGiven();
+
+                strictEqual('', tracker.getAttributionCampaignName(), 'getAttributionCampaignName() kept handing back a campaign another window withdrew');
+                strictEqual('', tracker.getAttributionInfo()[0], 'getAttributionInfo() kept handing back a campaign another window withdrew');
+                ok(tracker.getAttributionInfo()[3].length > 0, 'the referrer went with the campaign, and it never needed consent');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 2500);
+    });
+
+    // catches the re-detection running on a URL its guards never approved: the arrival's checks
+    // decided to look again, and a page that moved on before the consent got the referrer re-dated
+    test("Test API - moving the page on before consent does not re-date the referrer", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'spaconsent');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setReferrerUrl('http://news.example.org/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa&mtm_kwd=kw');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            var arrivalTs = tracker.getAttributionReferrerTimestamp();
+
+            // a single-page app routes on before the banner is answered
+            tracker.setCustomUrl('http://localhost.localdomain/spa/step2');
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                strictEqual(arrivalTs, tracker.getAttributionReferrerTimestamp(), 'the referrer was re-dated from the consent on a URL the arrival never approved');
+                strictEqual('http://news.example.org/a', tracker.getAttributionReferrerUrl(), 'the arrival referrer was replaced on a URL the arrival never approved');
 
                 deleteCookies();
                 start();
@@ -6527,17 +6643,35 @@ if ($mysql) {
         tracker.trackRequest('myFoo=beforeOtherWindowWithdrew');
         var idBeforeWithdrawal = tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')) || '';
 
-        var otherWindow = Piwik.getTracker();
-        otherWindow.disableBrowserFeatureDetection();
-        otherWindow.requireConsentForRestrictedData();
-        otherWindow.forgetConsentGiven();
-
-        tracker.trackRequest('myFoo=afterOtherWindowWithdrew');
-
+        // the withdrawal waits for that request to go: withdrawing in the same breath meant
+        // both requests were built after it, and neither carried the consent being tested
         setTimeout(function () {
-            var requests = fetchTrackedRequests(getConsentToken() + 'otherwindow');
-            strictEqual(true, requests.indexOf('myFoo=afterOtherWindowWithdrew') > 0, "the visitor is still measured");
-            strictEqual(0, (requests.match(/consent=1/g) || []).length, "consent is still reported after another window withdrew it");
+            var otherWindow = Piwik.getTracker();
+            otherWindow.disableBrowserFeatureDetection();
+            otherWindow.requireConsentForRestrictedData();
+            otherWindow.forgetConsentGiven();
+
+            tracker.trackRequest('myFoo=afterOtherWindowWithdrew');
+
+            setTimeout(function () {
+            // each request on its own: counting consent=1 across all of them passed whether or
+            // not the one sent while the consent still stood carried it
+            var ordered = fetchTrackedRequests(getConsentToken() + 'otherwindow', true);
+            var before = '', after = '', i;
+
+            for (i = 0; i < ordered.length; i++) {
+                if (ordered[i].indexOf('myFoo=beforeOtherWindowWithdrew') !== -1) {
+                    before = ordered[i];
+                }
+                if (ordered[i].indexOf('myFoo=afterOtherWindowWithdrew') !== -1) {
+                    after = ordered[i];
+                }
+            }
+
+            ok(after, "the visitor is still measured");
+            ok(before, "the request sent before the withdrawal was not recorded");
+            ok(before.indexOf('consent=1') !== -1, "the consent that still stood was not reported before the withdrawal");
+            strictEqual(-1, after.indexOf('consent=1'), "consent is still reported after another window withdrew it");
 
             // withdrawing in another window withdraws the consent, not the cookies: this window
             // keeps the identifier the visitor was recognised by rather than starting a new one
@@ -6545,12 +6679,71 @@ if ($mysql) {
             strictEqual(
                 idBeforeWithdrawal,
                 tracker.hook.test._getCookie(tracker.hook.test._getCookieName('id')) || '',
-                "another window's withdrawal took the visitor id away"
-            );
+                    "another window's withdrawal took the visitor id away"
+                );
+
+                deleteCookies();
+                start();
+            }, 3000);
+        }, 2500);
+    });
+
+    // catches a consent nobody withdrew being dropped: with cookies off the consent cookie
+    // cannot be read at all, and reading that as a withdrawal loses the measurement consent
+    test("Test API - withdrawing cookie consent does not withdraw the measurement consent", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'cookieconsentonly');
+        tracker.requireConsentForRestrictedData();
+        tracker.rememberConsentGiven();
+
+        tracker.trackRequest('myFoo=consented');
+
+        // the visitor answers no to cookies, which says nothing about being measured
+        tracker.forgetCookieConsentGiven();
+        tracker.trackRequest('myFoo=afterCookiesWithdrawn');
+
+        setTimeout(function () {
+            var ordered = fetchTrackedRequests(getConsentToken() + 'cookieconsentonly', true);
+            var after = '', i;
+
+            for (i = 0; i < ordered.length; i++) {
+                if (ordered[i].indexOf('myFoo=afterCookiesWithdrawn') !== -1) {
+                    after = ordered[i];
+                }
+            }
+
+            ok(after, 'the visitor stopped being measured when they withdrew cookie consent');
+            ok(after.indexOf('consent=1') !== -1, 'withdrawing cookie consent also dropped the measurement consent, which nobody withdrew');
 
             deleteCookies();
             start();
         }, 3000);
+    });
+
+    // catches a withdrawal leaving behind the mtm_consent this tracker wrote, which a
+    // requireConsent() tracker in the same cookie scope would go on reading as consent
+    test("Test API - withdrawing deletes the consent cookie this tracker wrote, cookies off or not", function() {
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.requireConsentForRestrictedData();
+        tracker.rememberConsentGiven();
+
+        ok(/mtm_consent=/.test(document.cookie), 'remembering the consent did not write mtm_consent');
+
+        // the site turns cookies off after the consent was recorded
+        tracker.disableCookies();
+        tracker.forgetConsentGiven();
+
+        strictEqual(false, /mtm_consent=/.test(document.cookie), 'the consent cookie this tracker wrote was left behind while cookies were withheld');
+
+        deleteCookies();
     });
 
     test("Test API - set cookie domain", function() {
