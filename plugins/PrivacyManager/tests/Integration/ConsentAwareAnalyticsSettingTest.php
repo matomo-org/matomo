@@ -26,6 +26,7 @@ use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\PrivacyManager\Settings\IPAnonymisation;
 use Piwik\Plugins\PrivacyManager\Settings\IpAddressMaskLength;
 use Piwik\Plugins\PrivacyManager\Settings\ReferrerAnonymisation;
+use Piwik\Plugins\SitesManager\Settings\FilterPIIParameters;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
@@ -117,6 +118,7 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
             IpAddressMaskLength::class => 'PrivacyManager_AnonymizeIpMaskLengthSetting',
             ReferrerAnonymisation::class => 'PrivacyManager_ReferrerAnonymizationSetting',
             UserIdDisabled::class => 'UserId_UserIdDisabledSetting',
+            FilterPIIParameters::class => 'SitesManager_FilterPIIParametersSetting',
         ];
 
         foreach ($settings as $class => $keyPrefix) {
