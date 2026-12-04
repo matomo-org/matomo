@@ -102,6 +102,8 @@ class Menu
      * should make sure the method of that module actually exists. If the plugin owner of that module changes the method
      * in a future version your link might no longer work. If you want to link to an action of your controller use the
      * method {@link urlForAction()}. Note: We will generate a link only if the given module is installed and activated.
+     * In development mode, an action that neither the module's controller nor one of its reports provides raises an
+     * error first, which is an exception in web requests.
      *
      * @param  string $module            The name of the module/plugin the action belongs to. The module name is case sensitive.
      * @param  string $controllerAction  The name of the action that should be executed within your controller
@@ -150,18 +152,26 @@ class Menu
 
     /**
      * Generates a URL to the given action of the given module, and it will also append some URL query parameters from the
-     * User preferences: idSite, period, date. If you do not need the parameters idSite, period and date to be generated
+     * User preferences: idSite, period, date. The `date` and `period` of the current request, and `$additionalParams`,
+     * take precedence over the preferences. If you do not need the parameters idSite, period and date to be generated
      * use {@link urlForModuleAction()} instead.
+     *
+     * Throws an exception if no website can be found to use as the default idSite. In development mode, an action that
+     * neither the module's controller nor one of its reports provides raises an error first, which is an exception in
+     * web requests.
      *
      * @param  string $module            The name of the module/plugin the action belongs to. The module name is case sensitive.
      * @param  string $controllerAction  The name of the action that should be executed within your controller
      * @param  array  $additionalParams  Optional URL parameters that will be appended to the URL
      * @return array|null   Returns the array of query parameter names and values to the given module action and idSite date and period.
-     *                      Returns null if the module or action is invalid.
+     *                      Returns null if the module is not loaded or not activated.
      */
     protected function urlForModuleActionWithDefaultUserParams($module, $controllerAction, $additionalParams = array())
     {
         $urlModuleAction = $this->urlForModuleAction($module, $controllerAction);
+        if ($urlModuleAction === null) {
+            return null;
+        }
 
         $date = Common::getRequestVar('date', false);
         if ($date) {
