@@ -70,5 +70,24 @@ namespace Piwik\Tests\Unit\AssetManager {
             $this->assertSame('new content', $asset->getContent());
             $this->assertSame([], glob($this->directory . '/*.tmp'));
         }
+
+        /**
+         * @dataProvider getRelativeRootDirs
+         */
+        public function testGetRelativeLocationPrependsTheRelativeRootDir(string $relativeRootDir, string $expected)
+        {
+            $asset = new OnDiskUIAsset($this->directory, 'plugins/MyPlugin/javascripts/file.js', $relativeRootDir);
+
+            $this->assertSame($expected, $asset->getRelativeLocation());
+        }
+
+        public function getRelativeRootDirs(): array
+        {
+            return [
+                ['', 'plugins/MyPlugin/javascripts/file.js'],
+                ['../extra', '../extra/plugins/MyPlugin/javascripts/file.js'],
+                ['../extra/', '../extra/plugins/MyPlugin/javascripts/file.js'],
+            ];
+        }
     }
 }
