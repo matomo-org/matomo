@@ -7020,6 +7020,9 @@ if ($mysql) {
             tracker.trackRequest('myFoo=cookies');
 
             setTimeout(function () {
+                var requests = fetchTrackedRequests(getConsentToken() + 'measurementfirst');
+
+                ok(requests.indexOf('_rcn=spa') !== -1, 'the consent did not fill in the arrival campaign');
                 ok(/_pk_ref\.[^=]*=[^;]*spa/.test(document.cookie), 'the attribution cookie was written without the arrival campaign');
 
                 deleteCookies();
@@ -7083,22 +7086,28 @@ if ($mysql) {
         tracker.requireCookieConsent();
         tracker.requireConsentForRestrictedData();
         tracker.rememberConsentGiven();
-
-        var otherWindow = Piwik.getTracker();
-        otherWindow.disableBrowserFeatureDetection();
-        otherWindow.requireConsentForRestrictedData();
-        otherWindow.forgetConsentGiven();
-
-        tracker.trackRequest('myFoo=afterWithdrawal');
+        tracker.trackRequest('myFoo=beforeWithdrawal');
 
         setTimeout(function () {
-            var after = findTrackedRequest(getConsentToken() + 'rememberagain', 'afterWithdrawal');
+            var otherWindow = Piwik.getTracker();
+            otherWindow.disableBrowserFeatureDetection();
+            otherWindow.requireConsentForRestrictedData();
+            otherWindow.forgetConsentGiven();
 
-            ok(after, 'the request after the withdrawal was not sent');
-            strictEqual(-1, after.indexOf('consent=1'), 'a withdrawal in another window went unseen');
+            tracker.trackRequest('myFoo=afterWithdrawal');
 
-            deleteCookies();
-            start();
+            setTimeout(function () {
+                var before = findTrackedRequest(getConsentToken() + 'rememberagain', 'beforeWithdrawal');
+                var after = findTrackedRequest(getConsentToken() + 'rememberagain', 'afterWithdrawal');
+
+                ok(before.indexOf('consent=1') !== -1, 'the page did not report the consent it remembered again');
+
+                ok(after, 'the request after the withdrawal was not sent');
+                strictEqual(-1, after.indexOf('consent=1'), 'a withdrawal in another window went unseen');
+
+                deleteCookies();
+                start();
+            }, 2500);
         }, 2500);
     });
 
@@ -7125,6 +7134,149 @@ if ($mysql) {
 
         laterPage.forgetUserOptOut();
         deleteCookies();
+    });
+
+    // catches the timeout being counted from the arrival instead of from this tracker's last
+    // request: a visitor who stays active and consents later would lose the arrival campaign
+    test("Test API - an active tab keeps its arrival campaign past the session timeout", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'activetab');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setSessionCookieTimeout(2);
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setCustomUrl('http://localhost.localdomain/step2');
+
+        var keepActive = setInterval(function () {
+            tracker.trackRequest('myFoo=active');
+        }, 700);
+
+        setTimeout(function () {
+            clearInterval(keepActive);
+
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var requests = fetchTrackedRequests(getConsentToken() + 'activetab');
+
+                ok(requests.indexOf('_rcn=spa') !== -1, 'a tab that kept sending requests lost its arrival campaign');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 3000);
+    });
+
+    // catches the arrival URL not being kept when consent came before the first request: the
+    // cookie consent that follows a route change then had no campaign to store
+    test("Test API - consent before the arrival still lets a later cookie consent store the campaign", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'consentfirst');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setConsentGiven();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setCustomUrl('http://localhost.localdomain/r2');
+        tracker.trackRequest('myFoo=r2');
+
+        setTimeout(function () {
+            tracker.setCookieConsentGiven();
+            tracker.trackRequest('myFoo=cookies');
+
+            setTimeout(function () {
+                ok(/_pk_ref\.[^=]*=[^;]*spa/.test(document.cookie), 'the attribution cookie was written without the arrival campaign');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
+    });
+
+    // catches a site without cookies sending the kept arrival campaign after a newer one
+    // arrived on a later route
+    test("Test API - without cookies, a newer campaign replaces the kept arrival one", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'cookielessnewer');
+        tracker.disableCookies();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+            tracker.setCustomUrl('http://localhost.localdomain/r4?mtm_campaign=second');
+            tracker.trackRequest('myFoo=r4');
+
+            setTimeout(function () {
+                var r4 = findTrackedRequest(getConsentToken() + 'cookielessnewer', 'r4');
+
+                ok(r4.indexOf('_rcn=second') !== -1, 'the newer campaign was not sent');
+                strictEqual(-1, r4.indexOf('_rcn=spa'), 'the kept arrival campaign was sent after a newer one');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
+    });
+
+    // catches first-referrer attribution without cookies giving the kept arrival up for a
+    // later campaign seen before consent
+    test("Test API - without cookies, first-referrer attribution keeps the arrival campaign", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'cookielessfirst');
+        tracker.disableCookies();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setConversionAttributionFirstReferrer(true);
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=one');
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setCustomUrl('http://localhost.localdomain/r2?mtm_campaign=two');
+        tracker.trackRequest('myFoo=r2');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var requests = fetchTrackedRequests(getConsentToken() + 'cookielessfirst');
+
+                ok(requests.indexOf('_rcn=one') !== -1, 'the first campaign was not sent');
+                strictEqual(-1, requests.indexOf('_rcn=two'), 'a later campaign replaced the first one under first-referrer attribution');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
     });
 
     test("Test API - set cookie domain", function() {

@@ -2502,8 +2502,8 @@ if (typeof window.Matomo !== 'object') {
                 // consent only to lift the restrictions that exemption imposes
                 configRestrictedDataConsentRequired = false,
 
-                // the arrival URL whose campaign waits for consent, and the time of the last
-                // request sent while it waited
+                // the arrival URL whose campaign waits for consent, and the time of this
+                // tracker's last request
                 campaignWithheldOnUrl = '',
                 campaignWithheldSeenAt = 0,
 
@@ -2585,8 +2585,8 @@ if (typeof window.Matomo !== 'object') {
                 // withheld, or it is read back as consent the next time they are enabled. Only a
                 // deletion is let through, and only on a site measuring under an exemption:
                 // writing one while cookies are off would record an answer such a site cannot
-                // keep. mtm_consent is shared with every other tracker on the host, so here only
-                // the one this tracker wrote itself may go.
+                // keep. mtm_consent is shared with every other tracker on the host, so it only
+                // goes when wroteConsentCookie says this site wrote it.
                 var isWithdrawalOfConsent = configRestrictedDataConsentRequired
                     && value === ''
                     && msToExpire < 0
@@ -6819,7 +6819,9 @@ if (typeof window.Matomo !== 'object') {
              * longer than the session timeout, even while another tab kept the visit going, at
              * most a campaign in the current URL is taken. Where cookies are on, a later page
              * load of the same visit is not an arrival, so consenting there does not fill in the
-             * campaign of the first one.
+             * campaign of the first one. Where cookies are off for good, the campaign taken on
+             * consent goes with the requests that follow until a newer one replaces it, as the
+             * attribution cookie does on a site with cookies.
              *
              * @returns {boolean} whether consent is still being waited on. A site tracking
              *                    without cookies cannot read a remembered consent, so it is told
