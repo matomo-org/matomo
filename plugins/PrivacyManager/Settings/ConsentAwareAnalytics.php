@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace Piwik\Plugins\PrivacyManager\Settings;
 
 use Piwik\Piwik;
+use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
+use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
@@ -192,6 +194,16 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
         // value would have to be kept apart from the policy's the way the others are, since
         // consent lifts what a policy imposes and not what the admin chose for themselves.
         if (true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)) {
+            return true;
+        }
+
+        // The device settings have no value of their own either: what is cached for them is
+        // only ever what their enforcement requires, so whenever they withhold something there
+        // is a restriction for consent to lift.
+        if (
+            true === ($siteAttributes[DeviceModelDetectionDisabled::class] ?? false)
+            || true === ($siteAttributes[OnlyMajorVersions::class] ?? false)
+        ) {
             return true;
         }
 
