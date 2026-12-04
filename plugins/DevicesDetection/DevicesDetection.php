@@ -13,6 +13,7 @@ use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
 use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\SegmentEditor\Settings\LimitSegments;
+use Piwik\Plugins\SitesManager\Model as SitesManagerModel;
 use Piwik\Segment\SegmentsList;
 use Piwik\Tracker\Cache as TrackerCache;
 
@@ -135,11 +136,13 @@ class DevicesDetection extends \Piwik\Plugin
             // although the policy limits segments there, since it has consented visits to segment
             // by; the other limited segments stay hidden. Several sites are left as the setting
             // has them, as for the report, so that listing segments does not read, and where cold
-            // build, every site's tracker cache.
+            // build, every site's tracker cache. A site that no longer exists has no tracker
+            // cache to build and no consented visits to segment by.
             $idSites = array_values(array_unique(array_map('intval', $idSites)));
             if (
                 $limitSegmentsSettingEnabled
                 && 1 === count($idSites)
+                && !empty((new SitesManagerModel())->getSiteFromId($idSites[0]))
                 && self::isDeviceModelStoredForConsentedVisits($idSites[0])
             ) {
                 $limitSegmentsSettingEnabled = false;

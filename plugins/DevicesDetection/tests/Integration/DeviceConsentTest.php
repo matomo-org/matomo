@@ -321,6 +321,40 @@ class DeviceConsentTest extends IntegrationTestCase
         $this->assertSame(['generic smartphone', 'iPhone'], $this->fetchConversionModels());
     }
 
+    /**
+     * A user agent can report an older operating system than the client hints the visit was
+     * measured with: Windows 11 reports itself as Windows 10. A consent request without client
+     * hints does not write that older major version over the one they revealed, while one with
+     * them fills in the full version.
+     *
+     * @dataProvider getConsentRequestClientHints
+     */
+    public function testConsentWithoutClientHintsKeepsTheOperatingSystemTheyRevealed(bool $withClientHints, string $expectedOsVersion): void
+    {
+        $this->enforcePolicy();
+        $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.71 Safari/537.36';
+
+        $this->tracker->setUserAgent($windows);
+        $this->setWindows11ClientHints();
+        $this->trackPageView(null, 'landing');
+        $this->assertSame('11', (string) $this->fetchVisitColumn('config_os_version'));
+
+        if (!$withClientHints) {
+            $this->tracker->setClientHints();
+        }
+        $this->trackPageView('1', 'landing');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('1', (string) $this->fetchVisitColumn('consent'));
+        $this->assertSame($expectedOsVersion, (string) $this->fetchVisitColumn('config_os_version'));
+    }
+
+    public function getConsentRequestClientHints(): iterable
+    {
+        yield 'without client hints' => [false, '11'];
+        yield 'with client hints' => [true, '11'];
+    }
+
     public function getDevicesDifferingInOnePart(): iterable
     {
         $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.71 Safari/537.36';
@@ -629,6 +663,43 @@ class DeviceConsentTest extends IntegrationTestCase
         $this->assertSame((bool) $optedIn, $listed);
     }
 
+    /**
+     * The goal metrics are added to the report in the metadata of the site it is listed for, also
+     * when that site is not the one in the request, as when scheduled reports are sent from the
+     * command line.
+     *
+     * @dataProvider getReportMetadataRequests
+     */
+    public function testTheDeviceModelReportListedInTheMetadataHasGoalMetrics(string $siteParameter, int $optedIn): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+
+        $report = $this->getModelReportMetadata($siteParameter, $optedIn ? $this->idSite : $this->idSiteOther);
+
+        if ($optedIn) {
+            $this->assertNotNull($report);
+            $this->assertArrayHasKey('nb_conversions', $report['metricsGoal'] ?? []);
+        } else {
+            $this->assertNull($report);
+        }
+    }
+
+    /**
+     * Listing the segments of a site that no longer exists does not fail, and the policy's limit
+     * applies as it would to any site: there is no consented visit to segment by.
+     */
+    public function testTheSegmentsOfADeletedSiteFollowThePolicy(): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        $idSiteDeleted = Fixture::createWebsite('2024-01-01 00:00:00', 0, 'Deleted', 'http://example.net');
+        $this->setConsentAwareAnalytics($idSiteDeleted, true);
+        Request::processRequest('SitesManager.deleteSite', ['idSite' => $idSiteDeleted]);
+        Cache::deleteTrackerCache();
+
+        $this->assertNotContains('deviceModel', $this->getSegmentNames((string) $idSiteDeleted));
+        $this->assertContains('deviceModel', $this->getSegmentNames((string) $this->idSite));
+    }
+
     public function getReportMetadataRequests(): iterable
     {
         yield 'idSite, opted in' => ['idSite', 1];
@@ -852,15 +923,27 @@ class DeviceConsentTest extends IntegrationTestCase
 
     private function isModelInReportMetadata(string $siteParameter, int $idSite): bool
     {
+        return null !== $this->getModelReportMetadata($siteParameter, $idSite);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function getModelReportMetadata(string $siteParameter, int $idSite): ?array
+    {
         $reports = Request::processRequest('API.getReportMetadata', [
             $siteParameter => (string) $idSite,
             'period' => 'day',
             'date' => $this->testDate->toString(),
         ]);
 
-        return in_array('DevicesDetection.getModel', array_map(static function (array $report): string {
-            return $report['module'] . '.' . $report['action'];
-        }, $reports), true);
+        foreach ($reports as $report) {
+            if ('DevicesDetection' === $report['module'] && 'getModel' === $report['action']) {
+                return $report;
+            }
+        }
+
+        return null;
     }
 
     private function doesTheApiAnswer(string $idSite): bool
@@ -928,6 +1011,11 @@ class DeviceConsentTest extends IntegrationTestCase
     private function setClientHintsForDifferentDevice(): void
     {
         $this->tracker->setClientHints('Pixel 8', 'Android', '14.0.0', '"Google Chrome";v="120"', '120.0.6099.144');
+    }
+
+    private function setWindows11ClientHints(): void
+    {
+        $this->tracker->setClientHints('', 'Windows', '15.0.0', '"Google Chrome";v="120.0.6099.71"', '120.0.6099.71');
     }
 
     private function ping(?string $consent, string $page): void

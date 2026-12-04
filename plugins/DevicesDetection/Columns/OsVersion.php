@@ -52,7 +52,20 @@ class OsVersion extends Base
             return false;
         }
 
-        return $this->detectOsVersion($request, true);
+        $osVersion = $this->detectOsVersion($request, true);
+
+        // A user agent can report an older major version than the client hints the visit was
+        // measured with (Windows 11 reports itself as 10), so without client hints of its own the
+        // request does not replace a major version they revealed.
+        if (
+            empty($request->getClientHints())
+            && explode('.', (string) $osVersion, 2)[0]
+                !== explode('.', (string) $visitor->getImmutableVisitorColumn('config_os_version'), 2)[0]
+        ) {
+            return false;
+        }
+
+        return $osVersion;
     }
 
     /**
