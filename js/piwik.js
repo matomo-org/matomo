@@ -2507,10 +2507,10 @@ if (typeof window.Matomo !== 'object') {
                 campaignWithheldOnUrl = '',
                 campaignWithheldSeenAt = 0,
 
-                // whether this tracker wrote the shared mtm_consent cookie itself, so that
-                // withdrawing consent may delete it even where cookies are now withheld. While
-                // they are withheld, one this tracker never wrote is left alone: it may belong
-                // to another site on the same host.
+                // whether withdrawing consent may delete the shared mtm_consent cookie even where
+                // cookies are now withheld: this tracker wrote it, or mtm_measurement_consent,
+                // written beside it, is still on the device. An mtm_consent written alone, by a
+                // requireConsent() site on the same host, is left alone.
                 wroteConsentCookie = false,
 
                 // whether consent to being measured came from its cookie, which is the only form
@@ -2568,10 +2568,10 @@ if (typeof window.Matomo !== 'object') {
             configHasConsent = !getCookie(CONSENT_REMOVED_COOKIE_NAME);
 
             /*
-             * Whether a cookie is on the device, whatever the tracker's cookie posture. Reading
-             * it this way only ever takes a consent away: a cookie that is gone is gone for every
-             * tracker on the host, while one that is present is not acted on here. getCookie()
-             * answers about what this tracker may use, which is a different question.
+             * Whether a cookie is on the device, whatever the tracker's cookie posture. It is
+             * only used to take a consent away: to see that a consent cookie has gone, or to
+             * delete one that is still there. getCookie() answers about what this tracker may
+             * use, which is a different question.
              */
             function isCookieOnDevice(cookieName) {
                 return new RegExp('(^|;)[ ]*' + cookieName + '=').test(documentAlias.cookie);
@@ -6814,10 +6814,12 @@ if (typeof window.Matomo !== 'object') {
              * consent is readable.
              *
              * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
-             * views - when the visitor consents. Consenting on the page load the visitor arrived
-             * with fills in the campaign of the arrival URL, even after setCustomUrl(), unless
-             * the page has sent nothing for longer than the session timeout. Consenting after a
-             * reload or another page load does not fill it in.
+             * views - when the visitor consents. Consenting fills in the campaign of the URL the
+             * page load arrived on, even after setCustomUrl(). Once this page has sent nothing for
+             * longer than the session timeout, even while another tab kept the visit going, at
+             * most a campaign in the current URL is taken. Where cookies are on, a later page
+             * load of the same visit is not an arrival, so consenting there does not fill in the
+             * campaign of the first one.
              *
              * @returns {boolean} whether consent is still being waited on. A site tracking
              *                    without cookies cannot read a remembered consent, so it is told

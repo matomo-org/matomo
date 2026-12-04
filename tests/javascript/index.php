@@ -6860,6 +6860,273 @@ if ($mysql) {
         deleteCookies();
     });
 
+    // returns the tracked request carrying the given myFoo marker, or ''
+    function findTrackedRequest(token, marker) {
+        var ordered = fetchTrackedRequests(token, true), i;
+        for (i = 0; i < ordered.length; i++) {
+            if (ordered[i].indexOf('myFoo=' + marker) !== -1) {
+                return ordered[i];
+            }
+        }
+        return '';
+    }
+
+    // catches the session cookie deciding whether the visit is over: it is withheld here,
+    // so it is always missing, and the campaign of a visit that ended was still taken
+    test("Test API - with cookies withheld, an arrival older than the session timeout is not taken", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'withheldtimeout');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setSessionCookieTimeout(2);
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setCustomUrl('http://localhost.localdomain/step2');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var consented = findTrackedRequest(getConsentToken() + 'withheldtimeout', 'consented');
+
+                ok(consented, 'the consented request was not sent');
+                strictEqual(-1, consented.indexOf('_rcn=spa'), 'the campaign of a visit that timed out was taken');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 2500);
+    });
+
+    // catches the session cookie deciding whether the visit is over: another tab keeps it
+    // alive, so it cannot tell that this page has been idle for longer than a visit lasts.
+    // The trade-off is deliberate: an idle tab loses its arrival campaign even when another
+    // tab kept the same visit going, rather than credit a new visit to an old campaign
+    test("Test API - an idle tab does not take its arrival campaign while another tab keeps the session", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'idletab');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setSessionCookieTimeout(2);
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        // a second tracker stands in for another tab, whose requests keep _pk_ses alive
+        var otherTab = Piwik.getTracker();
+        otherTab.disableBrowserFeatureDetection();
+        otherTab.setCustomData('token', getConsentToken() + 'idletabother');
+        otherTab.requireConsentForRestrictedData();
+        otherTab.disableCampaignParameters();
+        otherTab.setSessionCookieTimeout(2);
+        otherTab.setCustomUrl('http://localhost.localdomain/other');
+
+        var keepAlive = setInterval(function () {
+            otherTab.trackRequest('myFoo=keepalive');
+        }, 700);
+
+        setTimeout(function () {
+            clearInterval(keepAlive);
+            ok(/_pk_ses/.test(document.cookie), 'the other tab did not keep the session cookie alive');
+
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var consented = findTrackedRequest(getConsentToken() + 'idletab', 'consented');
+
+                ok(consented, 'the consented request was not sent');
+                strictEqual(-1, consented.indexOf('_rcn=spa'), 'an idle tab took a campaign older than the session timeout');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 3000);
+    });
+
+    // catches the missing session cookie being read as a new visit: it is also missing when
+    // cookies were only just turned on, and the arrival campaign was then dropped
+    test("Test API - turning cookies on during the visit keeps the arrival campaign", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'cookiesmidvisit');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+        tracker.setCustomUrl('http://localhost.localdomain/step2');
+        tracker.trackRequest('myFoo=step2');
+
+        setTimeout(function () {
+            tracker.setCookieConsentGiven();
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var requests = fetchTrackedRequests(getConsentToken() + 'cookiesmidvisit');
+
+                ok(requests.indexOf('_rcn=spa') !== -1, 'the arrival campaign was dropped when cookies were turned on');
+                ok(/_pk_ref\.[^=]*=[^;]*spa/.test(document.cookie), 'the attribution cookie was written without the arrival campaign');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
+    });
+
+    // catches the arrival URL being forgotten once the campaign was detected again while
+    // cookies were withheld: the cookie consent that follows had nothing left to store
+    test("Test API - cookie consent after measurement consent still stores the arrival campaign", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'measurementfirst');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+            tracker.setCustomUrl('http://localhost.localdomain/step2');
+            tracker.trackRequest('myFoo=step2');
+
+            tracker.setCookieConsentGiven();
+            tracker.trackRequest('myFoo=cookies');
+
+            setTimeout(function () {
+                ok(/_pk_ref\.[^=]*=[^;]*spa/.test(document.cookie), 'the attribution cookie was written without the arrival campaign');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
+    });
+
+    // catches a site tracking without cookies losing the arrival campaign on the next route:
+    // with no attribution cookie to hold it, it goes with the requests that follow, as the
+    // attribution cookie does on a site with cookies
+    test("Test API - without cookies, the arrival campaign goes with the requests after consent", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'cookielessroutes');
+        tracker.disableCookies();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        setTimeout(function () {
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+            tracker.setCustomUrl('http://localhost.localdomain/r2');
+            tracker.trackRequest('myFoo=r2');
+
+            setTimeout(function () {
+                var token = getConsentToken() + 'cookielessroutes';
+
+                ok(findTrackedRequest(token, 'consented').indexOf('_rcn=spa') !== -1, 'the consent did not fill in the arrival campaign');
+                ok(findTrackedRequest(token, 'r2').indexOf('_rcn=spa') !== -1, 'the arrival campaign was lost on the next route');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 1000);
+    });
+
+    // catches rememberConsentGiven() reading its own cookie through getCookie(), which
+    // returns nothing while cookies are withheld: a withdrawal in another window then went
+    // unseen on a page that had remembered the consent again
+    test("Test API - a page that remembered consent again with cookies withheld sees a withdrawal", function() {
+        stop();
+
+        deleteCookies();
+
+        var firstPage = Piwik.getTracker();
+        firstPage.disableBrowserFeatureDetection();
+        firstPage.requireConsentForRestrictedData();
+        firstPage.rememberConsentGiven();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'rememberagain');
+        tracker.requireCookieConsent();
+        tracker.requireConsentForRestrictedData();
+        tracker.rememberConsentGiven();
+
+        var otherWindow = Piwik.getTracker();
+        otherWindow.disableBrowserFeatureDetection();
+        otherWindow.requireConsentForRestrictedData();
+        otherWindow.forgetConsentGiven();
+
+        tracker.trackRequest('myFoo=afterWithdrawal');
+
+        setTimeout(function () {
+            var after = findTrackedRequest(getConsentToken() + 'rememberagain', 'afterWithdrawal');
+
+            ok(after, 'the request after the withdrawal was not sent');
+            strictEqual(-1, after.indexOf('consent=1'), 'a withdrawal in another window went unseen');
+
+            deleteCookies();
+            start();
+        }, 2500);
+    });
+
+    // catches optUserOut() leaving mtm_consent behind where cookies are withheld, which
+    // forgetConsentGiven() already deletes
+    test("Test API - an opt-out with cookies withheld takes the consent cookie with it", function() {
+        deleteCookies();
+
+        var firstPage = Piwik.getTracker();
+        firstPage.disableBrowserFeatureDetection();
+        firstPage.requireConsentForRestrictedData();
+        firstPage.rememberConsentGiven();
+
+        ok(/mtm_consent=/.test(document.cookie), 'remembering the consent did not write mtm_consent');
+
+        var laterPage = Piwik.getTracker();
+        laterPage.disableBrowserFeatureDetection();
+        laterPage.requireCookieConsent();
+        laterPage.requireConsentForRestrictedData();
+        laterPage.optUserOut();
+
+        strictEqual(false, /mtm_consent=/.test(document.cookie), 'the opt-out left mtm_consent behind');
+        strictEqual(false, /mtm_measurement_consent=/.test(document.cookie), 'the opt-out left mtm_measurement_consent behind');
+
+        laterPage.forgetUserOptOut();
+        deleteCookies();
+    });
+
     test("Test API - set cookie domain", function() {
         expect(6);
 
