@@ -78,6 +78,16 @@ class OptOutManagerTest extends IntegrationTestCase
         $this->assertStringContainsString("The URL parameter backgroundColor value of 'zzz' is not valid.", $exception->getMessage());
     }
 
+    public function testGetOptOutSelfContainedEmbedCodeIgnoresLineHeightFromRequest(): void
+    {
+        $_GET['lineHeight'] = '1.5';
+
+        $embedCode = (new OptOutManager())->getOptOutSelfContainedEmbedCode('ffffff', '000000', '12px', 'Arial', true, true);
+
+        $this->assertStringContainsString('font-size: 12px;', $embedCode);
+        $this->assertStringNotContainsString('line-height', $embedCode);
+    }
+
     /**
      * @return array<array{string, string}>
      */
@@ -88,6 +98,9 @@ class OptOutManagerTest extends IntegrationTestCase
             ['backgroundColor', 'ffff'],
             ['fontSize', '12; color: red'],
             ['fontFamily', 'Arial; color: red'],
+            ['lineHeight', '1.5; color: red'],
+            ['lineHeight', 'tall'],
+            ['lineHeight', '1.'],
         ];
     }
 }
