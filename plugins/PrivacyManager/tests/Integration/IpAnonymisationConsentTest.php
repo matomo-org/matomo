@@ -286,7 +286,9 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         yield 'a site that has not opted in changes nothing' => [true, false, false, 2, '1', '192.168.0.0', null];
         yield 'with no policy the admin\'s own mask still applies' => [false, true, true, 2, '1', '192.168.0.0', 1];
         yield 'with no policy consent from another address does not rewrite the IP' => [false, true, true, 2, '1', '192.168.0.0', 1, '10.20.30.40'];
-        yield 'consent from another address on the arrival page is the IP written' => [true, true, false, 2, '1', '10.20.30.40', 1, '10.20.30.40'];
+        // the stored IP was masked, so only an address that masks to it is the visitor's
+        yield 'consent from another address in the stored IP\'s masked range is the IP written' => [true, true, false, 2, '1', '192.168.99.1', 1, '192.168.99.1'];
+        yield 'consent from an address outside it keeps the masked IP' => [true, true, false, 2, '1', '192.168.0.0', 1, '10.20.30.40'];
     }
 
     /**
@@ -417,7 +419,7 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
 
         $this->trackPageView(null, 'landing');
 
-        $this->prepareRequest('1', 'landing', '10.20.30.40');
+        $this->prepareRequest('1', 'landing', '192.168.10.21');
         if ('ping' === $type) {
             Fixture::checkResponse($this->tracker->doPing());
         } else {
@@ -425,7 +427,27 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         }
 
         $this->assertSame(1, $this->countVisits());
-        $this->assertSame('10.20.30.40', $this->fetchStoredIp());
+        $this->assertSame('192.168.10.21', $this->fetchStoredIp());
+        $this->assertSame(1, $this->fetchStoredConsent());
+    }
+
+    /**
+     * A visit whose IP was given with `cip` keeps it masked where consent comes without `cip`,
+     * from a server sending it on the visitor's behalf say: the server's own address is not the
+     * visitor's, and does not replace it.
+     */
+    public function testConsentSentWithoutTheVisitorsIpDoesNotReplaceIt(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+
+        $this->trackPageView(null, 'landing');
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp(), 'precondition');
+
+        $this->prepareRequest('1', 'landing', '');
+        Fixture::checkResponse($this->tracker->doTrackPageView('Landing'));
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp());
         $this->assertSame(1, $this->fetchStoredConsent());
     }
 

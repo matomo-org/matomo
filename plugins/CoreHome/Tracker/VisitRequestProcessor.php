@@ -23,6 +23,7 @@ use Piwik\Tracker\Visitor;
 use Piwik\Tracker\VisitExcluded;
 use Piwik\Tracker\VisitorRecognizer;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\PrivacyManager\IPAnonymizer;
 use Piwik\Plugins\CoreHome\Columns\Consent;
 use Piwik\Plugins\CoreHome\Columns\VisitIp;
 
@@ -153,17 +154,22 @@ class VisitRequestProcessor extends RequestProcessor
             $action = $request->getMetadata('Actions', 'action');
             $hasConsent = Consent::visitConsentApplies($request, $visitor, $action);
 
+            $idSite = (int) $request->getIdSiteIfExists();
+
             // Where consent lifts a policy's anonymisation of the IP, start from this request's IP
             // rather than the one stored on the visit, see VisitIp::onExistingVisit()
             if (
                 $hasConsent
+                && VisitIp::isAnonymisationLiftedByConsent($idSite)
                 && (
-                    ($request->getMetadata('CoreHome', 'isNewVisit')
-                        && VisitIp::isAnonymisationLiftedByConsent((int) $request->getIdSiteIfExists()))
-                    || VisitIp::isTakenAgainBy($request, $visitor, $action)
+                    $request->getMetadata('CoreHome', 'isNewVisit')
+                    || Consent::isBroughtIntoVisitBy($request, $visitor, $action)
                 )
+                && $this->isFromTheStoredAddress($request->getIp(), $ip, $idSite)
             ) {
                 $ip = $request->getIp();
+                // a new visit is measured from it anyway; an existing one has it written again
+                $request->setMetadata('CoreHome', VisitIp::TAKEN_AGAIN_METADATA, !$request->getMetadata('CoreHome', 'isNewVisit'));
             }
         }
 
@@ -186,6 +192,30 @@ class VisitRequestProcessor extends RequestProcessor
         $visitProperties->setProperty('location_ip', $ip);
 
         return false;
+    }
+
+    /**
+     * Whether this request comes from the address the visit's IP was stored from. The stored IP
+     * was masked as the policy requires, so this request's IP is masked the same way to compare
+     * them.
+     *
+     * A request from another address - one a server sends on the visitor's behalf without `cip`,
+     * say - does not replace the visitor's address with its own. A visitor whose own address
+     * changed during the visit keeps the masked one.
+     *
+     * @param string $requestIp binary
+     * @param mixed $storedIp binary
+     */
+    private function isFromTheStoredAddress(string $requestIp, $storedIp, int $idSite): bool
+    {
+        if ($requestIp === $storedIp) {
+            return true;
+        }
+
+        $maskedIp = $requestIp;
+        (new IPAnonymizer())->setVisitorIpAddress($maskedIp, $idSite);
+
+        return $maskedIp === $storedIp;
     }
 
     /**

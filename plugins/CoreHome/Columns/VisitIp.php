@@ -37,6 +37,11 @@ class VisitIp extends VisitDimension
     protected $sqlFilterValue = array('Matomo\Network\IPUtils', 'stringToBinaryIP');
 
     /**
+     * Request metadata set where the visit's IP is taken again from the request, see isTakenAgainBy().
+     */
+    public const TAKEN_AGAIN_METADATA = 'isVisitIpTakenAgain';
+
+    /**
      * The IP is set once, when the visit starts. The exception is the request that brings consent
      * into a visit measured without it: the IP stored for that visit was anonymised as the visit's
      * lack of consent required, and the visit is the consented one from here on.
@@ -44,8 +49,8 @@ class VisitIp extends VisitDimension
      * A consented visit starts from the IP of the request that starts it, rather than the one stored
      * on the visit it was recognised as, whose anonymisation did not have the consent to lift. Both
      * apply only where a policy anonymises the IP more than the site's own settings do, see
-     * {@see isAnonymisationLiftedByConsent()}: elsewhere consent has nothing to lift about the IP,
-     * and it is taken exactly as it would be without it.
+     * {@see isAnonymisationLiftedByConsent()}, and only to a request from the address the visit's
+     * IP was stored from: elsewhere the IP is taken exactly as it would be without consent.
      *
      * The value written is the one {@see \Piwik\Plugins\CoreHome\Tracker\VisitRequestProcessor}
      * already prepared for this request, anonymised as the consent allows.
@@ -55,7 +60,7 @@ class VisitIp extends VisitDimension
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        if (!self::isTakenAgainBy($request, $visitor, $action)) {
+        if (!self::isTakenAgainBy($request)) {
             return false;
         }
 
@@ -63,17 +68,18 @@ class VisitIp extends VisitDimension
     }
 
     /**
-     * Whether this request brings consent into a visit measured without it, on a site where that
-     * consent lifts the IP anonymisation a policy enforces, so that the visit's IP is taken again
-     * from this request. Consent lifting only other settings leaves the IP, and the location
-     * detected from it, as they were.
+     * Whether the visit's IP was taken again from this request: it brings consent into a visit
+     * measured without it, consent lifts the IP anonymisation a policy enforces on the site, and
+     * it comes from the address the visit's IP was stored from. Consent lifting only other
+     * settings, or a request from another address, leaves the IP, and the location detected from
+     * it, as they were.
      *
-     * @param Action|null $action
+     * Decided by {@see \Piwik\Plugins\CoreHome\Tracker\VisitRequestProcessor} before the visit's
+     * dimensions are measured, so any of them can ask.
      */
-    public static function isTakenAgainBy(Request $request, Visitor $visitor, $action = null): bool
+    public static function isTakenAgainBy(Request $request): bool
     {
-        return Consent::isBroughtIntoVisitBy($request, $visitor, $action)
-            && self::isAnonymisationLiftedByConsent((int) $request->getIdSiteIfExists());
+        return true === $request->getMetadata('CoreHome', self::TAKEN_AGAIN_METADATA);
     }
 
     /**

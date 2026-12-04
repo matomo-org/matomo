@@ -157,9 +157,10 @@ class LocationConsentTest extends IntegrationTestCase
         // policy, opted in, admin's anonymisation, located from the stored IP, consent on the
         // second request, its IP, stored IP, city
         yield 'consent on the arrival page locates the visit from its full IP' => [true, true, false, true, '1', self::IP, self::IP, 'Full city'];
-        yield '... and from the IP that consent came from' => [true, true, false, true, '1', self::OTHER_IP, self::OTHER_IP, 'Other full city'];
+        yield 'consent from another address keeps the masked IP and the location' => [true, true, false, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
         yield '... only as far as the admin\'s own mask' => [true, true, true, true, '1', self::IP, '192.168.0.0', 'Masked city'];
-        yield 'located from the request IP, it follows the request consent came from' => [true, true, false, false, '1', self::OTHER_IP, self::OTHER_IP, 'Other full city'];
+        yield 'located from the request IP, the location already came from the full IP' => [true, true, false, false, '1', self::IP, self::IP, 'Full city'];
+        yield 'located from the request IP, consent from another address keeps the location' => [true, true, false, false, '1', self::OTHER_IP, '192.168.0.0', 'Full city'];
         yield 'a second request without consent keeps the location' => [true, true, false, true, null, self::OTHER_IP, '192.168.0.0', 'Masked city'];
         yield 'a site that has not opted in keeps the location' => [true, false, false, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
         yield 'with no policy, consent has nothing to lift and the location stays' => [false, true, true, true, '1', self::OTHER_IP, '192.168.0.0', 'Masked city'];
@@ -282,12 +283,27 @@ class LocationConsentTest extends IntegrationTestCase
     }
 
     /**
-     * A location set through the tracking API on an earlier request of the visit is replaced by
-     * the one detected from the IP consent brings into it, as the IP it went with is.
+     * @return iterable<string, array{0: bool, 1: string}>
      */
-    public function testALocationSetThroughTheTrackingApiEarlierInTheVisitIsReplaced(): void
+    public function getEarlierApiLocationCases(): iterable
     {
-        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $useStoredIp = true);
+        // located from the stored IP, city
+        yield 'located from the stored IP, it is replaced by the one detected from the new IP' => [true, 'Full city'];
+        // the location detected when the visit started already came from the full IP, so there
+        // is nothing to detect again
+        yield 'located from the request IP, it is kept' => [false, 'Given city'];
+    }
+
+    /**
+     * A location set through the tracking API on an earlier request of the visit is replaced by
+     * the one detected from the IP consent brings into it, where the location is detected from
+     * the stored IP, as the IP it went with is.
+     *
+     * @dataProvider getEarlierApiLocationCases
+     */
+    public function testALocationSetThroughTheTrackingApiEarlierInTheVisit(bool $useStoredIp, string $expectedCity): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $useStoredIp);
 
         $this->prepareRequest(null, 'landing', self::IP);
         $this->tracker->setCity('Given city');
@@ -296,7 +312,7 @@ class LocationConsentTest extends IntegrationTestCase
 
         $this->trackPageView('1', 'landing', self::IP);
 
-        $this->assertVisits([[self::IP, 'Full city']]);
+        $this->assertVisits([[self::IP, $expectedCity]]);
     }
 
     private function configureSite(bool $policy, bool $optedIn, bool $adminAnonymises, bool $useStoredIp): void

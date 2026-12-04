@@ -52,14 +52,14 @@ abstract class Base extends VisitDimension
      * visit measured without it, and false otherwise.
      *
      * The location is detected when the visit starts. Where consent then arrives on the page the
-     * visit arrived on, and lifts a policy's anonymisation of the IP, the visit's IP is written
-     * again from this request (see {@see \Piwik\Plugins\CoreHome\Columns\VisitIp::onExistingVisit()}),
-     * and the location follows it, as it would have had consent come first. A location set through
-     * the tracking API on this request still takes precedence; one set on an earlier request of the
-     * visit is replaced.
+     * visit arrived on, the visit's IP may be written again from this request, see
+     * {@see isLocatedAgainBy()}, and the location follows it, as it would have had consent come
+     * first. A location set through the tracking API on this request still takes precedence; one
+     * set on an earlier request of the visit is replaced.
      *
-     * A location column extending this class follows the new IP only by calling this method from
-     * its own onExistingVisit(); one that does not keeps the value detected from the IP replaced.
+     * A location column extending this class follows the new IP only by calling this method, or
+     * isLocatedAgainBy(), from its own onExistingVisit(); one that does not keeps the value
+     * detected from the IP replaced.
      *
      * @param Action|null $action
      * @return mixed|false|null null clears a value nothing was detected for
@@ -68,7 +68,7 @@ abstract class Base extends VisitDimension
     {
         $value = $this->getUrlOverrideValueIfAllowed($urlParamToOverride, $request);
 
-        if (false !== $value || !VisitIp::isTakenAgainBy($request, $visitor, $action)) {
+        if (false !== $value || !$this->isLocatedAgainBy($request)) {
             return $value;
         }
 
@@ -77,6 +77,19 @@ abstract class Base extends VisitDimension
         $value = $this->onNewVisit($request, $visitor, $action);
 
         return false === $value ? null : $value;
+    }
+
+    /**
+     * Whether the location of an existing visit is detected again from this request: the visit's
+     * IP is taken again from it (see {@see \Piwik\Plugins\CoreHome\Columns\VisitIp::isTakenAgainBy()}),
+     * and the location is detected from the stored IP. Where it is detected from the request's
+     * own IP, as by default, it already came from the full IP when the visit started, and
+     * detecting it again would only replace a location set through the tracking API.
+     */
+    protected function isLocatedAgainBy(Request $request): bool
+    {
+        return VisitIp::isTakenAgainBy($request)
+            && (new PrivacyManagerConfig())->useAnonymizedIpForVisitEnrichment;
     }
 
     public function getRequiredVisitFields()
