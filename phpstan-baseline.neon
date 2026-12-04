@@ -90,18 +90,6 @@ parameters:
 			path: core/ArchiveProcessor/Rules.php
 
 		-
-			message: '#^Parameter \#2 \$assetFetcher of class Piwik\\AssetManager\\UIAssetMerger\\JScriptUIAssetMerger constructor expects Piwik\\AssetManager\\UIAssetFetcher\\JScriptUIAssetFetcher, Piwik\\AssetManager\\UIAssetFetcher given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/AssetManager.php
-
-		-
-			message: '#^Parameter \#2 \$assetFetcher of class Piwik\\AssetManager\\UIAssetMerger\\JScriptUIAssetMerger constructor expects Piwik\\AssetManager\\UIAssetFetcher\\JScriptUIAssetFetcher, Piwik\\AssetManager\\UIAssetFetcher\\StaticUIAssetFetcher given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/AssetManager.php
-
-		-
 			message: '#^Call to function is_string\(\) with non\-falsy\-string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -126,12 +114,6 @@ parameters:
 			path: core/AssetManager/UIAssetFetcher.php
 
 		-
-			message: '#^Parameter \#3 \$pending of static method Piwik\\Piwik\:\:postEvent\(\) expects bool, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/AssetManager/UIAssetFetcher/JScriptUIAssetFetcher.php
-
-		-
 			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -142,12 +124,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: core/AssetManager/UIAssetFetcher/PluginUmdAssetFetcher.php
-
-		-
-			message: '#^Parameter \#3 \$pending of static method Piwik\\Piwik\:\:postEvent\(\) expects bool, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/AssetManager/UIAssetMerger/JScriptUIAssetMerger.php
 
 		-
 			message: '#^Call to an undefined method Piwik\\Db\\AdapterInterface\:\:fetchAll\(\)\.$#'
