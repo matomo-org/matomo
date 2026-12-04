@@ -19,10 +19,13 @@ use Piwik\Tracker\RequestProcessor;
 use Piwik\Tracker\Settings;
 use Piwik\Tracker\TrackerConfig;
 use Piwik\Tracker\Visit\VisitProperties;
+use Piwik\Tracker\Visitor;
 use Piwik\Tracker\VisitExcluded;
 use Piwik\Tracker\VisitorRecognizer;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\PrivacyManager\IPAnonymizer;
 use Piwik\Plugins\CoreHome\Columns\Consent;
+use Piwik\Plugins\CoreHome\Columns\VisitIp;
 
 /**
  * Encapsulates core tracking logic related to visits.
@@ -142,6 +145,34 @@ class VisitRequestProcessor extends RequestProcessor
     {
         $ip = $visitProperties->getProperty('location_ip');
 
+        // consent only counts on a site measuring consent-aware analytics, so every other site
+        // skips the question without building a visitor for it
+        $hasConsent = false;
+
+        if ($request->measuresConsentAwareAnalytics()) {
+            $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
+            $action = $request->getMetadata('Actions', 'action');
+            $hasConsent = Consent::visitConsentApplies($request, $visitor, $action);
+
+            $idSite = (int) $request->getIdSiteIfExists();
+
+            // Where consent lifts a policy's anonymisation of the IP, start from this request's IP
+            // rather than the one stored on the visit, see VisitIp::onExistingVisit()
+            if (
+                $hasConsent
+                && VisitIp::isAnonymisationLiftedByConsent($idSite)
+                && (
+                    $request->getMetadata('CoreHome', 'isNewVisit')
+                    || Consent::isBroughtIntoVisitBy($request, $visitor, $action)
+                )
+                && $this->isFromTheStoredAddress($request->getIp(), $ip, $idSite)
+            ) {
+                $ip = $request->getIp();
+                // a new visit is measured from it anyway; an existing one has it written again
+                $request->setMetadata('CoreHome', VisitIp::TAKEN_AGAIN_METADATA, !$request->getMetadata('CoreHome', 'isNewVisit'));
+            }
+        }
+
         /**
          * Triggered after visits are tested for exclusion so plugins can modify the IP address
          * persisted with a visit.
@@ -150,12 +181,41 @@ class VisitRequestProcessor extends RequestProcessor
          *
          * @param string &$ip The visitor's IP address.
          * @param int $idSite The site ID we're tracking the visit for.
+         * @param bool $hasConsent Whether the visit has the visitor's consent, on a site that
+         *                         measures consent-aware analytics.
          */
-        $this->eventDispatcher->postEvent('Tracker.setVisitorIp', [&$ip, (int) $request->getIdSiteIfExists()]);
+        $this->eventDispatcher->postEvent(
+            'Tracker.setVisitorIp',
+            [&$ip, (int) $request->getIdSiteIfExists(), $hasConsent]
+        );
 
         $visitProperties->setProperty('location_ip', $ip);
 
         return false;
+    }
+
+    /**
+     * Whether this request comes from the address the visit's IP was stored from. The stored IP
+     * was masked as the policy requires, so this request's IP is masked the same way to compare
+     * them.
+     *
+     * A request from another address - one a server sends on the visitor's behalf without `cip`,
+     * say - does not replace the visitor's address with its own. A visitor whose own address
+     * changed during the visit keeps the masked one.
+     *
+     * @param string $requestIp binary
+     * @param mixed $storedIp binary
+     */
+    private function isFromTheStoredAddress(string $requestIp, $storedIp, int $idSite): bool
+    {
+        if ($requestIp === $storedIp) {
+            return true;
+        }
+
+        $maskedIp = $requestIp;
+        (new IPAnonymizer())->setVisitorIpAddress($maskedIp, $idSite);
+
+        return $maskedIp === $storedIp;
     }
 
     /**

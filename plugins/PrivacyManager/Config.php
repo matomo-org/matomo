@@ -51,10 +51,13 @@ class Config
     public const CONFIGURED_VALUE_CACHE_SUFFIX = 'ConfiguredValue';
 
     /**
-     * Settings the tracker needs the configured value of, alongside the enforced one. Caching it
-     * for every setting would only duplicate entries a policy can never override.
+     * Settings that consent lifts back to the value the admin configured themselves. The tracker
+     * needs that configured value alongside the enforced one, and
+     * ConsentAwareAnalytics::hasRelaxableRestriction() counts each of them where a policy enforces
+     * something else, so adding a setting here is all either needs. Caching it for every setting
+     * would only duplicate entries a policy can never override.
      */
-    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer'];
+    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer', 'anonymizeOrderId', 'ipAnonymizerEnabled', 'ipAddressMaskLength'];
 
     public function __construct(?int $idSite = null)
     {
@@ -214,11 +217,29 @@ class Config
 
             if (in_array($name, self::CACHE_CONFIGURED_VALUE_FOR, true)) {
                 $cacheContent[$this->prefix($name . self::CONFIGURED_VALUE_CACHE_SUFFIX, false)]
-                    = $this->getFromOption($name, $allowPolicyComplianceOverride = false);
+                    = $this->getConfiguredValueFromOption($name);
             }
         }
 
         return $cacheContent;
+    }
+
+    /**
+     * The value an admin configured for this setting themselves, as stored, for the tracker cache.
+     *
+     * @return mixed
+     */
+    private function getConfiguredValueFromOption(string $name)
+    {
+        if ($name === 'anonymizeOrderId') {
+            // an admin may turn order ID anonymisation on for the whole instance or for one site,
+            // and either applies, as it does where no policy is enforced
+            // (see OrderIdAnonymizationSetting::getInstance())
+            return OrderIdAnonymizationSetting::getCustomValue()
+                || OrderIdAnonymizationSetting::getCustomValue($this->idSite);
+        }
+
+        return $this->getFromOption($name, $allowPolicyComplianceOverride = false);
     }
 
     /**
@@ -236,7 +257,42 @@ class Config
             throw new \Exception(sprintf('The configured value of %s is not available to the tracker', $name));
         }
 
-        return $this->getFromTrackerCache($name . self::CONFIGURED_VALUE_CACHE_SUFFIX, $this->getPropertyConfig($name));
+        // a tracker cache written before this value was cached in it says nothing about what the
+        // admin configured, so the enforced value stands rather than the setting's default, which
+        // may be less strict than what the admin chose
+        $config = $this->getPropertyConfig($name);
+        $config['default'] = $this->__get($name);
+        $cacheName = $name . self::CONFIGURED_VALUE_CACHE_SUFFIX;
+
+        if ($this->idSite) {
+            // a site's entry always holds this value once written, so an entry without it is one
+            // written before it was cached: the general entry would then stand in for a value the
+            // admin may have configured for this site alone
+            return $this->getFromSpecificTrackerCache(
+                $this->prefix($cacheName, false),
+                Cache::getCacheWebsiteAttributes($this->idSite),
+                $config
+            );
+        }
+
+        return $this->getFromTrackerCache($cacheName, $config);
+    }
+
+    /**
+     * Whether a compliance policy enforces, for any setting consent lifts, something other than
+     * what the admin configured themselves. Reads the tracker cache, so it is safe while tracking.
+     *
+     * @param string[]|null $names only these settings, rather than every one consent lifts
+     */
+    public function isConfiguredValueOverriddenByPolicy(?array $names = null): bool
+    {
+        foreach ($names ?? self::CACHE_CONFIGURED_VALUE_FOR as $name) {
+            if ($this->__get($name) !== $this->getConfiguredValue($name)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getConfigPropertyNames(): array
