@@ -37,7 +37,7 @@ class Parameters
     private $onlyArchiveRequestedPlugin = false;
 
     /**
-     * @var string
+     * @var string|string[]|null
      */
     private $archiveOnlyReport = null;
 
@@ -60,7 +60,7 @@ class Parameters
      * If we want to archive only a single report, we can request that via this method.
      * It is up to each plugin's archiver to respect the setting.
      *
-     * @param string|string[] $archiveOnlyReport
+     * @param string|string[]|null $archiveOnlyReport Report name, list of report names, or null to archive all reports.
      * @api
      */
     public function setArchiveOnlyReport($archiveOnlyReport)
@@ -69,9 +69,9 @@ class Parameters
     }
 
     /**
-     * Gets the report we want to archive specifically, or null if none was specified.
+     * Gets the report or reports we want to archive specifically, or null if none was specified.
      *
-     * @return string|null
+     * @return string|string[]|null
      * @api
      */
     public function getArchiveOnlyReport()
