@@ -376,7 +376,10 @@ class Goals extends \Piwik\Plugin
             $entryPageGoalMetricTypes = array_merge($entryPageGoalMetricTypes, $extraEcommerceMetricTypes);
         }
 
-        $reportsWithGoals = self::getAllReportsWithGoalMetrics();
+        // The metadata already holds only the reports enabled for the site it describes, which
+        // need not be the one in the request, as when it is built without one (scheduled reports
+        // from the command line) or for idSites, so the reports are not checked again here.
+        $reportsWithGoals = self::getAllReportsWithGoalMetrics(false);
 
         foreach ($reportsWithGoals as $reportWithGoals) {
             $goalMetricsToUse = $goalMetrics;
@@ -411,14 +414,17 @@ class Goals extends \Piwik\Plugin
         }
     }
 
-    private static function getAllReportsWithGoalMetrics()
+    /**
+     * @param bool $onlyEnabled whether to leave out the reports not enabled for the requested site
+     */
+    private static function getAllReportsWithGoalMetrics(bool $onlyEnabled = true)
     {
         $reportsWithGoals = array();
 
         $reports = new ReportsProvider();
 
         foreach ($reports->getAllReports() as $report) {
-            if ($report->hasGoalMetrics() && $report->isEnabled()) {
+            if ($report->hasGoalMetrics() && (!$onlyEnabled || $report->isEnabled())) {
                 $reportsWithGoals[] = array(
                     'category' => $report->getCategoryId(),
                     'name'     => $report->getName(),
