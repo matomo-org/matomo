@@ -6230,6 +6230,46 @@ if ($mysql) {
 
     // catches the re-detection running on a URL its guards never approved: the arrival's checks
     // decided to look again, and a page that moved on before the consent got the referrer re-dated
+    // catches a URL armed in one session being used by the next: the campaign of an earlier
+    // visit would be credited to a later one, and its referrer dated from the later consent
+    test("Test API - a campaign armed in an earlier session is not taken by a later one", function() {
+        stop();
+
+        deleteCookies();
+
+        var tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection();
+        tracker.setCustomData('token', getConsentToken() + 'staleurl');
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setReferrerUrl('http://b.example/a');
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=stale');
+
+        tracker.trackRequest('myFoo=firstvisit');
+
+        setTimeout(function () {
+            // the session ends, and the visitor comes back from somewhere else on a URL that
+            // carries no campaign of its own
+            dropCookie(tracker.hook.test._getCookieName('ses'), '/', '');
+            tracker.setReferrerUrl('http://c.example/x');
+            tracker.setCustomUrl('http://localhost.localdomain/later');
+            tracker.trackRequest('myFoo=secondvisit');
+
+            tracker.setConsentGiven();
+            tracker.trackRequest('myFoo=consented');
+
+            setTimeout(function () {
+                var requests = fetchTrackedRequests(getConsentToken() + 'staleurl');
+
+                strictEqual(-1, requests.indexOf('_rcn=stale'), 'a campaign armed in an earlier session was reported by a later one');
+                strictEqual('', tracker.getAttributionCampaignName(), 'the getters handed back a campaign armed in an earlier session');
+
+                deleteCookies();
+                start();
+            }, 2500);
+        }, 2500);
+    });
+
     // catches the arrival campaign being lost when a single-page app routes on before the
     // banner is answered: the re-run reads the URL that armed it, not wherever the page went
     test("Test API - the arrival campaign survives the page moving on before consent", function() {

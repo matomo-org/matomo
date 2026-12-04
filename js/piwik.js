@@ -4227,6 +4227,15 @@ if (typeof window.Matomo !== 'object') {
                 // consents on the page they arrived on, the session cookie already exists, so the
                 // first request with the consent detects the campaign again for the attribution
                 // cookie.
+                // A new session is a new arrival, so a URL armed in an earlier one is not its
+                // own: without this the campaign of one visit is credited to the next, and the
+                // referrer it stores is dated from the later consent. The session cookie cannot
+                // be read while cookies are withheld, and a site tracking without them has no
+                // session to start over, so the question is only asked where it can be answered.
+                if (!cookieSessionValue && !configCookiesDisabled) {
+                    campaignWithheldOnUrl = '';
+                }
+
                 redetectForConsent = campaignWithheldOnUrl !== '' && mayDetectCampaign;
 
                 // The campaign the consent unlocks is the one the visitor arrived with, so it is
