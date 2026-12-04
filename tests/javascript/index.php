@@ -6895,10 +6895,10 @@ if ($mysql) {
             tracker.trackRequest('myFoo=consented');
 
             setTimeout(function () {
-                var consented = findTrackedRequest(getConsentToken() + 'withheldtimeout', 'consented');
+                var requests = fetchTrackedRequests(getConsentToken() + 'withheldtimeout');
 
-                ok(consented, 'the consented request was not sent');
-                strictEqual(-1, consented.indexOf('_rcn=spa'), 'the campaign of a visit that timed out was taken');
+                ok(requests.indexOf('myFoo=consented') !== -1, 'the consented request was not sent');
+                strictEqual(-1, requests.indexOf('_rcn=spa'), 'the campaign of a visit that timed out was taken');
 
                 deleteCookies();
                 start();
@@ -6946,10 +6946,10 @@ if ($mysql) {
             tracker.trackRequest('myFoo=consented');
 
             setTimeout(function () {
-                var consented = findTrackedRequest(getConsentToken() + 'idletab', 'consented');
+                var requests = fetchTrackedRequests(getConsentToken() + 'idletab');
 
-                ok(consented, 'the consented request was not sent');
-                strictEqual(-1, consented.indexOf('_rcn=spa'), 'an idle tab took a campaign older than the session timeout');
+                ok(requests.indexOf('myFoo=consented') !== -1, 'the consented request was not sent');
+                strictEqual(-1, requests.indexOf('_rcn=spa'), 'an idle tab took a campaign older than the session timeout');
 
                 deleteCookies();
                 start();
