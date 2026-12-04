@@ -195,6 +195,8 @@ abstract class DataTableManipulator
         $request['format'] = 'original';
         $request['format_metrics'] = 0;
         $request['compare'] = 0;
+        $request['totals'] = 0;
+        unset($request['label']);
 
         // don't want to run recursive filters on the subtables as they are loaded,
         // otherwise the result will be empty in places (or everywhere). instead we
