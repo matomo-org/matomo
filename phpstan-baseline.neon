@@ -32,11 +32,6 @@ parameters:
 
 
 
-		-
-			message: '#^Parameter \#3 \$archiveIdsFlipped of method Piwik\\Archive\\ArchiveState\:\:checkArchiveStates\(\) expects array\<string, array\<int, bool\>\>, array\<string, array\<int, \(int\|string\)\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Archive/ArchiveState.php
 
 
 
@@ -1379,7 +1374,7 @@ parameters:
 			path: core/Tracker/Handler/Factory.php
 
 		-
-			message: '#^Method Piwik\\Tracker\\LogTable\:\:getLinkTableToBeAbleToJoinOnVisit\(\) should return string but empty return statement found\.$#'
+			message: '#^Method Piwik\\Tracker\\LogTable\:\:getLinkTableToBeAbleToJoinOnVisit\(\) should return string\|null but empty return statement found\.$#'
 			identifier: return.empty
 			count: 1
 			path: core/Tracker/LogTable.php
