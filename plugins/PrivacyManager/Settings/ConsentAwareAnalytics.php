@@ -15,6 +15,7 @@ use Piwik\Piwik;
 use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
 use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
 use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Settings\FieldConfig;
@@ -188,12 +189,15 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
         $siteAttributes = TrackerCache::getCacheWebsiteAttributes($idSite);
 
-        // The enforced value is the whole of this one, unlike the ones below, because the
-        // measurable form of the setting is not registered anywhere and so cannot be set: what
-        // is cached here only ever comes from a policy. Were it ever exposed, the admin's own
+        // The enforced value is the whole of these two, unlike the ones below, because the
+        // measurable form of either setting is not registered anywhere and so cannot be set: what
+        // is cached here only ever comes from a policy. Were one ever exposed, the admin's own
         // value would have to be kept apart from the policy's the way the others are, since
         // consent lifts what a policy imposes and not what the admin chose for themselves.
-        if (true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)) {
+        if (
+            true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)
+            || true === ($siteAttributes[ScreenResolutionDetectionDisabled::class] ?? false)
+        ) {
             return true;
         }
 
