@@ -467,6 +467,17 @@ class APITest extends IntegrationTestCase
         self::assertEquals('2', $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT, $this->login));
     }
 
+    public function testSetUserPreferenceAcceptsADefaultDateAddedThroughGetDefaultDatesEvent()
+    {
+        Piwik::addAction('UsersManager.getDefaultDates', function (&$dates) {
+            $dates['lastMonth'] = 'Last month';
+        });
+
+        $this->api->setUserPreference($this->login, API::PREFERENCE_DEFAULT_REPORT_DATE, 'lastMonth');
+
+        self::assertSame('lastMonth', $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT_DATE, $this->login));
+    }
+
     public function testInitUserPreferenceWithDefaultDoesNotStoreADefaultThePreferenceRejects()
     {
         $general = &Config::getInstance()->General;
