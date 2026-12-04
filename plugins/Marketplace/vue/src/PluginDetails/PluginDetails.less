@@ -353,6 +353,16 @@ section.marketplacePluginDetails__card {
     // a readme is long-form prose, and the card is wider than a comfortable measure
     max-width: 78ch;
     margin: 0 0 12px;
+    // override: CoreAdminHome's `.admin p` pads every paragraph's bottom, which this rule's equal
+    // specificity replaces only because this file is merged later
+    padding-bottom: 0;
+  }
+
+  // the card's padding is the space below its content, so the last block adds none of its own
+  > :last-child,
+  > ul:not(.browser-default):last-child,
+  li:last-child {
+    margin-bottom: 0;
   }
 
   a {
