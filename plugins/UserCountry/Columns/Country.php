@@ -105,7 +105,7 @@ class Country extends Base
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        return $this->getUrlOverrideValueIfAllowed('country', $request);
+        return $this->getLocationForExistingVisit('country', $request, $visitor, $action);
     }
 
     /**

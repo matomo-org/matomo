@@ -57,7 +57,7 @@ class Config
      * something else, so adding a setting here is all either needs. Caching it for every setting
      * would only duplicate entries a policy can never override.
      */
-    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer', 'anonymizeOrderId'];
+    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer', 'anonymizeOrderId', 'ipAnonymizerEnabled', 'ipAddressMaskLength'];
 
     public function __construct(?int $idSite = null)
     {
@@ -281,10 +281,12 @@ class Config
     /**
      * Whether a compliance policy enforces, for any setting consent lifts, something other than
      * what the admin configured themselves. Reads the tracker cache, so it is safe while tracking.
+     *
+     * @param string[]|null $names only these settings, rather than every one consent lifts
      */
-    public function isConfiguredValueOverriddenByPolicy(): bool
+    public function isConfiguredValueOverriddenByPolicy(?array $names = null): bool
     {
-        foreach (self::CACHE_CONFIGURED_VALUE_FOR as $name) {
+        foreach ($names ?? self::CACHE_CONFIGURED_VALUE_FOR as $name) {
             if ($this->__get($name) !== $this->getConfiguredValue($name)) {
                 return true;
             }

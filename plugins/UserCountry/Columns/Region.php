@@ -53,7 +53,7 @@ class Region extends Base
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        return $this->getUrlOverrideValueIfAllowed('region', $request);
+        return $this->getLocationForExistingVisit('region', $request, $visitor, $action);
     }
 
     /**
