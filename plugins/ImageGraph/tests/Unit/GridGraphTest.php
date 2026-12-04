@@ -24,6 +24,7 @@ class GridGraphTest extends \PHPUnit\Framework\TestCase
     public function testGetOrdinateScaleBounds(float $min, float $max, array $expected): void
     {
         $method = new ReflectionMethod(GridGraph::class, 'getOrdinateScaleBounds');
+        $method->setAccessible(true);
 
         $this->assertEquals($expected, $method->invoke(null, $min, $max));
     }
