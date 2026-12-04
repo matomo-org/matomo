@@ -13,6 +13,7 @@ use Piwik\API\DataTableManipulator;
 use Piwik\API\DataTablePostProcessor;
 use Piwik\Common;
 use Piwik\DataTable;
+use Piwik\DataTable\Filter\Pattern;
 use Piwik\Metrics\Formatter;
 use Piwik\Period;
 use Piwik\Piwik;
@@ -30,6 +31,13 @@ class ReportTotalsCalculator extends DataTableManipulator
      * @var Report|null
      */
     private $report;
+
+    /**
+     * @var array<int, DataTable\Row[]>|null
+     */
+    private ?array $recursiveRowsByRoot = null;
+
+    private ?int $recursiveRowsTableId = null;
 
     /**
      * @param string|bool $apiModule
@@ -147,10 +155,16 @@ class ReportTotalsCalculator extends DataTableManipulator
 
         try {
             $unformatted = null;
-            $totalRow = $this->makeTotalsRow($dataTable, $unformatted, $rowsWerePostProcessed = true);
+            $rowsToTotal = $this->recursiveRowsTableId === spl_object_id($dataTable) && null !== $this->recursiveRowsByRoot
+                ? $this->getCapturedRowsForFilteredRoots($dataTable)
+                : null;
+            $totalRow = $this->makeTotalsRow($dataTable, $unformatted, $rowsWerePostProcessed = true, $rowsToTotal);
         } catch (\Exception $e) {
             // the report totals are kept when the filtered totals cannot be computed
             return;
+        } finally {
+            $this->recursiveRowsByRoot = null;
+            $this->recursiveRowsTableId = null;
         }
 
         if (!isset($totalRow)) {
@@ -165,17 +179,52 @@ class ReportTotalsCalculator extends DataTableManipulator
     }
 
     /**
+     * Saves the matching leaf rows before PatternRecursive removes nonmatching child labels.
+     * The later totals callback only uses leaves below top-level rows that survive all other filters.
+     */
+    public function prepareRecursiveFilteredTotals(DataTable $table, bool $usesCustomSearchFilter): void
+    {
+        $this->recursiveRowsByRoot = null;
+        $this->recursiveRowsTableId = null;
+        if ($usesCustomSearchFilter) {
+            return;
+        }
+
+        $pattern = Common::getRequestVar('filter_pattern_recursive', '', 'string', $this->request);
+        if ($pattern === '') {
+            return;
+        }
+
+        $column = Common::getRequestVar('filter_column_recursive', 'label', 'string', $this->request);
+        $separator = $this->report ? $this->report->getRecursiveLabelSeparator() : ' - ';
+        $quotedPattern = Pattern::getPatternQuoted($pattern);
+        $this->recursiveRowsByRoot = [];
+        $this->recursiveRowsTableId = spl_object_id($table);
+        foreach ($table->getRows() as $rowId => $row) {
+            $matchingLeaves = iterator_to_array(
+                $this->getMatchingLeafRows($row, $rowId, $quotedPattern, $column, $separator, ''),
+                false
+            );
+            if ($matchingLeaves) {
+                $this->recursiveRowsByRoot[spl_object_id($row)] = $matchingLeaves;
+            }
+        }
+    }
+
+    /**
      * Sums every row of the given table into a single row, computes its processed metrics and
      * formats it.
      *
      * @param array|null $totalRowUnformatted Set to the total column values before they are formatted.
      * @param bool $rowsWerePostProcessed Whether the rows already went through the part of the post
      *                                    processing that computes and formats processed metrics.
+     * @param iterable|null $rowsToTotal Rows to sum instead of the top-level rows.
      */
     private function makeTotalsRow(
         DataTable $table,
         ?array &$totalRowUnformatted,
-        bool $rowsWerePostProcessed = false
+        bool $rowsWerePostProcessed = false,
+        ?iterable $rowsToTotal = null
     ): ?DataTable\Row {
         // keeping queued filters would not only add various metadata but also break the totals calculator for some reports
         // eg when needed metadata is missing to get site information (multisites.getall) etc
@@ -197,7 +246,7 @@ class ReportTotalsCalculator extends DataTableManipulator
 
         /** @var DataTable\Row|null $totalRow */
         $totalRow = null;
-        foreach ($table->getRows() as $row) {
+        foreach ($rowsToTotal ?? $table->getRows() as $row) {
             if (!isset($totalRow)) {
                 $columns = $row->getColumns();
                 $columns['label'] = DataTable::LABEL_TOTALS_ROW;
@@ -259,6 +308,56 @@ class ReportTotalsCalculator extends DataTableManipulator
         }
 
         return $totalRow;
+    }
+
+    private function getCapturedRowsForFilteredRoots(DataTable $table): \Generator
+    {
+        foreach ($table->getRows() as $row) {
+            yield from $this->recursiveRowsByRoot[spl_object_id($row)] ?? [];
+        }
+    }
+
+    private function getMatchingLeafRows(
+        DataTable\Row $row,
+        int $rowId,
+        string $quotedPattern,
+        string $column,
+        string $separator,
+        string $prefix
+    ): \Generator {
+        $label = $row->getColumn('label');
+        if ($label !== false) {
+            $label = trim((string) $label);
+            if ($separator === '/') {
+                if (str_starts_with($label, '/') && str_ends_with($prefix, '/')) {
+                    $label = substr($label, 1);
+                } elseif ($rowId === DataTable::ID_SUMMARY_ROW && $prefix && $label != DataTable::LABEL_SUMMARY_ROW) {
+                    $label = ' - ' . $label;
+                }
+            }
+            $label = $prefix . $label;
+        }
+
+        $subtable = $row->getSubtable();
+        if ($subtable) {
+            foreach ($subtable->getRows() as $childId => $child) {
+                yield from $this->getMatchingLeafRows(
+                    $child,
+                    $childId,
+                    $quotedPattern,
+                    $column,
+                    $separator,
+                    $label . $separator
+                );
+            }
+
+            return;
+        }
+
+        $value = $column === 'label' ? $label : $row->getColumn($column);
+        if (Pattern::match($quotedPattern, $value)) {
+            yield $row;
+        }
     }
 
     /**

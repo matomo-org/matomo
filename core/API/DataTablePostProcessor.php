@@ -292,6 +292,9 @@ class DataTablePostProcessor
             }
 
             $totalsCalculator = new ReportTotalsCalculator($this->apiModule, $this->apiMethod, $this->request, $this->report);
+            $genericFilter->setCallbackBeforeRecursivePatternFilter(function (DataTable $table, bool $usesCustomSearchFilter) use ($totalsCalculator) {
+                $totalsCalculator->prepareRecursiveFilteredTotals($table, $usesCustomSearchFilter);
+            });
             $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use ($totalsCalculator) {
                 // the table still holds every row matching the request here, so the totals row can be
                 // recalculated for the table search before the rows are limited to the requested page
