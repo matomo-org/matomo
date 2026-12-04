@@ -75,27 +75,17 @@
             </colgroup>
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
-              <th
+              <SortableHeader
                 v-for="column in pendingColumns"
                 :key="column.id"
                 class="manageRequestsSuperUser__headCell"
                 :class="{ 'manageRequestsSuperUser__headCell--indented': column.id === 'displayName' }"
-                :aria-sort="ariaSort(column.id, sortColumn, sortOrder)"
-              >
-                <button
-                  type="button"
-                  class="manageRequestsSuperUser__sort"
-                  :data-sort="column.id"
-                  @click="sortPendingBy(column.id)"
-                >
-                  {{ column.label }}
-                  <span
-                    class="manageRequestsSuperUser__sortIcon"
-                    :class="sortIconClass(column.id, sortColumn, sortOrder)"
-                    aria-hidden="true"
-                  />
-                </button>
-              </th>
+                :column="column.id"
+                :label="column.label"
+                :sort-column="sortColumn"
+                :sort-order="sortOrder"
+                @sort="sortPendingBy"
+              />
               <th class="manageRequestsSuperUser__headCell">
                 {{ translate('General_Action') }}
               </th>
@@ -294,25 +284,15 @@
             <thead>
             <tr class="manageRequestsSuperUser__headRow">
               <template v-for="column in historyColumns" :key="column.id || column.label">
-                <th
+                <SortableHeader
                   v-if="column.id"
                   class="manageRequestsSuperUser__headCell"
-                  :aria-sort="ariaSort(column.id, historySortColumn, historySortOrder)"
-                >
-                  <button
-                    type="button"
-                    class="manageRequestsSuperUser__sort"
-                    :data-sort="column.id"
-                    @click="sortHistoryBy(column.id)"
-                  >
-                    {{ column.label }}
-                    <span
-                      class="manageRequestsSuperUser__sortIcon"
-                      :class="sortIconClass(column.id, historySortColumn, historySortOrder)"
-                      aria-hidden="true"
-                    />
-                  </button>
-                </th>
+                  :column="column.id"
+                  :label="column.label"
+                  :sort-column="historySortColumn"
+                  :sort-order="historySortOrder"
+                  @sort="sortHistoryBy"
+                />
                 <th v-else class="manageRequestsSuperUser__headCell">{{ column.label }}</th>
               </template>
             </tr>
@@ -396,6 +376,8 @@ import {
   toShopPeriod,
   variationPrice,
 } from '../PluginDetails/shopPricing';
+import SortableHeader from '../SortableHeader/SortableHeader.vue';
+import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 
 export interface PluginRequester {
   login: string | null; // null for a deleted user
@@ -436,8 +418,6 @@ type Tab = 'pending' | 'history';
 type PendingSortColumn = 'displayName' | 'numRequests' | 'lastRequestedAt' | 'price';
 
 type HistorySortColumn = 'displayName' | 'numRequests' | 'decision' | 'decidedBy' | 'decidedAt';
-
-type SortOrder = 'asc' | 'desc';
 
 const FIRST_SORT_ORDER: Record<PendingSortColumn, SortOrder> = {
   displayName: 'asc',
@@ -582,6 +562,7 @@ export default defineComponent({
   },
   components: {
     Alert,
+    SortableHeader,
   },
   directives: {
     PluginName,
@@ -729,34 +710,17 @@ export default defineComponent({
       this.closingPlugins = this.closingPlugins.filter((name) => name !== plugin.pluginName);
     },
     sortPendingBy(column: PendingSortColumn) {
-      if (this.sortColumn === column) {
-        this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-      } else {
-        this.sortColumn = column;
-        this.sortOrder = FIRST_SORT_ORDER[column];
-      }
+      this.sortOrder = nextSortOrder(column, this.sortColumn, this.sortOrder, FIRST_SORT_ORDER[column]);
+      this.sortColumn = column;
     },
     sortHistoryBy(column: HistorySortColumn) {
-      if (this.historySortColumn === column) {
-        this.historySortOrder = this.historySortOrder === 'asc' ? 'desc' : 'asc';
-      } else {
-        this.historySortColumn = column;
-        this.historySortOrder = FIRST_HISTORY_SORT_ORDER[column];
-      }
-    },
-    sortIconClass(column: string, sortColumn: string, sortOrder: SortOrder): string {
-      if (sortColumn !== column) {
-        return 'icon-chevron-down manageRequestsSuperUser__sortIcon--inactive';
-      }
-
-      return sortOrder === 'asc' ? 'icon-chevron-up' : 'icon-chevron-down';
-    },
-    ariaSort(column: string, sortColumn: string, sortOrder: SortOrder): 'ascending' | 'descending' | 'none' {
-      if (sortColumn !== column) {
-        return 'none';
-      }
-
-      return sortOrder === 'asc' ? 'ascending' : 'descending';
+      this.historySortOrder = nextSortOrder(
+        column,
+        this.historySortColumn,
+        this.historySortOrder,
+        FIRST_HISTORY_SORT_ORDER[column],
+      );
+      this.historySortColumn = column;
     },
     priceLabel(plugin: PendingPluginRequest): string {
       if (plugin.isFree) {

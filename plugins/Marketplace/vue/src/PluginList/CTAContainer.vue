@@ -188,8 +188,6 @@
       <a
         class="ctaContainer__viewRequest"
         :href="manageRequestsUrl"
-        target="_blank"
-        rel="noopener"
       >{{
         translate('Marketplace_ViewRequest')
       }}</a>
