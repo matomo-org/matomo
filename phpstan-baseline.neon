@@ -90,12 +90,6 @@ parameters:
 			path: core/ArchiveProcessor/Rules.php
 
 		-
-			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/AssetManager/UIAssetFetcher/PluginUmdAssetFetcher.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Piwik\\Plugin and ''shouldLoadUmdOnDema…'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
