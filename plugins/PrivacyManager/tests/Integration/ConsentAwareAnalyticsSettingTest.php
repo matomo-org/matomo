@@ -26,6 +26,7 @@ use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\PrivacyManager\Settings\IPAnonymisation;
 use Piwik\Plugins\PrivacyManager\Settings\IpAddressMaskLength;
 use Piwik\Plugins\PrivacyManager\Settings\ReferrerAnonymisation;
+use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
 use Piwik\Plugins\SitesManager\Settings\FilterPIIParameters;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Tests\Framework\Fixture;
@@ -118,6 +119,7 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
             IpAddressMaskLength::class => 'PrivacyManager_AnonymizeIpMaskLengthSetting',
             ReferrerAnonymisation::class => 'PrivacyManager_ReferrerAnonymizationSetting',
             UserIdDisabled::class => 'UserId_UserIdDisabledSetting',
+            ScreenResolutionDetectionDisabled::class => 'Resolution_ScreenResolutionDetectionDisabled',
             FilterPIIParameters::class => 'SitesManager_FilterPIIParametersSetting',
         ];
 
@@ -435,6 +437,7 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
         $siteCache = TrackerCache::getCacheWebsiteAttributes($this->idSite);
 
         $siteCache[CampaignParameterValuesMasked::class] = false;
+        $siteCache[ScreenResolutionDetectionDisabled::class] = false;
         $siteCache[UserIdDisabled::class] = false;
         $siteCache[UserIdDisabled::CONFIGURED_VALUE_CACHE_KEY] = false;
         $siteCache['PrivacyManager.anonymizeReferrer'] = $enforced;

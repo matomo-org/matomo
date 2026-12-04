@@ -4,6 +4,7 @@ namespace Piwik\Plugins\Resolution\Settings;
 
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Settings\CompliancePolicyEnforcedSetting;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Policy\CnilPolicy;
 
 class ScreenResolutionDetectionDisabled extends CompliancePolicyEnforcedSetting
@@ -15,12 +16,12 @@ class ScreenResolutionDetectionDisabled extends CompliancePolicyEnforcedSetting
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Resolution_ScreenResolutionDetectionDisabledWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Resolution_ScreenResolutionDetectionDisabledImpact');
     }
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
