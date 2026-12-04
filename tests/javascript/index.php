@@ -6228,8 +6228,6 @@ if ($mysql) {
         }, 2500);
     });
 
-    // catches the re-detection running on a URL its guards never approved: the arrival's checks
-    // decided to look again, and a page that moved on before the consent got the referrer re-dated
     // catches a URL armed in one session being used by the next: the campaign of an earlier
     // visit would be credited to a later one, and its referrer dated from the later consent
     test("Test API - a campaign armed in an earlier session is not taken by a later one", function() {
@@ -6242,15 +6240,15 @@ if ($mysql) {
         tracker.setCustomData('token', getConsentToken() + 'staleurl');
         tracker.requireConsentForRestrictedData();
         tracker.disableCampaignParameters();
+        tracker.setSessionCookieTimeout(2);
         tracker.setReferrerUrl('http://b.example/a');
         tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=stale');
 
         tracker.trackRequest('myFoo=firstvisit');
 
         setTimeout(function () {
-            // the session ends, and the visitor comes back from somewhere else on a URL that
-            // carries no campaign of its own
-            dropCookie(tracker.hook.test._getCookieName('ses'), '/', '');
+            // the session times out, and the visitor comes back from somewhere else on a URL
+            // that carries no campaign of its own
             tracker.setReferrerUrl('http://c.example/x');
             tracker.setCustomUrl('http://localhost.localdomain/later');
             tracker.trackRequest('myFoo=secondvisit');
@@ -6785,8 +6783,6 @@ if ($mysql) {
         }, 2500);
     });
 
-    // catches a consent nobody withdrew being dropped: with cookies off the consent cookie
-    // cannot be read at all, and reading that as a withdrawal loses the measurement consent
     // catches both directions of the withdrawal check: a consent nobody withdrew being dropped
     // because cookies went off, and a real withdrawal in another window going unseen for the
     // same reason. getCookie() cannot tell those apart once cookies are withheld; the device can
@@ -6840,8 +6836,6 @@ if ($mysql) {
         }, 2500);
     });
 
-    // catches a withdrawal leaving behind the mtm_consent this tracker wrote, which a
-    // requireConsent() tracker in the same cookie scope would go on reading as consent
     // catches mtm_consent being left behind when the withdrawal comes on a later page than the
     // consent: the in-memory flag starts false on every page load, the device does not
     test("Test API - a withdrawal on a later page still takes the consent cookie with it", function() {
