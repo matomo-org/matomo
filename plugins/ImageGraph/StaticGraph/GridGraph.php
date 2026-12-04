@@ -128,21 +128,22 @@ abstract class GridGraph extends StaticGraph
             $horizontalGraph ? $bottomRightXValue - $topLeftXValue : $this->getGraphHeight($horizontalGraph, $verticalLegend);
 
         $maxOrdinateValue = 0;
+        $minOrdinateValue = 0;
         foreach ($this->ordinateSeries as $column => $data) {
             $currentMax = $this->pData->getMax($column);
 
             if ($currentMax > $maxOrdinateValue) {
                 $maxOrdinateValue = ceil($currentMax);
             }
-        }
 
-        // rounding top scale value to the next multiple of 10
-        if ($maxOrdinateValue > 10) {
-            $modTen = $maxOrdinateValue % 10;
-            if ($modTen) {
-                $maxOrdinateValue += 10 - $modTen;
+            $currentMin = $this->pData->getMin($column);
+
+            if ($currentMin < $minOrdinateValue) {
+                $minOrdinateValue = floor($currentMin);
             }
         }
+
+        [$minOrdinateValue, $maxOrdinateValue] = self::getOrdinateScaleBounds($minOrdinateValue, $maxOrdinateValue);
 
         if ($ordinateAxisLength <= 0 || $bottomRightYValue - $topLeftYValue <= 0) {
             throw new InvalidDimensionException('Error: the graph dimension is not valid. Please try larger width and height values or use 0 for default values.');
@@ -155,7 +156,7 @@ abstract class GridGraph extends StaticGraph
                  'GridTicks'        => 0,
                  'LabelSkip'        => $skippedLabels,
                  'DrawXLines'       => $displayVerticalGridLines,
-                 'Factors'          => array(ceil($maxOrdinateValue / 2)),
+                 'Factors'          => array(ceil(($maxOrdinateValue - $minOrdinateValue) / 2)),
                  'MinDivHeight'     => $ordinateAxisLength / 2,
                  'AxisAlpha'        => 0,
                  'SkippedAxisAlpha' => 0,
@@ -168,7 +169,7 @@ abstract class GridGraph extends StaticGraph
                  'GridAlpha'        => 100,
                  'ManualScale'      => array(
                      0 => array(
-                         'Min' => 0,
+                         'Min' => $minOrdinateValue,
                          'Max' => $maxOrdinateValue,
                      ),
                  ),
@@ -311,6 +312,38 @@ abstract class GridGraph extends StaticGraph
                 )
             );
         }
+    }
+
+    /**
+     * Scale bounds [min, max] covering every value, with 0 on a grid line.
+     */
+    private static function getOrdinateScaleBounds(float $minOrdinateValue, float $maxOrdinateValue): array
+    {
+        $maxOrdinateValue = self::roundUpToMultipleOfTen($maxOrdinateValue);
+        $minMagnitude = self::roundUpToMultipleOfTen(-$minOrdinateValue);
+
+        if ($minMagnitude <= 0) {
+            return [0, $maxOrdinateValue];
+        }
+
+        if ($maxOrdinateValue <= 0) {
+            return [-$minMagnitude, 0];
+        }
+
+        $bound = max($maxOrdinateValue, $minMagnitude);
+        return [-$bound, $bound];
+    }
+
+    private static function roundUpToMultipleOfTen(float $value): float
+    {
+        if ($value > 10) {
+            $modTen = $value % 10;
+            if ($modTen) {
+                $value += 10 - $modTen;
+            }
+        }
+
+        return $value;
     }
 
     protected static function getMaxLogoSize($logoPaths)
