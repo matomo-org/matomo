@@ -92,7 +92,7 @@ class LocationsUniqueVisitorsTest extends IntegrationTestCase
         $idGoal = GoalsAPI::getInstance()->addGoal($this->idSite, 'goal', 'manually', '', 'contains');
         $date = '2024-03-05';
 
-        // the database compares location values case-insensitively, so 'BY' and 'by' are one region
+        // 'BY' and 'by' are one region, labelled with the uppercase code
         $this->trackVisit("$date 08:00:00", 'de', 'BY', 'Munich', null, 'cccccccccccccccc', $idGoal);
         $this->trackVisit("$date 12:00:00", 'de', 'by', 'Nuremberg', null, 'dddddddddddddddd', $idGoal);
 
@@ -100,9 +100,80 @@ class LocationsUniqueVisitorsTest extends IntegrationTestCase
 
         self::assertSame(1, $table->getRowsCount());
         $row = $table->getFirstRow();
-        self::assertSame('by|de', strtolower($row->getColumn('label')));
+        self::assertSame('BY|de', $row->getColumn('label'));
         self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_NB_VISITS));
         self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_GOALS)[$idGoal][Metrics::INDEX_GOAL_NB_CONVERSIONS]);
+    }
+
+    public function testConversionOfOneSpellingJoinsTheVisitsRowOfTheOtherSpelling(): void
+    {
+        $idGoal = GoalsAPI::getInstance()->addGoal($this->idSite, 'goal', 'manually', '', 'contains');
+        $date = '2024-03-06';
+
+        // the database compares city names case-insensitively, and only the second spelling converts, so the
+        // conversions query sees 'munich' while the visits query may return 'Munich'
+        $this->trackVisit("$date 08:00:00", 'de', 'BY', 'Munich', null, 'cccccccccccccccc');
+        $this->trackVisit("$date 12:00:00", 'de', 'BY', 'munich', null, 'dddddddddddddddd', $idGoal);
+
+        $table = Archive::build($this->idSite, 'day', $date)->getDataTable(Archiver::CITY_RECORD_NAME);
+
+        self::assertSame(1, $table->getRowsCount());
+        $row = $table->getFirstRow();
+        self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_NB_VISITS));
+        self::assertSame(1, (int) $row->getColumn(Metrics::INDEX_GOALS)[$idGoal][Metrics::INDEX_GOAL_NB_CONVERSIONS]);
+    }
+
+    public function testLocationCodesGetTheCaseTheLookupsExpect(): void
+    {
+        $date = '2024-03-08';
+
+        // the tracker stores country and region overrides as sent; flags and continents expect lowercase
+        // country codes and the region map uppercase region codes
+        $this->trackVisit("$date 08:00:00", 'DE', 'by', 'Munich', null, 'abababababababab');
+
+        $archive = Archive::build($this->idSite, 'day', $date);
+        self::assertSame('de', $archive->getDataTable(Archiver::COUNTRY_RECORD_NAME)->getFirstRow()->getColumn('label'));
+        self::assertSame('BY|de', $archive->getDataTable(Archiver::REGION_RECORD_NAME)->getFirstRow()->getColumn('label'));
+        self::assertSame('Munich|BY|de', $archive->getDataTable(Archiver::CITY_RECORD_NAME)->getFirstRow()->getColumn('label'));
+    }
+
+    public function testConversionOfAnAccentVariantJoinsTheVisitsRowOfTheCity(): void
+    {
+        $idGoal = GoalsAPI::getInstance()->addGoal($this->idSite, 'goal', 'manually', '', 'contains');
+        $date = '2024-03-07';
+
+        // the database compares location values accent-insensitively, so 'Zürich' and 'Zurich' are one city
+        $this->trackVisit("$date 08:00:00", 'ch', 'ZH', 'Zürich', null, 'eeeeeeeeeeeeeeee');
+        $this->trackVisit("$date 12:00:00", 'ch', 'ZH', 'Zurich', null, 'ffffffffffffffff', $idGoal);
+
+        $table = Archive::build($this->idSite, 'day', $date)->getDataTable(Archiver::CITY_RECORD_NAME);
+
+        self::assertSame(1, $table->getRowsCount());
+        $row = $table->getFirstRow();
+        self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_NB_VISITS));
+        self::assertSame(1, (int) $row->getColumn(Metrics::INDEX_GOALS)[$idGoal][Metrics::INDEX_GOAL_NB_CONVERSIONS]);
+    }
+
+    public function testCityWithATrailingSpaceJoinsTheRowOfTheCityWithout(): void
+    {
+        $idGoal = GoalsAPI::getInstance()->addGoal($this->idSite, 'goal', 'manually', '', 'contains');
+        $date = '2024-03-09';
+
+        // trailing spaces are dropped, so ' ' is the unknown city and 'Munich ' is Munich, with their goals
+        $this->trackVisit("$date 08:00:00", 'de', 'BY', ' ', null, 'cdcdcdcdcdcdcdcd', $idGoal);
+        $this->trackVisit("$date 09:00:00", 'de', 'BY', '', null, 'efefefefefefefef');
+        $this->trackVisit("$date 10:00:00", 'de', 'BY', 'Munich ', null, 'cececececececece', $idGoal);
+        $this->trackVisit("$date 11:00:00", 'de', 'BY', 'Munich', null, 'dfdfdfdfdfdfdfdf');
+
+        $table = Archive::build($this->idSite, 'day', $date)->getDataTable(Archiver::CITY_RECORD_NAME);
+
+        self::assertSame(2, $table->getRowsCount());
+        foreach (['', 'Munich|BY|de'] as $label) {
+            $row = $table->getRowFromLabel($label);
+            self::assertNotFalse($row, "row '$label'");
+            self::assertSame(2, (int) $row->getColumn(Metrics::INDEX_NB_VISITS));
+            self::assertSame(1, (int) $row->getColumn(Metrics::INDEX_GOALS)[$idGoal][Metrics::INDEX_GOAL_NB_CONVERSIONS]);
+        }
     }
 
     private function trackVisit(
