@@ -57,7 +57,7 @@ class Config
      * something else, so adding a setting here is all either needs. Caching it for every setting
      * would only duplicate entries a policy can never override.
      */
-    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer'];
+    private const CACHE_CONFIGURED_VALUE_FOR = ['anonymizeReferrer', 'anonymizeOrderId'];
 
     public function __construct(?int $idSite = null)
     {
@@ -217,11 +217,29 @@ class Config
 
             if (in_array($name, self::CACHE_CONFIGURED_VALUE_FOR, true)) {
                 $cacheContent[$this->prefix($name . self::CONFIGURED_VALUE_CACHE_SUFFIX, false)]
-                    = $this->getFromOption($name, $allowPolicyComplianceOverride = false);
+                    = $this->getConfiguredValueFromOption($name);
             }
         }
 
         return $cacheContent;
+    }
+
+    /**
+     * The value an admin configured for this setting themselves, as stored, for the tracker cache.
+     *
+     * @return mixed
+     */
+    private function getConfiguredValueFromOption(string $name)
+    {
+        if ($name === 'anonymizeOrderId') {
+            // an admin may turn order ID anonymisation on for the whole instance or for one site,
+            // and either applies, as it does where no policy is enforced
+            // (see OrderIdAnonymizationSetting::getInstance())
+            return OrderIdAnonymizationSetting::getCustomValue()
+                || OrderIdAnonymizationSetting::getCustomValue($this->idSite);
+        }
+
+        return $this->getFromOption($name, $allowPolicyComplianceOverride = false);
     }
 
     /**
@@ -244,8 +262,20 @@ class Config
         // may be less strict than what the admin chose
         $config = $this->getPropertyConfig($name);
         $config['default'] = $this->__get($name);
+        $cacheName = $name . self::CONFIGURED_VALUE_CACHE_SUFFIX;
 
-        return $this->getFromTrackerCache($name . self::CONFIGURED_VALUE_CACHE_SUFFIX, $config);
+        if ($this->idSite) {
+            // a site's entry always holds this value once written, so an entry without it is one
+            // written before it was cached: the general entry would then stand in for a value the
+            // admin may have configured for this site alone
+            return $this->getFromSpecificTrackerCache(
+                $this->prefix($cacheName, false),
+                Cache::getCacheWebsiteAttributes($this->idSite),
+                $config
+            );
+        }
+
+        return $this->getFromTrackerCache($cacheName, $config);
     }
 
     /**

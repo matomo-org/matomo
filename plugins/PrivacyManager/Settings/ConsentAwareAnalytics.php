@@ -14,6 +14,7 @@ namespace Piwik\Plugins\PrivacyManager\Settings;
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
+use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Settings\FieldConfig;
 use Piwik\Settings\Interfaces\MeasurableSettingInterface;
@@ -186,7 +187,7 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
         $siteAttributes = TrackerCache::getCacheWebsiteAttributes($idSite);
 
-        // The enforced value is the whole of these two, unlike the two below, because the
+        // The enforced value is the whole of these two, unlike the ones below, because the
         // measurable form of either setting is not registered anywhere and so cannot be set: what
         // is cached here only ever comes from a policy. Were one ever exposed, the admin's own
         // value would have to be kept apart from the policy's the way the others are, since
@@ -204,6 +205,16 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
         ) {
             return true;
         }
+
+        // the URL query parameters a policy adds are lifted by consent, those the admin excluded
+        // themselves are not. A cache written before the two were kept apart has no answer here.
+        if (true === ($siteAttributes[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] ?? false)) {
+            return true;
+        }
+
+        // The third-party cookie is deliberately not counted: consent does not lift it. It could
+        // not be read back to recognise a consenting visitor without their visitor ID changing
+        // with consent, so writing it would only link them on the instance's other websites.
 
         // every privacy setting consent lifts back to the admin's own value
         return (new PrivacyManagerConfig($idSite))->isConfiguredValueOverriddenByPolicy();

@@ -13,7 +13,7 @@
         "ScreenResolutionDetectionDisabledWhatItDoes": "Screen resolution detection is disabled.<br><br>This reduces the risk of identifying visitors based on their screen configuration.",
         "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "Screen resolution detection is disabled for visitors who have not given their consent.<br><br>This reduces the risk of identifying visitors based on their screen configuration. Where a visitor has given their consent, their screen resolution is detected and stored.",
         "ScreenResolutionDetectionDisabledImpact": "Screen resolution information is not collected, and screen resolution reports under <strong>Visitors > Devices</strong> are unavailable.",
-        "ScreenResolutionDetectionDisabledImpactConsentAware": "Screen resolution information is not collected for visitors who have not given their consent. The screen resolution reports under <strong>Visitors > Devices</strong> only show the screen resolutions of visitors who have given their consent.",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "For visitors who have not given their consent, screen resolution information is not collected and is shown as unknown in the screen resolution reports under <strong>Visitors > Devices</strong>.",
         "ScreenResolutionDetectionDisabledRequirementNote": "Screen resolution detection and screen resolution report must be disabled.",
         "ScreenResolutionReportDisabledByCompliancePolicy": "Screen resolution report is disabled by compliance policy."
     }
