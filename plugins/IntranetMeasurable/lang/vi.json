@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Trang web nội bộ",
+        "IntranetDescription": "Đối tượng đo lường mạng nội bộ giống như trang web nhưng được lưu trữ trên mạng nội bộ.",
+        "IntranetLongDescription": "Theo dõi các trang nội bộ chỉ truy cập được trong mạng của tổ chức. Matomo sử dụng cookie bên thứ nhất để nhận diện khách truy cập duy nhất chính xác hơn trong môi trường mạng nội bộ.",
+        "Intranets": "Các trang web nội bộ"
+    }
+}

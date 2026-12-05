@@ -3,9 +3,16 @@
         "ColumnConfiguration": "Cấu hình",
         "ColumnResolution": "Độ phân giải",
         "Configurations": "cấu hình",
+        "PluginDescription": "Báo cáo độ phân giải màn hình của khách truy cập.",
         "Resolutions": "Độ phân giải",
+        "ScreenResolutionDetectionDisabled": "Đã tắt phát hiện độ phân giải màn hình",
+        "ScreenResolutionDetectionDisabledImpact": "Không thu thập thông tin độ phân giải màn hình và các báo cáo độ phân giải màn hình trong <strong>Khách truy cập &gt; Thiết bị</strong> sẽ không khả dụng.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Phải tắt phát hiện độ phân giải màn hình và báo cáo độ phân giải màn hình.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Phát hiện độ phân giải màn hình bị tắt.<br><br>Điều này giảm nguy cơ nhận diện khách truy cập dựa trên cấu hình màn hình của họ.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Báo cáo độ phân giải màn hình bị tắt theo chính sách tuân thủ.",
         "WidgetGlobalVisitors": "Cấu hình khách truy cập",
         "WidgetGlobalVisitorsDocumentation": "Báo cáo này cho thấy các cấu hình tổng thể phổ biến nhất mà khách truy cập của bạn đã có. Một cấu hình là sự kết hợp của một hệ điều hành, một loại trình duyệt và độ phân giải màn hình.",
-        "WidgetResolutions": "Độ phân giải màn hình"
+        "WidgetResolutions": "Độ phân giải màn hình",
+        "WidgetResolutionsDocumentation": "Báo cáo này hiển thị độ phân giải màn hình mà khách truy cập sử dụng khi xem trang web của bạn."
     }
 }
