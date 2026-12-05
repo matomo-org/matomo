@@ -2502,8 +2502,8 @@ if (typeof window.Matomo !== 'object') {
                 // consent only to lift the restrictions that exemption imposes
                 configRestrictedDataConsentRequired = false,
 
-                // the arrival URL whose campaign waits for consent, and the time of this
-                // tracker's last request
+                // the URL whose campaign waits for consent or, where cookies are withheld, goes
+                // with the requests after it; and the last time this tracker built a request
                 campaignWithheldOnUrl = '',
                 campaignWithheldSeenAt = 0,
 
@@ -4229,10 +4229,10 @@ if (typeof window.Matomo !== 'object') {
 
                 mayDetectCampaign = configEnableCampaignParameters || configConsentRequired || hasGivenConsent();
 
-                // The first request with consent detects the arrival's campaign again, from the
-                // arrival URL even if a single-page app has moved on. After a session of
-                // inactivity the visit is over, so the campaign is no longer this visit's. The
-                // session cookie can't tell this: it may be withheld, or set by another tab.
+                // Once consent is given, the campaign is detected again from the kept URL, even
+                // if a single-page app has moved on. After the session timeout without a request
+                // from this tracker the visit may be over, so the kept URL is dropped. The
+                // session cookie can't tell this: it may be withheld, or kept alive by another tab.
                 if (configSessionCookieTimeout > 0 && now.getTime() - campaignWithheldSeenAt > configSessionCookieTimeout) {
                     campaignWithheldOnUrl = '';
                 }
@@ -6819,9 +6819,12 @@ if (typeof window.Matomo !== 'object') {
              * longer than the session timeout, even while another tab kept the visit going, at
              * most a campaign in the current URL is taken. Where cookies are on, a later page
              * load of the same visit is not an arrival, so consenting there does not fill in the
-             * campaign of the first one. Where cookies are off for good, the campaign taken on
-             * consent goes with the requests that follow until a newer one replaces it, as the
-             * attribution cookie does on a site with cookies.
+             * campaign of the first one. Where cookies are withheld, the campaign taken on
+             * consent goes with the requests that follow, as the attribution cookie does on a
+             * site with cookies. It is the campaign of the last URL tracked before consent that
+             * had one, or of the first with first-referrer attribution. It is dropped once this
+             * page has sent nothing for longer than the session timeout, and a newer campaign
+             * replaces it unless first-referrer attribution is on.
              *
              * @returns {boolean} whether consent is still being waited on. A site tracking
              *                    without cookies cannot read a remembered consent, so it is told
@@ -7923,6 +7926,8 @@ if (typeof window.Matomo !== 'object') {
                 // Where the site's cookie settings stop it being written, the consent was still
                 // reported and has to keep being reported for this page view - reading the
                 // missing cookie as a withdrawal would silently drop a consent nobody withdrew.
+                // Where cookies are withheld, the cookie found is one an earlier page wrote, and
+                // it is not renewed here: the consent then ends when that cookie expires.
                 configMeasurementConsentRemembered = isCookieOnDevice(MEASUREMENT_CONSENT_COOKIE_NAME);
             };
 
