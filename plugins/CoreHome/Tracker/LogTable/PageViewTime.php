@@ -20,7 +20,7 @@ class PageViewTime extends LogTable
 
     public function getIdColumn()
     {
-        return 'idpageviewtime';
+        return 'idvisit';
     }
 
     public function getColumnToJoinOnIdAction()
@@ -40,7 +40,7 @@ class PageViewTime extends LogTable
 
     public function getPrimaryKey()
     {
-        return ['idpageviewtime'];
+        return ['idvisit', 'idlink_va'];
     }
 
     public function getWaysToJoinToOtherLogTables()

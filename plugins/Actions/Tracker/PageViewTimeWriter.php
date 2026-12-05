@@ -20,6 +20,16 @@ use Piwik\Tracker\Visit\VisitProperties;
 /**
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
  *
+ * Writes per tracked hit, each to a single row found by its primary key (idvisit, idlink_va):
+ *  - Pageview or site search: one INSERT, then one UPDATE of the visit's previous row. A new
+ *    visit's first hit has no previous row and only inserts.
+ *  - Any other hit that carries a `pv_id` (event, content, download, outlink, heartbeat): one
+ *    UPDATE of that pageview's row.
+ *  - Any other hit without a `pv_id`: one UPDATE of the visit's latest row. A ping without a
+ *    `pv_id` writes nothing.
+ * An UPDATE that would leave time_spent as it is, e.g. a second hit in the same second or a
+ * row already at the cap, is not sent.
+ *
  * Attribution is per tab while the browser supplies `pv_id`. Without one, a hit closes the
  * most recent row in the visit instead, which is also the row the legacy path credits. With
  * two tabs open that most-recent row may belong to the other tab, so treat multi-tab
@@ -241,31 +251,51 @@ class PageViewTimeWriter
         // visit, but the read does not see rows committed after the transaction's snapshot (see
         // the class docblock).
         //
-        // Five indexes start with idvisit, and on a short visit the optimiser prefers one of
-        // the others and then sorts. Pinning the index that already provides the order keeps
-        // this a LIMIT 1 walk, which no sort can beat.
-        $idPageViewTime = $db->fetchOne(
-            "SELECT idpageviewtime FROM `$table` FORCE INDEX (index_idvisit_server_time)
-              WHERE idvisit = ?
-                AND idlink_va <> ?
-                AND server_time < ?
-           ORDER BY server_time DESC, idpageviewtime DESC
-              LIMIT 1",
-            [$idVisit, $newIdLinkVa, $serverTimeSql]
-        );
-
-        if (empty($idPageViewTime)) {
-            return;
-        }
-
+        // Other indexes start with idvisit too, and on a short visit the optimiser prefers one
+        // of them and then sorts. The pinned index is read backwards from the newest row and stops
+        // at the first match. That only works while server_time is the whole ORDER BY: a second
+        // sort column makes MySQL read and sort all of the visit's rows first. Rows of one
+        // second come back in index order, newest idlink_va first (newest idpageviewtime while
+        // the table still has its Matomo 6.0 layout).
+        //
         // $cap is interpolated rather than bound: PDO_MYSQL emulated prepares (the tracker
         // default) send bound ints as strings, and LEAST('1800', 25) compares lexically, so
         // the cap would always win. It is a validated int from Tracker config.
-        $db->query(
-            "UPDATE `$table`
-                SET time_spent = LEAST($cap, GREATEST(time_spent, TIMESTAMPDIFF(SECOND, server_time, ?)))
-              WHERE idpageviewtime = ?",
-            [$serverTimeSql, $idPageViewTime]
+        $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, TIMESTAMPDIFF(SECOND, server_time, ?)))";
+
+        $row = $db->fetch(
+            "SELECT idlink_va, time_spent <> $newTimeSpentSql AS changes
+               FROM `$table` FORCE INDEX (index_idvisit_server_time)
+              WHERE idvisit = ?
+                AND idlink_va <> ?
+                AND server_time < ?
+           ORDER BY server_time DESC
+              LIMIT 1",
+            [$serverTimeSql, $idVisit, $newIdLinkVa, $serverTimeSql]
+        );
+
+        $this->setTimeSpentIfItChanges($row, $idVisit, $newTimeSpentSql, [$serverTimeSql]);
+    }
+
+    /**
+     * Sends the UPDATE for the row a lookup found, unless the lookup already saw that it would
+     * store the value the row has. time_spent only grows, so a row another transaction raised
+     * since the lookup's snapshot can only need the UPDATE less, never more.
+     *
+     * @param array<string, mixed>|false $row idlink_va and the `changes` flag, or false for no row
+     * @param array<int, int|string> $newTimeSpentBinds
+     */
+    private function setTimeSpentIfItChanges($row, int $idVisit, string $newTimeSpentSql, array $newTimeSpentBinds): void
+    {
+        if (empty($row) || empty($row['changes'])) {
+            return;
+        }
+
+        $table = Common::prefixTable(self::TABLE);
+
+        Tracker::getDatabase()->query(
+            "UPDATE `$table` SET time_spent = $newTimeSpentSql WHERE idvisit = ? AND idlink_va = ?",
+            array_merge($newTimeSpentBinds, [$idVisit, $row['idlink_va']])
         );
     }
 
@@ -330,24 +360,21 @@ class PageViewTimeWriter
 
         // A page-view and its site-search hit share one pv_id, so (idvisit, pv_id) can match
         // several rows; the most recent is the active one. Plain read and inlined $cap for the same
-        // reasons as closePreviousPageView().
-        $idPageViewTime = $db->fetchOne(
-            "SELECT idpageviewtime FROM `$table`
+        // reasons as closePreviousPageView(). No index holds idpageview, so the pinned one walks
+        // the visit's rows newest first and stops at the first with this pv_id. A hit for the
+        // page the visitor is on stops after a row or two; one for a pv_id the visit has no row
+        // for reads all of the visit's rows.
+        $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, $newTimeSpentExpr))";
+
+        $row = $db->fetch(
+            "SELECT idlink_va, time_spent <> $newTimeSpentSql AS changes
+               FROM `$table` FORCE INDEX (index_idvisit_server_time)
               WHERE idvisit = ? AND idpageview = ?
-           ORDER BY server_time DESC, idpageviewtime DESC
+           ORDER BY server_time DESC
               LIMIT 1",
-            [$idVisit, $pvId]
+            array_merge($newTimeSpentBinds, [$idVisit, $pvId])
         );
 
-        if (empty($idPageViewTime)) {
-            return;
-        }
-
-        $db->query(
-            "UPDATE `$table`
-                SET time_spent = LEAST($cap, GREATEST(time_spent, $newTimeSpentExpr))
-              WHERE idpageviewtime = ?",
-            array_merge($newTimeSpentBinds, [$idPageViewTime])
-        );
+        $this->setTimeSpentIfItChanges($row, $idVisit, $newTimeSpentSql, $newTimeSpentBinds);
     }
 }
