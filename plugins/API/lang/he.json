@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "כדי לשנות אסימון זה, יש לעבור ל%1$sעמוד ההגדרות האישיות שלכם%2$s.",
+        "EvolutionMetricName": "התפתחות %s",
+        "GenerateVisits": "אם אין לכם נתונים להיום, אפשר ליצור נתונים באמצעות התוסף %1$s דרך 'פיתוח ← מחולל מבקרים' באזור הניהול של Matomo.",
+        "Glossary": "מילון מונחים",
         "KeepTokenSecret": "הtoken_auth סודי ביותר כמו שם המשתמש והסיסמה, %1$s אין לשתף אף אחד בפרטים אלו%2$s!",
-        "LoadedAPIs": "%s APIים נטענו בהצלחה",
-        "MoreInformation": "למידע נוסף עבור הAPIים של Matomo, מומלץ להציץ ב%1$sהיכרות עם הAPI של Matomo%2$s וגם ב%3$sהעמקה אודות הAPI של Matomo%4$s.",
-        "UserAuthentication": "אימות משתמש"
+        "LearnAboutCommonlyUsedTerms2": "היכרות עם מונחים נפוצים כדי להפיק את המרב מניתוח הנתונים של Matomo.",
+        "LoadedAPIs": "נטענו %s ממשקי API",
+        "MainMetricsReportDocumentation": "דוח זה מספק סקירה של המדדים החשובים ביותר בכל הקטגוריות והתוספים.",
+        "MoreInformation": "מידע נוסף על ממשקי ה-API של Matomo זמין ב%1$sמבוא ל-API של Matomo%2$s וב%3$sתיעוד ה-API של Matomo%4$s.",
+        "PluginDescription": "כל הנתונים ב-Matomo זמינים באמצעות ממשקי API פשוטים. תוסף זה הוא נקודת הכניסה לשירות הרשת, שאליה אפשר לפנות לקבלת נתוני ניתוח פעילות הרשת בפורמטים XML,‏ JSON,‏ PHP,‏ CSV ועוד.",
+        "ReportingApiReference": "תיעוד API הדיווח",
+        "TopLinkTooltip": "גישה תוכנתית לנתוני ניתוח פעילות הרשת שלכם באמצעות API פשוט בפורמטים JSON,‏ XML ועוד.",
+        "UserAuthentication": "אימות משתמש",
+        "UsingTokenAuth": "כדי %1$sלבקש נתונים מתוך סקריפט, crontab וכדומה%2$s, יש להוסיף את פרמטר כתובת ה-URL‏ '%3$s' לקריאות ה-API של כתובות הדורשות אימות."
     }
 }

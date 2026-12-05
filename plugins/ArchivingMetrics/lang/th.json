@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "บันทึกเมตริกเกี่ยวกับประสิทธิภาพการเก็บถาวร"
+    }
+}

@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "μέσος χρόνος δημιουργίας",
         "AverageVisitDuration": "μέση διάρκεια επισκέψεων",
+        "ColumnNbUniqVisitorsEstimated": "Μοναδικοί επισκέπτες (κατ' εκτίμηση)",
+        "ColumnNbUsersEstimated": "Χρήστες (κατ' εκτίμηση)",
         "GenerateQueries": "%s ερωτήματα εκτελέστηκαν",
         "GenerateTime": "%s δευτερόλεπτα για τη δημιουργία της σελίδας",
         "MaxNbActions": "μέγιστος αριθμός δραστηριοτήτων σε μία επίσκεψη",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "μοναδικοί σύνδεσμοι προς εξωτερικό",
         "NbUniquePageviewsDescription": "μοναδικές προβολές σελίδων",
         "NbUniqueVisitors": "μοναδικοί επισκέπτες",
+        "NbUniqueVisitorsEstimated": "μοναδικοί επισκέπτες (κατ' εκτίμηση)",
         "NbUsersDescription": "χρήστες",
+        "NbUsersEstimatedDescription": "χρήστες (κατ' εκτίμηση)",
         "NbVisitsBounced": "επισκέψεις από τις οποίες έγινε απομάκρυνση (έφυγαν από τον ιστοτόπο από την πρώτη σελίδα)",
         "NbVisitsDescription": "επισκέψεις",
         "PluginDescription": "Αναφέρει γενικές μετρικές αναλυτικών: επισκέψεις, μοναδικοί επισκέπτες, αριθμός ενεργειών, ρυθμός αναπήδησης, κτλ.",

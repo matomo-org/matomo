@@ -2,7 +2,8 @@
     "UserLanguage": {
         "BrowserLanguage": "Ngôn ngữ trình duyệt",
         "LanguageCode": "Mã ngôn ngữ",
-        "PluginDescription": "Các báo cáo ngôn ngữ được sử dụng bởi trình duyệt người dùng của bạn.",
+        "PluginDescription": "Báo cáo ngôn ngữ chính của trình duyệt web mà khách truy cập sử dụng.",
+        "getLanguageCodeDocumentation": "Hiển thị chính xác mã ngôn ngữ được đặt trong trình duyệt của khách truy cập. (Ví dụ: \"Tiếng Đức — Áo (de-at)\")",
         "getLanguageDocumentation": "Hiển thị ngôn ngữ mà trình duyệt của khách truy cập đang sử dụng. (ví dụ: \"Tiếng Pháp\")"
     }
 }

@@ -1,5 +1,35 @@
 {
     "Insights": {
-        "DayComparedToPreviousDay": "Ngày trước đó"
+        "ControlComparedToDescription": "Mức tăng trưởng so với",
+        "ControlFilterByDescription": "Hiển thị tất cả, chỉ các mục biến động, chỉ các mục mới hoặc chỉ các mục đã biến mất",
+        "DatePeriodCombinationNotSupported": "Không thể tạo thông tin chuyên sâu cho tổ hợp ngày và kỳ này.",
+        "DayComparedToPreviousDay": "Ngày trước đó",
+        "DayComparedToPreviousWeek": "cùng ngày trong tuần trước",
+        "DayComparedToPreviousYear": "cùng ngày trong năm trước",
+        "Filter": "Bộ lọc",
+        "FilterIncreaserAndDecreaser": "Tăng &amp; giảm",
+        "FilterOnlyDecreaser": "Chỉ các mục giảm",
+        "FilterOnlyDisappeared": "Chỉ các mục đã biến mất",
+        "FilterOnlyIncreaser": "Chỉ các mục tăng",
+        "FilterOnlyMovers": "Chỉ các mục biến động",
+        "FilterOnlyNew": "Chỉ các mục mới",
+        "IgnoredChanges": "Các thay đổi ảnh hưởng đến ít hơn %s lượt truy cập đã bị bỏ qua.",
+        "MonthComparedToPreviousMonth": "tháng trước",
+        "MonthComparedToPreviousYear": "cùng tháng trong năm trước",
+        "MoversAndShakersWidgetTitle": "Các biến động nổi bật",
+        "NoResultMatchesCriteria": "Không có hàng nào khớp tiêu chí",
+        "OverviewWidgetTitle": "Tổng quan thông tin chuyên sâu",
+        "PluginDescription": "Cung cấp thông tin chuyên sâu về lưu lượng truy cập. Thông tin chuyên sâu có sẵn dưới dạng tiện ích bảng điều khiển và biểu tượng mới trong báo cáo, giúp bạn xem các xu hướng quan trọng nhất trong dữ liệu.",
+        "TitleConsideredInsightsChanges": "Các hàng tăng hoặc giảm ít nhất %1$s lượt truy cập (%2$s%% trong tổng số %3$s lượt truy cập).",
+        "TitleConsideredInsightsGrowth": "Các hàng sau có mức tăng trưởng ít nhất %1$s%% so với %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Chỉ tính là mục biến động nếu tăng hơn %1$s%% lượt truy cập hoặc giảm ít hơn %2$s%% lượt truy cập, mục mới chỉ khi tăng hơn %3$s%% lượt truy cập (%4$s), và hàng biến mất nếu giảm ít hơn %5$s%% lượt truy cập (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s thay đổi từ %2$s thành %3$s so với %4$s. Dựa trên đó, mức thay đổi dự kiến của mỗi hàng là %5$s%%.",
+        "TitleRowChangeDetails": "'%1$s' thay đổi từ %2$s (%3$s) thành %4$s (%5$s) đối với %6$s.",
+        "TitleRowDisappearedDetails": "'%1$s' giảm %2$s và biến mất trong %3$s so với %4$s.",
+        "TitleRowMoverAndShaker": "Hàng này có tác động cao hơn mức trung bình.",
+        "TitleRowNewDetails": "'%1$s' tăng %2$s và là mục mới so với %3$s.",
+        "WeekComparedToPreviousWeek": "tuần trước",
+        "WidgetCategory": "Thông tin chuyên sâu",
+        "YearComparedToPreviousYear": "năm trước"
     }
 }

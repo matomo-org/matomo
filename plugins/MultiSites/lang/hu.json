@@ -1,6 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "AI-chatbotok kérései",
+        "AiChatbotsSegmentationTooltip": "Ehhez a mutatóhoz nem érhető el szegmentálás, mert az AI-chatbotok kérései, például a ChatGPT-től érkezők, nem kapcsolódnak a szokásos látogatásokhoz vagy látogatókhoz.",
+        "AllWebsitesDashboardDocumentation": "Ez a jelentés áttekintést nyújt minden webhelyéről, és tartalmazza a látogatókra vonatkozó legáltalánosabb mutatókat.",
+        "AllWebsitesDashboardErrorMessage": "Az adatok jelenleg nem érhetők el. Ennek oka átmeneti szerverhiba vagy a jelentés túl nagy adatmennyisége lehet. Próbálja újra később. Ha a probléma továbbra is fennáll, kérjen segítséget a Matomo rendszergazdájától.",
         "AllWebsitesDashboardTitle": "Összes weboldal",
-        "Evolution": "Trendek"
+        "Evolution": "Trendek",
+        "EvolutionComparisonDay": "Ezen a napon %1$s %2$s, szemben az előző időszak azonos részében (%4$s) mért %3$s %2$s értékkel. Változás: %5$s",
+        "EvolutionComparisonIncomplete": "A jelenleg kiválasztott időszak %1$s-a telt el.",
+        "EvolutionComparisonMonth": "Ebben a hónapban %1$s %2$s, szemben az előző időszak azonos részében (%4$s) mért %3$s %2$s értékkel. Változás: %5$s",
+        "EvolutionComparisonProportional": "Amikor az előző időszaknak is %1$s-a telt el, becslés szerint %2$s %3$s történt\n(az előző időszakban összesen %4$s %3$s történt).",
+        "EvolutionComparisonWeek": "Ezen a héten %1$s %2$s, szemben az előző időszak azonos részében (%4$s) mért %3$s %2$s értékkel. Változás: %5$s",
+        "EvolutionComparisonYear": "Ebben az évben %1$s %2$s, szemben az előző időszak azonos részében (%4$s) mért %3$s %2$s értékkel. Változás: %5$s",
+        "EvolutionFromPreviousDay": "Az előző naphoz képest",
+        "EvolutionFromPreviousMonth": "Az előző hónaphoz képest",
+        "EvolutionFromPreviousPeriod": "Az előző időszakhoz képest",
+        "EvolutionFromPreviousWeek": "Az előző héthez képest",
+        "EvolutionFromPreviousYear": "Az előző évhez képest",
+        "HitsIncludingAiTooltip": "Az összes emberi találattal és AI-chatbot-kéréssel együtt",
+        "LoadingWebsites": "Webhelyek betöltése",
+        "MetricDocumentationAiChatbotsRequests": "A webhelyhez rögzített AI-chatbot-kérések teljes száma.",
+        "MetricDocumentationEvolution": "A mutató százalékos változása a webhely előző időszakához képest. A pozitív érték növekedést, a negatív érték csökkenést jelez.",
+        "MetricDocumentationHits": "A webhelyhez rögzített műveletek teljes száma, beleértve az oldalmegtekintéseket, letöltéseket és kimenő hivatkozásokat.",
+        "MetricDocumentationHitsIncludingAi": "A webhelyhez rögzített műveletek teljes száma, beleértve az oldalmegtekintéseket, letöltéseket, kimenő hivatkozásokat és az AI-chatbotok kéréseit.",
+        "MetricDocumentationPageviews": "A webhelyen megtekintett oldalak teljes száma. Tartalmazza azt is, ha egy látogató ugyanazt az oldalt többször tekinti meg.",
+        "MetricDocumentationRevenue": "A webhelyen követett teljes bevétel. Ez a mutató akkor érhető el, ha az e-kereskedelmi követés engedélyezve van, és a vásárlásokból vagy célokból származó bevételt mutatja.",
+        "MetricDocumentationVisits": "A webhelyhez rögzített látogatások teljes száma. A látogatás akkor kezdődik, amikor egy felhasználó felkeresi a webhelyet, és bizonyos idejű inaktivitás vagy a munkamenet lejárta után ér véget.",
+        "MetricDocumentationWebsite": "A vezérlőpulton megjelenített követett webhelyek listája. Minden sor egy külön webhelyet és annak elemzési adatait jelenti.",
+        "PluginDescription": "Tekintse át és hasonlítsa össze az összes webhelyét és alkalmazását a hasznos „Összes webhely” vezérlőpulton.",
+        "SegmentationNotSupported": "A szegmentálás nem támogatott",
+        "SingleWebsitesDashboardDocumentation": "Ez a jelentés áttekintést nyújt egy adott webhelyről, és tartalmazza a látogatókra vonatkozó legáltalánosabb mutatókat.",
+        "TopLinkTooltip": "Hasonlítsa össze az összes webhelye webanalitikai statisztikáit."
     }
 }

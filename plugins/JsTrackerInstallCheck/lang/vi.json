@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Xác minh mã theo dõi thất bại. Vui lòng kiểm tra xem bạn đã cài đặt mã đúng cách chưa. %1$sTìm hiểu thêm%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Xác minh mã theo dõi thất bại. Vui lòng kiểm tra xem bạn đã cài đặt tiện ích \"%1$s\" và làm theo tất cả các bước hay chưa. %2$sTìm hiểu thêm%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Mã theo dõi đã được cài đặt thành công! Màn hình này sẽ biến mất ngay khi có dữ liệu được theo dõi cho trang web của bạn.",
+        "OptionalTestInstallationDescription": "Không bắt buộc: Để kiểm tra xem mã theo dõi có thể gửi yêu cầu đến bản cài đặt Matomo hay không, hãy nhập chính xác URL đang theo dõi và nhấp \"Kiểm tra cài đặt\". Một thẻ mới sẽ mở và sẽ đóng trong vòng 10 giây.",
+        "PluginDescription": "Kiểm tra xem mã theo dõi đã được cài đặt trên trang web và có thể gửi yêu cầu theo dõi về bản cài đặt Matomo hay chưa",
+        "TestInstallationBtnText": "Kiểm tra cài đặt"
+    }
+}

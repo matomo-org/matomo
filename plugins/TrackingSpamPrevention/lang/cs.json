@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "Seznam povolených IP adres",
         "SettingIpBlockListHelp": "Zadejte IP adresy nebo rozsahy CIDR, kterým chcete zablokovat odesílání sledovacích požadavků. Každou hodnotu zadejte na samostatný řádek. Matomo může automaticky blokovat i další IP adresy, které se v tomto seznamu nezobrazí, například denně načítané rozsahy IP poskytovatelů cloudu při zapnuté volbě „Blokovat sledovací požadavky z rozsahů IP poskytovatelů cloudu“ nebo IP adresy dočasně zablokované kvůli překročení maximálního počtu akcí.",
         "SettingIpBlockListTitle": "Seznam blokovaných IP adres",
+        "SettingMaxActionsCipDescription": "IP adresa nastavená parametrem sledování cip je zablokována pouze tehdy, když má token_auth požadavku přístup superuživatele.",
         "SettingMaxActionsDescription": "Výchozí hodnota „0“ zaznamenává všechny akce. Jedna návštěva na většině webů obvykle neobsahuje více než 100 až 300 akcí. Aktivitu nad tímto limitem lze patrně považovat za spam ve sledování, bota nebo útok. Matomo přestane zaznamenávat další akce a zablokuje příslušné IP adresy až na 24 hodin, aby snížilo zatížení serveru a zachovalo přesnost dat.",
         "SettingMaxActionsTitle": "Maximální počet zaznamenaných akcí za návštěvu",
         "SettingNotificationEmailDescription": "Na tuto e-mailovou adresu se odešle upozornění pokaždé, když je IP adresa zablokována kvůli příliš mnoha akcím. V budoucnu mohou být přidány další důvody upozornění.",

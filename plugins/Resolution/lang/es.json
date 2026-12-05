@@ -6,6 +6,7 @@
         "PluginDescription": "Informa las resoluciones de pantalla de sus visitantes.",
         "Resolutions": "Resoluciones",
         "ScreenResolutionDetectionDisabled": "Detección de la resolución de pantalla desactivada",
+        "ScreenResolutionDetectionDisabledImpact": "No se recopila información sobre la resolución de pantalla y los informes de resolución de pantalla de <strong>Visitantes &gt; Dispositivos</strong> no están disponibles.",
         "ScreenResolutionDetectionDisabledRequirementNote": "La detección de la resolución de pantalla y el informe de resolución de pantalla deben estar desactivados.",
         "ScreenResolutionDetectionDisabledWhatItDoes": "La detección de la resolución de pantalla está desactivada.<br><br>Así se reduce el riesgo de identificar a los visitantes a partir de la configuración de su pantalla.",
         "ScreenResolutionReportDisabledByCompliancePolicy": "El informe de resolución de pantalla está desactivado por la política de cumplimiento.",

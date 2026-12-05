@@ -1,7 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "التوقيت المحلي — الساعة (بداية الزيارة)",
+        "ColumnLocalMinute": "التوقيت المحلي — الدقيقة (بداية الزيارة)",
         "ColumnLocalTime": "التوقيت المحلي",
+        "ColumnServerHour": "توقيت الخادم — الساعة",
+        "ColumnSiteHour": "توقيت الموقع — الساعة",
+        "ColumnUTCMinute": "توقيت UTC — الدقيقة",
+        "ColumnVisitEndSiteHour": "توقيت الموقع — الساعة (وقت آخر سلوك)",
+        "ColumnVisitEndUTCDate": "توقيت UTC — التاريخ (وقت آخر سلوك)",
+        "ColumnVisitEndUTCDayOfMonth": "توقيت UTC — اليوم من الشهر (وقت آخر سلوك)",
+        "ColumnVisitEndUTCDayOfWeek": "توقيت UTC — يوم الأسبوع (وقت آخر سلوك)",
+        "ColumnVisitEndUTCDayOfYear": "توقيت UTC — اليوم من السنة (وقت آخر سلوك)",
+        "ColumnVisitEndUTCMinute": "توقيت UTC — الدقيقة (وقت آخر سلوك)",
+        "ColumnVisitEndUTCMonth": "توقيت UTC — الشهر (وقت آخر سلوك)",
+        "ColumnVisitEndUTCQuarter": "توقيت UTC — ربع السنة (وقت آخر سلوك)",
+        "ColumnVisitEndUTCSecond": "توقيت UTC — الثانية (وقت آخر سلوك)",
+        "ColumnVisitEndUTCWeekOfYear": "توقيت UTC — الأسبوع من السنة (وقت آخر سلوك)",
+        "ColumnVisitEndUTCYear": "توقيت UTC — السنة (وقت آخر سلوك)",
+        "ColumnVisitStartSiteHour": "توقيت الموقع — الساعة (بداية الزيارة)",
+        "ColumnVisitStartUTCMinute": "توقيت UTC — الدقيقة (بداية الزيارة)",
+        "DayOfWeek": "يوم الأسبوع",
         "LocalTime": "الزيارات حسب التوقيت المحلي",
-        "SubmenuTimes": "التوقيت"
+        "PluginDescription": "يعرض التوقيت المحلي وتوقيت الخادم عند عرض زوارك لموقعك أو تطبيقك.",
+        "SiteTime": "الزيارات حسب الساعة في المنطقة الزمنية للموقع",
+        "SubmenuTimes": "التوقيت",
+        "TimesSubcategoryHelp": "يعرض قسم \"التوقيت\" الأوقات التي يزور فيها الأشخاص موقعك. تساعدك الأوقات المحلية الأكثر شيوعًا على مواءمة موقعك مع حياتهم. وتكشف أوقات الذروة بتوقيت الخادم حجم الطلب على الموارد التقنية.",
+        "VisitsByDayOfWeek": "الزيارات حسب يوم الأسبوع",
+        "WidgetByDayOfWeekDocumentation": "يعرض هذا الرسم البياني عدد الزيارات التي تلقّاها موقعك في كل يوم من أيام الأسبوع.",
+        "WidgetLocalTimeDocumentation": "يعرض هذا الرسم البياني الوقت في %1$sالمناطق الزمنية للزوار%2$s أثناء زياراتهم.",
+        "WidgetSiteTimeDocumentation": "يعرض هذا الرسم البياني الوقت في %1$sالمنطقة الزمنية للموقع%2$s أثناء الزيارات."
     }
 }

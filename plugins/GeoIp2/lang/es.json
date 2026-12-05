@@ -50,7 +50,7 @@
         "ServerBasedVariablesConfiguration": "Configuración para variables de servidor utilizadas por los módulos de servidor GeoIP 2",
         "ServerVariableFor": "Variable del servidor para %s",
         "SetupAutomaticUpdatesOfGeoIP": "Configurar las actualizaciones automáticas de las bases de datos de geolocalización",
-        "ShowCustomServerVariablesConfig": "Uso el módulo de servidor Geoip2 (Nginx, Apache...) y deseo configurar las variables del servidor",
+        "ShowCustomServerVariablesConfig": "Uso el módulo de servidor Geoip2 (Nginx, Apache…) y deseo configurar las variables del servidor",
         "ThisUrlIsNotAValidGeoIPDB": "El archivo descargado no es una base de datos de geolocalización válida. Vuelva a comprobar la URL o descargue el archivo manualmente.",
         "UnsupportedArchiveType": "Se encontró un tipo de archivo %1$s no respaldado.",
         "UpdaterHasNotBeenRun": "El actualizador nunca se ha ejecutado.",

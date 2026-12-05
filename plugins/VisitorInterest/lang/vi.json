@@ -1,23 +1,25 @@
 {
     "VisitorInterest": {
-        "BetweenXYMinutes": "%1$s-%2$s phút",
-        "BetweenXYSeconds": "%1$s-%2$ss",
+        "BetweenXYMinutes": "%1$s–%2$s phút",
+        "BetweenXYSeconds": "%1$s–%2$s giây",
         "ColumnPagesPerVisit": "Các trang cho mỗi truy cập",
+        "ColumnPercentageVisitsDocumentation": "Tỷ lệ phần trăm trong tổng số lượt truy cập mà khách truy cập đã có tổng số lượt truy cập này tính đến thời điểm đó.",
         "ColumnVisitDuration": "Thời gian truy cập",
         "Engagement": "Tham gia",
         "NPages": "%s trang",
         "OnePage": "1 trang",
+        "PluginDescription": "Mức độ quan tâm của khách truy cập: số trang đã xem, thời gian trên trang web, số ngày kể từ lượt truy cập gần nhất và nhiều thông tin khác.",
         "VisitNum": "Số truy cập",
         "VisitsByDaysSinceLast": "Các truy cập theo ngày kể từ lượt truy cập cuối cùng",
         "VisitsPerDuration": "Các lượt truy cập theo mỗi thời hạn truy cập",
         "VisitsPerNbOfPages": "Các lượt truy cập theo mỗi số lượng trang",
-        "WidgetLengths": "Thời lượng của các truy cập",
-        "WidgetLengthsDocumentation": "Trong báo cáo này, bạn có thể thấy bao nhiêu lượt truy cập trong tổng thời gian nhất định. Ban đầu, báo cáo được trình bày như một Tag Cloud, thời gian phổ biến được hiển thị trong một phông chữ lớn hơn.",
+        "WidgetLengths": "Thời lượng lượt truy cập",
+        "WidgetLengthsDocumentation": "Số lượt truy cập có tổng thời lượng nhất định. Ban đầu, báo cáo được hiển thị dưới dạng đám mây thẻ, trong đó các thời lượng phổ biến hơn có cỡ chữ lớn hơn.",
         "WidgetPages": "Các trang cho mỗi truy cập",
-        "WidgetPagesDocumentation": "Trong báo cáo này, bạn có thể thấy bao nhiêu lượt truy cập liên quan đến một số lượng nhất định của lượt xem trang. Ban đầu, báo cáo được trình bày như một tag cloud, số trang thường dùng được hiển thị trong một phông chữ lớn hơn.",
+        "WidgetPagesDocumentation": "Số lượt truy cập có số lượt xem trang nhất định. Ban đầu, báo cáo được hiển thị dưới dạng đám mây thẻ, trong đó các số lượng trang phổ biến hơn có cỡ chữ lớn hơn.",
         "WidgetVisitsByDaysSinceLast": "Các truy cập theo ngày kể từ lượt truy cập cuối cùng",
-        "WidgetVisitsByDaysSinceLastDocumentation": "Trong báo cáo này, bạn có thể thấy bao nhiêu lượt truy cập từ khách mà lượt truy cập trước đã xảy ra cách đây một số ngày nhất định.",
-        "WidgetVisitsByNumDocumentation": "Trong báo cáo này, bạn có thể thấy số lượng truy cập những người đã truy cập lần thứ N, tức là. Khách truy cập trang web của bạn ít nhất là N lần.",
-        "visitsByVisitCount": "Các lượt truy cập theo số lần truy cập"
+        "WidgetVisitsByDaysSinceLastDocumentation": "Số lượt truy cập từ khách quay lại có lượt truy cập gần nhất cách đây một số ngày nhất định.",
+        "WidgetVisitsByNumDocumentation": "Số khách truy cập đạt đến lượt truy cập thứ N. Tức là tổng số khách truy cập đã vào trang web của bạn một số lần nhất định trở lên.",
+        "visitsByVisitCount": "Lượt truy cập theo số thứ tự lượt truy cập"
     }
 }

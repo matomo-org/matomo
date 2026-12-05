@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "Egy IP-címet túl sok művelet létrehozása miatt letiltottak.",
+        "BlockCloudNoteInternetDisabled": "Mivel az internet a Matomo konfigurációjában ki van kapcsolva, ez a funkció nem működik.",
+        "PluginDescription": "Ez a bővítmény többféle lehetőséget kínál annak megakadályozására, hogy a spammerek és botok pontatlanná tegyék az adatait, így ismét megbízhat bennük.",
+        "SettingBlockCloudIpRangesHelp": "Követési kérések blokkolása az ismert felhőszolgáltatói IP-tartományok karbantartott listája alapján. Ez további védelmet nyújt az olyan felhőszolgáltatói forgalommal szemben, amelyet a beállított GeoIP-szervezetnevek listája nem azonosít. A felhőszolgáltatói IP-tartományok listája 24 óránként automatikusan frissül.",
+        "SettingBlockCloudIpRangesTitle": "Felhőszolgáltatói IP-tartományokból érkező követési kérések blokkolása",
+        "SettingBlockHeadlessDescription": "Ezek felhasználói felület nélküli böngészők, amelyeket többnyire automatizálásra használnak. Ha csak szokásos webhelyei vagy alkalmazásai vannak, a beállítás bekapcsolása várhatóan biztonságos. További botokat és spamkéréseket blokkolhat, amelyek egyébként észrevétlenek maradnának.",
+        "SettingBlockHeadlessTitle": "Felhasználói felület nélküli böngészők blokkolása",
+        "SettingBlockSdksAndLibrariesHelp": "Csak akkor engedélyezze ezt a beállítást, ha a követés a JavaScript-követővel vagy a Matomo Tag Managerrel történik. Blokkolja a HTTP-kliensek és a nem JavaScript-alapú követőkönyvtárak által küldött követési kéréseket, beleértve a cURL, a Guzzle és a Postman eszközöket.%3$s%1$sMegjegyzés:%2$s Ne engedélyezze ezt a beállítást, ha a Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK vagy más nem JavaScript-alapú követőkönyvtár használatával küld követési adatokat.",
+        "SettingBlockSdksAndLibrariesTitle": "SDK-kból és szerveroldali könyvtárakból érkező forgalom blokkolása",
+        "SettingCloudBlockingModeHelp": "Válassza ki, hogyan kezelje a Matomo a felhőalapú tárhelyszolgáltatóktól érkező követési kéréseket. Kikapcsolhatja a blokkolást, használhatja a Matomo alapértelmezett szolgáltatólistáját, vagy saját listát tarthat fenn. A Matomo listája idővel frissülhet a szolgáltatók hozzáadásakor vagy módosításakor.",
+        "SettingCloudBlockingModeOptionCustomList": "Egyéni szervezetlista használata",
+        "SettingCloudBlockingModeOptionDefaultList": "A Matomo alapértelmezett szolgáltatólistájának használata (ajánlott)",
+        "SettingCloudBlockingModeOptionOff": "Ne blokkolja a felhőalapú tárhelyszolgáltatókat",
+        "SettingCloudBlockingModeTitle": "Felhőalapú tárhelyszolgáltatóktól érkező követési kérések blokkolása",
+        "SettingCustomOrganisationBlockListHelp": "Követési kérések blokkolása, ha a látogató IP-címe egy megadott szervezethez, például tárhely- vagy felhőszolgáltatóhoz tartozik. Soronként egy szervezetet adjon meg. A nem kívánt egyezések elkerüléséhez használjon pontos neveket. Minden olyan szervezet egyezésnek számít, amelynek neve tartalmazza a megadott értéket. A Matomo ezt a listát használja az alapértelmezett szolgáltatólistája helyett.",
+        "SettingDefaultOrganisationBlockListHelp": "Ez a Matomo által karbantartott jelenlegi alapértelmezett szervezetlista. A lista idővel frissülhet a szolgáltatók hozzáadásakor vagy módosításakor.",
+        "SettingDefaultOrganisationBlockListTitle": "Alapértelmezett tiltott szervezetlista",
+        "SettingExcludedCountriesDescription": "Ne kövesse az ezekből az országokból érkező látogatókat. A célterületén kívülről érkező látogatók valószínűleg botok vagy spammerek. A beállítás más joghatóságok adatvédelmi jogszabályainak elkerülésére is használható.",
+        "SettingExcludedCountriesTitle": "Országok kizárása",
+        "SettingIncludedCountriesDescription": "Ez minden más országot kizár. További információ az „Országok kizárása” beállításnál található.",
+        "SettingIncludedCountriesTitle": "Csak az ezekből az országokból érkező látogatók követése",
+        "SettingIpAllowListHelp": "Adja meg azokat az IP-címeket vagy CIDR-tartományokat, amelyek küldhetnek követési kéréseket. Soronként egy értéket adjon meg.",
+        "SettingIpAllowListTitle": "Engedélyezett IP-címek listája",
+        "SettingIpBlockListHelp": "Adja meg azokat az IP-címeket vagy CIDR-tartományokat, amelyek követési kéréseit blokkolni kell. Soronként egy értéket adjon meg. A Matomo automatikusan további, ezen a listán nem szereplő IP-címeket is blokkolhat. Ilyenek például a naponta lekért felhőszolgáltatói IP-tartományok, ha a „Felhőszolgáltatói IP-tartományokból érkező követési kérések blokkolása” engedélyezve van, vagy a műveleti korlát túllépése miatt ideiglenesen letiltott IP-címek.",
+        "SettingIpBlockListTitle": "Tiltott IP-címek listája",
+        "SettingMaxActionsCipDescription": "A cip követési paraméterrel beállított IP-cím csak akkor kerül letiltásra, ha a kérés token_auth értéke szuperfelhasználói hozzáféréssel rendelkezik.",
+        "SettingMaxActionsDescription": "Az alapértelmezett „0” érték minden műveletet rögzít. A legtöbb webhelyen általában legfeljebb 100–300 művelet történik. Az ezt meghaladó tevékenység valószínűleg követési spam, bot vagy támadás. A Matomo leállítja a további műveletek rögzítését, és legfeljebb 24 órára letiltja az érintett IP-címeket a szerverterhelés csökkentése és az adatok pontosságának megőrzése érdekében.",
+        "SettingMaxActionsTitle": "A látogatásonként rögzített műveletek legnagyobb száma",
+        "SettingNotificationEmailDescription": "Erre az e-mail-címre értesítés érkezik, ha egy IP-címet túl sok művelet miatt letiltanak. A jövőben további értesítési okok is hozzáadhatók.",
+        "SettingNotificationEmailTitle": "Értesítési e-mail-cím",
+        "SettingOrganisationBlockListPlaceholder": "A felhőalapú tárhelyszolgáltató%1$sB felhőalapú tárhelyszolgáltató",
+        "SettingOrganisationBlockListTitle": "Tiltott szervezetek listája",
+        "SettingsIntroduction": "A spam- és botforgalom megnövelheti a követési kérések számát, és nem kívánt adatokat juttathat a jelentésekbe. Ezekkel a beállításokkal csökkentheti ezt a forgalmat, mielőtt az befolyásolná az elemzéseit."
+    }
+}

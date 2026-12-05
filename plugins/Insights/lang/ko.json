@@ -1,1 +1,35 @@
-{}
+{
+    "Insights": {
+        "ControlComparedToDescription": "변화율 비교 기준",
+        "ControlFilterByDescription": "전체, 변화 항목만, 신규 항목만 또는 사라진 항목만 표시",
+        "DatePeriodCombinationNotSupported": "이 날짜와 기간의 조합으로는 인사이트를 생성할 수 없습니다.",
+        "DayComparedToPreviousDay": "전날",
+        "DayComparedToPreviousWeek": "지난주 같은 요일",
+        "DayComparedToPreviousYear": "지난해 같은 날짜",
+        "Filter": "필터",
+        "FilterIncreaserAndDecreaser": "증가 및 감소 항목",
+        "FilterOnlyDecreaser": "감소 항목만",
+        "FilterOnlyDisappeared": "사라진 항목만",
+        "FilterOnlyIncreaser": "증가 항목만",
+        "FilterOnlyMovers": "변화 항목만",
+        "FilterOnlyNew": "신규 항목만",
+        "IgnoredChanges": "방문 %s회 미만에 영향을 준 변화는 제외되었습니다.",
+        "MonthComparedToPreviousMonth": "지난달",
+        "MonthComparedToPreviousYear": "지난해 같은 달",
+        "MoversAndShakersWidgetTitle": "주요 변화 항목",
+        "NoResultMatchesCriteria": "조건과 일치하는 행이 없습니다",
+        "OverviewWidgetTitle": "인사이트 개요",
+        "PluginDescription": "트래픽에 대한 인사이트를 제공합니다. 대시보드 위젯과 보고서의 새 아이콘을 통해 데이터에서 가장 중요한 추세를 확인할 수 있습니다.",
+        "TitleConsideredInsightsChanges": "방문 수가 최소 %1$s회 증가하거나 감소한 행입니다(전체 방문 %3$s회의 %2$s%%).",
+        "TitleConsideredInsightsGrowth": "다음 행은 %2$s 대비 %1$s%% 이상의 증가율을 보입니다.",
+        "TitleConsideredMoversAndShakersChanges": "방문 변화율이 %1$s%%를 초과하거나 %2$s%% 미만인 경우에만 변화 항목으로 간주합니다. 신규 항목은 방문 증가 비율이 %3$s%%를 초과하는 경우(%4$s), 사라진 행은 방문 변화율이 %5$s%% 미만인 경우(%6$s)에만 포함됩니다.",
+        "TitleConsideredMoversAndShakersGrowth": "%4$s 대비 %1$s이(가) %2$s에서 %3$s(으)로 변경되었습니다. 이를 기준으로 각 행의 예상 변화율은 %5$s%%입니다.",
+        "TitleRowChangeDetails": "'%1$s'의 %6$s이(가) %3$s의 %2$s에서 %5$s의 %4$s(으)로 변경되었습니다.",
+        "TitleRowDisappearedDetails": "'%1$s'이(가) %4$s 대비 %2$s 감소하여 %3$s에 나타나지 않습니다.",
+        "TitleRowMoverAndShaker": "이 행은 평균보다 큰 영향을 미쳤습니다.",
+        "TitleRowNewDetails": "'%1$s'이(가) %3$s 대비 %2$s 증가한 신규 항목입니다.",
+        "WeekComparedToPreviousWeek": "지난주",
+        "WidgetCategory": "인사이트",
+        "YearComparedToPreviousYear": "지난해"
+    }
+}

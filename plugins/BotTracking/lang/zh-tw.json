@@ -111,6 +111,11 @@
         "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
         "AIChatbotTrafficRatioValue": "%1$s×",
         "ColumnAIChatbotTrafficRatio": "AI 聊天機器人流量比率",
-        "ColumnAIChatbotTrafficRatioDocumentation": "AI 聊天機器人請求數相對於真人（直接或透過 AI 代理）所產生瀏覽數的比率。數值為 2.0× 代表 AI 聊天機器人請求數是瀏覽數的兩倍。"
+        "ColumnAIChatbotTrafficRatioDocumentation": "AI 聊天機器人請求數相對於真人（直接或透過 AI 代理）所產生瀏覽數的比率。數值為 2.0× 代表 AI 聊天機器人請求數是瀏覽數的兩倍。",
+        "NoDataHttpTrackingApiInstructions1": "當你需要自訂整合時，HTTP 追蹤 API 可讓你直接在 Matomo 中追蹤 AI 聊天機器人的請求。請將偵測到的 AI 聊天機器人請求連同必要的機器人追蹤參數傳送至 Matomo。",
+        "NoDataHttpTrackingApiInstructions2": "在你的應用程式或伺服器中識別 AI 聊天機器人的請求。",
+        "NoDataHttpTrackingApiInstructions3": "使用 HTTP 追蹤 API，將這些請求連同你的 Matomo 網站 ID 與必要的機器人追蹤參數傳送至 Matomo。",
+        "NoDataHttpTrackingApiInstructions4": "設定完成且出現 AI 聊天機器人活動後，請確認這些資料有出現在 AI 聊天機器人報表中。",
+        "NoDataLinkApiReference": "API 參考資料：%1$sHTTP 追蹤 API 參考資料%2$s"
     }
 }

@@ -2,6 +2,8 @@
     "Tour": {
         "AddAnnotation": "Aggiungi un'annotazione",
         "AddAnotherWebsite": "Aggiungi un altro sito",
+        "AddRecommendedGoals": "Aggiungi gli obiettivi suggeriti",
+        "AddRecommendedGoalsDescription": "Esamina i suggerimenti per gli obiettivi del tuo sito web e crea quelli adatti.",
         "AddReport": "Aggiungi un report programmato",
         "AddSegment": "Aggiungi un segmento",
         "BecomeMatomoExpert": "Diventa un Esperto Matomo",

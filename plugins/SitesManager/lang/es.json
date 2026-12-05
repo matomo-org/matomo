@@ -114,7 +114,7 @@
         "OnlyMatchedUrlsAllowedHelpExamples": "El dominio y el camino tiene que ser una coincidencia total y cada subdominio válido tiene que especificarse por separado. Por ejemplo, cuando las URLs conocidas son 'http://example.com/path' y 'http://good.example.com', las peticiones de rastreo para 'http://example.com/otherpath' o 'http://bad.example.com' son ignoradas.",
         "OnlyOneSiteAtTime": "Puede editar un sitio de internet a la vez. Por favor guarde o cancele sus modificaciones actuales para el sitio de internet %s.",
         "OtherWaysTabDescription": "Incluso si las soluciones proporcionadas en las otras pestañas no son adecuadas para usted, puede configurar Matomo fácilmente con uno de los métodos a continuación. Es posible que necesite la siguiente información:",
-        "PiwikOffersEcommerceAnalytics": "Matomo permite el rastreo avanzado de análisis de comercio electrónico e Informes. Aprenda más acerca de %1$s Análisis de comercio electrónico%2$s.",
+        "PiwikOffersEcommerceAnalytics": "Matomo permite el seguimiento y los informes avanzados de análisis de comercio electrónico. Obtenga más información sobre %1$s Análisis de comercio electrónico%2$s.",
         "PiwikWillAutomaticallyExcludeCommonSessionParameters": "Matomo automáticamente excluirá los parámetros de sesión (%s).",
         "PluginDescription": "La administración de sitios web le permite añadir un nuevo sitio de y editar los existentes.",
         "ReactDetected": "Se detectó React.js en tu sitio web. ¿Sabías que puedes utilizar el \"%1$sAdministrador de etiquetas de Matomo%2$s\" para integrar Matomo en su sitio? %3$sObten más información en esta guía%4$s.",

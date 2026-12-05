@@ -1,12 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "현지 시간 - 시(방문 시작)",
+        "ColumnLocalMinute": "현지 시간 - 분(방문 시작)",
         "ColumnLocalTime": "현지 시간",
+        "ColumnServerHour": "서버 시간 - 시",
+        "ColumnSiteHour": "사이트 시간 - 시",
+        "ColumnUTCMinute": "UTC 시간 - 분",
+        "ColumnVisitEndSiteHour": "사이트 시간 - 시(마지막 활동 시간)",
+        "ColumnVisitEndUTCDate": "UTC 시간 - 날짜(마지막 활동 시간)",
+        "ColumnVisitEndUTCDayOfMonth": "UTC 시간 - 일(마지막 활동 시간)",
+        "ColumnVisitEndUTCDayOfWeek": "UTC 시간 - 요일(마지막 활동 시간)",
+        "ColumnVisitEndUTCDayOfYear": "UTC 시간 - 연중 일 번호(마지막 활동 시간)",
+        "ColumnVisitEndUTCMinute": "UTC 시간 - 분(마지막 활동 시간)",
+        "ColumnVisitEndUTCMonth": "UTC 시간 - 월(마지막 활동 시간)",
+        "ColumnVisitEndUTCQuarter": "UTC 시간 - 분기(마지막 활동 시간)",
+        "ColumnVisitEndUTCSecond": "UTC 시간 - 초(마지막 활동 시간)",
+        "ColumnVisitEndUTCWeekOfYear": "UTC 시간 - 연중 주 번호(마지막 활동 시간)",
+        "ColumnVisitEndUTCYear": "UTC 시간 - 연도(마지막 활동 시간)",
+        "ColumnVisitStartSiteHour": "사이트 시간 - 시(방문 시작)",
+        "ColumnVisitStartUTCMinute": "UTC 시간 - 분(방문 시작)",
         "DayOfWeek": "요일",
         "LocalTime": "현지 시간 기준 방문 수",
-        "PluginDescription": "방문자가 웹사이트나 앱을 볼 때 현지 시간 및 서버 시간을 알려줍니다.",
+        "PluginDescription": "방문자가 웹사이트나 앱을 조회한 시점의 현지 시간과 서버 시간을 보고합니다.",
+        "SiteTime": "사이트 시간대 기준 시간별 방문 수",
         "SubmenuTimes": "방문시간",
-        "VisitsByDayOfWeek": "요일별 방문수",
+        "TimesSubcategoryHelp": "\"방문시간\" 섹션은 사람들이 사이트를 방문하는 시간을 보여 줍니다. 방문이 많은 현지 시간대를 파악하면 방문자의 생활에 맞게 사이트를 운영하는 데 도움이 됩니다. 방문이 많은 서버 시간대에서는 기술적인 수요를 파악할 수 있습니다.",
+        "VisitsByDayOfWeek": "요일별 방문 수",
         "WidgetByDayOfWeekDocumentation": "이 그래프는 각 요일별로 웹사이트에 방문한 수를 보여줍니다.",
-        "WidgetLocalTimeDocumentation": "이 그래프는 %1$s현지 시간대%2$s에 기준하여 시간별 방문수를 보여줍니다."
+        "WidgetLocalTimeDocumentation": "이 그래프는 %1$s현지 시간대%2$s에 기준하여 시간별 방문수를 보여줍니다.",
+        "WidgetSiteTimeDocumentation": "이 그래프는 방문이 발생한 시점의 %1$s사이트 시간대%2$s 기준 시간을 보여 줍니다."
     }
 }
