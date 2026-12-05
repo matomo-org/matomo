@@ -1,5 +1,28 @@
 {
     "UserCountryMap": {
+        "AndNOthers": "és további %s",
+        "Cities": "Városok",
+        "Countries": "Országok",
+        "DaysAgo": "%s napja",
+        "GoalConversions": "%s célkonverzió",
+        "HoursAgo": "%s órája",
+        "MinutesAgo": "%s perce",
+        "NoVisit": "Nincs látogatás",
+        "NoVisitsInfo": "Nem jelennek meg látogatások, mert ebben az időszakban egyetlen látogatáshoz sincs helyes helymeghatározási adat (földrajzi szélesség és hosszúság).",
+        "NoVisitsInfo2": "A probléma megoldásához használjon városszintű GeoIP-adatbázissal rendelkező GeoIP-helymeghatározási szolgáltatót. Bár nem valószínű, egyes IP-címek földrajzi helye továbbra sem lesz meghatározható.",
+        "None": "Nincs",
+        "PluginDescription": "A „Látogatótérkép” és a „Valós idejű térkép” widgeteket biztosítja. A „UserCountry” bővítményt igényli.",
+        "RealTimeMap": "Valós idejű térkép",
+        "RealTimeMapHelp": "Megmutatja a webhely látogatóinak tartózkodási helyét az elmúlt 30 percben, és az új látogatóknál felvillan. A legutóbbi látogatások nagy narancssárga buborékként, a régebbiek kisebb szürke buborékként jelennek meg. Öt másodpercenként frissül.",
+        "Regions": "Régiók",
+        "Searches": "%s keresés",
+        "SecondsAgo": "%s másodperce",
+        "ShowingVisits": "Az elmúlt időszak helymeghatározott látogatásai:",
+        "Unlocated": "A(z) %3$s területéről érkező látogatások közül <b>%1$s</b> %2$s földrajzi helyét nem sikerült meghatározni.",
+        "VisitorMap": "Látogatótérkép",
+        "WithUnknownCity": "%s ismeretlen városokból",
+        "WithUnknownRegion": "%s ismeretlen régiókból",
+        "WorldWide": "Világszerte",
         "map": "térkép"
     }
 }

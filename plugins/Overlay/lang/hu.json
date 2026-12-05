@@ -1,5 +1,22 @@
 {
     "Overlay": {
-        "Location": "Hely"
+        "Clicks": "%s kattintás",
+        "ClicksFromXLinks": "%1$s kattintás a(z) %2$s hivatkozás valamelyikére",
+        "Domain": "Tartomány",
+        "ErrorNoSiteUrls": "FIGYELMEZTETÉS: ehhez a webhelyhez nincs webhely-URL meghatározva a Matomóban. Emiatt a Rávetítés és más funkciók hibásan vagy szokatlanul működhetnek. A javításhoz adjon hozzá egy URL-címet e webhely beállításainál a Matomo adminisztrációs részében.",
+        "ErrorNotLoading": "A Rávetítés munkamenete még nem indult el.",
+        "ErrorNotLoadingDetails": "Lehet, hogy a jobb oldalon betöltött oldal nem tartalmazza a Matomo követőkódját. Ebben az esetben próbálja az oldalak jelentéséből egy másik oldalhoz elindítani a Rávetítést.",
+        "ErrorNotLoadingDetailsSSL": "Mivel HTTPS-en keresztül használja a Matomót, a legvalószínűbb ok az, hogy a webhelye nem támogatja az SSL-t. Próbálja HTTP-n keresztül használni a Matomót.",
+        "ErrorNotLoadingLink": "Kattintson ide további hibaelhárítási tippekért",
+        "Link": "Hivatkozás",
+        "Location": "Hely",
+        "NoData": "Ehhez az oldalhoz a kiválasztott időszakban nincs adat.",
+        "OneClick": "1 kattintás",
+        "OpenFullScreen": "Teljes képernyő (oldalsáv nélkül)",
+        "Overlay": "Rávetítés",
+        "PluginDescription": "Tekintse meg elemzési adatait közvetlenül a webhelyére vetítve. Láthatja, hányszor kattintottak a felhasználók az egyes hivatkozásokra. Megjegyzés: az engedélyezett Transitions bővítményt igényli.",
+        "RedirectUrlError": "A Rávetítést próbálja megnyitni a(z) „%1$s” URL-címhez. %2$s A Matomo beállításaiban megadott tartományok egyike sem egyezik meg a hivatkozáséval.",
+        "RedirectUrlErrorAdmin": "A tartományt további URL-címként adhatja hozzá a %1$sbeállításokban%2$s.",
+        "RedirectUrlErrorUser": "Kérje meg a rendszergazdát, hogy adja hozzá a tartományt további URL-címként."
     }
 }
