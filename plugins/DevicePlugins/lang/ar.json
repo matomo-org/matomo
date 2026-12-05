@@ -1,5 +1,11 @@
 {
     "DevicePlugins": {
-        "WidgetPlugins": "قائمة الإضافات"
+        "BrowserWithNoPluginsEnabled": "%1$s دون أي إضافات مفعّلة",
+        "BrowserWithPluginsEnabled": "%1$s مع الإضافات %2$s مفعّلة",
+        "ColumnPercentageVisitsDocumentation": "النسبة المئوية لإجمالي الزيارات التي اكتُشفت فيها الإضافة. قد تتضمن الزيارة إضافات متعددة. تُقرّب القيمة إلى الأسفل إلى أعداد صحيحة.",
+        "PluginDescription": "يعرض قائمة الإضافات المدعومة في متصفحات الزوار.",
+        "PluginDetectionDoesNotWorkInIE": "ملاحظة: لا يعمل اكتشاف الإضافات في إصدارات Internet Explorer الأقدم من 11. يستند هذا التقرير فقط إلى المتصفحات غير IE وإصدارات IE الأحدث.",
+        "WidgetPlugins": "قائمة الإضافات",
+        "WidgetPluginsDocumentation": "يعرض هذا التقرير إضافات المتصفح التي فعّلها زوارك. قد تكون هذه المعلومات مهمة لاختيار الطريقة المناسبة لتقديم محتواك."
     }
 }

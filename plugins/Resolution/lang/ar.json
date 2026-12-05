@@ -5,8 +5,14 @@
         "Configurations": "الإعدادات",
         "PluginDescription": "يوضّح كثافة شاشة زوارك.",
         "Resolutions": "الكثافات النقطية",
+        "ScreenResolutionDetectionDisabled": "اكتشاف دقة الشاشة معطّل",
+        "ScreenResolutionDetectionDisabledImpact": "لا تُجمع معلومات دقة الشاشة، ولا تتوفر تقارير دقة الشاشة ضمن <strong>الزوار &gt; الأجهزة</strong>.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "يجب تعطيل اكتشاف دقة الشاشة وتقرير دقة الشاشة.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "اكتشاف دقة الشاشة معطّل.<br><br>يقلل ذلك خطر التعرّف على الزوار استنادًا إلى إعدادات شاشاتهم.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "تقرير دقة الشاشة معطّل بموجب سياسة الامتثال.",
         "WidgetGlobalVisitors": "الإعدادات العامة للزوار",
         "WidgetGlobalVisitorsDocumentation": "يعرض هذا التقرير الإعدادات الأكثر شيوعاً لمجمل زوارك. يتضمن الإعداد نظام التشغيل، ونوع المتصفّح وكثافة الشاشة.",
-        "WidgetResolutions": "كثافات الشاشة النقطية"
+        "WidgetResolutions": "كثافات الشاشة النقطية",
+        "WidgetResolutionsDocumentation": "يعرض هذا التقرير قيم دقة الشاشة التي استخدمها زوارك عند عرض موقعك."
     }
 }
