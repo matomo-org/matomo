@@ -661,7 +661,7 @@ class QueueConsumer
 
         // For archives including today we look if there are existing usable archives (DONE_OK or DONE_INVALIDATED) that are recent enough
         $minDateTimeProcessedUTC = Date::now()->subSeconds(Rules::getPeriodArchiveTimeToLiveDefault($periodLabel));
-        $archiveIdAndVisits = ArchiveSelector::getArchiveIdAndVisits($params, $minDateTimeProcessedUTC, $includeInvalidated = false);
+        $archiveIdAndVisits = ArchiveSelector::getArchiveIdAndVisits($params, $minDateTimeProcessedUTC, $includeInvalidated = true);
         $idArchives = $archiveIdAndVisits['idArchives'];
         $tsArchived = $archiveIdAndVisits['tsArchived'];
 

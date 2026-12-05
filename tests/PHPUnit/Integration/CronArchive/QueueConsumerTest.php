@@ -1454,6 +1454,58 @@ class QueueConsumerTest extends IntegrationTestCase
         $this->assertEquals([true, '2020-04-04 23:58:20'], $result);
     }
 
+    /**
+     * @dataProvider getTestDataForUsableInvalidatedArchiveWithinPeriodTtl
+     */
+    public function testUsableArchiveExistsReturnsTrueIfInvalidatedArchiveIsWithinPeriodTtl(
+        string $periodLabel,
+        int $periodId,
+        string $date1,
+        string $date2
+    ) {
+        $this->setUpSiteAndTrackVisit();
+
+        Date::$now = strtotime('2020-04-05 12:00:00');
+        Config::getInstance()->General['time_before_' . $periodLabel . '_archive_considered_outdated'] = 86400;
+
+        $queueConsumer = new QueueConsumer(
+            StaticContainer::get(LoggerInterface::class),
+            new FixedSiteIds([1]),
+            3,
+            24,
+            new Model(),
+            new SegmentArchiving(),
+            new CronArchive(),
+            $this->makeTestArchiveFilter()
+        );
+
+        $invalidation = [
+            'idsite' => 1,
+            'period' => $periodId,
+            'date1' => $date1,
+            'date2' => $date2,
+            'name' => 'done',
+            'segment' => '',
+        ];
+
+        $tsArchived = Date::factory('now')->subSeconds(3600)->getDatetime();
+
+        $archiveTable = ArchiveTableCreator::getNumericTable(Date::factory($date1), true);
+        Db::query("INSERT INTO $archiveTable (idarchive, idsite, period, date1, date2, name, value, ts_archived) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
+            1, 1, $periodId, $date1, $date2, 'done', ArchiveWriter::DONE_INVALIDATED, $tsArchived,
+        ]);
+
+        $result = $queueConsumer->usableArchiveExists($invalidation);
+        $this->assertEquals([true, '2020-04-05 11:00:00'], $result);
+    }
+
+    public function getTestDataForUsableInvalidatedArchiveWithinPeriodTtl(): iterable
+    {
+        yield 'week' => ['week', Week::PERIOD_ID, '2020-03-30', '2020-04-05'];
+        yield 'month' => ['month', Month::PERIOD_ID, '2020-04-01', '2020-04-30'];
+        yield 'year' => ['year', Year::PERIOD_ID, '2020-01-01', '2020-12-31'];
+    }
+
     public function testUsableArchiveExistsReturnsTrueIfPeriodIncludesTodayAndExistingPluginArchiveIsRecent()
     {
         $this->setUpSiteAndTrackVisit();
