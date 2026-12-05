@@ -1,12 +1,21 @@
 {
     "DBStats": {
+        "DBSize": "משקל מסד הנתונים",
         "DataSize": "משקל מידע",
         "DatabaseUsage": "צריכת מסד נתונים",
+        "EstimatedSize": "משקל משוער",
         "IndexSize": "משקל מפתח (index)",
         "LearnMore": "בכדי ללמוד עוד אודות כיצד Matomo מעבדת מידע וכיצד לשפר את ביצועיה של Matomo עבור אתרים בעלי תעבורה בינונית עד גבוהה, מומלץ להציץ במדריך %s.",
         "MainDescription": "Matomo מאכסנת את כל המידע אודות ניתוח פעילות הרשת במסד נתונים. כרגע, טבלאות Matomo צורכות %s.",
+        "MetricDataByYear": "טבלאות מדדים לפי שנה",
+        "MetricTables": "טבלאות מדדים",
+        "OtherTables": "טבלאות אחרות",
+        "PluginDescription": "מספק דוחות מפורטים על צריכת מסד הנתונים MySQL. זמין לבעלי הרשאות משתמש-על תחת אבחון.",
+        "ReportDataByYear": "טבלאות דוחות לפי שנה",
+        "ReportTables": "טבלאות דוחות",
         "RowCount": "מספר שורות",
         "Table": "טבלה",
-        "TotalSize": "משקל כולל"
+        "TotalSize": "משקל כולל",
+        "TrackerTables": "טבלאות רכיב המעקב"
     }
 }

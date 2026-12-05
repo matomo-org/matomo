@@ -1,19 +1,25 @@
 {
     "VisitorInterest": {
-        "BetweenXYMinutes": "%1$s-%2$s דקות",
-        "BetweenXYSeconds": "%1$s-%2$s שניות",
+        "BetweenXYMinutes": "%1$s–%2$s דקות",
+        "BetweenXYSeconds": "%1$s–%2$s שניות",
         "ColumnPagesPerVisit": "עמודים לביקור",
+        "ColumnPercentageVisitsDocumentation": "אחוז הביקורים מתוך כלל הביקורים שבהם למבקרים היה מספר ביקורים כולל זה עד כה.",
         "ColumnVisitDuration": "משך ביקור",
         "Engagement": "מעורבות",
         "NPages": "%s עמודים",
         "OnePage": "עמוד 1",
+        "PluginDescription": "עניין המבקרים: מספר העמודים שנצפו, משך השהייה באתר, ימים מאז הביקור האחרון ועוד.",
         "VisitNum": "מספר ביקור",
         "VisitsByDaysSinceLast": "ביקורים לפי ימים מאז ביקור אחרון",
         "VisitsPerDuration": "ביקורים למשך ביקור",
         "VisitsPerNbOfPages": "ביקורים למספר עמודים",
         "WidgetLengths": "משך ביקורים",
+        "WidgetLengthsDocumentation": "מספר הביקורים שנמשכו פרק זמן כולל מסוים. בתחילה הדוח מוצג כענן תגים, שבו פרקי זמן נפוצים יותר מוצגים בגופן גדול יותר.",
         "WidgetPages": "עמודים לביקור",
+        "WidgetPagesDocumentation": "מספר הביקורים שכללו מספר מסוים של צפיות בדפים. בתחילה הדוח מוצג כענן תגים, שבו מספרי עמודים נפוצים יותר מוצגים בגופן גדול יותר.",
         "WidgetVisitsByDaysSinceLast": "ביקורים לפי ימים מאז ביקור אחרון",
+        "WidgetVisitsByDaysSinceLastDocumentation": "מספר הביקורים של מבקרים חוזרים שביקורם האחרון היה לפני מספר ימים מסוים.",
+        "WidgetVisitsByNumDocumentation": "מספר המבקרים שהגיעו לביקור ה-N שלהם. כלומר, סך המבקרים שביקרו באתר שלכם מספר מסוים של פעמים או יותר.",
         "visitsByVisitCount": "ביקורים לפי מספר ביקור"
     }
 }

@@ -1,1 +1,6 @@
-{}
+{
+    "LanguagesManager": {
+        "AboutPiwikTranslations": "על תרגומי Matomo",
+        "TranslationSearch": "חיפוש תרגומים"
+    }
+}
