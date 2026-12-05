@@ -1,5 +1,6 @@
 {
     "LanguagesManager": {
-        "AboutPiwikTranslations": "เกี่ยวกับการแปล Matomo"
+        "AboutPiwikTranslations": "เกี่ยวกับการแปล Matomo",
+        "TranslationSearch": "ค้นหาคำแปล"
     }
 }
