@@ -870,12 +870,6 @@ parameters:
 			path: core/Plugin/Report.php
 
 		-
-			message: '#^Property Piwik\\Plugin\\Report\:\:\$dimension \(Piwik\\Columns\\Dimension\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/Plugin/Report.php
-
-		-
 			message: '#^Call to function is_string\(\) with non\-falsy\-string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -3068,12 +3062,6 @@ parameters:
 		-
 			message: '#^Call to Piwik\\Plugin\\Report\:\:init\(\) on a separate line has no effect\.$#'
 			identifier: staticMethod.resultUnused
-			count: 1
-			path: plugins/PagePerformance/Reports/Get.php
-
-		-
-			message: '#^Property Piwik\\Plugin\\Report\:\:\$dimension \(Piwik\\Columns\\Dimension\) does not accept null\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: plugins/PagePerformance/Reports/Get.php
 

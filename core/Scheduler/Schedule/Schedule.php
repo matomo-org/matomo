@@ -117,7 +117,11 @@ abstract class Schedule
      * given timezone. This is useful for instance in case you want to make sure a task runs at midnight in a website's
      * timezone.
      *
-     * @param string $timezone
+     * Only daily, weekly and monthly schedules apply it, using the full hours of the timezone's offset on 1 January,
+     * so daylight saving time and 30 or 45 minute offsets are not taken into account.
+     *
+     * @param string $timezone The timezone identifier, eg 'Europe/Berlin'.
+     * @api
      */
     public function setTimezone($timezone)
     {
