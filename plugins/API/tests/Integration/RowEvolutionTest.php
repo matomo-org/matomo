@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\API\tests\Integration;
 
+use Piwik\API\Request;
 use Piwik\DataTable;
 use Piwik\Plugins\API\RowEvolution;
 use Piwik\Tests\Framework\Fixture;
@@ -40,6 +41,111 @@ class RowEvolutionTest extends IntegrationTestCase
         $rowEvolution = new RowEvolution();
         $table = $rowEvolution->getRowEvolution(1, 'day', 'last7', 'Actions', 'getPageUrls');
         $this->assertNotEmpty($table);
+    }
+
+    public function testGetRowEvolutionReturnsTheRowOfEveryPeriodForANestedLabel(): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $rowEvolution = new RowEvolution();
+        $result = $rowEvolution->getRowEvolution(1, 'day', '2014-01-02,2014-01-06', 'Actions', 'getPageUrls', 'dir>%2Fpage');
+
+        $this->assertSame(
+            ['2014-01-02' => 1, '2014-01-03' => 2, '2014-01-04' => 3, '2014-01-05' => 0, '2014-01-06' => 5],
+            $this->getHitsPerPeriod($result['reportData'])
+        );
+    }
+
+    public function testGetRowEvolutionReturnsTheRowsOfEveryPeriodForSeveralLabels(): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $rowEvolution = new RowEvolution();
+        $result = $rowEvolution->getRowEvolution(1, 'day', '2014-01-02,2014-01-06', 'Actions', 'getPageUrls', ['dir>%2Fpage', '%2Fother']);
+
+        $this->assertSame(
+            ['2014-01-02' => [1, 1], '2014-01-03' => [2, 1], '2014-01-04' => [3, 1], '2014-01-05' => [0, 0], '2014-01-06' => [5, 1]],
+            $this->getHitsPerPeriod($result['reportData'], ['nb_hits_0', 'nb_hits_1'])
+        );
+    }
+
+    public function testGetRowEvolutionDoesNotKeepTheFullReportsInMemory(): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $manager = DataTable\Manager::getInstance();
+        $lastTableIdBefore = $manager->getMostRecentTableId();
+
+        $rowEvolution = new RowEvolution();
+        $rowEvolution->getRowEvolution(1, 'day', '2014-01-02,2014-01-06', 'Actions', 'getPageUrls', 'dir>%2Fpage');
+
+        // every day has at least two pages, so a table with more than one row is a full report
+        for ($idTable = $lastTableIdBefore + 1; $idTable <= $manager->getMostRecentTableId(); $idTable++) {
+            if (isset($manager[$idTable])) {
+                $this->assertLessThanOrEqual(1, $manager[$idTable]->getRowsCount());
+            }
+        }
+    }
+
+    public function testGetRowEvolutionComparesEveryPeriodWithItsOwnComparedPeriod(): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $result = Request::processRequest('API.getRowEvolution', [
+            'idSite' => 1,
+            'period' => 'day',
+            'date' => '2014-01-02,2014-01-04',
+            'apiModule' => 'Actions',
+            'apiAction' => 'getPageTitles',
+            'label' => 'page',
+            'labelSeries' => '1',
+            'compare' => '1',
+            'compareDates' => ['2014-01-04,2014-01-06'],
+            'comparePeriods' => ['day'],
+        ]);
+
+        // the row of the compared series: 2014-01-04, 2014-01-05 and 2014-01-06
+        $this->assertSame(
+            ['2014-01-02' => 3, '2014-01-03' => 0, '2014-01-04' => 5],
+            $this->getHitsPerPeriod($result['reportData'])
+        );
+    }
+
+    private function trackPageviewsOnConsecutiveDays(): void
+    {
+        Fixture::createSuperUser();
+        $tracker = Fixture::getTracker(1, '2014-01-02 10:00:00');
+
+        // no visit on 2014-01-05
+        foreach (['2014-01-02' => 1, '2014-01-03' => 2, '2014-01-04' => 3, '2014-01-06' => 5] as $day => $hits) {
+            $tracker->setForceVisitDateTime($day . ' 10:00:00');
+            $tracker->setUrl('http://example.org/other');
+            Fixture::checkResponse($tracker->doTrackPageView('other'));
+
+            for ($hit = 0; $hit < $hits; $hit++) {
+                $tracker->setForceVisitDateTime($day . ' 10:0' . ($hit + 1) . ':00');
+                $tracker->setUrl('http://example.org/dir/page');
+                Fixture::checkResponse($tracker->doTrackPageView('page'));
+            }
+        }
+    }
+
+    /**
+     * @param string[] $columns
+     * @return array<string, int|int[]>
+     */
+    private function getHitsPerPeriod(DataTable\Map $reportData, array $columns = ['nb_hits']): array
+    {
+        $hits = [];
+        foreach ($reportData->getDataTables() as $date => $table) {
+            $row = $table->getFirstRow();
+            $values = array_map(static function (string $column) use ($row): int {
+                return $row ? (int) $row->getColumn($column) : 0;
+            }, $columns);
+            $hits[$date] = count($values) === 1 ? $values[0] : $values;
+        }
+
+        return $hits;
     }
 
     /**
