@@ -10,6 +10,7 @@
 namespace Piwik\Tests\Integration\Plugin;
 
 use Piwik\Columns\Dimension;
+use Piwik\Columns\MetricsList;
 use Piwik\DataTable;
 use Piwik\Metrics\Formatter;
 use Piwik\Plugin\ComputedMetric;
@@ -118,6 +119,28 @@ class ComputedMetricTest extends IntegrationTestCase
 
         $metric = $this->makeMetric('bounce_count', 'nb_visits', ComputedMetric::AGGREGATION_RATE);
         $this->assertSame('The ratio of "Actions In Visit" out of all "Visits".', $metric->getDocumentation());
+    }
+
+    public function testGetDocumentationForRateOfNotArchivedMetric()
+    {
+        $this->assertInstanceOf(ComputedMetric::class, MetricsList::get()->getMetric('bounce_rate'));
+
+        $metric = $this->makeMetric('bounce_count', 'bounce_rate', ComputedMetric::AGGREGATION_RATE);
+        $this->assertSame('The ratio of "Actions In Visit" out of all "Bounce Rate".', $metric->getDocumentation());
+    }
+
+    public function testGetDocumentationForRateOfUnknownMetric()
+    {
+        $metric = $this->makeMetric('bounce_count', 'nb_unknown_metric', ComputedMetric::AGGREGATION_RATE);
+        $this->assertSame('The percentage of "Actions In Visit".', $metric->getDocumentation());
+    }
+
+    public function testGetSemanticTypeForAverageOfNotArchivedMetric()
+    {
+        $this->assertInstanceOf(ComputedMetric::class, MetricsList::get()->getMetric('bounce_rate'));
+
+        $metric = $this->makeMetric('bounce_rate', 'nb_visits', ComputedMetric::AGGREGATION_AVG);
+        $this->assertSame(Dimension::TYPE_NUMBER, $metric->getSemanticType());
     }
 
     public function testGetDependentMetrics()
