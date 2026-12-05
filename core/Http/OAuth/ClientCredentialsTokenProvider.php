@@ -14,6 +14,7 @@ namespace Piwik\Http\OAuth;
 use Matomo\Cache\Lazy;
 use Piwik\Date;
 use Piwik\Http;
+use Piwik\Http\EgressBlockedException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -223,17 +224,31 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
         #[\SensitiveParameter]
         array $requestBody
     ): array {
-        return Http::sendHttpRequestBy(
-            Http::getTransportMethod(),
-            $tokenUrl,
-            self::TIMEOUT_IN_SECONDS,
-            getExtendedInfo: true,
-            httpMethod: 'POST',
-            requestBody: $requestBody,
-            additionalHeaders: ['Accept: application/json'],
-            // the request carries the client secret, which must never be sent on to another URL
-            followRedirects: false
-        );
+        try {
+            return Http::sendHttpRequestBy(
+                Http::getTransportMethod(),
+                $tokenUrl,
+                self::TIMEOUT_IN_SECONDS,
+                getExtendedInfo: true,
+                httpMethod: 'POST',
+                requestBody: $requestBody,
+                additionalHeaders: ['Accept: application/json'],
+                // the token URL is entered in the settings, so it is requested like the other URLs entered there
+                validateEgressIp: true,
+                // the request carries the client secret, which must never be sent on to another URL
+                followRedirects: false
+            );
+        } catch (EgressBlockedException $e) {
+            // the reason alone does not tell the administrator which setting allows the token URL
+            throw new \Exception(
+                $e->getMessage() . ' The token URL is requested with curl and never through a proxy: when a proxy is'
+                . ' configured, add the host of the token URL to exclude in the [proxy] section of the config file.'
+                . ' The token URL has to be on a public address, unless its range is listed in allowed_private_egress_ranges'
+                . ' in the [General] section of the config file.',
+                0,
+                $e
+            );
+        }
     }
 
     /**
