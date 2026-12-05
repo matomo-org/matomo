@@ -27,7 +27,7 @@ class UrlLike extends BaseValidator
     public function validate($value)
     {
         if (!UrlHelper::isLookLikeUrl($value)) {
-            throw new Exception(Piwik::translate('ValidatorErrorNotUrlLike', $value));
+            throw new Exception(Piwik::translate('General_ValidatorErrorNotUrlLike', $value));
         }
     }
 }
