@@ -32,6 +32,7 @@
         "NoMoreVisits": "這就是這位訪客的所有訪問紀錄。",
         "OnClickPause": "%s 執行中…點擊即可暫停。",
         "OnClickStart": "%s 已停止。點擊即可啟動。",
+        "OnlyConsentedVisitsShown": "由於這個網站的法規遵循政策停用了訪客紀錄，因此只會顯示已給予同意之訪客的訪問。",
         "PageRefreshed": "此網頁連續被瀏覽／重新整理的次數。",
         "PluginDescription": "提供即時的訪客紀錄，讓你可以在即時展示板小工具中觀看訪客動態，也可以瀏覽任何指定使用者的訪客資料。",
         "PreviousVisitor": "上一位訪客",
