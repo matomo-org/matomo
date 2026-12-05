@@ -2502,17 +2502,15 @@ if (typeof window.Matomo !== 'object') {
                 // consent only to lift the restrictions that exemption imposes
                 configRestrictedDataConsentRequired = false,
 
-                // the URL whose campaign went undetected only because consent had not been
-                // given yet, so the request that first carries the consent may detect it then.
-                // The URL and not a flag, because the guards that decided to look again were
-                // applied to this URL: the page may set another one before the consent arrives,
-                // and the detection must not be re-run against a URL it never approved.
+                // the URL whose campaign waits for consent or, where cookies are withheld, goes
+                // with the requests after it; and the last time this tracker built a request
                 campaignWithheldOnUrl = '',
+                campaignWithheldSeenAt = 0,
 
-                // whether this tracker wrote the shared mtm_consent cookie itself, so that
-                // withdrawing consent may delete it even where cookies are now withheld. One
-                // this tracker never wrote belongs to another on the same host, and a site that
-                // never recorded that answer does not get to take it away.
+                // whether withdrawing consent may delete the shared mtm_consent cookie even where
+                // cookies are now withheld: this tracker wrote it, or mtm_measurement_consent,
+                // written beside it, is still on the device. An mtm_consent written alone, by a
+                // requireConsent() site on the same host, is left alone.
                 wroteConsentCookie = false,
 
                 // whether consent to being measured came from its cookie, which is the only form
@@ -2570,10 +2568,10 @@ if (typeof window.Matomo !== 'object') {
             configHasConsent = !getCookie(CONSENT_REMOVED_COOKIE_NAME);
 
             /*
-             * Whether a cookie is on the device, whatever the tracker's cookie posture. Reading
-             * it this way only ever takes a consent away: a cookie that is gone is gone for every
-             * tracker on the host, while one that is present is not acted on here. getCookie()
-             * answers about what this tracker may use, which is a different question.
+             * Whether a cookie is on the device, whatever the tracker's cookie posture. It is
+             * only used to take a consent away: to see that a consent cookie has gone, or to
+             * delete one that is still there. getCookie() answers about what this tracker may
+             * use, which is a different question.
              */
             function isCookieOnDevice(cookieName) {
                 return new RegExp('(^|;)[ ]*' + cookieName + '=').test(documentAlias.cookie);
@@ -2587,9 +2585,8 @@ if (typeof window.Matomo !== 'object') {
                 // withheld, or it is read back as consent the next time they are enabled. Only a
                 // deletion is let through, and only on a site measuring under an exemption:
                 // writing one while cookies are off would record an answer such a site cannot
-                // keep. mtm_consent is shared with every other tracker on the host, so only the
-                // one this tracker wrote itself may go; one it never wrote is another site's
-                // answer and is left where it is.
+                // keep. mtm_consent is shared with every other tracker on the host, so it only
+                // goes when wroteConsentCookie says this site wrote it.
                 var isWithdrawalOfConsent = configRestrictedDataConsentRequired
                     && value === ''
                     && msToExpire < 0
@@ -4191,6 +4188,15 @@ if (typeof window.Matomo !== 'object') {
                 return [name, keyword, hasCampaign];
             }
 
+            // whether the referrer detection would take a campaign from this URL
+            function mayTakeCampaignFrom(url, hasEarlierCampaign) {
+                return !hasIgnoreReferrerParameter(url)
+                    && (!configConversionAttributionFirstReferrer || !hasEarlierCampaign)
+                    && !shouldIgnoreCampaignForReferrer(configReferrerUrl)
+                    && !shouldIgnoreCampaignAttributionForSource(url)
+                    && readCampaignFromUrl(url)[2];
+            }
+
             function detectReferrerAttribution() {
                 var now = new Date(),
                     nowTs = Math.round(now.getTime() / 1000),
@@ -4223,25 +4229,22 @@ if (typeof window.Matomo !== 'object') {
 
                 mayDetectCampaign = configEnableCampaignParameters || configConsentRequired || hasGivenConsent();
 
-                // A campaign is withheld from a request without consent. When the visitor
-                // consents on the page they arrived on, the session cookie already exists, so the
-                // first request with the consent detects the campaign again for the attribution
-                // cookie.
-                // A new session is a new arrival, so a URL armed in an earlier one is not its
-                // own: without this the campaign of one visit is credited to the next, and the
-                // referrer it stores is dated from the later consent. The session cookie cannot
-                // be read while cookies are withheld, and a site tracking without them has no
-                // session to start over, so the question is only asked where it can be answered.
-                if (!cookieSessionValue && !configCookiesDisabled) {
+                // Once consent is given, the campaign is detected again from the kept URL, even
+                // if a single-page app has moved on. After the session timeout without a request
+                // from this tracker the visit may be over, so the kept URL is dropped. The
+                // session cookie can't tell this: it may be withheld, or kept alive by another tab.
+                if (configSessionCookieTimeout > 0 && now.getTime() - campaignWithheldSeenAt > configSessionCookieTimeout) {
                     campaignWithheldOnUrl = '';
                 }
+                campaignWithheldSeenAt = now.getTime();
 
                 redetectForConsent = campaignWithheldOnUrl !== '' && mayDetectCampaign;
 
-                // The campaign the consent unlocks is the one the visitor arrived with, so it is
-                // read from the URL whose rules armed the re-run rather than from wherever the
-                // page has moved to since. A single-page app routes on while the banner is still
-                // up, and reading the new URL would find no campaign and drop the arrival's.
+                // with cookies off, a campaign on the current URL is a newer arrival than the kept one
+                if (redetectForConsent && configCookiesDisabled && mayTakeCampaignFrom(currentUrl, true)) {
+                    campaignWithheldOnUrl = currentUrl;
+                }
+
                 campaignUrl = redetectForConsent ? campaignWithheldOnUrl : currentUrl;
 
                 if (!hasIgnoreReferrerParameter(campaignUrl) && (!cookieSessionValue || redetectForConsent)) {
@@ -4308,22 +4311,29 @@ if (typeof window.Matomo !== 'object') {
                 }
 
                 if (redetectForConsent) {
-                    campaignWithheldOnUrl = '';
+                    // kept while cookies are withheld, so the cookie consent can still store it
+                    if (!configCookiesDisabled) {
+                        campaignWithheldOnUrl = '';
+                    }
                 } else if (
                     !cookieSessionValue
                     && !mayDetectCampaign
                     && configRestrictedDataConsentRequired
-                    && !hasIgnoreReferrerParameter(currentUrl)
-                    && (!configConversionAttributionFirstReferrer || !campaignNameDetected.length)
-                    && !shouldIgnoreCampaignForReferrer(configReferrerUrl)
-                    && !shouldIgnoreCampaignAttributionForSource(currentUrl)
-                    && readCampaignFromUrl(currentUrl)[2]
+                    && mayTakeCampaignFrom(currentUrl, campaignNameDetected.length || campaignWithheldOnUrl !== '')
                 ) {
                     // only a site that asked for consent under an exemption looks again later,
                     // and only where this arrival carries a campaign the detection above would
                     // actually have taken: re-running the block for an arrival without one, or
                     // with one from a source that is ignored anyway, would rewrite the
                     // attribution cookie and date the referrer it holds from the consent
+                    campaignWithheldOnUrl = currentUrl;
+                } else if (
+                    configCookiesDisabled
+                    && configRestrictedDataConsentRequired
+                    && !configEnableCampaignParameters
+                    && hasCampaignInUrl
+                ) {
+                    // consent came first: keep the arrival too, for a later route change or cookie consent
                     campaignWithheldOnUrl = currentUrl;
                 }
 
@@ -6804,13 +6814,18 @@ if (typeof window.Matomo !== 'object') {
              * consent is readable.
              *
              * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
-             * views - when the visitor consents. Consenting on the page the visitor arrived on
-             * fills in the campaign that page carried, as long as the tracker is still on that
-             * URL: setCustomUrl() moves it on, and the campaign is then left out rather than
-             * re-read from a URL the arrival's rules were never applied to. Reloading the page
-             * before consenting does not fill it in either, because the visit has already begun
-             * by then, which is what a site withholding campaign parameters saw before this call
-             * existed as well.
+             * views - when the visitor consents. On a site that also calls
+             * `disableCampaignParameters()`, consenting fills in the campaign of the URL the page
+             * load arrived on, even after setCustomUrl(). Once this page has sent nothing for
+             * longer than the session timeout, even while another tab kept the visit going, at
+             * most a campaign in the current URL is taken. Where cookies are on, a later page
+             * load of the same visit is not an arrival, so consenting there does not fill in the
+             * campaign of the first one. Where cookies are withheld, the campaign taken on
+             * consent goes with the requests that follow, as the attribution cookie does on a
+             * site with cookies. It is the campaign of the last URL tracked before consent that
+             * had one, or of the first with first-referrer attribution. It is dropped once this
+             * page has sent nothing for longer than the session timeout, and a newer campaign
+             * replaces it unless first-referrer attribution is on.
              *
              * @returns {boolean} whether consent is still being waited on. A site tracking
              *                    without cookies cannot read a remembered consent, so it is told
@@ -7912,7 +7927,9 @@ if (typeof window.Matomo !== 'object') {
                 // Where the site's cookie settings stop it being written, the consent was still
                 // reported and has to keep being reported for this page view - reading the
                 // missing cookie as a withdrawal would silently drop a consent nobody withdrew.
-                configMeasurementConsentRemembered = !!getCookie(MEASUREMENT_CONSENT_COOKIE_NAME);
+                // Where cookies are withheld, the cookie found is one an earlier page wrote, and
+                // it is not renewed here: the consent then ends when that cookie expires.
+                configMeasurementConsentRemembered = isCookieOnDevice(MEASUREMENT_CONSENT_COOKIE_NAME);
             };
 
             /**
@@ -7986,6 +8003,10 @@ if (typeof window.Matomo !== 'object') {
                 }
 
                 configConsentGiven = false;
+                // as in forgetConsentGiven(), so mtm_consent also goes where cookies are withheld
+                if (isCookieOnDevice(MEASUREMENT_CONSENT_COOKIE_NAME)) {
+                    wroteConsentCookie = true;
+                }
                 deleteCookie(CONSENT_COOKIE_NAME, configCookiePath, configCookieDomain);
                 deleteCookie(MEASUREMENT_CONSENT_COOKIE_NAME, configCookiePath, configCookieDomain);
                 setCookie(CONSENT_REMOVED_COOKIE_NAME, new Date().getTime(), hoursToExpire, configCookiePath, configCookieDomain, configCookieIsSecure, configCookieSameSite);
