@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "tiempo medio de generación",
         "AverageVisitDuration": "duración media de la visita",
+        "ColumnNbUniqVisitorsEstimated": "Visitantes únicos (estimados)",
+        "ColumnNbUsersEstimated": "Usuarios (estimados)",
         "GenerateQueries": "%s consultas ejecutadas",
         "GenerateTime": "%s segundos para generar la página",
         "MaxNbActions": "cantidad máxima de acciones en una visita",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "enlaces de salida únicos",
         "NbUniquePageviewsDescription": "páginas vistas únicas",
         "NbUniqueVisitors": "visitantes únicos",
+        "NbUniqueVisitorsEstimated": "visitantes únicos (estimados)",
         "NbUsersDescription": "usuarios",
+        "NbUsersEstimatedDescription": "usuarios (estimados)",
         "NbVisitsBounced": "visitas que han rebotado (salieron del sitio después de haber visto una sola página)",
         "NbVisitsDescription": "visitas",
         "PluginDescription": "Informes generales de análisis de la métricas: visitas, visitantes únicos, número de acciones, tasa de rebote, etc.",
