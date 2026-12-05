@@ -68,7 +68,7 @@
         "ReportUnsubscribe": "退订报告",
         "ReportUpdated": "报告已更新",
         "ReportWillBeSentAt": "报告将在您本地时区的所选时间发送。",
-        "ReportsIncluded": "包括统计",
+        "ReportsIncluded": "选择要包含的报表",
         "ReportsIncludedHelp": "请至少选择一个报告包含在此定时报告中。",
         "ScheduleReportPeriodHelp": "此报告涵盖的数据时间段。默认情况下与报告发送计划相同，因此如果报告每周发送一次，它将包含上一周的信息。",
         "ScheduleReportPeriodHelp2": "不过，如果您想查看不同的信息并保留报告发送计划，可以更改此设置。例如，如果报告发送计划为每周一次，而报告时间段为“日”，您将每周收到前一天的信息。",

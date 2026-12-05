@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s-%2$s 分",
         "BetweenXYSeconds": "%1$s-%2$s 秒",
         "ColumnPagesPerVisit": "每次访问浏览的页面数",
+        "ColumnPercentageVisitsDocumentation": "截至当前累计访问次数为此数值的访客所产生的访问，占总访问次数的百分比。",
         "ColumnVisitDuration": "访问停留时间",
         "Engagement": "忠诚度",
         "NPages": "%s 页",
@@ -13,12 +14,12 @@
         "VisitsPerDuration": "基于停留时间段的访问次数",
         "VisitsPerNbOfPages": "基于浏览页面数的访问次数",
         "WidgetLengths": "访问停留时间",
-        "WidgetLengthsDocumentation": "本报表显示某停留时间段的访客量。报表默认以标签云形式显示，常见的停留时间段用较大的字体显示。",
+        "WidgetLengthsDocumentation": "具有某个总停留时间的访问次数。报表最初以标签云形式显示，较常见的停留时间使用较大的字体。",
         "WidgetPages": "單次訪問瀏覽網頁數",
-        "WidgetPagesDocumentation": "本报表显示查看了某个数量的页面的访客数。报表默认以标签云形式显示，常见的页面数量用较大的字体显示。",
+        "WidgetPagesDocumentation": "包含某个页面浏览次数的访问次数。报表最初以标签云形式显示，较常见的页面数量使用较大的字体。",
         "WidgetVisitsByDaysSinceLast": "訪問間隔時間",
-        "WidgetVisitsByDaysSinceLastDocumentation": "本报表显示距离上次访问特定天数的访客量。",
-        "WidgetVisitsByNumDocumentation": "本报表显示第N次访问的访客量。",
-        "visitsByVisitCount": "基于访问次数的统计"
+        "WidgetVisitsByDaysSinceLastDocumentation": "上次访问距今特定天数的回访访客所产生的访问次数。",
+        "WidgetVisitsByNumDocumentation": "达到第 N 次访问的访客数，即访问您网站特定次数或更多次的访客总数。",
+        "visitsByVisitCount": "按访问次数统计的访问"
     }
 }
