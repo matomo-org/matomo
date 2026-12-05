@@ -1280,6 +1280,27 @@ class SegmentTest extends IntegrationTestCase
         $this->assertEquals($this->removeExtraWhiteSpaces($expected), $this->removeExtraWhiteSpaces($query));
     }
 
+    public function testNegatedPageUrlUsesVisitSiteDateIndexOnlyForBoundedSingleSite()
+    {
+        $start = Date::factory('2020-02-02 12:00:00');
+        $end = Date::factory('2020-02-05 09:00:00');
+        $segment = new Segment('pageUrl!@excluded', [1], $start, $end);
+        $query = $segment->getSelectQuery('log_visit.idvisit', 'log_visit');
+
+        $this->assertMatchesRegularExpression(
+            '/NOT IN\s*\(\s*SELECT\s+log_visit\.idvisit\s+FROM\s+\w+ AS log_visit FORCE INDEX \(index_idsite_datetime\)/',
+            $query['sql']
+        );
+        $this->assertSame([1, '2020-02-02 12:00:00', '2020-02-05 09:00:00', '%excluded%'], $query['bind']);
+
+        foreach ([[[1], null], [[1, 5], $end], [[], $end]] as [$sites, $endDate]) {
+            $segment = new Segment('pageUrl!@excluded', $sites, $start, $endDate);
+            $query = $segment->getSelectQuery('log_visit.idvisit', 'log_visit');
+            $this->assertStringContainsString('NOT IN (', $query['sql']);
+            $this->assertStringNotContainsString('FORCE INDEX', $query['sql']);
+        }
+    }
+
     public function testGetSelectQueryWhenJoinConversionOnLogLinkVisitActionSegmentUsesPageUrl()
     {
         $this->insertPageUrlAsAction('example.com/anypage');
