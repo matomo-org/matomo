@@ -7218,6 +7218,32 @@ if ($mysql) {
         strictEqual(-1, r4.indexOf('_rcn=spa'), 'the kept arrival campaign was sent after a newer one');
     });
 
+    // catches a site without cookies giving the kept arrival campaign up for a campaign the
+    // tracker ignores: the campaign would then be lost for the rest of the page
+    test("Test API - without cookies, a campaign the tracker ignores does not replace the kept one", function() {
+        var tracker = Piwik.getTracker();
+        var requests = collectRequests(tracker);
+        tracker.disableBrowserFeatureDetection();
+        tracker.disableCookies();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCustomUrl('http://localhost.localdomain/?mtm_campaign=spa');
+
+        tracker.trackRequest('myFoo=arrival');
+
+        tracker.setConsentGiven();
+        tracker.setCustomUrl('http://localhost.localdomain/r3?utm_source=chatgpt.com&utm_campaign=ai');
+        tracker.trackRequest('myFoo=r3');
+        tracker.setCustomUrl('http://localhost.localdomain/r4?mtm_campaign=x&ignore_referrer=1');
+        tracker.trackRequest('myFoo=r4');
+        tracker.setCustomUrl('http://localhost.localdomain/r5');
+        tracker.trackRequest('myFoo=r5');
+
+        ok(findRequest(requests, 'r3').indexOf('_rcn=spa') !== -1, 'a campaign from an ignored source replaced the kept one');
+        ok(findRequest(requests, 'r4').indexOf('_rcn=spa') !== -1, 'a campaign on a URL with ignore_referrer replaced the kept one');
+        ok(findRequest(requests, 'r5').indexOf('_rcn=spa') !== -1, 'the kept campaign was lost after an ignored one');
+    });
+
     // catches first-referrer attribution without cookies giving the kept arrival up for a
     // later campaign seen before consent
     test("Test API - without cookies, first-referrer attribution keeps the arrival campaign", function() {
@@ -7306,6 +7332,28 @@ if ($mysql) {
 
         strictEqual(false, /mtm_consent=/.test(document.cookie), 'the opt-out left mtm_consent behind');
         strictEqual(false, /mtm_measurement_consent=/.test(document.cookie), 'the opt-out left mtm_measurement_consent behind');
+
+        laterPage.forgetUserOptOut();
+        deleteCookies();
+    });
+
+    // catches optUserOut() with cookies withheld deleting an mtm_consent another tracker on the
+    // host wrote alone: only a consent this site wrote may go
+    test("Test API - an opt-out with cookies withheld leaves a consent cookie written alone", function() {
+        deleteCookies();
+
+        var requiringConsent = Piwik.getTracker();
+        requiringConsent.rememberConsentGiven();
+
+        ok(/mtm_consent=/.test(document.cookie), 'the consent was not remembered');
+
+        var laterPage = Piwik.getTracker();
+        laterPage.disableBrowserFeatureDetection();
+        laterPage.requireCookieConsent();
+        laterPage.requireConsentForRestrictedData();
+        laterPage.optUserOut();
+
+        ok(/mtm_consent=/.test(document.cookie), 'the opt-out deleted a consent cookie this site never wrote');
 
         laterPage.forgetUserOptOut();
         deleteCookies();

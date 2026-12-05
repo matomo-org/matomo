@@ -6814,8 +6814,9 @@ if (typeof window.Matomo !== 'object') {
              * consent is readable.
              *
              * Call `setConsentGiven()` - or `rememberConsentGiven()` to carry it to later page
-             * views - when the visitor consents. Consenting fills in the campaign of the URL the
-             * page load arrived on, even after setCustomUrl(). Once this page has sent nothing for
+             * views - when the visitor consents. On a site that also calls
+             * `disableCampaignParameters()`, consenting fills in the campaign of the URL the page
+             * load arrived on, even after setCustomUrl(). Once this page has sent nothing for
              * longer than the session timeout, even while another tab kept the visit going, at
              * most a campaign in the current URL is taken. Where cookies are on, a later page
              * load of the same visit is not an arrival, so consenting there does not fill in the
