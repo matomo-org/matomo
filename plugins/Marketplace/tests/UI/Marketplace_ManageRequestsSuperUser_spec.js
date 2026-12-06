@@ -135,8 +135,10 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     // the admin menu still shows at this width, leaving the table less room than the side-by-side layout needs
     await page.webpage.setViewport({ width: 1000, height: 768 });
     try {
-      // the runner's own reset to 1350 is not awaited, and the page can report the old width just after setViewport
-      await page.waitForFunction(() => window.innerWidth === 1000);
+      // loaded afresh at this width rather than only resized: on CI, Chrome can keep the admin content at its
+      // earlier 1350px width after a resize, which leaves the table too wide to stack
+      await page.goto(manageRequestsUrl);
+      await page.waitForSelector('.manageRequestsSuperUser__row', { visible: true });
       const layout = await page.evaluate(() => {
         const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
         return {
@@ -146,88 +148,14 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
         };
       });
 
-      const diag = await page.evaluate(() => {
-        const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
-        const list = document.querySelector('.manageRequestsSuperUser__actionList');
-        const cs = getComputedStyle(scroll);
-        let containerRules = 0;
-        for (const sheet of document.styleSheets) {
-          try { for (const r of sheet.cssRules) { if (r.cssText && r.cssText.indexOf('@container manageRequestsTable') === 0) { containerRules++; } } } catch (e) {}
-        }
-        const chain = [];
-        for (let el = scroll; el && el !== document.body; el = el.parentElement) {
-          chain.push(`${el.tagName}.${String(el.className).split(' ').join('.')} w=${Math.round(el.getBoundingClientRect().width)} d=${getComputedStyle(el).display}`);
-        }
-        const pageWrapWidth = document.querySelector('.pageWrap').getBoundingClientRect().width;
-        const wide = [];
-        for (const el of document.querySelectorAll('.admin *')) {
-          const w = el.getBoundingClientRect().width;
-          if (w > pageWrapWidth && wide.length < 15) {
-            wide.push(`${el.tagName}.${String(el.className).split(' ').join('.')} w=${Math.round(w)} text=${(el.textContent || '').trim().slice(0, 60)}`);
-          }
-        }
-        return {
-          wide, date: new Date().toString(),
-          innerWidth: window.innerWidth, docScrollWidth: document.documentElement.scrollWidth,
-          scrollWidth: scroll.getBoundingClientRect().width, containerType: cs.containerType, containerName: cs.containerName,
-          containerRules, table: list.closest('table').className, chain,
-        };
-      });
-      console.log('DIAG ' + JSON.stringify(diag));
-      const diag2 = await page.evaluate(() => {
-        const admin = document.querySelector('.admin');
-        const w = (el) => Math.round(el.getBoundingClientRect().width);
-        const flex = () => getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList')).flexDirection;
-        const sized = (el, value) => {
-          const old = el.style.width;
-          el.style.width = value;
-          const result = w(el);
-          el.style.width = old;
-          return result;
-        };
-        const before = { admin: w(admin), flex: flex() };
-        const adminMin = sized(admin, 'min-content');
-        const adminMax = sized(admin, 'max-content');
-        const mins = [];
-        const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
-        for (const el of admin.querySelectorAll('*')) {
-          if (scroll.contains(el) && el !== scroll) {
-            continue;
-          }
-          mins.push({ el: `${el.tagName}.${String(el.className).split(' ').join('.')}`, min: sized(el, 'min-content'), ws: getComputedStyle(el).whiteSpace, text: (el.textContent || '').trim().slice(0, 40) });
-        }
-        mins.sort((a, b) => b.min - a.min);
-        admin.style.display = 'none';
-        void admin.offsetWidth;
-        admin.style.display = '';
-        const afterReflow = { admin: w(admin), flex: flex(), docScrollWidth: document.documentElement.scrollWidth };
-        return { before, adminMin, adminMax, topMins: mins.slice(0, 8), afterReflow };
-      });
-      console.log('DIAG2 ' + JSON.stringify(diag2));
-      const fresh = await page.webpage.browserContext().newPage();
-      try {
-        await fresh.setViewport({ width: 1000, height: 768 });
-        await fresh.goto(page.webpage.url(), { waitUntil: 'networkidle0' });
-        await fresh.waitForSelector('.manageRequestsSuperUser__actionList');
-        const freshLayout = await fresh.evaluate(() => ({
-          innerWidth: window.innerWidth,
-          admin: Math.round(document.querySelector('.admin').getBoundingClientRect().width),
-          scroll: Math.round(document.querySelector('.manageRequestsSuperUser__tableScroll').getBoundingClientRect().width),
-          flex: getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList')).flexDirection,
-          docScrollWidth: document.documentElement.scrollWidth,
-        }));
-        console.log('DIAG3 ' + JSON.stringify(freshLayout));
-      } catch (e) {
-        console.log('DIAG3 error ' + e.message);
-      } finally {
-        await fresh.close();
-      }
       expect(layout.menuShows).to.equal(true);
       expect(layout.flexDirection).to.equal('column-reverse');
       expect(layout.scrolls).to.equal(false);
     } finally {
+      // reloaded too, so the tests after this one get a layout made at the usual width
       await page.webpage.setViewport({ width: 1350, height: 768 });
-      await page.waitForFunction(() => window.innerWidth === 1350);
+      await page.goto(manageRequestsUrl);
+      await page.waitForSelector('.manageRequestsSuperUser__row', { visible: true });
     }
   });
 
