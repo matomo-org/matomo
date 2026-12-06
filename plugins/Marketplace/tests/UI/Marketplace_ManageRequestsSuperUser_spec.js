@@ -174,6 +174,54 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
         };
       });
       console.log('DIAG ' + JSON.stringify(diag));
+      const diag2 = await page.evaluate(() => {
+        const admin = document.querySelector('.admin');
+        const w = (el) => Math.round(el.getBoundingClientRect().width);
+        const flex = () => getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList')).flexDirection;
+        const sized = (el, value) => {
+          const old = el.style.width;
+          el.style.width = value;
+          const result = w(el);
+          el.style.width = old;
+          return result;
+        };
+        const before = { admin: w(admin), flex: flex() };
+        const adminMin = sized(admin, 'min-content');
+        const adminMax = sized(admin, 'max-content');
+        const mins = [];
+        const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
+        for (const el of admin.querySelectorAll('*')) {
+          if (scroll.contains(el) && el !== scroll) {
+            continue;
+          }
+          mins.push({ el: `${el.tagName}.${String(el.className).split(' ').join('.')}`, min: sized(el, 'min-content'), ws: getComputedStyle(el).whiteSpace, text: (el.textContent || '').trim().slice(0, 40) });
+        }
+        mins.sort((a, b) => b.min - a.min);
+        admin.style.display = 'none';
+        void admin.offsetWidth;
+        admin.style.display = '';
+        const afterReflow = { admin: w(admin), flex: flex(), docScrollWidth: document.documentElement.scrollWidth };
+        return { before, adminMin, adminMax, topMins: mins.slice(0, 8), afterReflow };
+      });
+      console.log('DIAG2 ' + JSON.stringify(diag2));
+      const fresh = await page.webpage.browserContext().newPage();
+      try {
+        await fresh.setViewport({ width: 1000, height: 768 });
+        await fresh.goto(page.webpage.url(), { waitUntil: 'networkidle0' });
+        await fresh.waitForSelector('.manageRequestsSuperUser__actionList');
+        const freshLayout = await fresh.evaluate(() => ({
+          innerWidth: window.innerWidth,
+          admin: Math.round(document.querySelector('.admin').getBoundingClientRect().width),
+          scroll: Math.round(document.querySelector('.manageRequestsSuperUser__tableScroll').getBoundingClientRect().width),
+          flex: getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList')).flexDirection,
+          docScrollWidth: document.documentElement.scrollWidth,
+        }));
+        console.log('DIAG3 ' + JSON.stringify(freshLayout));
+      } catch (e) {
+        console.log('DIAG3 error ' + e.message);
+      } finally {
+        await fresh.close();
+      }
       expect(layout.menuShows).to.equal(true);
       expect(layout.flexDirection).to.equal('column-reverse');
       expect(layout.scrolls).to.equal(false);
