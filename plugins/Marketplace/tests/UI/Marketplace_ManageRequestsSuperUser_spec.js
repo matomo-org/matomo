@@ -135,6 +135,8 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     // the admin menu still shows at this width, leaving the table less room than the side-by-side layout needs
     await page.webpage.setViewport({ width: 1000, height: 768 });
     try {
+      // the runner's own reset to 1350 is not awaited, and the page can report the old width just after setViewport
+      await page.waitForFunction(() => window.innerWidth === 1000);
       const layout = await page.evaluate(() => {
         const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
         return {
@@ -149,6 +151,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
       expect(layout.scrolls).to.equal(false);
     } finally {
       await page.webpage.setViewport({ width: 1350, height: 768 });
+      await page.waitForFunction(() => window.innerWidth === 1350);
     }
   });
 
