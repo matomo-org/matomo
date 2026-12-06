@@ -152,6 +152,12 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
     ): array {
         try {
             $response = $this->sendTokenRequest($tokenUrl, $requestBody);
+        } catch (EgressBlockedException $e) {
+            // the reason alone does not tell the administrator which setting allows the token URL
+            throw new TokenRequestFailedException(
+                $this->getMessage('The %s OAuth token endpoint could not be reached.'),
+                $e->getMessage() . ' ' . $this->getEgressBlockedHint()
+            );
         } catch (\Exception $e) {
             // the reason can name the token URL, so it is kept out of the message
             throw new TokenRequestFailedException($this->getMessage('The %s OAuth token endpoint could not be reached.'), $e->getMessage());
@@ -224,31 +230,51 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
         #[\SensitiveParameter]
         array $requestBody
     ): array {
-        try {
-            return Http::sendHttpRequestBy(
-                Http::getTransportMethod(),
-                $tokenUrl,
-                self::TIMEOUT_IN_SECONDS,
-                getExtendedInfo: true,
-                httpMethod: 'POST',
-                requestBody: $requestBody,
-                additionalHeaders: ['Accept: application/json'],
-                // the token URL is entered in the settings, so it is requested like the other URLs entered there
-                validateEgressIp: true,
-                // the request carries the client secret, which must never be sent on to another URL
-                followRedirects: false
-            );
-        } catch (EgressBlockedException $e) {
-            // the reason alone does not tell the administrator which setting allows the token URL
-            throw new \Exception(
-                $e->getMessage() . ' The token URL is requested with curl and never through a proxy: when a proxy is'
-                . ' configured, add the host of the token URL to exclude in the [proxy] section of the config file.'
-                . ' The token URL has to be on a public address, unless its range is listed in allowed_private_egress_ranges'
-                . ' in the [General] section of the config file.',
-                0,
-                $e
-            );
+        return Http::sendHttpRequestBy(
+            Http::getTransportMethod(),
+            $tokenUrl,
+            self::TIMEOUT_IN_SECONDS,
+            getExtendedInfo: true,
+            httpMethod: 'POST',
+            requestBody: $requestBody,
+            additionalHeaders: ['Accept: application/json'],
+            // the token URL is entered in the settings, so it is requested like the other URLs entered there,
+            // unless the config file trusts its host
+            validateEgressIp: !$this->isTrustedTokenHost($tokenUrl),
+            // the request carries the client secret, which must never be sent on to another URL
+            followRedirects: false
+        );
+    }
+
+    /**
+     * Hosts set in the config file only, whose token URL is requested like any other request, through a configured proxy too.
+     *
+     * @return string[]
+     */
+    protected function getTrustedTokenHosts(): array
+    {
+        return [];
+    }
+
+    /**
+     * Names the settings that allow a token URL the outgoing request policy refused.
+     */
+    abstract protected function getEgressBlockedHint(): string;
+
+    private function isTrustedTokenHost(string $tokenUrl): bool
+    {
+        $host = parse_url($tokenUrl, PHP_URL_HOST);
+
+        if (!is_string($host) || $host === '') {
+            return false;
         }
+
+        $trustedHosts = array_filter(array_map(
+            static fn($trustedHost): string => strtolower(trim((string) $trustedHost)),
+            $this->getTrustedTokenHosts()
+        ));
+
+        return in_array(strtolower($host), $trustedHosts, true);
     }
 
     /**

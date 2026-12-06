@@ -87,7 +87,8 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
             $this->assertSame('The SMTP OAuth token endpoint could not be reached.', $e->getMessage());
             $this->assertStringContainsString($expectedDetail, $e->getDetail());
             $this->assertStringContainsString('allowed_private_egress_ranges in the [General] section', $e->getDetail());
-            $this->assertStringContainsString('add the host of the token URL to exclude in the [proxy] section', $e->getDetail());
+            $this->assertStringContainsString('oauth_trusted_token_hosts in the [mail] section', $e->getDetail());
+            $this->assertStringContainsString('listed in exclude in the [proxy] section', $e->getDetail());
         }
 
         $this->assertSame([], $this->requests);
@@ -140,6 +141,66 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
     }
 
     /**
+     * @dataProvider getTrustedTokenUrls
+     * @param string[] $trustedHosts
+     */
+    public function testRequestsTheTokenThroughTheConfiguredProxyWhenTheHostIsTrusted(string $tokenUrl, array $trustedHosts): void
+    {
+        $this->setResolvedIps(['10.0.0.5']);
+        Config::getInstance()->proxy = ['host' => 'proxy.example.test', 'port' => '3128'] + Config::getInstance()->proxy;
+
+        $this->assertSame('the-access-token', $this->getTokenProvider($tokenUrl, $trustedHosts)->getAccessToken());
+
+        $this->assertCount(1, $this->requests);
+        [$url, $httpEventParams] = $this->requests[0];
+        $this->assertSame($tokenUrl, $url);
+        $this->assertFalse($httpEventParams['validateEgressIp']);
+        $this->assertFalse($httpEventParams['followRedirects']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string[]}>
+     */
+    public function getTrustedTokenUrls(): iterable
+    {
+        yield 'listed host' => ['https://login.example.test/tenant/oauth2/v2.0/token', ['login.example.test']];
+        yield 'listed host in another case' => ['https://LOGIN.Example.test/token', [' Login.example.TEST ']];
+        yield 'listed host with a port' => ['https://login.example.test:8443/token', ['login.example.test']];
+    }
+
+    public function testTrustsLoginMicrosoftonlineComByDefault(): void
+    {
+        $this->assertSame(['login.microsoftonline.com'], Config::getInstance()->mail['oauth_trusted_token_hosts']);
+    }
+
+    /**
+     * @dataProvider getTokenUrlsWhoseHostIsNotTrusted
+     * @param string[] $trustedHosts
+     */
+    public function testRequestsTheTokenOverTheValidatedPathWhenTheHostIsNotTrusted(string $tokenUrl, array $trustedHosts): void
+    {
+        $this->setResolvedIps([self::PUBLIC_IP]);
+
+        $this->assertSame('the-access-token', $this->getTokenProvider($tokenUrl, $trustedHosts)->getAccessToken());
+
+        $this->assertCount(1, $this->requests);
+        $this->assertTrue($this->requests[0][1]['validateEgressIp']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string[]}>
+     */
+    public function getTokenUrlsWhoseHostIsNotTrusted(): iterable
+    {
+        yield 'subdomain of a listed host' => ['https://eu.login.example.test/token', ['login.example.test']];
+        yield 'listed host followed by another domain' => ['https://login.example.test.example.org/token', ['login.example.test']];
+        yield 'listed host as the user name' => ['https://login.example.test@other.example.org/token', ['login.example.test']];
+        yield 'listed host with a trailing dot' => ['https://login.example.test./token', ['login.example.test']];
+        yield 'empty entry' => ['https://other.example.org./token', ['']];
+        yield 'no list' => ['https://login.example.test/token', []];
+    }
+
+    /**
      * @param string[] $resolvedIps
      * @param string[] $allowedPrivateRanges
      */
@@ -151,16 +212,28 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
         );
     }
 
-    private function getTokenProvider(string $tokenUrl): SmtpTokenProvider
+    /**
+     * @param string[] $trustedHosts
+     */
+    private function getTokenProvider(string $tokenUrl, array $trustedHosts = []): SmtpTokenProvider
     {
-        return new class ($tokenUrl) extends SmtpTokenProvider {
+        return new class ($tokenUrl, $trustedHosts) extends SmtpTokenProvider {
             private string $tokenUrl;
 
-            public function __construct(string $tokenUrl)
+            /**
+             * @var string[]
+             */
+            private array $trustedHosts;
+
+            /**
+             * @param string[] $trustedHosts
+             */
+            public function __construct(string $tokenUrl, array $trustedHosts)
             {
                 parent::__construct(new Lazy(new ArrayCache()), new NullLogger());
 
                 $this->tokenUrl = $tokenUrl;
+                $this->trustedHosts = $trustedHosts;
             }
 
             protected function getMailConfig(): array
@@ -170,6 +243,7 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
                     'oauth_client_id'     => 'the-client-id',
                     'oauth_client_secret' => 'the-client-secret',
                     'oauth_scope'         => 'https://mail.example.test/.default',
+                    'oauth_trusted_token_hosts' => $this->trustedHosts,
                 ];
             }
         };
