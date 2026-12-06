@@ -7211,11 +7211,16 @@ if ($mysql) {
         tracker.trackRequest('myFoo=consented');
         tracker.setCustomUrl('http://localhost.localdomain/r4?mtm_campaign=second');
         tracker.trackRequest('myFoo=r4');
+        tracker.setCustomUrl('http://localhost.localdomain/r5');
+        tracker.trackRequest('myFoo=r5');
 
         var r4 = findRequest(requests, 'r4');
+        var r5 = findRequest(requests, 'r5');
 
         ok(r4.indexOf('_rcn=second') !== -1, 'the newer campaign was not sent');
         strictEqual(-1, r4.indexOf('_rcn=spa'), 'the kept arrival campaign was sent after a newer one');
+        ok(r5.indexOf('_rcn=second') !== -1, 'the newer campaign was lost on the next route');
+        strictEqual(-1, r5.indexOf('_rcn=spa'), 'the kept arrival campaign came back on the next route');
     });
 
     // catches a site without cookies giving the kept arrival campaign up for a campaign the
