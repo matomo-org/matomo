@@ -1276,6 +1276,7 @@ password = ; SMTP password. Not used when type is Xoauth2
 ; Its address also has to be public, unless its range is listed in [General] allowed_private_egress_ranges.
 oauth_token_url = ""
 ; Hosts of oauth_token_url that are requested like any other request, through a configured proxy too.
+; The address of a listed host is not checked, so only list hosts you trust.
 ; Exact host names only. A list set in config.ini.php replaces this one, so repeat login.microsoftonline.com there
 ; when adding a host, for example login.microsoftonline.us.
 oauth_trusted_token_hosts[] = login.microsoftonline.com

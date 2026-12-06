@@ -142,9 +142,9 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
 
     /**
      * @dataProvider getTrustedTokenUrls
-     * @param string[] $trustedHosts
+     * @param string[]|string $trustedHosts
      */
-    public function testRequestsTheTokenThroughTheConfiguredProxyWhenTheHostIsTrusted(string $tokenUrl, array $trustedHosts): void
+    public function testRequestsTheTokenThroughTheConfiguredProxyWhenTheHostIsTrusted(string $tokenUrl, $trustedHosts): void
     {
         $this->setResolvedIps(['10.0.0.5']);
         Config::getInstance()->proxy = ['host' => 'proxy.example.test', 'port' => '3128'] + Config::getInstance()->proxy;
@@ -159,13 +159,14 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string[]}>
+     * @return iterable<string, array{string, string[]|string}>
      */
     public function getTrustedTokenUrls(): iterable
     {
         yield 'listed host' => ['https://login.example.test/tenant/oauth2/v2.0/token', ['login.example.test']];
         yield 'listed host in another case' => ['https://LOGIN.Example.test/token', [' Login.example.TEST ']];
         yield 'listed host with a port' => ['https://login.example.test:8443/token', ['login.example.test']];
+        yield 'a single host instead of a list' => ['https://login.example.test/token', 'login.example.test'];
     }
 
     public function testTrustsLoginMicrosoftonlineComByDefault(): void
@@ -195,6 +196,7 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
         yield 'subdomain of a listed host' => ['https://eu.login.example.test/token', ['login.example.test']];
         yield 'listed host followed by another domain' => ['https://login.example.test.example.org/token', ['login.example.test']];
         yield 'listed host as the user name' => ['https://login.example.test@other.example.org/token', ['login.example.test']];
+        yield 'other host as the user name of a listed host' => ['https://other.example.org@login.example.test/token', ['login.example.test']];
         yield 'listed host with a trailing dot' => ['https://login.example.test./token', ['login.example.test']];
         yield 'empty entry' => ['https://other.example.org./token', ['']];
         yield 'no list' => ['https://login.example.test/token', []];
@@ -213,22 +215,22 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
     }
 
     /**
-     * @param string[] $trustedHosts
+     * @param string[]|string $trustedHosts
      */
-    private function getTokenProvider(string $tokenUrl, array $trustedHosts = []): SmtpTokenProvider
+    private function getTokenProvider(string $tokenUrl, $trustedHosts = []): SmtpTokenProvider
     {
         return new class ($tokenUrl, $trustedHosts) extends SmtpTokenProvider {
             private string $tokenUrl;
 
             /**
-             * @var string[]
+             * @var string[]|string
              */
-            private array $trustedHosts;
+            private $trustedHosts;
 
             /**
-             * @param string[] $trustedHosts
+             * @param string[]|string $trustedHosts
              */
-            public function __construct(string $tokenUrl, array $trustedHosts)
+            public function __construct(string $tokenUrl, $trustedHosts)
             {
                 parent::__construct(new Lazy(new ArrayCache()), new NullLogger());
 

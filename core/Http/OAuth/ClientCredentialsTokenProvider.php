@@ -247,7 +247,7 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
     }
 
     /**
-     * Hosts set in the config file only, whose token URL is requested like any other request, through a configured proxy too.
+     * Hosts whose token URL is requested without the outgoing request policy, so through a configured proxy too.
      *
      * @return string[]
      */
@@ -263,9 +263,11 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
 
     private function isTrustedTokenHost(string $tokenUrl): bool
     {
-        $host = parse_url($tokenUrl, PHP_URL_HOST);
+        $urlParts = parse_url($tokenUrl);
+        $host = $urlParts['host'] ?? '';
 
-        if (!is_string($host) || $host === '') {
+        // a token URL never has a user part, and URL parsers disagree on which host follows one
+        if ($host === '' || isset($urlParts['user']) || isset($urlParts['pass'])) {
             return false;
         }
 

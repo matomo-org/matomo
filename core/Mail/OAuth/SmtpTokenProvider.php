@@ -74,11 +74,11 @@ class SmtpTokenProvider extends ClientCredentialsTokenProvider
 
     protected function getEgressBlockedHint(): string
     {
-        return 'Add the host of the token URL to oauth_trusted_token_hosts in the [mail] section of the config file'
-            . ' to request it like any other request, through a configured proxy too. Otherwise the token URL is requested'
-            . ' with curl and never through a proxy: it has to be on a public address, unless its range is listed in'
-            . ' allowed_private_egress_ranges in the [General] section, and when a proxy is configured, its host has to be'
-            . ' listed in exclude in the [proxy] section.';
+        return 'The token URL is requested with curl and never through a proxy. It has to be on a public address,'
+            . ' unless its range is listed in allowed_private_egress_ranges in the [General] section of the config file.'
+            . ' When a proxy is configured, its host has to be listed in exclude in the [proxy] section. When the server'
+            . ' can only reach it through the proxy, add its host to oauth_trusted_token_hosts in the [mail] section instead.'
+            . ' A failed token request is remembered for one minute.';
     }
 
     /**
