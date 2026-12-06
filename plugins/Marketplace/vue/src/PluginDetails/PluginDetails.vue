@@ -831,7 +831,7 @@ export default defineComponent({
       });
     },
     /**
-     * Opens the readme's own links in a new tab, as every other link off this page does.
+     * Opens the readme's own links in a new tab, as every other link out of Matomo on this page does.
      *
      * A readme is written for plugins.matomo.org, so a relative link in it resolves against this
      * Matomo instead and leads nowhere. Only absolute web and mail links, and anchors within the

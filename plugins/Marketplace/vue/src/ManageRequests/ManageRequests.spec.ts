@@ -88,6 +88,71 @@ describe('Marketplace/ManageRequests', () => {
     expect(wrapper.find('.manageRequests__note').attributes('title')).toBe(note);
   });
 
+  describe('sorting', () => {
+    const requests = () => [
+      makeRequest({
+        pluginName: 'Funnels', displayName: 'Funnels', requestedAt: '2026-11-03 09:00:00', status: 'approved',
+      }),
+      makeRequest({
+        pluginName: 'Cohorts', displayName: 'cohorts', requestedAt: '2026-11-07 09:00:00', status: 'pending',
+      }),
+      makeRequest({
+        pluginName: 'AbTesting', displayName: 'A/B Testing', requestedAt: '2026-11-05 09:00:00', status: 'declined',
+      }),
+    ];
+    const order = (wrapper: ReturnType<typeof mountPage>) => wrapper
+      .findAll('tbody tr').map((row) => row.attributes('data-plugin'));
+    const sortBy = (wrapper: ReturnType<typeof mountPage>, column: string) => wrapper
+      .find(`[data-sort="${column}"]`).trigger('click');
+
+    it('lists the newest request first', () => {
+      const wrapper = mountPage(requests());
+
+      expect(order(wrapper)).toEqual(['Cohorts', 'AbTesting', 'Funnels']);
+      expect(wrapper.findAll('th').map((th) => th.attributes('aria-sort'))).toEqual([
+        'none', 'descending', 'none', undefined, undefined,
+      ]);
+    });
+
+    it('sorts by plugin name ignoring case, then reverses on a second click', async () => {
+      const wrapper = mountPage(requests());
+
+      await sortBy(wrapper, 'displayName');
+      expect(order(wrapper)).toEqual(['AbTesting', 'Cohorts', 'Funnels']);
+      expect(wrapper.find('th').attributes('aria-sort')).toBe('ascending');
+
+      await sortBy(wrapper, 'displayName');
+      expect(order(wrapper)).toEqual(['Funnels', 'Cohorts', 'AbTesting']);
+      expect(wrapper.find('th').attributes('aria-sort')).toBe('descending');
+    });
+
+    it('sorts by the status label shown', async () => {
+      const wrapper = mountPage(requests());
+
+      await sortBy(wrapper, 'status');
+      expect(order(wrapper)).toEqual(['Funnels', 'AbTesting', 'Cohorts']);
+    });
+
+    it('lists requests of the same status newest first', async () => {
+      const wrapper = mountPage([
+        ...requests(),
+        makeRequest({
+          pluginName: 'Heatmaps', displayName: 'Heatmaps', requestedAt: '2026-11-08 09:00:00', status: 'approved',
+        }),
+      ]);
+
+      await sortBy(wrapper, 'status');
+      expect(order(wrapper)).toEqual(['Heatmaps', 'Funnels', 'AbTesting', 'Cohorts']);
+    });
+
+    it('leaves the note columns unsortable', () => {
+      const headers = mountPage(requests()).findAll('th');
+
+      expect(headers[3].find('button').exists()).toBe(false);
+      expect(headers[4].find('button').exists()).toBe(false);
+    });
+  });
+
   it('invites a user without requests to browse the Marketplace', () => {
     const wrapper = mountPage([]);
 

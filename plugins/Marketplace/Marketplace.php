@@ -173,6 +173,7 @@ class Marketplace extends \Piwik\Plugin
         $stylesheets[] = "plugins/Marketplace/vue/src/PluginDetails/PluginDetails.less";
         $stylesheets[] = "plugins/Marketplace/vue/src/PluginDetails/PluginDetailsSkeleton.less";
         $stylesheets[] = "plugins/Marketplace/vue/src/PluginDetails/ShopPricing.less";
+        $stylesheets[] = "plugins/Marketplace/vue/src/SortableHeader/SortableHeader.less";
         $stylesheets[] = "plugins/Marketplace/vue/src/ManageRequests/ManageRequests.less";
         $stylesheets[] = "plugins/Marketplace/vue/src/ManageRequestsSuperUser/ManageRequestsSuperUser.less";
         $stylesheets[] = "plugins/Marketplace/vue/src/RequestTrial/RequestTrial.less";

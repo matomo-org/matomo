@@ -22,16 +22,22 @@
       <table v-content-table class="manageRequests__table">
         <thead>
         <tr>
-          <th>{{ translate('General_Plugin') }}</th>
-          <th>{{ translate('Marketplace_RequestedOn') }}</th>
-          <th>{{ translate('CorePluginsAdmin_Status') }}</th>
+          <SortableHeader
+            v-for="column in columns"
+            :key="column.id"
+            :column="column.id"
+            :label="column.label"
+            :sort-column="sortColumn"
+            :sort-order="sortOrder"
+            @sort="sortBy"
+          />
           <th>{{ translate('Marketplace_YourNote') }}</th>
           <th>{{ translate('Marketplace_SuperUserNote') }}</th>
         </tr>
         </thead>
         <tbody>
         <tr
-          v-for="request in requests"
+          v-for="request in sortedRequests"
           :key="request.pluginName"
           class="manageRequests__row"
           :data-plugin="request.pluginName"
@@ -71,6 +77,8 @@ import {
   MatomoUrl,
   translate,
 } from 'CoreHome';
+import SortableHeader from '../SortableHeader/SortableHeader.vue';
+import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 
 export interface PluginRequestOfUser {
   pluginName: string;
@@ -89,6 +97,33 @@ const STATUS_LABELS: Record<string, string> = {
   declined: 'Marketplace_RequestStatusDeclined',
 };
 
+type SortColumn = 'displayName' | 'requestedAt' | 'status';
+
+const FIRST_SORT_ORDER: Record<SortColumn, SortOrder> = {
+  displayName: 'asc',
+  requestedAt: 'desc',
+  status: 'asc',
+};
+
+function statusLabel(status: string): string {
+  return STATUS_LABELS[status] ? translate(STATUS_LABELS[status]) : status;
+}
+
+function compareRequests(a: PluginRequestOfUser, b: PluginRequestOfUser, column: SortColumn): number {
+  if (column === 'status') {
+    // by the label shown, which a translation may order differently from the stored value
+    return statusLabel(a.status).localeCompare(statusLabel(b.status), undefined, { sensitivity: 'base' });
+  }
+
+  // requestedAt is UTC as `Y-m-d H:i:s`, so the text order is the time order
+  return a[column].localeCompare(b[column], undefined, { sensitivity: 'base' });
+}
+
+interface ManageRequestsState {
+  sortColumn: SortColumn;
+  sortOrder: SortOrder;
+}
+
 export default defineComponent({
   props: {
     /** The current user's requests, newest first, from Marketplace.getMyPluginRequests. */
@@ -99,11 +134,33 @@ export default defineComponent({
   },
   components: {
     ContentBlock,
+    SortableHeader,
   },
   directives: {
     ContentTable,
   },
+  data(): ManageRequestsState {
+    return {
+      sortColumn: 'requestedAt',
+      sortOrder: 'desc',
+    };
+  },
   computed: {
+    columns(): { id: SortColumn, label: string }[] {
+      return [
+        { id: 'displayName', label: translate('General_Plugin') },
+        { id: 'requestedAt', label: translate('Marketplace_RequestedOn') },
+        { id: 'status', label: translate('CorePluginsAdmin_Status') },
+      ];
+    },
+    sortedRequests(): PluginRequestOfUser[] {
+      const column = this.sortColumn;
+      const direction = this.sortOrder === 'asc' ? 1 : -1;
+
+      return [...this.requests].sort((a, b) => (compareRequests(a, b, column) * direction)
+        || compareRequests(b, a, 'requestedAt')
+        || compareRequests(a, b, 'displayName'));
+    },
     marketplaceUrl(): string {
       const { idSite, period, date } = MatomoUrl.urlParsed.value;
 
@@ -117,8 +174,10 @@ export default defineComponent({
     },
   },
   methods: {
-    statusLabel(status: string): string {
-      return STATUS_LABELS[status] ? translate(STATUS_LABELS[status]) : status;
+    statusLabel,
+    sortBy(column: SortColumn) {
+      this.sortOrder = nextSortOrder(column, this.sortColumn, this.sortOrder, FIRST_SORT_ORDER[column]);
+      this.sortColumn = column;
     },
   },
 });
