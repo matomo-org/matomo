@@ -146,6 +146,34 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
         };
       });
 
+      const diag = await page.evaluate(() => {
+        const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
+        const list = document.querySelector('.manageRequestsSuperUser__actionList');
+        const cs = getComputedStyle(scroll);
+        let containerRules = 0;
+        for (const sheet of document.styleSheets) {
+          try { for (const r of sheet.cssRules) { if (r.cssText && r.cssText.indexOf('@container manageRequestsTable') === 0) { containerRules++; } } } catch (e) {}
+        }
+        const chain = [];
+        for (let el = scroll; el && el !== document.body; el = el.parentElement) {
+          chain.push(`${el.tagName}.${String(el.className).split(' ').join('.')} w=${Math.round(el.getBoundingClientRect().width)} d=${getComputedStyle(el).display}`);
+        }
+        const pageWrapWidth = document.querySelector('.pageWrap').getBoundingClientRect().width;
+        const wide = [];
+        for (const el of document.querySelectorAll('.admin *')) {
+          const w = el.getBoundingClientRect().width;
+          if (w > pageWrapWidth && wide.length < 15) {
+            wide.push(`${el.tagName}.${String(el.className).split(' ').join('.')} w=${Math.round(w)} text=${(el.textContent || '').trim().slice(0, 60)}`);
+          }
+        }
+        return {
+          wide, date: new Date().toString(),
+          innerWidth: window.innerWidth, docScrollWidth: document.documentElement.scrollWidth,
+          scrollWidth: scroll.getBoundingClientRect().width, containerType: cs.containerType, containerName: cs.containerName,
+          containerRules, table: list.closest('table').className, chain,
+        };
+      });
+      console.log('DIAG ' + JSON.stringify(diag));
       expect(layout.menuShows).to.equal(true);
       expect(layout.flexDirection).to.equal('column-reverse');
       expect(layout.scrolls).to.equal(false);
