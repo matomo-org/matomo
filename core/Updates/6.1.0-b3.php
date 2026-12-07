@@ -180,7 +180,7 @@ class Updates_6_1_0_b3 extends Updates
         unset($plugins['SegmentEditor']);
         // an empty list would post the event to every plugin
         if (empty($plugins)) {
-            return $definitions;
+            return array_unique($definitions);
         }
 
         try {
@@ -193,7 +193,8 @@ class Updates_6_1_0_b3 extends Updates
             );
         }
 
-        return array_unique($definitions);
+        // a definition a plugin adds is not checked by the event
+        return array_unique(array_filter($definitions, 'is_string'));
     }
 
     /**
