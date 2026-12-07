@@ -59,7 +59,7 @@ class Continent extends Dimension
         // Common::getContinent() counts the legacy Tibet code as China
         $countriesByContinent[Common::getContinent('ti')][] = 'ti';
 
-        // lower-cased, as the countryCode segment and the grouping of the Continent report ignore the case of the stored code
+        // lower-cased, as in Common::getContinent() and the countryCode segment
         $column = sprintf('LOWER(%s.%s)', $this->dbTableName, $this->columnName);
         $sql = 'CASE';
         foreach ($countriesByContinent as $continentCode => $countryCodes) {

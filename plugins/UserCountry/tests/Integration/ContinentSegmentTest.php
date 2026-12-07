@@ -178,6 +178,7 @@ class ContinentSegmentTest extends IntegrationTestCase
         $logVisit = Common::prefixTable('log_visit');
         Db::query("UPDATE `$logVisit` SET location_country = 'FR' WHERE idvisit = ?", [Db::fetchOne("SELECT MAX(idvisit) FROM `$logVisit`")]);
 
+        $this->assertSame('eur', Common::getContinent('FR'));
         $this->assertSame(2, $this->getVisitsInSegment('countryCode==fr'));
         $this->assertSame(3, $this->getVisitsInSegment('continentCode==eur'));
         $this->assertSame(6, $this->getVisitsInSegment('continentCode!=eur'));
