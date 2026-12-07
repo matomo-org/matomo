@@ -174,7 +174,8 @@ class Updates_6_1_0_b3 extends Updates
      */
     private function getSegmentsOfConfigAndPlugins(): array
     {
-        $definitions = Config::getInstance()->Segments['Segments'] ?? [];
+        $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
+        $definitions = $configDefinitions;
 
         $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
         unset($plugins['SegmentEditor']);
@@ -193,8 +194,15 @@ class Updates_6_1_0_b3 extends Updates
             );
         }
 
+        if (!is_array($definitions)) {
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'A plugin replaced the segments to archive for every site, only those of the config are rearchived'
+            );
+            $definitions = $configDefinitions;
+        }
+
         // a definition a plugin adds is not checked by the event
-        return is_array($definitions) ? array_unique(array_filter($definitions, 'is_string')) : [];
+        return array_unique(array_filter($definitions, 'is_string'));
     }
 
     /**
