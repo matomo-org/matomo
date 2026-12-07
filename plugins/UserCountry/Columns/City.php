@@ -48,7 +48,7 @@ class City extends Base
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        return $this->getUrlOverrideValueIfAllowed('city', $request);
+        return $this->getLocationForExistingVisit('city', $request, $visitor, $action);
     }
 
     /**

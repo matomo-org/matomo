@@ -233,6 +233,49 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
     }
 
     /**
+     * Consent lifts the IP anonymisation a policy enforces back to the admin's own settings, so the
+     * tracker needs both of them as configured, and both from the same site.
+     */
+    public function testGetConfiguredValueReturnsTheAdminsOwnIpSettingsWhileAPolicyEnforcesStricterOnes()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $this->setConfigSiteId(2);
+        $this->config->ipAnonymizerEnabled = false;
+        $this->config->ipAddressMaskLength = 1;
+
+        $this->assertTrue($this->config->ipAnonymizerEnabled, 'the policy should be enforced');
+        $this->assertSame(2, $this->config->ipAddressMaskLength, 'the policy should be enforced');
+        $this->assertFalse($this->config->getConfiguredValue('ipAnonymizerEnabled'));
+        $this->assertSame(1, $this->config->getConfiguredValue('ipAddressMaskLength'));
+    }
+
+    /**
+     * A tracker cache written before the admin's own values were cached alongside the enforced ones
+     * has no entry for them. That must not read as anonymisation being off: the values the policy
+     * enforces stand, so consent lifts nothing until the cache is rebuilt.
+     */
+    public function testGetConfiguredIpSettingsKeepThePolicysMaskWhenTheTrackerCacheLacksThem()
+    {
+        $this->setConfigSiteId(1);
+        $this->config->ipAnonymizerEnabled = false;
+        $this->config->ipAddressMaskLength = 1;
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $siteCache = TrackerCache::getCacheWebsiteAttributes(1);
+        $this->assertFalse($siteCache['PrivacyManager.ipAnonymizerEnabledConfiguredValue'], 'precondition: the value is cached');
+        unset($siteCache['PrivacyManager.ipAnonymizerEnabledConfiguredValue'], $siteCache['PrivacyManager.ipAddressMaskLengthConfiguredValue']);
+        TrackerCache::$cache->save(1, $siteCache);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        unset($generalCache['PrivacyManager.ipAnonymizerEnabledConfiguredValue'], $generalCache['PrivacyManager.ipAddressMaskLengthConfiguredValue']);
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $this->assertTrue($this->config->getConfiguredValue('ipAnonymizerEnabled'));
+        $this->assertSame(2, $this->config->getConfiguredValue('ipAddressMaskLength'));
+    }
+
+    /**
      * A tracker cache written before the configured value was kept in it says nothing about what
      * the admin chose, so the enforced value stands: falling back to the setting's default could
      * be less strict than what the admin chose themselves.
@@ -257,6 +300,69 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
         $this->assertFalse($config->isConfiguredValueOverriddenByPolicy());
     }
 
+    public function testGetConfiguredValueOfTheOrderIdAnonymisationIgnoresThePolicy()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $this->assertTrue($this->config->anonymizeOrderId, 'the policy should be enforced');
+        $this->assertFalse($this->config->getConfiguredValue('anonymizeOrderId'));
+    }
+
+    /**
+     * An admin who turns order ID anonymisation on for the whole instance has it applied to every
+     * site, as it is where no policy is enforced, even one that stores its own value as off.
+     */
+    public function testConfiguredValueOfTheOrderIdAnonymisationIsTheStricterOfTheInstanceAndTheSite()
+    {
+        Option::set('PrivacyManager.anonymizeOrderId', '1');
+        Option::set('PrivacyManager.idSite(1).anonymizeOrderId', '0');
+
+        $trackerCache = [];
+        $this->config->setIdSite(1);
+        $content = $this->config->setTrackerCache($trackerCache);
+
+        $this->assertTrue($content['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+    }
+
+    /**
+     * A tracker cache written before the configured value was cached in it says nothing about
+     * what the admin configured, so the enforced value stands.
+     */
+    public function testGetConfiguredOrderIdAnonymisationFallsBackToTheEnforcedValueWhenItIsNotCached()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        unset($generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $this->assertTrue($this->config->getConfiguredValue('anonymizeOrderId'));
+    }
+
+    /**
+     * Right after a deploy, a site's tracker cache entry can predate the configured value while
+     * the general entry already holds it. The general value says nothing about a site whose admin
+     * turned order ID anonymisation on for that site alone, so the enforced value stands until the
+     * site's entry is rewritten.
+     */
+    public function testGetConfiguredOrderIdAnonymisationKeepsTheEnforcedValueWhereOnlyTheSitesEntryLacksIt()
+    {
+        API::getInstance()->setComplianceStatus('all', 'cnil_v1', $enabled = true);
+        $idSite = Fixture::createWebsite('2024-01-01 00:00:00');
+
+        $siteCache = TrackerCache::getCacheWebsiteAttributes($idSite);
+        unset($siteCache['PrivacyManager.anonymizeOrderIdConfiguredValue']);
+        TrackerCache::$cache->save($idSite, $siteCache);
+
+        $generalCache = TrackerCache::getCacheGeneral();
+        $generalCache['PrivacyManager.anonymizeOrderIdConfiguredValue'] = false;
+        TrackerCache::setCacheGeneral($generalCache);
+
+        $config = new PrivacyManagerConfig($idSite);
+
+        $this->assertTrue($config->getConfiguredValue('anonymizeOrderId'));
+    }
+
     public function testGetConfiguredValueRejectsASettingItIsNotCachedFor()
     {
         $this->expectException(\Exception::class);
@@ -273,10 +379,13 @@ class PrivacyManagerConfigTest extends IntegrationTestCase
         $expected = [
             'existingEntry' => 'test',
             'PrivacyManager.ipAddressMaskLength' => 2,
+            'PrivacyManager.ipAddressMaskLengthConfiguredValue' => 2,
             'PrivacyManager.ipAnonymizerEnabled' => true,
+            'PrivacyManager.ipAnonymizerEnabledConfiguredValue' => true,
             'PrivacyManager.doNotTrackEnabled'   => false,
             'PrivacyManager.anonymizeUserId'     => false,
             'PrivacyManager.anonymizeOrderId'    => false,
+            'PrivacyManager.anonymizeOrderIdConfiguredValue' => false,
             'PrivacyManager.anonymizeReferrer'   => '',
             'PrivacyManager.anonymizeReferrerConfiguredValue' => '',
             'PrivacyManager.useAnonymizedIpForVisitEnrichment' => false,
