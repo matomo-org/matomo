@@ -18,11 +18,13 @@ use Piwik\API\Request;
 use Piwik\Auth\Password;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\EventDispatcher;
+use Piwik\Http\BadRequestException;
 use Piwik\Mail;
 use Piwik\NoAccessException;
 use Piwik\Option;
@@ -244,10 +246,11 @@ class APITest extends IntegrationTestCase
 
     public function testGetUserPreferenceShouldReturnASetreferenceIfNoneIsSet()
     {
-        $this->api->setUserPreference($this->login, API::PREFERENCE_DEFAULT_REPORT, 5);
+        $this->api->setUserAccess($this->login, 'view', [3]);
+        $this->api->setUserPreference($this->login, API::PREFERENCE_DEFAULT_REPORT, 3);
 
         $siteId = $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT, $this->login);
-        self::assertEquals('5', $siteId);
+        self::assertEquals('3', $siteId);
     }
 
     public function testSetUserPreferenceStoresPreferenceUnderStoredLoginWhenUsingCollationEquivalentLogin()
@@ -255,10 +258,11 @@ class APITest extends IntegrationTestCase
         // "userLogín" is a distinct byte string from the stored "userLogin", but the database matches
         // logins case- and accent-insensitively, so it resolves to the same user. The preference must
         // be stored under the stored login rather than the raw request value.
-        $this->api->setUserPreference($this->getCollationEquivalentLogin('userLogín', 'userLOGIN'), API::PREFERENCE_DEFAULT_REPORT, 5);
+        $this->api->setUserAccess($this->login, 'view', [3]);
+        $this->api->setUserPreference($this->getCollationEquivalentLogin('userLogín', 'userLOGIN'), API::PREFERENCE_DEFAULT_REPORT, 3);
 
         $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
-        self::assertEquals(5, $settingsStore->get('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT, false));
+        self::assertEquals(3, $settingsStore->get('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT, false));
 
         // the lookup above matches either spelling: the stored bytes prove which one was stored
         $storedLogins = Db::get()->fetchCol(
@@ -281,6 +285,7 @@ class APITest extends IntegrationTestCase
 
     public function testInitUserPreferenceWithDefaultShouldSaveTheDefaultPreferenceIfPreferenceIsNotSet()
     {
+        $this->api->setUserAccess($this->login, 'view', [1]);
         $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
 
         // make sure there is no value saved so it will use default preference
@@ -316,21 +321,22 @@ class APITest extends IntegrationTestCase
         $user2 = 'userLogin2';
         $user3 = 'userLogin3';
         $this->api->addUser($user2, 'password', 'userlogin2@password.de');
-        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT, 'valueForUser2');
+        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT, 'MultiSites');
         $this->api->setUserPreference($user2, 'RandomNOTREQUESTED', 'RandomNOTREQUESTED');
 
         $this->api->addUser($user3, 'password', 'userlogin3@password.de');
-        $this->api->setUserPreference($user3, API::PREFERENCE_DEFAULT_REPORT, 'valueForUser3');
-        $this->api->setUserPreference($user3, API::PREFERENCE_DEFAULT_REPORT_DATE, 'otherPreferenceVALUE');
+        $this->api->setUserAccess($user3, 'view', [2]);
+        $this->api->setUserPreference($user3, API::PREFERENCE_DEFAULT_REPORT, '2');
+        $this->api->setUserPreference($user3, API::PREFERENCE_DEFAULT_REPORT_DATE, 'last30');
         $this->api->setUserPreference($user3, 'RandomNOTREQUESTED', 'RandomNOTREQUESTED');
 
         $expected = [
             $user2 => [
-                API::PREFERENCE_DEFAULT_REPORT => 'valueForUser2',
+                API::PREFERENCE_DEFAULT_REPORT => 'MultiSites',
             ],
             $user3 => [
-                API::PREFERENCE_DEFAULT_REPORT      => 'valueForUser3',
-                API::PREFERENCE_DEFAULT_REPORT_DATE => 'otherPreferenceVALUE',
+                API::PREFERENCE_DEFAULT_REPORT      => '2',
+                API::PREFERENCE_DEFAULT_REPORT_DATE => 'last30',
             ],
         ];
         $result   = $this->api->getAllUsersPreferences([
@@ -346,12 +352,12 @@ class APITest extends IntegrationTestCase
     {
         $user2 = 'user_Login2';
         $this->api->addUser($user2, 'password', 'userlogin2@password.de');
-        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT, 'valueForUser2');
-        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT_DATE, 'RandomNOTREQUESTED');
+        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT, 'MultiSites');
+        $this->api->setUserPreference($user2, API::PREFERENCE_DEFAULT_REPORT_DATE, 'yesterday');
 
         $expected = [
             $user2 => [
-                API::PREFERENCE_DEFAULT_REPORT => 'valueForUser2',
+                API::PREFERENCE_DEFAULT_REPORT => 'MultiSites',
             ],
         ];
         $result   = $this->api->getAllUsersPreferences([API::PREFERENCE_DEFAULT_REPORT, 'randomDoesNotExist']);
@@ -366,6 +372,191 @@ class APITest extends IntegrationTestCase
         $user2 = 'userLogin2';
         $this->api->addUser($user2, 'password', 'userlogin2@password.de');
         $this->api->setUserPreference($user2, 'ohOH_myPreferenceName', 'valueForUser2');
+    }
+
+    /**
+     * @param mixed $value
+     * @dataProvider getValuesOfWrongTypeForCorePreferences
+     */
+    public function testSetUserPreferenceRejectsValueOfWrongTypeForCorePreference(string $preferenceName, $value)
+    {
+        try {
+            $this->api->setUserPreference($this->login, $preferenceName, $value);
+            self::fail('Expected exception not thrown');
+        } catch (BadRequestException $e) {
+            self::assertStringContainsString('Invalid value for preference ' . $preferenceName, $e->getMessage());
+        }
+
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        self::assertFalse($settingsStore->get('UsersManager', $this->login, $preferenceName, false));
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public function getValuesOfWrongTypeForCorePreferences(): iterable
+    {
+        yield 'array for defaultReportDate' => [API::PREFERENCE_DEFAULT_REPORT_DATE, ['today']];
+        yield 'nested array for defaultReportDate' => [API::PREFERENCE_DEFAULT_REPORT_DATE, ['a' => ['b' => 1]]];
+        yield 'array for defaultReport' => [API::PREFERENCE_DEFAULT_REPORT, ['1']];
+        yield 'null for themeMode' => [API::PREFERENCE_THEME_MODE, null];
+        yield 'bool for themeMode' => [API::PREFERENCE_THEME_MODE, true];
+        yield 'string other than 0 or 1 for a flag' => ['hideSegmentDefinitionChangeMessage', 'true'];
+        yield 'array for a flag' => ['hideSegmentDefinitionChangeMessage', [1]];
+    }
+
+    /**
+     * @param mixed $value
+     * @dataProvider getValuesAcceptedForCorePreferences
+     */
+    public function testSetUserPreferenceAcceptsValuesCallersSendForCorePreference(string $preferenceName, $value)
+    {
+        $this->api->setUserAccess($this->login, 'view', [3]);
+        $this->api->setUserPreference($this->login, $preferenceName, $value);
+
+        self::assertEquals($value, $this->api->getUserPreference($preferenceName, $this->login));
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public function getValuesAcceptedForCorePreferences(): iterable
+    {
+        yield 'site id as int' => [API::PREFERENCE_DEFAULT_REPORT, 3];
+        yield 'login screen' => [API::PREFERENCE_DEFAULT_REPORT, 'Login'];
+        yield 'lastN date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, 'last14'];
+        yield 'period as date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, 'week'];
+        yield 'screen name' => [API::PREFERENCE_DEFAULT_REPORT, 'MultiSites'];
+        yield 'range date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, 'last7'];
+        yield 'theme mode' => [API::PREFERENCE_THEME_MODE, 'dark'];
+        yield 'flag as string' => ['hideSegmentDefinitionChangeMessage', '1'];
+        yield 'flag as int' => ['isLDAPUser', 1];
+        yield 'flag off' => ['hideSegmentDefinitionChangeMessage', '0'];
+    }
+
+    /**
+     * @param mixed $value
+     * @dataProvider getValuesRejectedByCorePreferences
+     */
+    public function testSetUserPreferenceRejectsValueTheCorePreferenceDoesNotAccept(string $preferenceName, $value, string $message)
+    {
+        $this->api->setUserAccess($this->login, 'view', [3]);
+
+        try {
+            $this->api->setUserPreference($this->login, $preferenceName, $value);
+            self::fail('Expected exception not thrown');
+        } catch (BadRequestException $e) {
+            self::assertSame($message, $e->getMessage());
+        }
+
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        self::assertFalse($settingsStore->get('UsersManager', $this->login, $preferenceName, false));
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed, string}>
+     */
+    public function getValuesRejectedByCorePreferences(): iterable
+    {
+        yield 'unknown theme mode' => [API::PREFERENCE_THEME_MODE, 'blue', 'Invalid theme mode'];
+        yield 'unknown date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, 'lastfoo', 'Invalid default date'];
+        yield 'fixed date' => [API::PREFERENCE_DEFAULT_REPORT_DATE, '2024-01-01', 'Invalid default date'];
+        yield 'range date with a line break' => [API::PREFERENCE_DEFAULT_REPORT_DATE, "last7\n", 'Invalid default date'];
+        yield 'site without access' => [API::PREFERENCE_DEFAULT_REPORT, 2, 'Invalid default report'];
+        yield 'site that does not exist' => [API::PREFERENCE_DEFAULT_REPORT, '99', 'Invalid default report'];
+        yield 'unknown screen' => [API::PREFERENCE_DEFAULT_REPORT, 'SomeScreen', 'Invalid default report'];
+    }
+
+    public function testSetUserPreferenceAcceptsAnyExistingSiteForAnotherSuperUser()
+    {
+        (new UserUpdater())->setSuperUserAccessWithoutCurrentPassword($this->login, true);
+        $this->api->setUserPreference($this->login, API::PREFERENCE_DEFAULT_REPORT, 2);
+
+        self::assertEquals('2', $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT, $this->login));
+    }
+
+    public function testSetUserPreferenceAcceptsADefaultDateAddedThroughGetDefaultDatesEvent()
+    {
+        Piwik::addAction('UsersManager.getDefaultDates', function (&$dates) {
+            $dates['lastMonth'] = 'Last month';
+        });
+
+        $this->api->setUserPreference($this->login, API::PREFERENCE_DEFAULT_REPORT_DATE, 'lastMonth');
+
+        self::assertSame('lastMonth', $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT_DATE, $this->login));
+    }
+
+    public function testInitUserPreferenceWithDefaultDoesNotStoreADefaultThePreferenceRejects()
+    {
+        $general = &Config::getInstance()->General;
+        $originalDefaultDay = $general['default_day'];
+        $general['default_day'] = '2024-01-01';
+
+        try {
+            $this->api->initUserPreferenceWithDefault($this->login, API::PREFERENCE_DEFAULT_REPORT_DATE);
+        } finally {
+            $general['default_day'] = $originalDefaultDay;
+        }
+
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        self::assertFalse($settingsStore->get('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT_DATE, false));
+    }
+
+    public function testSetUserPreferenceOverHttpApiRejectsArrayForCorePreference()
+    {
+        $this->expectExceptionMessage('Invalid value for preference defaultReportDate');
+
+        Request::processRequest('UsersManager.setUserPreference', [
+            'userLogin'       => $this->login,
+            'preferenceName'  => API::PREFERENCE_DEFAULT_REPORT_DATE,
+            'preferenceValue' => ['today'],
+        ]);
+    }
+
+    public function testSetUserPreferenceOverHttpApiAcceptsFlagAsSentBySegmentEditor()
+    {
+        Request::processRequest('UsersManager.setUserPreference', [
+            'userLogin'       => $this->login,
+            'preferenceName'  => 'hideSegmentDefinitionChangeMessage',
+            'preferenceValue' => '1',
+        ]);
+
+        self::assertSame('1', $this->api->getUserPreference('hideSegmentDefinitionChangeMessage', $this->login));
+    }
+
+    public function testSetUserPreferenceAcceptsArrayForPreferenceDeclaredInDiEntry()
+    {
+        $this->api->setUserPreference($this->login, 'preferenceName', ['a' => ['b' => 1]]);
+
+        self::assertSame(['a' => ['b' => 1]], $this->api->getUserPreference('preferenceName', $this->login));
+    }
+
+    public function testGetUserPreferenceReturnsDefaultWhenStoredValueHasWrongType()
+    {
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        $settingsStore->set('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT_DATE, ['today']);
+
+        self::assertSame(
+            GeneralConfig::getStringConfigValue('default_day', ''),
+            $this->api->getUserPreference(API::PREFERENCE_DEFAULT_REPORT_DATE, $this->login)
+        );
+    }
+
+    public function testGetAllUsersPreferencesOmitsStoredValuesOfWrongType()
+    {
+        $user2 = 'userLogin2';
+        $user3 = 'userLogin3';
+        $this->api->addUser($user2, 'password', 'userlogin2@password.de');
+        $this->api->addUser($user3, 'password', 'userlogin3@password.de');
+
+        $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        $settingsStore->set('UsersManager', $user2, API::PREFERENCE_DEFAULT_REPORT, 'MultiSites');
+        $settingsStore->set('UsersManager', $user2, API::PREFERENCE_DEFAULT_REPORT_DATE, ['today']);
+        $settingsStore->set('UsersManager', $user3, API::PREFERENCE_DEFAULT_REPORT_DATE, ['last7']);
+
+        $result = $this->api->getAllUsersPreferences([API::PREFERENCE_DEFAULT_REPORT, API::PREFERENCE_DEFAULT_REPORT_DATE]);
+
+        self::assertSame([$user2 => [API::PREFERENCE_DEFAULT_REPORT => 'MultiSites']], $result);
     }
 
     public function testAddUserFailsWhenEmailDomainNotAllowed()

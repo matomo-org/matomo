@@ -14,6 +14,7 @@ use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Option;
 use Piwik\Piwik;
+use Piwik\Plugin\UserPreferencesProvider;
 use Piwik\Plugins\MobileMessaging\MobileMessaging;
 use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
 
@@ -257,12 +258,7 @@ class LegacyUserSettingsMigration
             'isLDAPUser',
             'hideSegmentDefinitionChangeMessage',
         ];
-        $customPreferenceNames = StaticContainer::get('usersmanager.user_preference_names');
-        if (!is_array($customPreferenceNames)) {
-            $customPreferenceNames = [];
-        }
-
-        $customPreferenceNames = array_values(array_filter($customPreferenceNames, 'is_string'));
+        $customPreferenceNames = StaticContainer::get(UserPreferencesProvider::class)->getPreferenceNames();
 
         return array_values(array_unique(array_merge($preferenceNames, $customPreferenceNames)));
     }

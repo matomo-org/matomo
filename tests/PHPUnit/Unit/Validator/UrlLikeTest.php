@@ -58,7 +58,7 @@ class UrlLikeTest extends \PHPUnit\Framework\TestCase
     public function testValidateFailValueIsNotUrlLike($url)
     {
         $this->expectException(\Piwik\Validators\Exception::class);
-        $this->expectExceptionMessage('ValidatorErrorNotUrlLike');
+        $this->expectExceptionMessage('General_ValidatorErrorNotUrlLike');
 
         $this->validate($url);
     }

@@ -23,6 +23,7 @@ use Piwik\Db;
 use Piwik\Log\LoggerInterface;
 use Piwik\Option;
 use Piwik\Piwik;
+use Piwik\Plugin\UserPreferencesProvider;
 use Piwik\Plugins\MobileMessaging\MobileMessaging;
 use Piwik\Plugins\UsersManager\Sql\SiteAccessFilter;
 use Piwik\Plugins\UsersManager\Sql\UserTableFilter;
@@ -1487,13 +1488,10 @@ class Model
             'isLDAPUser',
             'hideSegmentDefinitionChangeMessage',
         ];
-        $customPreferences = StaticContainer::get('usersmanager.user_preference_names');
-        if (empty($customPreferences)) {
-            $customPreferences = [];
-        } elseif (!is_array($customPreferences)) {
-            $customPreferences = [$customPreferences];
-        }
-        $preferences = array_merge($preferences, $customPreferences);
+        $preferences = array_unique(array_merge(
+            $preferences,
+            StaticContainer::get(UserPreferencesProvider::class)->getPreferenceNames()
+        ));
 
         // @todo remove with matomo 6
         foreach ($preferences as $preference) {
