@@ -110,12 +110,13 @@ class Cache
 
         Tracker::initCorePiwikInTrackerMode();
 
-        $content = [];
         /*
          * Updating cached websites attributes might be triggered by various events, including actions performed by non super users.
          * Therefore we execute below code as super user, to ensure the cache is built without restrictions.
          */
-        Access::doAsSuperUser(function () use (&$content, $idSite) {
+        $content = Access::doAsSuperUser(function () use ($idSite) {
+            $content = [];
+
             /**
              * Triggered to get the attributes of a site entity that might be used by the
              * Tracker.
@@ -138,6 +139,8 @@ class Cache
 
             $logger = StaticContainer::get(LoggerInterface::class);
             $logger->debug("Website $idSite tracker cache was re-created.");
+
+            return $content;
         });
 
         // if nothing is returned from the plugins, we don't save the content

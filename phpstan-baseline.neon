@@ -1158,12 +1158,6 @@ parameters:
 			path: core/Tracker/Cache.php
 
 		-
-			message: '#^Variable \$content in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: core/Tracker/Cache.php
-
-		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1218,18 +1212,6 @@ parameters:
 			path: core/Tracker/GoalManager.php
 
 		-
-			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/Tracker/Handler/Factory.php
-
-		-
-			message: '#^Instanceof between \*NEVER\* and Piwik\\Tracker\\Handler will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: core/Tracker/Handler/Factory.php
-
-		-
 			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
@@ -1254,12 +1236,6 @@ parameters:
 			path: core/Tracker/Request.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: core/Tracker/RequestSet.php
-
-		-
 			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 1
@@ -1276,18 +1252,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 1
 			path: core/Tracker/TableLogAction.php
-
-		-
-			message: '#^Instanceof between \*NEVER\* and Piwik\\Tracker\\VisitInterface will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: core/Tracker/Visit/Factory.php
-
-		-
-			message: '#^Variable \$visit in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
-			count: 1
-			path: core/Tracker/Visit/Factory.php
 
 		-
 			message: '#^Variable \$translationId on left side of \?\? always exists and is not nullable\.$#'
