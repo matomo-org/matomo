@@ -412,8 +412,7 @@ export default defineComponent({
           .autocomplete({
             source: autocompleteValues,
             minLength: 0,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            select: (event: Event, ui: any) => {
+            select: (event: JQuery.TriggeredEvent, ui: JQueryUI.AutocompleteUIParams) => {
               event.preventDefault();
 
               orCondition.value = ui.item.value;
