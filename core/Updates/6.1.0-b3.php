@@ -178,6 +178,7 @@ class Updates_6_1_0_b3 extends Updates
 
         $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
         unset($plugins['SegmentEditor']);
+        // an empty list would post the event to every plugin
         if (empty($plugins)) {
             return $definitions;
         }
@@ -187,7 +188,7 @@ class Updates_6_1_0_b3 extends Updates
         } catch (\Throwable $e) {
             // eg. a plugin whose own update is still pending
             StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not be read from the plugins, only the other segments are rearchived: {exception}',
+                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
                 ['exception' => $e->getMessage()]
             );
         }
