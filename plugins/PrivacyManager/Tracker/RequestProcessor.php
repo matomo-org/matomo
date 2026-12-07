@@ -87,6 +87,14 @@ class RequestProcessor extends Tracker\RequestProcessor
 
         if ($this->config->anonymizeOrderId) {
             $orderId = $request->getParam('ec_id');
+
+            // A request tracked again, as QueuedTracking does after a rolled back transaction,
+            // still holds the hash written on the first pass, so the order ID sent is taken back
+            $earlierOrderIds = $request->getMetadata('PrivacyManager', self::METADATA_ORIGINAL_ORDER_ID);
+            if (is_array($earlierOrderIds) && $orderId === $earlierOrderIds[0]) {
+                $orderId = $earlierOrderIds[1];
+            }
+
             if ($this->isValueSet($orderId)) {
                 $orderIdAnonymized = sha1(Common::getRandomInt() . $orderId . time() . SettingsPiwik::getSalt());
                 $request->setParam('ec_id', $orderIdAnonymized);
