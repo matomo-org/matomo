@@ -122,9 +122,10 @@ class Updates_6_1_0_b3 extends Updates
                     continue;
                 }
                 if ($exception !== null) {
-                    // by class, as the message often names the site
-                    $failures[get_class($exception)]['exception'] = $failures[get_class($exception)]['exception'] ?? $exception->getMessage();
-                    $failures[get_class($exception)]['idSites'][] = $idSite;
+                    // by where it was thrown, as the message often names the site
+                    $thrownAt = get_class($exception) . ' in ' . $exception->getFile() . ':' . $exception->getLine();
+                    $failures[$thrownAt]['exception'] = $failures[$thrownAt]['exception'] ?? $exception->getMessage();
+                    $failures[$thrownAt]['idSites'][] = $idSite;
                 }
 
                 foreach ($this->filterSegments($definitions) as $definition) {
@@ -134,16 +135,16 @@ class Updates_6_1_0_b3 extends Updates
                 }
             }
 
-            // logged once per cause, as a failing plugin usually fails for every site
-            foreach ($failures as ['exception' => $message, 'idSites' => $idSites]) {
+            // logged once per place a plugin throws, as a failing plugin usually fails for every site
+            foreach ($failures as $thrownAt => ['exception' => $message, 'idSites' => $idSites]) {
                 StaticContainer::get(LoggerInterface::class)->warning(
-                    'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {exception}',
-                    ['idSites' => implode(',', $idSites), 'exception' => $message]
+                    'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {thrownAt}, eg. {exception}',
+                    ['idSites' => implode(',', $idSites), 'thrownAt' => $thrownAt, 'exception' => $message]
                 );
             }
             if (!empty($replacedIdSites)) {
                 StaticContainer::get(LoggerInterface::class)->warning(
-                    'A plugin replaced the segments to archive for sites {idSites}, the segments the plugins add for these sites only are not rearchived, and core:archive may fail until that plugin is fixed',
+                    'A plugin replaced the segments to archive for sites {idSites}, the segments plugins add for a single site are not rearchived for these sites, and core:archive may fail until that plugin is fixed',
                     ['idSites' => implode(',', $replacedIdSites)]
                 );
             }
