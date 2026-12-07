@@ -169,7 +169,7 @@ class Updates_6_1_0_b3 extends Updates
      * The segments core:archive archives for every site, set in the config or added by a plugin, as
      * {@see \Piwik\SettingsPiwik::getKnownSegmentsToArchive()} lists them, except those SegmentEditor adds from the saved
      * segments, so a saved segment keeps the start date of its backfill. A single segment set in the config without
-     * `[]` is read too, although core:archive cannot read it.
+     * `[]` is read too, although core:archive fails on it.
      *
      * @return string[]
      */
