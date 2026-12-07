@@ -15,6 +15,7 @@ use Piwik\Tracker\Cache as TrackerCache;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\SitesManager\API as APISitesManager;
 use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\UrlHelper;
@@ -99,10 +100,12 @@ class PageUrl
      * A visitor's consent keeps URL parameters a compliance policy excludes, so on a site measuring
      * consent-aware analytics one page can be recorded under two URLs: as for a visitor without
      * consent, and as for one with it. Anything looking a recorded page up by its URL has to look
-     * for both. Where the two are the same there is one.
+     * for both. Where the two are the same, and on any other site, there is one.
      *
-     * Both are returned whether or not the site measures consent today: periods tracked while it
-     * did keep both URLs after it stops.
+     * The second URL follows whether the site measures consent today, so once it stops, a page
+     * recorded under two URLs in earlier periods is found under the one without consent only.
+     * Looking up both on every site with a policy would also change sites that never measured
+     * consent, and cost them a lookup on the tracking path.
      *
      * @param string $originalUrl
      * @return string[] the URL as recorded without consent first, as excludeQueryParametersFromUrl()
@@ -110,10 +113,11 @@ class PageUrl
      */
     public static function excludeQueryParametersFromUrlForEitherConsent($originalUrl, int $idSite): array
     {
-        $urls = [
-            (string) self::excludeQueryParametersFromUrl($originalUrl, $idSite),
-            (string) self::excludeQueryParametersFromUrl($originalUrl, $idSite, [], true),
-        ];
+        $urls = [(string) self::excludeQueryParametersFromUrl($originalUrl, $idSite)];
+
+        if (ConsentAwareAnalytics::isMeasuredForSite($idSite)) {
+            $urls[] = (string) self::excludeQueryParametersFromUrl($originalUrl, $idSite, [], true);
+        }
 
         return array_values(array_unique($urls));
     }
