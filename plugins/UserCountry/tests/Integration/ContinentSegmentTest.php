@@ -13,6 +13,7 @@ namespace Piwik\Plugins\UserCountry\tests\Integration;
 
 use Piwik\API\Request;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\DataTable;
 use Piwik\Db;
 use Piwik\Plugins\Goals\API as GoalsAPI;
@@ -107,6 +108,22 @@ class ContinentSegmentTest extends IntegrationTestCase
                 $continentCode
             );
         }
+    }
+
+    public function testIsNotAppliesToConversionsWithoutTheSegmentsCache(): void
+    {
+        // the segment SQL then joins log_visit to the conversions query, instead of a temporary table of the visits
+        Config::getInstance()->General['enable_segments_cache'] = 0;
+
+        /** @var DataTable $goals */
+        $goals = Request::processRequest('Goals.get', [
+            'idSite' => $this->idSite,
+            'period' => 'day',
+            'date' => $this->date,
+            'segment' => 'continentCode!=eur',
+            'format' => 'original',
+        ]);
+        $this->assertSame(6, (int) $goals->getFirstRow()->getColumn('nb_conversions'));
     }
 
     public function testIsNotAppliesToConversionsAndTheVisitorLog(): void
