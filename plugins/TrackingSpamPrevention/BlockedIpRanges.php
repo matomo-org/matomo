@@ -133,11 +133,9 @@ class BlockedIpRanges
             $ranges[$index] = [];
         }
 
-        if (str_contains($ip, '.')) {
-            $ipRange = $ip . '/32';
-        } else {
-            $ipRange = $ip . '/128';
-        }
+        // the prefix must match the address width: an IPv6 address written with a dotted quad
+        // (eg ::ffff:192.0.2.1) is 128 bits wide, so /32 would block a far larger range than this IP
+        $ipRange = $ip . '/' . (strlen(IPUtils::stringToBinaryIP($ip)) * 8);
 
         if (!in_array($ipRange, $ranges[$index], true)) {
             $ranges[$index][] = $ipRange;

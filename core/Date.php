@@ -176,13 +176,17 @@ class Date
     }
 
     /**
-     * Returns Date w/ UTC timestamp of time $dateString/$timezone.
-     * (Only applies to special strings, like 'now','today','yesterday','yesterdaySameTime'.
+     * Returns a UTC Date holding the local date and time of the given date string in the given timezone, ie the
+     * wall-clock time there rather than the UTC instant.
      *
-     * @param string $dateString
-     * @param string $timezone
-     * @return Date
-     * @ignore
+     * Only accepts `'now'`, `'today'`, `'yesterday'`, `'yesterdaySameTime'`, `'lastWeek'`, `'lastMonth'` and
+     * `'lastYear'` (the last three URL-decoded and case-insensitive, also with a space or hyphen, eg `'last week'`);
+     * throws for any other string.
+     *
+     * @param string $dateString One of the strings above.
+     * @param string $timezone The timezone, eg, `'Europe/Berlin'`.
+     * @return Date The date.
+     * @api
      */
     public static function factoryInTimezone($dateString, $timezone)
     {

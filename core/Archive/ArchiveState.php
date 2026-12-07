@@ -75,7 +75,7 @@ class ArchiveState
     }
 
     /**
-     * @param array<string, array<int, bool>> $archiveIdsFlipped
+     * @param array<string, array<int, int|string>> $archiveIdsFlipped
      * @param array<int, array<string, array<int, int>>> $archiveStates
      */
     private function checkArchiveStates(

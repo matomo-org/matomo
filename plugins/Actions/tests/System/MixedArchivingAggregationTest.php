@@ -760,17 +760,78 @@ class MixedArchivingAggregationTest extends IntegrationTestCase
         $this->assertSame($hierarchyRows, $mixedRows);
     }
 
+    public function testFlatPageReportsOfAggregatedPeriodsAreUnchangedWhetherServedFromFlatBlobOrHierarchy()
+    {
+        $siteId = Fixture::createWebsite('2026-05-01 00:00:00');
+        $this->trackUrlHits($siteId, '2026-05-05', [
+            '/shop/shoes/nike' => 5,
+            '/about' => 2,
+        ]);
+        $this->trackUrlHits($siteId, '2026-05-06', [
+            '/shop/shoes/nike' => 1,
+            '/shop/shoes/adidas' => 4,
+            '/contact' => 1,
+        ]);
+
+        $periods = [
+            'week'  => '2026-05-05',
+            'month' => '2026-05-05',
+            'range' => '2026-05-05,2026-05-06',
+        ];
+
+        $config = Config::getInstance();
+        $configBackup = $this->backupGeneralConfig([
+            'datatable_archiving_maximum_rows_actions_flat',
+            'datatable_archiving_maximum_rows_actions',
+            'datatable_archiving_maximum_rows_subtable_actions',
+            'archiving_ranking_query_row_limit',
+        ]);
+
+        $flatRows = [];
+        $hierarchyRows = [];
+        try {
+            $config->General['datatable_archiving_maximum_rows_actions'] = 50000;
+            $config->General['datatable_archiving_maximum_rows_subtable_actions'] = 50000;
+            $config->General['archiving_ranking_query_row_limit'] = 100000;
+
+            $config->General['datatable_archiving_maximum_rows_actions_flat'] = 50000;
+            foreach ($periods as $period => $date) {
+                Archive::build($siteId, $period, $date)->getDataTable(Archiver::PAGE_URLS_RECORD_NAME);
+                $flatRows[$period] = [
+                    $this->requestFlatReportRows('Actions.getPageUrls', $siteId, $date, $period),
+                    $this->requestFlatReportRows('Actions.getPageTitles', $siteId, $date, $period),
+                ];
+            }
+
+            // same archives, served from the hierarchical record instead
+            $config->General['datatable_archiving_maximum_rows_actions_flat'] = 0;
+            foreach ($periods as $period => $date) {
+                $hierarchyRows[$period] = [
+                    $this->requestFlatReportRows('Actions.getPageUrls', $siteId, $date, $period),
+                    $this->requestFlatReportRows('Actions.getPageTitles', $siteId, $date, $period),
+                ];
+            }
+        } finally {
+            $this->restoreGeneralConfig($configBackup);
+        }
+
+        foreach ($periods as $period => $date) {
+            $this->assertContains('/shop/shoes/adidas', array_map([$this, 'extractRowLabel'], $flatRows[$period][0]), $period);
+            $this->assertSame($hierarchyRows[$period], $flatRows[$period], $period);
+        }
+    }
+
     protected static function configureFixture($fixture)
     {
         parent::configureFixture($fixture);
         $fixture->createSuperUser = true;
     }
 
-    private function requestFlatReport(string $method, int $idSite, string $date): string
+    private function requestFlatReport(string $method, int $idSite, string $date, string $period = 'day'): string
     {
         return ApiRequest::processRequest($method, [
             'idSite'       => $idSite,
-            'period'       => 'day',
+            'period'       => $period,
             'date'         => $date,
             'flat'         => 1,
             'filter_limit' => -1,
@@ -784,9 +845,9 @@ class MixedArchivingAggregationTest extends IntegrationTestCase
      *
      * @return string[]
      */
-    private function requestFlatReportRows(string $method, int $idSite, string $date): array
+    private function requestFlatReportRows(string $method, int $idSite, string $date, string $period = 'day'): array
     {
-        $xml = $this->requestFlatReport($method, $idSite, $date);
+        $xml = $this->requestFlatReport($method, $idSite, $date, $period);
         preg_match_all('#<row>.*?</row>#s', $xml, $matches);
         $rows = $matches[0];
         sort($rows);

@@ -9,8 +9,10 @@
 
 namespace Piwik\Plugins\BulkTracking\tests\Integration;
 
+use Piwik\Container\StaticContainer;
 use Piwik\Exception\InvalidRequestParameterException;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Plugins\BulkTracking\tests\Mock\TrackerResponse;
 use Piwik\Date;
 use Piwik\Plugins\UsersManager\Model as UsersModel;
@@ -114,6 +116,27 @@ class HandlerTest extends IntegrationTestCase
     {
         $this->executeOnException(new InvalidRequestParameterException('test'));
         $this->assertSame(400, $this->response->statusCode);
+    }
+
+    /**
+     * @dataProvider getExceptionsWithLogLevel
+     */
+    public function testOnExceptionShouldLogServerErrorsAsErrorAndClientErrorsAsDebug(Exception $exception, string $level)
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method($level);
+        $logger->expects($this->never())->method($level === 'error' ? 'debug' : 'error');
+        StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
+
+        $handler = new Handler();
+        $handler->setResponse($this->response);
+        $handler->onException($this->tracker, $this->requestSet, $exception);
+    }
+
+    public function getExceptionsWithLogLevel(): iterable
+    {
+        yield 'invalid parameter' => [new InvalidRequestParameterException('invalid'), 'debug'];
+        yield 'generic exception' => [new Exception('failed'), 'error'];
     }
 
     public function testOnExceptionShouldNotRethrowAnException()

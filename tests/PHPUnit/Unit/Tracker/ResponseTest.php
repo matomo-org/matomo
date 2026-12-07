@@ -57,6 +57,58 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         Fixture::checkResponse($this->response->getOutput());
     }
 
+    /**
+     * @dataProvider getStatusCodesAndErrorLogWrites
+     */
+    public function testOutputExceptionShouldWriteOnlyServerErrorsToPhpErrorLog(int $statusCode, bool $isWritten)
+    {
+        $response = new Response();
+        $tracker = $this->getTracker();
+        $response->init($tracker);
+
+        $errorLog = $this->captureErrorLog(function () use ($response, $tracker, $statusCode) {
+            $response->outputException($tracker, new Exception('My Custom Message'), $statusCode);
+        });
+        $response->getOutput();
+
+        if ($isWritten) {
+            $this->assertStringContainsString('Error in Matomo (tracker): My Custom Message', $errorLog);
+        } else {
+            $this->assertSame('', $errorLog);
+        }
+    }
+
+    public function testOutputExceptionShouldMaskSensitiveValuesInPhpErrorLog()
+    {
+        $previousPassword = Config::getInstance()->database['password'];
+        Config::getInstance()->database['password'] = 'mySecretDbPassword';
+
+        $response = new Response();
+        $tracker = $this->getTracker();
+        $response->init($tracker);
+
+        try {
+            $errorLog = $this->captureErrorLog(function () use ($response, $tracker) {
+                $response->outputException($tracker, new Exception('Failed with mySecretDbPassword'), 500);
+            });
+        } finally {
+            Config::getInstance()->database['password'] = $previousPassword;
+        }
+        $response->getOutput();
+
+        $this->assertStringContainsString('Failed with dbpass', $errorLog);
+        $this->assertStringNotContainsString('mySecretDbPassword', $errorLog);
+    }
+
+    public function getStatusCodesAndErrorLogWrites(): iterable
+    {
+        yield 'bad request' => [400, false];
+        yield 'unauthorized' => [401, false];
+        yield 'forbidden' => [403, false];
+        yield 'server error' => [500, true];
+        yield 'service unavailable' => [503, true];
+    }
+
     public function testOutputExceptionShouldOutputDebugMessageIfEnabled()
     {
         $tracker = $this->getTracker();
@@ -152,8 +204,19 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         unset($_GET['send_image']);
 
         $this->assertEquals('', $this->response->getOutput());
-        $statusLines = $this->getSentStatusLines();
-        $this->assertSame('HTTP/1.1 204 No Response', end($statusLines));
+        $this->assertSame(['HTTP/1.1 204 No Response'], $this->getSentStatusLines());
+    }
+
+    public function testOutputExceptionShouldNotSendErrorCodeWithImageIfRequestWasAlreadyTracked()
+    {
+        $tracker = $this->getTracker();
+        $this->response->init($tracker);
+
+        $this->response->outputException($tracker, new Exception('My Custom Message'), 500);
+        $this->response->outputResponse($tracker);
+
+        Fixture::checkResponse($this->response->getOutput());
+        $this->assertSame([], $this->getSentStatusLines());
     }
 
     public function testOutputResponseShouldOutputNoResponseIf204HeaderIsRequested()
@@ -215,6 +278,22 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         $this->response->outputResponse($tracker);
 
         Fixture::checkResponse($this->response->getOutput());
+        $this->assertSame(['HTTP/1.1 503 Service Unavailable'], $this->getSentStatusLines());
+    }
+
+    public function testOutputResponseShouldKeep503IfTrackerIsDisabledAndNoImageIsRequested()
+    {
+        $tracker = $this->getTracker();
+        $tracker->setCountOfLoggedRequests(0);
+        $tracker->disableShouldRecordStatistics();
+        $this->response->init($tracker);
+
+        $_GET['send_image'] = '0';
+        $this->response->outputResponse($tracker);
+        unset($_GET['send_image']);
+
+        $this->assertEquals('', $this->response->getOutput());
+        $this->assertSame(['HTTP/1.1 503 Service Unavailable'], $this->getSentStatusLines());
     }
 
     public function testOutputResponseShouldOuputCustomImageIfCustomBase64ImageSet()
@@ -261,6 +340,21 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
 
         // Compare the hash of the response with the file hash
         $this->assertSame($md5Response, $md5File);
+    }
+
+    private function captureErrorLog(callable $callback): string
+    {
+        $errorLogFile = tempnam(sys_get_temp_dir(), 'tracker_error_log');
+        $previousErrorLog = ini_set('error_log', $errorLogFile);
+
+        try {
+            $callback();
+
+            return (string) file_get_contents($errorLogFile);
+        } finally {
+            ini_set('error_log', (string) $previousErrorLog);
+            unlink($errorLogFile);
+        }
     }
 
     private function getSentStatusLines(): array

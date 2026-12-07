@@ -12,11 +12,14 @@ namespace Piwik\Tracker;
 use Exception;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\ExceptionHandler;
 use Piwik\Profiler;
+use Piwik\Request as PiwikRequest;
 use Piwik\Timer;
 use Piwik\Tracker;
 use Piwik\Tracker\Db as TrackerDb;
 use Piwik\Url;
+use Throwable;
 
 class Response
 {
@@ -24,7 +27,8 @@ class Response
 
     private $content;
 
-    private bool $keepExceptionResponse = false;
+    // keeps an error status code from being replaced by the success response
+    private bool $keepResponseCode = false;
 
     public function init(Tracker $tracker)
     {
@@ -56,9 +60,16 @@ class Response
     public function outputException(Tracker $tracker, Exception $e, $statusCode)
     {
         // not once the request was recorded, as matomo.js resends a request answered with an error
-        $this->keepExceptionResponse = !$tracker->hasLoggedRequests();
-        Common::sendResponseCode($statusCode);
-        $this->logExceptionToErrorLog($e);
+        $this->keepResponseCode = !$tracker->hasLoggedRequests();
+
+        if ($this->keepResponseCode) {
+            Common::sendResponseCode($statusCode);
+        }
+
+        // only server errors, so rejected requests don't bury them
+        if ($statusCode >= 500) {
+            $this->logExceptionToErrorLog($e);
+        }
 
         if ($tracker->isDebugModeEnabled()) {
             echo "\nAn exception occurred: " . $this->getMessageFromException($e) . "\n\n";
@@ -69,10 +80,11 @@ class Response
 
     public function outputResponse(Tracker $tracker)
     {
-        if ($this->keepExceptionResponse) {
+        if ($this->keepResponseCode) {
             Common::printDebug("Exception was output => keep its response code");
         } elseif (!$tracker->shouldRecordStatistics()) {
             Common::sendResponseCode(503);
+            $this->keepResponseCode = true;
             $this->outputApiResponse($tracker);
             Common::printDebug("Logging disabled, display transparent logo");
         } elseif (!$tracker->hasLoggedRequests()) {
@@ -103,6 +115,36 @@ class Response
             Common::printDebug($_COOKIE);
             Common::printDebug((string)$this->timer);
         }
+    }
+
+    /**
+     * Outputs the tracking image for a GET request that doesn't disable it, so a tracking pixel doesn't
+     * show a broken image even if the request failed before a tracking handler could answer it.
+     *
+     * @internal
+     */
+    public function outputTrackingImage(Tracker $tracker): void
+    {
+        if (!$this->isHttpGetRequest() || $this->isImageDisabled()) {
+            return;
+        }
+
+        $this->outputApiResponse($tracker);
+    }
+
+    /**
+     * Writes a server error that no tracking handler answered to PHP's error log, as outputException() does.
+     *
+     * @internal
+     */
+    public function logServerErrorToErrorLog(Throwable $e): void
+    {
+        $this->logExceptionToErrorLog($e);
+    }
+
+    private function isImageDisabled(): bool
+    {
+        return PiwikRequest::fromRequest()->getStringParameter('send_image', '') === '0';
     }
 
     private function outputAccessControlHeaders()
@@ -137,18 +179,17 @@ class Response
             return;
         }
 
-        if ($this->hasAlreadyPrintedOutput()) {
+        // eg QueuedTracking sends the response before it processes the queue
+        if ($this->hasAlreadyPrintedOutput() || (!Common::isPhpCliMode() && headers_sent())) {
             return;
         }
-
-        $request = $_GET + $_POST;
 
         if ($this->isHttpGetRequest()) {
             Common::sendHeader('Cache-Control: no-store');
         }
 
-        if (array_key_exists('send_image', $request) && $request['send_image'] === '0') {
-            if (!$this->keepExceptionResponse) {
+        if ($this->isImageDisabled()) {
+            if (!$this->keepResponseCode) {
                 Common::sendResponseCode(204);
             }
             return;
@@ -234,6 +275,15 @@ class Response
     {
         $hostname = Url::getRFCValidHostname();
         $hostStr = $hostname ? "[$hostname]" : '-';
-        error_log(sprintf("$hostStr Error in Matomo (tracker): %s", str_replace("\n", " ", $this->getMessageFromException($e))));
+        $message = $this->getMessageFromException($e);
+
+        try {
+            // masked like the log writers mask it
+            $message = ExceptionHandler::replaceSensitiveValues($message);
+        } catch (Throwable) {
+            // the config may be what failed; keep getMessageFromException()'s masking
+        }
+
+        error_log(sprintf("$hostStr Error in Matomo (tracker): %s", str_replace("\n", " ", $message)));
     }
 }

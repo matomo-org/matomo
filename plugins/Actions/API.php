@@ -976,6 +976,8 @@ class API extends \Piwik\Plugin\API
     /**
      * Moves the leading metrics to the front in the order the hierarchical record uses (the flat
      * record appends nb_uniq_visitors instead of keeping it second); other columns keep their order.
+     * Rows without nb_uniq_visitors, like most rows of aggregated periods, already start in that
+     * order and are skipped.
      *
      * @param DataTable|DataTable\Map $table
      */
@@ -985,6 +987,10 @@ class API extends \Piwik\Plugin\API
 
         $table->filter(function (DataTable $dataTable) use ($leadingColumns) {
             foreach ($dataTable->getRows() as $row) {
+                if (!$row->hasColumn(PiwikMetrics::INDEX_NB_UNIQ_VISITORS)) {
+                    continue;
+                }
+
                 $columns = $row->getColumns();
 
                 $ordered = [];

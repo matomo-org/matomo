@@ -276,10 +276,12 @@ abstract class Controller
     }
 
     /**
-     * A helper method that renders a view either to the screen or to a string.
+     * Renders the given view and returns the output. A view that sends its output directly, eg a sparkline image,
+     * returns null.
      *
      * @param ViewInterface $view The view to render.
-     * @return string|void
+     * @return string|null The rendered output, or null if the view sent its output directly.
+     * @api
      */
     protected function renderView(ViewInterface $view)
     {
@@ -1196,8 +1198,14 @@ abstract class Controller
     }
 
     /**
+     * Checks that the request has an idSite, that the site exists and that the current user has view access to it.
+     *
+     * Throws a NoAccessException without view access, or an UnexpectedWebsiteFoundException if a super user requests
+     * a site that does not exist.
+     *
      * @return void
-     * @throws BadRequestException if the request has no idSite.
+     * @throws BadRequestException if the request has no valid idSite (missing, 0 or not an integer).
+     * @api
      */
     protected function checkSitePermission()
     {

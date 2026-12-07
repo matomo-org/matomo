@@ -12,20 +12,28 @@ namespace Piwik\Mail;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
+use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Http\OAuth\TokenRequestFailedException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Mail;
 use Piwik\Mail\OAuth\SmtpTokenProvider;
 use Piwik\Mail\OAuth\XOAuth2Authenticator;
 use Piwik\Piwik;
 
+/**
+ * Sends mails. Replace this class via dependency injection to send mails in a different way.
+ *
+ * @api
+ */
 class Transport
 {
     /**
-     * Sends the given mail
+     * Sends the given mail. Throws an exception if the mail could not be sent.
      *
-     * @return bool
+     * @param Mail $mail The mail to send.
+     * @return bool True if the mail was sent.
      */
     public function send(Mail $mail)
     {
@@ -114,12 +122,27 @@ class Transport
 
             return $phpMailer->send();
         } catch (PHPMailerException $e) {
-            if ($phpMailer->AuthType === 'XOAUTH2' && $e->getMessage() === ($phpMailer->getTranslations()['authenticate'] ?? null)) {
+            if (SmtpTokenProvider::isOAuthType($phpMailer->AuthType) && $e->getMessage() === ($phpMailer->getTranslations()['authenticate'] ?? null)) {
                 // the mail server rejected the login, so the next email requests a new access token
                 StaticContainer::get(SmtpTokenProvider::class)->forgetAccessToken();
             }
 
-            throw $e;
+            if (Common::isPhpCliMode()) {
+                throw $e;
+            }
+
+            StaticContainer::get(LoggerInterface::class)->warning('Could not send email: {exception}', [
+                'exception' => $e,
+                'ignoreInScreenWriter' => true,
+            ]);
+
+            // the details, like the reply of the mail server, are only written to the log,
+            // and only a super user can do something to see them
+            $message = Piwik::hasUserSuperUserAccess()
+                ? Piwik::translate('General_ExceptionEmailNotSentSuperUser', ['core:test-email'])
+                : Piwik::translate('General_ExceptionEmailNotSent');
+
+            throw new PHPMailerException($message, $e->getCode(), $e);
         }
     }
 
@@ -148,7 +171,7 @@ class Transport
             $phpMailer->Username = $mailConfig['username'];
         }
 
-        if ($phpMailer->AuthType === 'XOAUTH2') {
+        if (SmtpTokenProvider::isOAuthType($phpMailer->AuthType)) {
             $this->initOAuth($phpMailer);
         } elseif (!empty($mailConfig['password'])) {
             $phpMailer->Password = $mailConfig['password'];

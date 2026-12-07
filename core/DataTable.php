@@ -642,17 +642,13 @@ class DataTable implements DataTableInterface, \IteratorAggregate, \ArrayAccess
     }
 
     /**
-     * Disable a specific filter to run on this DataTable in case you have already applied this filter or if you will
-     * handle this filter manually by using a custom filter. Be aware if you disable a given filter, that filter won't
-     * be ever executed. Even if another filter calls this filter on the DataTable.
+     * Disables a filter on this table, eg one you already applied or handle yourself. Only {@link filter()} calls on
+     * this table with that exact name are skipped; a recursive filter applied to a parent table still runs on it.
      *
-     * @param string $className  eg 'Limit' or 'Sort'. Passing a `Closure` or an `array($class, $methodName)` is not
-     *                           supported yet. We check for exact match. So if you disable 'Limit' and
-     *                           call `->filter('Limit')` this filter won't be executed. If you call
-     *                           `->filter('Piwik\DataTable\Filter\Limit')` that filter will be executed. See it as a
-     *                           feature.
-     * @return void
-     * @ignore
+     * @param string $className The filter name exactly as passed to {@link filter()}, eg `'Limit'`; disabling `'Limit'`
+     *                          does not disable `'Piwik\DataTable\Filter\Limit'`. Closures and callables are not
+     *                          supported.
+     * @api
      */
     public function disableFilter($className)
     {
@@ -965,8 +961,10 @@ class DataTable implements DataTableInterface, \IteratorAggregate, \ArrayAccess
     }
 
     /**
-     * @return Row[]
-     * @ignore
+     * Returns the rows of the table without the summary row.
+     *
+     * @return Row[] The rows indexed by row ID, excluding the summary row.
+     * @api
      */
     public function getRowsWithoutSummaryRow()
     {
