@@ -42,9 +42,9 @@ class Updates_6_1_0_b3 extends Updates
      * it excludes. It also puts a visit without a country or with the legacy Tibet code on the continent the
      * Continent report shows, and ignores the case of the stored code whatever the collation, so any Continent
      * condition may now select other visits.
-     * Its saved segments, and those `core:archive` gets for every site from the config or a plugin, keep their definition, so the
-     * reports archived for them since the start of the current month are rearchived, or only invalidated for the
-     * segments `core:archive` does not archive.
+     * Its saved segments, and those `core:archive` gets for every site from the config or a plugin, keep their
+     * definition, so the reports archived for them since the start of the current month are rearchived, or only
+     * invalidated for the segments `core:archive` does not archive.
      *
      * @return Migration[]
      */
