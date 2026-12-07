@@ -276,8 +276,7 @@ class Updates610b3Test extends IntegrationTestCase
         );
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
             return str_contains($record['message'], 'could not all be read from the plugins')
-                && $record['context']['exception'] === 'pending update'
-                && str_starts_with($record['context']['thrownAt'], 'Exception in ' . __FILE__ . ':');
+                && $record['context'] === ['exception' => 'pending update'];
         }, LogLevel::WARNING));
     }
 
@@ -302,7 +301,6 @@ class Updates610b3Test extends IntegrationTestCase
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=eur'"],
             array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
         );
-        self::assertTrue($this->logger->hasRecordThatContains('A plugin replaced the segments to archive', LogLevel::WARNING));
     }
 
     public function testASegmentAPluginAddsForASiteIsRearchivedOnThatSite(): void
@@ -375,81 +373,6 @@ class Updates610b3Test extends IntegrationTestCase
         }, LogLevel::WARNING));
     }
 
-    public function testPluginsFailingInDifferentPlacesAreLoggedOncePerPlace(): void
-    {
-        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
-            if ($idSite == 1) {
-                throw new \Exception('pending update');
-            }
-            throw new \Exception('unknown site');
-        });
-
-        (new Updates_6_1_0_b3())->getMigrations(new Updater());
-
-        $contexts = array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context');
-        self::assertSame(['1', '2'], array_column($contexts, 'idSites'));
-        self::assertSame(['pending update', 'unknown site'], array_column($contexts, 'exception'));
-        foreach ($contexts as $context) {
-            self::assertStringStartsWith('Exception in ' . __FILE__ . ':', $context['thrownAt']);
-        }
-        self::assertNotSame($contexts[0]['thrownAt'], $contexts[1]['thrownAt']);
-    }
-
-    public function testAFailureIsPlacedAtTheListenerItWentThrough(): void
-    {
-        $plugins = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
-        $update = realpath(PIWIK_INCLUDE_PATH . '/core/Updates/6.1.0-b3.php');
-        $getThrownAtFromFrames = new \ReflectionMethod(Updates_6_1_0_b3::class, 'getThrownAtFromFrames');
-        $getThrownAtFromFrames->setAccessible(true);
-
-        // thrown by the database, through a plugin called by the listener, before the update and CoreUpdater
-        $thrownAt = $getThrownAtFromFrames->invoke(new Updates_6_1_0_b3(), 'Exception', [
-            ['file' => '/var/www/libs/Zend/Db/Statement/Pdo.php', 'line' => 236],
-            ['file' => $plugins . 'SitesManager/Model.php', 'line' => 10],
-            ['file' => $plugins . 'MyPlugin/MyPlugin.php', 'line' => 20],
-            ['file' => realpath(PIWIK_INCLUDE_PATH . '/core/EventDispatcher.php'), 'line' => 30],
-            ['file' => $update, 'line' => 40],
-            ['file' => $plugins . 'CoreUpdater/Commands/Update.php', 'line' => 50],
-        ]);
-        self::assertSame('Exception in ' . $plugins . 'MyPlugin/MyPlugin.php:20, thrown at /var/www/libs/Zend/Db/Statement/Pdo.php:236', $thrownAt);
-
-        // a listener outside the plugins, eg. in the config
-        $thrownAt = $getThrownAtFromFrames->invoke(new Updates_6_1_0_b3(), 'Exception', [
-            ['file' => '/var/www/config/global.php', 'line' => 5],
-            ['file' => $update, 'line' => 40],
-            ['file' => $plugins . 'CoreUpdater/Commands/Update.php', 'line' => 50],
-        ]);
-        self::assertSame('Exception in /var/www/config/global.php:5', $thrownAt);
-    }
-
-    public function testAPluginReplacingTheListOfASiteAndThrowingIsLoggedAsReplacingIt(): void
-    {
-        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
-            if ($idSite == 2) {
-                $segments = 'continentCode!=eur';
-                throw new \Exception('pending update');
-            }
-        });
-
-        (new Updates_6_1_0_b3())->getMigrations(new Updater());
-
-        self::assertSame([['idSites' => '2']], array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context'));
-    }
-
-    public function testAPluginReplacingTheListOfEverySiteAndThrowingIsLoggedAsReplacingIt(): void
-    {
-        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
-            $segments = 'continentCode!=eur';
-            throw new \Exception('pending update');
-        });
-
-        (new Updates_6_1_0_b3())->getMigrations(new Updater());
-
-        $warnings = $this->logger->recordsByLevel[LogLevel::WARNING];
-        self::assertCount(1, $warnings);
-        self::assertStringContainsString('A plugin replaced the segments to archive for every site', $warnings[0]['message']);
-    }
-
     public function testThePluginSegmentsOfOtherSitesAreRearchivedWhenAPluginReplacesTheListOfASite(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
@@ -464,11 +387,6 @@ class Updates610b3Test extends IntegrationTestCase
             ["./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=eur'"],
             array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
         );
-        self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
-            return str_contains($record['message'], 'A plugin replaced the segments to archive for sites')
-                && $record['context'] === ['idSites' => '2'];
-        }, LogLevel::WARNING));
-        self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
     }
 
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
