@@ -25,6 +25,7 @@ use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareA
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Tests\Framework\Fixture;
+use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Tracker\Cache;
 
@@ -67,10 +68,15 @@ class DeviceConsentTest extends IntegrationTestCase
         $this->tracker = $this->makeTracker($this->idSite);
 
         $this->setConsentAwareAnalytics($this->idSite, true);
+
+        FakeAccess::$superUser = true;
     }
 
     public function tearDown(): void
     {
+        FakeAccess::$superUser = true;
+        FakeAccess::$idSitesView = [];
+        unset($_GET['idsite']);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSiteOther);
@@ -649,6 +655,35 @@ class DeviceConsentTest extends IntegrationTestCase
     }
 
     /**
+     * A site named in a parameter no access check covers keeps the segment only for a user who can
+     * view it, so the segment list cannot tell anyone else whether that site measures consent.
+     *
+     * @dataProvider getViewersOfAnOptedInSite
+     */
+    public function testTheDeviceModelSegmentIgnoresASiteTheUserCannotView(bool $canView): void
+    {
+        $this->enforcePolicy($this->idSite);
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$idSitesView = $canView ? [$this->idSite, $this->idSiteOther] : [$this->idSiteOther];
+        $_GET['idsite'] = (string) $this->idSite;
+
+        $segments = $this->getSegmentNames('');
+
+        if ($canView) {
+            $this->assertContains('deviceModel', $segments);
+        } else {
+            $this->assertNotContains('deviceModel', $segments);
+        }
+    }
+
+    public function getViewersOfAnOptedInSite(): iterable
+    {
+        yield 'a user who can view the site' => [true];
+        yield 'a user who cannot' => [false];
+    }
+
+    /**
      * Report metadata is asked for a site that need not be the one in the request, as when it is
      * requested with idSites rather than idSite.
      *
@@ -1117,6 +1152,13 @@ class DeviceConsentTest extends IntegrationTestCase
             'SELECT COUNT(*) FROM ' . Common::prefixTable('log_visit') . ' WHERE idsite = ?',
             [$this->idSite]
         );
+    }
+
+    public function provideContainerConfig()
+    {
+        return [
+            'Piwik\Access' => new FakeAccess(),
+        ];
     }
 
     protected static function configureFixture($fixture)
