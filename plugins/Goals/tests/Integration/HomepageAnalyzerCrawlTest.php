@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Goals\tests\Integration;
 use Piwik\Config;
 use Piwik\Plugins\Goals\Recommendations\HomepageAnalyzer;
 use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
+use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -98,6 +99,11 @@ class HomepageAnalyzerCrawlTest extends IntegrationTestCase
         $this->assertSame(1, $analysis['crawl']['blockedPages']);
         $this->assertNull($analyzer->getLastFailureReason());
         $this->assertNull($analyzer->getLastFailureCode());
+
+        Site::setSiteFromArray($this->idSite, ['main_url' => '']);
+        $this->assertNull($analyzer->analyze($this->idSite));
+        $this->assertSame('no_url', $analyzer->getLastFailureCode());
+        Site::clearCache();
     }
 
     public function testCrawlRewritesLinksToTheSameOriginPageTheyRedirectTo()

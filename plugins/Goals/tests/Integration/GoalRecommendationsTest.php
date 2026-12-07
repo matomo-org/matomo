@@ -637,6 +637,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
 
         $result = $service->getRecommendations($this->idSite, false);
 
+        $this->assertSame($analysis === null ? 'unknown' : null, $result['failureReason']);
         $this->assertCount($expectedType === null ? 0 : 1, $result['warnings']);
         if ($expectedType !== null) {
             $this->assertSame($expectedType, $result['warnings'][0]['type']);
