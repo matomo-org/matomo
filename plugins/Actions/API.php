@@ -727,8 +727,14 @@ class API extends \Piwik\Plugin\API
     {
         ArchivingHelper::reloadConfig();
 
-        // build the query parts that are searched inside the tree, for the site searched
-        $getSearchTrees = function ($idSite) use ($search, $actionType): array {
+        // build the query parts that are searched inside the tree, for the site searched, once per
+        // site rather than for every period table
+        $searchTreesBySite = [];
+        $getSearchTrees = function ($idSite) use ($search, $actionType, &$searchTreesBySite): array {
+            if (isset($searchTreesBySite[$idSite])) {
+                return $searchTreesBySite[$idSite];
+            }
+
             if ($actionType == Action::TYPE_PAGE_TITLE) {
                 $searchedStrings = [Common::unsanitizeInputValue($search)];
             } else {
@@ -746,7 +752,7 @@ class API extends \Piwik\Plugin\API
                 $searchTrees[] = ArchivingHelper::getActionExplodedNames($searchedString, $actionType);
             }
 
-            return $searchTrees;
+            return $searchTreesBySite[$idSite] = $searchTrees;
         };
 
         /** @var DataTable|DataTable\Map $table */

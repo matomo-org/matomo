@@ -81,9 +81,13 @@ class ActionsRequestProcessor extends RequestProcessor
         $action = $request->getMetadata('Actions', 'action');
 
         if (!empty($action)) { // other plugins can unset the action if they want
-            // the URL was cleaned for the consent the request reports, before its visit was known
-            $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
-            $action->cleanActionUrlForConsent(Consent::visitConsentApplies($request, $visitor, $action));
+            // the URL was cleaned for the consent the request reports, before its visit was known.
+            // Consent only counts on a site measuring consent-aware analytics, so every other site
+            // skips the question without building a visitor for it, as VisitRequestProcessor does
+            if ($request->measuresConsentAwareAnalytics()) {
+                $visitor = Visitor::makeFromVisitProperties($visitProperties, $request);
+                $action->cleanActionUrlForConsent(Consent::visitConsentApplies($request, $visitor, $action));
+            }
 
             $action->loadIdsFromLogActionTable();
         }
