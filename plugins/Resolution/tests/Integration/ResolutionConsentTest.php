@@ -77,6 +77,7 @@ class ResolutionConsentTest extends IntegrationTestCase
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSiteOther);
         $this->setForcedCookielessTracking(false);
+        ScreenResolutionDetectionDisabled::setEnforced(null, $this->idSite);
         unset($_GET['idSite']);
         Cache::deleteTrackerCache();
 
@@ -643,6 +644,25 @@ class ResolutionConsentTest extends IntegrationTestCase
 
         FakeAccess::$idSitesView = [$this->idSiteOther, $this->idSite];
         $this->assertTrue((new GetResolution())->isEnabled());
+    }
+
+    /**
+     * A single site is offered the report exactly where the API answers for it, whatever the
+     * instance-wide setting says.
+     */
+    public function testForASingleSiteTheReportListingFollowsTheApi(): void
+    {
+        $this->setConsentAwareAnalytics($this->idSite, false);
+        $this->enforcePolicy($this->idSite);
+
+        $_GET['idSite'] = (string) $this->idSite;
+        $this->assertFalse((new GetResolution())->isEnabled(), 'policy on this site only, not opted in');
+
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        ScreenResolutionDetectionDisabled::setEnforced(false, $this->idSite);
+        Cache::deleteTrackerCache();
+        $this->assertTrue((new GetResolution())->isEnabled(), 'instance-wide policy, this site exempted');
     }
 
     /**
