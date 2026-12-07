@@ -232,8 +232,10 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
             return true;
         }
 
-        // the URL query parameters a policy adds are lifted by consent, those the admin excluded
-        // themselves are not. A cache written before the two were kept apart has no answer here.
+        // consent removes the URL query parameters the admin excluded themselves rather than the
+        // ones excluded under the policy, so it changes something wherever the two lists differ,
+        // even where the policy's list is the shorter one. A cache written before the two were kept
+        // apart has no answer here.
         if (true === ($siteAttributes[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] ?? false)) {
             return true;
         }

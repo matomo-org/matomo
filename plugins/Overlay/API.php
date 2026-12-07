@@ -131,7 +131,6 @@ class API extends \Piwik\Plugin\API
         $resultDataTable = new DataTable();
         foreach ($rowsByReport as $table) {
             foreach ($table->getRows() as $row) {
-                // don't touch the row at all for performance reasons
                 $resultDataTable->addRow($row);
             }
         }

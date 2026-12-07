@@ -48,9 +48,11 @@ class SitesManager extends \Piwik\Plugin
     public const CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY = 'excluded_parameters_configured';
 
     /**
-     * Tracker cache key holding whether a compliance policy excludes URL query parameters beyond
-     * the ones the admin excluded themselves, so that consent has something to lift. Worked out
-     * when the cache is built, as it compares two lists of a few hundred names.
+     * Tracker cache key holding whether the URL query parameters excluded under a compliance policy
+     * differ from the ones the admin excluded themselves, so that a visitor's consent changes which
+     * are removed. That includes a policy whose recommended list stands in for a longer list of the
+     * admin's own. Worked out when the cache is built, as it compares two lists of a few hundred
+     * names.
      */
     public const POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY = 'excluded_parameters_policy_added';
 
