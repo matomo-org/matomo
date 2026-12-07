@@ -32,8 +32,9 @@ class Updates_6_1_0_b3 extends Updates
     /**
      * A Continent segment now applies its operator to the continent of the visit country, where it used to
      * match the countries of the continent it names whatever the operator, so `!=` matched the very continent
-     * it excludes. It also maps the stored country code case-sensitively and puts a visit without a country on
-     * the Unknown continent, as the Continent report does, so any Continent condition may now select other visits.
+     * it excludes. It also puts a visit without a country or with the legacy Tibet code on the continent the
+     * Continent report shows, and ignores the case of the stored code whatever the collation, so any Continent
+     * condition may now select other visits.
      * Its saved segments keep their definition, so the reports archived for them since the start of the current
      * month are rearchived, or only invalidated for the segments `core:archive` does not archive.
      *
@@ -69,7 +70,7 @@ class Updates_6_1_0_b3 extends Updates
             // like Segment, a definition may have been stored encoded, separators included
             $parsedDefinitions = array_filter([$this->parseConditions($definition), $this->parseConditions(urldecode($definition))], 'is_array');
             if (empty($parsedDefinitions)) {
-                StaticContainer::get(LoggerInterface::class)->warning(
+                StaticContainer::get(LoggerInterface::class)->notice(
                     'Segment {idSegment} could not be parsed, its reports are not rearchived',
                     ['idSegment' => $idSegment]
                 );
@@ -83,7 +84,7 @@ class Updates_6_1_0_b3 extends Updates
             $idSites = empty($segment['enable_only_idsite']) ? 'all' : [(int) $segment['enable_only_idsite']];
             // a segment of a site deleted before segments were deleted with their site
             if (is_array($idSites) && !in_array($idSites[0], $allIdSites, true)) {
-                StaticContainer::get(LoggerInterface::class)->warning(
+                StaticContainer::get(LoggerInterface::class)->notice(
                     'Segment {idSegment} is on a site that no longer exists, its reports are not rearchived',
                     ['idSegment' => $idSegment]
                 );
@@ -254,7 +255,7 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         if (empty($segmentsToRearchive)) {
-            StaticContainer::get(LoggerInterface::class)->warning(
+            StaticContainer::get(LoggerInterface::class)->notice(
                 'Segment {idSegment} is no longer valid on any of its sites, its reports are not rearchived',
                 ['idSegment' => $idSegment]
             );

@@ -58,7 +58,7 @@ class Updates610b3Test extends IntegrationTestCase
         $containingAm = $this->createSegment('continentCode=@am', 0);
         $unknown = $this->createSegment('continentCode==unk', 0);
         $europeOrNotAsia = $this->createSegment('continentCode==eur,continentCode!=asi', 0);
-        // a country code stored in upper case is no longer in Europe, nor the legacy Tibet code outside Asia
+        // the legacy Tibet code is now in Asia, and a code stored in upper case is mapped whatever the collation
         $europe = $this->createSegment('continentCode==eur', 0);
         $europeAndAsia = $this->createSegment('continentCode==EUR;continentCode==asi', 0);
         // a visit without a country is no longer empty, but on the Unknown continent
