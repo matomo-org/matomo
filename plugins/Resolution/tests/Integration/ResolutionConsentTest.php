@@ -934,9 +934,6 @@ class ResolutionConsentTest extends IntegrationTestCase
         $this->tracker->setUrl('http://example.com/' . $page);
     }
 
-    /**
-     * @return list<string>
-     */
     private function getResolution(): DataTable
     {
         return Request::processRequest('Resolution.getResolution', [
@@ -946,6 +943,9 @@ class ResolutionConsentTest extends IntegrationTestCase
         ]);
     }
 
+    /**
+     * @return list<string>
+     */
     private function getResolutionLabels(string $idSite): array
     {
         /** @var DataTable|DataTable\Map $report */
