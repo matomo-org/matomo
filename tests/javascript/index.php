@@ -7068,6 +7068,38 @@ if ($mysql) {
         deleteCookies();
     });
 
+    // catches a campaign being filled in after the visit has begun: arming on a page view that
+    // is not a session start makes the arrival campaign appear mid-visit, which splits the visit
+    test("Test API - reloading before consenting does not fill in the campaign", function() {
+        deleteCookies();
+
+        var arrival = Piwik.getTracker();
+        collectRequests(arrival);
+        arrival.disableBrowserFeatureDetection();
+        arrival.requireConsentForRestrictedData();
+        arrival.disableCampaignParameters();
+        arrival.setReferrerUrl('http://news.example.org/a');
+        arrival.setCustomUrl('http://localhost.localdomain/?mtm_campaign=reloaded');
+        arrival.trackRequest('myFoo=arrival');
+
+        // a reload is a new tracker on the same URL, with the visit already begun
+        var reloaded = Piwik.getTracker();
+        var requests = collectRequests(reloaded);
+        reloaded.disableBrowserFeatureDetection();
+        reloaded.requireConsentForRestrictedData();
+        reloaded.disableCampaignParameters();
+        reloaded.setReferrerUrl('http://news.example.org/a');
+        reloaded.setCustomUrl('http://localhost.localdomain/?mtm_campaign=reloaded');
+        reloaded.trackRequest('myFoo=afterReload');
+        reloaded.setConsentGiven();
+        reloaded.trackRequest('myFoo=consented');
+
+        strictEqual(-1, findRequest(requests, 'consented').indexOf('_rcn=reloaded'), 'the campaign was filled in after the visit had already begun');
+        strictEqual('', reloaded.getAttributionCampaignName(), 'the getters handed back a campaign the visit never had');
+
+        deleteCookies();
+    });
+
     // catches a site with cookies re-detecting the arrival campaign on the next route when
     // consent came first: it is already stored, and detecting it again dates the referrer
     // from that route
