@@ -370,25 +370,52 @@ class Updates610b3Test extends IntegrationTestCase
         );
         self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
-            return $record['context'] === ['idSites' => '1,2', 'exception' => 'pending update of site 1'];
+            return $record['context']['idSites'] === '1,2' && $record['context']['exception'] === 'pending update of site 1';
         }, LogLevel::WARNING));
     }
 
-    public function testPluginsFailingForDifferentReasonsAreLoggedOncePerReason(): void
+    public function testPluginsFailingInDifferentPlacesAreLoggedOncePerPlace(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
             if ($idSite == 1) {
-                throw new \RuntimeException('pending update');
+                throw new \Exception('pending update');
             }
-            throw new \LogicException('unknown site');
+            throw new \Exception('unknown site');
         });
 
         (new Updates_6_1_0_b3())->getMigrations(new Updater());
 
-        self::assertSame(
-            [['idSites' => '1', 'exception' => 'pending update'], ['idSites' => '2', 'exception' => 'unknown site']],
-            array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context')
-        );
+        $contexts = array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context');
+        self::assertSame(['1', '2'], array_column($contexts, 'idSites'));
+        self::assertSame(['pending update', 'unknown site'], array_column($contexts, 'exception'));
+    }
+
+    public function testAPluginReplacingTheListOfASiteAndThrowingIsLoggedAsReplacingIt(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 2) {
+                $segments = 'continentCode!=eur';
+                throw new \Exception('pending update');
+            }
+        });
+
+        (new Updates_6_1_0_b3())->getMigrations(new Updater());
+
+        self::assertSame([['idSites' => '2']], array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context'));
+    }
+
+    public function testAPluginReplacingTheListOfEverySiteAndThrowingIsLoggedAsReplacingIt(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments = 'continentCode!=eur';
+            throw new \Exception('pending update');
+        });
+
+        (new Updates_6_1_0_b3())->getMigrations(new Updater());
+
+        $warnings = $this->logger->recordsByLevel[LogLevel::WARNING];
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('A plugin replaced the segments to archive for every site', $warnings[0]['message']);
     }
 
     public function testThePluginSegmentsOfOtherSitesAreRearchivedWhenAPluginReplacesTheListOfASite(): void
