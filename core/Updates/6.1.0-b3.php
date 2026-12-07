@@ -113,16 +113,18 @@ class Updates_6_1_0_b3 extends Updates
         // the segments core:archive also archives for a single site, added by a plugin
         $plugins = $this->getPluginsButSegmentEditor();
         if (!empty($plugins)) {
-            $failedIdSitesByError = [];
+            $failures = [];
             $replacedIdSites = [];
             foreach ($allIdSites as $idSite) {
-                [$definitions, $error] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveForSite', [], $plugins, $idSite);
-                if ($error !== null) {
-                    $failedIdSitesByError[$error][] = $idSite;
-                }
+                [$definitions, $exception] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveForSite', [], $plugins, $idSite);
                 if (!is_array($definitions)) {
                     $replacedIdSites[] = $idSite;
                     continue;
+                }
+                if ($exception !== null) {
+                    // by class, as the message often names the site
+                    $failures[get_class($exception)]['exception'] = $failures[get_class($exception)]['exception'] ?? $exception->getMessage();
+                    $failures[get_class($exception)]['idSites'][] = $idSite;
                 }
 
                 foreach ($this->filterSegments($definitions) as $definition) {
@@ -133,15 +135,15 @@ class Updates_6_1_0_b3 extends Updates
             }
 
             // logged once per cause, as a failing plugin usually fails for every site
-            foreach ($failedIdSitesByError as $error => $idSites) {
+            foreach ($failures as ['exception' => $message, 'idSites' => $idSites]) {
                 StaticContainer::get(LoggerInterface::class)->warning(
                     'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {exception}',
-                    ['idSites' => implode(',', $idSites), 'exception' => $error]
+                    ['idSites' => implode(',', $idSites), 'exception' => $message]
                 );
             }
             if (!empty($replacedIdSites)) {
                 StaticContainer::get(LoggerInterface::class)->warning(
-                    'A plugin replaced the segments to archive for sites {idSites}, none of the plugins is rearchived for them, and core:archive may fail until that plugin is fixed',
+                    'A plugin replaced the segments to archive for sites {idSites}, the segments the plugins add for these sites only are not rearchived, and core:archive may fail until that plugin is fixed',
                     ['idSites' => implode(',', $replacedIdSites)]
                 );
             }
@@ -219,20 +221,21 @@ class Updates_6_1_0_b3 extends Updates
             return $this->filterSegments($configDefinitions);
         }
 
-        [$definitions, $error] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveAllSites', $configDefinitions, $plugins);
-        if ($error !== null) {
-            // eg. a plugin whose own update is still pending
-            StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
-                ['exception' => $error]
-            );
-        }
-
+        [$definitions, $exception] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveAllSites', $configDefinitions, $plugins);
         if (!is_array($definitions)) {
             StaticContainer::get(LoggerInterface::class)->warning(
                 'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive may fail until that plugin is fixed'
             );
-            $definitions = $configDefinitions;
+
+            return $this->filterSegments($configDefinitions);
+        }
+
+        if ($exception !== null) {
+            // eg. a plugin whose own update is still pending
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
+                ['exception' => $exception->getMessage()]
+            );
         }
 
         return $this->filterSegments($definitions);
@@ -254,8 +257,8 @@ class Updates_6_1_0_b3 extends Updates
     /**
      * @param string[] $definitions
      * @param \Piwik\Plugin[] $plugins
-     * @return array{0: mixed, 1: string|null} the definitions as the listeners leave them, as they get them by reference,
-     *                                         and the message of the exception a listener threw, if any
+     * @return array{0: mixed, 1: \Throwable|null} the definitions as the listeners leave them, as they get them by reference,
+     *                                             and the exception a listener threw, if any
      */
     private function addSegmentsOfPlugins(string $eventName, array $definitions, array $plugins, ?int $idSite = null): array
     {
@@ -263,7 +266,7 @@ class Updates_6_1_0_b3 extends Updates
         try {
             Piwik::postEvent($eventName, $params, $pending = false, $plugins);
         } catch (\Throwable $e) {
-            return [$definitions, $e->getMessage()];
+            return [$definitions, $e];
         }
 
         return [$definitions, null];
