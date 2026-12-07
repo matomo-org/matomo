@@ -377,11 +377,21 @@ class RequestHistory
     }
 
     /**
-     * Keeps the requests and decisions so they still count, but forgets who made them.
+     * Keeps the requests and decisions so they still count, but forgets who made them and what the requester wrote.
      */
     public function anonymizeLogin(string $login): void
     {
-        $this->write('UPDATE ' . $this->getTable() . ' SET login = NULL WHERE login = ?', [$login]);
+        try {
+            $this->write('UPDATE ' . $this->getTable() . ' SET login = NULL, message = NULL WHERE login = ?', [$login]);
+        } catch (\Exception $e) {
+            // the 6.1.0-b3 update adds message, and a user can be deleted before it runs
+            if (!Db::get()->isErrNo($e, Migration\Db::ERROR_CODE_UNKNOWN_COLUMN)) {
+                throw $e;
+            }
+
+            $this->write('UPDATE ' . $this->getTable() . ' SET login = NULL WHERE login = ?', [$login]);
+        }
+
         $this->write('UPDATE ' . Common::prefixTable(self::DECISION_TABLE_NAME) . ' SET decided_by = NULL WHERE decided_by = ?', [$login]);
     }
 

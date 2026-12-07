@@ -341,14 +341,25 @@
         <label class="manageRequestsSuperUser__declineLabel" for="declineRequestNote">
           {{ translate('Marketplace_MessageToRequesters') }}
         </label>
+        <!-- no maxlength: it cuts a pasted note short without saying so -->
         <textarea
           id="declineRequestNote"
           class="materialize-textarea manageRequestsSuperUser__declineInput"
-          maxlength="1000"
           :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
+          :aria-invalid="isDeclineNoteTooLong ? 'true' : undefined"
+          :aria-describedby="isDeclineNoteTooLong ? 'declineRequestNoteError' : undefined"
           v-model="declineNote"
         />
       </div>
+      <!-- aria-live rather than role="alert": modalConfirm turns every [role] element into a footer button.
+           Always rendered, as screen readers announce a change to a live region but not always a new one. -->
+      <p
+        id="declineRequestNoteError"
+        class="manageRequestsSuperUser__declineError"
+        aria-live="polite"
+      >{{ isDeclineNoteTooLong
+        ? translate('Marketplace_PluginRequestNoteTooLong', `${declineNoteLength}`, `${maxNoteLength}`)
+        : '' }}</p>
       <input role="no" type="button" :value="translate('General_Cancel')"/>
       <input role="validation" type="button" :value="translate('Marketplace_DeclineRequest')"/>
     </div>
@@ -378,6 +389,7 @@ import {
 } from '../PluginDetails/shopPricing';
 import SortableHeader from '../SortableHeader/SortableHeader.vue';
 import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
+import { MAX_NOTE_LENGTH, noteLength } from '../RequestTrial/noteLength';
 
 export interface PluginRequester {
   login: string | null; // null for a deleted user
@@ -670,6 +682,15 @@ export default defineComponent({
         ? translate('Marketplace_DeclineRequestTextOne')
         : translate('Marketplace_DeclineRequestTextMany', `${numRequests}`);
     },
+    declineNoteLength(): number {
+      return noteLength(this.declineNote);
+    },
+    isDeclineNoteTooLong(): boolean {
+      return this.declineNoteLength > MAX_NOTE_LENGTH;
+    },
+    maxNoteLength(): number {
+      return MAX_NOTE_LENGTH;
+    },
     isOverShopUserLimit(): boolean {
       return this.numUsers > this.shopUserLimit;
     },
@@ -808,6 +829,10 @@ export default defineComponent({
         dialog,
         {
           validation: () => {
+            if (this.isDeclineNoteTooLong) {
+              return;
+            }
+
             const note = this.declineNote;
             $(dialog).closest('.modal').modal('close');
             this.decline(plugin, note);

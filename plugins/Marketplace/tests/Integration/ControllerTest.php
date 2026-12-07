@@ -1100,6 +1100,18 @@ class ControllerTest extends IntegrationTestCase
         self::assertNull($this->getNotifySetting(Fixture::ADMIN_USER_LOGIN));
     }
 
+    public function testUnsubscribeTrialRequestEmailsSaysSoWhenTheLinkIsOpenedAgainAfterConfirming()
+    {
+        Fixture::createSuperUser();
+        $token = $this->unsubscribeToken(Fixture::ADMIN_USER_LOGIN);
+        $this->dispatchUnsubscribe(Fixture::ADMIN_USER_LOGIN, $token, true);
+
+        $html = $this->dispatchUnsubscribe(Fixture::ADMIN_USER_LOGIN, $token);
+
+        self::assertStringContainsString('You have been successfully unsubscribed from plugin request email notifications.', $html);
+        self::assertStringNotContainsString('name="confirm"', $html);
+    }
+
     public function testUnsubscribeTrialRequestEmailsRejectsATokenForAnotherLogin()
     {
         Fixture::createSuperUser();

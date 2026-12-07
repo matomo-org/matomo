@@ -94,6 +94,40 @@ class RequestHistoryTest extends IntegrationTestCase
         );
     }
 
+    public function testDeletingUserForgetsTheNoteOfTheirPendingRequest(): void
+    {
+        Fixture::createSuperUser();
+        UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
+        UsersManagerAPI::getInstance()->addUser('bob', 'secret-password-2', 'bob@example.com');
+
+        $this->history->add('PremiumPlugin', 'alice', strtotime('2026-10-01 10:00:00'), RequestHistory::REQUEST_TYPE_TRIAL, 'Note by alice');
+        $this->history->add('PremiumPlugin', 'bob', strtotime('2026-10-02 10:00:00'), RequestHistory::REQUEST_TYPE_TRIAL, 'Note by bob');
+
+        UsersManagerAPI::getInstance()->deleteUser('alice');
+
+        self::assertSame(
+            [['bob', 'Note by bob'], [null, null]],
+            array_map(fn ($request) => [$request['login'], $request['message']], $this->history->getPendingRequests())
+        );
+    }
+
+    public function testDeletingUserBeforeTheUpdateAddsTheNoteStillForgetsTheirLogin(): void
+    {
+        Fixture::createSuperUser();
+        UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
+        $this->history->add('PremiumPlugin', 'alice', strtotime('2026-10-01 10:00:00'));
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            UsersManagerAPI::getInstance()->deleteUser('alice');
+
+            self::assertSame([null], array_column(Db::fetchAll('SELECT login FROM ' . $table), 'login'));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
+    }
+
     public function testLoginsAreMatchedWhateverTheirCase(): void
     {
         Fixture::createSuperUser();

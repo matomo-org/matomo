@@ -76,6 +76,7 @@ declare global {
   type ModalConfirmCallbacks = Record<string, () => void>;
 
   interface ModalConfirmOptions {
+    onCloseStart?: () => void;
     onCloseEnd?: () => void;
     fixedFooter?: boolean;
     classes?: string;

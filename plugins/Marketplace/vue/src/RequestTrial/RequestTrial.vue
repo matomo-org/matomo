@@ -20,14 +20,23 @@
     ) }}</p>
     <div class="requestPlugin__message">
       <label class="requestPlugin__label" for="requestPluginMessage">{{ translate('Marketplace_RequestMessageLabel') }}</label>
+      <!-- no maxlength: it cuts a pasted note short without saying so -->
       <textarea
         id="requestPluginMessage"
         class="materialize-textarea requestPlugin__messageInput"
-        maxlength="1000"
         :placeholder="translate('Marketplace_RequestMessagePlaceholder')"
+        :aria-invalid="isNoteTooLong ? 'true' : undefined"
+        :aria-describedby="errorMessage ? 'requestPluginError' : undefined"
         v-model="message"
       />
     </div>
+    <!-- aria-live rather than role="alert": modalConfirm turns every [role] element into a footer button.
+         Always rendered, as screen readers announce a change to a live region but not always a new one. -->
+    <p
+      id="requestPluginError"
+      class="requestPlugin__error"
+      aria-live="polite"
+    >{{ errorMessage }}</p>
     <input role="no" type="button" :value="translate('General_Cancel')"/>
     <!-- a filled button rather than a footer link, which leaves closing the dialog to us -->
     <input role="validation" type="button" :value="translate('Marketplace_SendRequest')"/>
@@ -45,6 +54,18 @@ import {
 } from 'CoreHome';
 import { PluginCard } from '../types';
 import manageRequestsUrl from '../ManageRequests/manageRequestsUrl';
+import { MAX_NOTE_LENGTH, noteLength } from './noteLength';
+
+// what AjaxHelper.post() rejects with, untranslated, when a request fails without an API error message
+const AJAX_FALLBACK_ERRORS = [
+  'Something went wrong',
+  'Request was possibly aborted',
+  'Rate Limit was exceed',
+  'Session timed out',
+];
+
+// AjaxHelper never settles a request that got no response at all (status 0), so stop waiting for it after this
+const SEND_TIMEOUT_MS = 30000;
 
 export default defineComponent({
   props: {
@@ -57,6 +78,12 @@ export default defineComponent({
   data() {
     return {
       message: '',
+      isSending: false,
+      sendError: '',
+      // false from the moment the dialog starts closing, before onCloseEnd clears modelValue
+      isOpen: false,
+      // tells a response which opening of the dialog sent it
+      dialogId: 0,
     };
   },
   watch: {
@@ -65,17 +92,26 @@ export default defineComponent({
         return;
       }
 
+      this.dialogId += 1;
       this.message = '';
+      this.isSending = false;
+      this.sendError = '';
+      this.isOpen = true;
 
       Matomo.helper.modalConfirm(
         this.$refs.confirm as HTMLElement,
         {
+          // the dialog stays open until the request is saved, so a failed one keeps its note for another try
           validation: () => {
-            $(this.$refs.confirm as HTMLElement).closest('.modal').modal('close');
-            this.requestTrial(newValue);
+            if (!this.isSending && !this.isNoteTooLong) {
+              this.requestTrial(newValue);
+            }
           },
         },
         {
+          onCloseStart: () => {
+            this.isOpen = false;
+          },
           onCloseEnd: () => {
             this.$emit('update:modelValue', null);
           },
@@ -94,16 +130,66 @@ export default defineComponent({
     isInstallRequest(): boolean {
       return !!this.plugin?.canInstallBeRequested;
     },
+    noteLength(): number {
+      return noteLength(this.message);
+    },
+    isNoteTooLong(): boolean {
+      return this.noteLength > MAX_NOTE_LENGTH;
+    },
+    errorMessage(): string {
+      if (this.isNoteTooLong) {
+        return translate('Marketplace_PluginRequestNoteTooLong', `${this.noteLength}`, `${MAX_NOTE_LENGTH}`);
+      }
+
+      return this.sendError;
+    },
   },
   methods: {
     requestTrial(plugin: PluginCard) {
+      const { dialogId } = this;
+      const isDialogOpen = () => dialogId === this.dialogId && this.isOpen;
+      const showError = (message: string) => {
+        if (isDialogOpen()) {
+          this.sendError = message;
+          return;
+        }
+
+        // closed while sending, so the dialog can no longer say it failed
+        NotificationsStore.show({
+          message,
+          context: 'error',
+          id: 'requestTrialFailed',
+          placeat: '#notificationContainer',
+          type: 'transient',
+        });
+      };
+
+      this.isSending = true;
+      this.sendError = '';
+
+      // a request given up on that fails later is ignored, so it cannot settle a retry sent meanwhile; if it
+      // succeeds, the request stands and is reported
+      let isAbandoned = false;
+      const giveUp = window.setTimeout(() => {
+        isAbandoned = true;
+        if (dialogId === this.dialogId) {
+          this.isSending = false;
+        }
+        showError(translate('Marketplace_PluginRequestSendFailed'));
+      }, SEND_TIMEOUT_MS);
+
       AjaxHelper.post(
         {
           module: 'API',
           method: this.isInstallRequest ? 'Marketplace.requestInstall' : 'Marketplace.requestTrial',
         },
         { pluginName: plugin.name, message: this.message },
+        { createErrorNotification: false },
       ).then(() => {
+        if (isDialogOpen()) {
+          $(this.$refs.confirm as HTMLElement).closest('.modal').modal('close');
+        }
+
         const notificationInstanceId = NotificationsStore.show({
           message: translate('Marketplace_PluginRequestSent', `<a href="${manageRequestsUrl()}">`, '</a>'),
           context: 'success',
@@ -115,6 +201,19 @@ export default defineComponent({
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
         this.$emit('trialRequested');
+      }).catch((error: Error) => {
+        if (isAbandoned) {
+          return;
+        }
+
+        showError(!error.message || AJAX_FALLBACK_ERRORS.includes(error.message)
+          ? translate('Marketplace_PluginRequestSendFailed')
+          : Matomo.helper.htmlDecode(error.message));
+      }).finally(() => {
+        window.clearTimeout(giveUp);
+        if (!isAbandoned && dialogId === this.dialogId) {
+          this.isSending = false;
+        }
       });
     },
   },

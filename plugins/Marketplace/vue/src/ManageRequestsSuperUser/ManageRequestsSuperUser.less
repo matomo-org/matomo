@@ -140,6 +140,8 @@
 
     .manageRequestsSuperUser__actionList {
       flex-direction: column-reverse;
+      // tab through the actions in the order they are shown, not the reversed DOM order (Chromium only so far)
+      reading-flow: flex-visual;
       align-items: flex-start;
       gap: 8px;
       padding: 12px 0;
@@ -493,4 +495,16 @@
   padding: 8px 0;
   background: none;
   resize: none;
+}
+
+.manageRequestsSuperUser__declineModal .manageRequestsSuperUser__declineError {
+  margin: 8px 0 0;
+
+  &:empty {
+    margin: 0;
+  }
+  color: @theme-color-danger;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
 }

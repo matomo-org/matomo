@@ -283,6 +283,8 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_RequestMessagePlaceholder';
         $translationKeys[] = 'Marketplace_SendRequest';
         $translationKeys[] = 'Marketplace_PluginRequestSent';
+        $translationKeys[] = 'Marketplace_PluginRequestSendFailed';
+        $translationKeys[] = 'Marketplace_PluginRequestNoteTooLong';
         $translationKeys[] = 'Marketplace_ManageRequests';
         $translationKeys[] = 'Marketplace_ManageRequestsIntro';
         $translationKeys[] = 'Marketplace_ManageRequestsSuperUserIntro';
