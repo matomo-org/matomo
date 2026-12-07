@@ -17,7 +17,8 @@ use Piwik\Exception\DI\NotFoundException;
  * Static access to the DI container.
  *
  * Prefer constructor injection where core creates the class through the container (controllers, API classes,
- * Tasks, RecordBuilders).
+ * Tasks, RecordBuilders). For the other container methods, get the {@link Container} itself with
+ * `StaticContainer::get(Container::class)`.
  */
 class StaticContainer
 {
@@ -34,6 +35,8 @@ class StaticContainer
     private static array $definitions = array();
 
     /**
+     * Use `StaticContainer::get(Container::class)` instead.
+     *
      * @return Container
      * @internal
      */
@@ -81,7 +84,9 @@ class StaticContainer
     }
 
     /**
-     * Returns the container entry registered under the given name, such as a class or interface name.
+     * Returns the container entry registered under the given name, such as a class or interface name. See
+     * {@link Container::get()}, including the exceptions it throws; this method also throws an exception if the
+     * container has not been created yet.
      *
      * @template T of object
      * @param class-string<T>|string $name Container entry name.
@@ -91,13 +96,7 @@ class StaticContainer
      */
     public static function get($name)
     {
-        try {
-            return self::getContainer()->get($name);
-        } catch (\DI\NotFoundException $e) {
-            throw new NotFoundException($e->getMessage(), $e->getCode(), $e);
-        } catch (\DI\DependencyException $e) {
-            throw new DependencyException($e->getMessage(), $e->getCode(), $e);
-        }
+        return self::getContainer()->get($name);
     }
 
     /**
