@@ -14,6 +14,7 @@ namespace Piwik\Http\OAuth;
 use Matomo\Cache\Lazy;
 use Piwik\Date;
 use Piwik\Http;
+use Piwik\Http\EgressBlockedException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -157,6 +158,12 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
     ): array {
         try {
             $response = $this->sendTokenRequest($tokenUrl, $requestBody);
+        } catch (EgressBlockedException $e) {
+            // the reason alone does not tell the administrator which setting allows the token URL
+            throw new TokenRequestFailedException(
+                $this->getMessage('The %s OAuth token endpoint could not be reached.'),
+                $e->getMessage() . ' ' . $this->getEgressBlockedHint()
+            );
         } catch (\Exception $e) {
             // the reason can name the token URL, so it is kept out of the message
             throw new TokenRequestFailedException($this->getMessage('The %s OAuth token endpoint could not be reached.'), $e->getMessage());
@@ -248,10 +255,47 @@ abstract class ClientCredentialsTokenProvider implements AccessTokenProvider
             ['Accept: application/json'], // additionalHeaders
             null, // forcePost
             true, // checkHostIsAllowed
-            false, // validateEgressIp
+            // the token URL is entered in the settings, so it is requested like the other URLs entered there,
+            // unless the config file trusts its host
+            !$this->isTrustedTokenHost($tokenUrl), // validateEgressIp
             // the request carries the client secret, which must never be sent on to another URL
             false // followRedirects
         );
+    }
+
+    /**
+     * Hosts whose token URL is requested without the outgoing request policy, so through a configured proxy too.
+     *
+     * @return string[]
+     */
+    protected function getTrustedTokenHosts(): array
+    {
+        return [];
+    }
+
+    /**
+     * Names the settings that allow a token URL the outgoing request policy refused.
+     */
+    abstract protected function getEgressBlockedHint(): string;
+
+    private function isTrustedTokenHost(string $tokenUrl): bool
+    {
+        $urlParts = parse_url($tokenUrl);
+        $host = $urlParts['host'] ?? '';
+
+        // a token URL never has a user part, and URL parsers disagree on which host follows one
+        if ($host === '' || isset($urlParts['user']) || isset($urlParts['pass'])) {
+            return false;
+        }
+
+        $trustedHosts = array_filter(array_map(
+            static function ($trustedHost): string {
+                return strtolower(trim((string) $trustedHost));
+            },
+            $this->getTrustedTokenHosts()
+        ));
+
+        return in_array(strtolower($host), $trustedHosts, true);
     }
 
     /**
