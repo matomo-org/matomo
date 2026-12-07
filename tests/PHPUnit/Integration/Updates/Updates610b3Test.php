@@ -354,11 +354,11 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertSame([[2]], array_column($this->getReArchiveEntries(), 'idSites'));
     }
 
-    public function testThePluginsFailingForSomeSitesAreLoggedOnce(): void
+    public function testAPluginFailingForEverySiteIsLoggedOnce(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
             $segments[] = 'continentCode!=oce';
-            throw new \Exception('pending update');
+            throw new \Exception("pending update of site $idSite");
         });
 
         self::assertSame(
@@ -370,8 +370,25 @@ class Updates610b3Test extends IntegrationTestCase
         );
         self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
-            return $record['context'] === ['idSites' => '1,2', 'exception' => 'pending update'];
+            return $record['context'] === ['idSites' => '1,2', 'exception' => 'pending update of site 1'];
         }, LogLevel::WARNING));
+    }
+
+    public function testPluginsFailingForDifferentReasonsAreLoggedOncePerReason(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 1) {
+                throw new \RuntimeException('pending update');
+            }
+            throw new \LogicException('unknown site');
+        });
+
+        (new Updates_6_1_0_b3())->getMigrations(new Updater());
+
+        self::assertSame(
+            [['idSites' => '1', 'exception' => 'pending update'], ['idSites' => '2', 'exception' => 'unknown site']],
+            array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context')
+        );
     }
 
     public function testThePluginSegmentsOfOtherSitesAreRearchivedWhenAPluginReplacesTheListOfASite(): void
@@ -392,6 +409,7 @@ class Updates610b3Test extends IntegrationTestCase
             return str_contains($record['message'], 'A plugin replaced the segments to archive for sites')
                 && $record['context'] === ['idSites' => '2'];
         }, LogLevel::WARNING));
+        self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
     }
 
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
