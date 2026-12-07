@@ -109,15 +109,15 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
     /**
      * The text a compliance setting shows for the given scope: the consent-aware variant, keyed
-     * `<key>ConsentAware`, where consent-aware analytics is on for that scope, and the plain one
-     * otherwise. A scope that does not measure it treats every visitor the same, so the plain
-     * text is what is true there.
+     * `<key>ConsentAware`, where that scope measures consent (see isMeasuredForScope()), and the
+     * plain one otherwise. A scope that does not measure consent treats every visitor the same,
+     * so the plain text is what is true there.
      *
      * @param array<int, mixed> $params as for Piwik::translate()
      */
     public static function translateForScope(?int $idSite, string $translationKey, array $params = []): string
     {
-        if (self::isEnabledForScope($idSite)) {
+        if (self::isMeasuredForScope($idSite)) {
             return Piwik::translate($translationKey . 'ConsentAware', $params);
         }
 
@@ -169,6 +169,20 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
         }
 
         return !(new PrivacyManagerConfig($idSite))->forceCookielessTracking;
+    }
+
+    /**
+     * Whether the given scope measures consent: for a website, as isMeasuredForSite() says; for
+     * all websites, when consent-aware analytics is on for the whole instance and it does not
+     * force cookieless tracking.
+     */
+    public static function isMeasuredForScope(?int $idSite): bool
+    {
+        if (null === $idSite) {
+            return self::isEnabledForInstance() && !(new PrivacyManagerConfig())->forceCookielessTracking;
+        }
+
+        return self::isMeasuredForSite($idSite);
     }
 
     /**
