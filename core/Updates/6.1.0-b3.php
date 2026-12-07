@@ -112,39 +112,27 @@ class Updates_6_1_0_b3 extends Updates
         // the segments core:archive also archives for a single site, added by a plugin
         $plugins = $this->getPluginsButSegmentEditor();
         if (!empty($plugins)) {
-            $failures = [];
-            $replacedIdSites = [];
+            $failedIdSites = [];
+            $failure = null;
             foreach ($allIdSites as $idSite) {
                 [$definitions, $exception] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveForSite', [], $plugins, $idSite);
-                if (!is_array($definitions)) {
-                    $replacedIdSites[] = $idSite;
-                    continue;
-                }
                 if ($exception !== null) {
-                    // by where it was thrown, as the message often names the site
-                    $thrownAt = $this->getThrownAt($exception);
-                    $failures[$thrownAt]['exception'] = $failures[$thrownAt]['exception'] ?? $exception->getMessage();
-                    $failures[$thrownAt]['idSites'][] = $idSite;
+                    $failedIdSites[] = $idSite;
+                    $failure = $failure ?? $exception;
                 }
 
-                foreach ($this->filterSegments($definitions) as $definition) {
+                foreach ($definitions as $definition) {
                     if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
                         $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, [$idSite], $startOfMonth, true);
                     }
                 }
             }
 
-            // logged once per place a plugin throws, as a failing plugin usually fails for every site
-            foreach ($failures as $thrownAt => ['exception' => $message, 'idSites' => $idSites]) {
+            // logged once, as a failing plugin usually fails for every site
+            if ($failure !== null) {
                 StaticContainer::get(LoggerInterface::class)->warning(
-                    'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {thrownAt}, eg. {exception}',
-                    ['idSites' => implode(',', $idSites), 'thrownAt' => $thrownAt, 'exception' => $message]
-                );
-            }
-            if (!empty($replacedIdSites)) {
-                StaticContainer::get(LoggerInterface::class)->warning(
-                    'A plugin replaced the segments to archive for sites {idSites}, the segments plugins add for a single site are not rearchived for these sites, and core:archive may fail until that plugin is fixed',
-                    ['idSites' => implode(',', $replacedIdSites)]
+                    'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {exception}',
+                    ['idSites' => implode(',', $failedIdSites), 'exception' => $failure->getMessage()]
                 );
             }
         }
@@ -222,27 +210,19 @@ class Updates_6_1_0_b3 extends Updates
 
         $plugins = $this->getPluginsButSegmentEditor();
         if (empty($plugins)) {
-            return $this->filterSegments($configDefinitions);
+            return $this->filterSegments($configDefinitions, []);
         }
 
         [$definitions, $exception] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveAllSites', $configDefinitions, $plugins);
-        if (!is_array($definitions)) {
-            StaticContainer::get(LoggerInterface::class)->warning(
-                'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive may fail until that plugin is fixed'
-            );
-
-            return $this->filterSegments($configDefinitions);
-        }
-
         if ($exception !== null) {
             // eg. a plugin whose own update is still pending
             StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {thrownAt}, {exception}',
-                ['thrownAt' => $this->getThrownAt($exception), 'exception' => $exception->getMessage()]
+                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
+                ['exception' => $exception->getMessage()]
             );
         }
 
-        return $this->filterSegments($definitions);
+        return $definitions;
     }
 
     /**
@@ -259,62 +239,33 @@ class Updates_6_1_0_b3 extends Updates
     }
 
     /**
+     * A listener failing or misbehaving must not fail the update, as the Updater only catches exceptions.
+     *
      * @param string[] $definitions
      * @param \Piwik\Plugin[] $plugins
-     * @return array{0: mixed, 1: \Throwable|null} the definitions as the listeners leave them, as they get them by reference,
-     *                                             and the exception a listener threw, if any
+     * @return array{0: string[], 1: \Throwable|null} the definitions the listeners left, and the exception one of them threw, if any
      */
     private function addSegmentsOfPlugins(string $eventName, array $definitions, array $plugins, ?int $idSite = null): array
     {
+        $before = $definitions;
         $params = $idSite === null ? [&$definitions] : [&$definitions, $idSite];
         try {
             Piwik::postEvent($eventName, $params, $pending = false, $plugins);
         } catch (\Throwable $e) {
-            return [$definitions, $e];
+            return [$this->filterSegments($definitions, $before), $e];
         }
 
-        return [$definitions, null];
-    }
-
-    private function getThrownAt(\Throwable $exception): string
-    {
-        return $this->getThrownAtFromFrames(
-            get_class($exception),
-            array_merge([['file' => $exception->getFile(), 'line' => $exception->getLine()]], $exception->getTrace())
-        );
+        return [$this->filterSegments($definitions, $before), null];
     }
 
     /**
-     * Where the exception was thrown, and the listener it went through, ie. the outermost frame in a Matomo plugin
-     * before the update posted the event, so the failures of two plugins, eg. both refused by the database, are told apart.
-     *
-     * @param array<array{file?: string, line?: int}> $frames from where it was thrown outwards
+     * @param mixed $definitions as a listener left them, by reference
+     * @param string[] $fallback used if a listener replaced the list with something else
+     * @return string[] without the definitions that are not strings, as the event does not check them
      */
-    private function getThrownAtFromFrames(string $class, array $frames): string
+    private function filterSegments($definitions, array $fallback): array
     {
-        $pluginsDir = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
-        $thrownAt = ($frames[0]['file'] ?? '') . ':' . ($frames[0]['line'] ?? 0);
-        $where = $thrownAt;
-        foreach ($frames as $frame) {
-            $file = $frame['file'] ?? '';
-            // the update posted the event here, the outer frames are its callers, eg. CoreUpdater
-            if ($file === __FILE__) {
-                break;
-            }
-            if (str_starts_with($file, $pluginsDir)) {
-                $where = $file . ':' . ($frame['line'] ?? 0);
-            }
-        }
-
-        return $class . ' in ' . $where . ($where === $thrownAt ? '' : ', thrown at ' . $thrownAt);
-    }
-
-    /**
-     * @return string[] the definitions, without those a plugin added that are not strings, as the event does not check them
-     */
-    private function filterSegments(array $definitions): array
-    {
-        return array_unique(array_filter($definitions, 'is_string'));
+        return array_unique(array_filter(is_array($definitions) ? $definitions : $fallback, 'is_string'));
     }
 
     /**
