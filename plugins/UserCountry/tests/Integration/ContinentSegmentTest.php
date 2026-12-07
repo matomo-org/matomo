@@ -20,6 +20,8 @@ use Piwik\Plugins\Goals\API as GoalsAPI;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
+use function Piwik\Plugins\UserCountry\continentTranslate;
+
 /**
  * @group UserCountry
  * @group Plugins
@@ -87,23 +89,22 @@ class ContinentSegmentTest extends IntegrationTestCase
     public function testSegmentOfEachContinentMatchesTheContinentReport(): void
     {
         /** @var DataTable $report */
-        $report = Request::processRequest('UserCountry.getCountry', [
+        $report = Request::processRequest('UserCountry.getContinent', [
             'idSite' => $this->idSite,
             'period' => 'day',
             'date' => $this->date,
             'format' => 'original',
         ]);
 
-        // the Continent report groups the countries with Common::getContinent()
-        $visitsByContinent = [];
+        // the rows are labelled with the translated continent name only
+        $visitsByContinentName = [];
         foreach ($report->getRows() as $row) {
-            $continentCode = Common::getContinent($row->getMetadata('code'));
-            $visitsByContinent[$continentCode] = ($visitsByContinent[$continentCode] ?? 0) + (int) $row->getColumn('nb_visits');
+            $visitsByContinentName[$row->getColumn('label')] = (int) $row->getColumn('nb_visits');
         }
 
         foreach (['afr', 'amc', 'amn', 'ams', 'ant', 'asi', 'eur', 'oce', 'unk'] as $continentCode) {
             self::assertSame(
-                $visitsByContinent[$continentCode] ?? 0,
+                $visitsByContinentName[continentTranslate($continentCode)] ?? 0,
                 $this->getVisitsInSegment('continentCode==' . $continentCode),
                 $continentCode
             );

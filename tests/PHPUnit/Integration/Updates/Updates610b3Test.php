@@ -9,6 +9,7 @@
 
 namespace Piwik\Tests\Integration\Updates;
 
+use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\CronArchive\ReArchiveList;
@@ -17,6 +18,7 @@ use Piwik\DataAccess\ArchiveWriter;
 use Piwik\DataAccess\Model as ArchiveModel;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Piwik;
 use Piwik\Plugins\CustomDimensions\API as CustomDimensionsAPI;
 use Piwik\Plugins\SegmentEditor\Model as SegmentEditorModel;
 use Piwik\Segment;
@@ -226,6 +228,31 @@ class Updates610b3Test extends IntegrationTestCase
         $update->doUpdate(new Updater());
 
         self::assertSame(['continentCode!=eur', 'continentCode!=asi'], array_column($this->getReArchiveEntries(), 'segment'));
+    }
+
+    public function testASegmentAddedByAPluginIsRearchived(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments[] = 'continentCode!=oce';
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=oce'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
+    public function testASegmentNotAutoArchivedIsRearchivedWhenCoreArchiveArchivesEverySegment(): void
+    {
+        // without browser archiving, core:archive archives every segment
+        Rules::setBrowserTriggerArchiving(false);
+        Config::getInstance()->General['enable_browser_archiving_triggering'] = 0;
+        Config::getInstance()->General['browser_archiving_disabled_enforce'] = 1;
+        $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
+
+        (new Updates_6_1_0_b3())->doUpdate(new Updater());
+
+        self::assertSame(['continentCode!=eur'], array_column($this->getReArchiveEntries(), 'segment'));
     }
 
     public function testASegmentSavedForASiteAndForEverySiteIsRearchivedOnce(): void
