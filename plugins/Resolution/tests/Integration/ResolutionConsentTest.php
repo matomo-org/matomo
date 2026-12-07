@@ -798,6 +798,10 @@ class ResolutionConsentTest extends IntegrationTestCase
             'Resolution_ScreenResolutionDetectionDisabledImpactConsentAware',
             $this->translationKey(ScreenResolutionDetectionDisabled::getImpact($this->idSite))
         );
+        $this->assertSame(
+            'Resolution_ScreenResolutionDetectionDisabledRequirementNoteConsentAware',
+            $this->translationKey(ScreenResolutionDetectionDisabled::getComplianceRequirementNote($this->idSite))
+        );
 
         foreach ([$this->idSiteOther, null] as $idSite) {
             $this->assertSame(
@@ -807,6 +811,10 @@ class ResolutionConsentTest extends IntegrationTestCase
             $this->assertSame(
                 'Resolution_ScreenResolutionDetectionDisabledImpact',
                 $this->translationKey(ScreenResolutionDetectionDisabled::getImpact($idSite))
+            );
+            $this->assertSame(
+                'Resolution_ScreenResolutionDetectionDisabledRequirementNote',
+                $this->translationKey(ScreenResolutionDetectionDisabled::getComplianceRequirementNote($idSite))
             );
         }
     }

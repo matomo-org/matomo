@@ -26,7 +26,7 @@ class ScreenResolutionDetectionDisabled extends CompliancePolicyEnforcedSetting
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('Resolution_ScreenResolutionDetectionDisabledRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Resolution_ScreenResolutionDetectionDisabledRequirementNote');
     }
 
     public static function getPolicyOrder(): int
