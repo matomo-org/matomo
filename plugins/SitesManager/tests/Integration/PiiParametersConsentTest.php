@@ -515,6 +515,51 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $this->assertEquals(2, Db::fetchOne($query['sql'], $query['bind']), 'visits of the Overlay sidebar segment');
     }
 
+    /**
+     * Periods tracked while the site measured consent keep both URLs after it stops, so a page
+     * looked up by its URL is still reported whole for them.
+     */
+    public function testAPageRecordedUnderTwoUrlsIsReportedWholeAfterTheSiteStopsMeasuringConsent(): void
+    {
+        $this->prepareTheSamePageWithAndWithoutConsent(true, true);
+
+        $measurable = ConsentAwareAnalyticsSetting::getMeasurableSetting($this->idSite);
+        $measurable->setValue(false);
+        $measurable->save();
+        Cache::deleteTrackerCache();
+
+        $table = Request::processRequest('Actions.getPageUrl', [
+            'idSite' => $this->idSite, 'period' => 'day', 'date' => '2024-01-02',
+            'pageUrl' => 'http://example.com/p?' . self::QUERY,
+        ]);
+
+        $this->assertSame(1, $table->getRowsCount());
+        $this->assertEquals(2, $table->getFirstRow()->getColumn('nb_hits'));
+    }
+
+    /**
+     * A goal matched on an event is converted by the event, so it is recorded as the visit is:
+     * an event reporting consent on a visit without it records the URL without consent.
+     */
+    public function testAnEventGoalOnAnUnconsentedVisitIsRecordedWithoutConsent(): void
+    {
+        $this->enableConsentAwareAnalytics();
+        $this->enforcePolicy();
+
+        GoalsApi::getInstance()->addGoal($this->idSite, 'Event goal', 'event_category', 'Consent', 'exact');
+        Cache::deleteTrackerCache();
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView(null, 'other');
+
+        $this->prepareRequest('1', 'other');
+        Fixture::checkResponse($this->tracker->doTrackEvent('Consent', 'Given'));
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertNotSame('', $this->fetchConversionUrl(), 'the goal is converted');
+        $this->assertStoredQuery(false, $this->fetchConversionUrl());
+    }
+
     public function getGoalCases(): iterable
     {
         yield 'no consent' => [null, false];
