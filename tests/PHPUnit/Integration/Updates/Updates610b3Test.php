@@ -228,6 +228,17 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertSame(['continentCode!=eur', 'continentCode!=asi'], array_column($this->getReArchiveEntries(), 'segment'));
     }
 
+    public function testASegmentSavedForASiteAndForEverySiteIsRearchivedOnce(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 0);
+        $this->createSegment('continentCode!=eur', 2);
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
     public function testASegmentOfTheConfigSavedLaterIsRearchivedFromTheStartOfTheMonth(): void
     {
         Config::getInstance()->General['process_new_segments_from'] = 'segment_creation_time';

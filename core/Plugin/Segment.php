@@ -214,7 +214,7 @@ class Segment
     }
 
     /**
-     * @return string
+     * @return string|array|callable|null
      * @ignore
      */
     public function getSqlFilterValue()

@@ -110,7 +110,7 @@ class Updates_6_1_0_b3 extends Updates
         $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) {
             return empty($segment['enable_only_idsite']);
         }), 'definition'));
-        foreach (array_unique(array_merge($configDefinitions, SettingsPiwik::getKnownSegmentsToArchive())) as $definition) {
+        foreach (SettingsPiwik::getKnownSegmentsToArchive() as $definition) {
             $isSaved = in_array(urldecode($definition), $savedDefinitions, true);
             if ($isSaved && !in_array($definition, $configDefinitions, true)) {
                 continue;
@@ -118,6 +118,22 @@ class Updates_6_1_0_b3 extends Updates
 
             if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
                 $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, 'all', $startOfMonth, true);
+            }
+        }
+
+        // a segment saved for one site is already rearchived as a segment of every site, from the same date or earlier
+        foreach ($segmentsToRearchive as $key => $segmentToRearchive) {
+            if (!is_array($segmentToRearchive['idSites'])) {
+                continue;
+            }
+
+            $ofEverySite = $segmentsToRearchive[urldecode($segmentToRearchive['definition']) . '|' . json_encode('all')] ?? null;
+            if (
+                $ofEverySite
+                && !$segmentToRearchive['startDate']->isEarlier($ofEverySite['startDate'])
+                && ($ofEverySite['isAutoArchived'] || !$segmentToRearchive['isAutoArchived'])
+            ) {
+                unset($segmentsToRearchive[$key]);
             }
         }
 
@@ -402,7 +418,7 @@ class Updates_6_1_0_b3 extends Updates
     {
         try {
             return new Segment($definition, $idSites);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return null;
         }
     }
