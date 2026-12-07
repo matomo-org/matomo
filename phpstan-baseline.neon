@@ -246,12 +246,6 @@ parameters:
 			path: core/CronArchive/SharedSiteIds.php
 
 		-
-			message: '#^Call to method fetch\(\) on an unknown class Piwik\\Tracker\\PDOStatement\.$#'
-			identifier: class.notFound
-			count: 1
-			path: core/DataAccess/ArchiveSelector.php
-
-		-
 			message: '#^Offset ''idarchive'' on non\-empty\-array in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.offset
 			count: 2
@@ -542,12 +536,6 @@ parameters:
 		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/DbHelper.php
-
-		-
-			message: '#^Call to method rowCount\(\) on an unknown class Piwik\\Tracker\\PDOStatement\.$#'
-			identifier: class.notFound
 			count: 1
 			path: core/DbHelper.php
 
@@ -1146,12 +1134,6 @@ parameters:
 			path: core/TCPDF.php
 
 		-
-			message: '#^Call to an undefined method Piwik\\Db\:\:disconnect\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: core/Tracker.php
-
-		-
 			message: '#^Parameter \#2 \$flags of function json_encode expects int, true given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1162,12 +1144,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: core/Tracker/ActionPageview.php
-
-		-
-			message: '#^Call to function is_null\(\) with Matomo\\Cache\\Lazy will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/Tracker/Cache.php
 
 		-
 			message: '#^Parameter \#1 \$id of method Matomo\\Cache\\Lazy\:\:delete\(\) expects string, int given\.$#'
@@ -1186,12 +1162,6 @@ parameters:
 			identifier: empty.variable
 			count: 1
 			path: core/Tracker/Cache.php
-
-		-
-			message: '#^Method Piwik\\Tracker\\Db\:\:query\(\) has invalid return type Piwik\\Tracker\\PDOStatement\.$#'
-			identifier: class.notFound
-			count: 1
-			path: core/Tracker/Db.php
 
 		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
@@ -1224,12 +1194,6 @@ parameters:
 			path: core/Tracker/Db/Pdo/Mysql.php
 
 		-
-			message: '#^Parameter \#2 \$errno of method Piwik\\Tracker\\Db\\Pdo\\Mysql\:\:isErrNo\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Tracker/Db/Pdo/Mysql.php
-
-		-
 			message: '#^Variable \$timer in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -1254,18 +1218,6 @@ parameters:
 			path: core/Tracker/GoalManager.php
 
 		-
-			message: '#^Method Piwik\\Tracker\\GoalManager\:\:getRevenue\(\) should return float\|int but returns string\.$#'
-			identifier: return.type
-			count: 1
-			path: core/Tracker/GoalManager.php
-
-		-
-			message: '#^Call to function is_null\(\) with Piwik\\Tracker\\ScheduledTasksRunner will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/Tracker/Handler.php
-
-		-
 			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1278,28 +1230,10 @@ parameters:
 			path: core/Tracker/Handler/Factory.php
 
 		-
-			message: '#^Method Piwik\\Tracker\\LogTable\:\:getLinkTableToBeAbleToJoinOnVisit\(\) should return string\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: core/Tracker/LogTable.php
-
-		-
 			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
 			path: core/Tracker/Model.php
-
-		-
-			message: '#^Parameter \#3 \$urlPrefix of method Piwik\\Tracker\\Model\:\:insertNewAction\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Tracker/Model.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: core/Tracker/PageUrl.php
 
 		-
 			message: '#^Variable \$parametersToExclude in empty\(\) always exists and is not falsy\.$#'
@@ -1320,20 +1254,8 @@ parameters:
 			path: core/Tracker/Request.php
 
 		-
-			message: '#^Call to function is_null\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/Tracker/RequestSet.php
-
-		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: core/Tracker/RequestSet.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: core/Tracker/RequestSet.php
 
@@ -1366,18 +1288,6 @@ parameters:
 			identifier: isset.variable
 			count: 1
 			path: core/Tracker/Visit/Factory.php
-
-		-
-			message: '#^Property Piwik\\Tracker\\Visitor\:\:\$previousVisitProperties \(Piwik\\Tracker\\Visit\\VisitProperties\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/Tracker/Visitor.php
-
-		-
-			message: '#^Call to function is_null\(\) with array will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/Tracker/VisitorRecognizer.php
 
 		-
 			message: '#^Variable \$translationId on left side of \?\? always exists and is not nullable\.$#'

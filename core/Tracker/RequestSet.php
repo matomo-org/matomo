@@ -25,7 +25,7 @@ class RequestSet
     /**
      * The token auth supplied with a bulk visits POST.
      *
-     * @var string
+     * @var string|null
      */
     private $tokenAuth = null;
 

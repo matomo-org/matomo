@@ -40,7 +40,7 @@ class Cache
 
     /**
      * Public for tests only
-     * @var \Matomo\Cache\Lazy
+     * @var \Matomo\Cache\Lazy|null
      */
     public static $cache;
 

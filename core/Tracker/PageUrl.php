@@ -378,7 +378,7 @@ class PageUrl
      * Build the full URL from the prefix ID and the rest.
      *
      * @param string $url
-     * @param integer $prefixId
+     * @param int|string|null $prefixId
      * @return string
      */
     public static function reconstructNormalizedUrl($url, $prefixId)

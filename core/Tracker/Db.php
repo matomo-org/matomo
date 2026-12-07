@@ -225,8 +225,7 @@ abstract class Db implements TransactionalDatabaseInterface
      * @param string $query Query
      * @param array $parameters Parameters to bind array('idsite'=> 1)
      *
-     * @return PDOStatement or false if failed
-     * @throws DbException if an exception occurred
+     * @return \PDOStatement|\mysqli_stmt|false
      */
     abstract public function query($query, $parameters = array());
 

@@ -196,7 +196,7 @@ class Model
      *
      * @param string $name
      * @param int $type
-     * @param int $urlPrefix
+     * @param int|null $urlPrefix
      * @return int The ID of the action (can be for an existing action or new action).
      */
     public function createNewIdAction($name, $type, $urlPrefix)
@@ -219,10 +219,9 @@ class Model
      *
      * @param string $name
      * @param int $type
-     * @param string $urlPrefix
+     * @param int|null $urlPrefix
      *
      * @return int
-     * @throws Db\DbException
      */
     private function insertNewAction($name, $type, $urlPrefix)
     {

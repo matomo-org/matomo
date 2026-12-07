@@ -39,7 +39,7 @@ use Throwable;
 class Tracker
 {
     /**
-     * @var Db|null
+     * @var TrackerDb|null
      */
     private static $db = null;
 

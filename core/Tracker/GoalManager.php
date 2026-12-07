@@ -343,10 +343,11 @@ class GoalManager
     }
 
     /**
-     * Returns rounded decimal revenue, or if revenue is integer, then returns as is.
+     * Returns the revenue as a string with a dot as decimal separator, rounded to REVENUE_PRECISION
+     * decimals, or 0 when its absolute value exceeds MAX_ALLOWED_REVENUE.
      *
      * @param int|float $revenue
-     * @return int|float
+     * @return int|string
      */
     protected function getRevenue($revenue)
     {
