@@ -304,6 +304,20 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertTrue($this->logger->hasRecordThatContains('A plugin replaced the segments to archive', LogLevel::WARNING));
     }
 
+    public function testASegmentAPluginAddsForASiteIsRearchivedOnThatSite(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 2) {
+                $segments[] = 'continentCode!=eur';
+            }
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment='continentCode!=eur'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {

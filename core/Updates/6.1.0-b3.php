@@ -42,7 +42,7 @@ class Updates_6_1_0_b3 extends Updates
      * it excludes. It also puts a visit without a country or with the legacy Tibet code on the continent the
      * Continent report shows, and ignores the case of the stored code whatever the collation, so any Continent
      * condition may now select other visits.
-     * Its saved segments, and those `core:archive` gets for every site from the config or a plugin, keep their
+     * Its saved segments, and those `core:archive` gets from the config or a plugin, keep their
      * definition, so the reports archived for them since the start of the current month are rearchived, or only
      * invalidated for the segments `core:archive` does not archive.
      *
@@ -107,6 +107,22 @@ class Updates_6_1_0_b3 extends Updates
         foreach ($this->getSegmentsOfConfigAndPlugins() as $definition) {
             if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
                 $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, 'all', $startOfMonth, true);
+            }
+        }
+
+        // the segments core:archive also archives for a single site, added by a plugin
+        $plugins = $this->getPluginsButSegmentEditor();
+        if (!empty($plugins)) {
+            foreach ($allIdSites as $idSite) {
+                $definitions = $this->filterSegmentsOfPlugins(
+                    $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveForSite', [], $plugins, $idSite),
+                    []
+                );
+                foreach ($definitions as $definition) {
+                    if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
+                        $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, [$idSite], $startOfMonth, true);
+                    }
+                }
             }
         }
 
@@ -177,20 +193,28 @@ class Updates_6_1_0_b3 extends Updates
     {
         $configDefinitions = (array) (Config::getInstance()->Segments['Segments'] ?? []);
 
-        $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
-        unset($plugins['SegmentEditor']);
-        // an empty list would post the event to every plugin
-        $definitions = empty($plugins) ? $configDefinitions : $this->addSegmentsOfPlugins($configDefinitions, array_values($plugins));
-
-        if (!is_array($definitions)) {
-            StaticContainer::get(LoggerInterface::class)->warning(
-                'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive may fail until that plugin is fixed'
-            );
-            $definitions = $configDefinitions;
+        $plugins = $this->getPluginsButSegmentEditor();
+        if (empty($plugins)) {
+            return $this->filterSegmentsOfPlugins($configDefinitions, $configDefinitions);
         }
 
-        // a definition a plugin adds is not checked by the event
-        return array_unique(array_filter($definitions, 'is_string'));
+        return $this->filterSegmentsOfPlugins(
+            $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveAllSites', $configDefinitions, $plugins),
+            $configDefinitions
+        );
+    }
+
+    /**
+     * SegmentEditor adds the saved segments, which the update reads with their backfill start date.
+     *
+     * @return \Piwik\Plugin[] an empty list when no other plugin is activated, as an empty list would post an event to every plugin
+     */
+    private function getPluginsButSegmentEditor(): array
+    {
+        $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
+        unset($plugins['SegmentEditor']);
+
+        return array_values($plugins);
     }
 
     /**
@@ -198,19 +222,38 @@ class Updates_6_1_0_b3 extends Updates
      * @param \Piwik\Plugin[] $plugins
      * @return mixed the definitions as the listeners leave them, as they get them by reference
      */
-    private function addSegmentsOfPlugins(array $definitions, array $plugins)
+    private function addSegmentsOfPlugins(string $eventName, array $definitions, array $plugins, ?int $idSite = null)
     {
+        $params = $idSite === null ? [&$definitions] : [&$definitions, $idSite];
         try {
-            Piwik::postEvent('Segments.getKnownSegmentsToArchiveAllSites', [&$definitions], $pending = false, $plugins);
+            Piwik::postEvent($eventName, $params, $pending = false, $plugins);
         } catch (\Throwable $e) {
             // eg. a plugin whose own update is still pending
             StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
+                'The segments to archive could not all be read from the plugins, those read are still rearchived: {exception}',
                 ['exception' => $e->getMessage()]
             );
         }
 
         return $definitions;
+    }
+
+    /**
+     * @param mixed $definitions
+     * @param string[] $fallback the definitions to use if a plugin replaced the list with something else
+     * @return string[]
+     */
+    private function filterSegmentsOfPlugins($definitions, array $fallback): array
+    {
+        if (!is_array($definitions)) {
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'A plugin replaced the segments to archive, only the others are rearchived, and core:archive may fail until that plugin is fixed'
+            );
+            $definitions = $fallback;
+        }
+
+        // a definition a plugin adds is not checked by the event
+        return array_unique(array_filter($definitions, 'is_string'));
     }
 
     /**
