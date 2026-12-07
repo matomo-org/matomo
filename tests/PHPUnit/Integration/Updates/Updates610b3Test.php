@@ -227,6 +227,19 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertSame(['continentCode!=eur', 'continentCode!=asi'], array_column($this->getReArchiveEntries(), 'segment'));
     }
 
+    public function testASegmentOfTheConfigSavedLaterIsRearchivedFromTheStartOfTheMonth(): void
+    {
+        Config::getInstance()->General['process_new_segments_from'] = 'segment_creation_time';
+        $notEurope = $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0, '2026-03-10 00:00:00');
+        Config::getInstance()->Segments = ['Segments' => ['continentCode!=eur']];
+
+        // core:archive archived the segment of the config before it was saved, and archives it whatever auto_archive
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
     public function testNothingIsRearchivedWhenRearchivingIsTurnedOff(): void
     {
         Config::getInstance()->General['rearchive_reports_in_past_last_n_months'] = 0;
