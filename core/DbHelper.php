@@ -311,10 +311,11 @@ class DbHelper
      * Limits the execution time of a SELECT query: adds a `MAX_EXECUTION_TIME` optimizer hint on MySQL and a
      * `SET STATEMENT max_statement_time=... FOR` prefix on MariaDB.
      *
-     * @param string $sql The complete query to limit; it must start with `SELECT`.
+     * @param string $sql The complete query to limit; only a query that starts with `SELECT` is limited.
      * @param float $limit The time limit in seconds; MySQL truncates it to whole milliseconds, MariaDB rounds it up to
      *                     full seconds.
-     * @return string The limited query; unchanged if `$limit` is not bigger than 0 or the query already has a limit.
+     * @return string The limited query; unchanged if `$limit` is not bigger than 0, the query does not start with
+     *                `SELECT` or the query already has a limit.
      * @api
      */
     public static function addMaxExecutionTimeHintToQuery(string $sql, float $limit): string
