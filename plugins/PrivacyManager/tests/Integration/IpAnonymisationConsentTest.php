@@ -18,6 +18,8 @@ use Piwik\Db;
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareAnalyticsSetting;
+use Piwik\Plugins\PrivacyManager\Settings\IPAnonymisation;
+use Piwik\Plugins\PrivacyManager\Settings\IpAddressMaskLength;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Tests\Framework\Fixture;
@@ -64,6 +66,8 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
     {
         foreach (array_merge([$this->idSite], $this->otherSiteIds) as $idSite) {
             PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $idSite);
+            IPAnonymisation::setEnforced(null, $idSite);
+            IpAddressMaskLength::setEnforced(null, $idSite);
         }
 
         // the instance-wide values some cases change
@@ -152,6 +156,55 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         $this->assertSame(2, $this->countVisits(), 'consent away from the arrival page starts its own visit');
         $this->assertSame('192.168.0.0', $this->fetchStoredIp(0));
         $this->assertSame(self::IP, $this->fetchStoredIp(1));
+    }
+
+    /**
+     * The IP settings alone, enforced without a policy, are a restriction consent lifts as well.
+     */
+    public function testConsentAfterNavigatingStartsAVisitWhereOnlyTheIpSettingsAreEnforced(): void
+    {
+        $this->configureSite($policy = false, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 2);
+        IPAnonymisation::setEnforced(true, $this->idSite);
+        IpAddressMaskLength::setEnforced(true, $this->idSite);
+        Cache::deleteTrackerCache();
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'other');
+
+        $this->assertSame(2, $this->countVisits());
+        $this->assertSame('192.168.0.0', $this->fetchStoredIp(0));
+        $this->assertSame(self::IP, $this->fetchStoredIp(1));
+    }
+
+    /**
+     * A mask length enforced while anonymisation stays off anonymises nothing, so consent has
+     * nothing to lift and must not start a visit of its own.
+     */
+    public function testConsentAfterNavigatingContinuesTheVisitWhereOnlyAMaskIsEnforcedWithoutAnonymisation(): void
+    {
+        $this->configureSite($policy = false, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 1);
+        IpAddressMaskLength::setEnforced(true, $this->idSite);
+        Cache::deleteTrackerCache();
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'other');
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame(self::IP, $this->fetchStoredIp(0));
+    }
+
+    /**
+     * With the whole address masked, every request matches the stored one, so a consent sent
+     * without the visitor's IP must still not replace it.
+     */
+    public function testConsentFromAnotherAddressDoesNotReplaceAFullyMaskedIp(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 4);
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'landing', '10.1.2.3');
+
+        $this->assertNotSame('10.1.2.3', $this->fetchStoredIp(0));
     }
 
     /**

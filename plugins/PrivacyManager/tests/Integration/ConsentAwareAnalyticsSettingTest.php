@@ -497,6 +497,7 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
         yield 'a mask enforced over the admin\'s shorter one' => [true, true, 2, 1, true];
         yield 'the admin\'s own values, nothing enforced over them' => [true, true, 2, 2, false];
         yield 'no anonymisation configured or enforced' => [false, false, 2, 2, false];
+        yield 'a mask enforced while anonymisation stays off' => [false, false, 2, 1, false];
     }
 
     /**

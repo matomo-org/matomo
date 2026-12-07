@@ -215,6 +215,11 @@ class VisitRequestProcessor extends RequestProcessor
         $maskedIp = $requestIp;
         (new IPAnonymizer())->setVisitorIpAddress($maskedIp, $idSite);
 
+        // a mask covering the whole address leaves nothing to compare, and every address would match
+        if ('' === trim($maskedIp, "\0")) {
+            return false;
+        }
+
         return $maskedIp === $storedIp;
     }
 

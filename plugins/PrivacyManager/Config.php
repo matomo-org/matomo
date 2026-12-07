@@ -287,6 +287,12 @@ class Config
     public function isConfiguredValueOverriddenByPolicy(?array $names = null): bool
     {
         foreach ($names ?? self::CACHE_CONFIGURED_VALUE_FOR as $name) {
+            // the mask length is only a saved preference while IP anonymisation is off, and the
+            // enforced value is never laxer than the admin's, so then neither anonymises anything
+            if ('ipAddressMaskLength' === $name && !$this->__get('ipAnonymizerEnabled')) {
+                continue;
+            }
+
             if ($this->__get($name) !== $this->getConfiguredValue($name)) {
                 return true;
             }
