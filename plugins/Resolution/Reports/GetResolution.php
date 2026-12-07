@@ -63,7 +63,7 @@ class GetResolution extends Base
     }
 
     /**
-     * @param mixed $idSites as accepted by \Piwik\Site::getIdSitesFromIdSitesString()
+     * @param mixed $idSites the requested site, as given in the request
      */
     private function isEnabledForSites($idSites): bool
     {
@@ -72,14 +72,17 @@ class GetResolution extends Base
             return true;
         }
 
-        // a site storing the screen resolution for consented visitors has a report to offer. Only
-        // sites the user can view count, so that the report says nothing about any other site
-        foreach (ResolutionPlugin::getViewableSites($idSites) as $idSite) {
-            if (ResolutionPlugin::isScreenResolutionStoredForConsentedVisits($idSite)) {
-                return true;
-            }
+        // a single site storing the screen resolution for consented visitors has a report to offer.
+        // Only a site the user can view counts, so that the report says nothing about any other site
+        if (is_numeric($idSites) && (string) (int) $idSites === (string) $idSites && (int) $idSites > 0) {
+            $viewable = ResolutionPlugin::getViewableSites((int) $idSites);
+
+            return !empty($viewable) && ResolutionPlugin::isScreenResolutionStoredForConsentedVisits($viewable[0]);
         }
 
+        // Several sites, or all of them, follow the instance-wide setting, as the device model report
+        // does: deciding per site would read every site's tracker cache, and build it where it is
+        // cold, each time reports are listed.
         return false;
     }
 }
