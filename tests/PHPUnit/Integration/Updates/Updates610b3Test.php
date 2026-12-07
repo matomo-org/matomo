@@ -395,7 +395,7 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertNotSame($contexts[0]['thrownAt'], $contexts[1]['thrownAt']);
     }
 
-    public function testAFailureIsLoggedAtTheListenerItWentThrough(): void
+    public function testAFailureIsPlacedAtTheListenerItWentThrough(): void
     {
         $plugins = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
         $update = realpath(PIWIK_INCLUDE_PATH . '/core/Updates/6.1.0-b3.php');
@@ -411,7 +411,7 @@ class Updates610b3Test extends IntegrationTestCase
             ['file' => $update, 'line' => 40],
             ['file' => $plugins . 'CoreUpdater/Commands/Update.php', 'line' => 50],
         ]);
-        self::assertSame('Exception in ' . $plugins . 'MyPlugin/MyPlugin.php:20', $thrownAt);
+        self::assertSame('Exception in ' . $plugins . 'MyPlugin/MyPlugin.php:20, thrown at /var/www/libs/Zend/Db/Statement/Pdo.php:236', $thrownAt);
 
         // a listener outside the plugins, eg. in the config
         $thrownAt = $getThrownAtFromFrames->invoke(new Updates_6_1_0_b3(), 'Exception', [
