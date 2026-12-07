@@ -1277,9 +1277,9 @@ password = ; SMTP password. Not used when type is Xoauth2
 oauth_token_url = ""
 ; Hosts of oauth_token_url that are requested like any other request, through a configured proxy too.
 ; The address of a listed host is not checked, so only list hosts you trust.
-; Exact host names only. A list set in config.ini.php replaces this one, so repeat login.microsoftonline.com there
-; when adding a host, for example login.microsoftonline.us.
-oauth_trusted_token_hosts[] = login.microsoftonline.com
+; Exact host names only. No host is listed by default. Example:
+;oauth_trusted_token_hosts[] = login.microsoftonline.com
+
 ; Used when type is Xoauth2: the client ID (application ID) of the app registered with your email provider
 oauth_client_id = ""
 ; Used when type is Xoauth2: the scope the access token is requested for
