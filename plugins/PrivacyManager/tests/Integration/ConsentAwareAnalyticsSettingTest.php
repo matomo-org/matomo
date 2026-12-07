@@ -13,6 +13,9 @@ namespace Piwik\Plugins\PrivacyManager\tests\Integration;
 
 use Exception;
 use Piwik\Access;
+use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
+use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
+use Piwik\Plugins\Ecommerce\Settings\OrderIdAnonymization;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
@@ -158,6 +161,24 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
             $name = substr($class, strrpos($class, '\\') + 1);
             yield $name . ' what it does' => [[$class, 'getWhatItDoes'], $keyPrefix . 'WhatItDoes'];
             yield $name . ' impact' => [[$class, 'getImpact'], $keyPrefix . 'Impact'];
+        }
+
+        $requirementNotes = [
+            CampaignParameterValuesMasked::class => 'PrivacyManager_CampaignParameterValuesMaskedSettingRequirementNote',
+            IPAnonymisation::class => 'PrivacyManager_AnonymizeIpPolicySettingRequirementNote',
+            IpAddressMaskLength::class => 'PrivacyManager_AnonymizeIpMaskLengthSettingRequirementNote',
+            ReferrerAnonymisation::class => 'PrivacyManager_ReferrerAnonymizationSettingRequirementNote',
+            UserIdDisabled::class => 'UserId_UserIdDisabledSettingRequirementNote',
+            ScreenResolutionDetectionDisabled::class => 'Resolution_ScreenResolutionDetectionDisabledRequirementNote',
+            FilterPIIParameters::class => 'SitesManager_FilterPiiParametersSettingRequirementNote',
+            OrderIdAnonymization::class => 'Ecommerce_OrderIdAnonymizationSettingRequirementNote',
+            DeviceModelDetectionDisabled::class => 'DevicesDetection_DeviceModelDetectionDisabledRequirementNote',
+            OnlyMajorVersions::class => 'DevicesDetection_OnlyMajorVersionsSettingRequirementNote',
+        ];
+
+        foreach ($requirementNotes as $class => $key) {
+            $name = substr($class, strrpos($class, '\\') + 1);
+            yield $name . ' requirement note' => [[$class, 'getComplianceRequirementNote'], $key];
         }
     }
 

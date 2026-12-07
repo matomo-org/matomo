@@ -76,7 +76,7 @@ class FilterPIIParameters implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('SitesManager_FilterPiiParametersSettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPiiParametersSettingRequirementNote');
     }
 
     public function getValue()

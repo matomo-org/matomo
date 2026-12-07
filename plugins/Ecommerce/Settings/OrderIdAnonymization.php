@@ -67,7 +67,7 @@ class OrderIdAnonymization implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('Ecommerce_OrderIdAnonymizationSettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'Ecommerce_OrderIdAnonymizationSettingRequirementNote');
     }
 
     public static function getInlineHelp(): string

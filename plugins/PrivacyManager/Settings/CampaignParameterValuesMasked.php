@@ -131,7 +131,7 @@ class CampaignParameterValuesMasked implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('PrivacyManager_CampaignParameterValuesMaskedSettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'PrivacyManager_CampaignParameterValuesMaskedSettingRequirementNote');
     }
 
     public static function isEnabled(?int $idSite = null): bool
