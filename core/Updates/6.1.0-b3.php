@@ -107,8 +107,8 @@ class Updates_6_1_0_b3 extends Updates
         // the segments core:archive also archives for every site, set in the config or by a plugin, but not those
         // SegmentEditor adds back from the saved segments, so these keep the start date of their backfill
         $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
-        $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) {
-            return empty($segment['enable_only_idsite']);
+        $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) use ($segmentArchiving) {
+            return empty($segment['enable_only_idsite']) && $segmentArchiving->isAutoArchivingEnabledFor($segment);
         }), 'definition'));
         foreach (SettingsPiwik::getKnownSegmentsToArchive() as $definition) {
             $isSaved = in_array(urldecode($definition), $savedDefinitions, true);

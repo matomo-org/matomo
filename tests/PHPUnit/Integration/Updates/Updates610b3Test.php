@@ -242,11 +242,29 @@ class Updates610b3Test extends IntegrationTestCase
         );
     }
 
+    public function testASegmentAddedByAPluginAndSavedNotAutoArchivedIsRearchived(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments[] = 'continentCode!=eur';
+        });
+
+        $update = new Updates_6_1_0_b3();
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', $update->getMigrations(new Updater()))
+        );
+
+        $update->doUpdate(new Updater());
+
+        // core:archive archives the copy of the plugin, so it is rearchived, not only invalidated
+        self::assertSame(['continentCode!=eur'], array_column($this->getReArchiveEntries(), 'segment'));
+    }
+
     public function testASegmentNotAutoArchivedIsRearchivedWhenCoreArchiveArchivesEverySegment(): void
     {
         // without browser archiving, core:archive archives every segment
         Rules::setBrowserTriggerArchiving(false);
-        Config::getInstance()->General['enable_browser_archiving_triggering'] = 0;
         Config::getInstance()->General['browser_archiving_disabled_enforce'] = 1;
         $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
 
