@@ -209,6 +209,32 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
     }
 
     /**
+     * An IPv4 address mapped into IPv6 keeps its prefix once masked, so the full mask is told
+     * from the setting rather than from the masked bytes. A plain IPv6 address is held the same.
+     *
+     * @dataProvider getFullyMaskedAddressPairs
+     */
+    public function testConsentFromAnotherAddressDoesNotReplaceAFullyMaskedIpOfAnyFamily(
+        string $visitorIp,
+        string $otherIp,
+        string $expectedIp
+    ): void {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 4);
+
+        $this->trackPageView(null, 'landing', $visitorIp);
+        $this->trackPageView('1', 'landing', $otherIp);
+
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame($expectedIp, $this->fetchStoredIp(0));
+    }
+
+    public function getFullyMaskedAddressPairs(): iterable
+    {
+        yield 'IPv4 mapped into IPv6' => ['::ffff:192.168.10.20', '::ffff:10.1.2.3', '::ffff:0.0.0.0'];
+        yield 'IPv6' => ['2001:db8::1', '2001:db8::2', '::'];
+    }
+
+    /**
      * Nor can the visit consent starts after navigating tell that its request comes from the
      * visitor, so it keeps the masked address rather than take one that may be a server's.
      */

@@ -216,13 +216,16 @@ class VisitRequestProcessor extends RequestProcessor
             return true;
         }
 
-        $maskedIp = $requestIp;
-        (new IPAnonymizer())->setVisitorIpAddress($maskedIp, $idSite);
-
-        // a mask covering the whole address leaves nothing to compare, and every address would match
-        if ('' === trim($maskedIp, "\0")) {
+        // A mask covering the whole address leaves nothing to compare, and every address would
+        // match. Decided from the setting the IP is masked with, as the masked bytes alone do not
+        // tell: an IPv4 address mapped into IPv6 keeps its ::ffff: prefix.
+        $privacyConfig = new PrivacyManagerConfig($idSite);
+        if ($privacyConfig->ipAnonymizerEnabled && (int) $privacyConfig->ipAddressMaskLength >= 4) {
             return false;
         }
+
+        $maskedIp = $requestIp;
+        (new IPAnonymizer())->setVisitorIpAddress($maskedIp, $idSite);
 
         return $maskedIp === $storedIp;
     }
