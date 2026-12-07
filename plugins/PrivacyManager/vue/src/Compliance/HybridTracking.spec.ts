@@ -62,7 +62,7 @@ describe('PrivacyManager/HybridTracking', () => {
     const wrapper = await mountHybridTracking('all');
     const note = wrapper.find('.hybridTracking > :first-child');
 
-    expect(note.classes()).toEqual(expect.arrayContaining(['hybridTrackingRolloutNote', 'notification-info']));
+    expect(note.classes()).toEqual(expect.arrayContaining(['hybridTrackingConsentedDataNote', 'notification-info']));
     expect(note.html())
       .toContain('PrivacyManager_ComplianceHybridTrackingConsentedDataNote|<a href="https://matomo.org/faq/how-to/configure-matomo-analytics-for-hybrid-tracking/">');
   });

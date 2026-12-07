@@ -21,8 +21,8 @@
     class="hybridTracking"
     :content-title="translate('PrivacyManager_ComplianceHybridTrackingTitle')"
   >
-    <div class="system notification notification-info hybridTrackingRolloutNote">
-      <p v-html="$sanitize(rolloutNote)" />
+    <div class="system notification notification-info hybridTrackingConsentedDataNote">
+      <p v-html="$sanitize(consentedDataNote)" />
     </div>
     <p>{{ translate('PrivacyManager_ComplianceHybridTrackingDescription') }}</p>
     <p>{{ translate('PrivacyManager_ComplianceHybridTrackingRequirementsIntro') }}</p>
@@ -158,7 +158,7 @@ export default defineComponent({
       '</a>',
     );
 
-    const rolloutNote = translate(
+    const consentedDataNote = translate(
       'PrivacyManager_ComplianceHybridTrackingConsentedDataNote',
       externalLink(SETUP_GUIDE_URL),
       '</a>',
@@ -172,7 +172,7 @@ export default defineComponent({
       showEnabledForAllWebsitesNote,
       toggleHelp,
       requirementConsent,
-      rolloutNote,
+      consentedDataNote,
       showPasswordConfirmation: ref(false),
     };
   },
