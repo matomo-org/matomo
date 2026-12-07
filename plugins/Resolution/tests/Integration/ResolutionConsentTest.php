@@ -17,6 +17,7 @@ use Piwik\Config;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareAnalyticsSetting;
 use Piwik\Plugins\Resolution\Reports\GetResolution;
@@ -657,12 +658,19 @@ class ResolutionConsentTest extends IntegrationTestCase
 
         $_GET['idSite'] = (string) $this->idSite;
         $this->assertFalse((new GetResolution())->isEnabled(), 'policy on this site only, not opted in');
+        try {
+            $this->getResolution();
+            $this->fail('the API answers where the report is not listed');
+        } catch (\Exception $e) {
+            $this->assertStringContainsString(Piwik::translate('Resolution_ScreenResolutionReportDisabledByCompliancePolicy'), $e->getMessage());
+        }
 
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
         ScreenResolutionDetectionDisabled::setEnforced(false, $this->idSite);
         Cache::deleteTrackerCache();
         $this->assertTrue((new GetResolution())->isEnabled(), 'instance-wide policy, this site exempted');
+        $this->assertInstanceOf(DataTable::class, $this->getResolution(), 'the API answers where the report is listed');
     }
 
     /**
@@ -929,6 +937,15 @@ class ResolutionConsentTest extends IntegrationTestCase
     /**
      * @return list<string>
      */
+    private function getResolution(): DataTable
+    {
+        return Request::processRequest('Resolution.getResolution', [
+            'idSite' => $this->idSite,
+            'period' => 'day',
+            'date' => $this->testDate->toString(),
+        ]);
+    }
+
     private function getResolutionLabels(string $idSite): array
     {
         /** @var DataTable|DataTable\Map $report */
