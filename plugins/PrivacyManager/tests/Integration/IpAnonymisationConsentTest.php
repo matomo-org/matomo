@@ -204,7 +204,24 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         $this->trackPageView(null, 'landing');
         $this->trackPageView('1', 'landing', '10.1.2.3');
 
-        $this->assertNotSame('10.1.2.3', $this->fetchStoredIp(0));
+        $this->assertSame(1, $this->countVisits());
+        $this->assertSame('0.0.0.0', $this->fetchStoredIp(0));
+    }
+
+    /**
+     * Nor can the visit consent starts after navigating tell that its request comes from the
+     * visitor, so it keeps the masked address rather than take one that may be a server's.
+     */
+    public function testTheVisitConsentStartsKeepsAFullyMaskedIp(): void
+    {
+        $this->configureSite($policy = true, $optedIn = true, $adminAnonymises = false, $adminMaskLength = 4);
+
+        $this->trackPageView(null, 'landing');
+        $this->trackPageView('1', 'other');
+
+        $this->assertSame(2, $this->countVisits());
+        $this->assertSame('0.0.0.0', $this->fetchStoredIp(0));
+        $this->assertSame('0.0.0.0', $this->fetchStoredIp(1));
     }
 
     /**
