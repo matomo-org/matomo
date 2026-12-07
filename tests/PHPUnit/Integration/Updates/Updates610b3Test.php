@@ -67,8 +67,9 @@ class Updates610b3Test extends IntegrationTestCase
         // saved again by other users, encoded or not, rearchived once
         $this->createSegment('continentCode!=eur', 0);
         $this->createSegment('continentCode%21%3Deur', 0);
-        // not a valid segment, skipped
+        // not parsable, skipped
         $this->createSegment('continentCode', 0);
+        // without a Continent condition, skipped
         $this->createSegment('eventAction==continentCode!=eur', 0);
         $this->createSegment('countryCode!=fr', 0);
         $this->createSegment('continentCode!=asi', 0, $deleted = 1);

@@ -12,6 +12,7 @@ namespace Piwik\Updates;
 use Piwik\Archive\ArchiveInvalidator;
 use Piwik\Cache;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\CronArchive\ReArchiveList;
 use Piwik\CronArchive\SegmentArchiving;
@@ -30,6 +31,11 @@ use Piwik\Updates;
 
 class Updates_6_1_0_b3 extends Updates
 {
+    /**
+     * @var int[]|null
+     */
+    private $allIdSites = null;
+
     /**
      * A Continent segment now applies its operator to the continent of the visit country, where it used to
      * match the countries of the continent it names whatever the operator, so `!=` matched the very continent
@@ -98,8 +104,18 @@ class Updates_6_1_0_b3 extends Updates
             $this->addSegmentToRearchive($segmentsToRearchive, (string) $idSegment, $definition, $idSites, $startDate, $isAutoArchived);
         }
 
-        // the segments core:archive also archives for every site, set in the config or by a plugin
-        foreach (SettingsPiwik::getKnownSegmentsToArchive() as $definition) {
+        // the segments core:archive also archives for every site, set in the config or by a plugin, but not those
+        // SegmentEditor adds back from the saved segments, so these keep the start date of their backfill
+        $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
+        $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) {
+            return empty($segment['enable_only_idsite']);
+        }), 'definition'));
+        foreach (array_unique(array_merge($configDefinitions, SettingsPiwik::getKnownSegmentsToArchive())) as $definition) {
+            $isSaved = in_array(urldecode($definition), $savedDefinitions, true);
+            if ($isSaved && !in_array($definition, $configDefinitions, true)) {
+                continue;
+            }
+
             if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
                 $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, 'all', $startOfMonth, true);
             }
@@ -332,7 +348,11 @@ class Updates_6_1_0_b3 extends Updates
      */
     private function getAllIdSites(): array
     {
-        return array_map('intval', array_column(Db::fetchAll(sprintf('SELECT idsite FROM `%s`', Common::prefixTable('site'))), 'idsite'));
+        if ($this->allIdSites === null) {
+            $this->allIdSites = array_map('intval', array_column(Db::fetchAll(sprintf('SELECT idsite FROM `%s`', Common::prefixTable('site'))), 'idsite'));
+        }
+
+        return $this->allIdSites;
     }
 
     /**
