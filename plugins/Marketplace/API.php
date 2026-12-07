@@ -180,6 +180,7 @@ class API extends \Piwik\Plugin\API
     public function requestTrial(string $pluginName, string $message = ''): bool
     {
         Piwik::checkUserIsNotAnonymous();
+        $this->checkPluginRequestsActive();
 
         if (Piwik::hasUserSuperUserAccess()) {
             throw new BadRequestException('Cannot request trial as a super user');

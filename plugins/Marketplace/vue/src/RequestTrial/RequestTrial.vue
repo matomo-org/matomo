@@ -84,6 +84,8 @@ export default defineComponent({
       isOpen: false,
       // tells a response which opening of the dialog sent it
       dialogId: 0,
+      // the opening whose request went through, so a retry's "already requested" is not reported as a failure
+      sentDialogId: -1,
     };
   },
   watch: {
@@ -186,6 +188,7 @@ export default defineComponent({
         { pluginName: plugin.name, message: this.message },
         { createErrorNotification: false },
       ).then(() => {
+        this.sentDialogId = dialogId;
         if (isDialogOpen()) {
           $(this.$refs.confirm as HTMLElement).closest('.modal').modal('close');
         }
@@ -202,7 +205,7 @@ export default defineComponent({
 
         this.$emit('trialRequested');
       }).catch((error: Error) => {
-        if (isAbandoned) {
+        if (isAbandoned || this.sentDialogId === dialogId) {
           return;
         }
 

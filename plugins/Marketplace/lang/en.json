@@ -175,7 +175,6 @@
         "PluginInstallsDisabledCannotRequest": "Plugins can't be installed on this Matomo, so they can't be requested.",
         "OnlyFreePluginsCanBeRequestedForInstall": "Only free plugins can be requested for install, and %s is not free.",
         "RequestedPluginAlreadyInstalled": "%s is already installed.",
-        "RequestedPluginCannotBeInstalled": "%s can't be installed on this Matomo, so it can't be requested.",
         "PluginRequestNeedsUpdate": "This request can't be sent until Matomo has finished updating. Please try again later.",
         "PluginRequestSendFailed": "Your request could not be sent. Check your connection and try again.",
         "ManageRequests": "Manage Requests",

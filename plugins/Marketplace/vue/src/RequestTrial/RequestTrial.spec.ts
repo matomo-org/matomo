@@ -295,6 +295,35 @@ describe('Marketplace/RequestTrial', () => {
     }
   });
 
+  it('ignores a retry failing after a request given up on went through', async () => {
+    vi.useFakeTimers();
+    try {
+      let answerFirst: (value: boolean) => void = () => undefined;
+      let failRetry: (error: Error) => void = () => undefined;
+      ajaxPost.mockReturnValueOnce(new Promise((resolve) => {
+        answerFirst = resolve;
+      }));
+      ajaxPost.mockReturnValueOnce(new Promise((resolve, reject) => {
+        failRetry = reject;
+      }));
+      const { wrapper, sendRequest } = await openDialog({});
+
+      sendRequest();
+      await vi.advanceTimersByTimeAsync(30000);
+      sendRequest();
+      answerFirst(true);
+      await flushPromises();
+      failRetry(new Error('Marketplace_PluginAlreadyRequested'));
+      await flushPromises();
+
+      expect(showNotification).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'error' }));
+      expect(wrapper.find('#requestPluginError').text()).toBe('');
+      expect(wrapper.emitted('trialRequested')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends once while a request is on its way', async () => {
     ajaxPost.mockReturnValueOnce(new Promise(() => undefined));
     const { sendRequest } = await openDialog({});

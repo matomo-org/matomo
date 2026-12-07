@@ -169,7 +169,7 @@ class Storage
     }
 
     /**
-     * Ends the pending trial request because the plugin was installed or activated, which approves its requests
+     * Ends the pending trial request because the plugin was activated, which approves its requests
      *
      * @return Decision|null null when no request was pending
      */

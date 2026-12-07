@@ -687,6 +687,7 @@ class ApiTest extends IntegrationTestCase
 
     public function dataRequestsDisabledMethods(): iterable
     {
+        yield 'request trial' => ['requestTrial', false];
         yield 'request install' => ['requestInstall', false];
         yield 'decline' => ['declinePluginRequest', true];
     }
