@@ -36,7 +36,7 @@ class Updates_6_1_0_b3 extends Updates
      * it excludes. It also puts a visit without a country or with the legacy Tibet code on the continent the
      * Continent report shows, and ignores the case of the stored code whatever the collation, so any Continent
      * condition may now select other visits.
-     * Its saved segments, and those `core:archive` gets from the config or a plugin, keep their definition, so the
+     * Its saved segments, and those `core:archive` gets for every site from the config or a plugin, keep their definition, so the
      * reports archived for them since the start of the current month are rearchived, or only invalidated for the
      * segments `core:archive` does not archive.
      *
@@ -53,7 +53,7 @@ class Updates_6_1_0_b3 extends Updates
             return [];
         }
 
-        $startOfMonth = Date::factory(Date::now()->toString('Y-m') . '-01');
+        $startOfMonth = Date::today()->setDay(1);
 
         $segments = Db::fetchAll(
             sprintf('SELECT idsegment, definition, enable_only_idsite, auto_archive, ts_created, ts_last_edit FROM `%s` WHERE deleted = 0 AND definition LIKE ? ORDER BY idsegment', $table),
@@ -69,8 +69,7 @@ class Updates_6_1_0_b3 extends Updates
             $idSegment = (int) $segment['idsegment'];
             $definition = $segment['definition'];
 
-            // like Segment, a definition may have been stored encoded, separators included
-            $parsedDefinitions = array_filter([$this->parseConditions($definition), $this->parseConditions(urldecode($definition))], 'is_array');
+            $parsedDefinitions = $this->parseDefinition($definition);
             if (empty($parsedDefinitions)) {
                 StaticContainer::get(LoggerInterface::class)->notice(
                     'Segment {segment} could not be parsed, its reports are not rearchived',
@@ -79,7 +78,7 @@ class Updates_6_1_0_b3 extends Updates
                 continue;
             }
 
-            if (!in_array(true, array_map([$this, 'hasAContinentCondition'], $parsedDefinitions), true)) {
+            if (!$this->hasAContinentCondition($parsedDefinitions)) {
                 continue;
             }
 
@@ -96,40 +95,14 @@ class Updates_6_1_0_b3 extends Updates
             $startDate = $this->getStartDate($segmentArchiving, $segment, $startOfMonth);
             $isAutoArchived = $segmentArchiving->isAutoArchivingEnabledFor($segment);
 
-            // the same definition saved by several users, encoded or not, shares its archives, so it is rearchived once,
-            // from the earliest start date of its copies
-            $key = urldecode($definition) . '|' . json_encode($idSites);
-            if (isset($segmentsToRearchive[$key])) {
-                $segmentToRearchive = &$segmentsToRearchive[$key];
-                $segmentToRearchive['startDate'] = $startDate->isEarlier($segmentToRearchive['startDate']) ? $startDate : $segmentToRearchive['startDate'];
-                $segmentToRearchive['isAutoArchived'] = $segmentToRearchive['isAutoArchived'] || $isAutoArchived;
-                unset($segmentToRearchive);
-                continue;
-            }
-
-            $segmentsToRearchive[$key] = [
-                'segment' => (string) $idSegment,
-                'definition' => $definition,
-                'idSites' => $idSites,
-                'startDate' => $startDate,
-                'isAutoArchived' => $isAutoArchived,
-            ];
+            $this->addSegmentToRearchive($segmentsToRearchive, (string) $idSegment, $definition, $idSites, $startDate, $isAutoArchived);
         }
 
         // the segments core:archive also archives for every site, set in the config or by a plugin
         foreach (SettingsPiwik::getKnownSegmentsToArchive() as $definition) {
-            $key = urldecode($definition) . '|' . json_encode('all');
-            if (isset($segmentsToRearchive[$key]) || !$this->hasAContinentConditionIn($definition)) {
-                continue;
+            if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
+                $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, 'all', $startOfMonth, true);
             }
-
-            $segmentsToRearchive[$key] = [
-                'segment' => $definition,
-                'definition' => $definition,
-                'idSites' => 'all',
-                'startDate' => $startOfMonth,
-                'isAutoArchived' => true,
-            ];
         }
 
         // reports are rearchived up to yesterday, as today's are archived again anyway
@@ -172,15 +145,46 @@ class Updates_6_1_0_b3 extends Updates
     }
 
     /**
+     * The same definition, saved by several users, encoded or not, or also set in the config, shares its archives,
+     * so it is rearchived once, from the earliest start date of its copies.
+     *
+     * @param 'all'|int[] $idSites
+     */
+    private function addSegmentToRearchive(
+        array &$segmentsToRearchive,
+        string $segmentLabel,
+        string $definition,
+        $idSites,
+        Date $startDate,
+        bool $isAutoArchived
+    ): void {
+        $key = urldecode($definition) . '|' . json_encode($idSites);
+        if (isset($segmentsToRearchive[$key])) {
+            $segmentToRearchive = &$segmentsToRearchive[$key];
+            $segmentToRearchive['startDate'] = $startDate->isEarlier($segmentToRearchive['startDate']) ? $startDate : $segmentToRearchive['startDate'];
+            $segmentToRearchive['isAutoArchived'] = $segmentToRearchive['isAutoArchived'] || $isAutoArchived;
+            return;
+        }
+
+        $segmentsToRearchive[$key] = [
+            'segment' => $segmentLabel,
+            'definition' => $definition,
+            'idSites' => $idSites,
+            'startDate' => $startDate,
+            'isAutoArchived' => $isAutoArchived,
+        ];
+    }
+
+    /**
      * One command per site when the segment is only valid site by site, as a command for all of them would fail.
      *
      * @param string $segmentLabel the ID of a saved segment, or the definition of one set in the config or by a plugin
-     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsToRearchive
+     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsOfSites
      */
-    private function getMigrationHint(string $segmentLabel, array $segmentsToRearchive, Date $startDate): string
+    private function getMigrationHint(string $segmentLabel, array $segmentsOfSites, Date $startDate): string
     {
         $commands = [];
-        foreach ($segmentsToRearchive as [$sites]) {
+        foreach ($segmentsOfSites as [$sites]) {
             $commands[] = sprintf(
                 './console core:invalidate-report-data --sites=%s --dates=%s,today --segment=%s',
                 is_array($sites) ? implode(',', $sites) : $sites,
@@ -207,13 +211,13 @@ class Updates_6_1_0_b3 extends Updates
     }
 
     /**
-     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsToRearchive
+     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsOfSites
      */
-    private function scheduleReArchiving(string $segmentLabel, array $segmentsToRearchive, Date $startDate): void
+    private function scheduleReArchiving(string $segmentLabel, array $segmentsOfSites, Date $startDate): void
     {
         // the entries ArchiveInvalidator::scheduleReArchiving() adds, added at once as the list is rewritten on each addition
         $items = [];
-        foreach ($segmentsToRearchive as [$sites, $segment]) {
+        foreach ($segmentsOfSites as [$sites, $segment]) {
             $items[] = json_encode([
                 'idSites' => $sites,
                 'pluginName' => null,
@@ -234,9 +238,9 @@ class Updates_6_1_0_b3 extends Updates
     }
 
     /**
-     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsToRearchive
+     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsOfSites
      */
-    private function invalidateArchives(string $segmentLabel, array $segmentsToRearchive, Date $startDate): void
+    private function invalidateArchives(string $segmentLabel, array $segmentsOfSites, Date $startDate): void
     {
         $dates = [];
         for ($date = $startDate; $date->isEarlier(Date::today()); $date = $date->addDay(1)) {
@@ -244,7 +248,7 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         $invalidator = StaticContainer::get(ArchiveInvalidator::class);
-        foreach ($segmentsToRearchive as [$sites, $segment]) {
+        foreach ($segmentsOfSites as [$sites, $segment]) {
             try {
                 $invalidator->markArchivesAsInvalidated(
                     is_array($sites) ? $sites : $this->getAllIdSites(),
@@ -277,40 +281,46 @@ class Updates_6_1_0_b3 extends Updates
     private function getSegmentsOfSites(array $segmentsToRearchive): array
     {
         $segmentsOfSites = [];
-        $definitionsToCheckSiteBySite = [];
-        // the segments of every site first, as they share the segments metadata of all sites
-        uasort($segmentsToRearchive, function (array $a, array $b) {
-            return (int) is_array($a['idSites']) <=> (int) is_array($b['idSites']);
-        });
+        $definitionsOfEverySite = [];
+        $definitionsBySite = [];
         foreach ($segmentsToRearchive as $key => ['definition' => $definition, 'idSites' => $idSites]) {
-            $segment = $this->createSegment($definition, is_array($idSites) ? $idSites : []);
-            $segmentsOfSites[$key] = $segment ? [[$idSites, $segment]] : [];
-
+            $segmentsOfSites[$key] = [];
             if (is_array($idSites)) {
-                $this->flushSegmentsMetadata();
-            } elseif (!$segment) {
-                $definitionsToCheckSiteBySite[$key] = $definition;
+                $definitionsBySite[$idSites[0]][$key] = $definition;
+                continue;
+            }
+
+            $segment = $this->createSegment($definition, []);
+            if ($segment) {
+                $segmentsOfSites[$key][] = [$idSites, $segment];
+            } else {
+                $definitionsOfEverySite[$key] = $definition;
             }
         }
+        $this->flushSegmentsMetadata();
 
-        if (!empty($definitionsToCheckSiteBySite)) {
-            // site by site, so the segments metadata of each site is built once for all these segments
-            foreach ($this->getAllIdSites() as $idSite) {
-                foreach ($definitionsToCheckSiteBySite as $key => $definition) {
-                    $segment = $this->createSegment($definition, [$idSite]);
-                    if ($segment) {
-                        $segmentsOfSites[$key][] = [[$idSite], $segment];
-                    }
-                }
-                $this->flushSegmentsMetadata();
+        // site by site, so the segments metadata of each site is built once for all its segments
+        foreach ($this->getAllIdSites() as $idSite) {
+            $definitions = $definitionsOfEverySite + ($definitionsBySite[$idSite] ?? []);
+            if (empty($definitions)) {
+                continue;
             }
+
+            foreach ($definitions as $key => $definition) {
+                $segment = $this->createSegment($definition, [$idSite]);
+                if ($segment) {
+                    $segmentsOfSites[$key][] = [[$idSite], $segment];
+                }
+            }
+            $this->flushSegmentsMetadata();
         }
 
         return $segmentsOfSites;
     }
 
     /**
-     * The segments metadata cached for each site would otherwise add up until the update ends.
+     * The segments metadata cached for each site would otherwise add up until the update ends. It is spread over
+     * several cache entries, eg. of the segments list and of the dimensions, so the whole transient cache is flushed.
      */
     private function flushSegmentsMetadata(): void
     {
@@ -337,19 +347,27 @@ class Updates_6_1_0_b3 extends Updates
         }
     }
 
-    private function hasAContinentConditionIn(string $definition): bool
+    /**
+     * Like Segment, a definition may have been stored encoded, separators included, so it is parsed as is and decoded.
+     *
+     * @return array[] the conditions of each parsable form, empty if none can be parsed
+     */
+    private function parseDefinition(string $definition): array
     {
-        $parsedDefinitions = array_filter([$this->parseConditions($definition), $this->parseConditions(urldecode($definition))], 'is_array');
-
-        return in_array(true, array_map([$this, 'hasAContinentCondition'], $parsedDefinitions), true);
+        return array_filter([$this->parseConditions($definition), $this->parseConditions(urldecode($definition))], 'is_array');
     }
 
-    private function hasAContinentCondition(array $conditions): bool
+    /**
+     * @param array[] $parsedDefinitions
+     */
+    private function hasAContinentCondition(array $parsedDefinitions): bool
     {
-        foreach ($conditions as $orConditions) {
-            foreach ($orConditions as $condition) {
-                if ($condition[SegmentExpression::INDEX_OPERAND_NAME] === 'continentCode') {
-                    return true;
+        foreach ($parsedDefinitions as $conditions) {
+            foreach ($conditions as $orConditions) {
+                foreach ($orConditions as $condition) {
+                    if ($condition[SegmentExpression::INDEX_OPERAND_NAME] === 'continentCode') {
+                        return true;
+                    }
                 }
             }
         }
