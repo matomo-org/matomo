@@ -71,10 +71,6 @@ class Cache
      */
     public static function getCacheWebsiteAttributes($idSite)
     {
-        if ('all' === $idSite) {
-            return [];
-        }
-
         $idSite = (int)$idSite;
         if ($idSite <= 0) {
             return [];
@@ -91,9 +87,12 @@ class Cache
         return self::updateCacheWebsiteAttributes($idSite);
     }
 
-    private static function getCacheKeyWebsiteAttributes($idSite)
+    /**
+     * @param int|string $idSite
+     */
+    private static function getCacheKeyWebsiteAttributes($idSite): string
     {
-        return $idSite;
+        return (string) $idSite;
     }
 
     /**
@@ -273,7 +272,7 @@ class Cache
             return;
         }
 
-        self::getCache()->delete((int)$idSite);
+        self::getCache()->delete(self::getCacheKeyWebsiteAttributes((int) $idSite));
     }
 
     /**

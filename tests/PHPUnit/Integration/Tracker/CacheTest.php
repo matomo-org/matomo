@@ -46,4 +46,13 @@ class CacheTest extends IntegrationTestCase
         $this->assertSame($expected, Cache::getCacheWebsiteAttributes($this->idSite)['cache_test_attribute']);
         $this->assertSame(1, $this->subscriberCalls);
     }
+
+    public function testDeleteCacheWebsiteAttributesRemovesTheCachedAttributes()
+    {
+        Cache::getCacheWebsiteAttributes($this->idSite);
+        Cache::deleteCacheWebsiteAttributes((string) $this->idSite);
+        Cache::getCacheWebsiteAttributes($this->idSite);
+
+        $this->assertSame(2, $this->subscriberCalls);
+    }
 }

@@ -1134,62 +1134,14 @@ parameters:
 			path: core/TCPDF.php
 
 		-
-			message: '#^Parameter \#2 \$flags of function json_encode expects int, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Tracker.php
-
-		-
 			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, ''strlen'' given\.$#'
 			identifier: argument.type
 			count: 1
 			path: core/Tracker/ActionPageview.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Matomo\\Cache\\Lazy\:\:delete\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/Tracker/Cache.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''all'' and int will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/Tracker/Cache.php
-
-		-
-			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/Tracker/Db/Mysqli.php
-
-		-
-			message: '#^Method Piwik\\Tracker\\Db\\Mysqli\:\:prepare\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: core/Tracker/Db/Mysqli.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\|bool and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/Tracker/Db/Mysqli.php
-
-		-
-			message: '#^Variable \$timer in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 4
-			path: core/Tracker/Db/Mysqli.php
-
-		-
 			message: '#^Method Piwik\\Tracker\\Db\\Pdo\\Mysql\:\:lastInsertId\(\) should return int but returns string\|false\.$#'
 			identifier: return.type
-			count: 1
-			path: core/Tracker/Db/Pdo/Mysql.php
-
-		-
-			message: '#^Variable \$timer in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
 			count: 1
 			path: core/Tracker/Db/Pdo/Mysql.php
 
@@ -1212,46 +1164,16 @@ parameters:
 			path: core/Tracker/GoalManager.php
 
 		-
-			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
-			identifier: greater.alwaysTrue
-			count: 1
-			path: core/Tracker/Model.php
-
-		-
-			message: '#^Variable \$parametersToExclude in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: core/Tracker/PageUrl.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: core/Tracker/Request.php
-
-		-
 			message: '#^Parameter \#1 \$login of method Piwik\\Auth\:\:setLogin\(\) expects string, null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: core/Tracker/Request.php
 
 		-
-			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: core/Tracker/Response.php
-
-		-
 			message: '#^Parameter \#2 \$value of static method Piwik\\Option\:\:set\(\) expects string, int\<1, max\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: core/Tracker/ScheduledTasksRunner.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: core/Tracker/TableLogAction.php
 
 		-
 			message: '#^Variable \$translationId on left side of \?\? always exists and is not nullable\.$#'

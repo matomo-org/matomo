@@ -153,7 +153,7 @@ class Mysqli extends Db
 
         $this->password = '';
 
-        if (self::$profiling && isset($timer)) {
+        if (self::$profiling) {
             $this->recordQueryProfile('connect', $timer);
         }
     }
@@ -228,7 +228,7 @@ class Mysqli extends Db
             $stmt->free_result();
             $stmt->close();
 
-            if (self::$profiling && isset($timer)) {
+            if (self::$profiling) {
                 $this->recordQueryProfile($query, $timer);
             }
             return $rows;
@@ -261,11 +261,8 @@ class Mysqli extends Db
             $stmt->free_result();
             $stmt->close();
 
-            if (self::$profiling && isset($timer)) {
+            if (self::$profiling) {
                 $this->recordQueryProfile($query, $timer);
-            }
-            if ($row === null) {
-                $row = false;
             }
             return $row;
         } catch (Exception $e) {
@@ -294,7 +291,7 @@ class Mysqli extends Db
 
             list($stmt, $fields) = $this->executeQuery($query, $parameters);
 
-            if (self::$profiling && isset($timer)) {
+            if (self::$profiling) {
                 $this->recordQueryProfile($query, $timer);
             }
             return $stmt;
@@ -378,26 +375,6 @@ class Mysqli extends Db
         }
 
         return array($stmt, $fields);
-    }
-    /**
-     * Input is a prepared SQL statement and parameters
-     * Returns the SQL statement
-     *
-     * @param string $query
-     * @param array $parameters
-     * @return string
-     */
-    private function prepare($query, $parameters)
-    {
-        if (!$parameters) {
-            $parameters = array();
-        } elseif (!is_array($parameters)) {
-            $parameters = array($parameters);
-        }
-        $this->paramNb = 0;
-        $this->params = & $parameters;
-        $query = preg_replace_callback('/\?/', array($this, 'replaceParam'), $query);
-        return $query;
     }
 
     public function replaceParam($match)

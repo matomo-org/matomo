@@ -162,7 +162,7 @@ class Model
             if ($i === 0) {
                 $fields = implode(', ', array_keys($item));
                 $sql   .= ' (' . $fields . ') VALUES ';
-            } elseif ($i > 0) {
+            } else {
                 $sql   .= ',';
             }
 

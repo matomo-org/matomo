@@ -144,6 +144,7 @@ class PageUrl
         $website = TrackerCache::getCacheWebsiteAttributes($idSite);
         $excludedParameters = self::getExcludedParametersFromWebsite($website, $hasConsent);
 
+        /** @var string[] $parametersToExclude A Tracker.PageUrl.getQueryParametersToExclude subscriber can change it by reference. */
         $parametersToExclude = array_merge(
             ['ignore_referrer', 'ignore_referer'],
             $excludedParameters,

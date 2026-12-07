@@ -88,7 +88,6 @@ class TableLogAction
                 break;
             default:
                 throw new \Exception("This match type $matchType is not available for action-segments.");
-                break;
         }
 
         $sql = sprintf($sql, $where);

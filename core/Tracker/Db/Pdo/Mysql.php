@@ -307,7 +307,7 @@ class Mysql extends Db
             $sth = $this->connection->prepare($query);
             $sth->execute($parameters);
 
-            if (self::$profiling && isset($timer)) {
+            if (self::$profiling) {
                 $this->recordQueryProfile($query, $timer);
             }
             return $sth;
