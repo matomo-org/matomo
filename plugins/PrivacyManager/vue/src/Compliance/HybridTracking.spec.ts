@@ -64,7 +64,7 @@ describe('PrivacyManager/HybridTracking', () => {
 
     expect(note.classes()).toEqual(expect.arrayContaining(['hybridTrackingRolloutNote', 'notification-info']));
     expect(note.html())
-      .toContain('PrivacyManager_ComplianceHybridTrackingRolloutNote|<a href="https://matomo.org/faq/how-to/configure-matomo-analytics-for-hybrid-tracking/">');
+      .toContain('PrivacyManager_ComplianceHybridTrackingStagedRolloutNote|<a href="https://matomo.org/faq/how-to/configure-matomo-analytics-for-hybrid-tracking/">');
   });
 
   it('describes the toggle for the instance', async () => {

@@ -159,7 +159,7 @@ export default defineComponent({
     );
 
     const rolloutNote = translate(
-      'PrivacyManager_ComplianceHybridTrackingRolloutNote',
+      'PrivacyManager_ComplianceHybridTrackingStagedRolloutNote',
       externalLink(SETUP_GUIDE_URL),
       '</a>',
     );
