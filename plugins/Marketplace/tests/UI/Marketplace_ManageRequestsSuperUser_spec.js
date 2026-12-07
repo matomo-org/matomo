@@ -135,6 +135,10 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     // the admin menu still shows at this width, leaving the table less room than the side-by-side layout needs
     await page.webpage.setViewport({ width: 1000, height: 768 });
     try {
+      // loaded afresh at this width rather than only resized: on CI, Chrome can keep the admin content at its
+      // earlier 1350px width after a resize, which leaves the table too wide to stack
+      await page.goto(manageRequestsUrl);
+      await page.waitForSelector('.manageRequestsSuperUser__row', { visible: true });
       const layout = await page.evaluate(() => {
         const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
         return {
@@ -148,7 +152,10 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
       expect(layout.flexDirection).to.equal('column-reverse');
       expect(layout.scrolls).to.equal(false);
     } finally {
+      // reloaded too, so the tests after this one get a layout made at the usual width
       await page.webpage.setViewport({ width: 1350, height: 768 });
+      await page.goto(manageRequestsUrl);
+      await page.waitForSelector('.manageRequestsSuperUser__row', { visible: true });
     }
   });
 
