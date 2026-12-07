@@ -84,48 +84,31 @@ class Resolution extends \Piwik\Plugin
         return array_values(array_intersect(Site::getIdSitesFromIdSitesString($idSites), $viewable));
     }
 
-    /**
-     * Whether a site in the segment filter's list keeps the segment for consented visitors. Only a
-     * site the user can view does, since the list also takes site parameters no access check
-     * covers. A request for all websites arrives as site 0: it keeps the segment only where every
-     * site the user can view does.
-     *
-     * @param list<int> $viewableIdSites the sites the current user can view
-     */
-    private static function isScreenResolutionStoredForConsentedVisitsOf(int $idSite, array $viewableIdSites): bool
-    {
-        if ($idSite > 0) {
-            return in_array($idSite, $viewableIdSites, true)
-                && self::isScreenResolutionStoredForConsentedVisits($idSite);
-        }
-
-        foreach ($viewableIdSites as $viewableIdSite) {
-            if (!self::isScreenResolutionStoredForConsentedVisits($viewableIdSite)) {
-                return false;
-            }
-        }
-
-        return !empty($viewableIdSites);
-    }
-
     public function filterSegments(SegmentsList &$list, array $idSites)
     {
         $limitSegmentsSettingEnabled = false;
         if (empty($idSites)) {
             $limitSegmentsSettingEnabled = LimitSegments::getInstance()->getValue();
         } else {
-            // looked up once, as the list can name many sites
-            $viewableIdSites = null;
             foreach ($idSites as $idsite) {
-                if (!LimitSegments::getInstance($idsite)->getValue()) {
-                    continue;
-                }
+                $limitSegmentsSettingEnabled |= LimitSegments::getInstance($idsite)->getValue();
+            }
 
-                $viewableIdSites ??= self::getViewableSites('all');
-
-                // a site storing the screen resolution for consented visitors keeps this segment
-                // even where segments are limited: only consented visits hold a value for it there
-                $limitSegmentsSettingEnabled |= !self::isScreenResolutionStoredForConsentedVisitsOf((int) $idsite, $viewableIdSites);
+            // A single site storing the screen resolution for consented visitors keeps the segment
+            // although the policy limits segments there, since it has consented visits to segment
+            // by. Several sites, or all of them (site 0), are left as the setting has them, as for
+            // the device model segment, so that listing segments does not read every site's
+            // tracker cache. Only a site the user can view keeps it: the list also takes site
+            // parameters no access check covers.
+            $idSites = array_values(array_unique(array_map('intval', $idSites)));
+            if (
+                $limitSegmentsSettingEnabled
+                && 1 === count($idSites)
+                && $idSites[0] > 0
+                && [] !== self::getViewableSites($idSites[0])
+                && self::isScreenResolutionStoredForConsentedVisits($idSites[0])
+            ) {
+                $limitSegmentsSettingEnabled = false;
             }
         }
         if ($limitSegmentsSettingEnabled) {
