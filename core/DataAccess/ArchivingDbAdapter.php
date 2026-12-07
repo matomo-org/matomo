@@ -17,9 +17,8 @@ use Exception;
 
 /**
  * Wraps a database adapter for archiving queries. Queries run through `query()`, `exec()` and the `fetch*()` methods
- * are logged on debug level and get the configured maximum execution time hint (if any).
- *
- * Only pass `SELECT` queries: on MariaDB, the hint is inserted before the first `SELECT` in any statement.
+ * are logged on debug level. Those that start with `SELECT` also get the configured maximum execution time hint
+ * (if any).
  */
 class ArchivingDbAdapter
 {
@@ -68,8 +67,7 @@ class ArchivingDbAdapter
     }
 
     /**
-     * Executes an SQL `SELECT` query and returns the statement. See the class description for why only `SELECT`
-     * queries may be passed.
+     * Executes an SQL query and returns the statement.
      *
      * @param string $sql The SQL query.
      * @param mixed ...$params Optionally an array of values to bind in the query.

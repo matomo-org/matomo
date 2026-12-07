@@ -36,14 +36,13 @@ class Mariadb extends Mysql
         }
 
         $sql = trim($sql);
-        $pos = stripos($sql, 'SELECT');
-        $isMaxExecutionTimeoutAlreadyPresent = (stripos($sql, 'max_statement_time=') !== false);
-        if ($pos !== false && !$isMaxExecutionTimeoutAlreadyPresent) {
-            $maxExecutionTimeHint = 'SET STATEMENT max_statement_time=' . ceil($limit) . ' FOR ';
-            $sql = substr_replace($sql, $maxExecutionTimeHint . 'SELECT', $pos, strlen('SELECT'));
+
+        // only apply the limit to SELECT queries, as on MySQL
+        if (0 !== stripos($sql, 'SELECT') || false !== stripos($sql, 'max_statement_time=')) {
+            return $sql;
         }
 
-        return $sql;
+        return 'SET STATEMENT max_statement_time=' . ceil($limit) . ' FOR ' . $sql;
     }
 
     public function isOptimizeInnoDBSupported(): bool
