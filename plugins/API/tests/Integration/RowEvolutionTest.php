@@ -111,6 +111,95 @@ class RowEvolutionTest extends IntegrationTestCase
         );
     }
 
+    /**
+     * @dataProvider getRowEvolutionRequests
+     * @param array<string, mixed> $parameters
+     * @param array<string, array<string, int>> $expectedHits
+     */
+    public function testGetRowEvolutionKeepsTheTotalsOnlyWhenTheyAreUsed(array $parameters, array $expectedHits, bool $expectTotals): void
+    {
+        $this->trackPageviewsOnConsecutiveDays();
+
+        $result = Request::processRequest('API.getRowEvolution', array_merge([
+            'idSite' => 1,
+            'period' => 'day',
+            'apiModule' => 'Actions',
+            'apiAction' => 'getPageTitles',
+        ], $parameters));
+
+        $hits = [];
+        $periodsWithTotals = [];
+        foreach ($result['reportData']->getDataTables() as $date => $table) {
+            $row = $table->getFirstRow();
+            $hits[$date] = $row ? array_map('intval', array_filter($row->getColumns(), static function ($column): bool {
+                return str_starts_with((string) $column, 'nb_hits');
+            }, ARRAY_FILTER_USE_KEY)) : [];
+            $periodsWithTotals[$date] = !empty($table->getMetadata('totals'));
+        }
+
+        $this->assertSame($expectedHits, $hits);
+        // only a labelled request that does not compare skips the totals, a comparison needs them
+        $this->assertSame(array_fill_keys(array_keys($expectedHits), $expectTotals), $periodsWithTotals);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, array<string, int>>, bool}>
+     */
+    public function getRowEvolutionRequests(): iterable
+    {
+        $compare = ['compare' => '1', 'compareDates' => ['2014-01-04,2014-01-06'], 'comparePeriods' => ['day']];
+        $compareOneDay = ['compare' => '1', 'compareDates' => ['2014-01-06,2014-01-06'], 'comparePeriods' => ['day']];
+
+        // without a label every row is returned, ordered as in the first period: index 0 is 'other', 1 is 'page'
+        $severalPeriodsBothPages = [
+            '2014-01-02' => ['nb_hits_0' => 1, 'nb_hits_1' => 1],
+            '2014-01-03' => ['nb_hits_0' => 1, 'nb_hits_1' => 2],
+            '2014-01-04' => ['nb_hits_0' => 1, 'nb_hits_1' => 3],
+        ];
+        $onePeriodBothPages = ['2014-01-03' => ['nb_hits_0' => 1, 'nb_hits_1' => 2]];
+
+        yield 'label, several periods' => [
+            ['date' => '2014-01-02,2014-01-04', 'label' => 'page'],
+            ['2014-01-02' => ['nb_hits' => 1], '2014-01-03' => ['nb_hits' => 2], '2014-01-04' => ['nb_hits' => 3]],
+            false,
+        ];
+        yield 'label, one period' => [
+            ['date' => '2014-01-03,2014-01-03', 'label' => 'page'],
+            ['2014-01-03' => ['nb_hits' => 2]],
+            false,
+        ];
+        yield 'label, comparing, several periods' => [
+            ['date' => '2014-01-02,2014-01-04', 'label' => 'page'] + $compare,
+            ['2014-01-02' => ['nb_hits' => 1], '2014-01-03' => ['nb_hits' => 2], '2014-01-04' => ['nb_hits' => 3]],
+            true,
+        ];
+        yield 'label, comparing, one period' => [
+            ['date' => '2014-01-03,2014-01-03', 'label' => 'page'] + $compareOneDay,
+            ['2014-01-03' => ['nb_hits' => 2]],
+            true,
+        ];
+        yield 'no label, several periods' => [
+            ['date' => '2014-01-02,2014-01-04'],
+            $severalPeriodsBothPages,
+            true,
+        ];
+        yield 'no label, one period' => [
+            ['date' => '2014-01-03,2014-01-03'],
+            $onePeriodBothPages,
+            true,
+        ];
+        yield 'no label, comparing, several periods' => [
+            ['date' => '2014-01-02,2014-01-04'] + $compare,
+            $severalPeriodsBothPages,
+            true,
+        ];
+        yield 'no label, comparing, one period' => [
+            ['date' => '2014-01-03,2014-01-03'] + $compareOneDay,
+            $onePeriodBothPages,
+            true,
+        ];
+    }
+
     private function trackPageviewsOnConsecutiveDays(): void
     {
         Fixture::createSuperUser();
