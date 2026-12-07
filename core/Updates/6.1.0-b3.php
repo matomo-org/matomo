@@ -168,7 +168,8 @@ class Updates_6_1_0_b3 extends Updates
     /**
      * The segments core:archive archives for every site, set in the config or added by a plugin, as
      * {@see \Piwik\SettingsPiwik::getKnownSegmentsToArchive()} lists them, except those SegmentEditor adds from the saved
-     * segments, so a saved segment keeps the start date of its backfill.
+     * segments, so a saved segment keeps the start date of its backfill. A single segment set in the config without
+     * `[]` is read too, although core:archive cannot read it.
      *
      * @return string[]
      */
@@ -194,7 +195,7 @@ class Updates_6_1_0_b3 extends Updates
 
         if (!is_array($definitions)) {
             StaticContainer::get(LoggerInterface::class)->warning(
-                'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive fails until that plugin is fixed'
+                'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive may fail until that plugin is fixed'
             );
             $definitions = $configDefinitions;
         }
