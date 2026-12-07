@@ -54,7 +54,7 @@ class SitesManager extends \Piwik\Plugin
      * admin's own. Worked out when the cache is built, as it compares two lists of a few hundred
      * names.
      */
-    public const POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY = 'excluded_parameters_policy_added';
+    public const EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY = 'excluded_parameters_differ_under_policy';
 
     public const URL_PARAM_EXCLUSION_TYPES =  [
         self::URL_PARAM_EXCLUSION_TYPE_NAME_COMMON_SESSION_PARAMETERS,
@@ -210,7 +210,7 @@ class SitesManager extends \Piwik\Plugin
         $array['excluded_ips'] = $this->getTrackerExcludedIps($website);
         $array['excluded_parameters'] = self::getTrackerExcludedQueryParameters($website);
         $array[self::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY] = self::getTrackerConfiguredExcludedQueryParameters($website);
-        $array[self::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] = self::sortedUniqueList($array['excluded_parameters'])
+        $array[self::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY] = self::sortedUniqueList($array['excluded_parameters'])
             !== self::sortedUniqueList($array[self::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY]);
         $array['excluded_user_agents'] = self::getExcludedUserAgents($website);
         $array['excluded_referrers'] = self::getExcludedReferrers($website);

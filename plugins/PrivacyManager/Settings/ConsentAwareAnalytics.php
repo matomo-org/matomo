@@ -236,7 +236,7 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
         // ones excluded under the policy, so it changes something wherever the two lists differ,
         // even where the policy's list is the shorter one. A cache written before the two were kept
         // apart has no answer here.
-        if (true === ($siteAttributes[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] ?? false)) {
+        if (true === ($siteAttributes[SitesManager::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY] ?? false)) {
             return true;
         }
 

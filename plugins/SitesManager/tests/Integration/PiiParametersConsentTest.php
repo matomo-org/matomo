@@ -414,7 +414,7 @@ class PiiParametersConsentTest extends IntegrationTestCase
     public function testTheConfiguredListFollowsChangesOnceCached(): void
     {
         $this->assertSame(['sitep'], $this->getConfiguredList());
-        $this->assertFalse(Cache::getCacheWebsiteAttributes($this->idSite)[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY]);
+        $this->assertFalse(Cache::getCacheWebsiteAttributes($this->idSite)[SitesManager::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY]);
 
         SitesManagerApi::getInstance()->setGlobalQueryParamExclusion(SitesManager::URL_PARAM_EXCLUSION_TYPE_NAME_CUSTOM, 'adminp');
         $this->assertEqualsCanonicalizing(['sitep', 'adminp'], $this->getConfiguredList());
@@ -426,7 +426,7 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $attributes = Cache::getCacheWebsiteAttributes($this->idSite);
         $this->assertContains('email', $attributes['excluded_parameters'], 'the policy is in force');
         $this->assertNotContains('email', $attributes[SitesManager::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY]);
-        $this->assertTrue($attributes[SitesManager::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY], 'the policy adds parameters consent can lift');
+        $this->assertTrue($attributes[SitesManager::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY], 'the lists differ, so consent changes what is removed');
     }
 
     /**
