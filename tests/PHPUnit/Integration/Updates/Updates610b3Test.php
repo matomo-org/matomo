@@ -280,6 +280,16 @@ class Updates610b3Test extends IntegrationTestCase
         }, LogLevel::WARNING));
     }
 
+    public function testASegmentOfTheConfigSetWithoutBracketsIsRearchived(): void
+    {
+        Config::getInstance()->Segments = ['Segments' => 'continentCode!=eur'];
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=eur'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
     public function testTheSegmentsOfTheConfigAreRearchivedWhenAPluginReplacesTheList(): void
     {
         Config::getInstance()->Segments = ['Segments' => ['continentCode!=eur']];
