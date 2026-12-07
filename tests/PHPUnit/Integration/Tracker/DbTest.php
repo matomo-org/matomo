@@ -619,12 +619,11 @@ class DbTest extends IntegrationTestCase
         $config = Config::getInstance();
         $databaseConfig = $config->database;
 
-        // nothing listens on this port
-        $config->database = array_merge($databaseConfig, [
-            'host' => '127.0.0.1',
-            'port' => 1,
-            'username' => 'someTrackerDbUser',
-        ]);
+        $config->database = array_merge($databaseConfig, Fixture::isSqlite()
+            // a database file in a directory that doesn't exist
+            ? ['dbname' => '/nonexistent-matomo-test-dir/matomo.db', 'username' => 'someTrackerDbUser']
+            // nothing listens on this port
+            : ['host' => '127.0.0.1', 'port' => 1, 'username' => 'someTrackerDbUser']);
 
         try {
             Tracker\Db::connectPiwikTrackerDb();
