@@ -274,7 +274,24 @@ class Updates610b3Test extends IntegrationTestCase
             ],
             array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
         );
-        self::assertTrue($this->logger->hasRecordThatContains('could not all be read from the plugins', LogLevel::WARNING));
+        self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
+            return str_contains($record['message'], 'could not all be read from the plugins')
+                && $record['context'] === ['exception' => 'pending update'];
+        }, LogLevel::WARNING));
+    }
+
+    public function testTheSegmentsOfTheConfigAreRearchivedWhenAPluginReplacesTheList(): void
+    {
+        Config::getInstance()->Segments = ['Segments' => ['continentCode!=eur']];
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments = null;
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=eur'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+        self::assertTrue($this->logger->hasRecordThatContains('A plugin replaced the segments to archive', LogLevel::WARNING));
     }
 
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
