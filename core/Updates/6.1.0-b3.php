@@ -174,29 +174,27 @@ class Updates_6_1_0_b3 extends Updates
      */
     private function getSegmentsOfConfigAndPlugins(): array
     {
-        $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
+        $configDefinitions = (array) (Config::getInstance()->Segments['Segments'] ?? []);
         $definitions = $configDefinitions;
 
         $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
         unset($plugins['SegmentEditor']);
         // an empty list would post the event to every plugin
-        if (empty($plugins)) {
-            return array_unique($definitions);
-        }
-
-        try {
-            Piwik::postEvent('Segments.getKnownSegmentsToArchiveAllSites', [&$definitions], $pending = false, array_values($plugins));
-        } catch (\Throwable $e) {
-            // eg. a plugin whose own update is still pending
-            StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
-                ['exception' => $e->getMessage()]
-            );
+        if (!empty($plugins)) {
+            try {
+                Piwik::postEvent('Segments.getKnownSegmentsToArchiveAllSites', [&$definitions], $pending = false, array_values($plugins));
+            } catch (\Throwable $e) {
+                // eg. a plugin whose own update is still pending
+                StaticContainer::get(LoggerInterface::class)->warning(
+                    'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
+                    ['exception' => $e->getMessage()]
+                );
+            }
         }
 
         if (!is_array($definitions)) {
             StaticContainer::get(LoggerInterface::class)->warning(
-                'A plugin replaced the segments to archive for every site, only those of the config are rearchived'
+                'A plugin replaced the segments to archive for every site, only those of the config are rearchived, and core:archive fails until that plugin is fixed'
             );
             $definitions = $configDefinitions;
         }
