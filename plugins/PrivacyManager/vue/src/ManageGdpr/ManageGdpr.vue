@@ -59,6 +59,8 @@
               <SegmentGenerator
                 v-model="segment_filter"
                 :visit-segments-only="true"
+                :for-data-subject-search="true"
+                :segments-without-suggestions="segmentsWithoutSuggestions"
                 :idsite="site.id"
                 :show-segment-editor="true"
               />
@@ -126,14 +128,15 @@
             <th>{{ translate('General_VisitorID') }}</th>
             <th>{{ translate('General_VisitorIP') }}</th>
             <th>{{ translate('General_UserId') }}</th>
+            <th class="consent">{{ translate('CoreHome_ConsentState') }}</th>
             <th>{{ translate('General_Details') }}</th>
             <th v-show="profileEnabled">{{ translate('General_Action') }}</th>
 
           </tr>
         </thead>
         <tbody>
-          <tr v-show="dataSubjects.length > 400">
-            <td colspan="8">{{ translate('PrivacyManager_ResultTruncated', '400') }}</td>
+          <tr v-show="isTruncated">
+            <td colspan="9">{{ translate('PrivacyManager_ResultTruncated', `${maxVisits}`) }}</td>
           </tr>
           <tr
             :title="`${translate('PrivacyManager_LastAction')}: ${dataSubject.lastActionDateTime}`"
@@ -174,6 +177,7 @@
                 @click="addFilter('userId', dataSubject.userId || '')"
               >{{ dataSubject.userId }}</a>
             </td>
+            <td class="consent">{{ consentLabel(dataSubject.consentState) }}</td>
             <td>
               <span
                 :title="`${dataSubject.deviceType} ${dataSubject.deviceModel}`"
@@ -213,6 +217,7 @@
             </td>
             <td v-show="profileEnabled">
               <a
+                v-if="!isConsentedVisitsOnlySite(dataSubject.idSite)"
                 class="visitorLogTooltip"
                 title="View visitor profile"
                 @click="showProfile(dataSubject.visitorId, dataSubject.idSite)"
@@ -228,18 +233,22 @@
         class="exportDataSubjects"
         style="margin-right:3.5px"
         @confirm="exportDataSubject()"
-        :disabled="!hasActiveDataSubjects"
+        :disabled="!hasActiveDataSubjects || isExporting || isDeleting"
         :value="translate('PrivacyManager_ExportSelectedVisits')"
       >
       </SaveButton>
       <SaveButton
         class="deleteDataSubjects"
         @confirm="deleteDataSubject()"
-        :disabled="!hasActiveDataSubjects || isDeleting"
+        :disabled="!hasActiveDataSubjects || isDeleting || isExporting"
         :value="translate('PrivacyManager_DeleteSelectedVisits')"
       >
       </SaveButton>
     </div>
+    <p
+      v-if="hasSearched && searchedConsentedVisitsOnlySite"
+      class="consentedVisitsOnlyNote"
+    >{{ translate('PrivacyManager_OnlyConsentedVisitsCanBeFound') }}</p>
     <div
       class="ui-confirm"
       id="confirmDeleteDataSubject"
@@ -275,6 +284,7 @@ import {
 } from 'CoreHome';
 import { SegmentGenerator } from 'SegmentEditor';
 import { SaveButton, Field } from 'CorePluginsAdmin';
+import { ExportBatch, mergeExportBatches, postInBatches } from './batches';
 
 interface DataSubject {
   browser: string;
@@ -293,29 +303,51 @@ interface DataSubject {
   region: string|null;
   siteName: string;
   userId: string|null;
+  consentState?: string;
   visitIp: string;
   visitorId: string;
 }
 
+interface VisitDescriptor {
+  idsite: string|number;
+  idvisit: string|number;
+}
+
+// the segments the GDPR tools search by that identify a visitor
+const DATA_SUBJECT_IDENTIFIER_SEGMENTS = ['userId', 'visitorId', 'visitId', 'visitIp'];
+
 interface ManageGdprState {
   isLoading: boolean;
   isDeleting: boolean;
+  isExporting: boolean;
   site: SiteRef;
   segment_filter: string;
   dataSubjects: DataSubject[];
+  isTruncated: boolean;
   toggleAll: boolean;
   hasSearched: boolean;
   profileEnabled: boolean;
   dataSubjectsActive: boolean[];
   isVisitorLogAndProfileEnabled: boolean;
   allWebsitesContainsDisabledSite: boolean;
+  searchedConsentedVisitsOnlySite: boolean;
+  selectedSiteConsentedVisitsOnly: boolean;
+  consentedVisitsOnlyIdSites: number[]|null;
 }
 
-interface VisitorLogProfileEnabledState {
-  value: boolean;
+interface DataSubjectSearchScope {
+  available: boolean;
+  consentedVisitsOnly: boolean;
+  consentedVisitsOnlyIdSites: number[];
 }
 
 export default defineComponent({
+  props: {
+    maxVisits: {
+      type: Number,
+      default: 400,
+    },
+  },
   components: {
     ContentBlock,
     SiteSelector,
@@ -330,18 +362,23 @@ export default defineComponent({
     return {
       isLoading: false,
       isDeleting: false,
+      isExporting: false,
       site: {
         id: 'all',
         name: translate('UsersManager_AllWebsites'),
       },
       segment_filter: 'visitId==',
       dataSubjects: [],
+      isTruncated: false,
       toggleAll: true,
       hasSearched: false,
       profileEnabled: Matomo.visitorProfileEnabled,
       dataSubjectsActive: [],
       isVisitorLogAndProfileEnabled: true,
       allWebsitesContainsDisabledSite: false,
+      searchedConsentedVisitsOnlySite: false,
+      selectedSiteConsentedVisitsOnly: false,
+      consentedVisitsOnlyIdSites: [],
     };
   },
   created() {
@@ -358,11 +395,11 @@ export default defineComponent({
       // always reset the search status on site change
       this.dataSubjects = [];
       this.hasSearched = false;
-      AjaxHelper.fetch<VisitorLogProfileEnabledState>({
-        method: 'Live.isVisitorProfileEnabled',
+      AjaxHelper.fetch<DataSubjectSearchScope>({
+        method: 'PrivacyManager.getDataSubjectSearchScope',
         idSite: newSite.id,
-      }).then((isEnabled) => {
-        this.isVisitorLogAndProfileEnabled = isEnabled.value;
+      }).then((scope) => {
+        this.isVisitorLogAndProfileEnabled = scope.available;
       }).finally(() => {
         this.isLoading = false;
       });
@@ -382,23 +419,26 @@ export default defineComponent({
   },
   methods: {
     changeSite(newValue: SiteRef) {
-      AjaxHelper.fetch(
+      AjaxHelper.fetch<DataSubjectSearchScope>(
         {
           module: 'API',
-          method: 'Live.isVisitorProfileEnabled',
+          method: 'PrivacyManager.getDataSubjectSearchScope',
           filter_limit: -1,
           idSite: newValue.id,
         },
         {
           createErrorNotification: false, // don't show errors from this API in UI
         },
-      ).then((response) => {
-        if (!response.value && this.segment_filter === 'userId==') {
+      ).then((scope) => {
+        this.selectedSiteConsentedVisitsOnly = scope.consentedVisitsOnly;
+
+        if (!scope.available && this.segment_filter === 'userId==') {
           this.segment_filter = 'visitId==';
-        } else if (response.value && this.segment_filter === 'visitId==') {
+        } else if (scope.available && this.segment_filter === 'visitId==') {
           this.segment_filter = 'userId==';
         }
       }).catch(() => {
+        this.selectedSiteConsentedVisitsOnly = false;
         this.segment_filter = 'visitId==';
       });
     },
@@ -426,40 +466,46 @@ export default defineComponent({
     showProfile(visitorId: string, idSite: string|number) {
       Matomo.helper.showVisitorProfilePopup(visitorId, idSite);
     },
+    postVisitsInBatches<R>(params: QueryParameters, visits: VisitDescriptor[]): Promise<R[]> {
+      return postInBatches(visits, (batch) => AjaxHelper.post<R>(params, { visits: batch }));
+    },
     exportDataSubject() {
-      const visitsToDelete = this.activatedDataSubjects;
-      AjaxHelper.post<unknown[]>(
+      this.isExporting = true;
+      this.postVisitsInBatches<ExportBatch>(
         {
           module: 'API',
           method: 'PrivacyManager.exportDataSubjects',
           format: 'json',
           filter_limit: -1,
         },
-        {
-          visits: visitsToDelete,
-        },
-      ).then((visits) => {
+        this.activatedDataSubjects,
+      ).then((batches) => {
+        const visits = mergeExportBatches(batches);
         this.showSuccessNotification(translate('PrivacyManager_VisitsSuccessfullyExported'));
         Matomo.helper.sendContentAsDownload('exported_data_subjects.json', JSON.stringify(visits));
+      }, () => {
+        // AjaxHelper has already shown the error
+      }).finally(() => {
+        this.isExporting = false;
       });
     },
     deleteDataSubject() {
       Matomo.helper.modalConfirm(this.$refs.confirmDeleteDataSubject as HTMLElement, {
         yes: () => {
           this.isDeleting = true;
-          const visitsToDelete = this.activatedDataSubjects;
-          AjaxHelper.post(
+          this.postVisitsInBatches(
             {
               module: 'API',
               method: 'PrivacyManager.deleteDataSubjects',
               filter_limit: -1,
             },
-            {
-              visits: visitsToDelete,
-            },
+            this.activatedDataSubjects,
           ).then(() => {
             this.dataSubjects = [];
             this.showSuccessNotification(translate('PrivacyManager_VisitsSuccessfullyDeleted'));
+            this.findDataSubjects();
+          }, () => {
+            // the error is already shown, list what the batches before it left
             this.findDataSubjects();
           }).finally(() => {
             this.isDeleting = false;
@@ -467,13 +513,26 @@ export default defineComponent({
         },
       });
     },
+    isConsentedVisitsOnlySite(idSite: string|number): boolean {
+      // the visitor profile of such a website is not available, only the GDPR tools can find its
+      // visits
+      return this.consentedVisitsOnlyIdSites === null
+        || this.consentedVisitsOnlyIdSites.includes(Number(idSite));
+    },
+    consentLabel(consentState?: string): string {
+      // consent is the only recorded state, anything else shows no state
+      return consentState === 'consented' ? translate('CoreHome_ConsentStateConsented') : '';
+    },
     addFilter(segment: string, value: string) {
       this.segment_filter += `,${segment}==${value}`;
       this.findDataSubjects();
     },
     findDataSubjects() {
       this.dataSubjects = [];
+      this.isTruncated = false;
       this.dataSubjectsActive = [];
+      // until the scope of this search is known, no row links to a visitor profile
+      this.consentedVisitsOnlyIdSites = null;
       this.isLoading = true;
       this.toggleAll = true;
       this.hasSearched = false;
@@ -489,12 +548,14 @@ export default defineComponent({
           }
         }
 
-        // API returns false if at least one sites logs/profiles are disabled
-        AjaxHelper.fetch<VisitorLogProfileEnabledState>({
-          method: 'Live.isVisitorProfileEnabled',
+        // available is false if at least one site cannot be searched
+        AjaxHelper.fetch<DataSubjectSearchScope>({
+          method: 'PrivacyManager.getDataSubjectSearchScope',
           idSite: siteIds,
-        }).then((isEnabled) => {
-          this.allWebsitesContainsDisabledSite = !isEnabled.value;
+        }).then((scope) => {
+          this.allWebsitesContainsDisabledSite = !scope.available;
+          this.searchedConsentedVisitsOnlySite = scope.consentedVisitsOnly;
+          this.consentedVisitsOnlyIdSites = scope.consentedVisitsOnlyIdSites;
         });
 
         AjaxHelper.fetch<DataSubject[]>({
@@ -504,8 +565,10 @@ export default defineComponent({
           segment: this.segment_filter,
         }).then((visits) => {
           this.hasSearched = true;
-          this.dataSubjectsActive = visits.map(() => true);
-          this.dataSubjects = visits;
+          // the search returns one visit more than is listed when there are more
+          this.isTruncated = visits.length > this.maxVisits;
+          this.dataSubjects = visits.slice(0, this.maxVisits);
+          this.dataSubjectsActive = this.dataSubjects.map(() => true);
         }).finally(() => {
           this.isLoading = false;
         });
@@ -513,10 +576,16 @@ export default defineComponent({
     },
   },
   computed: {
+    segmentsWithoutSuggestions(): string[] {
+      // Where only the visits of visitors who gave consent can be found, the segments that identify
+      // a visitor are only offered to the GDPR tools, so no values can be suggested for them, and
+      // they should not be: suggestions would come from every visit, consented or not.
+      return this.selectedSiteConsentedVisitsOnly ? DATA_SUBJECT_IDENTIFIER_SEGMENTS : [];
+    },
     hasActiveDataSubjects(): boolean {
       return !!this.activatedDataSubjects.length;
     },
-    activatedDataSubjects(): { idsite: string|number, idvisit: string|number }[] {
+    activatedDataSubjects(): VisitDescriptor[] {
       return this.dataSubjects.filter((v, i) => this.dataSubjectsActive[i]).map((v) => ({
         idsite: v.idSite,
         idvisit: v.idVisit,

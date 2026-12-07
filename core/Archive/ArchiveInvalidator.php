@@ -14,7 +14,6 @@ use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\CronArchive\ReArchiveList;
-use Piwik\CronArchive\SegmentArchiving;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\DataAccess\Model;
 use Piwik\Date;
@@ -70,19 +69,16 @@ class ArchiveInvalidator
 
     private Model $model;
 
-    private ?SegmentArchiving $segmentArchiving;
-
     private LoggerInterface $logger;
 
     /**
-     * @var int[]
+     * @var array<int, int|string>|null
      */
-    private $allIdSitesCache;
+    private ?array $allIdSitesCache = null;
 
     public function __construct(Model $model, LoggerInterface $logger)
     {
         $this->model = $model;
-        $this->segmentArchiving = null;
         $this->logger = $logger;
     }
 
@@ -454,17 +450,12 @@ class ArchiveInvalidator
             $this->model->updateArchiveAsInvalidated($table, $idSites, $ranges, $segment, false, $name);
         }
 
+        // only range archives are invalidated here, so the days remembered for invalidation are kept
         foreach ($idSites as $idSite) {
             foreach ($dates as $dateRange) {
-                // an invalidation of a single plugin or report doesn't archive the other plugins' reports again
-                if (empty($name)) {
-                    $this->forgetRememberedArchivedReportsToInvalidate($idSite, $dateRange[0]);
-                }
                 $invalidationInfo->processedDates[] = $dateRange[0];
             }
         }
-
-        Cache::clearCacheGeneral();
 
         return $invalidationInfo;
     }
@@ -807,14 +798,6 @@ class ArchiveInvalidator
         } else {
             return Period\Factory::build($period, $date);
         }
-    }
-
-    private function getSegmentArchiving()
-    {
-        if (empty($this->segmentArchiving)) {
-            $this->segmentArchiving = new SegmentArchiving();
-        }
-        return $this->segmentArchiving;
     }
 
     private function getAllSitesId()

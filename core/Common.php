@@ -30,11 +30,35 @@ class Common
     private const FLOAT_REGEX = "/^[-+]?((([0-9]+(_[0-9]+)*)|(([0-9]+(_[0-9]+)*)?\.([0-9]+(_[0-9]+)*))|(([0-9]+(_[0-9]+)*)\.([0-9]+(_[0-9]+)*)?))([eE][+-]?([0-9]+(_[0-9]+)*))?)$/";
 
     // constants used to map the referrer type to an integer in the log_visit table
+    /**
+     * Referrer type of a visit that came directly, without a referrer (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_DIRECT_ENTRY = 1;
+    /**
+     * Referrer type of a visit that came from a search engine (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_SEARCH_ENGINE = 2;
+    /**
+     * Referrer type of a visit that came from another website (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_WEBSITE = 3;
+    /**
+     * Referrer type of a visit that came from a campaign (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_CAMPAIGN = 6;
+    /**
+     * Referrer type of a visit that came from a social network (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_SOCIAL_NETWORK = 7;
+    /**
+     * Referrer type of a visit that came from an AI assistant (`log_visit.referer_type`).
+     * @api
+     */
     public const REFERRER_TYPE_AI_ASSISTANT = 8;
 
     // Flag used with htmlspecialchar. See php.net/htmlspecialchars.
@@ -133,10 +157,11 @@ class Common
     }
 
     /**
-     * Returns true if PHP was invoked from command-line interface (shell)
+     * Returns true if PHP was invoked from command-line interface (shell).
      *
      * @since added in 0.4.4
-     * @return bool true if PHP invoked as a CGI or from CLI
+     * @return bool True if PHP was invoked from the CLI, or as CGI without a remote address.
+     * @api
      */
     public static function isPhpCliMode(): bool
     {
@@ -1098,10 +1123,11 @@ class Common
     }
 
     /**
-     * Sets outgoing header.
+     * Sends an HTTP header, like PHP's header(). Does nothing in CLI mode or if the headers were already sent.
      *
-     * @param string $header The header.
-     * @param bool $replace Whether to replace existing or not.
+     * @param string $header The header, eg, `'Content-Type: text/html'`.
+     * @param bool $replace Whether to replace an existing header of the same name or not.
+     * @api
      */
     public static function sendHeader($header, $replace = true)
     {
@@ -1165,32 +1191,67 @@ class Common
     }
 
     /**
-     * Sends the given response code if supported.
+     * Sends the given response code. Accepts any integral code from 200 to 599, also as a numeric string; a code
+     * without a known reason phrase is sent without one.
      *
-     * @param int $code  Eg 204
-     *
+     * @param int|string $code  Eg 204
      * @throws Exception
      */
     public static function sendResponseCode($code)
     {
         $messages = array(
             200 => 'Ok',
+            201 => 'Created',
+            202 => 'Accepted',
             204 => 'No Response',
             301 => 'Moved Permanently',
             302 => 'Found',
+            303 => 'See Other',
             304 => 'Not Modified',
+            307 => 'Temporary Redirect',
+            308 => 'Permanent Redirect',
             400 => 'Bad Request',
             401 => 'Unauthorized',
+            402 => 'Payment Required',
             403 => 'Forbidden',
             404 => 'Not Found',
+            405 => 'Method Not Allowed',
+            406 => 'Not Acceptable',
+            408 => 'Request Timeout',
+            409 => 'Conflict',
+            410 => 'Gone',
+            411 => 'Length Required',
+            412 => 'Precondition Failed',
+            413 => 'Content Too Large',
+            414 => 'URI Too Long',
+            415 => 'Unsupported Media Type',
+            416 => 'Range Not Satisfiable',
+            417 => 'Expectation Failed',
+            421 => 'Misdirected Request',
+            422 => 'Unprocessable Content',
+            423 => 'Locked',
+            424 => 'Failed Dependency',
+            425 => 'Too Early',
+            426 => 'Upgrade Required',
+            428 => 'Precondition Required',
             429 => 'Too Many Requests',
+            431 => 'Request Header Fields Too Large',
+            451 => 'Unavailable For Legal Reasons',
             500 => 'Internal Server Error',
+            501 => 'Not Implemented',
+            502 => 'Bad Gateway',
             503 => 'Service Unavailable',
+            504 => 'Gateway Timeout',
+            505 => 'HTTP Version Not Supported',
+            507 => 'Insufficient Storage',
+            508 => 'Loop Detected',
+            511 => 'Network Authentication Required',
         );
 
-        if (!array_key_exists($code, $messages)) {
+        if (!is_numeric($code) || (int) $code != $code || $code < 200 || $code > 599) {
             throw new Exception('Response code not supported: ' . $code);
         }
+        $code = (int) $code;
 
         if (!str_contains(PHP_SAPI, '-fcgi')) {
             $key = 'HTTP/1.1';
@@ -1207,8 +1268,9 @@ class Common
             $key = 'Status:';
         }
 
-        $message = $messages[$code];
-        Common::sendHeader($key . ' ' . $code . ' ' . $message);
+        // the reason phrase is optional, so an unregistered code is sent without one
+        $message = $messages[$code] ?? '';
+        Common::sendHeader(rtrim($key . ' ' . $code . ' ' . $message));
     }
 
     /**

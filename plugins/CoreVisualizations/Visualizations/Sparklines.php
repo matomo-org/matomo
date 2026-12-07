@@ -22,6 +22,7 @@ use Piwik\Plugins\API\Filter\DataComparisonFilter;
 use Piwik\Piwik;
 use Piwik\SettingsPiwik;
 use Piwik\View;
+use Piwik\ViewDataTable\EstimatedUniques;
 
 /**
  * Reads the requested DataTable from the API and prepares data for the Sparklines view. It can display any amount
@@ -37,18 +38,15 @@ use Piwik\View;
  * Results in: [sparkline image] X visits
  * Data is fetched from the configured $view->requestConfig->apiMethodToRequestDataTable.
  *
- * In case you want to add any custom sparklines from any other API method you can call
- * {@link Sparklines\Config::addSparkline()}.
- *
- * Example:
- * $sparklineUrlParams = array('columns' => array('nb_visits));
- * $evolution = array('currentValue' => 5, 'pastValue' => 10, 'tooltip' => 'Foo bar');
- * $view->config->addSparkline($sparklineUrlParams, $value = 5, $description = 'Visits', $evolution);
- *
  * @property Sparklines\Config $config
  */
 class Sparklines extends ViewDataTable
 {
+    /**
+     * The visualization ID, used in Report::configureView() and getDefaultTypeViewDataTable().
+     *
+     * @api
+     */
     public const ID = 'sparklines';
 
     public static function getDefaultConfig()
@@ -492,6 +490,10 @@ class Sparklines extends ViewDataTable
      */
     private function resolveMetricTitle($column, $description, array $metricTranslations)
     {
+        if (isset($this->config->metric_titles[$column])) {
+            return $this->config->metric_titles[$column];
+        }
+
         if ($this->config->use_metric_labels_as_titles) {
             return $this->config->translations[$column] ?? $metricTranslations[$column] ?? $description;
         }
@@ -501,7 +503,7 @@ class Sparklines extends ViewDataTable
 
     private function removeUniqueVisitorsIfNotEnabledForPeriod($columns, $period)
     {
-        if (SettingsPiwik::isUniqueVisitorsEnabled($period)) {
+        if (SettingsPiwik::isUniqueVisitorsTotalAvailable($period)) {
             return $columns;
         }
 
@@ -514,12 +516,12 @@ class Sparklines extends ViewDataTable
 
     /**
      * A processed metric that could not be computed (eg. a ratio without a denominator) is
-     * unavailable, not zero.
+     * unavailable, not zero. So are unique visitors and users missing from a period that couldn't be estimated.
      */
     private function isUnavailableMetricValue(DataTable\Row|false|null $row, string $columnName, array $columnMetrics): bool
     {
         return $row instanceof DataTable\Row
-            && isset($columnMetrics[$columnName])
+            && (isset($columnMetrics[$columnName]) || EstimatedUniques::getColumnSuffix($columnName) !== null)
             && $row->getColumn($columnName) === false;
     }
 

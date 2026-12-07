@@ -22,6 +22,8 @@ use Piwik\Plugins\FeatureFlags\FeatureFlagManager;
 use Piwik\Plugins\LanguagesManager\LanguagesManager;
 use Piwik\Plugins\LanguagesManager\API as APILanguagesManager;
 use Piwik\Plugins\PrivacyManager\FeatureFlags\GranularPrivacyCompliance;
+use Piwik\Plugins\PrivacyManager\FeatureFlags\HybridTracking;
+use Piwik\Plugins\PrivacyManager\Model\DataSubjects;
 use Piwik\Policy\PolicyManager;
 use Piwik\Plugins\SitesManager\SiteContentDetection\ConsentManagerDetectionAbstract;
 use Piwik\Plugins\SitesManager\SiteContentDetection\SiteContentDetectionAbstract;
@@ -194,7 +196,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     {
         Piwik::checkUserHasSomeAdminAccess();
 
-        return $this->renderTemplate('gdprTools');
+        return $this->renderTemplate('gdprTools', [
+            'maxVisits' => DataSubjects::getMaxVisitsListed(),
+        ]);
     }
 
     public function ePrivacyLaws()
@@ -233,8 +237,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
         $view = new View('@PrivacyManager/compliance');
         $view->language = LanguagesManager::getLanguageCodeForCurrentUser();
-        $view->granularComplianceEnabled = StaticContainer::get(FeatureFlagManager::class)
-            ->isFeatureActive(GranularPrivacyCompliance::class);
+        $featureFlagManager = StaticContainer::get(FeatureFlagManager::class);
+        $view->granularComplianceEnabled = $featureFlagManager->isFeatureActive(GranularPrivacyCompliance::class);
+        $view->hybridTrackingEnabled = $featureFlagManager->isFeatureActive(HybridTracking::class);
         $this->setBasicVariablesView($view);
 
         return $view->render();

@@ -29,6 +29,11 @@ use Piwik\SettingsPiwik;
  */
 abstract class Graph extends Visualization
 {
+    /**
+     * ID of the graph visualizations; pass it to ViewDataTable::isViewDataTableId() to match any graph.
+     *
+     * @api
+     */
     public const ID = 'graph';
 
     public $selectableRows = array();
@@ -296,7 +301,7 @@ abstract class Graph extends Visualization
         );
     }
 
-    private function removeUnavailableMetrics($metrics)
+    protected function removeUnavailableMetrics($metrics)
     {
         $currentPeriod = Common::getRequestVar('period', false);
 

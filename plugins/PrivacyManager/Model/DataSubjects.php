@@ -12,6 +12,7 @@ namespace Piwik\Plugins\PrivacyManager\Model;
 use Piwik\Columns\Dimension;
 use Piwik\Columns\Join\ActionNameJoin;
 use Piwik\Common;
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
@@ -26,11 +27,23 @@ use Piwik\Log\LoggerInterface;
 
 class DataSubjects
 {
+    private const DEFAULT_MAX_VISITS_LISTED = 400;
+
     private LogTablesProvider $logTablesProvider;
 
     public function __construct(LogTablesProvider $logTablesProvider)
     {
         $this->logTablesProvider = $logTablesProvider;
+    }
+
+    /**
+     * The number of visits the GDPR tools list for one search, from `[General] gdpr_tools_max_visits`.
+     */
+    public static function getMaxVisitsListed(): int
+    {
+        $maxVisits = (int) (Config::getInstance()->General['gdpr_tools_max_visits'] ?? self::DEFAULT_MAX_VISITS_LISTED);
+
+        return $maxVisits > 0 ? $maxVisits : self::DEFAULT_MAX_VISITS_LISTED;
     }
 
     private function getDistinctIdSitesInTable($tableName, $maxIdSite)
@@ -102,6 +115,36 @@ class DataSubjects
 
         krsort($results); // make sure test results are always in same order
         return $results;
+    }
+
+    /**
+     * Returns the website and stored consent of each of the given visits that exists, keyed by visit id.
+     *
+     * @param int[] $idVisits
+     * @return array<int, array{idsite: int, consent: int|null}>
+     */
+    public function getConsentOfVisits(array $idVisits): array
+    {
+        $idVisits = array_values(array_unique(array_map('intval', $idVisits)));
+        $logVisitTable = Common::prefixTable('log_visit');
+        $consentOfVisits = [];
+
+        foreach (array_chunk($idVisits, 1000) as $idVisitsChunk) {
+            $rows = Db::fetchAll(
+                'SELECT idvisit, idsite, consent FROM ' . $logVisitTable
+                . ' WHERE idvisit IN (' . Common::getSqlStringFieldsArray($idVisitsChunk) . ')',
+                $idVisitsChunk
+            );
+
+            foreach ($rows as $row) {
+                $consentOfVisits[(int) $row['idvisit']] = [
+                    'idsite' => (int) $row['idsite'],
+                    'consent' => null === $row['consent'] ? null : (int) $row['consent'],
+                ];
+            }
+        }
+
+        return $consentOfVisits;
     }
 
     public function deleteDataSubjects($visits)

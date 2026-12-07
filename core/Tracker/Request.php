@@ -31,6 +31,8 @@ use Piwik\Segment\SegmentExpression;
 use Piwik\Tracker;
 use Piwik\Cache as PiwikCache;
 use Piwik\Tracker\Cache as TrackerCache;
+use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 
 /**
@@ -40,6 +42,8 @@ use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 class Request
 {
     private $cdtCache;
+    private ?bool $hasConsentCache = null;
+    private ?bool $measuresConsentCache = null;
     private $idSiteCache;
     private $paramsCache = array();
 
@@ -425,6 +429,20 @@ class Request
         return Common::getRequestVar('revenue', $defaultGoalRevenue, 'float', $this->params);
     }
 
+    /**
+     * Returns the value of a Tracking API parameter, sanitized and cast to its expected type. If the parameter is not
+     * set or has the wrong type, its default is usually returned, cast to that type (eg `0.0` instead of `false` for
+     * float parameters).
+     *
+     * Only a fixed set of core Tracking API parameters is supported, eg `url`, `urlref`, `action_name`, `cip`, `cdt`,
+     * `uid` and the ecommerce, event, content, site search and performance parameters. An exception is thrown for any
+     * other name, including standard ones that have their own getters, such as `idsite` ({@link getIdSite()}) or `ua`
+     * ({@link getUserAgent()}). Use {@link getParams()} to read other parameters; those values are not sanitized.
+     *
+     * @param string $name The parameter name, eg `'url'` or `'action_name'`.
+     * @return mixed The parameter value.
+     * @api
+     */
     public function getParam($name)
     {
         static $supportedParams = array(
@@ -440,6 +458,7 @@ class Request
             'ping'         => array(0, 'int'),
 
             // other
+            'consent'      => array('', 'string'),
             'bots'         => array(0, 'int'),
             'dp'           => array(0, 'int'),
             'rec'          => array(0, 'int'),
@@ -520,6 +539,16 @@ class Request
         return $this->paramsCache[$name];
     }
 
+    /**
+     * Sets a request parameter. Meant to be used in {@link RequestProcessor::manipulateRequest()}.
+     *
+     * Changing `idsite` usually has no effect on {@link getIdSite()}, as the site is resolved and cached when the
+     * request is created; use the `Tracker.Request.getIdSite` event for that.
+     *
+     * @param string $name The parameter name.
+     * @param mixed $value The new value.
+     * @api
+     */
     public function setParam($name, $value)
     {
         $this->params[$name] = $value;
@@ -527,6 +556,10 @@ class Request
 
         if ($name === 'cdt') {
             $this->cdtCache = null;
+        }
+
+        if ($name === 'consent') {
+            $this->hasConsentCache = null;
         }
     }
 
@@ -536,13 +569,25 @@ class Request
     }
 
     /**
-     * @return array<string, mixed>
+     * Returns all parameters of the tracking request, not sanitized or cast. Core may have adjusted them, eg filling
+     * `url` from the `Referer` header or replacing 4-byte characters if the database does not use utf8mb4, and
+     * {@link setParam()} changes them too.
+     *
+     * @return array<string, mixed> The request parameters by name.
+     * @api
      */
     public function getParams()
     {
         return $this->params;
     }
 
+    /**
+     * Returns the timestamp the request is tracked with: the custom time (`cdt`/`cdo`) if one was sent and accepted,
+     * otherwise the time the request was received. An exception is thrown for a custom time that is not allowed.
+     *
+     * @return int The Unix timestamp.
+     * @api
+     */
     public function getCurrentTimestamp()
     {
         if (!isset($this->cdtCache)) {
@@ -682,7 +727,12 @@ class Request
     }
 
     /**
-     * @return int
+     * Returns the ID of the website the request is tracked for. Throws an exception if the ID is invalid or the site
+     * does not exist.
+     *
+     * @return int The ID of the website, as validated and possibly changed through the `Tracker.Request.getIdSite`
+     *             event.
+     * @api
      */
     public function getIdSite()
     {
@@ -711,6 +761,12 @@ class Request
         return $idSite;
     }
 
+    /**
+     * Returns the user agent of the visitor, preferring the `ua` parameter over the request header.
+     *
+     * @return string The user agent (sanitized), or an empty string if none is available.
+     * @api
+     */
     public function getUserAgent()
     {
         $default = false;
@@ -828,8 +884,13 @@ class Request
         $found = false;
 
         if (TrackerConfig::getConfigValue('enable_userid_overwrites_visitorid', $this->getIdSiteIfExists())) {
-            // If User ID is set it takes precedence
-            $userId = $this->getForcedUserId();
+            // If User ID is set it takes precedence. The consent a request reports is
+            // deliberately not considered here: a visitor's identifier may not change with it,
+            // or the same person in the same browser is one visitor on a request that reports
+            // consent and another on a request that does not, and a visit is split, merged or
+            // missed accordingly. Where a policy withholds the User ID it is withheld here
+            // too, whatever the request says.
+            $userId = $this->getForcedUserIdForConsent(false);
             if ($userId) {
                 $userIdHashed = $this->getUserIdHashed($userId);
                 $idVisitor = $this->truncateIdAsVisitorId($userIdHashed);
@@ -922,6 +983,20 @@ class Request
 
     public function getForcedUserId()
     {
+        return $this->getForcedUserIdForConsent($this->hasConsent());
+    }
+
+    /**
+     * As getForcedUserId(), for a caller that knows whether the consent applies to the visit being
+     * recorded rather than taking it from this request.
+     *
+     * This is a method of its own so that getForcedUserId() keeps the signature a plugin replacing
+     * or extending this class may already be overriding.
+     *
+     * @return string|false
+     */
+    public function getForcedUserIdForConsent(bool $hasConsent)
+    {
         $userId = $this->getParam('uid');
         if (strlen($userId) === 0) {
             return false;
@@ -930,9 +1005,8 @@ class Request
         try {
             $idSite = $this->getIdSite();
             if (!empty($idSite) && $idSite > 0) {
-                $cache    = TrackerCache::getCacheWebsiteAttributes($idSite);
-                $cacheKey = UserIdDisabled::class;
-                if (($cache[$cacheKey] ?? false) === true) {
+                $cache = TrackerCache::getCacheWebsiteAttributes($idSite);
+                if (UserIdDisabled::shouldDiscardUserId($cache, $hasConsent)) {
                     return false;
                 }
             }
@@ -946,6 +1020,65 @@ class Request
     public function getForcedVisitorId()
     {
         return $this->getParam('cid');
+    }
+
+    /**
+     * Whether this request may be measured as one from a visitor who has given their consent.
+     *
+     * Consent-aware measurement is opt-in per site, so this is false for every site that has not
+     * been opted in, whatever the request reports.
+     *
+     * The JavaScript tracker reports consent to being tracked (`setConsentGiven()`,
+     * `rememberConsentGiven()`), never consent to cookies alone. A request without the parameter
+     * is not a refusal, it only means the site is not signalling consent, so nothing may be
+     * relaxed on the strength of its absence.
+     */
+    public function hasConsent(): bool
+    {
+        if (null !== $this->hasConsentCache) {
+            return $this->hasConsentCache;
+        }
+
+        if ('1' !== $this->getParam('consent')) {
+            return $this->hasConsentCache = false;
+        }
+
+        $idSite = $this->getIdSiteIfExists();
+
+        if (!is_numeric($idSite) || !$idSite) {
+            return $this->hasConsentCache = false;
+        }
+
+        return $this->hasConsentCache = $this->measuresConsentAwareAnalytics();
+    }
+
+    /**
+     * Whether the site this request belongs to measures consent-aware analytics at all.
+     *
+     * Consent only means anything where it does. A site that has not opted in, or that forces
+     * cookieless tracking - the strictest consent-exempt posture it can choose - measures every
+     * visitor the same way, so consent reported for this request, or recorded against the visit
+     * it belongs to before the site changed its mind, must not relax anything.
+     */
+    public function measuresConsentAwareAnalytics(): bool
+    {
+        if (null !== $this->measuresConsentCache) {
+            return $this->measuresConsentCache;
+        }
+
+        $idSite = $this->getIdSiteIfExists();
+
+        if (!is_numeric($idSite) || !$idSite) {
+            return $this->measuresConsentCache = false;
+        }
+
+        if (!ConsentAwareAnalytics::isEnabled((int) $idSite)) {
+            return $this->measuresConsentCache = false;
+        }
+
+        $privacyConfig = new PrivacyManagerConfig((int) $idSite);
+
+        return $this->measuresConsentCache = !$privacyConfig->forceCookielessTracking;
     }
 
     public function getPlugins()
@@ -984,8 +1117,12 @@ class Request
     }
 
     /**
-     * @return mixed|string
+     * Returns the IP address of the visitor: the `cip` parameter if set, which requires an authenticated request (an
+     * exception is thrown otherwise), else the IP address of the HTTP request.
+     *
+     * @return string The IP address.
      * @throws Exception
+     * @api
      */
     public function getIpString()
     {
@@ -1007,8 +1144,9 @@ class Request
      * Set a request metadata value.
      *
      * @param string $pluginName eg, `'Actions'`, `'Goals'`, `'YourPlugin'`
-     * @param string $key
-     * @param mixed $value
+     * @param string $key The metadata key.
+     * @param mixed $value The metadata value.
+     * @api
      */
     public function setMetadata($pluginName, $key, $value)
     {
@@ -1019,8 +1157,9 @@ class Request
      * Get a request metadata value. Returns `null` if none exists.
      *
      * @param string $pluginName eg, `'Actions'`, `'Goals'`, `'YourPlugin'`
-     * @param string $key
-     * @return mixed
+     * @param string $key The metadata key.
+     * @return mixed The metadata value, or null if none is set.
+     * @api
      */
     public function getMetadata($pluginName, $key)
     {

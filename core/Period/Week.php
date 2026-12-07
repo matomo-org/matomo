@@ -11,8 +11,16 @@ namespace Piwik\Period;
 
 use Piwik\Period;
 
+/**
+ * Represents a single week period.
+ *
+ * @api
+ */
 class Week extends Period
 {
+    /**
+     * The ID of the week period.
+     */
     public const PERIOD_ID = 2;
 
     protected $label = 'week';
@@ -64,9 +72,10 @@ class Week extends Period
 
         parent::generate();
         $date = $this->date;
+        $weekday = (int) $date->toString('N');
 
-        if ($date->toString('N') > 1) {
-            $date = $date->subDay($date->toString('N') - 1);
+        if ($weekday > 1) {
+            $date = $date->subDay($weekday - 1);
         }
 
         $startWeek = $date;
@@ -78,11 +87,17 @@ class Week extends Period
         }
     }
 
+    /**
+     * @ignore
+     */
     public function getImmediateChildPeriodLabel()
     {
         return 'day';
     }
 
+    /**
+     * @ignore
+     */
     public function getParentPeriodLabel()
     {
         return 'month';

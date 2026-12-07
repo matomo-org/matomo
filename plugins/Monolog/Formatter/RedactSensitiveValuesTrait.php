@@ -17,7 +17,7 @@ use Piwik\Plugins\Monolog\Processor\TokenProcessor;
  * Applies the redactions of the text log format to the context a structured formatter writes as well.
  *
  * The processors only redact the message: token_auth values are removed from it and an exception is
- * folded into it with its sensitive values and the document root replaced. Structured formatters
+ * folded into it, rewritten like the message of a response. Structured formatters
  * additionally write the raw context, so the same is applied to its strings, to the normalized
  * exception (a Throwable or the fatal error array) and to the backtrace of a PHP error.
  */
@@ -74,7 +74,13 @@ trait RedactSensitiveValuesTrait
     protected function normalizeException(\Throwable $e, int $depth = 0): array
     {
         // previous exceptions are normalized, and so redacted, through this method as well
-        return self::redactException(parent::normalizeException($e, $depth));
+        $normalized = parent::normalizeException($e, $depth);
+
+        if (isset($normalized['message'])) {
+            $normalized['message'] = ExceptionHandler::getMessageForResponse($e);
+        }
+
+        return self::redactException($normalized);
     }
 
     /**
@@ -85,14 +91,14 @@ trait RedactSensitiveValuesTrait
     {
         foreach (['message', 'file', 'backtrace'] as $key) {
             if (isset($exception[$key]) && is_string($exception[$key])) {
-                $exception[$key] = ExceptionHandler::replaceSensitiveValues($exception[$key]);
+                $exception[$key] = ExceptionHandler::redactForDisplay($exception[$key]);
             }
         }
 
         if (isset($exception['trace']) && is_array($exception['trace'])) {
             foreach ($exception['trace'] as &$frame) {
                 if (is_string($frame)) {
-                    $frame = ExceptionHandler::replaceSensitiveValues($frame);
+                    $frame = ExceptionHandler::redactForDisplay($frame);
                 }
             }
             unset($frame);

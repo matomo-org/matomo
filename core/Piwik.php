@@ -524,9 +524,13 @@ class Piwik
     }
 
     /**
-     * Checks whether the user has the given capability or not.
-     * @param int|array|string $idSites
-     * @param string $capability
+     * Checks that the current user has the given capability for the given sites and throws a `NoAccessException`
+     * otherwise. Super users always pass; other users need the capability and at least view access for every given site.
+     *
+     * @param int|array|string $idSites A site ID, a list of site IDs, a comma separated string of site IDs or 'all'
+     *                                  (all sites the user has at least view access to).
+     * @param string $capability The ID of the capability, eg 'tagmanager_write'.
+     * @api
      */
     public static function checkUserHasCapability($idSites, $capability)
     {
@@ -698,9 +702,10 @@ class Piwik
      * array[]=value1&array[]=value2 in the URL.
      * This function will handle both cases and return the array.
      *
-     * @param array<string>|string|null|false $columns
-     * @param bool $unique
-     * @return array<string>
+     * @param array<string>|string|null|false $columns The parameter value: an array or a comma separated string.
+     * @param bool $unique Whether to remove duplicate values from a comma separated string.
+     * @return array<string> The values; an empty array if `$columns` is empty (including `'0'`). Keys are not
+     *                       renumbered after duplicates are removed.
      */
     public static function getArrayFromApiParameter($columns, $unique = true)
     {

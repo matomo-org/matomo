@@ -111,6 +111,30 @@ describe("ManageGoals", function () {
         });
     });
 
+    it("should only cancel the form when the cancel link itself is clicked", async function () {
+        await goToManageGoals();
+
+        await page.waitForSelector('#add-goal');
+        await page.click('#add-goal');
+        await page.waitForSelector('.addEditGoal', { visible: true });
+
+        const cancelRow = await page.waitForSelector('.addEditGoal .entityCancel', { visible: true });
+        await cancelRow.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const rowBox = await cancelRow.boundingBox();
+        const x = rowBox.x + rowBox.width - 5;
+        const y = rowBox.y + rowBox.height / 2;
+        expect(await page.evaluate((px, py) => document.elementFromPoint(px, py).className, x, y)).to.equal('entityCancel');
+        await page.mouse.click(x, y);
+        // Let Vue render any state change before checking the form is still open
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+
+        expect(await page.$eval('.addEditGoal', (el) => el.style.display !== 'none')).to.equal(true);
+
+        await page.click('.addEditGoal .entityCancelLink');
+        await page.waitForSelector('.addEditGoal', { hidden: true });
+        await page.waitForSelector('#entityEditContainer', { visible: true });
+    });
+
     it("should wrap a long description when creating a new goal", async function () {
         await goToManageGoals();
 

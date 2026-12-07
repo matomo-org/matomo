@@ -9,6 +9,7 @@
 
 namespace Piwik\DataAccess;
 
+use Piwik\ArchiveProcessor\HyperLogLog;
 use Piwik\ArchiveProcessor\Parameters;
 use Piwik\Common;
 use Piwik\Config;
@@ -23,6 +24,7 @@ use Piwik\Metrics;
 use Piwik\Plugin\LogTablesProvider;
 use Piwik\RankingQuery;
 use Piwik\Segment;
+use Piwik\SettingsPiwik;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\GoalManager;
 use Piwik\Log\LoggerInterface;
@@ -82,7 +84,7 @@ use Piwik\Log\LoggerInterface;
  *
  *     // get metrics for ecommerce conversions for each country
  *     $query = $logAggregator->queryConversionsByDimension(
- *         $dimensions = array('log_conversion.location_country'),
+ *         $dimensions = array('location_country'),
  *         $where = 'log_conversion.idgoal = 0', // 0 is the special ecommerceOrder idGoal value in the table
  *
  *         // also calculate average tax and max shipping per country
@@ -352,19 +354,32 @@ class LogAggregator
     }
 
     /**
-     * Generate a SQL query from the supplied parameters
+     * Generates a SQL query from the supplied parameters. The active segment, and the joins it needs,
+     * are added to the query.
      *
-     * @param string $select
-     * @param string|array<string|array{table: string, tableAlias?: string, join?: string}> $from
-     * @param string $where
-     * @param string|false $groupBy
-     * @param string|false $orderBy
-     * @param int $limit
-     * @param int $offset
+     * During archiving with `[General] enable_segments_cache` enabled, a non-empty segment is instead applied by
+     * creating and filling a temporary table of the matching visits, which is joined into the query.
      *
-     * @return array{sql: string, bind: array<scalar>}
+     * A table in `$from` may set `useIndex` to add a `USE INDEX` hint; it only applies to the table that comes first
+     * in the join, so it has no effect when the temporary segment table is joined first.
+     *
+     * @param string $select The `SELECT` clause, without the keyword.
+     * @param string|array<string|array{table: string, tableAlias?: string, join?: string, joinOn?: string, useIndex?: string}> $from The table to select from
+     *                                                                                           or a list of tables to join.
+     * @param string $where The `WHERE` clause, without the keyword. It must start with the condition returned by
+     *                      {@link getWhereStatement()}, as this method supplies the bind values for it.
+     * @param string|false $groupBy The `GROUP BY` clause, without the keywords, or `false` for none.
+     * @param string|false $orderBy The `ORDER BY` clause, without the keywords, or `false` for none.
+     * @param int $limit The maximum number of rows, or `0` for no limit.
+     * @param int $offset The number of rows to skip. Only applies when `$limit` is greater than `0`.
+     * @param bool $withRollup Whether to add `WITH ROLLUP` to the `GROUP BY` clause. Ignored when the query has to be
+     *                         wrapped in a subselect, eg when another table is joined to `log_visit` or the segment
+     *                         requires it.
+     *
+     * @return array{sql: string, bind: array<scalar>} The SQL and the values to bind to it.
      * @throws \Piwik\Exception\DI\DependencyException
      * @throws \Piwik\Exception\DI\NotFoundException
+     * @api
      */
     public function generateQuery($select, $from, $where, $groupBy, $orderBy, $limit = 0, $offset = 0, bool $withRollup = false)
     {
@@ -706,6 +721,57 @@ class LogAggregator
     }
 
     /**
+     * Builds a HyperLogLog sketch of the visitors in this archive's visits, for estimating unique visitors.
+     */
+    public function queryUniqueVisitorsSketch(int $precision): HyperLogLog
+    {
+        return $this->querySketch($precision, self::LOG_VISIT_TABLE, self::VISIT_DATETIME_FIELD, self::LOG_VISIT_TABLE . '.idvisitor');
+    }
+
+    /**
+     * Builds a HyperLogLog sketch of the users (User IDs) in this archive's visits, for estimating users.
+     */
+    public function queryUsersSketch(int $precision): HyperLogLog
+    {
+        // hash the collation weight, so 'Alice' and 'alice' are one user, as in the exact count. trailing spaces
+        // are dropped where the collation ignores them, as the weight keeps them
+        $userId = self::LOG_VISIT_TABLE . '.user_id';
+        $value = "WEIGHT_STRING(IF($userId = CONCAT($userId, ' '), RTRIM($userId), $userId))";
+
+        return $this->querySketch($precision, self::LOG_VISIT_TABLE, self::VISIT_DATETIME_FIELD, $value);
+    }
+
+    /**
+     * Builds a sketch of the distinct values of `$value`, an SQL expression on `$tableName`. Rows where it is
+     * NULL are not counted. The query returns at most 2^precision rows: per bucket, the minimum of the remaining
+     * hash bits.
+     */
+    private function querySketch(int $precision, string $tableName, string $datetimeField, string $value): HyperLogLog
+    {
+        // keyed with the salt, so the stored sketch can't be tested against a known ID without it
+        $key = sha1(SettingsPiwik::getSalt() . 'unique-visitors-sketch');
+
+        // first 64 bits of MD5, so IDs supplied by users (cid, uid) are spread evenly too
+        $hash = "CAST(CONV(SUBSTRING(MD5(CONCAT(0x$key, $value)), 1, 16), 16, 10) AS UNSIGNED)";
+
+        $where = $this->getWhereStatement($tableName, $datetimeField, "$value IS NOT NULL");
+        $query = $this->generateQuery("$hash AS h", [$tableName], $where, '', '');
+
+        // the LIMIT stops MySQL merging the derived table and hashing each visit twice. Visits repeated by a
+        // segment join don't change MIN(). The precision is inlined, as binds break segment queries
+        $sql = 'SELECT (h & ' . ((1 << $precision) - 1) . ") AS bucket, MIN(h >> $precision) AS remainder_min"
+            . ' FROM (' . $query['sql'] . ' LIMIT 18446744073709551615) AS hashed GROUP BY bucket';
+        $cursor = $this->getDb()->query($sql, $query['bind']);
+
+        // read row by row: at high precisions the result has hundreds of thousands of rows
+        return HyperLogLog::fromBucketMinimums($precision, (function () use ($cursor) {
+            while ($row = $cursor->fetch()) {
+                yield [$row['bucket'], $row['remainder_min']];
+            }
+        })());
+    }
+
+    /**
      * Build the sql query used to query dimension data
      *
      * @param array                     $dimensions
@@ -1015,7 +1081,18 @@ class LogAggregator
     }
 
     /**
-     * @return string
+     * Returns a `WHERE` condition limiting a log table to the datetime range and sites being archived.
+     *
+     * The condition contains two datetime placeholders followed by one placeholder per site, in the order
+     * of {@link getGeneralQueryBindParams()}. `$extraWhere` is passed through `sprintf()` with the table name
+     * as both arguments, so it may contain at most two `%s` placeholders, which are replaced by the table name, and
+     * a literal `%` must be written `%%`.
+     *
+     * @param string $tableName The log table name.
+     * @param string $datetimeField The datetime column of the table.
+     * @param string|false $extraWhere An additional condition, or `false` for none.
+     * @return string The `WHERE` condition, without the keyword.
+     * @api
      */
     public function getWhereStatement($tableName, $datetimeField, $extraWhere = false)
     {
@@ -1043,7 +1120,8 @@ class LogAggregator
      * Returns general bind parameters for all log aggregation queries. This includes the datetime
      * start of entities, datetime end of entities and IDs of all sites.
      *
-     * @return array
+     * @return array<int, string|int> The start datetime, end datetime and site IDs.
+     * @api
      */
     public function getGeneralQueryBindParams()
     {
@@ -1292,60 +1370,58 @@ class LogAggregator
      * <a name="queryConversionsByDimension-result-set"></a>
      * **Result Set**
      *
-     * Each row of the result set represents an aggregated group of conversions. The
-     * following columns are in each aggregate row:
+     * Each row of the result set represents an aggregated group of conversions of one goal: rows are always grouped
+     * by `idgoal` first, then by `$dimensions`. The following columns are in each aggregate row:
      *
-     * - **{@link Piwik\Metrics::INDEX_GOAL_NB_CONVERSIONS}**: The total number of conversions in this aggregate
-     *                                                         group.
-     * - **{@link Piwik\Metrics::INDEX_GOAL_NB_VISITS_CONVERTED}**: The total number of visits during which these
-     *                                                              conversions were converted.
-     * - **{@link Piwik\Metrics::INDEX_GOAL_REVENUE}**: The total revenue generated by these conversions. This value
-     *                                                  includes the revenue from individual ecommerce items.
-     * - **{@link Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_SUBTOTAL}**: The total cost of all ecommerce items sold
-     *                                                                     within these conversions. This value does not
-     *                                                                     include tax, shipping or any applied discount.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_NB_CONVERSIONS}**: The total number of conversions in this aggregate
+     *   group.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_NB_VISITS_CONVERTED}**: The total number of visits during which these
+     *   conversions were converted.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_REVENUE}**: The total revenue generated by these conversions. This value
+     *   includes the revenue from individual ecommerce items.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_SUBTOTAL}**: The total cost of all ecommerce items sold
+     *   within these conversions. This value does not include tax, shipping or any applied discount.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_TAX}**: The total tax applied to every transaction in
+     *   these conversions.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_SHIPPING}**: The total shipping cost for every
+     *   transaction in these conversions.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_DISCOUNT}**: The total discount applied to every
+     *   transaction in these conversions.
+     * - **{@link \Piwik\Metrics::INDEX_GOAL_ECOMMERCE_ITEMS}**: The total number of ecommerce items in these
+     *   conversions.
      *
-     *                                                                     _This metric is only applicable to the special
-     *                                                                     **ecommerce** goal (where `idGoal == 'ecommerceOrder'`)._
-     * - **{@link Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_TAX}**: The total tax applied to every transaction in these
-     *                                                                conversions.
-     *
-     *                                                                _This metric is only applicable to the special
-     *                                                                **ecommerce** goal (where `idGoal == 'ecommerceOrder'`)._
-     * - **{@link Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_SHIPPING}**: The total shipping cost for every transaction
-     *                                                                     in these conversions.
-     *
-     *                                                                     _This metric is only applicable to the special
-     *                                                                     **ecommerce** goal (where `idGoal == 'ecommerceOrder'`)._
-     * - **{@link Piwik\Metrics::INDEX_GOAL_ECOMMERCE_REVENUE_DISCOUNT}**: The total discount applied to every transaction
-     *                                                                     in these conversions.
-     *
-     *                                                                     _This metric is only applicable to the special
-     *                                                                     **ecommerce** goal (where `idGoal == 'ecommerceOrder'`)._
-     * - **{@link Piwik\Metrics::INDEX_GOAL_ECOMMERCE_ITEMS}**: The total number of ecommerce items sold in each transaction
-     *                                                          in these conversions.
-     *
-     *                                                          _This metric is only applicable to the special
-     *                                                          **ecommerce** goal (where `idGoal == 'ecommerceOrder'`)._
+     * The four `INDEX_GOAL_ECOMMERCE_REVENUE_*` metrics only apply to ecommerce orders
+     * ({@link \Piwik\Tracker\GoalManager::IDGOAL_ORDER}), and `INDEX_GOAL_ECOMMERCE_ITEMS` to orders and abandoned
+     * carts ({@link \Piwik\Tracker\GoalManager::IDGOAL_CART}).
      *
      * Additional data can be selected through the `$additionalSelects` parameter.
      *
      * _Note: By default this method queries the **log_conversion** table, but additional tables can be
      * joined via the `$extraFrom` parameter._
      *
-     * @param array<string>|string $dimensions One or more **SELECT** fields that will be used to group the log_conversion
-     *                                 rows by. This parameter determines which **log_conversion** rows will be
-     *                                 aggregated together.
-     * @param false|string $where An optional SQL expression used in the SQL's **WHERE** clause.
-     * @param array $additionalSelects Additional SELECT fields that are not included in the group by
+     * @param array<string> $dimensions The fields or SQL expressions to group the conversions by, in addition to
+     *                                  `idgoal`. A string key is used as the column alias, eg
+     *                                  `['label' => 'log_conversion.location_country']`; without a key, the field
+     *                                  as given is the alias.
+     * @param false|string $where An additional condition for the `WHERE` clause, or `false` for none. It is passed
+     *                            to {@link getWhereStatement()} as `$extraWhere` and appended with `AND` without
+     *                            parentheses.
+     * @param array $additionalSelects Additional `SELECT` fields that are not included in the group by
      *                                 clause. These can be aggregate expressions, eg, `SUM(somecol)`.
-     * @param array $extraFrom Additional tables/joins to merge into the FROM clause alongside log_conversion.
-     * @param RankingQuery|null|false $rankingQuery
-     * @param bool $rankingQueryGenerate if `true`, generates a SQL query / bind array pair and returns it. If false, the
-     *                                   ranking query SQL will be immediately executed and the results returned.
-     * @param bool $forceSiteDateIndex Forces the resulting query to use the index_idsite_datetime index. For some
-     * reason, the engine doesn't always use that index automatically. This allows us to make sure that it uses it.
-     * @return \Zend_Db_Statement|array
+     * @param array $extraFrom Additional tables or joins for the `FROM` clause, in the format of the `$from` list of
+     *                         {@link generateQuery()}.
+     * @param RankingQuery|null|false $rankingQuery A pre-configured ranking query to limit the result, or `false` for
+     *                                              none. The conversion metrics are added to it as summed columns.
+     * @param bool $rankingQueryGenerate Only used with `$rankingQuery`: if `true`, the ranking query SQL is run
+     *                                   through {@link getDb()} and its statement returned; if `false`, the result
+     *                                   of {@link \Piwik\RankingQuery::execute()} is returned.
+     * @param bool $forceSiteDateIndex Whether to add a `USE INDEX (index_idsite_datetime)` hint for log_conversion,
+     *                                 for when MySQL does not choose that index by itself. It has no effect when the
+     *                                 segment is applied through the temporary segment table.
+     * @return \Zend_Db_Statement|array A statement to iterate over the rows, or the array returned by
+     *                                  {@link \Piwik\RankingQuery::execute()} when `$rankingQuery` is set and
+     *                                  `$rankingQueryGenerate` is `false`.
+     * @api
      */
     public function queryConversionsByDimension(
         $dimensions = [],
@@ -1623,7 +1699,11 @@ class LogAggregator
     }
 
     /**
-     * @return ArchivingDbAdapter
+     * Returns the database adapter to run archiving queries with. It uses the reader database if one is
+     * configured.
+     *
+     * @return ArchivingDbAdapter The database adapter for archiving queries.
+     * @api
      */
     public function getDb()
     {
