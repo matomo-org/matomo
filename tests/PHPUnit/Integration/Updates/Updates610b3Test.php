@@ -18,16 +18,16 @@ use Piwik\DataAccess\ArchiveWriter;
 use Piwik\DataAccess\Model as ArchiveModel;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Log\LoggerInterface;
 use Piwik\Piwik;
 use Piwik\Plugins\CustomDimensions\API as CustomDimensionsAPI;
 use Piwik\Plugins\SegmentEditor\Model as SegmentEditorModel;
 use Piwik\Segment;
 use Piwik\Tests\Framework\Fixture;
+use Piwik\Tests\Framework\Mock\TestLogger;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updates\Updates_6_1_0_b3;
-use Psr\Log\AbstractLogger;
-use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
 require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
@@ -38,24 +38,13 @@ require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
 class Updates610b3Test extends IntegrationTestCase
 {
     /**
-     * @var AbstractLogger
+     * @var TestLogger
      */
     private $logger;
 
     public function provideContainerConfig()
     {
-        // records the level and the message of each log
-        $this->logger = new class extends AbstractLogger {
-            /**
-             * @var array<array{0: string, 1: string}>
-             */
-            public $records = [];
-
-            public function log($level, $message, array $context = array()): void
-            {
-                $this->records[] = [(string) $level, (string) $message];
-            }
-        };
+        $this->logger = new TestLogger();
 
         return [LoggerInterface::class => \Piwik\DI::value($this->logger)];
     }
@@ -285,9 +274,19 @@ class Updates610b3Test extends IntegrationTestCase
             ],
             array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
         );
-        self::assertContains(
-            [LogLevel::WARNING, 'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}'],
-            $this->logger->records
+        self::assertTrue($this->logger->hasRecordThatContains('could not all be read from the plugins', LogLevel::WARNING));
+    }
+
+    public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments[] = ['continentCode!=eur'];
+            $segments[] = 'continentCode!=oce';
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=oce'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
         );
     }
 
