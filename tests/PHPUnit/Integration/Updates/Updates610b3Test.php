@@ -395,6 +395,33 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertNotSame($contexts[0]['thrownAt'], $contexts[1]['thrownAt']);
     }
 
+    public function testAFailureIsLoggedAtTheListenerItWentThrough(): void
+    {
+        $plugins = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
+        $update = realpath(PIWIK_INCLUDE_PATH . '/core/Updates/6.1.0-b3.php');
+        $getThrownAtFromFrames = new \ReflectionMethod(Updates_6_1_0_b3::class, 'getThrownAtFromFrames');
+        $getThrownAtFromFrames->setAccessible(true);
+
+        // thrown by the database, through a plugin called by the listener, before the update and CoreUpdater
+        $thrownAt = $getThrownAtFromFrames->invoke(new Updates_6_1_0_b3(), 'Exception', [
+            ['file' => '/var/www/libs/Zend/Db/Statement/Pdo.php', 'line' => 236],
+            ['file' => $plugins . 'SitesManager/Model.php', 'line' => 10],
+            ['file' => $plugins . 'MyPlugin/MyPlugin.php', 'line' => 20],
+            ['file' => realpath(PIWIK_INCLUDE_PATH . '/core/EventDispatcher.php'), 'line' => 30],
+            ['file' => $update, 'line' => 40],
+            ['file' => $plugins . 'CoreUpdater/Commands/Update.php', 'line' => 50],
+        ]);
+        self::assertSame('Exception in ' . $plugins . 'MyPlugin/MyPlugin.php:20', $thrownAt);
+
+        // a listener outside the plugins, eg. in the config
+        $thrownAt = $getThrownAtFromFrames->invoke(new Updates_6_1_0_b3(), 'Exception', [
+            ['file' => '/var/www/config/global.php', 'line' => 5],
+            ['file' => $update, 'line' => 40],
+            ['file' => $plugins . 'CoreUpdater/Commands/Update.php', 'line' => 50],
+        ]);
+        self::assertSame('Exception in /var/www/config/global.php:5', $thrownAt);
+    }
+
     public function testAPluginReplacingTheListOfASiteAndThrowingIsLoggedAsReplacingIt(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
