@@ -128,32 +128,43 @@ class Updates_6_1_0_b3 extends Updates
                 continue;
             }
 
+            $migrationHint = $this->getMigrationHint($idSegment, $segmentsOfSites, $startDate);
+
             if (!$segmentToRearchive['isAutoArchived']) {
                 // core:archive never archives this segment and would only drop its invalidations,
                 // so its archives are marked as invalidated, to be archived again when viewed
                 $migrations[] = new CustomMigration(function () use ($idSegment, $segmentsOfSites, $startDate) {
                     $this->invalidateArchives($idSegment, $segmentsOfSites, $startDate);
-                }, '');
+                }, $migrationHint);
                 continue;
-            }
-
-            // one command per site when the segment is only valid site by site, as a command for all of them would fail
-            $migrationHints = [];
-            foreach ($segmentsOfSites as [$sites]) {
-                $migrationHints[] = sprintf(
-                    './console core:invalidate-report-data --sites=%s --dates=%s,today --segment=%d',
-                    is_array($sites) ? implode(',', $sites) : $sites,
-                    $startDate->toString(),
-                    $idSegment
-                );
             }
 
             $migrations[] = new CustomMigration(function () use ($idSegment, $segmentsOfSites, $startDate) {
                 $this->scheduleReArchiving($idSegment, $segmentsOfSites, $startDate);
-            }, implode("\n", $migrationHints));
+            }, $migrationHint);
         }
 
         return $migrations;
+    }
+
+    /**
+     * One command per site when the segment is only valid site by site, as a command for all of them would fail.
+     *
+     * @param array<array{0: 'all'|int[], 1: Segment}> $segmentsToRearchive
+     */
+    private function getMigrationHint(int $idSegment, array $segmentsToRearchive, Date $startDate): string
+    {
+        $commands = [];
+        foreach ($segmentsToRearchive as [$sites]) {
+            $commands[] = sprintf(
+                './console core:invalidate-report-data --sites=%s --dates=%s,today --segment=%d',
+                is_array($sites) ? implode(',', $sites) : $sites,
+                $startDate->toString(),
+                $idSegment
+            );
+        }
+
+        return implode("\n", $commands);
     }
 
     /**

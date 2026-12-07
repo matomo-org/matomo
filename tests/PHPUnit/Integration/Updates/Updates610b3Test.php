@@ -143,12 +143,15 @@ class Updates610b3Test extends IntegrationTestCase
 
     public function testTheArchivesOfASegmentNotAutoArchivedAreOnlyInvalidated(): void
     {
-        $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
+        $idSegment = $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
         $archiveTable = ArchiveTableCreator::getNumericTable(Date::factory('2026-03-10'), true);
         $idArchive = $this->insertDoneFlag($archiveTable, 'continentCode!=eur', '2026-03-10');
 
         $update = new Updates_6_1_0_b3();
-        self::assertSame([''], array_map('strval', $update->getMigrations(new Updater())));
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$idSegment"],
+            array_map('strval', $update->getMigrations(new Updater()))
+        );
 
         $update->doUpdate(new Updater());
 
