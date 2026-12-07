@@ -129,6 +129,20 @@ class ComputedMetricTest extends IntegrationTestCase
         $this->assertSame('The ratio of "Actions In Visit" out of all "Bounce Rate".', $metric->getDocumentation());
     }
 
+    public function testGetDocumentationForAverageOfNotArchivedMetric()
+    {
+        $this->assertInstanceOf(ComputedMetric::class, MetricsList::get()->getMetric('bounce_rate'));
+
+        $metric = $this->makeMetric('bounce_count', 'bounce_rate', ComputedMetric::AGGREGATION_AVG);
+        $this->assertSame('Average value of "Actions In Visit" per "Bounce Rate".', $metric->getDocumentation());
+    }
+
+    public function testGetDocumentationForAverageOfUnknownMetric()
+    {
+        $metric = $this->makeMetric('bounce_count', 'nb_unknown_metric', ComputedMetric::AGGREGATION_AVG);
+        $this->assertSame('Average value of "Actions In Visit".', $metric->getDocumentation());
+    }
+
     public function testGetDocumentationForRateOfUnknownMetric()
     {
         $metric = $this->makeMetric('bounce_count', 'nb_unknown_metric', ComputedMetric::AGGREGATION_RATE);

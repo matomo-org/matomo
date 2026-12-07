@@ -305,7 +305,7 @@ class ComputedMetric extends ProcessedMetric
             $metric2 = $metric->getMetric($this->metric2);
 
             if ($this->aggregation === self::AGGREGATION_AVG) {
-                if ($metric1 && $metric1 instanceof ArchivedMetric && $metric2 && $metric2 instanceof ArchivedMetric) {
+                if ($metric1 && $metric1 instanceof ArchivedMetric && $metric2) {
                     return Piwik::translate('General_ComputedMetricAverageDocumentation', array($metric1->getDimension()->getName(), $metric2->getTranslatedName()));
                 }
 
