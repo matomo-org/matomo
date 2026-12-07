@@ -169,9 +169,9 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
         yield 'a single host instead of a list' => ['https://login.example.test/token', 'login.example.test'];
     }
 
-    public function testTrustsLoginMicrosoftonlineComByDefault(): void
+    public function testTrustsNoTokenHostByDefault(): void
     {
-        $this->assertSame(['login.microsoftonline.com'], Config::getInstance()->mail['oauth_trusted_token_hosts']);
+        $this->assertArrayNotHasKey('oauth_trusted_token_hosts', Config::getInstance()->mail);
     }
 
     /**
