@@ -579,12 +579,30 @@ class Updates610b3Test extends IntegrationTestCase
         );
     }
 
-    public function testNothingIsRearchivedWhenRearchivingIsTurnedOff(): void
+    public function testOnlyTheCommandsAreListedWhenRearchivingIsTurnedOff(): void
     {
         Config::getInstance()->General['rearchive_reports_in_past_last_n_months'] = 0;
-        $this->createSegment('continentCode!=eur', 0);
+        $notEurope = $this->createSegment('continentCode!=eur', 0);
+        $notAsia = $this->createSegment('continentCode!=asi', 0, 0, $autoArchive = 0);
+        $archiveTable = ArchiveTableCreator::getNumericTable(Date::factory('2026-03-10'), true);
+        $idArchive = $this->insertDoneFlag($archiveTable, 'continentCode!=asi', '2026-03-10');
 
-        self::assertSame([], (new Updates_6_1_0_b3())->getMigrations(new Updater()));
+        $update = new Updates_6_1_0_b3();
+        self::assertSame(
+            [
+                "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope",
+                "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notAsia",
+            ],
+            array_map('strval', $update->getMigrations(new Updater()))
+        );
+
+        $update->doUpdate(new Updater());
+
+        self::assertSame([], (new ReArchiveList())->getAll());
+        self::assertEquals(
+            ArchiveWriter::DONE_OK,
+            Db::fetchOne("SELECT `value` FROM `$archiveTable` WHERE idarchive = ?", [$idArchive])
+        );
     }
 
     private function createSegment(

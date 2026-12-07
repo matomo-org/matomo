@@ -55,9 +55,8 @@ class Updates_6_1_0_b3 extends Updates
             return [];
         }
 
-        if (empty(Piwik::getEarliestDateToRearchive())) {
-            return [];
-        }
+        // the commands are still listed, for admins who rearchive by hand
+        $isRearchivingEnabled = !empty(Piwik::getEarliestDateToRearchive());
 
         $startOfMonth = Date::today()->setDay(1);
 
@@ -191,14 +190,18 @@ class Updates_6_1_0_b3 extends Updates
             if (!$segmentToRearchive['isAutoArchived']) {
                 // core:archive never archives this segment and would only drop its invalidations,
                 // so its archives are marked as invalidated, to be archived again when viewed
-                $migrations[] = new CustomMigration(function () use ($segmentLabel, $segmentsOfSites, $startDate) {
-                    $this->invalidateArchives($segmentLabel, $segmentsOfSites, $startDate);
+                $migrations[] = new CustomMigration(function () use ($isRearchivingEnabled, $segmentLabel, $segmentsOfSites, $startDate) {
+                    if ($isRearchivingEnabled) {
+                        $this->invalidateArchives($segmentLabel, $segmentsOfSites, $startDate);
+                    }
                 }, $migrationHint);
                 continue;
             }
 
-            $migrations[] = new CustomMigration(function () use ($segmentLabel, $segmentsOfSites, $startDate) {
-                $this->scheduleReArchiving($segmentLabel, $segmentsOfSites, $startDate);
+            $migrations[] = new CustomMigration(function () use ($isRearchivingEnabled, $segmentLabel, $segmentsOfSites, $startDate) {
+                if ($isRearchivingEnabled) {
+                    $this->scheduleReArchiving($segmentLabel, $segmentsOfSites, $startDate);
+                }
             }, $migrationHint);
         }
 
