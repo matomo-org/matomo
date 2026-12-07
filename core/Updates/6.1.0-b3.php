@@ -123,7 +123,7 @@ class Updates_6_1_0_b3 extends Updates
                 }
                 if ($exception !== null) {
                     // by where it was thrown, as the message often names the site
-                    $thrownAt = get_class($exception) . ' in ' . $exception->getFile() . ':' . $exception->getLine();
+                    $thrownAt = $this->getThrownAt($exception);
                     $failures[$thrownAt]['exception'] = $failures[$thrownAt]['exception'] ?? $exception->getMessage();
                     $failures[$thrownAt]['idSites'][] = $idSite;
                 }
@@ -234,8 +234,8 @@ class Updates_6_1_0_b3 extends Updates
         if ($exception !== null) {
             // eg. a plugin whose own update is still pending
             StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {exception}',
-                ['exception' => $exception->getMessage()]
+                'The segments to archive for every site could not all be read from the plugins, those read are still rearchived: {thrownAt}, {exception}',
+                ['thrownAt' => $this->getThrownAt($exception), 'exception' => $exception->getMessage()]
             );
         }
 
@@ -271,6 +271,24 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         return [$definitions, null];
+    }
+
+    /**
+     * The first place in a plugin the exception went through, eg. the plugin running a query that the database
+     * refused, so the failures of two plugins are told apart; else where it was thrown.
+     */
+    private function getThrownAt(\Throwable $exception): string
+    {
+        $where = $exception->getFile() . ':' . $exception->getLine();
+        $frames = array_merge([['file' => $exception->getFile(), 'line' => $exception->getLine()]], $exception->getTrace());
+        foreach ($frames as $frame) {
+            if (isset($frame['file']) && str_contains($frame['file'], DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR)) {
+                $where = $frame['file'] . ':' . ($frame['line'] ?? 0);
+                break;
+            }
+        }
+
+        return get_class($exception) . ' in ' . $where;
     }
 
     /**
