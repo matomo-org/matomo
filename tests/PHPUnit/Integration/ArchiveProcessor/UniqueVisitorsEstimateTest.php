@@ -12,19 +12,26 @@ namespace Piwik\Tests\Integration\ArchiveProcessor;
 use Piwik\API\Request;
 use Piwik\Archive;
 use Piwik\Archive\ArchiveInvalidator;
+use Piwik\ArchiveProcessor\Parameters;
 use Piwik\ArchiveProcessor\PluginsArchiver;
 use Piwik\Cache;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\DataAccess\LogAggregator;
 use Piwik\DataTable;
+use Piwik\Date;
 use Piwik\Db;
+use Piwik\Db\Schema;
 use Piwik\FrontController;
+use Piwik\Period\Factory as PeriodFactory;
 use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\PrivacyManager;
 use Piwik\Plugins\PrivacyManager\ReportsPurger;
 use Piwik\Plugins\VisitsSummary\API as VisitsSummaryAPI;
+use Piwik\Segment;
 use Piwik\SettingsPiwik;
+use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\ViewDataTable\EstimatedUniques;
@@ -150,14 +157,19 @@ class UniqueVisitorsEstimateTest extends IntegrationTestCase
     public function testUsersDifferingInCaseOrAccentsAreCountedOnceAcrossDays()
     {
         // two users, written differently from visit to visit and day to day
+        $schema = Schema::getInstance();
+        $variant = '(' . $schema->getDatePartSql('DAYOFMONTH', 'visit_last_action_time') . ' + '
+            . $schema->getHourSql('visit_last_action_time') . ') % 7';
         Db::query(
-            'UPDATE ' . Common::prefixTable('log_visit') . ' SET user_id = ELT((DAY(visit_last_action_time) + HOUR(visit_last_action_time)) % 7 + 1, ?, ?, ?, ?, ?, ?, ?)'
+            'UPDATE ' . Common::prefixTable('log_visit') . " SET user_id = CASE $variant"
+            . ' WHEN 0 THEN ? WHEN 1 THEN ? WHEN 2 THEN ? WHEN 3 THEN ? WHEN 4 THEN ? WHEN 5 THEN ? ELSE ? END'
             . ' WHERE user_id IS NOT NULL',
             ['Alice', 'alice', 'ALICE', 'José', 'Jose', 'JOSÉ', 'alice ']
         );
-        // the exact count follows the column's collation: no case or accents, and trailing spaces as it treats them
+        // the exact count follows the column's collation: no case or accents, and trailing spaces as it treats them.
+        // SQLite's NOCASE ignores the case of ASCII letters only, and keeps trailing spaces
         $exact = $this->countExact('user_id', 4, 10);
-        $this->assertContains($exact, [2, 3]);
+        $this->assertContains($exact, Fixture::isSqlite() ? [5] : [2, 3]);
 
         $week = $this->getVisitsSummary('week', '2024-03-04');
 
@@ -349,6 +361,33 @@ class UniqueVisitorsEstimateTest extends IntegrationTestCase
         $this->assertArrayNotHasKey('nb_uniq_visitors', $row);
         $this->assertArrayNotHasKey('nb_users', $row);
         $this->assertSame(0, $row['uniques_estimated']);
+    }
+
+    /**
+     * @dataProvider getPrecisions
+     */
+    public function testSketchHashedInPhpForSqliteMatchesTheSketchHashedByMysql(int $precision)
+    {
+        if (Fixture::isSqlite()) {
+            $this->markTestSkipped('compares with the hash MySQL computes');
+        }
+
+        $logAggregator = new LogAggregator(
+            new Parameters(new Site(1), PeriodFactory::build('month', Date::factory('2024-03-01')), new Segment('', [1]))
+        );
+        $value = 'log_visit.idvisitor';
+        $where = $logAggregator->getWhereStatement('log_visit', 'visit_last_action_time', "$value IS NOT NULL");
+        $key = sha1(SettingsPiwik::getSalt() . 'unique-visitors-sketch');
+        $hashedInPhp = (new \ReflectionMethod($logAggregator, 'querySketchHashedInPhp'))
+            ->invoke($logAggregator, $precision, 'log_visit', $where, $value, $key);
+
+        $this->assertSame($logAggregator->queryUniqueVisitorsSketch($precision)->toString(), $hashedInPhp->toString());
+    }
+
+    public static function getPrecisions(): iterable
+    {
+        yield 'lowest' => [4];
+        yield 'default' => [14];
     }
 
     public function testDamagedSketchLeavesTheUniquesOut()

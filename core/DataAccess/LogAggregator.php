@@ -736,6 +736,12 @@ class LogAggregator
         // hash the collation weight, so 'Alice' and 'alice' are one user, as in the exact count. trailing spaces
         // are dropped where the collation ignores them, as the weight keeps them
         $userId = self::LOG_VISIT_TABLE . '.user_id';
+
+        if (Db\Sqlite\Connection::isSqliteConnection($this->getDb())) {
+            // the column's NOCASE collation folds ASCII letters only and keeps trailing spaces
+            return $this->querySketch($precision, self::LOG_VISIT_TABLE, self::VISIT_DATETIME_FIELD, $userId, true);
+        }
+
         $value = "WEIGHT_STRING(IF($userId = CONCAT($userId, ' '), RTRIM($userId), $userId))";
 
         return $this->querySketch($precision, self::LOG_VISIT_TABLE, self::VISIT_DATETIME_FIELD, $value);
@@ -744,17 +750,22 @@ class LogAggregator
     /**
      * Builds a sketch of the distinct values of `$value`, an SQL expression on `$tableName`. Rows where it is
      * NULL are not counted. The query returns at most 2^precision rows: per bucket, the minimum of the remaining
-     * hash bits.
+     * hash bits. `$foldAsciiCase` applies to SQLite only, where the hash is computed in PHP.
      */
-    private function querySketch(int $precision, string $tableName, string $datetimeField, string $value): HyperLogLog
+    private function querySketch(int $precision, string $tableName, string $datetimeField, string $value, bool $foldAsciiCase = false): HyperLogLog
     {
         // keyed with the salt, so the stored sketch can't be tested against a known ID without it
         $key = sha1(SettingsPiwik::getSalt() . 'unique-visitors-sketch');
 
+        $where = $this->getWhereStatement($tableName, $datetimeField, "$value IS NOT NULL");
+
+        if (Db\Sqlite\Connection::isSqliteConnection($this->getDb())) {
+            return $this->querySketchHashedInPhp($precision, $tableName, $where, $value, $key, $foldAsciiCase);
+        }
+
         // first 64 bits of MD5, so IDs supplied by users (cid, uid) are spread evenly too
         $hash = "CAST(CONV(SUBSTRING(MD5(CONCAT(0x$key, $value)), 1, 16), 16, 10) AS UNSIGNED)";
 
-        $where = $this->getWhereStatement($tableName, $datetimeField, "$value IS NOT NULL");
         $query = $this->generateQuery("$hash AS h", [$tableName], $where, '', '');
 
         // the LIMIT stops MySQL merging the derived table and hashing each visit twice. Visits repeated by a
@@ -767,6 +778,40 @@ class LogAggregator
         return HyperLogLog::fromBucketMinimums($precision, (function () use ($cursor) {
             while ($row = $cursor->fetch()) {
                 yield [$row['bucket'], $row['remainder_min']];
+            }
+        })());
+    }
+
+    /**
+     * Builds the sketch of {@link querySketch()} with the same hash, computed in PHP: SQLite has no MD5.
+     * The values are read row by row; at most 2^precision bucket minimums are kept. With `$foldAsciiCase`,
+     * values are hashed as a NOCASE column compares them: strtolower() folds ASCII letters only.
+     */
+    private function querySketchHashedInPhp(int $precision, string $tableName, string $where, string $value, string $key, bool $foldAsciiCase = false): HyperLogLog
+    {
+        $query = $this->generateQuery("$value AS v", [$tableName], $where, '', '');
+        $cursor = $this->getDb()->query($query['sql'], $query['bind']);
+
+        $binaryKey = hex2bin($key);
+        $bucketMask = (1 << $precision) - 1;
+        // PHP shifts signed integers: the mask drops the sign bits a hash with its top bit set shifts in
+        $remainderMask = PHP_INT_MAX >> ($precision - 1);
+        $minimums = [];
+
+        while ($row = $cursor->fetch()) {
+            // first 64 bits of MD5, unsigned big-endian as MySQL's CONV() reads them
+            $hash = unpack('J', md5($binaryKey . ($foldAsciiCase ? strtolower($row['v']) : $row['v']), true))[1];
+            $bucket = $hash & $bucketMask;
+            $remainder = ($hash >> $precision) & $remainderMask;
+
+            if (!isset($minimums[$bucket]) || $remainder < $minimums[$bucket]) {
+                $minimums[$bucket] = $remainder;
+            }
+        }
+
+        return HyperLogLog::fromBucketMinimums($precision, (function () use ($minimums) {
+            foreach ($minimums as $bucket => $minimum) {
+                yield [$bucket, $minimum];
             }
         })());
     }
