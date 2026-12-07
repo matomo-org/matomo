@@ -31,7 +31,7 @@ class Continent extends Dimension
 
     public function configureSegments(SegmentsList $segmentsList, DimensionSegmentFactory $dimensionSegmentFactory)
     {
-        // Set on the segment only: the dimension itself still groups by country, see groupValue()
+        // Set on the segment only: the dimension keeps the country column, which groupValue() maps to its continent
         $segment = new Segment();
         $segment->setSqlSegment($this->getContinentOfCountrySql());
         // the continent codes are lower case, whatever the collation of the database

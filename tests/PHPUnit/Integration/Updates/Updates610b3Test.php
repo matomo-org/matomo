@@ -207,6 +207,26 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertSame([[1], [3]], array_column($this->getReArchiveEntries(), 'idSites'));
     }
 
+    public function testASegmentCoreArchiveGetsFromTheConfigIsRearchived(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 0);
+        Config::getInstance()->Segments = ['Segments' => ['continentCode!=eur', 'continentCode!=asi', 'browserCode==ff']];
+
+        $update = new Updates_6_1_0_b3();
+        // the saved copy of a segment of the config is rearchived once
+        self::assertSame(
+            [
+                "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope",
+                "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=asi'",
+            ],
+            array_map('strval', $update->getMigrations(new Updater()))
+        );
+
+        $update->doUpdate(new Updater());
+
+        self::assertSame(['continentCode!=eur', 'continentCode!=asi'], array_column($this->getReArchiveEntries(), 'segment'));
+    }
+
     public function testNothingIsRearchivedWhenRearchivingIsTurnedOff(): void
     {
         Config::getInstance()->General['rearchive_reports_in_past_last_n_months'] = 0;
