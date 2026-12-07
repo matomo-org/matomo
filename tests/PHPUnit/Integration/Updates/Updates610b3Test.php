@@ -276,7 +276,8 @@ class Updates610b3Test extends IntegrationTestCase
         );
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
             return str_contains($record['message'], 'could not all be read from the plugins')
-                && $record['context'] === ['exception' => 'pending update'];
+                && $record['context']['exception'] === 'pending update'
+                && str_starts_with($record['context']['thrownAt'], 'Exception in ' . __FILE__ . ':');
         }, LogLevel::WARNING));
     }
 
@@ -388,6 +389,10 @@ class Updates610b3Test extends IntegrationTestCase
         $contexts = array_column($this->logger->recordsByLevel[LogLevel::WARNING], 'context');
         self::assertSame(['1', '2'], array_column($contexts, 'idSites'));
         self::assertSame(['pending update', 'unknown site'], array_column($contexts, 'exception'));
+        foreach ($contexts as $context) {
+            self::assertStringStartsWith('Exception in ' . __FILE__ . ':', $context['thrownAt']);
+        }
+        self::assertNotSame($contexts[0]['thrownAt'], $contexts[1]['thrownAt']);
     }
 
     public function testAPluginReplacingTheListOfASiteAndThrowingIsLoggedAsReplacingIt(): void
