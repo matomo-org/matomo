@@ -338,7 +338,7 @@ class ReportTotalsCalculator extends DataTableManipulator
         $request['filter_offset'] = 0;
         $request['filter_sort_column'] = '';
 
-        $parametersToRemove = array('flat');
+        $parametersToRemove = array('flat', 'filter_pattern');
 
         if (!array_key_exists('idSubtable', $this->request)) {
             $parametersToRemove[] = 'idSubtable';

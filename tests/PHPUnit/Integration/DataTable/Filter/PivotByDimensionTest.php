@@ -171,6 +171,28 @@ class PivotByDimensionTest extends IntegrationTestCase
         $this->assertTableRowsEquals($expectedRows, $table);
     }
 
+    /**
+     * @backupGlobals enabled
+     */
+    public function testFilterCreatesTheSamePivotTableWhenTheRequestHasALabel()
+    {
+        $this->loadPlugins('Referrers', 'UserCountry');
+
+        $table = $this->getTableToFilter(true);
+
+        $_GET['label'] = 'row 2';
+
+        $pivotFilter = new PivotByDimension($table, "Referrers.getKeywords", "UserCountry.City", 'nb_visits');
+        $pivotFilter->filter($table);
+
+        $expectedRows = array(
+            array('label' => 'row 1', 'col 0' => 2, 'col 1' => false, 'col 2' => false),
+            array('label' => 'row 2', 'col 0' => 2, 'col 1' => 4, 'col 2' => false),
+            array('label' => 'row 3', 'col 0' => 2, 'col 1' => 4, 'col 2' => 6),
+        );
+        $this->assertTableRowsEquals($expectedRows, $table);
+    }
+
     public function testFilterCorrectlyCreatesPivotTableWhenUsingSegment()
     {
         $this->loadPlugins('Referrers', 'UserCountry');
