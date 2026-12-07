@@ -194,7 +194,7 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         // a definition a plugin adds is not checked by the event
-        return array_unique(array_filter($definitions, 'is_string'));
+        return is_array($definitions) ? array_unique(array_filter($definitions, 'is_string')) : [];
     }
 
     /**
