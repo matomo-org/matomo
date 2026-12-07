@@ -242,6 +242,21 @@ class Updates610b3Test extends IntegrationTestCase
         );
     }
 
+    public function testASegmentAddedByAPluginAndSavedLaterIsRearchivedFromTheStartOfTheMonth(): void
+    {
+        Config::getInstance()->General['process_new_segments_from'] = 'segment_creation_time';
+        $notEurope = $this->createSegment('continentCode!=eur', 0, 0, 1, '2026-03-10 00:00:00');
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
+            $segments[] = 'continentCode!=eur';
+        });
+
+        // core:archive archived the copy of the plugin before the segment was saved
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
     public function testASegmentAddedByAPluginAndSavedNotAutoArchivedIsRearchived(): void
     {
         $notEurope = $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);

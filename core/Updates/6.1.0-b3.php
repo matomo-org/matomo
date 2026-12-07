@@ -21,9 +21,9 @@ use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Log\LoggerInterface;
 use Piwik\Piwik;
+use Piwik\Plugin\Manager as PluginManager;
 use Piwik\Segment;
 use Piwik\Segment\SegmentExpression;
-use Piwik\SettingsPiwik;
 use Piwik\Updater;
 use Piwik\Updater\Migration;
 use Piwik\Updater\Migration\Custom as CustomMigration;
@@ -104,29 +104,7 @@ class Updates_6_1_0_b3 extends Updates
             $this->addSegmentToRearchive($segmentsToRearchive, (string) $idSegment, $definition, $idSites, $startDate, $isAutoArchived);
         }
 
-        // the segments core:archive also archives for every site, set in the config or by a plugin, but not those
-        // SegmentEditor adds back from the saved segments, so these keep the start date of their backfill. A plugin
-        // adding the same definition as a saved segment cannot be told apart from SegmentEditor, as the event merges them.
-        $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
-        $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) use ($segmentArchiving) {
-            return empty($segment['enable_only_idsite']) && $segmentArchiving->isAutoArchivingEnabledFor($segment);
-        }), 'definition'));
-        try {
-            $knownDefinitions = SettingsPiwik::getKnownSegmentsToArchive();
-        } catch (\Throwable $e) {
-            // eg. a plugin whose own update is still pending
-            StaticContainer::get(LoggerInterface::class)->warning(
-                'The segments to archive for every site could not be read, only the saved segments are rearchived: {exception}',
-                ['exception' => $e->getMessage()]
-            );
-            $knownDefinitions = $configDefinitions;
-        }
-        foreach ($knownDefinitions as $definition) {
-            $isSaved = in_array(urldecode($definition), $savedDefinitions, true);
-            if ($isSaved && !in_array($definition, $configDefinitions, true)) {
-                continue;
-            }
-
+        foreach ($this->getSegmentsOfConfigAndPlugins() as $definition) {
             if ($this->hasAContinentCondition($this->parseDefinition($definition))) {
                 $this->addSegmentToRearchive($segmentsToRearchive, $definition, $definition, 'all', $startOfMonth, true);
             }
@@ -185,6 +163,36 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         return $migrations;
+    }
+
+    /**
+     * The segments core:archive archives for every site, set in the config or added by a plugin, as
+     * {@see \Piwik\SettingsPiwik::getKnownSegmentsToArchive()} lists them, except those SegmentEditor adds from the saved
+     * segments, so a saved segment keeps the start date of its backfill.
+     *
+     * @return string[]
+     */
+    private function getSegmentsOfConfigAndPlugins(): array
+    {
+        $definitions = Config::getInstance()->Segments['Segments'] ?? [];
+
+        $plugins = PluginManager::getInstance()->getPluginsLoadedAndActivated();
+        unset($plugins['SegmentEditor']);
+        if (empty($plugins)) {
+            return $definitions;
+        }
+
+        try {
+            Piwik::postEvent('Segments.getKnownSegmentsToArchiveAllSites', [&$definitions], $pending = false, array_values($plugins));
+        } catch (\Throwable $e) {
+            // eg. a plugin whose own update is still pending
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'The segments to archive for every site could not be read from the plugins, only the other segments are rearchived: {exception}',
+                ['exception' => $e->getMessage()]
+            );
+        }
+
+        return array_unique($definitions);
     }
 
     /**
