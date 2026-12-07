@@ -15,6 +15,7 @@ use Piwik\Auth\Password;
 use Piwik\Date;
 use Piwik\EventDispatcher;
 use Piwik\Option;
+use Piwik\Plugin\UserPreferencesProvider;
 use Piwik\Container\StaticContainer;
 use Piwik\Plugins\LanguagesManager\Model as LanguagesModel;
 use Piwik\Plugins\MobileMessaging\MobileMessaging;
@@ -517,6 +518,13 @@ class UsersManagerTest extends IntegrationTestCase
         $container = StaticContainer::getContainer();
         $originalCustomPreferences = StaticContainer::get('usersmanager.user_preference_names');
         $container->set('usersmanager.user_preference_names', array_merge($originalCustomPreferences, ['customPreference']));
+        $originalProvider = StaticContainer::get(UserPreferencesProvider::class);
+        $container->set(UserPreferencesProvider::class, new class extends UserPreferencesProvider {
+            public function getPreferenceNames(): array
+            {
+                return array_merge(parent::getPreferenceNames(), ['classPreference']);
+            }
+        });
 
         try {
             $this->api->addUser($login, 'geqgeagae', 'purgeall@example.com');
@@ -527,6 +535,7 @@ class UsersManagerTest extends IntegrationTestCase
             Option::set($login . '_isLDAPUser', '1');
             Option::set($login . '_hideSegmentDefinitionChangeMessage', '1');
             Option::set($login . '_customPreference', 'customValue');
+            Option::set($login . '_classPreference', 'customValue');
             Option::set('Feedback.nextFeedbackReminder.' . $login, '2030-01-01');
             Option::set($login . MobileMessaging::USER_SETTINGS_POSTFIX_OPTION, '{"PhoneNumbers":{"123":{"verified":true}}}');
             Option::set('ProfessionalServices.DismissedWidget.SampleWidget.' . $login, time());
@@ -565,6 +574,7 @@ class UsersManagerTest extends IntegrationTestCase
             $this->assertFalse(Option::get($login . '_isLDAPUser'));
             $this->assertFalse(Option::get($login . '_hideSegmentDefinitionChangeMessage'));
             $this->assertFalse(Option::get($login . '_customPreference'));
+            $this->assertFalse(Option::get($login . '_classPreference'));
             $this->assertFalse(Option::get('Feedback.nextFeedbackReminder.' . $login));
             $this->assertFalse(Option::get($login . MobileMessaging::USER_SETTINGS_POSTFIX_OPTION));
             $this->assertFalse(Option::get('ProfessionalServices.DismissedWidget.SampleWidget.' . $login));
@@ -577,6 +587,7 @@ class UsersManagerTest extends IntegrationTestCase
             $this->assertFalse($languagesModel->getLanguageForUser($login));
         } finally {
             $container->set('usersmanager.user_preference_names', $originalCustomPreferences);
+            $container->set(UserPreferencesProvider::class, $originalProvider);
         }
     }
 

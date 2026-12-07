@@ -23,10 +23,13 @@ use Piwik\Concurrency\LockBackend;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\NoAccessException;
 use Piwik\Option;
 use Piwik\Piwik;
 use Piwik\Plugin\ThemeStyles;
+use Piwik\Plugin\UserPreference;
+use Piwik\Plugin\UserPreferencesProvider;
 use Piwik\Plugins\CoreAdminHome\Emails\AnonymousAccessEnabledEmail;
 use Piwik\Plugins\CoreAdminHome\Emails\UserDeletedEmail;
 use Piwik\Plugins\Login\PasswordVerifier;
@@ -218,15 +221,14 @@ class API extends \Piwik\Plugin\API
     /**
      * Sets a supported UsersManager preference for a user.
      *
-     * Plugins can add custom preference names by declaring them in their `config/config.php` like this:
-     *
-     * ```php
-     * return array('usersmanager.user_preference_names' => \Piwik\DI::add(array('preference_name_1', 'preference_name_2')));
-     * ```
+     * Plugins add preferences by defining a {@link \Piwik\Plugin\UserPreference} class in their `UserPreferences`
+     * directory. Names declared in the deprecated `usersmanager.user_preference_names` DI entry are still supported
+     * and accept any value.
      *
      * @param string $userLogin Login of the user whose preference should be updated.
-     * @param string $preferenceName Preference name registered by UsersManager or plugin configuration.
-     * @param mixed $preferenceValue Value to store for the preference.
+     * @param string $preferenceName Preference name registered by UsersManager or a plugin.
+     * @param mixed $preferenceValue Value to store for the preference. It must match the preference's type and be
+     *                               accepted by the preference.
      */
     public function setUserPreference(string $userLogin, string $preferenceName, $preferenceValue): void
     {
@@ -242,7 +244,12 @@ class API extends \Piwik\Plugin\API
             Piwik::checkUserHasSuperUserAccess();
         }
 
-        $this->assertPreferenceNameIsSupported($preferenceName);
+        $preference = $this->getSupportedPreference($preferenceName);
+        if (!$preference->isValidValue($preferenceValue)) {
+            throw new BadRequestException('Invalid value for preference ' . $preferenceName . ', expected type: ' . $preference->getType());
+        }
+        $preference->validate($preferenceValue, $userLogin);
+
         $this->getUserSettingsAccessManager()->set('UsersManager', $userLogin, $preferenceName, $preferenceValue);
 
         /**
@@ -258,9 +265,10 @@ class API extends \Piwik\Plugin\API
     /**
      * Returns a supported UsersManager preference for a user.
      *
-     * @param string $preferenceName Preference name registered by UsersManager or plugin configuration.
+     * @param string $preferenceName Preference name registered by UsersManager or a plugin.
      * @param string|null|false $userLogin User login to read. Use `false` to read the current user.
-     * @return mixed Stored preference value, or the default value when none was saved yet.
+     * @return mixed Stored preference value, or the default value when none was saved or the stored value does not
+     *               match the preference's type.
      */
     public function getUserPreference(string $preferenceName, $userLogin = false)
     {
@@ -282,6 +290,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
+     * Stores the default value when none is stored, or when the stored value does not match the preference's type.
+     *
      * @ignore
      */
     public function initUserPreferenceWithDefault(string $userLogin, string $preferenceName): void
@@ -294,7 +304,11 @@ class API extends \Piwik\Plugin\API
             $defaultValue = $this->getDefaultUserPreference($preferenceName, $userLogin);
 
             if ($defaultValue !== false) {
-                $this->setUserPreference($userLogin, $preferenceName, $defaultValue);
+                try {
+                    $this->setUserPreference($userLogin, $preferenceName, $defaultValue);
+                } catch (BadRequestException $e) {
+                    // a default the preference does not accept is not stored, the default is read instead
+                }
             }
         }
     }
@@ -308,70 +322,63 @@ class API extends \Piwik\Plugin\API
     {
         Piwik::checkUserHasSuperUserAccess();
 
-        $supportedPreferenceNames = [];
+        $preferences = [];
         foreach ($preferenceNames as $preferenceName) {
-            $this->assertPreferenceNameIsSupported($preferenceName);
-            $supportedPreferenceNames[] = $preferenceName;
+            $preferences[$preferenceName] = $this->getSupportedPreference($preferenceName);
         }
 
-        $userPreferences = $this->getUserSettingsAccessManager()->getValuesForAllUsers('UsersManager', $supportedPreferenceNames);
+        $userPreferences = $this->getUserSettingsAccessManager()->getValuesForAllUsers('UsersManager', array_keys($preferences));
+
+        foreach ($userPreferences as $login => $values) {
+            foreach ($values as $preferenceName => $value) {
+                if (isset($preferences[$preferenceName]) && !$preferences[$preferenceName]->isValidValue($value)) {
+                    unset($userPreferences[$login][$preferenceName]);
+                }
+            }
+
+            if (empty($userPreferences[$login])) {
+                unset($userPreferences[$login]);
+            }
+        }
 
         return $userPreferences;
     }
 
-    private function assertPreferenceNameIsSupported(string $preference): void
+    private function getSupportedPreference(string $preferenceName): UserPreference
     {
-        if (str_contains($preference, self::OPTION_NAME_PREFERENCE_SEPARATOR)) {
-            throw new Exception("Preference name cannot contain underscores.");
+        if (str_contains($preferenceName, self::OPTION_NAME_PREFERENCE_SEPARATOR)) {
+            throw new BadRequestException("Preference name cannot contain underscores.");
         }
 
-        $names = [
-          self::PREFERENCE_THEME_MODE,
-          self::PREFERENCE_DEFAULT_REPORT,
-          self::PREFERENCE_DEFAULT_REPORT_DATE,
-          'isLDAPUser', // used in loginldap
-          'hideSegmentDefinitionChangeMessage',// used in JS
-        ];
-
-        /** @var list<string> $customPreferences */
-        $customPreferences = StaticContainer::get('usersmanager.user_preference_names');
-
-        if (
-            !in_array($preference, $names, true)
-            && !in_array($preference, $customPreferences, true)
-        ) {
-            throw new Exception('Not supported preference name: ' . $preference);
+        $preference = StaticContainer::get(UserPreferencesProvider::class)->getPreference($preferenceName);
+        if ($preference === null) {
+            throw new BadRequestException('Not supported preference name: ' . $preferenceName);
         }
+
+        return $preference;
+    }
+
+    /**
+     * @return mixed The stored value, or false when none is stored or it does not match the preference's type.
+     */
+    private function getPreferenceValue(string $userLogin, string $preferenceName)
+    {
+        $preference = $this->getSupportedPreference($preferenceName);
+        $value = $this->getUserSettingsAccessManager()->get('UsersManager', $userLogin, $preferenceName, false);
+
+        if ($value !== false && !$preference->isValidValue($value)) {
+            return false;
+        }
+
+        return $value;
     }
 
     /**
      * @return mixed
      */
-    private function getPreferenceValue(string $userLogin, string $preferenceName)
-    {
-        $this->assertPreferenceNameIsSupported($preferenceName);
-        return $this->getUserSettingsAccessManager()->get('UsersManager', $userLogin, $preferenceName, false);
-    }
-
-    /**
-     * @return int|string|false
-     */
     private function getDefaultUserPreference(string $preferenceName, string $login)
     {
-        switch ($preferenceName) {
-            case self::PREFERENCE_THEME_MODE:
-                return self::PREFERENCE_DEFAULT_THEME_MODE;
-            case self::PREFERENCE_DEFAULT_REPORT:
-                $viewableSiteIds = \Piwik\Plugins\SitesManager\API::getInstance()->getSitesIdWithAtLeastViewAccess($login);
-                if (!empty($viewableSiteIds)) {
-                    return reset($viewableSiteIds);
-                }
-                return false;
-            case self::PREFERENCE_DEFAULT_REPORT_DATE:
-                return GeneralConfig::getStringConfigValue('default_day', '');
-            default:
-                return false;
-        }
+        return $this->getSupportedPreference($preferenceName)->getDefaultValue($login);
     }
 
     private function getUserSettingsAccessManager(): UserScopedSettingsAccessManager

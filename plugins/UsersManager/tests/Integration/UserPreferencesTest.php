@@ -10,10 +10,12 @@
 namespace Piwik\Plugins\UsersManager\tests\Integration;
 
 use Piwik\Config;
+use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugins\UsersManager\UserPreferences;
 use Piwik\Plugins\UsersManager\API as APIUsersManager;
 use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
+use Piwik\Settings\Storage\UserScopedSettingsAccessManager;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -102,7 +104,13 @@ class UserPreferencesTest extends IntegrationTestCase
         $this->setDefaultReport(1);
 
         SitesManagerAPI::getInstance()->deleteSite(1);
-        $this->setDefaultReport(1);
+        // stored directly, as the preference no longer accepts a deleted site
+        StaticContainer::get(UserScopedSettingsAccessManager::class)->set(
+            'UsersManager',
+            Piwik::getCurrentUserLogin(),
+            APIUsersManager::PREFERENCE_DEFAULT_REPORT,
+            1
+        );
 
         $this->assertFalse($this->userPreferences->getDefaultReport());
     }
