@@ -85,15 +85,19 @@ class HomepageAnalyzerCrawlTest extends IntegrationTestCase
 
         $this->assertNull($analyzer->analyzeUrl('http://example.com/no-status'));
         $this->assertSame('The homepage returned no valid HTTP status.', $analyzer->getLastFailureReason());
+        $this->assertSame('http_error', $analyzer->getLastFailureCode());
         $this->assertNull($analyzer->analyzeUrl('http://example.com/no-response'));
         $this->assertSame('The homepage request returned no response.', $analyzer->getLastFailureReason());
+        $this->assertSame('transport_error', $analyzer->getLastFailureCode());
         $this->assertNull($analyzer->analyzeUrl('ftp://example.com'));
         $this->assertSame('The homepage URL is invalid or does not use HTTP(S).', $analyzer->getLastFailureReason());
+        $this->assertSame('invalid_url', $analyzer->getLastFailureCode());
 
         $analysis = $analyzer->analyze($this->idSite);
         $this->assertNotNull($analysis);
         $this->assertSame(1, $analysis['crawl']['blockedPages']);
         $this->assertNull($analyzer->getLastFailureReason());
+        $this->assertNull($analyzer->getLastFailureCode());
     }
 
     public function testCrawlRewritesLinksToTheSameOriginPageTheyRedirectTo()
