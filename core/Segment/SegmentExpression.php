@@ -67,6 +67,21 @@ class SegmentExpression
         $this->tree = $this->parseTree();
     }
 
+    /**
+     * Creates an expression from sub-expressions that are already parsed and cleaned up.
+     *
+     * @param array $parsedSubExpressions AND groups of OR operands
+     * @internal
+     */
+    public static function fromParsedSubExpressions(array $parsedSubExpressions): self
+    {
+        $expression = new self('');
+        $expression->tree = $parsedSubExpressions;
+        $expression->parsedSubExpressions = $parsedSubExpressions;
+
+        return $expression;
+    }
+
     public function getSegmentDefinition()
     {
         return $this->string;
