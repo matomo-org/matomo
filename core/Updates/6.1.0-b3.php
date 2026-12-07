@@ -105,12 +105,23 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         // the segments core:archive also archives for every site, set in the config or by a plugin, but not those
-        // SegmentEditor adds back from the saved segments, so these keep the start date of their backfill
+        // SegmentEditor adds back from the saved segments, so these keep the start date of their backfill. A plugin
+        // adding the same definition as a saved segment cannot be told apart from SegmentEditor, as the event merges them.
         $configDefinitions = Config::getInstance()->Segments['Segments'] ?? [];
         $savedDefinitions = array_map('urldecode', array_column(array_filter($segments, function (array $segment) use ($segmentArchiving) {
             return empty($segment['enable_only_idsite']) && $segmentArchiving->isAutoArchivingEnabledFor($segment);
         }), 'definition'));
-        foreach (SettingsPiwik::getKnownSegmentsToArchive() as $definition) {
+        try {
+            $knownDefinitions = SettingsPiwik::getKnownSegmentsToArchive();
+        } catch (\Throwable $e) {
+            // eg. a plugin whose own update is still pending
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'The segments to archive for every site could not be read, only the saved segments are rearchived: {exception}',
+                ['exception' => $e->getMessage()]
+            );
+            $knownDefinitions = $configDefinitions;
+        }
+        foreach ($knownDefinitions as $definition) {
             $isSaved = in_array(urldecode($definition), $savedDefinitions, true);
             if ($isSaved && !in_array($definition, $configDefinitions, true)) {
                 continue;
@@ -365,7 +376,7 @@ class Updates_6_1_0_b3 extends Updates
     private function getAllIdSites(): array
     {
         if ($this->allIdSites === null) {
-            $this->allIdSites = array_map('intval', array_column(Db::fetchAll(sprintf('SELECT idsite FROM `%s`', Common::prefixTable('site'))), 'idsite'));
+            $this->allIdSites = array_map('intval', array_column(Db::fetchAll(sprintf('SELECT idsite FROM `%s` ORDER BY idsite', Common::prefixTable('site'))), 'idsite'));
         }
 
         return $this->allIdSites;
