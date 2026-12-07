@@ -273,22 +273,36 @@ class Updates_6_1_0_b3 extends Updates
         return [$definitions, null];
     }
 
-    /**
-     * The first place in a plugin the exception went through, eg. the plugin running a query that the database
-     * refused, so the failures of two plugins are told apart; else where it was thrown.
-     */
     private function getThrownAt(\Throwable $exception): string
     {
-        $where = $exception->getFile() . ':' . $exception->getLine();
-        $frames = array_merge([['file' => $exception->getFile(), 'line' => $exception->getLine()]], $exception->getTrace());
+        return $this->getThrownAtFromFrames(
+            get_class($exception),
+            array_merge([['file' => $exception->getFile(), 'line' => $exception->getLine()]], $exception->getTrace())
+        );
+    }
+
+    /**
+     * The listener the exception went through, ie. the outermost frame in a Matomo plugin before the update posted
+     * the event, so the failures of two plugins, eg. both refused by the database, are told apart; else where it was thrown.
+     *
+     * @param array<array{file?: string, line?: int}> $frames from where it was thrown outwards
+     */
+    private function getThrownAtFromFrames(string $class, array $frames): string
+    {
+        $pluginsDir = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
+        $where = ($frames[0]['file'] ?? '') . ':' . ($frames[0]['line'] ?? 0);
         foreach ($frames as $frame) {
-            if (isset($frame['file']) && str_contains($frame['file'], DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR)) {
-                $where = $frame['file'] . ':' . ($frame['line'] ?? 0);
+            $file = $frame['file'] ?? '';
+            // the update posted the event here, the outer frames are its callers, eg. CoreUpdater
+            if ($file === __FILE__) {
                 break;
+            }
+            if (str_starts_with($file, $pluginsDir)) {
+                $where = $file . ':' . ($frame['line'] ?? 0);
             }
         }
 
-        return get_class($exception) . ' in ' . $where;
+        return $class . ' in ' . $where;
     }
 
     /**
