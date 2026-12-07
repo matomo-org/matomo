@@ -318,6 +318,62 @@ class Updates610b3Test extends IntegrationTestCase
         );
     }
 
+    public function testASegmentAPluginAddsForASiteIsRearchivedOnceWhenSavedForEverySite(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 0);
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 2) {
+                $segments[] = 'continentCode!=eur';
+            }
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+    }
+
+    public function testASegmentAPluginAddsForASiteAndSavedNotAutoArchivedIsRearchived(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 2, 0, $autoArchive = 0);
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 2) {
+                $segments[] = 'continentCode!=eur';
+            }
+        });
+
+        $update = new Updates_6_1_0_b3();
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment=$notEurope"],
+            array_map('strval', $update->getMigrations(new Updater()))
+        );
+
+        $update->doUpdate(new Updater());
+
+        // core:archive archives the copy of the plugin, so it is rearchived, not only invalidated
+        self::assertSame([[2]], array_column($this->getReArchiveEntries(), 'idSites'));
+    }
+
+    public function testThePluginsFailingForSomeSitesAreLoggedOnce(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            $segments[] = 'continentCode!=oce';
+            throw new \Exception('pending update');
+        });
+
+        self::assertSame(
+            [
+                "./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=oce'",
+                "./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment='continentCode!=oce'",
+            ],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+        self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
+        self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
+            return $record['context'] === ['idSites' => '1,2', 'exception' => 'pending update'];
+        }, LogLevel::WARNING));
+    }
+
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {
