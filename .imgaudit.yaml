@@ -1,0 +1,10 @@
+# Advisory-only configuration for the imgaudit GitHub Action.
+# Findings are reported as annotations and never fail the workflow.
+fail-on: none
+
+# Matomo publishes its own container image as `matomo` on Docker Hub.
+# Do not audit references to the project's own published image.
+ignore-images:
+  - matomo
+  - 'matomo:*'
+  - 'docker.io/library/matomo*'
