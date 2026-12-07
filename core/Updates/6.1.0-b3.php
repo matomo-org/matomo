@@ -282,15 +282,16 @@ class Updates_6_1_0_b3 extends Updates
     }
 
     /**
-     * The listener the exception went through, ie. the outermost frame in a Matomo plugin before the update posted
-     * the event, so the failures of two plugins, eg. both refused by the database, are told apart; else where it was thrown.
+     * Where the exception was thrown, and the listener it went through, ie. the outermost frame in a Matomo plugin
+     * before the update posted the event, so the failures of two plugins, eg. both refused by the database, are told apart.
      *
      * @param array<array{file?: string, line?: int}> $frames from where it was thrown outwards
      */
     private function getThrownAtFromFrames(string $class, array $frames): string
     {
         $pluginsDir = realpath(PIWIK_INCLUDE_PATH) . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR;
-        $where = ($frames[0]['file'] ?? '') . ':' . ($frames[0]['line'] ?? 0);
+        $thrownAt = ($frames[0]['file'] ?? '') . ':' . ($frames[0]['line'] ?? 0);
+        $where = $thrownAt;
         foreach ($frames as $frame) {
             $file = $frame['file'] ?? '';
             // the update posted the event here, the outer frames are its callers, eg. CoreUpdater
@@ -302,7 +303,7 @@ class Updates_6_1_0_b3 extends Updates
             }
         }
 
-        return $class . ' in ' . $where;
+        return $class . ' in ' . $where . ($where === $thrownAt ? '' : ', thrown at ' . $thrownAt);
     }
 
     /**
