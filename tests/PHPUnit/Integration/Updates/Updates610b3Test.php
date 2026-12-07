@@ -374,6 +374,26 @@ class Updates610b3Test extends IntegrationTestCase
         }, LogLevel::WARNING));
     }
 
+    public function testThePluginSegmentsOfOtherSitesAreRearchivedWhenAPluginReplacesTheListOfASite(): void
+    {
+        Piwik::addAction('Segments.getKnownSegmentsToArchiveForSite', function (&$segments, $idSite) {
+            if ($idSite == 2) {
+                $segments = null;
+            } else {
+                $segments[] = 'continentCode!=eur';
+            }
+        });
+
+        self::assertSame(
+            ["./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=eur'"],
+            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+        );
+        self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
+            return str_contains($record['message'], 'A plugin replaced the segments to archive for sites')
+                && $record['context'] === ['idSites' => '2'];
+        }, LogLevel::WARNING));
+    }
+
     public function testASegmentAPluginAddsThatIsNotAStringIsSkipped(): void
     {
         Piwik::addAction('Segments.getKnownSegmentsToArchiveAllSites', function (&$segments) {

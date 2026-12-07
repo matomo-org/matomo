@@ -113,15 +113,15 @@ class Updates_6_1_0_b3 extends Updates
         // the segments core:archive also archives for a single site, added by a plugin
         $plugins = $this->getPluginsButSegmentEditor();
         if (!empty($plugins)) {
-            $failedIdSites = [];
-            $failure = '';
+            $failedIdSitesByError = [];
+            $replacedIdSites = [];
             foreach ($allIdSites as $idSite) {
                 [$definitions, $error] = $this->addSegmentsOfPlugins('Segments.getKnownSegmentsToArchiveForSite', [], $plugins, $idSite);
-                if ($error !== null || !is_array($definitions)) {
-                    $failedIdSites[] = $idSite;
-                    $failure = $error ?? 'a plugin replaced the list';
+                if ($error !== null) {
+                    $failedIdSitesByError[$error][] = $idSite;
                 }
                 if (!is_array($definitions)) {
+                    $replacedIdSites[] = $idSite;
                     continue;
                 }
 
@@ -132,11 +132,17 @@ class Updates_6_1_0_b3 extends Updates
                 }
             }
 
-            // logged once, as a failing plugin usually fails for every site
-            if (!empty($failedIdSites)) {
+            // logged once per cause, as a failing plugin usually fails for every site
+            foreach ($failedIdSitesByError as $error => $idSites) {
                 StaticContainer::get(LoggerInterface::class)->warning(
                     'The segments to archive for sites {idSites} could not all be read from the plugins, those read are still rearchived: {exception}',
-                    ['idSites' => implode(',', $failedIdSites), 'exception' => $failure]
+                    ['idSites' => implode(',', $idSites), 'exception' => $error]
+                );
+            }
+            if (!empty($replacedIdSites)) {
+                StaticContainer::get(LoggerInterface::class)->warning(
+                    'A plugin replaced the segments to archive for sites {idSites}, none of the plugins is rearchived for them, and core:archive may fail until that plugin is fixed',
+                    ['idSites' => implode(',', $replacedIdSites)]
                 );
             }
         }
