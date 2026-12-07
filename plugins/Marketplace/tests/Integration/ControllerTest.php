@@ -175,9 +175,9 @@ class ControllerTest extends IntegrationTestCase
         }
     }
 
-    public function testSearchPluginsShowsARequestStoredOnlyInTheOptionBeforeTheUpdate()
+    public function testSearchPluginsShowsTheRequestsOfTheUserBeforeTheUpdate()
     {
-        [$requested, $notRequested] = array_column($this->searchPlugins(), 'name');
+        [$requested, $notRequested, $requestedEarlier] = array_column($this->searchPlugins(), 'name');
 
         // made by another user: until the history table exists, a pending request blocks every user
         Option::set('Marketplace.PluginTrialRequest.' . $requested, json_encode([
@@ -187,6 +187,9 @@ class ControllerTest extends IntegrationTestCase
 
         // before the 6.1.0-b3 update neither the decisions nor this user's requests can be read
         $preUpdateHistory = new class extends RequestHistory {
+            /** @var string */
+            public $requestedEarlier;
+
             public function getRequestsOfLogin(string $login): array
             {
                 return [];
@@ -201,7 +204,13 @@ class ControllerTest extends IntegrationTestCase
             {
                 return null;
             }
+
+            public function getRequestedPlugins(string $login): ?array
+            {
+                return [$this->requestedEarlier];
+            }
         };
+        $preUpdateHistory->requestedEarlier = $requestedEarlier;
         $container = StaticContainer::getContainer();
         $originalHistory = $container->get(RequestHistory::class);
         $originalAccess = $container->get(Access::class);
@@ -223,6 +232,8 @@ class ControllerTest extends IntegrationTestCase
         self::assertSame('pending', $cards[$requested]['requestStatus']);
         self::assertSame(RequestHistory::REQUEST_TYPE_TRIAL, $cards[$requested]['requestType']);
         self::assertNull($cards[$notRequested]['requestStatus']);
+        // its option is gone once decided, and a second request would be refused
+        self::assertSame('pending', $cards[$requestedEarlier]['requestStatus']);
     }
 
     public function testSearchPluginsKeepsTheFieldsTheModalNeedsWhenItsOwnRequestFails()

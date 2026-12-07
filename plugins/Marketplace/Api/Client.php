@@ -363,10 +363,7 @@ class Client
             }
 
             // the Marketplace's answer about a plugin it does not list is cached, as only the info it returns is
-            $notListedCacheId = $this->getCacheKey(
-                sprintf('plugins/%s/info', $name),
-                Http::buildQuery($this->withEnvironmentParams([]))
-            ) . '.notListed';
+            $notListedCacheId = $this->getFetchCacheKey(sprintf('plugins/%s/info', $name), []) . '.notListed';
             if ($this->cache->contains($notListedCacheId)) {
                 continue;
             }
@@ -598,9 +595,9 @@ class Client
      */
     private function fetch($action, $params, bool $forceRefresh = false, bool $cachedOnly = false)
     {
+        $cacheId = $this->getFetchCacheKey($action, $params);
         $params = $this->withEnvironmentParams($params);
         $isWarmedList = $this->isWarmedList($action, $params);
-        $cacheId = $this->getCacheKey($action, Http::buildQuery($params), $isWarmedList);
 
         $cached = $forceRefresh ? false : $this->cache->fetch($cacheId);
 
@@ -856,6 +853,18 @@ class Client
         }
 
         return $cacheIds;
+    }
+
+    /**
+     * The key fetch() caches the action's response under
+     *
+     * @param array<string, mixed> $params as passed to fetch()
+     */
+    private function getFetchCacheKey(string $action, array $params): string
+    {
+        $params = $this->withEnvironmentParams($params);
+
+        return $this->getCacheKey($action, Http::buildQuery($params), $this->isWarmedList($action, $params));
     }
 
     private function getCacheKey($action, $query, bool $isWarmedList = false)

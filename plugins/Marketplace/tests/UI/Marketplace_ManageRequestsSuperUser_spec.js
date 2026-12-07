@@ -12,6 +12,10 @@ const path = require('../../../../tests/lib/screenshot-testing/support/path');
 
 describe('Marketplace_ManageRequestsSuperUser', function () {
   this.fixture = "Piwik\\Plugins\\Marketplace\\tests\\Fixtures\\SimpleFixtureTrackFewVisits";
+  // requests and decisions are rows no reset can clear, and sibling specs on persisted data would show them
+  this.optionsOverride = {
+    'persist-fixture-data': false,
+  };
 
   const manageRequestsUrl = '?module=Marketplace&action=manageRequests&idSite=1&period=day&date=yesterday';
   const requests = [
@@ -79,14 +83,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     delete testEnvironment.mockMarketplacePluginUpdate;
     delete testEnvironment.consumer;
     delete testEnvironment.mockMarketplaceApiService;
-
-    // the requests leave PaidPlugin1 requested, which sibling specs sharing this fixture's data would show
-    testEnvironment.optionsOverride = testEnvironment.optionsOverride || {};
-    testEnvironment.optionsOverride['Marketplace.PluginTrialRequest.PaidPlugin1'] = '[]';
     testEnvironment.save();
-
-    // optionsOverride is applied during proxy bootstrap; trigger one request
-    await page.goto('?module=API&method=API.getMatomoVersion&format=json');
   });
 
   it('should list Manage Requests under Plugins for super users', async function () {
@@ -139,6 +136,12 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
       // earlier 1350px width after a resize, which leaves the table too wide to stack
       await page.goto(manageRequestsUrl);
       await page.waitForSelector('.manageRequestsSuperUser__row', { visible: true });
+      // the layout can settle after the row shows; on a timeout the assertions below say what was found
+      await page.waitForFunction(
+        () => getComputedStyle(document.querySelector('.manageRequestsSuperUser__actionList'))
+          .flexDirection === 'column-reverse',
+        { timeout: 5000 },
+      ).catch(() => {});
       const layout = await page.evaluate(() => {
         const scroll = document.querySelector('.manageRequestsSuperUser__tableScroll');
         return {
@@ -238,7 +241,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
 
     await page.waitForSelector('.notification-success', { visible: true });
     const notification = await page.evaluate(() => document.querySelector('.notification-success').textContent);
-    expect(notification).to.contain(`${freePluginName} installed. 1 user notified by email.`);
+    expect(notification).to.contain(`${freePluginName} installed. 1 user notified.`);
 
     await page.waitForSelector('.manageRequestsSuperUser__empty', { visible: true });
 

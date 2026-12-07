@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Marketplace\PluginTrial;
 use Piwik\Common;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Piwik;
 use Piwik\Updater\Migration;
 
 /**
@@ -60,6 +61,11 @@ class RequestHistory
             if (!Db::get()->isErrNo($e, Migration\Db::ERROR_CODE_UNKNOWN_COLUMN)) {
                 throw $e;
             }
+        }
+
+        // before the update there is nowhere to keep it, and a request stored without it would become a trial request
+        if ($requestType !== self::REQUEST_TYPE_TRIAL || trim((string) $message) !== '') {
+            throw new \Exception(Piwik::translate('Marketplace_PluginRequestNeedsUpdate'));
         }
 
         // until the 6.1.0-b3 update adds the columns, a request is stored as every request was before
@@ -345,13 +351,24 @@ class RequestHistory
      */
     public function hasRequested(string $pluginName, string $login): ?bool
     {
+        $requestedPlugins = $this->getRequestedPlugins($login);
+
+        return $requestedPlugins === null ? null : in_array($pluginName, $requestedPlugins, true);
+    }
+
+    /**
+     * Returns the names of the plugins the login has ever requested, or null while the 6.0.0-b6 update has not yet
+     * created the table. Unlike getRequestsOfLogin(), this can be read before the 6.1.0-b3 update.
+     *
+     * @return string[]|null
+     */
+    public function getRequestedPlugins(string $login): ?array
+    {
         if (!array_key_exists($login, $this->requestedPluginsByLogin)) {
             $this->requestedPluginsByLogin[$login] = $this->fetchRequestedPlugins($login);
         }
 
-        $requestedPlugins = $this->requestedPluginsByLogin[$login];
-
-        return $requestedPlugins === null ? null : in_array($pluginName, $requestedPlugins, true);
+        return $this->requestedPluginsByLogin[$login];
     }
 
     /**
@@ -377,7 +394,7 @@ class RequestHistory
     }
 
     /**
-     * Keeps the requests and decisions so they still count, but forgets who made them and what the requester wrote.
+     * Keeps the requests and decisions so they still count, but forgets who made them and what they wrote.
      */
     public function anonymizeLogin(string $login): void
     {
@@ -392,7 +409,7 @@ class RequestHistory
             $this->write('UPDATE ' . $this->getTable() . ' SET login = NULL WHERE login = ?', [$login]);
         }
 
-        $this->write('UPDATE ' . Common::prefixTable(self::DECISION_TABLE_NAME) . ' SET decided_by = NULL WHERE decided_by = ?', [$login]);
+        $this->write('UPDATE ' . Common::prefixTable(self::DECISION_TABLE_NAME) . ' SET decided_by = NULL, note = NULL WHERE decided_by = ?', [$login]);
     }
 
     /**

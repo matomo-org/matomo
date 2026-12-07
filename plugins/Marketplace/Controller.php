@@ -281,11 +281,16 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $requests;
         }
 
-        // until the 6.1.0-b3 update the history cannot be read, and a request is only in the plugin's option
+        // until the 6.1.0-b3 update the history cannot be read with its decisions: a pending request is in the plugin's
+        // option, and an earlier one only in the history's plugin names, as a trial, the only type there was
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {
             if ($storage->wasRequestedByCurrentUser()) {
                 $requests[$pluginName] = ['request_type' => $storage->getRequestType(), 'decision' => null];
             }
+        }
+
+        foreach ($history->getRequestedPlugins(Piwik::getCurrentUserLogin()) ?? [] as $pluginName) {
+            $requests[$pluginName] ??= ['request_type' => RequestHistory::REQUEST_TYPE_TRIAL, 'decision' => null];
         }
 
         return $requests;

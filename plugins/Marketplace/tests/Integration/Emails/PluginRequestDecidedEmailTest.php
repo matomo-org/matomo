@@ -52,7 +52,7 @@ class PluginRequestDecidedEmailTest extends IntegrationTestCase
         self::assertStringContainsString('The superuser added this message:', $body);
         self::assertStringContainsString('Not this year &lt;b&gt;sorry&lt;/b&gt;<br />', $body);
         self::assertStringContainsString('index.php?module=UsersManager&action=userSettings', html_entity_decode($body));
-        self::assertStringContainsString('>Unsubscribe</a> from emails about your plugin requests in your personal settings.', $body);
+        self::assertStringContainsString('To stop emails about your plugin requests, turn them off in your personal settings: <a', $body);
     }
 
     public function testADeclinedRequestWithoutANoteShowsNoMessage(): void

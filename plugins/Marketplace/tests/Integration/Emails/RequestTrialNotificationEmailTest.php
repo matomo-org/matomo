@@ -76,7 +76,8 @@ class RequestTrialNotificationEmailTest extends IntegrationTestCase
 
         self::assertStringContainsString('index.php?module=Marketplace&action=manageRequests">your Matomo instance</a>', $body);
         self::assertStringContainsString('Find the Premium Plugin plugin on the Pending tab', $body);
-        self::assertStringContainsString('Click on "Start 30-day trial"', $body);
+        self::assertStringContainsString('Start a trial or buy the plugin from its row', $body);
+        self::assertStringContainsString('Install and activate the plugin from the Marketplace, which approves the request', $body);
         self::assertStringNotContainsString('Go to the Marketplace', $body);
     }
 

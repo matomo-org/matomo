@@ -10,6 +10,7 @@
 namespace Piwik\Plugins\Marketplace\tests\Integration\PluginTrial;
 
 use Piwik\Common;
+use Piwik\Config\GeneralConfig;
 use Piwik\Db;
 use Piwik\Piwik;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
@@ -158,7 +159,18 @@ class DecisionTest extends IntegrationTestCase
         self::assertSame(['declined'], array_column($this->getStoredDecisions(), 'decision'));
     }
 
-    public function testDeletingUsersKeepsTheDecisionsCountsWithoutTheirLogins(): void
+    public function testActivatingAPluginWhileRequestsAreTurnedOffApprovesItsRequestsWithoutAnnouncingIt(): void
+    {
+        $this->requestAs('alice', 'PremiumPlugin');
+        GeneralConfig::setConfigValue('plugin_trial_request_expiration_in_days', -1);
+
+        Piwik::postEvent('PluginManager.pluginActivated', ['PremiumPlugin']);
+
+        self::assertSame(['approved'], array_column($this->getStoredDecisions(), 'decision'));
+        self::assertSame([], $this->postedEvents);
+    }
+
+    public function testDeletingUsersKeepsTheDecisionsCountsWithoutTheirLoginsOrNotes(): void
     {
         UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
         UsersManagerAPI::getInstance()->addUser('admin2', 'secret-password-2', 'admin2@example.com');
@@ -166,7 +178,7 @@ class DecisionTest extends IntegrationTestCase
 
         $this->requestAs('alice', 'PremiumPlugin');
         $this->setSuperUser('admin2');
-        (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+        (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED, 'Not this year');
 
         $this->setSuperUser();
         UsersManagerAPI::getInstance()->deleteUser('alice');
@@ -174,6 +186,7 @@ class DecisionTest extends IntegrationTestCase
 
         self::assertNull($this->getStoredRequests()[0]['login']);
         self::assertNull($this->getStoredDecisions()[0]['decided_by']);
+        self::assertNull($this->getStoredDecisions()[0]['note']);
         self::assertSame(1, (int) $this->getStoredDecisions()[0]['num_requests']);
     }
 

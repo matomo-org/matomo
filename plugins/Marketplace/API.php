@@ -171,6 +171,9 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
+     * Asks the super users to start a trial of a paid plugin.
+     *
+     * @param string $message an optional note for the super users, at most 1000 characters once trimmed
      * @unsanitized
      * @internal
      */
@@ -205,6 +208,7 @@ class API extends \Piwik\Plugin\API
     /**
      * Asks the super users to install a free plugin.
      *
+     * @param string $message an optional note for the super users, at most 1000 characters once trimmed
      * @unsanitized
      * @internal
      */
@@ -214,11 +218,11 @@ class API extends \Piwik\Plugin\API
         $this->checkPluginRequestsActive();
 
         if (Piwik::hasUserSuperUserAccess()) {
-            throw new BadRequestException('Cannot request install as a super user');
+            throw new BadRequestException(Piwik::translate('Marketplace_SuperUserCannotRequestInstall'));
         }
 
         if (!CorePluginsAdmin::isPluginsAdminEnabled()) {
-            throw new BadRequestException('Plugins cannot be installed on this Matomo, so cannot be requested');
+            throw new BadRequestException(Piwik::translate('Marketplace_PluginInstallsDisabledCannotRequest'));
         }
 
         $message = $this->checkNote($message);
@@ -226,16 +230,16 @@ class API extends \Piwik\Plugin\API
         $pluginInfo = $this->getRequestablePluginInfo($pluginName, true);
 
         if (empty($pluginInfo['isFree'])) {
-            throw new BadRequestException('Only free plugins can be requested for install: ' . $pluginInfo['name']);
+            throw new BadRequestException(Piwik::translate('Marketplace_OnlyFreePluginsCanBeRequestedForInstall', $pluginInfo['name']));
         }
 
         if ($this->pluginManager->isPluginInstalled($pluginInfo['name'], true)) {
-            throw new BadRequestException('The plugin is already installed: ' . $pluginInfo['name']);
+            throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginAlreadyInstalled', $pluginInfo['name']));
         }
 
         // a Super User is shown such a plugin as "Cannot install", so could not approve the request
         if (!MarketplacePlugins::canBeInstalledFromMarketplace($pluginInfo)) {
-            throw new BadRequestException('The plugin cannot be installed on this Matomo, so cannot be requested: ' . $pluginInfo['name']);
+            throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $pluginInfo['name']));
         }
 
         $this->checkNotRequestedByCurrentUser($pluginInfo['name']);
@@ -253,6 +257,7 @@ class API extends \Piwik\Plugin\API
     /**
      * Declines all pending requests for a plugin.
      *
+     * @param string $note an optional message shown to the requesters, at most 1000 characters once trimmed
      * @unsanitized
      * @internal
      * @return int the number of requests declined

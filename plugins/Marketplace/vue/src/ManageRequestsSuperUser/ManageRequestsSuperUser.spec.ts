@@ -404,11 +404,12 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(sizers.every((sizer) => sizer.attributes('aria-hidden') === 'true')).toBe(true);
     });
 
-    it('offers only a decline for a free plugin', () => {
+    it('offers Approve & Install and a decline, but no trial, for a free plugin', () => {
       const wrapper = mountPage([makePending({ isFree: true, priceFrom: null })]);
 
       expect(cells(wrapper, 'Funnels')[3]).toBe('Marketplace_Free');
       expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').exists()).toBe(false);
+      expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__approveAndInstall').exists()).toBe(true);
       expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__decline').exists()).toBe(true);
     });
 
@@ -644,6 +645,18 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
       expect(ajaxPost).toHaveBeenCalledTimes(1);
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
+    });
+
+    it('declines once when Decline is clicked again while the dialog closes', async () => {
+      ajaxPost.mockReturnValue(new Promise(() => undefined));
+      const wrapper = mountPage();
+
+      const decline = await openDeclineDialog(wrapper, 'Funnels');
+      decline();
+      decline();
+      await flushPromises();
+
+      expect(ajaxPost).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the actions of each declining row disabled until its own decline is done', async () => {

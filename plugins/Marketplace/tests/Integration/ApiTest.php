@@ -454,7 +454,7 @@ class ApiTest extends IntegrationTestCase
     public function testRequestInstallRequiresRegularUserAccessIfSuperUser(): void
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot request install as a super user');
+        $this->expectExceptionMessage('Marketplace_SuperUserCannotRequestInstall');
         $this->expectExceptionCode(400);
 
         $this->api->requestInstall('Barometer');
@@ -476,7 +476,7 @@ class ApiTest extends IntegrationTestCase
         $this->returnPluginInfo('PaidPlugin1');
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Only free plugins can be requested for install');
+        $this->expectExceptionMessage('Marketplace_OnlyFreePluginsCanBeRequestedForInstall');
         $this->expectExceptionCode(400);
 
         $this->api->requestInstall('PaidPlugin1');
@@ -495,7 +495,7 @@ class ApiTest extends IntegrationTestCase
         });
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('The plugin is already installed: Marketplace');
+        $this->expectExceptionMessage('Marketplace_RequestedPluginAlreadyInstalled');
         $this->expectExceptionCode(400);
 
         $this->api->requestInstall('Marketplace');
@@ -520,7 +520,7 @@ class ApiTest extends IntegrationTestCase
             $this->api->requestInstall('Barometer');
             self::fail('A plugin no Super User could install was requested');
         } catch (Exception $e) {
-            self::assertStringContainsString('The plugin cannot be installed on this Matomo, so cannot be requested', $e->getMessage());
+            self::assertSame('Marketplace_RequestedPluginCannotBeInstalled', $e->getMessage());
             self::assertSame(400, $e->getCode());
         }
 
@@ -551,7 +551,7 @@ class ApiTest extends IntegrationTestCase
         $this->setUser();
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Plugins cannot be installed on this Matomo');
+        $this->expectExceptionMessage('Marketplace_PluginInstallsDisabledCannotRequest');
         $this->expectExceptionCode(400);
 
         $this->api->requestInstall('Barometer');
@@ -572,7 +572,7 @@ class ApiTest extends IntegrationTestCase
             $this->api->requestInstall('Barometer');
             self::fail('A plugin was requested where no Super User could install it');
         } catch (Exception $e) {
-            self::assertStringContainsString('The plugin cannot be installed on this Matomo, so cannot be requested', $e->getMessage());
+            self::assertSame('Marketplace_RequestedPluginCannotBeInstalled', $e->getMessage());
             self::assertSame(400, $e->getCode());
         }
 

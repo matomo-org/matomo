@@ -9,6 +9,10 @@
 
 describe('Marketplace_ManageRequests', function () {
   this.fixture = "Piwik\\Plugins\\Marketplace\\tests\\Fixtures\\SimpleFixtureTrackFewVisits";
+  // requests and decisions are rows no reset can clear, and sibling specs on persisted data would show them
+  this.optionsOverride = {
+    'persist-fixture-data': false,
+  };
 
   // the mock's paid plugins sort below the landing view's single row per section
   const pluginsUrl = '?module=Marketplace&action=overview&idSite=1&period=day&date=yesterday#?query='
@@ -27,19 +31,12 @@ describe('Marketplace_ManageRequests', function () {
     testEnvironment.save();
   });
 
-  after(async function () {
+  after(function () {
     delete testEnvironment.consumer;
     delete testEnvironment.fakeIdentity;
     delete testEnvironment.idSitesViewAccess;
     delete testEnvironment.mockMarketplaceApiService;
-
-    // the request leaves PaidPlugin1 pending, which sibling specs sharing this fixture's data would show
-    testEnvironment.optionsOverride = testEnvironment.optionsOverride || {};
-    testEnvironment.optionsOverride['Marketplace.PluginTrialRequest.PaidPlugin1'] = '[]';
     testEnvironment.save();
-
-    // optionsOverride is applied during proxy bootstrap; trigger one request
-    await page.goto('?module=API&method=API.getMatomoVersion&format=json');
   });
 
   it('should list Manage Requests under Personal', async function () {

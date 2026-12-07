@@ -13,6 +13,7 @@ use Exception;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
+use Piwik\Http\BadRequestException;
 use Piwik\Log\LoggerInterface;
 use Piwik\Option;
 use Piwik\Piwik;
@@ -200,7 +201,7 @@ class Storage
         $this->writeWithHistory(function (RequestHistory $history) use ($decision, $note, $requirePending, &$decided) {
             $decided = $this->decidePendingRequests($history, $decision, Piwik::getCurrentUserLogin(), $note);
             if ($decided === null && $requirePending) {
-                throw new Exception(Piwik::translate('Marketplace_PluginRequestAlreadyDecided'));
+                throw new BadRequestException(Piwik::translate('Marketplace_PluginRequestAlreadyDecided'));
             }
 
             $this->clearStorage();

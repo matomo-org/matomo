@@ -128,6 +128,47 @@ class RequestHistoryTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * @dataProvider getRequestsThePreUpdateTableCannotHold
+     */
+    public function testRefusesARequestThePreUpdateTableCannotHold(string $requestType, ?string $message): void
+    {
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            try {
+                $this->history->add('PremiumPlugin', 'alice', time(), $requestType, $message);
+                self::fail('The request was stored');
+            } catch (\Exception $e) {
+                self::assertSame('Marketplace_PluginRequestNeedsUpdate', $e->getMessage());
+            }
+
+            self::assertSame(0, (int) Db::fetchOne('SELECT COUNT(*) FROM ' . $table));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
+    }
+
+    public function getRequestsThePreUpdateTableCannotHold(): iterable
+    {
+        yield 'install request' => [RequestHistory::REQUEST_TYPE_INSTALL, null];
+        yield 'trial request with a note' => [RequestHistory::REQUEST_TYPE_TRIAL, 'We need it'];
+    }
+
+    public function testStoresATrialRequestWithoutANoteBeforeTheUpdate(): void
+    {
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            self::assertTrue($this->history->add('PremiumPlugin', 'alice', time(), RequestHistory::REQUEST_TYPE_TRIAL, ''));
+            self::assertSame(['alice'], array_column(Db::fetchAll('SELECT login FROM ' . $table), 'login'));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
+    }
+
     public function testLoginsAreMatchedWhateverTheirCase(): void
     {
         Fixture::createSuperUser();

@@ -40,7 +40,6 @@ class Marketplace extends \Piwik\Plugin
             'CoreUpdater.update.end' => 'warmCacheAfterUpdate',
             'Controller.CoreHome.markNotificationAsRead' => 'dismissPluginTrialNotification',
             'Request.dispatch' => 'createPluginTrialNotification',
-            'PluginManager.pluginInstalled' => 'removePluginTrialRequest',
             'PluginManager.pluginActivated' => 'removePluginTrialRequest',
             'UsersManager.deleteUser' => 'anonymizePluginTrialRequests',
             'Widget.filterWidgets' => 'filterWidgets',

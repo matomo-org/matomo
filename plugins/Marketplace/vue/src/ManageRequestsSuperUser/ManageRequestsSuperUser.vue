@@ -829,7 +829,8 @@ export default defineComponent({
         dialog,
         {
           validation: () => {
-            if (this.isDeclineNoteTooLong) {
+            // a second click while the dialog closes would decline twice
+            if (this.isDeclineNoteTooLong || this.isBusy(plugin)) {
               return;
             }
 
