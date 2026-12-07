@@ -444,6 +444,25 @@ class ControllerTest extends IntegrationTestCase
         $this->assertSame('', $mailConfig['oauth_private_key_password']);
     }
 
+    public function testSetMailSettingsKeepsTheTrustedTokenHostsFromTheConfigFile(): void
+    {
+        $this->setStoredOAuthSettings();
+        Config::getInstance()->mail = [
+            'oauth_trusted_token_hosts' => ['login.microsoftonline.com', 'login.microsoftonline.us'],
+        ] + Config::getInstance()->mail;
+
+        $response = $this->postMailSettings($this->getOAuthMailSettingsRequest([
+            'mailOAuthTrustedTokenHosts' => ['login.example.test'],
+            'oauth_trusted_token_hosts'  => ['login.example.test'],
+        ]));
+
+        $this->assertSame('success', $response['result']);
+        $this->assertSame(
+            ['login.microsoftonline.com', 'login.microsoftonline.us'],
+            Config::getInstance()->mail['oauth_trusted_token_hosts']
+        );
+    }
+
     /**
      * @dataProvider getInvalidCertificateMailSettings
      */
