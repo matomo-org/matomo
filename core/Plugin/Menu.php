@@ -195,7 +195,8 @@ class Menu
      * The section is placed in the URL hash rather than the query string, so it does not leak into the
      * other top-menu links (which are built from the current query string).
      *
-     * @param array  $params query parameters for the link (e.g. from urlForModuleActionWithDefaultUserParams)
+     * @param array  $params query parameters for the link (e.g. from urlForModuleActionWithDefaultUserParams, once
+     *                       checked for null)
      * @param string $group  reporting section id (empty string for the default section)
      */
     protected function urlForReportingSection(array $params, string $group): string
