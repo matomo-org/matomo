@@ -44,7 +44,7 @@
         "OrderIdAnonymizationSettingWhatItDoes": "Ecommerce order IDs are anonymised before they are stored.<br><br>This reduces the risk of linking ecommerce transactions to identifiable visitors or individual purchases.",
         "OrderIdAnonymizationSettingWhatItDoesConsentAware": "Ecommerce order IDs of visitors who have not given their consent are anonymised before they are stored.<br><br>This reduces the risk of linking their ecommerce transactions to identifiable visitors or individual purchases. Where a visitor has given their consent, their order ID is stored as it was sent, unless order ID anonymisation was turned on in the privacy settings before the policy was enforced.",
         "OrderIdAnonymizationSettingImpact": "Original order IDs cannot be viewed. Ecommerce Order ID reports and related segments are unavailable.",
-        "OrderIdAnonymizationSettingImpactConsentAware": "For visitors who have not given their consent, original order IDs cannot be viewed.",
+        "OrderIdAnonymizationSettingImpactConsentAware": "For visitors who have not given their consent, original order IDs cannot be viewed. They cannot be viewed for any visitor if order ID anonymisation was turned on in the privacy settings before the policy was enforced.",
         "OrderIdAnonymizationSettingRequirementNote": "Order IDs must be anonymised."
     }
 }
