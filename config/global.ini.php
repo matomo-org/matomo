@@ -1270,8 +1270,16 @@ host = ; SMTP server address
 type = ; SMTP Auth type. By default: NONE. For example: LOGIN. Use Xoauth2 to authenticate with OAuth 2.0 (see the oauth_ settings below)
 username = ; SMTP username. When type is Xoauth2: the address of the mailbox that sends the emails
 password = ; SMTP password. Not used when type is Xoauth2
-; Used when type is Xoauth2: the https:// URL Matomo requests access tokens from
+; Used when type is Xoauth2: the https:// URL Matomo requests access tokens from.
+; Unless its host is listed in oauth_trusted_token_hosts, the request is sent directly, never through a proxy:
+; when [proxy] host is set, add the host of this URL to [proxy] exclude.
+; Its address also has to be public, unless its range is listed in [General] allowed_private_egress_ranges.
 oauth_token_url = ""
+; Hosts of oauth_token_url that are requested like any other request, through a configured proxy too.
+; The address of a listed host is not checked, so only list hosts you trust.
+; Exact host names only. A list set in config.ini.php replaces this one, so repeat login.microsoftonline.com there
+; when adding a host, for example login.microsoftonline.us.
+oauth_trusted_token_hosts[] = login.microsoftonline.com
 ; Used when type is Xoauth2: the client ID (application ID) of the app registered with your email provider
 oauth_client_id = ""
 ; Used when type is Xoauth2: the scope the access token is requested for

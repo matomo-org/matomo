@@ -340,6 +340,11 @@ class Controller extends ControllerAdmin
             $mail[$certificateSetting] = $storedMail[$certificateSetting] ?? '';
         }
 
+        // also only set in the config file, so the form can't make Matomo request a token URL through the proxy
+        if (array_key_exists('oauth_trusted_token_hosts', $storedMail)) {
+            $mail['oauth_trusted_token_hosts'] = $storedMail['oauth_trusted_token_hosts'];
+        }
+
         return $mail;
     }
 
