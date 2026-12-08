@@ -102,6 +102,11 @@ class PageUrl
      * consent, and as for one with it. Anything looking a recorded page up by its URL has to look
      * for both. Where the two are the same, and on any other site, there is one.
      *
+     * The second URL follows whether the site measures consent today, so once it stops, a page
+     * recorded under two URLs in earlier periods is found under the one without consent only.
+     * Looking up both on every site with a policy would also change sites that never measured
+     * consent, and cost them a lookup on the tracking path.
+     *
      * @param string $originalUrl
      * @return string[] the URL as recorded without consent first, as excludeQueryParametersFromUrl()
      *                  returns it

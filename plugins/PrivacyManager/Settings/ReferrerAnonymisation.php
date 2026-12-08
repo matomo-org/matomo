@@ -76,7 +76,7 @@ class ReferrerAnonymisation implements CustomSettingInterface, PolicyComparisonI
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('PrivacyManager_ReferrerAnonymizationSettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'PrivacyManager_ReferrerAnonymizationSettingRequirementNote');
     }
 
     public static function getInlineHelp(): string

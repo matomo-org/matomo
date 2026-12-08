@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\DevicesDetection\Reports;
 
+use Piwik\Access;
 use Piwik\Piwik;
 use Piwik\Plugin\ViewDataTable;
 use Piwik\Plugins\DevicesDetection\Columns\DeviceModel;
@@ -61,8 +62,13 @@ class GetModel extends Base
      */
     private function isEnabledForSite($idSite): bool
     {
-        // a single site is offered the report exactly where the API answers for it
-        if (is_numeric($idSite) && (string) (int) $idSite === (string) $idSite && (int) $idSite > 0) {
+        // a single site is offered the report exactly where the API answers for it. Only a site
+        // the user can view counts, so that the listing says nothing about any other site, and a
+        // site that no longer exists is one nobody can view
+        if (
+            is_numeric($idSite) && (string) (int) $idSite === (string) $idSite && (int) $idSite > 0
+            && in_array((int) $idSite, array_map('intval', Access::getInstance()->getSitesIdWithAtLeastViewAccess()), true)
+        ) {
             return !DevicesDetection::isDeviceModelReportHiddenForSite((int) $idSite);
         }
 

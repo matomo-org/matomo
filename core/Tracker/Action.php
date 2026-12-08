@@ -154,6 +154,7 @@ abstract class Action
      * @var string|null
      */
     private $urlToClean = null;
+
     private $customFields = array();
     private $actionName;
     private $actionType;

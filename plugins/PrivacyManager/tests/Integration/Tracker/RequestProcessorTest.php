@@ -328,6 +328,39 @@ class RequestProcessorTest extends IntegrationTestCase
         yield 'order ID 0' => [['ec_id' => '0'], ['ec_id' => 'hashed']];
     }
 
+    public function testAnOrderIdAnonymisedTwiceIsStillRestoredAsSent()
+    {
+        $this->enforcePolicyOnOptedInSite(3);
+
+        $request = $this->makeRequest(['idsite' => '3', 'ec_id' => 'baz', 'consent' => '1']);
+        $this->requestProcessor->manipulateRequest($request);
+        // QueuedTracking tracks the same Request again after a rolled back transaction
+        $this->requestProcessor->manipulateRequest($request);
+        $request->setMetadata('CoreHome', 'isNewVisit', true);
+
+        $this->requestProcessor->afterRequestProcessed(new VisitProperties(), $request);
+
+        $this->assertSame('baz', $request->getParam('ec_id'));
+    }
+
+    /**
+     * A request tracked again once the first pass completed was already restored, so each pass
+     * restores the order ID sent.
+     */
+    public function testAnOrderIdIsRestoredOnEachPassWhenTheWholeRequestIsTrackedAgain()
+    {
+        $this->enforcePolicyOnOptedInSite(3);
+        $request = $this->makeRequest(['idsite' => '3', 'ec_id' => 'baz', 'consent' => '1']);
+
+        foreach ([1, 2] as $pass) {
+            $this->requestProcessor->manipulateRequest($request);
+            $request->setMetadata('CoreHome', 'isNewVisit', true);
+            $this->requestProcessor->afterRequestProcessed(new VisitProperties(), $request);
+
+            $this->assertSame('baz', $request->getParam('ec_id'), 'pass ' . $pass);
+        }
+    }
+
     private function enforcePolicyOnOptedInSite(int $idSite): void
     {
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, $idSite);

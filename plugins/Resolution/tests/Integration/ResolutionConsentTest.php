@@ -17,6 +17,7 @@ use Piwik\Config;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Piwik;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics as ConsentAwareAnalyticsSetting;
 use Piwik\Plugins\Resolution\Reports\GetResolution;
@@ -77,6 +78,7 @@ class ResolutionConsentTest extends IntegrationTestCase
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
         PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSiteOther);
         $this->setForcedCookielessTracking(false);
+        ScreenResolutionDetectionDisabled::setEnforced(null, $this->idSite);
         unset($_GET['idSite']);
         Cache::deleteTrackerCache();
 
@@ -646,6 +648,32 @@ class ResolutionConsentTest extends IntegrationTestCase
     }
 
     /**
+     * A single site is offered the report exactly where the API answers for it, whatever the
+     * instance-wide setting says.
+     */
+    public function testForASingleSiteTheReportListingFollowsTheApi(): void
+    {
+        $this->setConsentAwareAnalytics($this->idSite, false);
+        $this->enforcePolicy($this->idSite);
+
+        $_GET['idSite'] = (string) $this->idSite;
+        $this->assertFalse((new GetResolution())->isEnabled(), 'policy on this site only, not opted in');
+        try {
+            $this->getResolution();
+            $this->fail('the API answers where the report is not listed');
+        } catch (\Exception $e) {
+            $this->assertStringContainsString(Piwik::translate('Resolution_ScreenResolutionReportDisabledByCompliancePolicy'), $e->getMessage());
+        }
+
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false, $this->idSite);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        ScreenResolutionDetectionDisabled::setEnforced(false, $this->idSite);
+        Cache::deleteTrackerCache();
+        $this->assertTrue((new GetResolution())->isEnabled(), 'instance-wide policy, this site exempted');
+        $this->assertInstanceOf(DataTable::class, $this->getResolution(), 'the API answers where the report is listed');
+    }
+
+    /**
      * @dataProvider getRequestsNamingAnUnknownSite
      */
     public function testARequestedSiteThatDoesNotExistIsIgnored(string $requested, bool $expected): void
@@ -778,6 +806,10 @@ class ResolutionConsentTest extends IntegrationTestCase
             'Resolution_ScreenResolutionDetectionDisabledImpactConsentAware',
             $this->translationKey(ScreenResolutionDetectionDisabled::getImpact($this->idSite))
         );
+        $this->assertSame(
+            'Resolution_ScreenResolutionDetectionDisabledRequirementNoteConsentAware',
+            $this->translationKey(ScreenResolutionDetectionDisabled::getComplianceRequirementNote($this->idSite))
+        );
 
         foreach ([$this->idSiteOther, null] as $idSite) {
             $this->assertSame(
@@ -787,6 +819,10 @@ class ResolutionConsentTest extends IntegrationTestCase
             $this->assertSame(
                 'Resolution_ScreenResolutionDetectionDisabledImpact',
                 $this->translationKey(ScreenResolutionDetectionDisabled::getImpact($idSite))
+            );
+            $this->assertSame(
+                'Resolution_ScreenResolutionDetectionDisabledRequirementNote',
+                $this->translationKey(ScreenResolutionDetectionDisabled::getComplianceRequirementNote($idSite))
             );
         }
     }
@@ -896,6 +932,15 @@ class ResolutionConsentTest extends IntegrationTestCase
         }
 
         $this->tracker->setUrl('http://example.com/' . $page);
+    }
+
+    private function getResolution(): DataTable
+    {
+        return Request::processRequest('Resolution.getResolution', [
+            'idSite' => $this->idSite,
+            'period' => 'day',
+            'date' => $this->testDate->toString(),
+        ]);
     }
 
     /**

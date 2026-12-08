@@ -837,6 +837,27 @@ class DeviceConsentTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * A single site counts only where it exists and the user can view it, as for the screen
+     * resolution report, so the listing neither throws nor tells anything about another site.
+     */
+    public function testTheDeviceModelReportIgnoresASiteThatDoesNotExistOrCannotBeViewed(): void
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+        Cache::deleteTrackerCache();
+
+        $_GET['idSite'] = '999';
+        $this->assertFalse((new GetModel())->isEnabled());
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$idSitesView = [$this->idSiteOther];
+        $_GET['idSite'] = (string) $this->idSite;
+        $this->assertFalse((new GetModel())->isEnabled());
+
+        FakeAccess::$idSitesView = [$this->idSiteOther, $this->idSite];
+        $this->assertTrue((new GetModel())->isEnabled());
+    }
+
     private function applyRestriction(string $restriction): void
     {
         switch ($restriction) {

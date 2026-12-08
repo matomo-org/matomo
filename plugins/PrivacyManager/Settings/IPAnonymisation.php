@@ -75,8 +75,7 @@ class IPAnonymisation implements CustomSettingInterface, PolicyComparisonInterfa
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        // TODO add dynamic messaging
-        return Piwik::translate('PrivacyManager_AnonymizeIpPolicySettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'PrivacyManager_AnonymizeIpPolicySettingRequirementNote');
     }
 
     public static function getInlineHelp(): string

@@ -203,6 +203,10 @@ class VisitRequestProcessor extends RequestProcessor
      * say - does not replace the visitor's address with its own. A visitor whose own address
      * changed during the visit keeps the masked one.
      *
+     * Where the mask covers the whole address, no request can be told apart from another one, so
+     * none matches: the visit keeps the masked address, consent or not, unless the request's IP is
+     * the stored one exactly, as for a visitor seen for the first time.
+     *
      * @param string $requestIp binary
      * @param mixed $storedIp binary
      */
@@ -210,6 +214,14 @@ class VisitRequestProcessor extends RequestProcessor
     {
         if ($requestIp === $storedIp) {
             return true;
+        }
+
+        // A mask covering the whole address leaves nothing to compare, and every address would
+        // match. Decided from the setting the IP is masked with, as the masked bytes alone do not
+        // tell: an IPv4 address mapped into IPv6 keeps its ::ffff: prefix.
+        $privacyConfig = new PrivacyManagerConfig($idSite);
+        if ($privacyConfig->ipAnonymizerEnabled && (int) $privacyConfig->ipAddressMaskLength >= 4) {
+            return false;
         }
 
         $maskedIp = $requestIp;

@@ -48,11 +48,13 @@ class SitesManager extends \Piwik\Plugin
     public const CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY = 'excluded_parameters_configured';
 
     /**
-     * Tracker cache key holding whether a compliance policy excludes URL query parameters beyond
-     * the ones the admin excluded themselves, so that consent has something to lift. Worked out
-     * when the cache is built, as it compares two lists of a few hundred names.
+     * Tracker cache key holding whether the URL query parameters excluded under a compliance policy
+     * differ from the ones the admin excluded themselves, so that a visitor's consent changes which
+     * are removed. That includes a policy whose recommended list stands in for a longer list of the
+     * admin's own. Worked out when the cache is built, as it compares two lists of a few hundred
+     * names.
      */
-    public const POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY = 'excluded_parameters_policy_added';
+    public const EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY = 'excluded_parameters_differ_under_policy';
 
     public const URL_PARAM_EXCLUSION_TYPES =  [
         self::URL_PARAM_EXCLUSION_TYPE_NAME_COMMON_SESSION_PARAMETERS,
@@ -208,7 +210,7 @@ class SitesManager extends \Piwik\Plugin
         $array['excluded_ips'] = $this->getTrackerExcludedIps($website);
         $array['excluded_parameters'] = self::getTrackerExcludedQueryParameters($website);
         $array[self::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY] = self::getTrackerConfiguredExcludedQueryParameters($website);
-        $array[self::POLICY_ADDS_EXCLUDED_PARAMETERS_CACHE_KEY] = self::sortedUniqueList($array['excluded_parameters'])
+        $array[self::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY] = self::sortedUniqueList($array['excluded_parameters'])
             !== self::sortedUniqueList($array[self::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY]);
         $array['excluded_user_agents'] = self::getExcludedUserAgents($website);
         $array['excluded_referrers'] = self::getExcludedReferrers($website);

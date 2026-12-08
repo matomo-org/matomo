@@ -82,7 +82,7 @@ class IpAddressMaskLength implements CustomSettingInterface, PolicyComparisonInt
     {
         // TODO add in logic for generating message for different policy requirements
         $currentValue = self::getCurrentMaskLength($idSite);
-        return Piwik::translate('PrivacyManager_AnonymizeIpMaskLengthSettingRequirementNote', [ 2, $currentValue ]);
+        return ConsentAwareAnalytics::translateForScope($idSite, 'PrivacyManager_AnonymizeIpMaskLengthSettingRequirementNote', [ 2, $currentValue ]);
     }
 
     public static function getInlineHelp(): string

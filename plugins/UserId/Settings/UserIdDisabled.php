@@ -150,6 +150,6 @@ class UserIdDisabled implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate("UserId_UserIdDisabledSettingRequirementNote");
+        return ConsentAwareAnalytics::translateForScope($idSite, 'UserId_UserIdDisabledSettingRequirementNote');
     }
 }

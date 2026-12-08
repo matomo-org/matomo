@@ -67,22 +67,19 @@ class GetResolution extends Base
      */
     private function isEnabledForSites($idSites): bool
     {
-        // the report is offered wherever the instance-wide setting leaves screen resolution detection on
-        if (!ScreenResolutionDetectionDisabled::getInstance()->getValue()) {
-            return true;
-        }
-
-        // a single site storing the screen resolution for consented visitors has a report to offer.
-        // Only a site the user can view counts, so that the report says nothing about any other site
+        // a single site is offered the report exactly where the API answers for it. Only a site
+        // the user can view counts, so that the listing says nothing about any other site
         if (is_numeric($idSites) && (string) (int) $idSites === (string) $idSites && (int) $idSites > 0) {
             $viewable = ResolutionPlugin::getViewableSites((int) $idSites);
 
-            return !empty($viewable) && ResolutionPlugin::isScreenResolutionStoredForConsentedVisits($viewable[0]);
+            if (!empty($viewable)) {
+                return !ResolutionPlugin::isScreenResolutionReportHiddenForSite($viewable[0]);
+            }
         }
 
         // Several sites, or all of them, follow the instance-wide setting, as the device model report
         // does: deciding per site would read every site's tracker cache, and build it where it is
         // cold, each time reports are listed.
-        return false;
+        return !ScreenResolutionDetectionDisabled::getInstance()->getValue();
     }
 }

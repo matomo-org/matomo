@@ -127,4 +127,19 @@ describe('PrivacyManager/ComplianceOverview', () => {
 
     expect(requiresTypedDeletion(wrapper)).toBe(false);
   });
+
+  it('fetches the requirement notes again when the page asks for a reload', async () => {
+    const wrapper = await mountOverview(false);
+    const fetchMock = AjaxHelper.fetch as ReturnType<typeof vi.fn>;
+    const fetchCount = fetchMock.mock.calls.length;
+
+    await wrapper.setProps({ reloadCount: 1 });
+    await flushPromises();
+
+    expect(fetchMock.mock.calls.length).toBe(fetchCount + 1);
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ idSite: '1', method: 'PrivacyManager.getComplianceStatus' }),
+      expect.anything(),
+    );
+  });
 });
