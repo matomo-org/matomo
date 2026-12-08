@@ -84,7 +84,7 @@ export default defineComponent({
       isOpen: false,
       // tells a response which opening of the dialog sent it
       dialogId: 0,
-      // the opening whose request went through, so a retry's "already requested" is not reported as a failure
+      // the opening whose request went through: its other sends then report nothing, success, failure or timeout
       sentDialogId: -1,
     };
   },
