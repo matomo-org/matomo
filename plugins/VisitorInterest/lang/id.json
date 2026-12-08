@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s–%2$s menit",
         "BetweenXYSeconds": "%1$s–%2$sd",
         "ColumnPagesPerVisit": "Halaman tiap kunjungan",
+        "ColumnPercentageVisitsDocumentation": "Persentase dari total kunjungan, di mana pengunjung sejauh ini memiliki jumlah total kunjungan sebanyak ini.",
         "ColumnVisitDuration": "Waktu kunjungan",
         "Engagement": "Keterlibatan",
         "NPages": "%s halaman",
