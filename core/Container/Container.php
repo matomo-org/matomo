@@ -38,8 +38,8 @@ class Container extends DIContainer implements ContainerInterface
      * an entry is created through autowiring; the entry is created once and returned again on later calls.
      *
      * Throws a {@link NotFoundException} if the name is neither an entry nor an existing class or interface, and a
-     * {@link DependencyException} if the entry cannot be resolved, e.g. an interface without an entry. A dependency
-     * that is missing or cannot be resolved leads to one of the two.
+     * {@link DependencyException} if the entry cannot be resolved, e.g. an interface without an entry or a dependency
+     * that is missing or cannot be resolved. This also applies to calls from a factory or a constructor.
      *
      * @template T of object
      * @param class-string<T>|string $name Container entry name.
@@ -50,10 +50,13 @@ class Container extends DIContainer implements ContainerInterface
     {
         try {
             return parent::get($name);
+        } catch (NotFoundException | DependencyException $e) {
+            // an entry this one depends on could not be resolved
+            throw new DependencyException(sprintf('Entry "%s" cannot be resolved: %s', $name, $e->getMessage()), 0, $e);
         } catch (\DI\NotFoundException $e) {
             throw new NotFoundException($e->getMessage(), $e->getCode(), $e);
         } catch (ContainerExceptionInterface $e) {
-            throw $this->toDependencyException($e);
+            throw new DependencyException($e->getMessage(), $e->getCode(), $e);
         }
     }
 
@@ -74,10 +77,13 @@ class Container extends DIContainer implements ContainerInterface
     {
         try {
             return parent::make($name, $parameters);
+        } catch (NotFoundException | DependencyException $e) {
+            // an entry this one depends on could not be resolved
+            throw new DependencyException(sprintf('Entry "%s" cannot be resolved: %s', $name, $e->getMessage()), 0, $e);
         } catch (\DI\NotFoundException $e) {
             throw new NotFoundException($e->getMessage(), $e->getCode(), $e);
         } catch (ContainerExceptionInterface $e) {
-            throw $this->toDependencyException($e);
+            throw new DependencyException($e->getMessage(), $e->getCode(), $e);
         }
     }
 
@@ -96,28 +102,17 @@ class Container extends DIContainer implements ContainerInterface
 
     /**
      * Registers the given value under the given name for {@link get()} and {@link has()}, replacing an existing entry;
-     * objects that already received the old value keep it. Unless the value is a closure, {@link make()} keeps using
-     * an existing definition of that name.
+     * objects that already received the old value keep it. Unless the value is a closure or a PHP-DI definition such
+     * as `\DI\autowire()`, {@link make()} keeps using an existing definition of that name.
      *
      * @param string $name Container entry name.
-     * @param mixed $value The entry value. A closure is not stored as value but called to create the entry when it
-     *                     is first requested.
+     * @param mixed $value The entry value. A closure or a PHP-DI definition such as `\DI\autowire()` is not stored as
+     *                     value but used to create the entry.
      * @api
      */
     public function set(string $name, mixed $value): void
     {
         parent::set($name, $value);
-    }
-
-    private function toDependencyException(ContainerExceptionInterface $e): \Throwable
-    {
-        // PHP-DI adds the entry being resolved to the message of a nested InvalidDefinition, so keep those until the
-        // outermost entry failed
-        if (!$e instanceof \DI\DependencyException && $this->entriesBeingResolved !== []) {
-            return $e;
-        }
-
-        return new DependencyException($e->getMessage(), $e->getCode(), $e);
     }
 
     public function injectOn(object $instance): object

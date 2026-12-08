@@ -17,6 +17,7 @@ use Piwik\Container\Container;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\DI\DependencyException;
 use Piwik\Exception\DI\NotFoundException;
+use Psr\Container\ContainerInterface;
 
 /**
  * @group Core
@@ -79,6 +80,55 @@ class ContainerTest extends TestCase
         }
     }
 
+    public function testDependencyExceptionNamesEveryEntryOfACircularDependency(): void
+    {
+        try {
+            $this->makeContainer()->get(ContainerTestCircularA::class);
+            self::fail('Expected exception was not thrown.');
+        } catch (DependencyException $e) {
+            self::assertStringStartsWith(
+                'Entry "' . ContainerTestCircularA::class . '" cannot be resolved: Entry "'
+                . ContainerTestCircularB::class . '" cannot be resolved: Circular dependency',
+                $e->getMessage()
+            );
+        }
+    }
+
+    public function testFactoryCanCatchDependencyExceptionOfANestedEntry(): void
+    {
+        $container = $this->makeContainer([
+            'test.factory' => function (ContainerInterface $c) {
+                try {
+                    return $c->get(ContainerTestInterface::class);
+                } catch (DependencyException $e) {
+                    return 'fallback';
+                }
+            },
+        ]);
+
+        self::assertSame('fallback', $container->get('test.factory'));
+        self::assertSame('fallback', $container->make('test.factory'));
+    }
+
+    public function testMissingEntryInFactoryThrowsDependencyExceptionNamingTheFactoryEntry(): void
+    {
+        $container = $this->makeContainer([
+            'test.factory' => function (ContainerInterface $c) {
+                return $c->get('test.unknown');
+            },
+        ]);
+
+        foreach (['get', 'make'] as $method) {
+            try {
+                $container->$method('test.factory');
+                self::fail('Expected exception was not thrown.');
+            } catch (DependencyException $e) {
+                self::assertStringStartsWith('Entry "test.factory" cannot be resolved: ', $e->getMessage());
+                self::assertStringContainsString('test.unknown', $e->getMessage());
+            }
+        }
+    }
+
     public function testGetPassesOnExceptionsOfTheConstructor(): void
     {
         $this->expectException(\RuntimeException::class);
@@ -130,6 +180,19 @@ class ContainerTest extends TestCase
         self::assertInstanceOf(ContainerTestWithParameter::class, $entry);
         self::assertSame('created', $entry->value);
         self::assertSame($entry, $container->get('test.entry'));
+    }
+
+    public function testSetWithDefinitionReplacesTheDefinitionUsedByMake(): void
+    {
+        $container = $this->makeContainer([
+            'test.entry' => \DI\create(ContainerTestWithParameter::class)->constructor('old'),
+        ]);
+
+        $container->set('test.entry', \DI\create(ContainerTestWithParameter::class)->constructor('new'));
+
+        $entry = $container->make('test.entry');
+        self::assertInstanceOf(ContainerTestWithParameter::class, $entry);
+        self::assertSame('new', $entry->value);
     }
 
     public function testStaticContainerGetDoesNotWrapExceptionsTwice(): void
