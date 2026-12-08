@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "การแสดงผลเนื้อหา",
+        "ContentInteraction": "การโต้ตอบกับเนื้อหา",
+        "ContentInteractionSegmentHelp": "ประเภทการโต้ตอบกับเนื้อหา เช่น \"click\" หรือ \"submit\"",
+        "ContentInteractions": "การโต้ตอบกับเนื้อหา",
+        "ContentName": "ชื่อเนื้อหา",
+        "ContentNameReportDocumentation": "รายงานนี้แสดงชื่อของเนื้อหาที่ผู้เข้าชมดูและโต้ตอบด้วย",
+        "ContentNameSegmentHelp": "ชื่อของบล็อกเนื้อหา เช่น \"Ad Sale\"",
+        "ContentNames": "ชื่อเนื้อหา",
+        "ContentPiece": "ชิ้นเนื้อหา",
+        "ContentPieceReportDocumentation": "รายงานนี้แสดงชิ้นเนื้อหาที่ผู้เข้าชมดูและโต้ตอบด้วย",
+        "ContentPieceSegmentHelp": "เนื้อหาจริง เช่น \"ad.jpg\" หรือ \"My text ad\"",
+        "ContentPieces": "ชิ้นเนื้อหา",
+        "ContentTarget": "ปลายทางเนื้อหา",
+        "ContentTargetSegmentHelp": "ตัวอย่างเช่น URL ของหน้า Landing Page: \"http://landingpage.example.com\"",
+        "ContentTargets": "ปลายทางเนื้อหา",
+        "Contents": "เนื้อหา",
+        "ContentsSubcategoryHelp1": "การติดตามเนื้อหาช่วยให้คุณทราบความนิยมของชิ้นเนื้อหาเฉพาะบนหน้าใดๆ ของเว็บไซต์หรือแอป ส่วนนี้รายงานจำนวนการแสดงผลและการโต้ตอบที่ชิ้นเนื้อหาต่างๆ บนเว็บไซต์ได้รับ",
+        "ContentsSubcategoryHelp2": "เรียนรู้เพิ่มเติมได้ในคู่มือการติดตามเนื้อหา",
+        "Impressions": "การแสดงผล",
+        "ImpressionsMetricDocumentation": "จำนวนครั้งที่บล็อกเนื้อหา เช่น แบนเนอร์หรือโฆษณา แสดงบนหน้าเว็บ",
+        "InteractionRate": "อัตราการโต้ตอบ",
+        "InteractionRateMetricDocumentation": "อัตราส่วนระหว่างการแสดงผลเนื้อหากับการโต้ตอบ",
+        "InteractionsMetricDocumentation": "จำนวนครั้งที่มีการโต้ตอบกับบล็อกเนื้อหา (เช่น 'คลิก' แบนเนอร์หรือโฆษณา)",
+        "PluginDescription": "การติดตามเนื้อหาและแบนเนอร์ช่วยให้คุณวัดประสิทธิภาพ (การดู การคลิก และ CTR) ของเนื้อหาแต่ละชิ้นบนหน้าเว็บได้ เช่น โฆษณาแบนเนอร์ รูปภาพ หรือรายการใดๆ"
+    }
+}

@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "ข้อมูลเชิงลึกแสดงเฉพาะกลุ่มข้อมูลที่เลือกเท่านั้น กลุ่มข้อมูลที่ใช้เปรียบเทียบจะถูกละเว้น",
+        "ControlComparedToDescription": "การเติบโตเมื่อเทียบกับ",
+        "ControlFilterByDescription": "แสดงทั้งหมด เฉพาะรายการที่เปลี่ยนแปลง เฉพาะรายการใหม่ หรือเฉพาะรายการที่หายไป",
+        "DatePeriodCombinationNotSupported": "ไม่สามารถสร้างข้อมูลเชิงลึกสำหรับวันที่และช่วงเวลาที่เลือกคู่นี้ได้",
+        "DayComparedToPreviousDay": "วันก่อนหน้า",
+        "DayComparedToPreviousWeek": "วันเดียวกันในสัปดาห์ก่อน",
+        "DayComparedToPreviousYear": "วันเดียวกันในปีก่อน",
+        "Filter": "ตัวกรอง",
+        "FilterIncreaserAndDecreaser": "รายการที่เพิ่มขึ้น &amp; ลดลง",
+        "FilterOnlyDecreaser": "เฉพาะรายการที่ลดลง",
+        "FilterOnlyDisappeared": "เฉพาะรายการที่หายไป",
+        "FilterOnlyIncreaser": "เฉพาะรายการที่เพิ่มขึ้น",
+        "FilterOnlyMovers": "เฉพาะรายการที่เปลี่ยนแปลง",
+        "FilterOnlyNew": "เฉพาะรายการใหม่",
+        "IgnoredChanges": "ละเว้นการเปลี่ยนแปลงที่ส่งผลต่อการเข้าชมน้อยกว่า %s ครั้ง",
+        "MonthComparedToPreviousMonth": "เดือนก่อนหน้า",
+        "MonthComparedToPreviousYear": "เดือนเดียวกันในปีก่อน",
+        "MoversAndShakersWidgetTitle": "รายการที่เปลี่ยนแปลงอย่างมีนัยสำคัญ",
+        "NoResultMatchesCriteria": "ไม่มีแถวที่ตรงกับเกณฑ์",
+        "OverviewWidgetTitle": "ภาพรวมข้อมูลเชิงลึก",
+        "PluginDescription": "แสดงข้อมูลเชิงลึกเกี่ยวกับการเข้าชมของคุณ โดยมีทั้งวิดเจ็ตบนแดชบอร์ดและไอคอนใหม่ในรายงาน เพื่อให้คุณเห็นแนวโน้มที่สำคัญที่สุดในข้อมูล",
+        "SelectedComparisonIgnored": "ข้อมูลเชิงลึกไม่สามารถใช้การเปรียบเทียบที่เลือกในตัวเลือกวันที่ได้ จึงเปรียบเทียบกับ %s แทน",
+        "TitleConsideredInsightsChanges": "แถวเหล่านี้มีจำนวนการเข้าชมเพิ่มขึ้นหรือลดลงอย่างน้อย %1$s ครั้ง (%2$s%% ของการเข้าชมทั้งหมด %3$s ครั้ง)",
+        "TitleConsideredInsightsGrowth": "แถวต่อไปนี้เติบโตอย่างน้อย %1$s%% เมื่อเทียบกับ %2$s",
+        "TitleConsideredMoversAndShakersChanges": "พิจารณาเป็นรายการที่เปลี่ยนแปลงเฉพาะเมื่อเพิ่มขึ้นมากกว่า %1$s%% ของการเข้าชม หรือลดลงน้อยกว่า %2$s%% ของการเข้าชม พิจารณาเป็นรายการใหม่เฉพาะเมื่อเพิ่มขึ้นมากกว่า %3$s%% ของการเข้าชม (%4$s) และพิจารณาเป็นแถวที่หายไปเมื่อลดลงน้อยกว่า %5$s%% ของการเข้าชม (%6$s)",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s เปลี่ยนจาก %2$s เป็น %3$s เมื่อเทียบกับ %4$s จึงคาดว่าแต่ละแถวจะเปลี่ยนแปลง %5$s%%",
+        "TitleRowChangeDetails": "'%1$s' เปลี่ยนจาก %2$s (%3$s) เป็น %4$s (%5$s) %6$s",
+        "TitleRowDisappearedDetails": "'%1$s' ลดลง %2$s และหายไปใน %3$s เมื่อเทียบกับ %4$s",
+        "TitleRowMoverAndShaker": "แถวนี้มีผลกระทบสูงกว่าค่าเฉลี่ย",
+        "TitleRowNewDetails": "'%1$s' เพิ่มขึ้น %2$s และเป็นรายการใหม่เมื่อเทียบกับ %3$s",
+        "WeekComparedToPreviousWeek": "สัปดาห์ก่อนหน้า",
+        "WidgetCategory": "ข้อมูลเชิงลึก",
+        "YearComparedToPreviousYear": "ปีก่อนหน้า"
+    }
+}

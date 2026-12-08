@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "เราแนะนำให้ทำให้ %1$s เขียนได้ โดยเรียกใช้คำสั่งนี้: %2$s",
+        "DiagnosticPiwikJsNotWritable": "ไม่สามารถเขียนไฟล์ JavaScript ติดตามของ Matomo %s ได้ จึงทำให้ปลั๊กอินอื่นขยาย JavaScript Tracker ไม่ได้ ในอนาคต แม้แต่ฟีเจอร์หลักบางอย่างก็อาจไม่ทำงานตามที่คาดไว้",
+        "DiagnosticPiwikJsWritable": "JavaScript Tracker ที่เขียนได้ (%s)",
+        "PluginDescription": "ช่วยให้ปลั๊กอินใดๆ ขยายไฟล์ติดตาม JavaScript ของ Matomo (matomo.js) เพื่อเพิ่มฟังก์ชันและความสามารถในการวัดผลเว็บไซต์"
+    }
+}
