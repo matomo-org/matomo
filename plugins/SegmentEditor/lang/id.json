@@ -1,7 +1,7 @@
 {
     "SegmentEditor": {
         "AddANDorORCondition": "Tambah %s kondisi",
-        "AddNewSegment": "Tambahkan segmen baru",
+        "AddNewSegment": "Buat segmen baru",
         "AddThisToMatomo": "Tambahkan segmen ini ke Matomo",
         "AddingSegmentForAllWebsitesDisabled": "Menambahkan segmen untuk semua situs web telah dinonaktifkan.",
         "AreYouSureDeleteSegment": "Apakah Anda yakin ingin menghapus segmen \"%s\"?",
@@ -26,7 +26,7 @@
         "HideMessageInFuture": "Sembunyikan pesan ini di masa mendatang",
         "LimitSegmentsSettingImpact": "Alamat IP Pengunjung, Waktu Situs - Jam, dan ID Klik Iklan tidak dapat digunakan saat membuat atau menerapkan segmen.",
         "LimitSegmentsSettingRequirementNote": "Batasi segmen yang tersedia untuk mematuhi peraturan.",
-        "LimitSegmentsSettingTitle": "Batasi segmen yang tersedia",
+        "LimitSegmentsSettingTitle": "Ketersediaan segmen dibatasi",
         "LimitSegmentsSettingWhatItDoes": "Segmen berdasarkan Alamat IP Pengunjung, Waktu Situs - Jam yang mewakili waktu tindakan terakhir, dan ID Klik Iklan dinonaktifkan.<br><br>Hal ini mencegah atribut terperinci tersebut difilter atau digabungkan untuk mengidentifikasi pengunjung tertentu.",
         "LoadingSegmentedDataMayTakeSomeTime": "Memproses data pengunjung tersegmentasi mungkin memerlukan beberapa menit…",
         "ManageSegments": "Kelola Segmen",
