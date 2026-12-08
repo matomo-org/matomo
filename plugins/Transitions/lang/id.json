@@ -1,13 +1,13 @@
 {
     "Transitions": {
         "AvailableInOtherReports": "Tahukah Anda? Transisi juga tersedia sebagai tindakan baris dalam laporan berikut:",
-        "AvailableInOtherReports2": "Cukup arahkan satu baris di salah satu laporan ini dan klik ikon transisi %s untuk meluncurkannya.",
+        "AvailableInOtherReports2": "Buka transisi dengan mengeklik ikonnya (%s) setelah mengarahkan kursor ke sebuah baris di salah satu laporan ini.",
         "DirectEntries": "Entri langsung",
         "ErrorBack": "Kembali ke aksi sebelumnya",
         "ExitsInline": "%s keluar",
-        "FeatureDescription": "Transisi memberi Anda laporan yang menampilkan hal-hal yang dilakukan oleh pengunjung Anda secara langsung sebelum dan sesudah melihat laman tertentu. Halaman ini akan menjelaskan cara mengakses, memahami, dan menggunakan laporan Transisi yang canggih.",
+        "FeatureDescription": "Transisi adalah laporan yang menampilkan hal-hal yang dilakukan pengunjung Anda tepat sebelum dan sesudah melihat halaman tertentu. Halaman ini menjelaskan cara mengakses, memahami, dan menggunakan laporan \"Transisi\" yang canggih.",
         "FromAIAssistants": "Dari asisten AI",
-        "FromCampaigns": "Dari Kampanye",
+        "FromCampaigns": "Dari kampanye",
         "FromPreviousPages": "Dari halaman internal",
         "FromPreviousPagesInline": "%s dari halaman internal",
         "FromPreviousSiteSearches": "Dari pencarian internal",
