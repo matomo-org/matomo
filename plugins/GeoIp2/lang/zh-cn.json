@@ -50,7 +50,7 @@
         "ServerBasedVariablesConfiguration": "配置GeoIP 2服务器模块使用的服务器变量",
         "ServerVariableFor": "服务器变量为%s",
         "SetupAutomaticUpdatesOfGeoIP": "设置地理位置数据库的自动更新",
-        "ShowCustomServerVariablesConfig": "我使用Geoip2服务器模块（Nginx，Apache ...），并希望配置服务器变量",
+        "ShowCustomServerVariablesConfig": "我使用 Geoip2 服务器模块（Nginx、Apache…），并希望配置服务器变量",
         "ThisUrlIsNotAValidGeoIPDB": "下载的文件不是有效的地理位置数据库。 请重新检查URL或手动下载文件。",
         "UnsupportedArchiveType": "不支持的归档类型 %1$s。",
         "UpdaterHasNotBeenRun": "更新程序从未运行。",
