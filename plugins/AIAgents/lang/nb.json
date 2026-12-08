@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "av besøkene fra mennesker spratt (forlot nettstedet etter én side)",
         "SparklineHumanVisits": "besøk fra mennesker",
         "WidgetGraphAIAgents": "KI-agenter over tid",
-        "WidgetOverviewAIAgents": "Oversikt over KI-agenter"
+        "WidgetOverviewAIAgents": "Oversikt over KI-agenter",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Unike KI-agent-besøkende (estimert)",
+        "ColumnAIAgentUsersEstimated": "KI-agent-brukere (estimert)",
+        "ColumnHumanUniqueVisitorsEstimated": "Unike menneskelige besøkende (estimert)",
+        "ColumnHumanUsersEstimated": "Menneskelige brukere (estimert)"
     }
 }
