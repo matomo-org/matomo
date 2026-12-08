@@ -1,6 +1,7 @@
 {
     "Actions": {
         "ActionType": "Jenis Tindakan",
+        "ActionTypeSegmentHelp": "Jenis tindakan, seperti: %s",
         "ActionTypes": "Jenis Tindakan",
         "ActionsInVisit": "Tindakan dalam Kunjungan",
         "AvgGenerationTimeTooltip": "Rata-rata berdasarkan %1$s hit (s) %2$s antara %3$s dan %4$s",
@@ -66,6 +67,7 @@
         "PagesSubcategoryHelp3": "Gunakan ikon plus dan minus di kiri untuk bernavigasi.",
         "PluginDescription": "Laporan tentang tampilan halaman dan judul halaman. Memungkinkan Anda untuk mengukur mesin pencari situs web internal Anda. Secara otomatis melacak klik pada tautan eksternal dan unduhan berkas.",
         "RevisitedPages": "Halaman yang dilihat lebih dari satu kali",
+        "SearchesSegmentHelp": "Untuk memilih semua kunjungan yang menggunakan Pencarian Situs internal, gunakan: %s",
         "SiteSearchCategories": "Kategori (Pencarian situs)",
         "SiteSearchCategories1": "Laporan ini mencantumkan Kategori yang dipilih oleh pengunjung saat mereka melakukan Penelusuran di situs web Anda.",
         "SiteSearchCategories2": "Misalnya, situs Niaga-el biasanya memiliki pemilih \"Kategori\" yang membatasi pencarian pengunjung terhadap seluruh produk dalam Kategori tertentu.",
