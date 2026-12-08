@@ -6920,7 +6920,6 @@ if (typeof window.Matomo !== 'object') {
                 var wasGiven = hasVisitorConsented();
 
                 configRestrictedDataConsentRequired = true;
-
                 // consent given before this call counts from here on
                 triggerConsentGivenIfChanged(wasGiven);
 
