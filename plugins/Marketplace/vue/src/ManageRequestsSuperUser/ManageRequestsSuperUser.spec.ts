@@ -233,6 +233,12 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         await tab(wrapper, 'history').trigger('keydown', { key: 'Home' });
         expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
         expect(document.activeElement).toBe(tab(wrapper, 'pending').element);
+
+        const back = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, cancelable: true });
+        tab(wrapper, 'pending').element.dispatchEvent(back);
+        await flushPromises();
+        expect(back.defaultPrevented).toBe(false);
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
       } finally {
         wrapper.unmount();
       }
@@ -614,21 +620,20 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       }));
     });
 
-    it('reports the decline as done when only the history refresh after it fails', async () => {
+    it('enables the actions again without waiting for the history to reload', async () => {
       ajaxPost.mockResolvedValue({ value: 2 });
-      ajaxFetch.mockRejectedValue(new Error('history unavailable'));
-      const wrapper = mountPage();
+      ajaxFetch.mockReturnValue(new Promise(() => undefined));
+      const wrapper = mountPage([
+        makePending({ isFree: true, priceFrom: null }),
+        makePending({ pluginName: 'Cohorts', isFree: true, priceFrom: null }),
+      ]);
 
       (await openDeclineDialog(wrapper, 'Funnels'))();
       await flushPromises();
 
       expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
-      expect(showNotification).toHaveBeenCalledTimes(1);
-      expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
-        message: 'Marketplace_RequestDeclinedMany:2',
-        context: 'success',
-      }));
+      expect(wrapper.find('.manageRequestsSuperUser__installAllFree').attributes('aria-disabled')).toBeUndefined();
     });
 
     it('reports one user when one request was declined', async () => {

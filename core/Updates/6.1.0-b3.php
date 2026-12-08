@@ -56,7 +56,7 @@ class Updates_6_1_0_b3 extends Updates
                 $this->migration->db->addIndex('plugin_request_decision', ['ts_decided'], 'index_ts_decided'),
             ],
             $this->getFulfilledRequestMigrations(),
-            [$this->getDecisionNoticeBaselineMigration()]
+            $this->getDecisionNoticeBaselineMigrations()
         );
     }
 
@@ -108,18 +108,27 @@ class Updates_6_1_0_b3 extends Updates
      * Requesters are told of decisions in Matomo only from the newest one recorded here, so the approvals above are not
      * announced. Read by the Marketplace's DecisionNotifications. A baseline a page view stored while the update ran is
      * raised past the approvals; the value is text, so it is compared as a number.
+     *
+     * @return Migration[]
      */
-    private function getDecisionNoticeBaselineMigration(): Migration
+    private function getDecisionNoticeBaselineMigrations(): array
     {
         $optionTable = Common::prefixTable('option');
         $decisionTable = Common::prefixTable('plugin_request_decision');
+        $optionName = 'Marketplace.PluginRequestDecisionsBaseline';
 
-        return $this->migration->db->boundSql(
-            "INSERT INTO `$optionTable` (option_name, option_value, autoload)
-             SELECT * FROM (SELECT ? AS name, COALESCE(MAX(iddecision), 0) AS baseline, 0 AS autoload FROM `$decisionTable`) AS latest
-             ON DUPLICATE KEY UPDATE option_value = GREATEST(CAST(option_value AS UNSIGNED), latest.baseline)",
-            ['Marketplace.PluginRequestDecisionsBaseline']
-        );
+        return [
+            $this->migration->db->boundSql(
+                "INSERT IGNORE INTO `$optionTable` (option_name, option_value, autoload) VALUES (?, '0', 0)",
+                [$optionName]
+            ),
+            $this->migration->db->boundSql(
+                "UPDATE `$optionTable`
+                 SET option_value = GREATEST(CAST(option_value AS UNSIGNED), (SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable`))
+                 WHERE option_name = ?",
+                [$optionName]
+            ),
+        ];
     }
 
     /**

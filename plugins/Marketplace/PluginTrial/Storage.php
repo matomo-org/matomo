@@ -576,9 +576,9 @@ class Storage
         try {
             Option::set(self::CHANGE_MARKER_OPTION_NAME, Common::getRandomString(16), 1);
         } catch (\Throwable $e) {
-            // the write is already committed; super users see it at their next periodic check or after the next write
+            // the change is already stored; open pages pick it up at their next periodic check or after the next change
             StaticContainer::get(LoggerInterface::class)->warning(
-                'Could not record that a plugin trial request changed',
+                'Could not record that plugin requests or their decision notices changed',
                 ['exception' => $e]
             );
         }

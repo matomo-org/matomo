@@ -728,6 +728,11 @@ export default defineComponent({
      * The arrow keys, Home and End move between the tabs and select the one they reach, as in the ARIA tabs pattern
      */
     onTabKeydown(event: KeyboardEvent) {
+      // Alt+Left and Alt+Right stay the browser's Back and Forward
+      if (event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+
       const ids = this.tabs.map((tab) => tab.id);
       const current = ids.indexOf(this.activeTab);
       const next = {
@@ -912,7 +917,7 @@ export default defineComponent({
         });
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
-        // the decline stands even if the history cannot be refreshed, and AjaxHelper shows that error
+        // not awaited, so the actions are enabled again without waiting for the history; AjaxHelper shows its errors
         this.refreshHistory().catch(() => undefined);
       }).catch(() => {
         // AjaxHelper already shows the error, and the row stays for another try

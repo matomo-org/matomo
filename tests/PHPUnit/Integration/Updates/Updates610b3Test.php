@@ -118,13 +118,19 @@ class Updates610b3Test extends IntegrationTestCase
         );
     }
 
-    public function testRequestersAreToldOnlyOfDecisionsAfterTheApprovalsItRecorded(): void
+    /**
+     * @dataProvider getBaselinesBeforeTheUpdate
+     */
+    public function testRequestersAreToldOnlyOfDecisionsAfterTheApprovalsItRecorded(?string $storedBaseline): void
     {
         $this->addRequest('ActivatedPlugin', 'alice', '2026-09-01 10:00:00');
         $baselineOption = (new \ReflectionClassConstant(DecisionNotifications::class, 'BASELINE_OPTION_NAME'))->getValue();
 
-        // as a page view while the update ran would have stored it, before the approvals
-        Option::set($baselineOption, '0');
+        if ($storedBaseline === null) {
+            Option::delete($baselineOption);
+        } else {
+            Option::set($baselineOption, $storedBaseline);
+        }
 
         $this->runUpdate();
 
@@ -132,6 +138,13 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertGreaterThan(0, $approvalId);
         Option::clearCachedOption($baselineOption);
         self::assertSame((string) $approvalId, Option::get($baselineOption));
+    }
+
+    public function getBaselinesBeforeTheUpdate(): iterable
+    {
+        yield 'none stored yet' => [null];
+        // as a page view while the update ran would have stored it, before the approvals
+        yield 'stored during the update' => ['0'];
     }
 
     private function addRequest(string $pluginName, ?string $login, string $requestedAt): void
