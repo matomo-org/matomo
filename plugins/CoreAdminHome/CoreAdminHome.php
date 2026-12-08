@@ -242,6 +242,7 @@ class CoreAdminHome extends \Piwik\Plugin
         $translationKeys[] = 'General_IfArchivingIsFastYouCanSetupCronRunMoreOften';
         $translationKeys[] = 'CoreAdminHome_BrandingSettings';
         $translationKeys[] = 'CoreAdminHome_CustomLogoHelpText';
+        $translationKeys[] = 'CoreAdminHome_CustomLogoUploadHelp';
         $translationKeys[] = 'CoreAdminHome_UseCustomLogo';
         $translationKeys[] = 'CoreAdminHome_LogoUpload';
         $translationKeys[] = 'CoreAdminHome_FaviconUpload';
