@@ -33,6 +33,10 @@
         "WidgetGraphAIAgents": "Agenți AI în timp",
         "WidgetOverviewAIAgents": "Prezentare generală a agenților AI",
         "AIAgentsOverview": "Prezentare generală a agenților AI",
-        "AIAgentsOverviewSubcategoryDescription": "Vedeți dintr-o privire cum interacționează agenții AI și vizitatorii umani cu site-ul dumneavoastră. Această prezentare generală evidențiază metricile și tendințele combinate, astfel încât să puteți observa rapid schimbările înainte de a explora rapoartele detaliate."
+        "AIAgentsOverviewSubcategoryDescription": "Vedeți dintr-o privire cum interacționează agenții AI și vizitatorii umani cu site-ul dumneavoastră. Această prezentare generală evidențiază metricile și tendințele combinate, astfel încât să puteți observa rapid schimbările înainte de a explora rapoartele detaliate.",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Vizitatori unici agenți AI (estimare)",
+        "ColumnAIAgentUsersEstimated": "Utilizatori agenți AI (estimare)",
+        "ColumnHumanUniqueVisitorsEstimated": "Vizitatori unici umani (estimare)",
+        "ColumnHumanUsersEstimated": "Utilizatori umani (estimare)"
     }
 }

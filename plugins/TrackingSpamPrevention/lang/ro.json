@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "Listă de IP-uri permise",
         "SettingIpBlockListHelp": "Specificați adresele IP sau intervalele CIDR cărora li se blochează trimiterea solicitărilor de urmărire. Introduceți câte o valoare pe linie. Matomo poate bloca automat și alte IP-uri care nu vor apărea în această listă, cum ar fi intervalele IP ale furnizorilor cloud preluate zilnic când opțiunea \"Blocare solicitări de trafic din intervalele IP ale furnizorilor cloud\" este activată, sau IP-urile interzise temporar pentru depășirea limitei maxime de acțiuni.",
         "SettingIpBlockListTitle": "Listă de IP-uri blocate",
+        "SettingMaxActionsCipDescription": "O adresă IP setată cu parametrul de urmărire cip este blocată doar atunci când token_auth al cererii are acces de superutilizator.",
         "SettingMaxActionsDescription": "Valoarea implicită \"0\" înregistrează toate acțiunile. Majoritatea site-urilor nu au de obicei mai mult de 100 până la 300. Se poate presupune în siguranță că restul activității este spam de urmărire, un robot sau un atac. Matomo nu mai înregistrează alte acțiuni și blochează adresele IP respective timp de până la 24 de ore, pentru a reduce încărcarea serverului și a păstra acuratețea datelor.",
         "SettingMaxActionsTitle": "Numărul maxim de acțiuni înregistrate per vizită",
         "SettingNotificationEmailDescription": "Această adresă de e-mail va fi notificată de fiecare dată când un IP este interzis pentru că are prea multe acțiuni. În viitor ar putea fi adăugate și alte motive de notificare.",
