@@ -37,7 +37,7 @@
         "FeedbackRequest": "Jangan ragu untuk membagikan ide dan saran Anda dengan Tim Matomo di sini:",
         "HelpMessageContent": "Periksa %1$s Matomo FAQ %2$s yang menjelaskan semua kesalahan paling umum yang terjadi selama pembaruan. %3$s Tanyakan kepada administrator sistem Anda, mereka mungkin dapat membantu Anda dengan kesalahan yang terkait dengan server atau pengaturan MySQL Anda.",
         "HelpMessageIntroductionWhenError": "Pesan di atas merupakan pesan kesalahan dari inti pembaruan. Pesan tersebut seharusnya dapat membantu menjelaskan penyebabnya. Namun, bila Anda membutuhkan bantuan lebih lanjut, silakan:",
-        "HelpMessageIntroductionWhenWarning": "Pembaruan telah selesai. Namun, terdapat beberapa masalah selama proses pembaruan. Silakan baca keterangan di atas untuk selengkapnya. Untuk bantuan lebih lanjut:",
+        "HelpMessageIntroductionWhenWarning": "Pembaruan berhasil diselesaikan, tetapi terdapat beberapa masalah selama prosesnya. Silakan baca keterangan di atas untuk detailnya. Untuk bantuan lebih lanjut:",
         "HighTrafficPiwikServerEnableMaintenance": "Jika Anda mengelola server Matomo dengan lalu lintas tinggi, kami menyarankan Anda untuk %1$smenonaktifkan sejenak Pelacakan Pengunjung dan menempatkan Antarmuka Pengguna Matomo dalam mode pemeliharaan%2$s.",
         "IncompatbilePluginsWillBeDisabledInfo": "Catatan: beberapa pengaya tidak kompatibel dengan Matomo %s. Kami akan membaruinya jika ada pembaruan di Lokapasar, jika tidak, kami akan menonaktifkannya saat Anda melakukan pembaruan:",
         "InstallingTheLatestVersion": "Memasang versi terakhir",
