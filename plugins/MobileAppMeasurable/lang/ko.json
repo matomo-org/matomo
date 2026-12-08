@@ -1,7 +1,8 @@
 {
     "MobileAppMeasurable": {
         "MobileApp": "모바일 앱",
-        "MobileAppDescription": "iOS와 안드로이드 혹은 다른 모바일 운영체제의 어플리케이션",
+        "MobileAppDescription": "iOS, Android 또는 기타 모바일 운영체제용 네이티브 모바일 앱입니다.",
+        "MobileAppLongDescription": "네이티브 iOS 및 Android 애플리케이션의 사용자 활동을 추적하세요. 수집되는 데이터에는 화면 조회, 앱 내 이벤트, 기기 세부 정보 및 사용자 세션이 포함될 수 있습니다. 이 측정 대상은 Matomo 모바일 SDK를 사용하는 앱을 위해 설계되었습니다.",
         "MobileApps": "모바일 앱"
     }
 }

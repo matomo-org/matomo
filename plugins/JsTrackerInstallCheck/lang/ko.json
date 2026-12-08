@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "추적 코드 확인에 실패했습니다. 코드가 올바르게 설치되었는지 확인하세요. %1$s자세히 알아보기%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "추적 코드 확인에 실패했습니다. \"%1$s\" 플러그인을 설치하고 모든 단계를 따랐는지 확인하세요. %2$s자세히 알아보기%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "추적 코드가 설치되었습니다! 웹사이트의 데이터가 추적되기 시작하면 이 화면은 사라집니다.",
+        "OptionalTestInstallationDescription": "선택 사항: 추적 코드가 Matomo 인스턴스로 요청을 보낼 수 있는지 테스트하려면 추적 중인 정확한 URL을 입력하고 \"설치 테스트\"를 클릭하세요. 새 탭이 열리며 10초 이내에 닫히는 것이 정상입니다.",
+        "PluginDescription": "사이트에 추적 코드가 설치되어 있으며 Matomo 인스턴스로 추적 요청을 보낼 수 있는지 확인합니다",
+        "TestInstallationBtnText": "설치 테스트"
+    }
+}
