@@ -6920,14 +6920,16 @@ if (typeof window.Matomo !== 'object') {
                 var wasGiven = hasVisitorConsented();
 
                 configRestrictedDataConsentRequired = true;
-                // consent given before this call counts from here on
+
+                // consent reported by setConsentGiven() before this call counts from here on
                 triggerConsentGivenIfChanged(wasGiven);
 
-                // consented on an earlier page view, so there is nothing left to wait for. The
+                // consented on an earlier page view, so there is nothing left to wait for, unless
+                // that consent was withdrawn since, as refreshConsentStatus() reads it. The
                 // consent is not taken here: a tracker that goes on to withhold cookies must not
                 // read it at all, since that cookie records an answer allowing more to be
                 // collected and may not override the site's own choice to use none.
-                return !getCookie(MEASUREMENT_CONSENT_COOKIE_NAME);
+                return !!getCookie(CONSENT_REMOVED_COOKIE_NAME) || !getCookie(MEASUREMENT_CONSENT_COOKIE_NAME);
             };
 
             /**

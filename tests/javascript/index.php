@@ -8083,11 +8083,12 @@ if ($mysql) {
 
         var withdrawn = Piwik.getTracker();
         withdrawn.disableBrowserFeatureDetection();
-        withdrawn.requireConsentForRestrictedData();
+        var withdrawnAwaited = withdrawn.requireConsentForRestrictedData();
         var withdrawnListener = listenForConsentGiven(withdrawn);
         var withdrawnGiven = withdrawn.hasVisitorConsented();
 
         strictEqual(withdrawnGiven, false, "withdrawn consent is counted before the first tracking request");
+        strictEqual(withdrawnAwaited, true, "requireConsentForRestrictedData() says consent is not awaited although it was withdrawn");
 
         afterConsentGivenHasRun(function () {
             cookielessListener.stop();
