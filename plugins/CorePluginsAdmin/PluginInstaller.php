@@ -134,13 +134,13 @@ class PluginInstaller
     }
 
     /**
-     * @return false|string   false on failed download, or a path to the downloaded zip file
+     * @return string path to the downloaded zip file
      * @throws PluginInstallerException
      */
-    private function downloadPluginFromMarketplace()
+    private function downloadPluginFromMarketplace(): string
     {
         try {
-            return $this->marketplaceClient->download($this->pluginName);
+            $pluginZip = $this->marketplaceClient->download($this->pluginName);
         } catch (\Exception $e) {
             try {
                 $downloadUrl = $this->marketplaceClient->getDownloadUrl($this->pluginName);
@@ -151,6 +151,12 @@ class PluginInstaller
 
             throw new PluginInstallerException($errorMessage);
         }
+
+        if (!is_string($pluginZip) || $pluginZip === '') {
+            throw new PluginInstallerException('Failed to download plugin.');
+        }
+
+        return $pluginZip;
     }
 
     /**
