@@ -43,8 +43,8 @@ describe("CustomLogoUpload", function () {
             }
             return { logo: helpOf('customLogo'), favicon: helpOf('customFavicon') };
         });
-        expect(helpTexts.logo).to.contain('110 pixels').and.to.contain('light backgrounds');
-        expect(helpTexts.favicon).to.contain('16 pixels').and.not.to.contain('light backgrounds');
+        expect(helpTexts.logo).to.contain('110 pixels').and.to.contain('light and dark backgrounds');
+        expect(helpTexts.favicon).to.contain('16 pixels').and.not.to.contain('light and dark backgrounds');
 
         expect(await page.screenshotSelector(contentSelector)).to.matchImage('enable_logo_upload');
     });
