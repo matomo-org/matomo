@@ -18,12 +18,14 @@ use Piwik\Url;
 use ReflectionClass;
 
 /**
- * Possible tags to use in APIs
+ * API docblock tags:
  *
- * @hide -> Won't be shown in list of all APIs but is also not possible to be called via HTTP API
- * @hideForAll Same as @hide
- * @hideExceptForSuperUser Same as @hide but still shown and possible to be called by a user with super user access
- * @internal -> Won't be shown in list of all APIs but is possible to be called via HTTP API
+ * - `@internal`: not listed, still callable.
+ * - `@hide...`: posts `API.DocumentationGenerator.<tag>`; hidden and not callable only if a listener
+ *   sets `$hide`. Core listens to `@hideExceptForSuperUser` only (CoreAdminHome). On a class, any
+ *   `@hide...` tag also unlists it for users without super user access.
+ *
+ * No tag is an access check.
  */
 class DocumentationGenerator
 {
