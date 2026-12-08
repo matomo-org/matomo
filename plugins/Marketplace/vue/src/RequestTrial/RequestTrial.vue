@@ -48,6 +48,7 @@ import { defineComponent, PropType } from 'vue';
 
 import {
   AjaxHelper,
+  ApiResponseError,
   Matomo,
   NotificationsStore,
   translate,
@@ -55,14 +56,6 @@ import {
 import { PluginCard } from '../types';
 import manageRequestsUrl from '../ManageRequests/manageRequestsUrl';
 import { MAX_NOTE_LENGTH, noteLength } from './noteLength';
-
-// what AjaxHelper.post() rejects with, untranslated, when a request fails without an API error message
-const AJAX_FALLBACK_ERRORS = [
-  'Something went wrong',
-  'Request was possibly aborted',
-  'Rate Limit was exceed',
-  'Session timed out',
-];
 
 // AjaxHelper never settles a request that got no response at all (status 0), so stop waiting for it after this
 const SEND_TIMEOUT_MS = 30000;
@@ -216,9 +209,9 @@ export default defineComponent({
           return;
         }
 
-        showError(!error.message || AJAX_FALLBACK_ERRORS.includes(error.message)
-          ? translate('Marketplace_PluginRequestSendFailed')
-          : Matomo.helper.htmlDecode(error.message));
+        showError(error instanceof ApiResponseError && error.message
+          ? Matomo.helper.htmlDecode(error.message)
+          : translate('Marketplace_PluginRequestSendFailed'));
       }).finally(() => {
         window.clearTimeout(giveUp);
         if (!isAbandoned && dialogId === this.dialogId) {

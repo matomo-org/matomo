@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Marketplace\tests\Integration\PluginTrial;
 
 use Piwik\Common;
 use Piwik\Db;
+use Piwik\Http\BadRequestException;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
 use Piwik\Tests\Framework\Fixture;
@@ -140,7 +141,7 @@ class RequestHistoryTest extends IntegrationTestCase
             try {
                 $this->history->add('PremiumPlugin', 'alice', time(), $requestType, $message);
                 self::fail('The request was stored');
-            } catch (\Exception $e) {
+            } catch (BadRequestException $e) {
                 self::assertSame('Marketplace_PluginRequestNeedsUpdate', $e->getMessage());
             }
 

@@ -282,7 +282,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         }
 
         // until the 6.1.0-b3 update the history cannot be read with its decisions: a pending request is in the plugin's
-        // option, and an earlier one only in the history's plugin names, as a trial, the only type there was
+        // option, and an earlier one only in the history's plugin names, as a trial, the only type there was. Neither records a
+        // decision, so until the update runs a request that was already decided is shown as pending
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {
             if ($storage->wasRequestedByCurrentUser()) {
                 $requests[$pluginName] = ['request_type' => $storage->getRequestType(), 'decision' => null];

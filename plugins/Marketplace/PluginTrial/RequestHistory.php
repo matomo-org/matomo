@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Marketplace\PluginTrial;
 use Piwik\Common;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
 use Piwik\Updater\Migration;
 
@@ -65,7 +66,7 @@ class RequestHistory
 
         // before the update there is nowhere to keep it, and a request stored without it would become a trial request
         if ($requestType !== self::REQUEST_TYPE_TRIAL || trim((string) $message) !== '') {
-            throw new \Exception(Piwik::translate('Marketplace_PluginRequestNeedsUpdate'));
+            throw new BadRequestException(Piwik::translate('Marketplace_PluginRequestNeedsUpdate'));
         }
 
         // until the 6.1.0-b3 update adds the columns, a request is stored as every request was before

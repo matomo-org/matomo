@@ -37,7 +37,7 @@ vi.mock('CoreHome', async () => ({
 /* eslint-disable import/first */
 import RequestTrial from './RequestTrial.vue';
 import { makePlugin } from '../testMarketplaceFixtures';
-import { translateStub } from '../testCoreHomeMock';
+import { ApiResponseError, translateStub } from '../testCoreHomeMock';
 import { PluginCard } from '../types';
 
 function mountDialog(plugin: Partial<PluginCard>) {
@@ -147,7 +147,7 @@ describe('Marketplace/RequestTrial', () => {
   });
 
   it('shows the reason the server gave for refusing the request', async () => {
-    ajaxPost.mockRejectedValueOnce(new Error('Already requested &amp; pending'));
+    ajaxPost.mockRejectedValueOnce(new ApiResponseError('Already requested &amp; pending'));
     const { wrapper, sendRequest } = await openDialog({});
 
     sendRequest();
@@ -165,6 +165,16 @@ describe('Marketplace/RequestTrial', () => {
 
     expect(wrapper.find('#requestPluginError').text()).toBe('Marketplace_PluginRequestSendFailed');
     expect(wrapper.find('#requestPluginError').attributes('role')).toBeUndefined();
+  });
+
+  it('does not show the message of a failure the API did not report', async () => {
+    ajaxPost.mockRejectedValueOnce(new Error('Unexpected token < in JSON at position 0'));
+    const { wrapper, sendRequest } = await openDialog({});
+
+    sendRequest();
+    await flushPromises();
+
+    expect(wrapper.find('#requestPluginError').text()).toBe('Marketplace_PluginRequestSendFailed');
   });
 
   it('reports a failure as a notification when the dialog was closing while sending', async () => {
@@ -257,7 +267,7 @@ describe('Marketplace/RequestTrial', () => {
       sendRequest();
       await vi.advanceTimersByTimeAsync(30000);
       sendRequest();
-      failFirst(new Error('Marketplace_PluginAlreadyRequested'));
+      failFirst(new ApiResponseError('Marketplace_PluginAlreadyRequested'));
       await flushPromises();
 
       expect(closeModal).not.toHaveBeenCalled();
@@ -313,7 +323,7 @@ describe('Marketplace/RequestTrial', () => {
       sendRequest();
       answerFirst(true);
       await flushPromises();
-      failRetry(new Error('Marketplace_PluginAlreadyRequested'));
+      failRetry(new ApiResponseError('Marketplace_PluginAlreadyRequested'));
       await flushPromises();
 
       expect(showNotification).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'error' }));
