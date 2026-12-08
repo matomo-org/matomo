@@ -170,14 +170,17 @@ export default defineComponent({
       this.sendError = '';
 
       // a request given up on that fails later is ignored, so it cannot settle a retry sent meanwhile; if it
-      // succeeds, the request stands and is reported
+      // succeeds, the request stands and is reported. Once one send of this opening went through, the others
+      // stay quiet whatever they answer
       let isAbandoned = false;
       const giveUp = window.setTimeout(() => {
         isAbandoned = true;
         if (dialogId === this.dialogId) {
           this.isSending = false;
         }
-        showError(translate('Marketplace_PluginRequestSendFailed'));
+        if (this.sentDialogId !== dialogId) {
+          showError(translate('Marketplace_PluginRequestSendFailed'));
+        }
       }, SEND_TIMEOUT_MS);
 
       AjaxHelper.post(
@@ -188,6 +191,10 @@ export default defineComponent({
         { pluginName: plugin.name, message: this.message },
         { createErrorNotification: false },
       ).then(() => {
+        if (this.sentDialogId === dialogId) {
+          return;
+        }
+
         this.sentDialogId = dialogId;
         if (isDialogOpen()) {
           $(this.$refs.confirm as HTMLElement).closest('.modal').modal('close');

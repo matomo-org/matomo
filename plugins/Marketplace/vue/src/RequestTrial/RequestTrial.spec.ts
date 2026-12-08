@@ -324,6 +324,54 @@ describe('Marketplace/RequestTrial', () => {
     }
   });
 
+  it('reports once when a retry and the request given up on both go through', async () => {
+    vi.useFakeTimers();
+    try {
+      let answerFirst: (value: boolean) => void = () => undefined;
+      ajaxPost.mockReturnValueOnce(new Promise((resolve) => {
+        answerFirst = resolve;
+      }));
+      ajaxPost.mockResolvedValueOnce(true);
+      const { wrapper, sendRequest } = await openDialog({});
+
+      sendRequest();
+      await vi.advanceTimersByTimeAsync(30000);
+      sendRequest();
+      await flushPromises();
+      answerFirst(true);
+      await flushPromises();
+
+      expect(showNotification).toHaveBeenCalledTimes(1);
+      expect(wrapper.emitted('trialRequested')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not report a retry that times out after the request given up on went through', async () => {
+    vi.useFakeTimers();
+    try {
+      let answerFirst: (value: boolean) => void = () => undefined;
+      ajaxPost.mockReturnValueOnce(new Promise((resolve) => {
+        answerFirst = resolve;
+      }));
+      ajaxPost.mockReturnValueOnce(new Promise(() => undefined));
+      const { wrapper, sendRequest } = await openDialog({});
+
+      sendRequest();
+      await vi.advanceTimersByTimeAsync(30000);
+      sendRequest();
+      answerFirst(true);
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(30000);
+
+      expect(showNotification).not.toHaveBeenCalledWith(expect.objectContaining({ context: 'error' }));
+      expect(wrapper.find('#requestPluginError').text()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends once while a request is on its way', async () => {
     ajaxPost.mockReturnValueOnce(new Promise(() => undefined));
     const { sendRequest } = await openDialog({});
