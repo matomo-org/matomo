@@ -21,6 +21,7 @@ use Piwik\Config;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\EventDispatcher;
 use Piwik\Http\BadRequestException;
@@ -258,10 +259,17 @@ class APITest extends IntegrationTestCase
         // logins case- and accent-insensitively, so it resolves to the same user. The preference must
         // be stored under the stored login rather than the raw request value.
         $this->api->setUserAccess($this->login, 'view', [3]);
-        $this->api->setUserPreference('userLogín', API::PREFERENCE_DEFAULT_REPORT, 3);
+        $this->api->setUserPreference($this->getCollationEquivalentLogin('userLogín', 'userLOGIN'), API::PREFERENCE_DEFAULT_REPORT, 3);
 
         $settingsStore = StaticContainer::get(UserScopedSettingsAccessManager::class);
         self::assertEquals(3, $settingsStore->get('UsersManager', $this->login, API::PREFERENCE_DEFAULT_REPORT, false));
+
+        // the lookup above matches either spelling: the stored bytes prove which one was stored
+        $storedLogins = Db::get()->fetchCol(
+            'SELECT user_login FROM ' . Common::prefixTable('plugin_setting') . ' WHERE plugin_name = ? AND setting_name = ?',
+            ['UsersManager', API::PREFERENCE_DEFAULT_REPORT]
+        );
+        self::assertSame([$this->login], $storedLogins);
     }
 
     public function testSetUserPreferenceWritesLegacyOptionForIsLdapUserCompatibility()
@@ -623,7 +631,7 @@ class APITest extends IntegrationTestCase
         // "anonymoüs" is a distinct byte string from "anonymous" but resolves to the reserved
         // anonymous user under the database collation, so it must be treated as anonymous.
         $this->expectExceptionMessage('UsersManager_ExceptionEditAnonymous');
-        $this->api->logoutUser('anonymoüs');
+        $this->api->logoutUser($this->getCollationEquivalentLogin('anonymoüs', 'anonymOUS'));
     }
 
     public function testLogoutUserDeleteSessionUserShouldNotThrowErrorIfNoSessionExists()
@@ -1451,7 +1459,7 @@ class APITest extends IntegrationTestCase
         // "anonymoüs" is a distinct byte string from "anonymous", but the database matches logins
         // case- and accent-insensitively, so it resolves to the reserved anonymous user. The
         // anonymous restriction must still apply.
-        $collationEquivalentLogin = 'anonymoüs';
+        $collationEquivalentLogin = $this->getCollationEquivalentLogin('anonymoüs', 'anonymOUS');
 
         try {
             $this->api->setUserAccess($collationEquivalentLogin, 'admin', [1]);
@@ -2664,5 +2672,14 @@ class APITest extends IntegrationTestCase
             unset($user['invite_status']);
             unset($user['invited_by']);
         }
+    }
+
+    /**
+     * A login the database matches with another one: SQLite's NOCASE folds ASCII case only, where MySQL's
+     * collation also ignores accents.
+     */
+    private function getCollationEquivalentLogin(string $withAccent, string $withOtherCase): string
+    {
+        return Fixture::isSqlite() ? $withOtherCase : $withAccent;
     }
 }

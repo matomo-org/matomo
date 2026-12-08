@@ -20,6 +20,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Where `enable_userid_overwrites_visitorid` is on, a User ID that a policy withholds is never used for `idvisitor`, even with consent, so `nb_uniq_visitors` keeps counting browsers.
 
 ### New config.ini.php settings
+* `[database] adapter = PDO\SQLITE` with `schema = Sqlite` stores Matomo in a SQLite database file (SQLite 3.44.0 or later), set by `dbname`. The installer offers it when PHP has `pdo_sqlite`. `[database] sqlite_busy_timeout` sets how long a connection waits for the write lock (5000 ms by default); `[database] sqlite_wal_reset_fix_attested = 1` declares that a SQLite version not known to include the WAL-reset fix does include it.
 * `[General] gdpr_tools_max_visits` (default `400`) sets how many visits the GDPR tools list for one search, and so how many can be exported or deleted at once. Above 450, the GDPR tools export and delete in several API requests, so the `PrivacyManager.exportDataSubjects` and `PrivacyManager.deleteDataSubjects` events fire once per request.
 * `[PrivacyManager] consent_aware_analytics` sets consent-aware measurement for the whole instance and locks that value on the *Privacy → Compliance* page. It does not lock the websites: each one keeps its own value, which takes effect while the instance value is off. A website measures it when either the instance or the website has it on.
 * `[log] log_format` (and `log_format_<writer>` per writer) lets the file, database, errorlog and syslog log writers write `json`, `loggly` or `logstash` instead of `text`.
@@ -50,6 +51,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Archiving and data APIs are now tagged `@api`: `Piwik\ArchiveProcessor\RecordBuilder` (including its protected `aggregate()`, `insertBlobRecord()`, `$maxRowsInTable`, `$maxRowsInSubtable`, `$columnToSortByBeforeTruncation` and `$columnAggregationOps`), `Piwik\Archive\ArchiveQuery`, `Piwik\DataAccess\LogAggregator::generateQuery()`, `queryConversionsByDimension()`, `getWhereStatement()`, `getGeneralQueryBindParams()` and `getDb()`, `Piwik\DataAccess\ArchivingDbAdapter::query()`, `fetchAll()`, `fetchRow()`, `fetchOne()` and `fetchAssoc()`, `Piwik\Plugin\ArchivedMetric`, `Piwik\Plugin\ComputedMetric`, `Piwik\DataTable\DataTableInterface`, `Piwik\DataTable::getRowsWithoutSummaryRow()` and `disableFilter()`, `Piwik\Period\Factory::build()` and `makePeriodFromQueryParams()`, `Piwik\Period\Day`, `Week`, `Month` and `Year` (including the `Piwik\Period` constructor they share), and `Piwik\Date::factoryInTimezone()`.
 
 ### New commands
+* `database:sqlite-backup` writes a consistent copy of a SQLite database while Matomo keeps running.
 * `core:archive-failures` lists the archives `core:archive` failed to process and resets them, so they are retried in the next run.
 
 ### Deprecations
@@ -82,6 +84,8 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
 
 ### Other changes
+* On SQLite, the JSON API returns numbers SQLite computes as numbers, where MySQL returns some sums as strings (`260` instead of `"260"`) and pads decimals to their column's scale (`0.062` instead of `0.0620`).
+* `Piwik\Plugin\ArchivedMetric::AGGREGATION_COUNT_WITH_NUMERIC_VALUE` is now `sum(case when %s > 0 then 1 else 0 end)`, which SQLite also runs. A dimension that declares the previous `sum(if(%s > 0, 1, 0))` gets the same metric as before.
 * The chart parameters built by `Piwik\Plugins\CoreVisualizations\JqplotDataGenerator\Chart::setAxisXLabels()` now hold the x-axis `ticks` as plain text instead of HTML-encoded, so a label like `My "quoted" video` shows as written on bar chart axes and in pie chart legends. `labels` stay HTML-encoded. Plugin JavaScript that inserts `axes.xaxis.ticks` values into HTML, for example in a tooltip, must now escape them, e.g. with `piwikHelper.htmlEntities()`.
 * Action names stored in `log_action.name` are now truncated to 4096 characters if they exceed the column limit.
 * Error log records written during tracking requests no longer include the request's query string as context, as it holds visitor data.

@@ -48,6 +48,17 @@ class ArchivingDbAdapter
     }
 
     /**
+     * The adapter this one wraps, e.g. to tell which engine it is.
+     *
+     * @return AdapterInterface|\Zend_Db_Adapter_Abstract
+     * @internal
+     */
+    public function getWrappedAdapter()
+    {
+        return $this->wrapped;
+    }
+
+    /**
      * @internal
      */
     public function __call($name, $arguments)

@@ -78,7 +78,13 @@ class ArchivedMetric extends Metric
     /**
      * Aggregation counting the rows where the column value is greater than zero.
      */
-    public const AGGREGATION_COUNT_WITH_NUMERIC_VALUE = 'sum(if(%s > 0, 1, 0))';
+    public const AGGREGATION_COUNT_WITH_NUMERIC_VALUE = 'sum(case when %s > 0 then 1 else 0 end)';
+    /**
+     * The previous, MySQL-only value of AGGREGATION_COUNT_WITH_NUMERIC_VALUE, still recognised.
+     *
+     * @internal
+     */
+    public const LEGACY_AGGREGATION_COUNT_WITH_NUMERIC_VALUE = 'sum(if(%s > 0, 1, 0))';
     /**
      * Metric name prefix for aggregations counting rows with a numeric value.
      *
