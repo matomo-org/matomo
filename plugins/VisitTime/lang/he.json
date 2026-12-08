@@ -1,10 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "זמן מקומי: שעה (תחילת הביקור)",
+        "ColumnLocalMinute": "זמן מקומי: דקה (תחילת הביקור)",
         "ColumnLocalTime": "זמן מקומי",
+        "ColumnServerHour": "זמן השרת: שעה",
+        "ColumnSiteHour": "זמן האתר: שעה",
+        "ColumnUTCMinute": "זמן UTC: דקה",
+        "ColumnVisitEndSiteHour": "זמן האתר: שעה (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCDate": "זמן UTC: תאריך (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCDayOfMonth": "זמן UTC: יום בחודש (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCDayOfWeek": "זמן UTC: יום בשבוע (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCDayOfYear": "זמן UTC: יום בשנה (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCMinute": "זמן UTC: דקה (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCMonth": "זמן UTC: חודש (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCQuarter": "זמן UTC: רבעון (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCSecond": "זמן UTC: שנייה (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCWeekOfYear": "זמן UTC: שבוע בשנה (זמן הפעולה האחרונה)",
+        "ColumnVisitEndUTCYear": "זמן UTC: שנה (זמן הפעולה האחרונה)",
+        "ColumnVisitStartSiteHour": "זמן האתר: שעה (תחילת הביקור)",
+        "ColumnVisitStartUTCMinute": "זמן UTC: דקה (תחילת הביקור)",
         "DayOfWeek": "יום בשבוע",
         "LocalTime": "ביקורים לזמן מקומי",
+        "PluginDescription": "דיווח על הזמן המקומי ועל זמן השרת שבו המבקרים צופים באתר או ביישום שלכם.",
+        "SiteTime": "ביקורים לפי שעה באזור הזמן של האתר",
         "SubmenuTimes": "זמנים",
+        "TimesSubcategoryHelp": "החלק \"זמנים\" מציג מתי אנשים מבקרים באתר שלכם. זמנים מקומיים פופולריים עוזרים להתאים את האתר לחייהם. זמני השרת הפופולריים ביותר חושפים את העומס הטכני.",
         "VisitsByDayOfWeek": "ביקורים לפי יום בשבוע",
-        "WidgetByDayOfWeekDocumentation": "גרף זה מציג את מספר הביקורים שאתרך קיבל בכל יום בשבוע."
+        "WidgetByDayOfWeekDocumentation": "גרף זה מציג את מספר הביקורים שאתרך קיבל בכל יום בשבוע.",
+        "WidgetLocalTimeDocumentation": "גרף זה מציג מה הייתה השעה ב%1$sאזורי הזמן של המבקרים%2$s במהלך ביקוריהם.",
+        "WidgetSiteTimeDocumentation": "גרף זה מציג מה הייתה השעה ב%1$sאזור הזמן של האתר%2$s במהלך הביקורים."
     }
 }

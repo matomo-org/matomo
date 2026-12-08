@@ -1,5 +1,9 @@
 {
     "UserLanguage": {
-        "LanguageCode": "קוד שפה"
+        "BrowserLanguage": "שפת הדפדפן",
+        "LanguageCode": "קוד שפה",
+        "PluginDescription": "דיווח על השפה הראשית של דפדפני המבקרים.",
+        "getLanguageCodeDocumentation": "מציג את קוד השפה המדויק המוגדר בדפדפני המבקרים. (למשל, \"גרמנית, אוסטריה (de-at)\")",
+        "getLanguageDocumentation": "מציג את השפה שבה משתמשים דפדפני המבקרים. (למשל, \"צרפתית\")"
     }
 }
