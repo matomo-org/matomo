@@ -786,6 +786,23 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(20 - 3, (int) $this->fetchRowsByPvId()['cccccc']['time_spent']);
     }
 
+    public function testHitWithoutPvIdAfterTwoPageViewsOfOneSecondClosesTheLaterRow()
+    {
+        // The lookup of the latest row orders by server_time only, so two rows of one second tie.
+        // The row tracked last has to win on every database engine.
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 998), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 0));
+        $writer->write($this->makeAction(Action::TYPE_EVENT, 1000), $visit, $this->makeRequest('', 20));
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame($rows['aaaaaa']['server_time'], $rows['bbbbbb']['server_time']);
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent'], 'The first pageview stays as it was');
+        $this->assertSame(20, (int) $rows['bbbbbb']['time_spent'], 'The later pageview gets the time');
+    }
+
     public function testWritesTheSameRowsBeforeTheUpdateConvertedTheTable()
     {
         // New code runs against the Matomo 6.0 table until core:update has finished.

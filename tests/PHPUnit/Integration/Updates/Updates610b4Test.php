@@ -17,14 +17,14 @@ use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
-use Piwik\Updates\Updates_6_1_0_b3;
+use Piwik\Updates\Updates_6_1_0_b4;
 
-require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
+require_once __DIR__ . '/../../../../core/Updates/6.1.0-b4.php';
 
 /**
  * @group Updates
  */
-class Updates610b3Test extends IntegrationTestCase
+class Updates610b4Test extends IntegrationTestCase
 {
     /** @var array<string, string[]> */
     private array $installedIndexes;
@@ -57,7 +57,6 @@ class Updates610b3Test extends IntegrationTestCase
         $this->runUpdate();
 
         $this->assertSame($this->installedIndexes, $this->getIndexes());
-        $this->assertArrayNotHasKey('idpageviewtime', DbHelper::getTableColumns($table));
         $timeSpentByIdLinkVa = [];
         foreach (Db::fetchAll("SELECT idlink_va, time_spent FROM `$table`") as $row) {
             $timeSpentByIdLinkVa[(int) $row['idlink_va']] = (int) $row['time_spent'];
@@ -87,7 +86,7 @@ class Updates610b3Test extends IntegrationTestCase
     public function testFinishesATableThatIsOnlyPartlyConverted(): void
     {
         $table = Common::prefixTable('log_page_view_time');
-        // the new key is in place, but the action indexes are missing or still end in time_spent
+        // the pv_id index is gone, but the action indexes are missing or still end in time_spent
         Db::exec("ALTER TABLE `$table`
             DROP INDEX index_idvisit_idaction_url_time,
             DROP INDEX index_idvisit_idaction_name_time,
@@ -128,9 +127,9 @@ class Updates610b3Test extends IntegrationTestCase
         $this->getUpdate()->doUpdate(new Updater());
     }
 
-    private function getUpdate(): Updates_6_1_0_b3
+    private function getUpdate(): Updates_6_1_0_b4
     {
-        return StaticContainer::get(Updates_6_1_0_b3::class);
+        return StaticContainer::get(Updates_6_1_0_b4::class);
     }
 
     /**

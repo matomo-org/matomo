@@ -20,7 +20,7 @@ use Piwik\Tracker\Visit\VisitProperties;
 /**
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
  *
- * Writes per tracked hit, each to a single row found by its primary key (idvisit, idlink_va):
+ * Writes per tracked hit, each to a single row found by its unique key (idvisit, idlink_va):
  *  - Pageview or site search: one INSERT, then one UPDATE of the visit's previous row. A new
  *    visit's first hit has no previous row and only inserts.
  *  - Any other hit that carries a `pv_id` (event, content, download, outlink, heartbeat): one
@@ -243,7 +243,7 @@ class PageViewTimeWriter
         // The row this hit just inserted is excluded by idlink_va and by the strict
         // server_time bound. GREATEST() lets out-of-order heartbeats only grow time_spent.
         //
-        // A plain read, then an update by primary key. A locking read takes next-key locks that
+        // A plain read, then an update by unique key. A locking read takes next-key locks that
         // cover the index gap just before this visit's first row, and the neighbouring visit's
         // last entry when the visit has no row yet, e.g. on its first pageview. Another
         // queued-tracking worker may be writing that neighbouring visit, which deadlocks both
@@ -255,8 +255,7 @@ class PageViewTimeWriter
         // of them and then sorts. The pinned index is read backwards from the newest row and stops
         // at the first match. That only works while server_time is the whole ORDER BY: a second
         // sort column makes MySQL read and sort all of the visit's rows first. Rows of one
-        // second come back in index order, newest idlink_va first (newest idpageviewtime while
-        // the table still has its Matomo 6.0 layout).
+        // second come back in index order, newest idpageviewtime first.
         //
         // $cap is interpolated rather than bound: PDO_MYSQL emulated prepares (the tracker
         // default) send bound ints as strings, and LEAST('1800', 25) compares lexically, so
@@ -279,8 +278,9 @@ class PageViewTimeWriter
 
     /**
      * Sends the UPDATE for the row a lookup found, unless the lookup already saw that it would
-     * store the value the row has. time_spent only grows, so a row another transaction raised
-     * since the lookup's snapshot can only need the UPDATE less, never more.
+     * store the value the row has. Tracking only raises time_spent, so a row another transaction
+     * raised since the lookup's snapshot can only need the UPDATE less, never more. Anonymising
+     * raw data can reset it to 0, and a skipped UPDATE then leaves the anonymised value.
      *
      * @param array<string, mixed>|false $row idlink_va and the `changes` flag, or false for no row
      * @param array<int, int|string> $newTimeSpentBinds
