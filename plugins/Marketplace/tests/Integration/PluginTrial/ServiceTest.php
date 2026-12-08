@@ -545,6 +545,25 @@ class ServiceTest extends IntegrationTestCase
         self::assertSame([$declinedId], array_keys(Manager::getPendingInMemoryNotifications()));
     }
 
+    public function testDismissingANoticeAgainLeavesTheOtherSessionsAlone()
+    {
+        $this->recordDecisionBaseline();
+        $this->setSessionEnabled(true);
+        $this->requestAs('alice', 'PremiumPlugin');
+        (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+        $this->switchTo('alice');
+        (new Service())->createNotificationsIfNeeded();
+        $declinedId = (string) $this->findDeclinedNoticeId();
+        $this->dismissAs('alice', $declinedId);
+        Option::clearCachedOption('Marketplace.PluginTrialRequestsChanged');
+        $marker = Storage::getChangeMarker();
+
+        $this->dismissAs('alice', $declinedId);
+
+        Option::clearCachedOption('Marketplace.PluginTrialRequestsChanged');
+        self::assertSame($marker, Storage::getChangeMarker());
+    }
+
     public function testDismissingAnotherUsersDecisionNoticeDismissesNothing()
     {
         $this->recordDecisionBaseline();

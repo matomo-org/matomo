@@ -34,6 +34,8 @@ class Updates_6_1_0_b3 extends Updates
      */
     public function getMigrations(Updater $updater)
     {
+        $decidedAt = Date::now()->getDatetime();
+
         return array_merge(
             [
                 // the defaults make every request stored so far a pending trial request without a note
@@ -55,8 +57,8 @@ class Updates_6_1_0_b3 extends Updates
                 ], ['iddecision']),
                 $this->migration->db->addIndex('plugin_request_decision', ['ts_decided'], 'index_ts_decided'),
             ],
-            $this->getFulfilledRequestMigrations(),
-            $this->getDecisionNoticeBaselineMigrations()
+            $this->getFulfilledRequestMigrations($decidedAt),
+            $this->getDecisionNoticeBaselineMigrations($decidedAt)
         );
     }
 
@@ -73,7 +75,7 @@ class Updates_6_1_0_b3 extends Updates
      *
      * @return Migration[]
      */
-    private function getFulfilledRequestMigrations(): array
+    private function getFulfilledRequestMigrations(string $decidedAt): array
     {
         $optionPrefix = 'Marketplace.PluginTrialRequest.';
         $pendingSince = [];
@@ -84,8 +86,6 @@ class Updates_6_1_0_b3 extends Updates
                 $pendingSince[substr($optionName, strlen($optionPrefix))] = Date::factory($requestTime)->getDatetime();
             }
         }
-
-        $decidedAt = Date::now()->getDatetime();
 
         $migrations = $this->getAutomaticApprovalMigrations(
             empty($pendingSince) ? '1 = 1' : 'r.plugin_name NOT IN (' . Common::getSqlStringFieldsArray($pendingSince) . ')',
@@ -107,11 +107,12 @@ class Updates_6_1_0_b3 extends Updates
     /**
      * Requesters are told of decisions in Matomo only from the newest one recorded here, so the approvals above are not
      * announced. Read by the Marketplace's DecisionNotifications. A baseline a page view stored while the update ran is
-     * raised past the approvals; the value is text, so it is compared as a number.
+     * raised past the approvals; the value is text, so it is compared as a number. Only the approvals with the update's own
+     * timestamp count, so a decision recorded by a page view while the update runs is still announced.
      *
      * @return Migration[]
      */
-    private function getDecisionNoticeBaselineMigrations(): array
+    private function getDecisionNoticeBaselineMigrations(string $decidedAt): array
     {
         $optionTable = Common::prefixTable('option');
         $decisionTable = Common::prefixTable('plugin_request_decision');
@@ -124,9 +125,9 @@ class Updates_6_1_0_b3 extends Updates
             ),
             $this->migration->db->boundSql(
                 "UPDATE `$optionTable`
-                 SET option_value = GREATEST(CAST(option_value AS UNSIGNED), (SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable`))
+                 SET option_value = GREATEST(CAST(option_value AS UNSIGNED), (SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable` WHERE decided_by IS NULL AND ts_decided = ?))
                  WHERE option_name = ?",
-                [$optionName]
+                [$decidedAt, $optionName]
             ),
         ];
     }

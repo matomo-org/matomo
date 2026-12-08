@@ -138,6 +138,19 @@ class Updates610b3Test extends IntegrationTestCase
         self::assertGreaterThan(0, $approvalId);
         Option::clearCachedOption($baselineOption);
         self::assertSame((string) $approvalId, Option::get($baselineOption));
+
+        // decisions page views record before the baseline is, a super user's and a plugin activation's: the re-run
+        // stands in for that interleaving
+        Db::query(
+            'INSERT INTO ' . Common::prefixTable('plugin_request_decision')
+            . " (plugin_name, decision, decided_by, num_requests, ts_decided) VALUES"
+            . " ('OtherPlugin', 'declined', 'superadmin', 1, '2030-01-01 00:00:00'),"
+            . " ('ActivatedLaterPlugin', 'approved', NULL, 1, '2030-01-01 00:00:00')"
+        );
+        $this->runUpdate();
+
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
     }
 
     public function getBaselinesBeforeTheUpdate(): iterable

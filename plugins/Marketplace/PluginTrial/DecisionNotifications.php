@@ -161,6 +161,8 @@ final class DecisionNotifications
         // only the current user's own decisions are read, so no other user's notice can be dismissed
         $decisions = StaticContainer::get(RequestHistory::class)->getDecisionsOfLogin($login, $seen);
         $dismissed = self::getDismissed($login);
+        $storedSeen = $seen;
+        $storedDismissed = $dismissed;
 
         foreach ($decisions as $decision) {
             $id = (int) $decision['iddecision'];
@@ -182,6 +184,12 @@ final class DecisionNotifications
         $dismissed = array_unique(array_filter($dismissed, function (int $id) use ($seen): bool {
             return $id > $seen;
         }));
+
+        sort($dismissed);
+        sort($storedDismissed);
+        if ($seen === $storedSeen && $dismissed === $storedDismissed) {
+            return; // a repeated or unknown id: the change marker would make every user's sessions check again
+        }
 
         Option::set(sprintf(self::SEEN_OPTION_NAME, $login), (string) $seen);
         if ($dismissed === []) {
