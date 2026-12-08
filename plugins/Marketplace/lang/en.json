@@ -208,6 +208,7 @@
         "ApproveAndInstall": "Approve & Install",
         "InstallAllFree": "Install all free",
         "ContactSales": "Contact sales",
+        "PaidPluginRequestsApproveHint": "Starting a trial or buying a plugin doesn't approve its requests. They are approved once the plugin is installed and activated.",
         "ShopUserLimitExceeded": "Your instance has %1$s users. Plans for more than %2$s users are set up with our sales team, so approved plugins can't be added to the cart directly.",
         "PendingRequestsEmpty": "Currently, there are no pending requests. You can find past decisions on the History tab.",
         "NoPluginRequestDecisions": "No decisions yet.",

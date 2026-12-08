@@ -51,6 +51,10 @@
           >{{ translate('Marketplace_ContactSales') }}</a>
         </Alert>
 
+        <p v-if="hasPendingPaidPlugin" class="manageRequestsSuperUser__paidHint">
+          {{ translate('Marketplace_PaidPluginRequestsApproveHint') }}
+        </p>
+
         <div
           v-if="showInstallAllFree && canInstallFreePlugins && !showUserLimitBanner"
           class="manageRequestsSuperUser__toolbar"

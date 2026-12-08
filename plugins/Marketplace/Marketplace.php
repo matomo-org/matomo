@@ -308,6 +308,7 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_ApproveAndInstall';
         $translationKeys[] = 'Marketplace_InstallAllFree';
         $translationKeys[] = 'Marketplace_ContactSales';
+        $translationKeys[] = 'Marketplace_PaidPluginRequestsApproveHint';
         $translationKeys[] = 'Marketplace_ShopUserLimitExceeded';
         $translationKeys[] = 'Marketplace_PendingRequestsEmpty';
         $translationKeys[] = 'Marketplace_NoPluginRequestDecisions';
