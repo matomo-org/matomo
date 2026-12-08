@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "فشل التحقق من شفرة التتبع. يُرجى التأكد من تثبيت الشفرة بشكل صحيح. %1$sتعرّف على المزيد%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "فشل التحقق من شفرة التتبع. يُرجى التأكد من تثبيت الإضافة \"%1$s\" واتباع جميع الخطوات. %2$sتعرّف على المزيد%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "تم تثبيت شفرة التتبع بنجاح! ستختفي هذه الشاشة بمجرد تتبع بعض البيانات لموقعك.",
+        "OptionalTestInstallationDescription": "اختياري: لاختبار قدرة شفرة التتبع على إرسال الطلبات إلى تثبيت Matomo لديك، أدخل عنوان URL الدقيق الذي تتتبعه وانقر على \"اختبار التثبيت\". ستُفتح علامة تبويب جديدة، ويُفترض أن تُغلق خلال 10 ثوانٍ.",
+        "PluginDescription": "التحقق من تثبيت شفرة التتبع على موقعك ومن قدرتها على إرسال طلبات التتبع إلى تثبيت Matomo لديك",
+        "TestInstallationBtnText": "اختبار التثبيت"
+    }
+}
