@@ -1,7 +1,7 @@
 {
     "VisitorInterest": {
         "BetweenXYMinutes": "%1$s-%2$s perc",
-        "BetweenXYSeconds": "%1$s-%2$ss",
+        "BetweenXYSeconds": "%1$s–%2$s mp",
         "ColumnPagesPerVisit": "Weblapok/látogatás",
         "ColumnPercentageVisitsDocumentation": "A látogatások azon százalékos aránya, amelyeknél a látogató addig összesen ennyi látogatást tett.",
         "ColumnVisitDuration": "Látogatás időtartama",
