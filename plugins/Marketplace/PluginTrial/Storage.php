@@ -554,14 +554,14 @@ class Storage
         $changed = $this->changed;
         $this->changed = null;
         if ($changed) {
-            $this->markChanged();
+            self::markChanged();
         }
     }
 
     private function recordChange(): void
     {
         if ($this->changed === null) {
-            $this->markChanged();
+            self::markChanged();
         } else {
             $this->changed = true;
         }
@@ -569,9 +569,9 @@ class Storage
 
     /**
      * Written after the commit: updating this one row inside every write's transaction would serialise the writes
-     * for different plugins
+     * for different plugins. Also written when a requester dismisses a decision, so their other sessions drop it.
      */
-    private function markChanged(): void
+    public static function markChanged(): void
     {
         try {
             Option::set(self::CHANGE_MARKER_OPTION_NAME, Common::getRandomString(16), 1);

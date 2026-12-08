@@ -8,14 +8,18 @@
 import { MatomoUrl } from 'CoreHome';
 
 /** Without the Marketplace's own parameters, which would only clutter that page's URL. */
-export default function manageRequestsUrl(): string {
+export function marketplacePageUrl(action: string): string {
   const { idSite, period, date } = MatomoUrl.urlParsed.value;
 
   return `?${MatomoUrl.stringify({
     module: 'Marketplace',
-    action: 'manageRequests',
+    action,
     idSite: idSite || MatomoUrl.parsed.value.idSite,
     period,
     date,
   })}`;
+}
+
+export default function manageRequestsUrl(): string {
+  return marketplacePageUrl('manageRequests');
 }

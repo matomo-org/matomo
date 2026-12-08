@@ -116,8 +116,10 @@ function mountPage(
   history: PluginRequestDecision[] = makeHistory(1),
   stubs: Record<string, unknown> = {},
   props: Record<string, unknown> = {},
+  attachTo: HTMLElement | undefined = undefined,
 ) {
   return mount(ManageRequestsSuperUser, {
+    attachTo,
     props: {
       pendingRequests,
       history,
@@ -194,6 +196,46 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
       expect(wrapper.find('.manageRequestsSuperUser__pending').exists()).toBe(false);
       expect(wrapper.find('.manageRequestsSuperUser__history').exists()).toBe(true);
+    });
+
+    it('ties the selected tab and its panel to each other', async () => {
+      const wrapper = mountPage();
+
+      expect(tab(wrapper, 'pending').attributes('aria-controls')).toBe('manageRequestsPanel-pending');
+      expect(tab(wrapper, 'history').attributes('aria-controls')).toBeUndefined();
+      expect(wrapper.find('[role="tabpanel"]').attributes('id')).toBe('manageRequestsPanel-pending');
+      expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('manageRequestsTab-pending');
+
+      await showHistory(wrapper);
+
+      expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('manageRequestsTab-history');
+    });
+
+    it('moves between the tabs with the arrow keys, Home and End', async () => {
+      // attached, so the focus can be checked
+      const wrapper = mountPage(undefined, undefined, {}, {}, document.body);
+
+      try {
+        expect(tab(wrapper, 'pending').attributes('tabindex')).toBe('0');
+        expect(tab(wrapper, 'history').attributes('tabindex')).toBe('-1');
+
+        await tab(wrapper, 'pending').trigger('keydown', { key: 'ArrowRight' });
+        expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
+        expect(tab(wrapper, 'history').attributes('tabindex')).toBe('0');
+        expect(document.activeElement).toBe(tab(wrapper, 'history').element);
+
+        await tab(wrapper, 'history').trigger('keydown', { key: 'ArrowRight' });
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
+
+        await tab(wrapper, 'pending').trigger('keydown', { key: 'End' });
+        expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
+
+        await tab(wrapper, 'history').trigger('keydown', { key: 'Home' });
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
+        expect(document.activeElement).toBe(tab(wrapper, 'pending').element);
+      } finally {
+        wrapper.unmount();
+      }
     });
   });
 
@@ -564,6 +606,23 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       );
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
       expect(tab(wrapper, 'pending').text()).toBe('Marketplace_PendingRequestsTab:1');
+      expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
+        message: 'Marketplace_RequestDeclinedMany:2',
+        context: 'success',
+      }));
+    });
+
+    it('reports the decline as done when only the history refresh after it fails', async () => {
+      ajaxPost.mockResolvedValue({ value: 2 });
+      ajaxFetch.mockRejectedValue(new Error('history unavailable'));
+      const wrapper = mountPage();
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
+      expect(row(wrapper, 'Funnels').exists()).toBe(false);
+      expect(showNotification).toHaveBeenCalledTimes(1);
       expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
         message: 'Marketplace_RequestDeclinedMany:2',
         context: 'success',

@@ -89,6 +89,27 @@ class DecisionEmailTest extends IntegrationTestCase
         self::assertSame('Marketplace_PluginRequestApprovedEmailSubject', $this->sentEmails[0]->getSubject());
     }
 
+    public function testARequestRecordedWhileADecisionClearedThePendingOptionIsEmailedWithItsName(): void
+    {
+        StaticContainer::get(RequestHistory::class)->add(
+            'PremiumPlugin',
+            'alice',
+            time(),
+            RequestHistory::REQUEST_TYPE_TRIAL,
+            null,
+            'Premium Plugin Display Name'
+        );
+
+        $this->decideAsSuperUser('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+
+        self::assertSame(['alice@example.org'], $this->getRecipients());
+        // the tests' translations are their keys, so neither the subject nor the body carries the name
+        self::assertSame(
+            'Premium Plugin Display Name',
+            (new \ReflectionProperty(PluginRequestDecidedEmail::class, 'pluginDisplayName'))->getValue($this->sentEmails[0])
+        );
+    }
+
     public function testRequestersWhoTurnedTheEmailsOffOrWereDeletedGetNone(): void
     {
         $this->requestAs('alice', 'PremiumPlugin');

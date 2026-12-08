@@ -11,23 +11,30 @@
     <p class="manageRequestsSuperUser__intro">{{ translate('Marketplace_ManageRequestsSuperUserIntro') }}</p>
 
     <div class="manageRequestsSuperUser__tabList" role="tablist">
+      <!-- only the selected tab's panel is rendered, so only that tab names one it controls -->
       <button
         v-for="tab in tabs"
+        :id="`manageRequestsTab-${tab.id}`"
         :key="tab.id"
         type="button"
         role="tab"
         class="manageRequestsSuperUser__tabItem"
         :class="{ 'manageRequestsSuperUser__tabItem--active': tab.id === activeTab }"
         :aria-selected="tab.id === activeTab ? 'true' : 'false'"
+        :aria-controls="tab.id === activeTab ? `manageRequestsPanel-${tab.id}` : undefined"
+        :tabindex="tab.id === activeTab ? 0 : -1"
         :data-tab="tab.id"
         @click="activeTab = tab.id"
+        @keydown="onTabKeydown"
       >{{ tab.label }}</button>
     </div>
 
     <div
       v-if="activeTab === 'pending'"
+      id="manageRequestsPanel-pending"
       class="manageRequestsSuperUser__panel manageRequestsSuperUser__pending"
       role="tabpanel"
+      aria-labelledby="manageRequestsTab-pending"
     >
       <p v-if="pending.length === 0" class="manageRequestsSuperUser__empty">
         {{ translate('Marketplace_PendingRequestsEmpty') }}
@@ -269,7 +276,13 @@
       </template>
     </div>
 
-    <div v-else class="manageRequestsSuperUser__panel manageRequestsSuperUser__history" role="tabpanel">
+    <div
+      v-else
+      id="manageRequestsPanel-history"
+      class="manageRequestsSuperUser__panel manageRequestsSuperUser__history"
+      role="tabpanel"
+      aria-labelledby="manageRequestsTab-history"
+    >
       <p v-if="decisions.length === 0" class="manageRequestsSuperUser__empty">
         {{ translate('Marketplace_NoPluginRequestDecisions') }}
       </p>
@@ -712,6 +725,26 @@ export default defineComponent({
     },
   },
   methods: {
+    /**
+     * The arrow keys, Home and End move between the tabs and select the one they reach, as in the ARIA tabs pattern
+     */
+    onTabKeydown(event: KeyboardEvent) {
+      const ids = this.tabs.map((tab) => tab.id);
+      const current = ids.indexOf(this.activeTab);
+      const next = {
+        ArrowRight: (current + 1) % ids.length,
+        ArrowLeft: (current - 1 + ids.length) % ids.length,
+        Home: 0,
+        End: ids.length - 1,
+      }[event.key];
+      if (next === undefined) {
+        return;
+      }
+
+      event.preventDefault();
+      this.activeTab = ids[next];
+      (this.$el as HTMLElement).querySelector<HTMLElement>(`#manageRequestsTab-${ids[next]}`)?.focus();
+    },
     isExpanded(plugin: PendingPluginRequest): boolean {
       return this.expandedPlugins.includes(plugin.pluginName);
     },
@@ -880,7 +913,8 @@ export default defineComponent({
         });
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
-        return this.refreshHistory();
+        // the decline stands even if the history cannot be refreshed, and AjaxHelper shows that error
+        this.refreshHistory().catch(() => undefined);
       }).catch(() => {
         // AjaxHelper already shows the error, and the row stays for another try
       }).finally(() => {

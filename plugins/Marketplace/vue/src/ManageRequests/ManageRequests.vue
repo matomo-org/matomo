@@ -74,9 +74,9 @@ import { defineComponent, PropType } from 'vue';
 import {
   ContentBlock,
   ContentTable,
-  MatomoUrl,
   translate,
 } from 'CoreHome';
+import { marketplacePageUrl } from './manageRequestsUrl';
 import SortableHeader from '../SortableHeader/SortableHeader.vue';
 import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 
@@ -162,15 +162,7 @@ export default defineComponent({
         || compareRequests(a, b, 'displayName'));
     },
     marketplaceUrl(): string {
-      const { idSite, period, date } = MatomoUrl.urlParsed.value;
-
-      return `?${MatomoUrl.stringify({
-        module: 'Marketplace',
-        action: 'overview',
-        idSite,
-        period,
-        date,
-      })}`;
+      return marketplacePageUrl('overview');
     },
   },
   methods: {

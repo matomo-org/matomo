@@ -14,6 +14,7 @@ use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Option;
+use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
@@ -115,6 +116,22 @@ class Updates610b3Test extends IntegrationTestCase
             [(int) $decisionIds[0], (int) $decisionIds[0]],
             array_map('intval', array_column(Db::fetchAll('SELECT iddecision FROM ' . Common::prefixTable('plugin_trial_request')), 'iddecision'))
         );
+    }
+
+    public function testRequestersAreToldOnlyOfDecisionsAfterTheApprovalsItRecorded(): void
+    {
+        $this->addRequest('ActivatedPlugin', 'alice', '2026-09-01 10:00:00');
+        $baselineOption = (new \ReflectionClassConstant(DecisionNotifications::class, 'BASELINE_OPTION_NAME'))->getValue();
+
+        // as a page view while the update ran would have stored it, before the approvals
+        Option::set($baselineOption, '0');
+
+        $this->runUpdate();
+
+        $approvalId = (int) Db::fetchOne('SELECT MAX(iddecision) FROM ' . Common::prefixTable('plugin_request_decision'));
+        self::assertGreaterThan(0, $approvalId);
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
     }
 
     private function addRequest(string $pluginName, ?string $login, string $requestedAt): void

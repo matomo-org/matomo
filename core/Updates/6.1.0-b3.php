@@ -55,7 +55,8 @@ class Updates_6_1_0_b3 extends Updates
                 ], ['iddecision']),
                 $this->migration->db->addIndex('plugin_request_decision', ['ts_decided'], 'index_ts_decided'),
             ],
-            $this->getFulfilledRequestMigrations()
+            $this->getFulfilledRequestMigrations(),
+            [$this->getDecisionNoticeBaselineMigration()]
         );
     }
 
@@ -101,6 +102,24 @@ class Updates_6_1_0_b3 extends Updates
         }
 
         return $migrations;
+    }
+
+    /**
+     * Requesters are told of decisions in Matomo only from the newest one recorded here, so the approvals above are not
+     * announced. Read by the Marketplace's DecisionNotifications. A baseline a page view stored while the update ran is
+     * raised past the approvals; the value is text, so it is compared as a number.
+     */
+    private function getDecisionNoticeBaselineMigration(): Migration
+    {
+        $optionTable = Common::prefixTable('option');
+        $decisionTable = Common::prefixTable('plugin_request_decision');
+
+        return $this->migration->db->boundSql(
+            "INSERT INTO `$optionTable` (option_name, option_value, autoload)
+             SELECT * FROM (SELECT ? AS name, COALESCE(MAX(iddecision), 0) AS baseline, 0 AS autoload FROM `$decisionTable`) AS latest
+             ON DUPLICATE KEY UPDATE option_value = GREATEST(CAST(option_value AS UNSIGNED), latest.baseline)",
+            ['Marketplace.PluginRequestDecisionsBaseline']
+        );
     }
 
     /**

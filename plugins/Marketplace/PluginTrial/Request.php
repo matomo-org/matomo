@@ -191,6 +191,13 @@ class Request
         $settings = StaticContainer::get(UserScopedSettingsAccessManager::class)
             ->getValuesForAllUsers('Marketplace', [UserSettings::NOTIFY_ON_PLUGIN_REQUEST_DECISION]);
 
+        $displayName = $this->storage->getDisplayName();
+        if ($displayName === $this->pluginName) {
+            // a request recorded while a decision cleared the pending option has its name only in the history
+            $displayName = StaticContainer::get(RequestHistory::class)
+                ->getDisplayNames([$this->pluginName], [])[$this->pluginName];
+        }
+
         foreach ($requesters as $login => $emailAddress) {
             if (!($settings[$login][UserSettings::NOTIFY_ON_PLUGIN_REQUEST_DECISION] ?? true)) {
                 continue;
@@ -202,7 +209,7 @@ class Request
                     'login' => (string) $login,
                     'emailAddress' => $emailAddress,
                     'pluginName' => $this->pluginName,
-                    'pluginDisplayName' => $this->storage->getDisplayName(),
+                    'pluginDisplayName' => $displayName,
                     'decision' => $decision,
                     'note' => $note,
                 ]
