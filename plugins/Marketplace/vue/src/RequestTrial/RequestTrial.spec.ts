@@ -127,7 +127,7 @@ describe('Marketplace/RequestTrial', () => {
     await openDialog({});
     const options = modalConfirm.mock.calls[modalConfirm.mock.calls.length - 1][2];
     expect(options.focusSelector).toBe('#requestPluginMessage');
-    expect(options.classes).toBe('requestPluginModal');
+    expect(options.classes).toBe('pluginRequestModal');
   });
 
   it('keeps the dialog and the message when the request cannot be sent, and says why', async () => {

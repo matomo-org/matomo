@@ -5,25 +5,25 @@
 -->
 
 <template>
-  <div class="ui-confirm requestPlugin" ref="confirm">
+  <div class="ui-confirm requestPlugin pluginRequestModal__dialog" ref="confirm">
     <button
       type="button"
       class="btn-close modal-close"
       :aria-label="translate('General_Close')"
     ><span class="icon-close"></span></button>
-    <h2 class="requestPlugin__title">{{ translate(
+    <h2 class="pluginRequestModal__title">{{ translate(
       isInstallRequest ? 'Marketplace_RequestInstallTitle' : 'Marketplace_RequestTrialTitle',
       plugin?.displayName,
     ) }}</h2>
-    <p class="requestPlugin__intro">{{ translate(
+    <p class="pluginRequestModal__intro">{{ translate(
       isInstallRequest ? 'Marketplace_RequestInstallIntro' : 'Marketplace_RequestTrialIntro',
     ) }}</p>
     <div class="requestPlugin__message">
-      <label class="requestPlugin__label" for="requestPluginMessage">{{ translate('Marketplace_RequestMessageLabel') }}</label>
+      <label class="pluginRequestModal__label" for="requestPluginMessage">{{ translate('Marketplace_RequestMessageLabel') }}</label>
       <!-- no maxlength: it cuts a pasted note short without saying so -->
       <textarea
         id="requestPluginMessage"
-        class="materialize-textarea requestPlugin__messageInput"
+        class="materialize-textarea pluginRequestModal__input"
         :placeholder="translate('Marketplace_RequestMessagePlaceholder')"
         :aria-invalid="isNoteTooLong ? 'true' : undefined"
         :aria-describedby="errorMessage ? 'requestPluginError' : undefined"
@@ -34,7 +34,7 @@
          Always rendered, as screen readers announce a change to a live region but not always a new one. -->
     <p
       id="requestPluginError"
-      class="requestPlugin__error"
+      class="pluginRequestModal__error"
       aria-live="polite"
     >{{ errorMessage }}</p>
     <input role="no" type="button" :value="translate('General_Cancel')"/>
@@ -112,7 +112,7 @@ export default defineComponent({
           },
           // the message box rather than the footer's last button, so typing does not end up there
           focusSelector: '#requestPluginMessage',
-          classes: 'requestPluginModal',
+          classes: 'pluginRequestModal',
         },
       );
     },

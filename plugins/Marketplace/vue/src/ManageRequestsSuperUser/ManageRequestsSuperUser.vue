@@ -256,10 +256,9 @@
                               {{ requester.requestedAtPretty }}
                             </td>
                             <td class="manageRequestsSuperUser__requesterCell">
-                              <span
-                                class="manageRequestsSuperUser__note"
-                                :title="requester.message || undefined"
-                              >{{ requester.message || '-' }}</span>
+                              <span class="manageRequestsSuperUser__requesterNote">{{
+                                requester.message || '-'
+                              }}</span>
                             </td>
                           </tr>
                           </tbody>
@@ -346,22 +345,22 @@
       </template>
     </div>
 
-    <div class="ui-confirm manageRequestsSuperUser__declineDialog" ref="declineDialog">
+    <div class="ui-confirm manageRequestsSuperUser__declineDialog pluginRequestModal__dialog" ref="declineDialog">
       <button
         type="button"
         class="btn-close modal-close"
         :aria-label="translate('General_Close')"
       ><span class="icon-close"></span></button>
-      <h2 class="manageRequestsSuperUser__declineTitle">{{ translate('Marketplace_DeclineRequestTitle') }}</h2>
-      <p class="manageRequestsSuperUser__declineIntro">{{ declineText }}</p>
+      <h2 class="pluginRequestModal__title">{{ translate('Marketplace_DeclineRequestTitle') }}</h2>
+      <p class="pluginRequestModal__intro">{{ declineText }}</p>
       <div class="manageRequestsSuperUser__declineMessage">
-        <label class="manageRequestsSuperUser__declineLabel" for="declineRequestNote">
+        <label class="pluginRequestModal__label" for="declineRequestNote">
           {{ translate('Marketplace_MessageToRequesters') }}
         </label>
         <!-- no maxlength: it cuts a pasted note short without saying so -->
         <textarea
           id="declineRequestNote"
-          class="materialize-textarea manageRequestsSuperUser__declineInput"
+          class="materialize-textarea pluginRequestModal__input"
           :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
           :aria-invalid="isDeclineNoteTooLong ? 'true' : undefined"
           :aria-describedby="isDeclineNoteTooLong ? 'declineRequestNoteError' : undefined"
@@ -372,7 +371,7 @@
            Always rendered, as screen readers announce a change to a live region but not always a new one. -->
       <p
         id="declineRequestNoteError"
-        class="manageRequestsSuperUser__declineError"
+        class="pluginRequestModal__error"
         aria-live="polite"
       >{{ isDeclineNoteTooLong
         ? translate('Marketplace_PluginRequestNoteTooLong', `${declineNoteLength}`, `${maxNoteLength}`)
@@ -881,7 +880,7 @@ export default defineComponent({
             this.decliningPlugin = null;
           },
           focusSelector: '#declineRequestNote',
-          classes: 'manageRequestsSuperUser__declineModal',
+          classes: 'pluginRequestModal',
         },
       );
     },

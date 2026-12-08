@@ -481,6 +481,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         ['joejoe@example.test', '2026-11-01', '-'],
       ]);
       expect(wrapper.find('.manageRequestsSuperUser__email').text()).toBe('jane@example.test');
+      // shown in full rather than behind a hover title
+      expect(wrapper.find('.manageRequestsSuperUser__requesterNote').attributes('title')).toBeUndefined();
 
       await toggle.trigger('click');
 
@@ -561,7 +563,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(modalConfirm).toHaveBeenCalledTimes(1);
       expect(modalConfirm.mock.calls[0][2]).toMatchObject({
         focusSelector: '#declineRequestNote',
-        classes: 'manageRequestsSuperUser__declineModal',
+        classes: 'pluginRequestModal',
       });
       expect(dialog.find('h2').text()).toBe('Marketplace_DeclineRequestTitle');
       expect(dialog.find('p').text()).toBe('Marketplace_DeclineRequestTextMany:2');
