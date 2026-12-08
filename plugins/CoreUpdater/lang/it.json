@@ -37,7 +37,7 @@
         "FeedbackRequest": "Sei libero di condividere con il Team di Matomo idee e suggerimenti qui:",
         "HelpMessageContent": "Controlla le %1$sFAQ di Matomo %2$s, ti spiegheranno gli errori più comuni durante l'aggiornamento. %3$sChiedi all'amministratore di sistema informazioni sugli errori che ti sembrano relativi alla configurazione di MySQL o al server, piuttosto che a Matomo.",
         "HelpMessageIntroductionWhenError": "Il messaggio qui sopra ti spiega l'errore verificatosi durante l'aggiornamento. Ti spiega cosa l'ha causato, ma se vuoi ulteriore aiuto:",
-        "HelpMessageIntroductionWhenWarning": "L'aggiornamento è stato completato con successo, tuttavia si sono verificati dei piccoli problemi. Puoi leggerne qui sopra una breve descrizione. Per maggiori informazioni:",
+        "HelpMessageIntroductionWhenWarning": "L'aggiornamento è stato completato correttamente, ma si sono verificati problemi durante il processo. Leggi le descrizioni sopra per i dettagli. Per ulteriore assistenza:",
         "HighTrafficPiwikServerEnableMaintenance": "Se gestisci un server di Matomo ad alto traffico, raccomandiamo di %1$sdisabilitare temporaneamente il Tracciamento dei visitatori e di mettere l'Interfaccia Utente di Matomo in modalità manutenzione%2$s.",
         "IncompatbilePluginsWillBeDisabledInfo": "Nota: alcuni plugin non sono compatibili con Matomo %s. Li aggiorneremo se c'è un aggiornamento sul Marketplace, altrimenti li disabiliteremo quando farai l'aggiornamento:",
         "InstallingTheLatestVersion": "Sto installando l'ultima versione",
