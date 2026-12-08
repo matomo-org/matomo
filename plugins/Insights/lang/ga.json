@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Ní thaispeánann Léargais ach an mhír roghnaithe. Déantar neamhaird de na míreanna comparáide.",
         "ControlComparedToDescription": "Fás i gcomparáid leis an",
         "ControlFilterByDescription": "Taispeáin go léir, movers amháin, ach nua nó amháin imithe",
         "DatePeriodCombinationNotSupported": "Ní féidir léargais a ghiniúint don chomhcheangal dáta agus tréimhse seo.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Ní thagann aon sraitheanna leis na critéir",
         "OverviewWidgetTitle": "Léargas Forbhreathnú",
         "PluginDescription": "Soláthraíonn sé Léargais faoi do thrácht. Tá léargais ar fáil mar ghiuirléidí deais chomh maith le deilbhín nua i dtuarascálacha, a ligeann duit na treochtaí is tábhachtaí i do shonraí a fheiceáil.",
+        "SelectedComparisonIgnored": "Ní féidir le Léargais an chomparáid a roghnaíodh sa roghnóir dáta a úsáid, mar sin déanann siad comparáid le %s ina háit.",
         "TitleConsideredInsightsChanges": "Mhéadaigh nó laghdaigh na sraitheanna faoi %1$s cuairt ar a laghad (%2$s%% de %3$s cuairteanna iomlán).",
         "TitleConsideredInsightsGrowth": "Tá fás de %1$s%% ar a laghad sna sraitheanna seo a leanas i gcomparáid le %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Breathnaíodh ar ghluaiseoirí ach amháin má d'fhás siad níos mó ná %1$s%% cuairteanna nó malartaigh siad níos lú ná %2$s%% cuairteanna, iontrálacha nua ach amháin má mhéadaigh siad níos mó ná %3$s%% cuairteanna (%4$s ), agus sraitheanna imithe má chliseann siad níos lú ná %5$s%% cuairt (%6$s).",
