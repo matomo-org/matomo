@@ -120,6 +120,7 @@
         "PluginSubscriptionsList": "Ez a licenckulcshoz tartozó előfizetések listája.",
         "PluginUpdateAvailable": "Jelenleg a(z) %1$s verziót használja, és elérhető az új %2$s verzió.",
         "PluginUploadDisabled": "A bővítményfeltöltés le van tiltva a konfigurációs fájlban. A funkció engedélyezéséhez módosítsa a konfigurációt, vagy forduljon az adminisztrátorhoz",
+        "PluginVersionInfo": "%1$s (%2$s)",
         "PluginWebsite": "A bővítmény webhelye",
         "PluginsCouldNotBeUpdated": "A következő bővítmények nem frissíthetők: %1$s",
         "PluginsNotAvailable": "A bővítmények listáját nem sikerült betölteni. Ellenőrizze az internetkapcsolatot, és próbálja újra.",
