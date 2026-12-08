@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "Một IP đã bị chặn vì tạo ra quá nhiều hành động.",
+        "BlockCloudNoteInternetDisabled": "Vì Internet đã bị tắt trong cấu hình Matomo, tính năng này sẽ không hoạt động.",
+        "PluginDescription": "Tiện ích này cung cấp nhiều tùy chọn để ngăn người tạo lưu lượng rác và bot làm sai lệch dữ liệu, giúp bạn tin cậy dữ liệu trở lại.",
+        "SettingBlockCloudIpRangesHelp": "Chặn các yêu cầu theo dõi bằng danh sách dải IP của nhà cung cấp đám mây đã biết được duy trì cập nhật. Cách này giúp bao quát thêm lưu lượng nhà cung cấp đám mây có thể không được nhận diện bằng danh sách tên tổ chức GeoIP đã cấu hình. Danh sách dải IP của nhà cung cấp đám mây tự động cập nhật mỗi 24 giờ.",
+        "SettingBlockCloudIpRangesTitle": "Chặn yêu cầu lưu lượng từ dải IP của nhà cung cấp đám mây",
+        "SettingBlockHeadlessDescription": "Đây là các trình duyệt không có giao diện người dùng, chủ yếu dùng cho tự động hóa. Bạn có thể yên tâm bật tùy chọn này nếu chỉ có trang web hoặc ứng dụng thông thường. Tùy chọn này có thể chặn thêm các bot và yêu cầu rác vốn không bị phát hiện.",
+        "SettingBlockHeadlessTitle": "Chặn trình duyệt không có giao diện",
+        "SettingBlockSdksAndLibrariesHelp": "Chỉ bật tùy chọn này nếu việc theo dõi được thực hiện bằng trình theo dõi JavaScript hoặc Matomo Tag Manager. Tùy chọn này chặn các yêu cầu theo dõi do máy khách HTTP và thư viện theo dõi không dùng JavaScript gửi đến, bao gồm các công cụ như cURL, Guzzle và Postman.%3$s%1$sLưu ý:%2$s Không bật tùy chọn này nếu bạn gửi dữ liệu theo dõi bằng Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK hoặc thư viện theo dõi khác không dùng JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Chặn lưu lượng từ SDK và thư viện phía máy chủ",
+        "SettingCloudBlockingModeHelp": "Chọn cách Matomo xử lý các yêu cầu theo dõi từ nhà cung cấp dịch vụ lưu trữ đám mây. Bạn có thể tắt mọi hình thức chặn, áp dụng danh sách nhà cung cấp mặc định của Matomo hoặc duy trì danh sách tùy chỉnh riêng. Danh sách của Matomo có thể được cập nhật theo thời gian khi nhà cung cấp được thêm hoặc thay đổi.",
+        "SettingCloudBlockingModeOptionCustomList": "Sử dụng danh sách tổ chức tùy chỉnh",
+        "SettingCloudBlockingModeOptionDefaultList": "Sử dụng danh sách nhà cung cấp mặc định của Matomo (khuyến nghị)",
+        "SettingCloudBlockingModeOptionOff": "Không chặn nhà cung cấp dịch vụ lưu trữ đám mây",
+        "SettingCloudBlockingModeTitle": "Chặn yêu cầu theo dõi từ nhà cung cấp dịch vụ lưu trữ đám mây",
+        "SettingCustomOrganisationBlockListHelp": "Chặn yêu cầu theo dõi khi địa chỉ IP của khách truy cập thuộc một tổ chức được chỉ định, chẳng hạn nhà cung cấp dịch vụ lưu trữ hoặc đám mây. Nhập một tổ chức trên mỗi dòng. Sử dụng tên cụ thể để tránh khớp ngoài ý muốn. Mọi tổ chức có tên chứa giá trị bạn nhập đều sẽ khớp. Matomo sử dụng danh sách này thay cho danh sách nhà cung cấp mặc định.",
+        "SettingDefaultOrganisationBlockListHelp": "Đây là danh sách tổ chức mặc định hiện tại do Matomo duy trì. Danh sách có thể được cập nhật theo thời gian khi nhà cung cấp được thêm hoặc thay đổi.",
+        "SettingDefaultOrganisationBlockListTitle": "Danh sách tổ chức bị chặn mặc định",
+        "SettingExcludedCountriesDescription": "Không theo dõi khách truy cập từ các quốc gia này. Khách truy cập ngoài khu vực mục tiêu của bạn có thể là bot hoặc người tạo lưu lượng rác, hoặc bạn có thể dùng thiết lập này để tránh các luật về quyền riêng tư ở khu vực pháp lý khác.",
+        "SettingExcludedCountriesTitle": "Loại trừ quốc gia",
+        "SettingIncludedCountriesDescription": "Thiết lập này loại trừ tất cả quốc gia khác. Thiết lập \"Loại trừ quốc gia\" có thêm thông tin.",
+        "SettingIncludedCountriesTitle": "Chỉ theo dõi khách truy cập từ các quốc gia này",
+        "SettingIpAllowListHelp": "Chỉ định các địa chỉ IP hoặc dải CIDR được phép gửi yêu cầu theo dõi. Nhập một giá trị trên mỗi dòng.",
+        "SettingIpAllowListTitle": "Danh sách IP được phép",
+        "SettingIpBlockListHelp": "Chỉ định các địa chỉ IP hoặc dải CIDR bị chặn gửi yêu cầu theo dõi. Nhập một giá trị trên mỗi dòng. Matomo có thể tự động chặn thêm các IP không xuất hiện trong danh sách này, như các dải IP của nhà cung cấp đám mây được lấy hằng ngày khi bật \"Chặn yêu cầu lưu lượng từ dải IP của nhà cung cấp đám mây\", hoặc các IP bị chặn tạm thời do vượt giới hạn hành động tối đa.",
+        "SettingIpBlockListTitle": "Danh sách IP bị chặn",
+        "SettingMaxActionsCipDescription": "Địa chỉ IP được đặt bằng tham số theo dõi cip chỉ bị chặn khi token_auth của yêu cầu có quyền Siêu người dùng.",
+        "SettingMaxActionsDescription": "Giá trị mặc định \"0\" ghi nhận tất cả hành động. Phần lớn trang web thường không có quá 100 đến 300 hành động. Có thể coi hoạt động vượt mức đó là lưu lượng theo dõi rác, bot hoặc tấn công. Matomo ngừng ghi nhận các hành động tiếp theo và chặn địa chỉ IP của chúng trong tối đa 24 giờ để giảm tải máy chủ và giữ dữ liệu chính xác.",
+        "SettingMaxActionsTitle": "Số hành động tối đa được ghi nhận mỗi lượt truy cập",
+        "SettingNotificationEmailDescription": "Địa chỉ email này sẽ nhận thông báo mỗi khi một IP bị chặn vì có quá nhiều hành động. Trong tương lai, có thể bổ sung các lý do thông báo khác.",
+        "SettingNotificationEmailTitle": "Email thông báo",
+        "SettingOrganisationBlockListPlaceholder": "Nhà cung cấp dịch vụ lưu trữ đám mây A%1$sNhà cung cấp dịch vụ lưu trữ đám mây B",
+        "SettingOrganisationBlockListTitle": "Danh sách tổ chức bị chặn",
+        "SettingsIntroduction": "Lưu lượng rác và bot có thể làm tăng số yêu cầu theo dõi và đưa dữ liệu không mong muốn vào báo cáo. Cấu hình các thiết lập này để giảm lưu lượng đó trước khi nó ảnh hưởng đến dữ liệu phân tích."
+    }
+}

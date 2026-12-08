@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Website",
+        "WebsiteDescription": "Một trang web gồm các trang nội dung, thường được phục vụ từ một tên miền duy nhất trên web.",
+        "WebsiteLongDescription": "Theo dõi tương tác của khách truy cập như lượt xem trang, lượt nhấp, lượt tải xuống và sự kiện trên trang web công khai. Một đối tượng đo lường có thể bao gồm nhiều tên miền và tên miền con, hoặc bạn có thể tạo đối tượng đo lường riêng cho từng tên miền.",
         "Websites": "Websites"
     }
 }
