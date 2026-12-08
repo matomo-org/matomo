@@ -253,9 +253,8 @@ class PageViewTimeWriter
         //
         // Other indexes start with idvisit too, and on a short visit the optimiser prefers one
         // of them and then sorts. The pinned index is read backwards from the newest row and stops
-        // at the first match. That only works while server_time is the whole ORDER BY: a second
-        // sort column makes MySQL read and sort all of the visit's rows first. Rows of one
-        // second come back in index order, newest idpageviewtime first.
+        // at the first match. idpageviewtime can break ties of one second without a sort only
+        // because it is the primary key, which InnoDB keeps at the end of every index.
         //
         // $cap is interpolated rather than bound: PDO_MYSQL emulated prepares (the tracker
         // default) send bound ints as strings, and LEAST('1800', 25) compares lexically, so
@@ -268,7 +267,7 @@ class PageViewTimeWriter
               WHERE idvisit = ?
                 AND idlink_va <> ?
                 AND server_time < ?
-           ORDER BY server_time DESC
+           ORDER BY server_time DESC, idpageviewtime DESC
               LIMIT 1",
             [$serverTimeSql, $idVisit, $newIdLinkVa, $serverTimeSql]
         );
@@ -370,7 +369,7 @@ class PageViewTimeWriter
             "SELECT idlink_va, time_spent <> $newTimeSpentSql AS changes
                FROM `$table` FORCE INDEX (index_idvisit_server_time)
               WHERE idvisit = ? AND idpageview = ?
-           ORDER BY server_time DESC
+           ORDER BY server_time DESC, idpageviewtime DESC
               LIMIT 1",
             array_merge($newTimeSpentBinds, [$idVisit, $pvId])
         );

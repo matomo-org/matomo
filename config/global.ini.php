@@ -1078,8 +1078,8 @@ record_statistics = 1
 ; Only affects data collected while disabled: those pageviews fall back to the legacy
 ; time_spent_ref_action metric at archive time, while rows recorded before disabling keep being used.
 ; While enabled, a pageview or site search writes to two rows of log_page_view_time (it INSERTs its own row and
-; UPDATEs the visit's previous one) and every other tracked hit UPDATEs one row. An UPDATE that would not change
-; the stored time is not sent. The first hit of a visit has no previous row to update, and a heartbeat ping
+; UPDATEs the visit's previous one) and every other tracked hit UPDATEs at most one row. An UPDATE that would not
+; change the stored time is not sent. The first hit of a visit has no previous row to update, and a heartbeat ping
 ; without a pageview id writes nothing.
 ; This is a temporary safety control (introduced in 6.0.0), scheduled for removal in a future major
 ; version once the new metric has been validated in production.

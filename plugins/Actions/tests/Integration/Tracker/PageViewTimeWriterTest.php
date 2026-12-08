@@ -113,6 +113,23 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(25, (int) $rows[0]['time_spent']);
     }
 
+    public function testEventForAPvIdTheVisitHasNoRowForWritesNothing()
+    {
+        $tracker = $this->getTracker($this->baseTime);
+        $tracker->setPageviewId('abc123');
+        $tracker->setUrl('https://example.org/landing');
+        Fixture::checkResponse($tracker->doTrackPageView('Landing'));
+
+        $tracker->setForceVisitDateTime($this->offset($this->baseTime, 25));
+        $tracker->setPageviewId('zzz999');
+        Fixture::checkResponse($tracker->doTrackEvent('Engagement', 'scroll'));
+
+        $rows = $this->fetchPageViewTimeRows();
+        $this->assertCount(1, $rows);
+        $this->assertSame('abc123', $rows[0]['idpageview']);
+        $this->assertSame(0, (int) $rows[0]['time_spent']);
+    }
+
     public function testPingHeartbeatWithSamePvIdUpdatesTimeSpent()
     {
         $tracker = $this->getTracker($this->baseTime);
