@@ -152,7 +152,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$CODEX_HOME/skills"
           find matomo-agent-skills/skills -maxdepth 1 -mindepth 1 -type d -name 'matomo-*' -exec cp -R {} "$CODEX_HOME/skills/" \;
-          test -f "$CODEX_HOME/skills/matomo-review/SKILL.md"
+          test -f "$CODEX_HOME/skills/matomo-ci-review/SKILL.md"
 
       - name: Configure Codex
         env:
