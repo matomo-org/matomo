@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Todos los directorios privados son inaccesibles desde Internet.",
+        "ArchivingFailuresCheck": "Archivos con errores",
+        "ArchivingFailuresComment": "No se han podido procesar %1$s archivos, que están a la espera de un nuevo intento, y se ha abandonado el procesamiento de %2$s archivos tras alcanzar el número máximo de intentos. Los informes de los archivos cuyo procesamiento se ha abandonado, y los de los periodos que los incluyen, no se actualizan hasta que se vuelve a intentar su procesamiento. El fallo más antiguo se produjo el %3$s. Utilice el comando de consola %4$s para ver los errores y volver a intentar su procesamiento.",
         "BrowserAndAutoArchivingEnabledComment": "Parece que tanto el archivado desde el navegador como el archivado automático están activados. El archivado automático se inició por última vez hace %3$s. Si el %1$sarchivado automático%2$s está activado, debe desactivar el archivado desde el navegador en «Configuración general».",
         "BrowserAndAutoArchivingEnabledLabel": "Archivado desde el navegador y archivado automático activados",
         "BrowserTriggeredArchivingEnabled": "Para un rendimiento óptimo y un Matomo veloz, se recomienda configurar un crontab para archivar automáticamente sus informes y deshabilitar la activación del navegador en la configuración de Matomo. %1$sAprender más.%2$s",

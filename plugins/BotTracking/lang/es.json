@@ -111,6 +111,11 @@
         "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
         "AIChatbotTrafficRatioValue": "%1$s×",
         "ColumnAIChatbotTrafficRatio": "Ratio de tráfico de chatbots de IA",
-        "ColumnAIChatbotTrafficRatioDocumentation": "La relación entre las solicitudes de chatbots de IA y las páginas vistas por personas, directamente o a través de agentes de IA. Un valor de 2.0× significa que hubo el doble de solicitudes de chatbots de IA que de páginas vistas."
+        "ColumnAIChatbotTrafficRatioDocumentation": "La relación entre las solicitudes de chatbots de IA y las páginas vistas por personas, directamente o a través de agentes de IA. Un valor de 2.0× significa que hubo el doble de solicitudes de chatbots de IA que de páginas vistas.",
+        "NoDataHttpTrackingApiInstructions1": "La API de seguimiento HTTP permite registrar las solicitudes de chatbots de IA directamente en Matomo cuando necesita una integración personalizada. Envíe a Matomo las solicitudes detectadas de chatbots de IA con los parámetros de seguimiento de bots necesarios.",
+        "NoDataHttpTrackingApiInstructions2": "Identifique las solicitudes de chatbots de IA en su aplicación o servidor.",
+        "NoDataHttpTrackingApiInstructions3": "Envíe las solicitudes a Matomo mediante la API de seguimiento HTTP con el ID de su sitio web de Matomo y los parámetros de seguimiento de bots necesarios.",
+        "NoDataHttpTrackingApiInstructions4": "Una vez configurado y cuando se produzca actividad de chatbots de IA, compruebe que aparece en los informes de Chatbots de IA.",
+        "NoDataLinkApiReference": "Referencia de la API: %1$sreferencia de la API de seguimiento HTTP%2$s"
     }
 }
