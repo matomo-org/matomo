@@ -1,6 +1,9 @@
 {
     "UserLanguage": {
         "BrowserLanguage": "Veebisirvija keel",
-        "LanguageCode": "Keele kood"
+        "LanguageCode": "Keele kood",
+        "PluginDescription": "Näitab sinu külastajate kasutatavat veebisirvija põhikeelt.",
+        "getLanguageCodeDocumentation": "Näitab täpset keelekoodi, mis on külastajate veebisirvijates määratud (nt „saksa keel — Austria (de-at)“).",
+        "getLanguageDocumentation": "Näitab, mis keelt külastajate veebisirvijad kasutavad (nt „prantsuse keel“)."
     }
 }

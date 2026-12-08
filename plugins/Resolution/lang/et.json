@@ -3,8 +3,16 @@
         "ColumnConfiguration": "Konfiguratsioon",
         "ColumnResolution": "Resolutsioon",
         "Configurations": "Konfiguratsioonid",
+        "PluginDescription": "Näitab sinu külastajate ekraani resolutsioone.",
         "Resolutions": "Ekraani resolutsioonid",
+        "ScreenResolutionDetectionDisabled": "Ekraani resolutsiooni tuvastamine on keelatud",
+        "ScreenResolutionDetectionDisabledImpact": "Ekraani resolutsiooni teavet ei koguta ning ekraani resolutsiooni aruanded jaotises <strong>Külastajad &gt; Seadmed</strong> pole saadaval.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Ekraani resolutsiooni tuvastamine ja ekraani resolutsiooni aruanne peavad olema keelatud.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Ekraani resolutsiooni tuvastamine on keelatud.<br><br>See vähendab külastajate tuvastamise ohtu nende ekraani konfiguratsiooni põhjal.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Ekraani resolutsiooni aruanne on vastavuspoliitika alusel keelatud.",
         "WidgetGlobalVisitors": "Kohalike külastajate seaded",
-        "WidgetResolutions": "Ekraani resolutsioonid"
+        "WidgetGlobalVisitorsDocumentation": "See aruanne näitab sinu külastajate kõige levinumaid üldkonfiguratsioone. Konfiguratsioon on operatsioonisüsteemi, veebisirvija tüübi ja ekraani resolutsiooni kombinatsioon.",
+        "WidgetResolutions": "Ekraani resolutsioonid",
+        "WidgetResolutionsDocumentation": "See aruanne näitab ekraani resolutsioone, mida sinu külastajad kasutasid sinu veebilehe vaatamisel."
     }
 }

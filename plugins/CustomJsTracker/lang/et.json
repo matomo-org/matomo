@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Soovitame muuta %1$s kirjutatavaks, käivitades järgmise käsu: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Matomo JavaScripti jälgimisfail %s pole kirjutatav, mistõttu muu lisatarkvara ei saa JavaScripti jälgimist laiendada. Tulevikus ei pruugi isegi mõned põhifunktsioonid ootuspäraselt töötada.",
+        "DiagnosticPiwikJsWritable": "Kirjutatav JavaScripti jälgimisfail (%s)",
+        "PluginDescription": "Võimaldab igal lisatarkvaral laiendada Matomo JavaScripti jälgimisfaili (matomo.js) ning lisada uusi funktsioone ja veebilehe mõõtmise võimalusi."
+    }
+}

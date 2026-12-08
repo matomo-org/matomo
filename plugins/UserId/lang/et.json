@@ -1,6 +1,17 @@
 {
     "UserId": {
+        "PluginDescription": "Näitab kasutajate aruandeid",
+        "ThereIsNoDataForThisReportHelp": "%1$sLoe kasutusjuhendist, kuidas selle aruande jaoks andmeid genereerida.%2$s",
         "UserId": "KasutajaID",
-        "UserReportTitle": "KAsutaja ID-d"
+        "UserIdDisabledSettingImpact": "Kasutaja ID väärtusi ei koguta. Kasutaja ID aruanded, segmendid ja kasutaja ID-l põhinev eri külastusi hõlmav analüüs pole saadaval.",
+        "UserIdDisabledSettingImpactConsentAware": "Nõusolekut mitte andnud külastajate puhul ei koguta kasutaja ID väärtusi ning nende jaoks pole saadaval kasutaja ID aruandeid, segmente ega eri külastusi hõlmavat analüüsi.",
+        "UserIdDisabledSettingRequirementNote": "Kasutaja ID kogumine peab jälgimisel olema keelatud.",
+        "UserIdDisabledSettingTitle": "Kasutaja ID jälgimine on keelatud",
+        "UserIdDisabledSettingWhatItDoes": "Kasutaja ID jälgimine on keelatud. Jälgimise teostused ei tohi saata kasutaja ID-sid meetodiga setUserId ega samaväärsete meetoditega.<br><br>See takistab külastajate otsest tuvastamist ja seostamist eri külastuste või seadmete vahel.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Kasutaja ID jälgimine on keelatud nende külastajate puhul, kes pole andnud nõusolekut. Jälgimise teostused ei tohi nende puhul saata kasutaja ID-sid meetodiga setUserId ega samaväärsete meetoditega.<br><br>See takistab nende külastajate otsest tuvastamist ja seostamist eri külastuste või seadmete vahel. Kui külastaja on andnud nõusoleku, kogutakse tema kasutaja ID saadetud kujul.",
+        "UserIdSegmentHelp": "mis tahes mittetühi kordumatu sõne, mis tuvastab kasutaja (näiteks e-posti aadress või kasutajanimi).",
+        "UserReportDocumentation": "Näitab iga üksiku kasutaja ID-ga seotud külastusi ja muid üldisi näitajaid.",
+        "UserReportTitle": "KAsutaja ID-d",
+        "VisitorsUserSubcategoryHelp": "Kasutaja ID aruanne näitab kõigi sinu registreeritud ja sisse logitud kasutajatega seotud külastusi. Mõista, kuidas konkreetsed kasutajad veebilehte kasutavad, ning saa teada, kes on sinu kõige aktiivsemad ja kõige vähem aktiivsed kasutajad."
     }
 }
