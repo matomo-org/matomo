@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Intranetes webhely",
+        "IntranetDescription": "Az intranetes mérési objektum olyan, mint egy webhely, de belső hálózaton működik.",
+        "IntranetLongDescription": "Kövesse azokat a belső webhelyeket, amelyek csak a szervezete hálózatán belül érhetők el. A Matomo saját sütiket használ az egyedi látogatók pontosabb azonosításához intranetes környezetben.",
+        "Intranets": "Intranetes webhelyek"
+    }
+}

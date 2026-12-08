@@ -1,7 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Helyi idő – óra (a látogatás kezdete)",
+        "ColumnLocalMinute": "Helyi idő – perc (a látogatás kezdete)",
         "ColumnLocalTime": "Helyi idő",
+        "ColumnServerHour": "Szerveridő – óra",
+        "ColumnSiteHour": "Webhelyidő – óra",
+        "ColumnUTCMinute": "UTC-idő – perc",
+        "ColumnVisitEndSiteHour": "Webhelyidő – óra (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCDate": "UTC-idő – dátum (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCDayOfMonth": "UTC-idő – a hónap napja (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCDayOfWeek": "UTC-idő – a hét napja (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCDayOfYear": "UTC-idő – az év napja (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCMinute": "UTC-idő – perc (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCMonth": "UTC-idő – hónap (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCQuarter": "UTC-idő – negyedév (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCSecond": "UTC-idő – másodperc (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCWeekOfYear": "UTC-idő – az év hete (az utolsó művelet időpontja)",
+        "ColumnVisitEndUTCYear": "UTC-idő – év (az utolsó művelet időpontja)",
+        "ColumnVisitStartSiteHour": "Webhelyidő – óra (a látogatás kezdete)",
+        "ColumnVisitStartUTCMinute": "UTC-idő – perc (a látogatás kezdete)",
+        "DayOfWeek": "A hét napja",
         "LocalTime": "Látogatások/helyi idő",
-        "SubmenuTimes": "Idő"
+        "PluginDescription": "Jelentést készít arról, helyi idő és szerveridő szerint mikor tekintik meg a látogatók a webhelyét vagy alkalmazását.",
+        "SiteTime": "Látogatások óránként a webhely időzónájában",
+        "SubmenuTimes": "Idő",
+        "TimesSubcategoryHelp": "Az „Időpontok” rész megmutatja, mikor látogatják az emberek a webhelyét. A népszerű helyi időpontok ismeretében a webhelyet a látogatók életritmusához igazíthatja. A szerveridő szerinti legnépszerűbb időpontok a technikai terhelést mutatják.",
+        "VisitsByDayOfWeek": "Látogatások a hét napjai szerint",
+        "WidgetByDayOfWeekDocumentation": "Ez a grafikon a webhely látogatásainak számát mutatja a hét egyes napjain.",
+        "WidgetLocalTimeDocumentation": "Ez a grafikon azt mutatja, mennyi volt az idő a %1$slátogatók időzónáiban%2$s a látogatásaik során.",
+        "WidgetSiteTimeDocumentation": "Ez a grafikon azt mutatja, mennyi volt az idő a %1$swebhely időzónájában%2$s a látogatások során."
     }
 }

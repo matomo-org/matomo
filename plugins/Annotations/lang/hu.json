@@ -1,1 +1,24 @@
-{}
+{
+    "Annotations": {
+        "AddAnnotationsFor": "Megjegyzések hozzáadása ehhez: %s…",
+        "AnnotationOnDate": "Megjegyzés %1$s dátummal: %2$s",
+        "Annotations": "Megjegyzések",
+        "ClickToDelete": "Kattintson a megjegyzés törléséhez.",
+        "ClickToEdit": "Kattintson a megjegyzés szerkesztéséhez.",
+        "ClickToEditOrAdd": "Kattintson egy megjegyzés szerkesztéséhez vagy új hozzáadásához.",
+        "ClickToStarOrUnstar": "Kattintson a megjegyzés csillagozásához vagy a csillag eltávolításához.",
+        "CreateNewAnnotation": "Új megjegyzés létrehozása…",
+        "EnterAnnotationText": "Írja be a megjegyzését…",
+        "HideAnnotations": "Megjegyzések elrejtése",
+        "HideAnnotationsFor": "Megjegyzések elrejtése ehhez: %s…",
+        "IconDesc": "A dátumtartomány megjegyzéseinek megtekintése.",
+        "IconDescHideNotes": "A dátumtartomány megjegyzéseinek elrejtése.",
+        "InlineQuickHelp": "Megjegyzésekkel jelölhet fontos eseményeket, például új blogbejegyzést vagy a webhely áttervezését, elmentheti az adatelemzéseit, vagy bármi mást, amit fontosnak tart.",
+        "LoginToAnnotate": "Jelentkezzen be megjegyzés létrehozásához.",
+        "NoAnnotations": "Ehhez a dátumtartományhoz nincsenek megjegyzések.",
+        "PluginDescription": "Lehetővé teszi, hogy megjegyzéseket fűzzön az egyes napokhoz a webhelyen végzett módosítások jelölésére, elmentse az adatokkal kapcsolatos elemzéseit, és megossza gondolatait kollégáival. Az adatokhoz fűzött megjegyzések segítenek felidézni, miért alakultak az adatok az adott módon.",
+        "ShowAnnotations": "Megjegyzések megjelenítése",
+        "ViewAndAddAnnotations": "Megjegyzések megtekintése és hozzáadása ehhez: %s…",
+        "YouCannotModifyThisNote": "Nem módosíthatja ezt a megjegyzést, mert nem Ön hozta létre, és nincs adminisztrátori hozzáférése ehhez a webhelyhez."
+    }
+}

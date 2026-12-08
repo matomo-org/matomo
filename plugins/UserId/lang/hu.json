@@ -1,5 +1,17 @@
 {
     "UserId": {
-        "UserReportTitle": "felhasználó azonosítók"
+        "PluginDescription": "Felhasználói jelentéseket jelenít meg",
+        "ThereIsNoDataForThisReportHelp": "%1$sA felhasználói útmutatóból megtudhatja, hogyan állíthat elő adatokat ehhez a jelentéshez.%2$s",
+        "UserId": "Felhasználói azonosító",
+        "UserIdDisabledSettingImpact": "A felhasználói azonosítók nem kerülnek gyűjtésre. A felhasználói azonosítón alapuló jelentések, szegmensek és látogatások közötti elemzések nem érhetők el.",
+        "UserIdDisabledSettingImpactConsentAware": "A hozzájárulásukat meg nem adó látogatók felhasználói azonosítói nem kerülnek gyűjtésre, és számukra nem érhetők el a felhasználói azonosító-jelentések, a szegmensek és a látogatások közötti elemzések.",
+        "UserIdDisabledSettingRequirementNote": "A felhasználói azonosító gyűjtését a követés során le kell tiltani.",
+        "UserIdDisabledSettingTitle": "A felhasználói azonosító követése letiltva",
+        "UserIdDisabledSettingWhatItDoes": "A felhasználói azonosító követése le van tiltva. A követési megvalósítások nem küldhetnek felhasználói azonosítót a setUserId vagy azzal egyenértékű módszerek használatával.<br><br>Ez megakadályozza a látogatók közvetlen azonosítását és összekapcsolását különböző látogatások vagy eszközök között.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "A felhasználói azonosító követése le van tiltva azoknál a látogatóknál, akik nem adták hozzájárulásukat. A követési megvalósítások esetükben nem küldhetnek felhasználói azonosítót a setUserId vagy azzal egyenértékű módszerek használatával.<br><br>Ez megakadályozza e látogatók közvetlen azonosítását és összekapcsolását különböző látogatások vagy eszközök között. Ha egy látogató hozzájárult, a felhasználói azonosítója az elküldött formában kerül gyűjtésre.",
+        "UserIdSegmentHelp": "A felhasználót azonosító tetszőleges, nem üres, egyedi karakterlánc, például e-mail-cím vagy felhasználónév.",
+        "UserReportDocumentation": "Minden egyes felhasználói azonosítóhoz megmutatja a látogatásokat és más általános mutatókat.",
+        "UserReportTitle": "felhasználó azonosítók",
+        "VisitorsUserSubcategoryHelp": "A felhasználói azonosító-jelentés az összes regisztrált és bejelentkezett felhasználóhoz tartozó látogatásokat mutatja. Ismerje meg, hogyan használják az egyes felhasználók a webhelyét, és derítse ki, kik a legaktívabb és a legkevésbé aktív felhasználók."
     }
 }

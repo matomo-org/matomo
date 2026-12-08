@@ -2,6 +2,7 @@
     "MobileAppMeasurable": {
         "MobileApp": "Mobil alkalmazás",
         "MobileAppDescription": "Egy natív mobil alkalmazás iOS, Android vagy egyéb más mobil operációs rendszerekhez.",
+        "MobileAppLongDescription": "Kövesse a felhasználói tevékenységet natív iOS- és Android-alkalmazásokban. A gyűjtött adatok tartalmazhatnak képernyőmegtekintéseket, alkalmazáson belüli eseményeket, eszközadatokat és felhasználói munkameneteket. Ez a mérési objektum a Matomo mobil SDK-it használó alkalmazásokhoz készült.",
         "MobileApps": "Mobil alkalmazások"
     }
 }

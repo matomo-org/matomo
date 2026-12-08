@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Megnyitás új ablakban"
+        "DirectLink": "› Közvetlen hivatkozás",
+        "DisplayDashboardInIframe": "A teljes Matomo-vezérlőpultot is megjelenítheti az alkalmazásában vagy webhelyén egy IFRAME-ben (%1$spélda megtekintése%2$s). A date paraméter értéke egy konkrét naptári dátum, „today” vagy „yesterday” lehet. A period paraméter értéke „day”, „week”, „month” vagy „year” lehet. A language paraméter egy fordítás nyelvkódjára állítható, például language=fr. Ha például idSite=1 és date=yesterday, a következőt írhatja:",
+        "DisplayDashboardInIframeAllSites": "Az összes webhely vezérlőpultját is beágyazhatja widgetként egy IFRAME-ben (%1$spélda megtekintése%2$s)",
+        "EmbedIframe": "&rsaquo; Iframe beágyazása",
+        "ErrorTokenAuthFailed": "A widget URL-címét nem sikerült hitelesíteni a megadott <code>token_auth</code> értékkel. A widgetek URL-címei csak olyan tokenekkel működnek, amelyek létrehozásakor a „Csak biztonságos kérések engedélyezése” beállítás nem volt bejelölve. Hozzon létre URL-ben használható tokent a %1$sBiztonság oldalon%2$s, vagy adjon %3$smegtekintési hozzáférést az anonymous felhasználónak%4$s a widget token nélküli beágyazásához.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "A widget URL-címét nem sikerült hitelesíteni, mert ebben a Matomo-példányban a szerver házirendje letiltja az URL-alapú <code>token_auth</code> használatát. Adjon %1$smegtekintési hozzáférést az anonymous felhasználónak%2$s, vagy kérje le a widgetet egy szerveroldali proxyn keresztül, amely POST-kérésben küldi el a tokent.",
+        "Intro": "A Matomóval egyetlen kattintással %1$sexportálhatja webanalitikai jelentéseit%2$s a blogjára, webhelyére vagy intranetes vezérlőpultjára.",
+        "OpenInNewWindow": "Megnyitás új ablakban",
+        "PluginDescription": "Jelenítse meg bármely Matomo-jelentést a webhelyén vagy alkalmazásában egy egyszerű „embed” HTML-címkével.",
+        "Reports": "Jelentések beágyazása widgetként",
+        "SelectAReport": "Válasszon egy jelentést, majd másolja be az oldalába a widget alatti beágyazási kódot:",
+        "TooHighAccessLevel": "Ennek a felhasználónak szuperfelhasználói hozzáférése van. A widgetek beágyazása szuperfelhasználói tokennel történő hitelesítéssel nem engedélyezett. %1$sTovábbi információért tekintse meg a GYIK-et.%2$s",
+        "TopLinkTooltip": "Exportálja a Matomo-jelentéseket widgetként, és ágyazza be a vezérlőpultot az alkalmazásába iframe-ként.",
+        "UrlTokensDisabledByPolicy": "Ebben a Matomo-példányban a szerver házirendje letiltja az URL-alapú <code>token_auth</code> használatát (az <code>only_allow_secure_auth_tokens</code> engedélyezve van). A widgetek URL-címei nem hitelesíthetők tokenparaméterrel. A widgetek jelszóval védett oldalon történő közzétételéhez adjon %1$smegtekintési hozzáférést az anonymous felhasználónak%2$s, vagy kérje le a widgeteket egy szerveroldali proxyn keresztül, amely POST-kérésben küldi el a tokent.",
+        "ViewAccessRequired": "Ennek a felhasználónak van írási hozzáférése. Csak kizárólag megtekintési hozzáféréssel rendelkező felhasználók tokenjei használhatók. További információ: %1$s.",
+        "ViewableAnonymously": "Ha azt szeretné, hogy a widgeteket bárki megtekinthesse, először adjon megtekintési jogosultságot az anonymous felhasználónak a %1$sFelhasználók kezelése részben%2$s. <br>Ha a widgeteket jelszóval védett vagy privát oldalon teszi közzé, nem feltétlenül kell engedélyeznie az „anonymous” felhasználónak a jelentések megtekintését. Ebben az esetben hozzáadhatja a titkos <code>token_auth</code> paramétert a widget URL-címéhez. A hitelesítési tokenjeit a %3$sBiztonság oldalon%4$s kezelheti.",
+        "ViewableAnonymouslyUrlTokenRequirement": "URL-paraméterként csak olyan tokenek használhatók, amelyek létrehozásakor a „Csak biztonságos kérések engedélyezése” beállítás nem volt bejelölve. A kizárólag biztonságosként megjelölt tokeneket POST-kérésben kell elküldeni; ezek nem hitelesítik a widget URL-címét."
     }
 }

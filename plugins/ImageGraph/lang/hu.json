@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "A jelentésben nem található „%1$s” oszlop. Próbálja az alábbiak egyikét: %2$s.",
+        "PluginDescription": "Tetszetős, statikus PNG-diagramképeket hoz létre bármely adatjelentéséből."
+    }
+}

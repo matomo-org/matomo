@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "Ha módosítani szeretné ezt a tokent, nyissa meg a %1$sszemélyes beállítások oldalát%2$s.",
+        "EvolutionMetricName": "A(z) %s időbeli alakulása",
+        "GenerateVisits": "Ha mára még nincsenek adatai, a(z) %1$s bővítménnyel létrehozhat tesztadatokat a Matomo adminisztrációs részének „Fejlesztés → Látogatógenerátor” menüpontjában.",
+        "Glossary": "Fogalomtár",
         "KeepTokenSecret": "Ez a token_auth nevű kód pontosan annyira érzékeny adat mint a felhasználói neved és jelszavad, ezért %1$s ne oszd meg mindenkivel%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Ismerje meg a gyakran használt fogalmakat, hogy a legtöbbet hozhassa ki a Matomo elemzéseiből.",
         "LoadedAPIs": "A(z) %s API sikeresen betöltődött.",
+        "MainMetricsReportDocumentation": "Ez a jelentés áttekintést nyújt az összes kategória és bővítmény legfontosabb mutatóiról.",
         "MoreInformation": "További információkért a Matomo API-kkal kapcsolatban kérjük, tekintse meg a %1$s Introduction to Matomo API %2$s és a %3$s Matomo API Reference %4$s című leírásokat.",
-        "UserAuthentication": "Felhasználó autentikációja"
+        "PluginDescription": "A Matomo összes adata elérhető egyszerű API-kon keresztül. Ez a bővítmény a webszolgáltatás belépési pontja, amelyen keresztül XML, JSON, PHP, CSV és más formátumban kérheti le webanalitikai adatait.",
+        "ReportingApiReference": "Jelentéskészítési API-referencia",
+        "TopLinkTooltip": "Érje el webanalitikai adatait programozottan egy egyszerű API-n keresztül JSON, XML és más formátumban.",
+        "UserAuthentication": "Felhasználó autentikációja",
+        "UsingTokenAuth": "Ha %1$sszkriptből, crontabból vagy hasonló módon szeretne adatokat lekérni%2$s, a hitelesítést igénylő URL-címek API-hívásaihoz hozzá kell adnia a(z) „%3$s” URL-paramétert."
     }
 }

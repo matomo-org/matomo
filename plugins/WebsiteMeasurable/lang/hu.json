@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Weboldal",
+        "WebsiteDescription": "A webhely weboldalakból áll, amelyeket jellemzően egyetlen webes tartományról szolgálnak ki.",
+        "WebsiteLongDescription": "Kövesse a látogatók interakcióit, például az oldalmegtekintéseket, kattintásokat, letöltéseket és eseményeket egy nyilvános webhelyen. Egyetlen mérési objektum több tartományt és altartományt is tartalmazhat, vagy mindegyikhez külön mérési objektumot hozhat létre.",
         "Websites": "Weboldalak"
     }
 }

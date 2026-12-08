@@ -5,8 +5,14 @@
         "Configurations": "Beállítások",
         "PluginDescription": "Jelentés a látogatók képernyőfelbontásairól.",
         "Resolutions": "Felbontások",
+        "ScreenResolutionDetectionDisabled": "A képernyőfelbontás felismerése letiltva",
+        "ScreenResolutionDetectionDisabledImpact": "A képernyőfelbontási adatok nem kerülnek gyűjtésre, és a <strong>Látogatók &gt; Eszközök</strong> alatti képernyőfelbontás-jelentések nem érhetők el.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "A képernyőfelbontás felismerését és a képernyőfelbontás-jelentést le kell tiltani.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "A képernyőfelbontás felismerése le van tiltva.<br><br>Ez csökkenti a látogatók képernyőbeállítások alapján történő azonosításának kockázatát.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "A képernyőfelbontás-jelentést a megfelelőségi szabályzat letiltotta.",
         "WidgetGlobalVisitors": "Globális látogatói beállítások",
         "WidgetGlobalVisitorsDocumentation": "Ez a jelentés megmutatja, az általános beállításokat, melyet a látogatók használnak. A beállítás egy kombináció, amely tartalmazza a látogató operációs rendszerét, böngészőjének típusát és a képernyőfelbontását.",
-        "WidgetResolutions": "Képernyőfelbontások"
+        "WidgetResolutions": "Képernyőfelbontások",
+        "WidgetResolutionsDocumentation": "Ez a jelentés megmutatja, milyen képernyőfelbontást használtak a látogatók a webhely megtekintésekor."
     }
 }
