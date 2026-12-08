@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Innsikt viser berre det valde segmentet. Dei samanlikna segmenta blir ignorerte.",
         "ControlComparedToDescription": "Vekst samanlikna med",
         "ControlFilterByDescription": "Vis alle, berre endringar, berre nye eller berre forsvunne",
         "DatePeriodCombinationNotSupported": "Det er ikkje mogleg å lage innsikt for denne kombinasjonen av dato og periode.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Ingen rader samsvarer med kriteria",
         "OverviewWidgetTitle": "Oversikt over innsikt",
         "PluginDescription": "Gir innsikt i trafikken din. Innsikta er tilgjengeleg som småprogram i oversiktspanelet og som eit nytt ikon i rapportane, slik at du ser dei viktigaste trendane i dataa dine.",
+        "SelectedComparisonIgnored": "Innsikt kan ikkje bruke samanlikninga som er vald i datoveljaren, og samanliknar difor med %s i staden.",
         "TitleConsideredInsightsChanges": "Radene auka eller minka med minst %1$s besøk (%2$s%% av %3$s besøk totalt).",
         "TitleConsideredInsightsGrowth": "Desse radene har ein vekst på minst %1$s%% samanlikna med %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Rader blir rekna som endringar berre viss dei auka med meir enn %1$s%% besøk eller minka med mindre enn %2$s%% besøk, nye oppføringar berre viss dei auka med meir enn %3$s%% besøk (%4$s), og forsvunne rader viss dei minka med mindre enn %5$s%% besøk (%6$s).",
