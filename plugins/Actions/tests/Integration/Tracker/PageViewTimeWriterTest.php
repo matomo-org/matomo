@@ -873,6 +873,27 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(45, (int) $this->fetchRowsByPvId()['aaaaaa']['time_spent']);
     }
 
+    public function testAHeartbeatThatWouldNotChangeTheTimeStillMarksTheRowAndTheNextPageviewSendsNoUpdate()
+    {
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+        $writer->write($this->makeAction(Action::TYPE_EVENT, 1000), $visit, $this->makeRequest('aaaaaa', 14));
+
+        $updatesBefore = $this->countTrackerUpdates();
+        $writer->write(null, $visit, $this->makeHeartbeatRequest('aaaaaa', 14));
+        $writer->write(null, $visit, $this->makeHeartbeatRequest('aaaaaa', 14));
+        $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'Only the first heartbeat marks the row');
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 1001), $visit, $this->makeRequest('bbbbbb', 300));
+        $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'The next pageview leaves the heartbeat row');
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(14, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(1, (int) $rows['aaaaaa']['has_heartbeat']);
+    }
+
     public function testAHitForARowAtTheCapSendsNoUpdate()
     {
         $config = Config::getInstance();
@@ -1051,6 +1072,28 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         }
     }
 
+    public function testHeartbeatsAreWrittenLikePingsUntilTheUpdateAddedTheHeartbeatColumn()
+    {
+        $table = Common::prefixTable('log_page_view_time');
+        Db::exec("ALTER TABLE `$table` DROP COLUMN has_heartbeat");
+        Cache::deleteTrackerCache();
+
+        try {
+            $writer = new PageViewTimeWriter();
+            $visit = new VisitProperties(['idvisit' => 1]);
+
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+            $writer->write(null, $visit, $this->makeHeartbeatRequest('aaaaaa', 14));
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 1000), $visit, $this->makeRequest('bbbbbb', 300));
+
+            $rows = $this->fetchRowsByPvId();
+            $this->assertSame(300, (int) $rows['aaaaaa']['time_spent']);
+        } finally {
+            Db::exec("ALTER TABLE `$table` ADD COLUMN has_heartbeat TINYINT(1) UNSIGNED NOT NULL DEFAULT 0");
+            Cache::deleteTrackerCache();
+        }
+    }
+
     public function testWriterErrorInsideATrackerTransactionFailsTheBatch()
     {
         // The error may have rolled back the whole transaction (e.g. a deadlock), so carrying on
@@ -1114,6 +1157,14 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $request = new Request(['idsite' => 1, 'pv_id' => $pvId]);
         $request->setCurrentTimestamp(strtotime($this->baseTime) + $secondsAfterBase);
         $request->setMetadata('CoreHome', 'isNewVisit', $isNewVisit);
+        return $request;
+    }
+
+    private function makeHeartbeatRequest(string $pvId, int $secondsAfterBase): Request
+    {
+        $request = $this->makeRequest($pvId, $secondsAfterBase);
+        $request->setParam('ping', 1);
+        $request->setParam('hb', 1);
         return $request;
     }
 
@@ -1212,8 +1263,8 @@ class PageViewTimeWriterTest extends IntegrationTestCase
     private function fetchPageViewTimeRows(): array
     {
         return Db::fetchAll(
-            'SELECT idpageviewtime, idpageview, idlink_va, idaction_url, idaction_name, server_time, time_spent,
-                    has_heartbeat
+            // All columns, so it also reads the table as it was before core:update added has_heartbeat.
+            'SELECT *
              FROM ' . Common::prefixTable('log_page_view_time') . '
              ORDER BY idpageviewtime ASC'
         );

@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Actions\Tracker;
 
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\DbHelper;
 use Piwik\Tracker;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\Request;
@@ -70,6 +71,7 @@ class PageViewTimeWriter
     public const CONFIG_KEY = 'record_accurate_page_view_time';
     public const PARAM_PV_TIME = 'pv_time';
     public const DEFAULT_VISIT_STANDARD_LENGTH = 1800;
+    public const CACHE_KEY_HAS_HEARTBEAT_COLUMN = 'actions_page_view_time_has_heartbeat';
 
     /**
      * Read via TrackerConfig so a per-site `[Tracker_N]` section can override it.
@@ -88,6 +90,26 @@ class PageViewTimeWriter
     {
         $value = Config::getInstance()->Tracker['visit_standard_length'] ?? self::DEFAULT_VISIT_STANDARD_LENGTH;
         return (int) $value;
+    }
+
+    /**
+     * Whether core:update has added has_heartbeat yet. Read once per tracker cache rebuild, see
+     * {@see \Piwik\Plugins\Actions\Actions::setTrackerCacheGeneral()}.
+     */
+    public static function hasHeartbeatColumn(): bool
+    {
+        $table = Common::prefixTable(self::TABLE);
+        return DbHelper::tableExists($table)
+            && array_key_exists('has_heartbeat', DbHelper::getTableColumns($table));
+    }
+
+    /**
+     * New code can run before core:update has added the column, e.g. right after a deploy. Until
+     * then heartbeats are written like any other ping. core:update clears the tracker cache.
+     */
+    private function isHeartbeatColumnInstalled(): bool
+    {
+        return !empty(Tracker\Cache::getCacheGeneral()[self::CACHE_KEY_HAS_HEARTBEAT_COLUMN]);
     }
 
     public function write(?Action $action, VisitProperties $visitProperties, Request $request): void
@@ -169,7 +191,9 @@ class PageViewTimeWriter
 
         $this->lockVisitInTransaction($idVisit, $request);
         $clientTimeOnPage = $this->extractClientTimeOnPage($request, $cap);
-        $isHeartbeat = $request->getParam('ping') === 1 && $request->getParam('hb') === 1;
+        $isHeartbeat = $request->getParam('ping') === 1
+            && $request->getParam('hb') === 1
+            && $this->isHeartbeatColumnInstalled();
         $this->updateTimeSpent($idVisit, $pvId, $serverTimeSql, $cap, $clientTimeOnPage, $isHeartbeat);
     }
 
@@ -277,22 +301,28 @@ class PageViewTimeWriter
         // exception, e.g. a site search on that page. Without a pv_id the bound null matches nothing.
         // The lookup leaves such a row out of `changes`, so no UPDATE is sent for it. The UPDATE
         // checks it again, because in a transaction the lookup may not see a heartbeat committed
-        // after the transaction's snapshot.
+        // after the transaction's snapshot. Before core:update has added has_heartbeat, no row
+        // can be marked, so the check is left out.
         $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, TIMESTAMPDIFF(SECOND, server_time, ?)))";
-        $mayRaiseSql = '(has_heartbeat = 0 OR idpageview = ?)';
+        $mayRaiseSql = '';
+        $mayRaiseBinds = [];
+        if ($this->isHeartbeatColumnInstalled()) {
+            $mayRaiseSql = ' AND (has_heartbeat = 0 OR idpageview = ?)';
+            $mayRaiseBinds = [$pvId];
+        }
 
         $row = $db->fetch(
-            "SELECT idpageviewtime, time_spent <> $newTimeSpentSql AND $mayRaiseSql AS changes
+            "SELECT idpageviewtime, time_spent <> $newTimeSpentSql$mayRaiseSql AS changes
                FROM `$table` FORCE INDEX (index_idvisit_server_time)
               WHERE idvisit = ?
                 AND idlink_va <> ?
                 AND server_time < ?
            ORDER BY server_time DESC, idpageviewtime DESC
               LIMIT 1",
-            [$serverTimeSql, $pvId, $idVisit, $newIdLinkVa, $serverTimeSql]
+            array_merge([$serverTimeSql], $mayRaiseBinds, [$idVisit, $newIdLinkVa, $serverTimeSql])
         );
 
-        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql], '', " AND $mayRaiseSql", [$pvId]);
+        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql], '', $mayRaiseSql, $mayRaiseBinds);
     }
 
     /**
