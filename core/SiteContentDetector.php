@@ -58,6 +58,8 @@ class SiteContentDetector
     /** @var Lazy */
     private $cache;
 
+    private bool $siteFetchFailed = false;
+
     public function __construct(?Lazy $cache = null)
     {
         if ($cache === null) {
@@ -121,6 +123,7 @@ class SiteContentDetector
             SiteContentDetectionAbstract::TYPE_OTHER => [],
         ];
         $this->connectedConsentManagers = [];
+        $this->siteFetchFailed = false;
     }
 
     /**
@@ -181,6 +184,8 @@ class SiteContentDetector
 
         // Abort if still no site data
         if (empty($siteResponse['data'])) {
+            // null means no request was attempted (no URL or internet features disabled), which is not a failure
+            $this->siteFetchFailed = $siteResponse !== null;
             return;
         }
 
@@ -192,6 +197,20 @@ class SiteContentDetector
         // A request was made to get this data and it isn't currently cached, so write it to the cache now
         $cacheLife = (60 * 60 * 24 * 7);
         $this->saveToCache($cacheKey, $cacheLife);
+    }
+
+    /**
+     * Returns whether the last `detectContent()` call tried to fetch the site and got no content back, for example
+     * because the site URL could not be resolved or the site did not respond in time.
+     *
+     * Returns false when the result came from the cache, when site data was passed in, or when no request was made
+     * (no site URL, or internet features disabled).
+     *
+     * @since 6.1.0
+     */
+    public function wasSiteFetchFailed(): bool
+    {
+        return $this->siteFetchFailed;
     }
 
     /**
@@ -340,17 +359,17 @@ class SiteContentDetector
     /**
      * Retrieve data from the specified site using an HTTP request
      *
-     * @return array
+     * @return array|null null when no request was attempted, an empty array when the request failed
      */
-    private function requestSiteResponse(string $url, int $timeOut): array
+    private function requestSiteResponse(string $url, int $timeOut): ?array
     {
         if (!$url) {
-            return [];
+            return null;
         }
 
         // If internet features are disabled, we don't try to fetch any site content
         if (0 === GeneralConfig::getIntegerConfigValue('enable_internet_features', 0)) {
-            return [];
+            return null;
         }
 
         $siteData = [];

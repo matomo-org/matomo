@@ -231,6 +231,7 @@ td.editable-site-field:hover {
     }
 
     #start-tracking-details,
+    #start-tracking-detection-failed,
     #start-tracking-detection,
     #start-tracking-method-list {
         clear: both;
@@ -275,6 +276,30 @@ td.editable-site-field:hover {
                 left: 0;
                 margin-bottom: 16px;
             }
+        }
+    }
+
+    #start-tracking-detection-failed {
+        h2 {
+            @media only screen and (max-width: 992px) {
+                padding-left: 64px;
+            }
+        }
+
+        .icon-warning {
+            position: absolute;
+            top: 22px;
+            left: 28px;
+            font-size: 33px;
+        }
+
+        #start-tracking-detection-retry {
+            margin: 24px 24px 0 0;
+            font-weight: bold;
+        }
+
+        #start-tracking-detection-edit-url {
+            color: @theme-color-brand;
         }
     }
 

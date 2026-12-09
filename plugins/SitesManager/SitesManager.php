@@ -470,6 +470,10 @@ class SitesManager extends \Piwik\Plugin
         $translationKeys[] = 'SitesManager_DeleteSiteExplanation';
         $translationKeys[] = 'SitesManager_DemoSiteButtonText';
         $translationKeys[] = 'SitesManager_DetectingYourSite';
+        $translationKeys[] = 'SitesManager_SiteWithoutDataDetectionFailedTitle';
+        $translationKeys[] = 'SitesManager_SiteWithoutDataDetectionFailedText';
+        $translationKeys[] = 'SitesManager_SiteWithoutDataDetectionFailedEditUrl';
+        $translationKeys[] = 'SitesManager_SiteWithoutDataDetectionRetry';
         $translationKeys[] = 'SitesManager_DisableSiteSearch';
         $translationKeys[] = 'SitesManager_EcommerceHelp';
         $translationKeys[] = 'SitesManager_EmailInstructionsButton';
