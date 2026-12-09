@@ -37,6 +37,11 @@ use Piwik\Site;
 class RowEvolution
 {
     /**
+     * Maximum number of labels in one row evolution.
+     */
+    private const MAX_LABELS = 100;
+
+    /**
      * @var string[]
      */
     private static array $actionsUrlReports = [
@@ -81,7 +86,7 @@ class RowEvolution
         $label = DataTablePostProcessor::unsanitizeLabelParameter($label);
         $labels = Piwik::getArrayFromApiParameter($label, $onlyUnique = empty($labelSeries));
 
-        $labels = array_slice($labels, 0, 100);
+        $labels = array_slice($labels, 0, self::MAX_LABELS);
 
         $metadata = $this->getRowEvolutionMetaData($idSite, $period, $date, $apiModule, $apiAction, $language, $apiParameters);
 
@@ -271,13 +276,12 @@ class RowEvolution
         }
         $labels = array_values(array_unique($labels));
 
-        // if the filter_limit query param is set, treat it as a request to limit
-        // the number of labels used
+        // the filter_limit query param can lower the number of labels used
         $limit = \Piwik\Request::fromRequest()->getIntegerParameter('filter_limit', -1);
-        if ($limit >= 0) {
-            $labels = array_slice($labels, 0, $limit);
+        if ($limit < 0 || $limit > self::MAX_LABELS) {
+            $limit = self::MAX_LABELS;
         }
-        return $labels;
+        return array_slice($labels, 0, $limit);
     }
 
     /**
