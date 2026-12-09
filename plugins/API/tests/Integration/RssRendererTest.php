@@ -9,9 +9,11 @@
 
 namespace Piwik\Plugins\API\tests\Integration;
 
+use Piwik\Archive\DataTableFactory;
 use Piwik\Common;
 use Piwik\DataTable;
 use Piwik\DataTable\Renderer;
+use Piwik\Period;
 use Piwik\Plugins\API\Renderer\Rss;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
@@ -181,6 +183,37 @@ class RssRendererTest extends IntegrationTestCase
     
 	</channel>
 </rss>', $response);
+    }
+
+    public function testRenderDataTableShouldIncludeTheReportTableAsHtmlInTheItemDescription()
+    {
+        $table = new DataTable();
+        $table->addRowsFromSimpleArray([
+            ['label' => 'Fish & Chips', 'nb_visits' => 5],
+            ['label' => 'Terms &amp; Conditions', 'nb_visits' => 3],
+            ['label' => 'Prices < 10 "EUR"', 'nb_visits' => 2],
+        ]);
+        $table->setMetadata(DataTableFactory::TABLE_METADATA_PERIOD_INDEX, Period\Factory::build('day', '2014-01-02'));
+
+        $map = new DataTable\Map();
+        $map->setKeyName('date');
+        $map->addTable($table, '2014-01-02');
+        $_GET['period'] = 'day';
+
+        $response = $this->builder->renderDataTable($map);
+
+        unset($_GET['period']);
+
+        $feed = simplexml_load_string($response);
+        $this->assertNotFalse($feed);
+
+        $expected = '<table border=1 width=70%><tr>'
+            . "\t<td><strong>label</strong></td>\t<td><strong>nb_visits</strong></td></tr>"
+            . "<tr>\t<td>Fish &amp; Chips</td>\t<td>5</td></tr>"
+            . "<tr>\t<td>Terms &amp; Conditions</td>\t<td>3</td></tr>"
+            . "<tr>\t<td>Prices &lt; 10 &quot;EUR&quot;</td>\t<td>2</td></tr>"
+            . '</table>';
+        $this->assertSame($expected, (string) $feed->channel->item->description);
     }
 
     public function testRenderDataTableShouldFailForSimpleDataTable()
