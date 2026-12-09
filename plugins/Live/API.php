@@ -171,7 +171,8 @@ class API extends \Piwik\Plugin\API
     /**
      * Returns the most recent visit details for one or more websites.
      * Websites with the visits log disabled are excluded from the query, and a request that
-     * targets only disabled websites is rejected.
+     * targets only disabled websites is rejected. A website whose visits log only lists the visits
+     * of visitors who gave consent returns only those visits.
      *
      * @param int|string|int[] $idSite Website ID(s) to query.
      *                                 - Single site ID (e.g. 1)
@@ -216,8 +217,9 @@ class API extends \Piwik\Plugin\API
             if (is_array($idSites)) {
                 // Drop disabled sites from the query scope entirely, not just for the emptiness
                 // check below; otherwise a mixed request would still return a disabled site's data.
+                // A site whose visits log only lists consented visits is kept: the model limits it to them.
                 $idSites = array_values(array_filter($idSites, function ($idSite) {
-                    return Live::isVisitorLogEnabled($idSite);
+                    return Live::isVisitorLogAvailable($idSite);
                 }));
                 if (empty($idSites)) {
                     throw new Exception('Visits log is deactivated for all given websites (idSite=' . json_encode($idSite) . ').');

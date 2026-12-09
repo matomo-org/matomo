@@ -197,8 +197,24 @@ class ConsentedVisitsTest extends IntegrationTestCase
         );
     }
 
-    public function testGetLastVisitsDetailsStillSkipsThePolicySiteInARequestForSeveralSites(): void
+    public function testGetLastVisitsDetailsOnlyReturnsTheConsentedVisitsOfThePolicySiteInARequestForSeveralSites(): void
     {
+        $this->assertSame(
+            $this->getVisitIds([
+                'policy:alice:1', 'policy:bob:1',
+                'other:alice:none', 'other:alice:0', 'other:alice:1',
+                'other:bob:none', 'other:bob:0', 'other:bob:1',
+                'other:carol:none', 'other:carol:0',
+            ]),
+            $this->getLastVisitIds($this->policySite . ',' . $this->otherSite)
+        );
+    }
+
+    public function testGetLastVisitsDetailsSkipsThePolicySiteWithoutConsentAwareAnalyticsInARequestForSeveralSites(): void
+    {
+        ConsentAwareAnalytics::setEnabled(false, $this->policySite);
+        Fixture::clearInMemoryCaches();
+
         $visits = API::getInstance()->getLastVisitsDetails($this->policySite . ',' . $this->otherSite, 'day', '2024-03-01');
         $visits->applyQueuedFilters();
 
@@ -588,7 +604,7 @@ class ConsentedVisitsTest extends IntegrationTestCase
     /**
      * @return int[]
      */
-    private function getLastVisitIds(int $idSite, string $segment = ''): array
+    private function getLastVisitIds(int|string $idSite, string $segment = ''): array
     {
         $visits = API::getInstance()->getLastVisitsDetails($idSite, 'day', '2024-03-01', $segment ?: false);
         $this->assertInstanceOf(DataTable::class, $visits);
