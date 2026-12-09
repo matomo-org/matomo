@@ -3,7 +3,7 @@
 namespace Piwik\Plugins\UsersManager\Repository;
 
 use Piwik\Auth\Password;
-use Piwik\Concurrency\Lock;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Metrics\Formatter;
@@ -84,7 +84,7 @@ class UserRepository
 
         // Serialise the uniqueness validation and the insert so two concurrent requests cannot both pass the
         // checks and then persist records whose login and email overlap.
-        $lock = StaticContainer::getContainer()->make(Lock::class, ['namespace' => 'UsersManager']);
+        $lock = StaticContainer::get(LockFactory::class)->create('UsersManager');
         $lock->execute('createUser', function () use ($userLogin, $email, $password, $isPasswordHashed, $invitation) {
             BaseValidator::check(Piwik::translate('General_Username'), $userLogin, [new Login(true)]);
             BaseValidator::check(Piwik::translate('Installation_Email'), $email, [new Email(true), $this->allowedEmailDomain]);

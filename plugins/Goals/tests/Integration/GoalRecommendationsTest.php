@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Goals\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Option;
@@ -628,7 +629,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
             $deterministic,
             $manual,
             new RecommendationStore(),
-            StaticContainer::get(LockBackend::class),
+            StaticContainer::get(LockFactory::class),
             $this->createMock(AiRecommender::class)
         );
 
@@ -714,7 +715,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
             $deterministic,
             $manual,
             new RecommendationStore(),
-            $lockBackend ?? StaticContainer::get(LockBackend::class),
+            $lockBackend ? new LockFactory($lockBackend) : StaticContainer::get(LockFactory::class),
             $aiRecommender
         );
     }

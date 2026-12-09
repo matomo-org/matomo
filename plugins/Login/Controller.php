@@ -14,7 +14,7 @@ use Piwik\Access;
 use Piwik\Auth\Password;
 use Piwik\Auth\PasswordStrength;
 use Piwik\Common;
-use Piwik\Concurrency\Lock;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
@@ -928,7 +928,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             // while we hold it nothing can grant itself access to the login we are removing. Only the
             // records a brand new account can already own belong in here — holding a global lock over
             // the plugin fan-out below would make every unrelated invite on the instance wait for it.
-            $lock = StaticContainer::getContainer()->make(Lock::class, ['namespace' => 'UsersManager']);
+            $lock = StaticContainer::get(LockFactory::class)->create('UsersManager');
             $lock->execute('createUser', function () use ($model, $user, $token) {
                 // The delete is pinned to the invitation looked up above, so only a request that actually
                 // removed the row goes on to clean up and notify.

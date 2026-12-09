@@ -10,6 +10,7 @@
 namespace Piwik\Settings\Storage\Backend;
 
 use Piwik\Concurrency\Lock;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
 
@@ -25,10 +26,7 @@ abstract class BaseSettingsTable implements BackendInterface
 
     public function __construct()
     {
-        $this->lock = StaticContainer::getContainer()->make(
-            Lock::class,
-            array ('namespace' => 'PluginSettingsTable')
-        );
+        $this->lock = StaticContainer::get(LockFactory::class)->create('PluginSettingsTable');
     }
 
     protected function initDbIfNeeded()

@@ -13,7 +13,7 @@ namespace Piwik\Plugins\Goals\Recommendations;
 
 use Piwik\Config;
 use Piwik\Concurrency\Lock;
-use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Container\StaticContainer;
 use Piwik\Development;
 use Piwik\Piwik;
@@ -77,9 +77,9 @@ class GoalRecommendationService
     private $store;
 
     /**
-     * @var LockBackend
+     * @var LockFactory
      */
-    private $lockBackend;
+    private $lockFactory;
 
     /**
      * @var AiRecommender|null
@@ -90,14 +90,14 @@ class GoalRecommendationService
         DeterministicRecommender $deterministicRecommender,
         ManualSuggestionRecommender $manualRecommender,
         RecommendationStore $store,
-        LockBackend $lockBackend,
+        LockFactory $lockFactory,
         ?AiRecommender $aiRecommender = null
     ) {
         $this->homepageAnalyzer = $homepageAnalyzer;
         $this->deterministicRecommender = $deterministicRecommender;
         $this->manualRecommender = $manualRecommender;
         $this->store = $store;
-        $this->lockBackend = $lockBackend;
+        $this->lockFactory = $lockFactory;
         $this->aiRecommender = $aiRecommender;
     }
 
@@ -377,21 +377,13 @@ class GoalRecommendationService
      */
     private function acquireScanLocks(int $idSite): array
     {
-        $userLock = new Lock(
-            $this->lockBackend,
-            self::USER_SCAN_LOCK_NAMESPACE,
-            self::SCAN_LOCK_TTL_SECONDS
-        );
+        $userLock = $this->lockFactory->create(self::USER_SCAN_LOCK_NAMESPACE);
         $userLockId = hash('sha256', Piwik::getCurrentUserLogin());
         if (!$userLock->acquireLock($userLockId, self::SCAN_LOCK_TTL_SECONDS)) {
             throw new ScanAlreadyRunningException();
         }
 
-        $siteLock = new Lock(
-            $this->lockBackend,
-            self::SITE_SCAN_LOCK_NAMESPACE,
-            self::SCAN_LOCK_TTL_SECONDS
-        );
+        $siteLock = $this->lockFactory->create(self::SITE_SCAN_LOCK_NAMESPACE);
 
         try {
             if (!$siteLock->acquireLock((string) $idSite, self::SCAN_LOCK_TTL_SECONDS)) {
