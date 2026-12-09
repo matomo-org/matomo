@@ -161,7 +161,7 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $rows = $this->fetchPageViewTimeRows();
         $this->assertCount(2, $rows, 'Each tab/pv_id gets its own row');
 
-        // Rows are ordered by idlink_va ASC in fetchPageViewTimeRows().
+        // Rows are ordered by idpageviewtime ASC in fetchPageViewTimeRows().
         $this->assertSame('aaaaaa', $rows[0]['idpageview']);
         $this->assertSame('bbbbbb', $rows[1]['idpageview']);
         $this->assertSame(
@@ -350,7 +350,7 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $rows = $this->fetchPageViewTimeRows();
         $this->assertCount(2, $rows, 'Site search gets its own row alongside the page-view');
 
-        // Rows are ordered by idlink_va ASC.
+        // Rows are ordered by idpageviewtime ASC.
         $this->assertSame('shared', $rows[0]['idpageview']);
         $this->assertSame('shared', $rows[1]['idpageview']);
         $this->assertSame(12, (int) $rows[0]['time_spent'], 'Search hit closes the parent page');
@@ -359,8 +359,8 @@ class PageViewTimeWriterTest extends IntegrationTestCase
 
     public function testHitForAPvIdSharedByTwoRowsOfOneSecondUpdatesTheLaterRow()
     {
-        // The pv_id lookup orders by server_time only, so two rows of one second tie. The row
-        // tracked last, the one with the higher idlink_va, has to win on every database engine.
+        // Two rows of one second tie on server_time, and the pv_id lookup breaks the tie by
+        // idpageviewtime. The row tracked last has to win on every database engine.
         $tracker = $this->getTracker($this->baseTime);
         $tracker->setPageviewId('shared');
         $tracker->setUrl('https://example.org/results');
@@ -370,7 +370,7 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $tracker->setForceVisitDateTime($this->offset($this->baseTime, 30));
         Fixture::checkResponse($tracker->doTrackEvent('Engagement', 'scroll'));
 
-        // Rows are ordered by idlink_va ASC.
+        // Rows are ordered by idpageviewtime ASC.
         $rows = $this->fetchPageViewTimeRows();
         $this->assertCount(2, $rows);
         $this->assertSame('shared', $rows[0]['idpageview']);
@@ -805,8 +805,8 @@ class PageViewTimeWriterTest extends IntegrationTestCase
 
     public function testHitWithoutPvIdAfterTwoPageViewsOfOneSecondClosesTheLaterRow()
     {
-        // The lookup of the latest row orders by server_time only, so two rows of one second tie.
-        // The row tracked last has to win on every database engine.
+        // Two rows of one second tie on server_time, and the lookup of the latest row breaks the
+        // tie by idpageviewtime. The row tracked last has to win on every database engine.
         $writer = new PageViewTimeWriter();
         $visit = new VisitProperties(['idvisit' => 1]);
 
@@ -995,9 +995,9 @@ class PageViewTimeWriterTest extends IntegrationTestCase
     private function fetchPageViewTimeRows(): array
     {
         return Db::fetchAll(
-            'SELECT idpageview, idlink_va, idaction_url, idaction_name, server_time, time_spent
+            'SELECT idpageviewtime, idpageview, idlink_va, idaction_url, idaction_name, server_time, time_spent
              FROM ' . Common::prefixTable('log_page_view_time') . '
-             ORDER BY idlink_va ASC'
+             ORDER BY idpageviewtime ASC'
         );
     }
 
