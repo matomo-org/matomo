@@ -219,7 +219,7 @@
         "TrackingTags": "Código de seguimiento para %s",
         "Type": "Tipo",
         "UTCTimeIs": "La hora UTC es %s.",
-        "Urls": "URLs",
+        "Urls": "Las URL",
         "VueDetected": "Se detectó Vue.js en tu sitio web. ¿Sabías que puedes utilizar el paquete npm \"%1$s\" para integrar Matomo en tu sitio? %2$sAprende más en esta guía%3$s.",
         "VueDetectedEmail": "Se detectó Vue.js en tu sitio web. ¿Sabías que puedes utilizar el paquete npm \"%1$s\" para realizar el seguimiento de los datos del sitio web? Obtén más información aquí: %2$s",
         "WebsiteCreated": "Sitio web creado",
