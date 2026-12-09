@@ -302,7 +302,8 @@ class API extends \Piwik\Plugin\API
                     );
                 }
             } else {
-                $ordinateColumns = explode(',', $columns);
+                // each metric is plotted once
+                $ordinateColumns = array_values(array_unique(explode(',', $columns)));
                 foreach ($ordinateColumns as $column) {
                     if (empty($reportColumns[$column])) {
                         throw new Exception(
