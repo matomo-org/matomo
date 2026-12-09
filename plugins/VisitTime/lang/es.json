@@ -6,7 +6,7 @@
         "ColumnServerHour": "Hora del servidor — hora",
         "ColumnSiteHour": "Hora del sitio — hora",
         "ColumnUTCMinute": "Hora UTC — minuto",
-        "ColumnVisitEndSiteHour": "Hora del sitio — hora (hora de la última acción)",
+        "ColumnVisitEndSiteHour": "Hora del sitio — hora (tiempo de la acción última)",
         "ColumnVisitEndUTCDate": "Hora UTC — fecha (hora de la última acción)",
         "ColumnVisitEndUTCDayOfMonth": "Hora UTC — día del mes (hora de la última acción)",
         "ColumnVisitEndUTCDayOfWeek": "Hora UTC — día de la semana (hora de la última acción)",
