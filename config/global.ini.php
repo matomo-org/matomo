@@ -896,8 +896,8 @@ enable_load_data_infile = 1
 ; - links to Uninstall themes will be disabled (but user can still enable/disable themes)
 enable_plugins_admin = 1
 
-; Setting this value to -1 disables plugin trial requests. Any other value enables them: trial requests no longer
-; expire, so the number of days is not used
+; Setting this value to -1 turns off plugin requests: trial and install requests, and the Manage Requests pages.
+; Any other value turns them on: requests no longer expire, so the number of days is not used
 plugin_trial_request_expiration_in_days = 28
 
 ; By setting this option to 0 the users management will be disabled

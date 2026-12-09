@@ -97,16 +97,18 @@ class Request
     }
 
     /**
-     * Ends a pending trial request because the plugin was installed or activated
+     * Ends a pending trial request because the plugin was activated
+     *
+     * @param bool $announce false records the approval without telling anyone, eg while the feature is disabled
      */
-    public function cancel(): void
+    public function cancel(bool $announce = true): void
     {
         if (!$this->storage->hasPendingRequests()) {
             return; // not requested
         }
 
         $decided = $this->storage->setFulfilled();
-        if ($decided !== null) {
+        if ($decided !== null && $announce) {
             $this->announceDecision($decided, RequestHistory::DECISION_APPROVED, null);
         }
     }

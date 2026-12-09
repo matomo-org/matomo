@@ -281,11 +281,17 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $requests;
         }
 
-        // until the 6.1.0-b3 update the history cannot be read, and a request is only in the plugin's option
+        // until the 6.1.0-b3 update the history cannot be read with its decisions: a pending request is in the plugin's
+        // option, and an earlier one only in the history's plugin names, as a trial, the only type there was. Neither records a
+        // decision, so until the update runs a request that was already decided is shown as pending
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {
             if ($storage->wasRequestedByCurrentUser()) {
                 $requests[$pluginName] = ['request_type' => $storage->getRequestType(), 'decision' => null];
             }
+        }
+
+        foreach ($history->getRequestedPlugins(Piwik::getCurrentUserLogin()) ?? [] as $pluginName) {
+            $requests[$pluginName] ??= ['request_type' => RequestHistory::REQUEST_TYPE_TRIAL, 'decision' => null];
         }
 
         return $requests;
@@ -631,6 +637,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $view->render();
         }
 
+        $settings = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        $wasOn = (bool) $settings->get('Marketplace', $login, UserSettings::NOTIFY_ON_PLUGIN_REQUEST, true);
+
         if ($request->getStringParameter('confirm', '') !== '') {
             $nonce = $request->getStringParameter('nonce', '');
             $nonceError = Nonce::verifyNonceWithErrorMessage(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE, $nonce);
@@ -639,9 +648,6 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             if (!empty($nonce)) {
                 Nonce::discardNonce(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE);
             }
-
-            $settings = StaticContainer::get(UserScopedSettingsAccessManager::class);
-            $wasOn = (bool) $settings->get('Marketplace', $login, UserSettings::NOTIFY_ON_PLUGIN_REQUEST, true);
 
             if ($nonceError !== '') {
                 // a refresh or a second open tab resubmits a nonce the first confirm consumed, so show the outcome
@@ -675,6 +681,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 Piwik::postEvent('Marketplace.trialRequestEmailsUnsubscribed', [$login]);
             }
 
+            $view->success = true;
+        } elseif (!$wasOn) {
+            // already off, by this link or in their settings, so there is nothing left to confirm
             $view->success = true;
         } else {
             $view->nonce = Nonce::getNonce(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE);

@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Marketplace\tests\Integration\PluginTrial;
 
 use Piwik\Common;
 use Piwik\Db;
+use Piwik\Http\BadRequestException;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\UsersManager\API as UsersManagerAPI;
 use Piwik\Tests\Framework\Fixture;
@@ -92,6 +93,81 @@ class RequestHistoryTest extends IntegrationTestCase
             ['bob', null],
             array_column($this->history->getRequests('PremiumPlugin'), 'login')
         );
+    }
+
+    public function testDeletingUserForgetsTheNoteOfTheirPendingRequest(): void
+    {
+        Fixture::createSuperUser();
+        UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
+        UsersManagerAPI::getInstance()->addUser('bob', 'secret-password-2', 'bob@example.com');
+
+        $this->history->add('PremiumPlugin', 'alice', strtotime('2026-10-01 10:00:00'), RequestHistory::REQUEST_TYPE_TRIAL, 'Note by alice');
+        $this->history->add('PremiumPlugin', 'bob', strtotime('2026-10-02 10:00:00'), RequestHistory::REQUEST_TYPE_TRIAL, 'Note by bob');
+
+        UsersManagerAPI::getInstance()->deleteUser('alice');
+
+        self::assertSame(
+            [['bob', 'Note by bob'], [null, null]],
+            array_map(fn ($request) => [$request['login'], $request['message']], $this->history->getPendingRequests())
+        );
+    }
+
+    public function testDeletingUserBeforeTheUpdateAddsTheNoteStillForgetsTheirLogin(): void
+    {
+        Fixture::createSuperUser();
+        UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
+        $this->history->add('PremiumPlugin', 'alice', strtotime('2026-10-01 10:00:00'));
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            UsersManagerAPI::getInstance()->deleteUser('alice');
+
+            self::assertSame([null], array_column(Db::fetchAll('SELECT login FROM ' . $table), 'login'));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
+    }
+
+    /**
+     * @dataProvider getRequestsThePreUpdateTableCannotHold
+     */
+    public function testRefusesARequestThePreUpdateTableCannotHold(string $requestType, ?string $message): void
+    {
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            try {
+                $this->history->add('PremiumPlugin', 'alice', time(), $requestType, $message);
+                self::fail('The request was stored');
+            } catch (BadRequestException $e) {
+                self::assertSame('Marketplace_PluginRequestNeedsUpdate', $e->getMessage());
+            }
+
+            self::assertSame(0, (int) Db::fetchOne('SELECT COUNT(*) FROM ' . $table));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
+    }
+
+    public function getRequestsThePreUpdateTableCannotHold(): iterable
+    {
+        yield 'install request' => [RequestHistory::REQUEST_TYPE_INSTALL, null];
+        yield 'trial request with a note' => [RequestHistory::REQUEST_TYPE_TRIAL, 'We need it'];
+    }
+
+    public function testStoresATrialRequestWithoutANoteBeforeTheUpdate(): void
+    {
+        $table = Common::prefixTable(RequestHistory::TABLE_NAME);
+        Db::query('ALTER TABLE ' . $table . ' DROP COLUMN message');
+
+        try {
+            self::assertTrue($this->history->add('PremiumPlugin', 'alice', time(), RequestHistory::REQUEST_TYPE_TRIAL, ''));
+            self::assertSame(['alice'], array_column(Db::fetchAll('SELECT login FROM ' . $table), 'login'));
+        } finally {
+            Db::query('ALTER TABLE ' . $table . ' ADD COLUMN message TEXT NULL');
+        }
     }
 
     public function testLoginsAreMatchedWhateverTheirCase(): void

@@ -71,6 +71,10 @@
   text-decoration: underline;
 }
 
+.manageRequestsSuperUser__paidHint {
+  margin-bottom: 16px;
+}
+
 .manageRequestsSuperUser__toolbar {
   display: flex;
   justify-content: flex-start;
@@ -140,6 +144,8 @@
 
     .manageRequestsSuperUser__actionList {
       flex-direction: column-reverse;
+      // tab through the actions in the order they are shown, not the reversed DOM order (Chromium only so far)
+      reading-flow: flex-visual;
       align-items: flex-start;
       gap: 8px;
       padding: 12px 0;
@@ -283,7 +289,7 @@
 .manageRequestsSuperUser__contactSales {
   // a label longer than the column has room for, as in some translations, wraps inside the button rather than
   // pushing it out of the cell
-  flex: 0 1 auto;
+  flex: initial;
   height: auto;
   min-height: 36px;
   padding-top: 7px;
@@ -301,7 +307,7 @@
 // are as wide as the longest label in the current language and font
 .manageRequestsSuperUser__actionText {
   display: inline-grid;
-  align-items: center;
+  align-items: safe center;
   justify-items: center;
 }
 
@@ -493,4 +499,16 @@
   padding: 8px 0;
   background: none;
   resize: none;
+}
+
+.manageRequestsSuperUser__declineModal .manageRequestsSuperUser__declineError {
+  margin: 8px 0 0;
+
+  &:empty {
+    margin: 0;
+  }
+  color: @theme-color-danger;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
 }

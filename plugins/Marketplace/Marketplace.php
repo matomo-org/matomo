@@ -40,7 +40,6 @@ class Marketplace extends \Piwik\Plugin
             'CoreUpdater.update.end' => 'warmCacheAfterUpdate',
             'Controller.CoreHome.markNotificationAsRead' => 'dismissPluginTrialNotification',
             'Request.dispatch' => 'createPluginTrialNotification',
-            'PluginManager.pluginInstalled' => 'removePluginTrialRequest',
             'PluginManager.pluginActivated' => 'removePluginTrialRequest',
             'UsersManager.deleteUser' => 'anonymizePluginTrialRequests',
             'Widget.filterWidgets' => 'filterWidgets',
@@ -283,6 +282,8 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_RequestMessagePlaceholder';
         $translationKeys[] = 'Marketplace_SendRequest';
         $translationKeys[] = 'Marketplace_PluginRequestSent';
+        $translationKeys[] = 'Marketplace_PluginRequestSendFailed';
+        $translationKeys[] = 'Marketplace_PluginRequestNoteTooLong';
         $translationKeys[] = 'Marketplace_ManageRequests';
         $translationKeys[] = 'Marketplace_ManageRequestsIntro';
         $translationKeys[] = 'Marketplace_ManageRequestsSuperUserIntro';
@@ -307,6 +308,7 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_ApproveAndInstall';
         $translationKeys[] = 'Marketplace_InstallAllFree';
         $translationKeys[] = 'Marketplace_ContactSales';
+        $translationKeys[] = 'Marketplace_PaidPluginRequestsApproveHint';
         $translationKeys[] = 'Marketplace_ShopUserLimitExceeded';
         $translationKeys[] = 'Marketplace_PendingRequestsEmpty';
         $translationKeys[] = 'Marketplace_NoPluginRequestDecisions';

@@ -404,11 +404,12 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(sizers.every((sizer) => sizer.attributes('aria-hidden') === 'true')).toBe(true);
     });
 
-    it('offers only a decline for a free plugin', () => {
+    it('offers Approve & Install and a decline, but no trial, for a free plugin', () => {
       const wrapper = mountPage([makePending({ isFree: true, priceFrom: null })]);
 
       expect(cells(wrapper, 'Funnels')[3]).toBe('Marketplace_Free');
       expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__startTrial').exists()).toBe(false);
+      expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__approveAndInstall').exists()).toBe(true);
       expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__decline').exists()).toBe(true);
     });
 
@@ -525,7 +526,6 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(dialog.find('label').text()).toBe('Marketplace_MessageToRequesters');
       expect(dialog.find('textarea').attributes('placeholder'))
         .toBe('Marketplace_MessageToRequestersPlaceholder');
-      expect(dialog.find('textarea').attributes('maxlength')).toBe('1000');
       expect(dialog.findAll('input[type="button"]').map((button) => button.attributes('value')))
         .toEqual(['General_Cancel', 'Marketplace_DeclineRequest']);
     });
@@ -582,6 +582,34 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       }));
     });
 
+    it('keeps the dialog open and says so when the message is too long', async () => {
+      const wrapper = mountPage();
+
+      const decline = await openDeclineDialog(wrapper, 'Funnels');
+      await wrapper.find('#declineRequestNote').setValue('😀'.repeat(1001));
+      decline();
+      await flushPromises();
+
+      expect(wrapper.find('#declineRequestNoteError').text())
+        .toBe('Marketplace_PluginRequestNoteTooLong:1001,1000');
+      expect(wrapper.find('#declineRequestNote').attributes('aria-invalid')).toBe('true');
+      expect(closeModal).not.toHaveBeenCalled();
+      expect(ajaxPost).not.toHaveBeenCalled();
+    });
+
+    it('accepts a message of exactly the limit', async () => {
+      ajaxPost.mockResolvedValue({ value: 1 });
+      const wrapper = mountPage();
+
+      const decline = await openDeclineDialog(wrapper, 'Funnels');
+      await wrapper.find('#declineRequestNote').setValue(`  ${'😀'.repeat(1000)}  `);
+      decline();
+      await flushPromises();
+
+      expect(wrapper.find('#declineRequestNoteError').text()).toBe('');
+      expect(ajaxPost).toHaveBeenCalled();
+    });
+
     it('shows the decision in History', async () => {
       ajaxPost.mockResolvedValue({ value: 2 });
       ajaxFetch.mockResolvedValue([makeDecision({ pluginName: 'Funnels', displayName: 'Funnels' })]);
@@ -617,6 +645,18 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
       expect(ajaxPost).toHaveBeenCalledTimes(1);
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
+    });
+
+    it('declines once when Decline is clicked again while the dialog closes', async () => {
+      ajaxPost.mockReturnValue(new Promise(() => undefined));
+      const wrapper = mountPage();
+
+      const decline = await openDeclineDialog(wrapper, 'Funnels');
+      decline();
+      decline();
+      await flushPromises();
+
+      expect(ajaxPost).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the actions of each declining row disabled until its own decline is done', async () => {

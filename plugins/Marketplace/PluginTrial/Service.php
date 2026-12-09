@@ -359,7 +359,7 @@ final class Service
         }
 
         $request = new Request($pluginName, new Storage($pluginName));
-        $request->cancel();
+        $request->cancel($this->isEnabled());
 
         if (Piwik::hasUserSuperUserAccess() && Session::isStarted()) {
             $notification = new Notification($pluginName, new Storage($pluginName));
