@@ -59,6 +59,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### Deprecations
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
+* `Piwik\Plugins\UserCountry\UserCountry::getCountriesForContinent()` is deprecated and will be removed in Matomo 7; filter `Piwik\Intl\Data\Provider\RegionDataProvider::getCountryList()` by continent instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
 * The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
 
@@ -95,6 +96,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * On a website whose compliance policy disables the visits log, `PrivacyManager.findDataSubjects` now returns the visits of visitors who gave consent instead of nothing, and `PrivacyManager.exportDataSubjects` rejects any other visit of such a website. Each visit returned by `PrivacyManager.findDataSubjects` now includes `consentState`, as `Live.getLastVisitsDetails` reports it. `PrivacyManager.exportDataSubjects` and `PrivacyManager.deleteDataSubjects` now reject an `idsite` or `idvisit` that is not a positive integer, such as `3abc`, `-1` or `5.0`, with a 400 error on every website, where such a value used to be cast to an integer.
 * On a website whose compliance policy disables the visits log, `API.getSuggestedValuesForSegment` now suggests values from the visits of visitors who gave consent instead of failing. If that website also measures consent-aware analytics, `Live.getLastVisitsDetails`, `Live.getVisitorProfile`, `Live.getMostRecentVisitorId` and `Live.getFirstVisitForVisitorId` return those visits instead of an error, when asked for that website alone; a request for several websites still skips it.
 * On a website whose compliance policy disables the visits log, the new JavaScript global `piwik.visitorLogUnavailableSegments` lists the segments its visits log cannot filter by, such as `userId`. If that website also measures consent-aware analytics, `piwik.visitorLogEnabled` is `true`, and the new `piwik.visitorProfileAvailable` says whether the visitor profile can be shown. Each visit returned by the Live API now includes a `consentState` column, set to `consented` when the visitor gave consent.
+* The `continentCode` segment now applies its operator to the continent of the visit's country, so `!=` and `!@` exclude the continent instead of matching it, and it accepts `unk` for an unknown country. Its `sqlSegment` is now a `CASE` expression on `log_visit.location_country` instead of a column. `Common::getContinent()` now ignores the case of the country code.
 
 ## Matomo 6.0.0
 
