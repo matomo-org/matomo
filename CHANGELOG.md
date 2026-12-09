@@ -55,6 +55,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### New commands
 * `core:archive-failures` lists the archives `core:archive` failed to process and resets them, so they are retried in the next run.
+* `feedback:refresh-survey-campaigns` fetches the survey campaigns from the Marketplace. The hourly scheduled task already refreshes them once a day, so it is only needed to refresh them at once.
 
 ### Deprecations
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.

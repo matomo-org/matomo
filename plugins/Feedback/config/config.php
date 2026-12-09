@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // a plain GET of this URL, the same on every installation. Point it to a local Marketplace for development.
+    'Feedback.surveyCampaignsUrl' => 'https://plugins.matomo.org/api/2.0/survey-campaigns',
     'popularHelpTopics' => [
         ['title' => 'Feedback_NotTrackingVisits', 'url' => 'https://matomo.org/faq/troubleshooting/faq_58/'],
         ['title' => 'Feedback_TrackMultipleSites', 'url' => 'https://matomo.org/faq/troubleshooting/faq_104/'],
