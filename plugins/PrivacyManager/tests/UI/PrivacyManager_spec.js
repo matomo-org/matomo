@@ -848,8 +848,8 @@ describe("PrivacyManager", function () {
             const toggle = document.querySelector('#hybridTrackingEnabled');
             const note = document.querySelector('.hybridTrackingEnabledForAllWebsites');
             const guideLink = document.querySelector('.hybridTrackingRequirements a');
-            const rolloutNote = document.querySelector('.hybridTracking .hybridTrackingRolloutNote');
-            const rolloutNoteLink = rolloutNote ? rolloutNote.querySelector('a') : null;
+            const consentedDataNote = document.querySelector('.hybridTracking .hybridTrackingConsentedDataNote');
+            const consentedDataNoteLink = consentedDataNote ? consentedDataNote.querySelector('a') : null;
 
             const policyTable = document.querySelector('table.granularCompliance');
 
@@ -863,13 +863,13 @@ describe("PrivacyManager", function () {
                 note: note ? note.innerText.trim() : null,
                 hasGuideLink: !!guideLink,
                 // the note opens the block's content, right under its title
-                rolloutNoteIsFirst: !!rolloutNote
-                  && rolloutNote.parentElement.firstElementChild === rolloutNote
-                  && !!rolloutNote.parentElement.previousElementSibling
-                  && rolloutNote.parentElement.previousElementSibling.classList.contains('card-title'),
-                hasRolloutNoteGuideLink: !!rolloutNoteLink
-                  && rolloutNoteLink.href.includes('configure-matomo-analytics-for-hybrid-tracking')
-                  && rolloutNoteLink.target === '_blank',
+                consentedDataNoteIsFirst: !!consentedDataNote
+                  && consentedDataNote.parentElement.firstElementChild === consentedDataNote
+                  && !!consentedDataNote.parentElement.previousElementSibling
+                  && consentedDataNote.parentElement.previousElementSibling.classList.contains('card-title'),
+                hasConsentedDataNoteGuideLink: !!consentedDataNoteLink
+                  && consentedDataNoteLink.href.includes('configure-matomo-analytics-for-hybrid-tracking')
+                  && consentedDataNoteLink.target === '_blank',
                 // the policy tables switch to the consent-aware wording without a page reload
                 tablesDescribeConsent: !!policyTable && policyTable.innerText.includes(
                   'masked before storage for visitors who have not given their consent'
@@ -897,8 +897,8 @@ describe("PrivacyManager", function () {
       let state = await hybridTrackingState();
       expect(state.isBeforePolicies).to.equal(true);
       expect(state.hasGuideLink).to.equal(true);
-      expect(state.rolloutNoteIsFirst).to.equal(true);
-      expect(state.hasRolloutNoteGuideLink).to.equal(true);
+      expect(state.consentedDataNoteIsFirst).to.equal(true);
+      expect(state.hasConsentedDataNoteGuideLink).to.equal(true);
       expect(state.checked).to.equal(false);
       expect(state.disabled).to.equal(false);
       expect(state.tablesDescribeConsent).to.equal(false);

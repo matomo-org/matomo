@@ -96,7 +96,27 @@ class Controller extends \Piwik\Plugin\Controller
             $params['segment'] = $segment;
         }
 
-        $dataTable = Request::processRequest('Actions.getPageUrls', $params);
+        // A page recorded under more than one URL is reported whole by Actions.getPageUrl, which
+        // sums the rows of each, see PageUrl::excludeQueryParametersFromUrlForEitherConsent().
+        // Elsewhere there is one row, read through the label as always.
+        $pageUrls = PageUrl::excludeQueryParametersFromUrlForEitherConsent($currentUrl, $this->idSite);
+        if (count($pageUrls) > 1) {
+            unset($params['label']);
+            $params['pageUrl'] = $currentUrl;
+            $dataTable = Request::processRequest('Actions.getPageUrl', $params);
+
+            // the row of either URL would be segmented by its own URL, as the report's rows are
+            // (AddSegmentBySegmentValue): the visitor log link covers both
+            if ($dataTable->getRowsCount() > 0) {
+                $pageUrlSegments = [];
+                foreach ($pageUrls as $pageUrl) {
+                    $pageUrlSegments[] = 'pageUrl==' . urlencode(urlencode($pageUrl));
+                }
+                $dataTable->getFirstRow()->setMetadata('segment', implode(',', $pageUrlSegments));
+            }
+        } else {
+            $dataTable = Request::processRequest('Actions.getPageUrls', $params);
+        }
 
         $formatter = new Metrics\Formatter\Html();
 

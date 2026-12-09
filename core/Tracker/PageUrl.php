@@ -15,7 +15,9 @@ use Piwik\Tracker\Cache as TrackerCache;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\SitesManager\API as APISitesManager;
+use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\UrlHelper;
 
 class PageUrl
@@ -60,15 +62,17 @@ class PageUrl
      * @param string $originalUrl
      * @param $idSite
      * @param array $additionalParametersToExclude
+     * @param bool $hasConsent whether the URL comes from a request with the visitor's tracking consent,
+     *                         see getQueryParametersToExclude()
      * @return bool|string Returned URL is HTML entities decoded
      */
-    public static function excludeQueryParametersFromUrl($originalUrl, $idSite, $additionalParametersToExclude = [])
+    public static function excludeQueryParametersFromUrl($originalUrl, $idSite, $additionalParametersToExclude = [], bool $hasConsent = false)
     {
         $originalUrl = self::cleanupUrl($originalUrl);
 
         $parsedUrl = @parse_url($originalUrl);
         $parsedUrl = self::cleanupHostAndHashTag($parsedUrl, $idSite);
-        $parametersToExclude = array_merge(self::getQueryParametersToExclude($idSite), $additionalParametersToExclude);
+        $parametersToExclude = array_merge(self::getQueryParametersToExclude($idSite, $hasConsent), $additionalParametersToExclude);
 
         if (empty($parsedUrl['query'])) {
             if (empty($parsedUrl['fragment'])) {
@@ -91,12 +95,44 @@ class PageUrl
     }
 
     /**
+     * Every URL a page view of the given URL can have been recorded under.
+     *
+     * A visitor's consent keeps URL parameters a compliance policy excludes, so on a site measuring
+     * consent-aware analytics one page can be recorded under two URLs: as for a visitor without
+     * consent, and as for one with it. Anything looking a recorded page up by its URL has to look
+     * for both. Where the two are the same, and on any other site, there is one.
+     *
+     * The second URL follows whether the site measures consent today, so once it stops, a page
+     * recorded under two URLs in earlier periods is found under the one without consent only.
+     * Looking up both on every site with a policy would also change sites that never measured
+     * consent, and cost them a lookup on the tracking path.
+     *
+     * @param string $originalUrl
+     * @return string[] the URL as recorded without consent first, as excludeQueryParametersFromUrl()
+     *                  returns it
+     */
+    public static function excludeQueryParametersFromUrlForEitherConsent($originalUrl, int $idSite): array
+    {
+        $urls = [(string) self::excludeQueryParametersFromUrl($originalUrl, $idSite)];
+
+        if (ConsentAwareAnalytics::isMeasuredForSite($idSite)) {
+            $urls[] = (string) self::excludeQueryParametersFromUrl($originalUrl, $idSite, [], true);
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    /**
      * Returns the array of parameters names that must be excluded from the Query String in all tracked URLs
      * @static
      * @param $idSite
+     * @param bool $hasConsent pass true only for a tracking request that has the visitor's consent on a
+     *                         site measuring consent-aware analytics (Request::hasConsent()). Consent
+     *                         lifts the parameters a compliance policy excludes, never the ones the
+     *                         admin excluded themselves.
      * @return array
      */
-    public static function getQueryParametersToExclude($idSite)
+    public static function getQueryParametersToExclude($idSite, bool $hasConsent = false)
     {
         $campaignTrackingParameters = Common::getCampaignParameters();
 
@@ -106,7 +142,7 @@ class PageUrl
         );
 
         $website = TrackerCache::getCacheWebsiteAttributes($idSite);
-        $excludedParameters = self::getExcludedParametersFromWebsite($website);
+        $excludedParameters = self::getExcludedParametersFromWebsite($website, $hasConsent);
 
         $parametersToExclude = array_merge(
             ['ignore_referrer', 'ignore_referer'],
@@ -431,8 +467,13 @@ class PageUrl
         return $url;
     }
 
-    private static function getExcludedParametersFromWebsite($website)
+    private static function getExcludedParametersFromWebsite($website, bool $hasConsent)
     {
+        // a cache written before the admin's own list was kept beside it has only the enforced one
+        if ($hasConsent && isset($website[SitesManager::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY])) {
+            return $website[SitesManager::CONFIGURED_EXCLUDED_PARAMETERS_CACHE_KEY];
+        }
+
         if (isset($website['excluded_parameters'])) {
             return $website['excluded_parameters'];
         }

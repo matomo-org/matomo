@@ -50,7 +50,7 @@ class Longitude extends Base
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        return $this->getUrlOverrideValueIfAllowed('long', $request);
+        return $this->getLocationForExistingVisit('long', $request, $visitor, $action);
     }
 
     /**

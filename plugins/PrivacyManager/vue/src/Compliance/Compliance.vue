@@ -68,6 +68,7 @@
         :compliance-type="type.id"
         :title="type.title"
         :description="type.description"
+        :reload-count="policiesReloadCount"
       />
     </template>
   </template>

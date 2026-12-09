@@ -3,6 +3,7 @@
 namespace Piwik\Plugins\SitesManager\Settings;
 
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\SitesManager\API;
 use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Settings\Interfaces\PolicyComparisonInterface;
@@ -40,12 +41,12 @@ class FilterPIIParameters implements
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
-        return Piwik::translate('SitesManager_FilterPIIParametersSettingWhatItDoes');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPIIParametersSettingWhatItDoes');
     }
 
     public static function getImpact(?int $idSite = null): string
     {
-        return Piwik::translate('SitesManager_FilterPIIParametersSettingImpact');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPIIParametersSettingImpact');
     }
 
     public static function getInstance(?int $idSite = null)
@@ -75,7 +76,7 @@ class FilterPIIParameters implements
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
-        return Piwik::translate('SitesManager_FilterPiiParametersSettingRequirementNote');
+        return ConsentAwareAnalytics::translateForScope($idSite, 'SitesManager_FilterPiiParametersSettingRequirementNote');
     }
 
     public function getValue()
