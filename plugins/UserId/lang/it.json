@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "I valori ID utente non vengono raccolti. I report, i segmenti e le analisi tra visite basati sull'ID utente non sono disponibili.",
         "UserIdDisabledSettingImpactConsentAware": "Per chi non ha prestato il consenso, i valori ID utente non vengono raccolti e i report, i segmenti e le analisi tra visite basati sull'ID utente non sono disponibili.",
         "UserIdDisabledSettingRequirementNote": "La raccolta dell'ID utente durante il tracciamento deve essere disattivata.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "La raccolta dell'ID utente durante il tracking deve essere disattivata per chi non ha prestato il consenso.",
         "UserIdDisabledSettingTitle": "Tracking dell'ID utente disabilitato",
         "UserIdDisabledSettingWhatItDoes": "Il tracking dell'ID utente è disabilitato. Le implementazioni di tracking non devono inviare ID utente tramite setUserId o metodi equivalenti.<br><br>Questo impedisce di identificare direttamente chi visita il sito e di collegarne l'attività tra visite o dispositivi.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Il tracking dell'ID utente è disabilitato per chi non ha prestato il consenso. Le implementazioni di tracking non devono inviare ID utente tramite setUserId o metodi equivalenti per queste persone.<br><br>Questo impedisce di identificarle direttamente e di collegarne l'attività tra visite o dispositivi. Se la persona ha prestato il consenso, il suo ID utente viene raccolto così come è stato inviato.",
