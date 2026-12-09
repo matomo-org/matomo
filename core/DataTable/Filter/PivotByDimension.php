@@ -467,6 +467,7 @@ class PivotByDimension extends BaseFilter
         $params = [
             'pivotBy' => '',
             'column' => '',
+            'label' => '',
             'flat' => 0,
             'totals' => 0,
             'disable_queued_filters' => 1,

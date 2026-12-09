@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<result>
+	<row>
+		<label>/sub/dir/page1.html</label>
+		<nb_visits>2</nb_visits>
+		<nb_hits>2</nb_hits>
+		<sum_time_spent>0</sum_time_spent>
+		<sum_bandwidth>0</sum_bandwidth>
+		<nb_hits_with_bandwidth>0</nb_hits_with_bandwidth>
+		<min_bandwidth />
+		<max_bandwidth />
+		<sum_daily_nb_uniq_visitors>2</sum_daily_nb_uniq_visitors>
+		<avg_bandwidth>0</avg_bandwidth>
+		<avg_page_load_time>0</avg_page_load_time>
+		<avg_time_on_page>0</avg_time_on_page>
+		<bounce_rate>0%</bounce_rate>
+		<exit_rate>0%</exit_rate>
+		<nb_visits_percent_of_total>10%</nb_visits_percent_of_total>
+		<nb_hits_percent_of_total>10%</nb_hits_percent_of_total>
+		<url>http://example.org/dir1/sub/dir/page1.html</url>
+		<segment>pageUrl==http%253A%252F%252Fexample.org%252Fdir1%252Fsub%252Fdir%252Fpage1.html</segment>
+		<Actions_PageUrl>/sub/dir/page1.html</Actions_PageUrl>
+	</row>
+</result>

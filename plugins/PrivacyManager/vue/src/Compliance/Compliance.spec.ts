@@ -180,6 +180,19 @@ describe('PrivacyManager/Compliance', () => {
     expect(wrapper.findComponent(HybridTracking).exists()).toBe(false);
   });
 
+  it('reloads the simple policy tables once hybrid tracking is saved', async () => {
+    const wrapper = await createWrapper({ idSite: 'all' }, { hybridTrackingEnabled: true });
+    const before = wrapper.findComponent(ComplianceOverview);
+    expect(before.props('reloadCount')).toBe(0);
+
+    await wrapper.findComponent(HybridTracking).vm.$emit('saved');
+    await flushPromises();
+
+    const after = wrapper.findComponent(ComplianceOverview);
+    expect(after.vm).toBe(before.vm);
+    expect(after.props('reloadCount')).toBe(1);
+  });
+
   it('reloads the policy tables once hybrid tracking is saved', async () => {
     const wrapper = await createWrapper(
       { idSite: 'all' },

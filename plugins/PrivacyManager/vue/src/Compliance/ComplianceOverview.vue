@@ -82,6 +82,11 @@ export default defineComponent({
       type: String,
       required: true,
     },
+    // bumped by the page when the requirement notes must be fetched again
+    reloadCount: {
+      type: Number,
+      default: 0,
+    },
   },
   components: {
     PasswordConfirmation,
@@ -129,6 +134,8 @@ export default defineComponent({
       },
       { immediate: true },
     );
+
+    watch(() => props.reloadCount, () => store.reload());
 
     return {
       state: store.state,
