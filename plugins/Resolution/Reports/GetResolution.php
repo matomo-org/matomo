@@ -13,7 +13,9 @@ use Piwik\Piwik;
 use Piwik\Plugin\ViewDataTable;
 use Piwik\Plugins\Resolution\Columns\Resolution;
 use Piwik\Plugin\ReportsProvider;
+use Piwik\Plugins\Resolution\Resolution as ResolutionPlugin;
 use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
+use Piwik\Request;
 
 class GetResolution extends Base
 {
@@ -42,7 +44,42 @@ class GetResolution extends Base
 
     public function isEnabled()
     {
-        // Metadata visibility is global-only here, so check the instance-wide setting state.
+        return $this->isEnabledForSites(Request::fromRequest()->getParameter('idSite', ''));
+    }
+
+    public function configureReportMetadata(&$availableReports, $infos)
+    {
+        // report metadata describes the site it is asked for, which need not be the one in the
+        // request, as when a scheduled report is sent
+        if (!$this->isEnabledForSites($infos['idSite'] ?? '')) {
+            return;
+        }
+
+        $report = $this->buildReportMetadata();
+
+        if (!empty($report)) {
+            $availableReports[] = $report;
+        }
+    }
+
+    /**
+     * @param mixed $idSites the requested site, as given in the request
+     */
+    private function isEnabledForSites($idSites): bool
+    {
+        // a single site is offered the report exactly where the API answers for it. Only a site
+        // the user can view counts, so that the listing says nothing about any other site
+        if (is_numeric($idSites) && (string) (int) $idSites === (string) $idSites && (int) $idSites > 0) {
+            $viewable = ResolutionPlugin::getViewableSites((int) $idSites);
+
+            if (!empty($viewable)) {
+                return !ResolutionPlugin::isScreenResolutionReportHiddenForSite($viewable[0]);
+            }
+        }
+
+        // Several sites, or all of them, follow the instance-wide setting, as the device model report
+        // does: deciding per site would read every site's tracker cache, and build it where it is
+        // cold, each time reports are listed.
         return !ScreenResolutionDetectionDisabled::getInstance()->getValue();
     }
 }

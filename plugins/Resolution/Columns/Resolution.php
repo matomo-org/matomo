@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Resolution\Columns;
 
+use Piwik\Plugins\CoreHome\Columns\Consent;
 use Piwik\Plugins\Resolution\Resolution as ResolutionPlugin;
 use Piwik\Plugin\Dimension\VisitDimension;
 use Piwik\Tracker\Action;
@@ -31,8 +32,14 @@ class Resolution extends VisitDimension
      */
     public function onNewVisit(Request $request, Visitor $visitor, $action)
     {
-        // in privacy compliance mode, we can't detect screen resolution
-        if (ResolutionPlugin::isScreenResolutionDetectionDisabledByCompliancePolicy($request->getIdSiteIfExists())) {
+        // in privacy compliance mode, we can't detect screen resolution unless the visit holds the
+        // visitor's consent
+        if (
+            ResolutionPlugin::isScreenResolutionDetectionDisabledByCompliancePolicy(
+                $request->getIdSiteIfExists(),
+                Consent::visitHasConsent($request, $visitor)
+            )
+        ) {
             return Request::UNKNOWN_RESOLUTION;
         }
 
@@ -44,6 +51,7 @@ class Resolution extends VisitDimension
 
         return $resolution;
     }
+
     /**
      * @param Action|null $action
      * @return mixed
@@ -51,10 +59,21 @@ class Resolution extends VisitDimension
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
         // In case the value was initially unknown, update it from a subsequent action
-        if ($visitor->getVisitorColumn($this->columnName) === Request::UNKNOWN_RESOLUTION) {
-            return $this->onNewVisit($request, $visitor, $action);
-        } else {
+        if ($visitor->getVisitorColumn($this->columnName) !== Request::UNKNOWN_RESOLUTION) {
             return false;
         }
+
+        // where the policy withholds the resolution, only a request the visit's consent applies to
+        // may fill it in, so that a ping or later page reporting consent cannot fill in a visit
+        // measured without it. A consented visit stays open to any later request while its
+        // resolution is unknown, as it is where no policy is enforced
+        if (
+            ResolutionPlugin::isScreenResolutionDetectionDisabledByCompliancePolicy($request->getIdSiteIfExists())
+            && !Consent::visitConsentApplies($request, $visitor, $action)
+        ) {
+            return false;
+        }
+
+        return $this->onNewVisit($request, $visitor, $action);
     }
 }

@@ -80,6 +80,22 @@ class PercentOfTotalQueryParamTest extends SystemTestCase
         ]);
     }
 
+    public function testSubtableRowsSelectedByLabelUseTheFirstLevelReportTotal()
+    {
+        $this->assertApiResponseEqualsExpected("Referrers.getSearchEnginesFromKeywordId", $this->defaultParams() + [
+            'idSubtable' => 1,
+            'label' => 'Babylon',
+        ]);
+    }
+
+    public function testSubtableRowsMatchingTheTableSearchUseTheFirstLevelReportTotal()
+    {
+        $this->assertApiResponseEqualsExpected("Referrers.getSearchEnginesFromKeywordId", $this->defaultParams() + [
+            'idSubtable' => 1,
+            'filter_pattern' => 'Bab',
+        ]);
+    }
+
     public function testFlattenedRowsUseTheFirstLevelReportTotal()
     {
         $this->assertApiResponseEqualsExpected("Referrers.getKeywords", $this->defaultParams() + [

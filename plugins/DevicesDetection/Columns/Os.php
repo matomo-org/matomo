@@ -92,4 +92,20 @@ class Os extends Base
 
         return $os;
     }
+
+    /**
+     * Leaves the stored operating system as it is.
+     *
+     * Implementing it is what loads the operating system with an existing visit, so that the device
+     * columns can tell whether a consent request reports the device the visit was measured on
+     * (Base::isWithheldDetectedFrom()). Declaring it in getRequiredVisitFields() instead would also
+     * reorder every visit dimension, and with them the columns the GDPR tools list.
+     *
+     * @param Action|null $action
+     * @return false
+     */
+    public function onExistingVisit(Request $request, Visitor $visitor, $action)
+    {
+        return false;
+    }
 }
