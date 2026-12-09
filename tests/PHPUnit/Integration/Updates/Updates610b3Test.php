@@ -11,6 +11,7 @@ namespace Piwik\Tests\Integration\Updates;
 
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
+use Piwik\Date;
 use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Option;
@@ -144,9 +145,26 @@ class Updates610b3Test extends IntegrationTestCase
         Db::query(
             'INSERT INTO ' . Common::prefixTable('plugin_request_decision')
             . " (plugin_name, decision, decided_by, num_requests, ts_decided) VALUES"
-            . " ('OtherPlugin', 'declined', 'superadmin', 1, '2030-01-01 00:00:00'),"
-            . " ('ActivatedLaterPlugin', 'approved', NULL, 1, '2030-01-01 00:00:00')"
+            . " ('OtherPlugin', 'declined', 'superadmin', 1, ?),"
+            . " ('ActivatedLaterPlugin', 'approved', NULL, 1, ?)",
+            array_fill(0, 2, Date::now()->addDay(1)->getDatetime())
         );
+        $this->runUpdate();
+
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
+    }
+
+    public function testARerunAfterTheApprovalWasRecordedButNotTheBaselineStillCoversIt(): void
+    {
+        $this->addRequest('ActivatedPlugin', 'alice', '2026-09-01 10:00:00');
+        $baselineOption = (new \ReflectionClassConstant(DecisionNotifications::class, 'BASELINE_OPTION_NAME'))->getValue();
+
+        $this->runUpdate();
+        $approvalId = (int) Db::fetchOne('SELECT MAX(iddecision) FROM ' . Common::prefixTable('plugin_request_decision'));
+        // as if the update stopped before the baseline was raised, and was re-run later
+        Db::query('UPDATE ' . Common::prefixTable('plugin_request_decision') . " SET ts_decided = '2026-09-03 10:00:00'");
+        Option::set($baselineOption, '0');
         $this->runUpdate();
 
         Option::clearCachedOption($baselineOption);

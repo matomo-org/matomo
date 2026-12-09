@@ -345,45 +345,27 @@
       </template>
     </div>
 
-    <div class="ui-confirm manageRequestsSuperUser__declineDialog pluginRequestModal__dialog" ref="declineDialog">
-      <button
-        type="button"
-        class="btn-close modal-close"
-        :aria-label="translate('General_Close')"
-      ><span class="icon-close"></span></button>
-      <h2 class="pluginRequestModal__title">{{ translate('Marketplace_DeclineRequestTitle') }}</h2>
-      <p class="pluginRequestModal__intro">{{ declineText }}</p>
-      <div class="manageRequestsSuperUser__declineMessage">
-        <label class="pluginRequestModal__label" for="declineRequestNote">
-          {{ translate('Marketplace_MessageToRequesters') }}
-        </label>
-        <!-- no maxlength: it cuts a pasted note short without saying so -->
-        <textarea
-          id="declineRequestNote"
-          class="materialize-textarea pluginRequestModal__input"
-          :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
-          :aria-invalid="isDeclineNoteTooLong ? 'true' : undefined"
-          :aria-describedby="isDeclineNoteTooLong ? 'declineRequestNoteError' : undefined"
-          v-model="declineNote"
-        />
-      </div>
-      <!-- aria-live rather than role="alert": modalConfirm turns every [role] element into a footer button.
-           Always rendered, as screen readers announce a change to a live region but not always a new one. -->
-      <p
-        id="declineRequestNoteError"
-        class="pluginRequestModal__error"
-        aria-live="polite"
-      >{{ isDeclineNoteTooLong
+    <PluginRequestModal
+      class="manageRequestsSuperUser__declineDialog"
+      ref="declineDialog"
+      :title="translate('Marketplace_DeclineRequestTitle')"
+      :intro="declineText"
+      :label="translate('Marketplace_MessageToRequesters')"
+      input-id="declineRequestNote"
+      :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
+      :invalid="isDeclineNoteTooLong"
+      error-id="declineRequestNoteError"
+      :error-message="isDeclineNoteTooLong
         ? translate('Marketplace_PluginRequestNoteTooLong', `${declineNoteLength}`, `${maxNoteLength}`)
-        : '' }}</p>
-      <input role="no" type="button" :value="translate('General_Cancel')"/>
-      <input role="validation" type="button" :value="translate('Marketplace_DeclineRequest')"/>
-    </div>
+        : ''"
+      :submit-label="translate('Marketplace_DeclineRequest')"
+      v-model="declineNote"
+    />
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue';
+import { ComponentPublicInstance, defineComponent, PropType } from 'vue';
 import {
   AjaxHelper,
   Alert,
@@ -403,6 +385,7 @@ import {
   toShopPeriod,
   variationPrice,
 } from '../PluginDetails/shopPricing';
+import PluginRequestModal from '../PluginRequestModal/PluginRequestModal.vue';
 import SortableHeader from '../SortableHeader/SortableHeader.vue';
 import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 import { MAX_NOTE_LENGTH, noteLength } from '../RequestTrial/noteLength';
@@ -590,6 +573,7 @@ export default defineComponent({
   },
   components: {
     Alert,
+    PluginRequestModal,
     SortableHeader,
   },
   directives: {
@@ -864,7 +848,7 @@ export default defineComponent({
       this.decliningPlugin = plugin;
       this.declineNote = '';
 
-      const dialog = this.$refs.declineDialog as HTMLElement;
+      const dialog = (this.$refs.declineDialog as ComponentPublicInstance).$el as HTMLElement;
 
       Matomo.helper.modalConfirm(
         dialog,
