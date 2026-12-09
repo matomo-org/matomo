@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Actions\tests\Integration\Tracker;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Db;
+use Piwik\DbHelper;
 use Piwik\Plugins\Actions\Tracker\ActionsRequestProcessor;
 use Piwik\Plugins\Actions\Tracker\PageViewTimeWriter;
 use Piwik\Tests\Framework\Fixture;
@@ -32,6 +33,7 @@ use Piwik\Tracker\Visit\VisitProperties;
  *  - A second PV with a *different* pv_id does NOT collapse the first row (per-tab attribution)
  *  - PV without pv_id is recorded with NULL idpageview
  *  - Non-PV without pv_id closes the most recent pageview row
+ *  - A hit for a pv_id shared by a pageview and a site search of the same second updates the later row
  *  - Non-ASCII pv_id is treated as absent (idpageview is an ascii-only column)
  *  - time_spent is capped at visit_standard_length
  *  - Kill-switch (record_accurate_page_view_time = 0) disables all writes
@@ -41,6 +43,9 @@ use Piwik\Tracker\Visit\VisitProperties;
  *    close when the visitor navigates on)
  *  - Inside a tracker transaction (bulk / queued tracking) the same rows are written
  *  - The first hit of a new visit does not query for a row to close or update
+ *  - A hit that would not change the stored time sends no UPDATE, also inside a transaction
+ *  - On a long visit, a hit reads one row to find the one it updates
+ *  - The table layout of Matomo 6.0 gets the same rows, for the time before the update has run
  *  - A writer error fails a tracker transaction, but is only logged for a single request
  *
  * @group Actions
@@ -106,6 +111,23 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertCount(1, $rows);
         $this->assertSame('abc123', $rows[0]['idpageview']);
         $this->assertSame(25, (int) $rows[0]['time_spent']);
+    }
+
+    public function testEventForAPvIdTheVisitHasNoRowForWritesNothing()
+    {
+        $tracker = $this->getTracker($this->baseTime);
+        $tracker->setPageviewId('abc123');
+        $tracker->setUrl('https://example.org/landing');
+        Fixture::checkResponse($tracker->doTrackPageView('Landing'));
+
+        $tracker->setForceVisitDateTime($this->offset($this->baseTime, 25));
+        $tracker->setPageviewId('zzz999');
+        Fixture::checkResponse($tracker->doTrackEvent('Engagement', 'scroll'));
+
+        $rows = $this->fetchPageViewTimeRows();
+        $this->assertCount(1, $rows);
+        $this->assertSame('abc123', $rows[0]['idpageview']);
+        $this->assertSame(0, (int) $rows[0]['time_spent']);
     }
 
     public function testPingHeartbeatWithSamePvIdUpdatesTimeSpent()
@@ -333,6 +355,30 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame('shared', $rows[1]['idpageview']);
         $this->assertSame(12, (int) $rows[0]['time_spent'], 'Search hit closes the parent page');
         $this->assertSame(0, (int) $rows[1]['time_spent']);
+    }
+
+    public function testHitForAPvIdSharedByTwoRowsOfOneSecondUpdatesTheLaterRow()
+    {
+        // Two rows of one second tie on server_time, and the pv_id lookup breaks the tie by
+        // idpageviewtime. The row tracked last has to win on every database engine.
+        $tracker = $this->getTracker($this->baseTime);
+        $tracker->setPageviewId('shared');
+        $tracker->setUrl('https://example.org/results');
+        Fixture::checkResponse($tracker->doTrackPageView('Results page'));
+        Fixture::checkResponse($tracker->doTrackSiteSearch('shoes', 'catalog', 3));
+
+        $tracker->setForceVisitDateTime($this->offset($this->baseTime, 30));
+        Fixture::checkResponse($tracker->doTrackEvent('Engagement', 'scroll'));
+
+        // Rows are ordered by idpageviewtime ASC.
+        $rows = $this->fetchPageViewTimeRows();
+        $this->assertCount(2, $rows);
+        $this->assertSame('shared', $rows[0]['idpageview']);
+        $this->assertSame('shared', $rows[1]['idpageview']);
+        $this->assertSame($rows[0]['server_time'], $rows[1]['server_time']);
+        $this->assertNotSame($rows[0]['idaction_url'], $rows[1]['idaction_url'], 'The second row is the site search');
+        $this->assertSame(0, (int) $rows[0]['time_spent'], 'The pageview row stays as it was');
+        $this->assertSame(30, (int) $rows[1]['time_spent'], 'The site search row gets the time');
     }
 
     public function testClientPvTimeOverridesServerSideCalculation()
@@ -618,6 +664,208 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(20, (int) $this->fetchRowsByPvId()['aaaaaa']['time_spent']);
     }
 
+    public function testAHitThatWouldNotChangeTheTimeSendsNoUpdate()
+    {
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+        $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+
+        $updatesBefore = $this->countTrackerUpdates();
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 20));
+        $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'The first hit after the pageview grows the row');
+
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 20));
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 10));
+        $writer->write($event, $visit, $this->makeRequest('', 20));
+        $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'Same-second and out-of-order hits change nothing');
+        $this->assertSame(20, (int) $this->fetchRowsByPvId()['aaaaaa']['time_spent']);
+
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 30));
+        $writer->write($event, $visit, $this->makeRequest('', 45));
+        $this->assertSame(3, $this->countTrackerUpdates() - $updatesBefore, 'Later hits still grow the row');
+        $this->assertSame(45, (int) $this->fetchRowsByPvId()['aaaaaa']['time_spent']);
+    }
+
+    public function testAHitForARowAtTheCapSendsNoUpdate()
+    {
+        $config = Config::getInstance();
+        $tracker = $config->Tracker;
+        $tracker['visit_standard_length'] = 60;
+        $config->Tracker = $tracker;
+
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+        $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+
+        $updatesBefore = $this->countTrackerUpdates();
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 300));
+        $writer->write($event, $visit, $this->makeRequest('aaaaaa', 400));
+        $writer->write($event, $visit, $this->makeRequest('', 500));
+
+        $this->assertSame(1, $this->countTrackerUpdates() - $updatesBefore, 'Only the hit that reaches the cap writes');
+        $this->assertSame(60, (int) $this->fetchRowsByPvId()['aaaaaa']['time_spent']);
+    }
+
+    public function testAHitThatWouldNotChangeTheTimeSendsNoUpdateInsideATransaction()
+    {
+        // Each hit locks the visit first here, and the lookup reads the transaction's own writes.
+        $pageView = $this->trackPageViewAndMakeTheNextOne();
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+        $visit = new VisitProperties(['idvisit' => $idVisit]);
+        $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+        $db = Tracker::getDatabase();
+        $transactionId = $db->beginTransaction();
+        try {
+            $writer = new PageViewTimeWriter();
+            $updatesBefore = $this->countTrackerUpdates();
+
+            $writer->write($pageView, $visit, $this->makeRequest('bbbbbb', 20));
+            $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
+            $this->assertSame(2, $this->countTrackerUpdates() - $updatesBefore, 'One closes the first page, one grows the second');
+
+            $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
+            $writer->write($event, $visit, $this->makeRequest('bbbbbb', 40));
+            $writer->write($event, $visit, $this->makeRequest('', 50));
+            $this->assertSame(2, $this->countTrackerUpdates() - $updatesBefore, 'Same-second and out-of-order hits change nothing');
+
+            $db->commit($transactionId);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(30, (int) $rows['bbbbbb']['time_spent']);
+    }
+
+    public function testAHitOnALongVisitReadsOneRowToFindTheOneItUpdates()
+    {
+        // 300 pageviews in one visit, one per second. Finding the newest must not read or sort them all.
+        $table = Common::prefixTable('log_page_view_time');
+        $values = [];
+        for ($i = 1; $i <= 300; $i++) {
+            $values[] = sprintf("(1, 1, %d, 'p%05d', 1, 2, '%s', 1)", $i, $i, $this->offset($this->baseTime, $i));
+        }
+        Db::exec("INSERT INTO `$table` (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
+                  VALUES " . implode(', ', $values));
+
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+        $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+        $readBefore = $this->countTrackerRowsRead();
+        $writer->write($event, $visit, $this->makeRequest('', 310));
+        $this->assertLessThan(10, $this->countTrackerRowsRead() - $readBefore, 'Closing the latest page reads the newest row only');
+
+        $readBefore = $this->countTrackerRowsRead();
+        $writer->write($event, $visit, $this->makeRequest('p00300', 320));
+        $this->assertLessThan(10, $this->countTrackerRowsRead() - $readBefore, "A hit for the latest page's pv_id reads the newest row only");
+
+        $this->assertSame(20, (int) $this->fetchRowsByPvId()['p00300']['time_spent']);
+        $this->assertSame(1, (int) $this->fetchRowsByPvId()['p00299']['time_spent']);
+    }
+
+    public function testAHitOnAShortVisitFindsItsRowWithoutSorting()
+    {
+        // On a visit of a few rows the optimiser prefers another index that starts with idvisit and sorts
+        // the rows it finds. The index both lookups name gives them in server_time order.
+        $table = Common::prefixTable('log_page_view_time');
+        Db::exec("INSERT INTO `$table` (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
+                  VALUES (1, 1, 1, 'aaaaaa', 1, 2, '" . $this->offset($this->baseTime, 1) . "', 1),
+                         (1, 1, 2, 'bbbbbb', 3, 4, '" . $this->offset($this->baseTime, 2) . "', 1),
+                         (1, 1, 3, 'cccccc', 5, 6, '" . $this->offset($this->baseTime, 3) . "', 1)");
+        // the optimiser only makes that choice once the table holds other visits and its statistics know of them
+        $otherVisits = [];
+        for ($idVisit = 2; $idVisit <= 300; $idVisit++) {
+            $otherVisits[] = sprintf("(1, %d, %d, 'zzzzzz', 1, 2, '%s', 1)", $idVisit, $idVisit + 10, $this->baseTime);
+        }
+        Db::exec("INSERT INTO `$table` (idsite, idvisit, idlink_va, idpageview, idaction_url, idaction_name, server_time, time_spent)
+                  VALUES " . implode(', ', $otherVisits));
+        Db::query("ANALYZE TABLE `$table`");
+
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+        $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+        $sortedBefore = $this->countTrackerRowsSorted();
+        $writer->write($event, $visit, $this->makeRequest('', 10));
+        $this->assertSame(0, $this->countTrackerRowsSorted() - $sortedBefore, 'Closing the latest page sorts nothing');
+
+        $sortedBefore = $this->countTrackerRowsSorted();
+        $writer->write($event, $visit, $this->makeRequest('cccccc', 20));
+        $this->assertSame(0, $this->countTrackerRowsSorted() - $sortedBefore, "A hit for a page's pv_id sorts nothing");
+
+        $this->assertSame(20 - 3, (int) $this->fetchRowsByPvId()['cccccc']['time_spent']);
+    }
+
+    public function testHitWithoutPvIdAfterTwoPageViewsOfOneSecondClosesTheLaterRow()
+    {
+        // Two rows of one second tie on server_time, and the lookup of the latest row breaks the
+        // tie by idpageviewtime. The row tracked last has to win on every database engine.
+        $writer = new PageViewTimeWriter();
+        $visit = new VisitProperties(['idvisit' => 1]);
+
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 998), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+        $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 0));
+        $writer->write($this->makeAction(Action::TYPE_EVENT, 1000), $visit, $this->makeRequest('', 20));
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame($rows['aaaaaa']['server_time'], $rows['bbbbbb']['server_time']);
+        $this->assertSame(0, (int) $rows['aaaaaa']['time_spent'], 'The first pageview stays as it was');
+        $this->assertSame(20, (int) $rows['bbbbbb']['time_spent'], 'The later pageview gets the time');
+    }
+
+    public function testWritesTheSameRowsBeforeTheUpdateConvertedTheTable()
+    {
+        // New code runs against the Matomo 6.0 table until core:update has finished.
+        $table = Common::prefixTable('log_page_view_time');
+        Db::exec("DROP TABLE `$table`");
+        Db::exec("CREATE TABLE `$table` (
+            idpageviewtime BIGINT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+            idsite INTEGER(10) UNSIGNED NOT NULL,
+            idvisit BIGINT(10) UNSIGNED NOT NULL,
+            idlink_va BIGINT(10) UNSIGNED NOT NULL,
+            idpageview CHAR(6) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+            idaction_url INTEGER(10) UNSIGNED NULL DEFAULT NULL,
+            idaction_name INTEGER(10) UNSIGNED NULL DEFAULT NULL,
+            server_time DATETIME NOT NULL,
+            time_spent INTEGER(10) UNSIGNED NOT NULL DEFAULT 0,
+              PRIMARY KEY(idpageviewtime),
+              UNIQUE KEY unique_idvisit_idlink_va (idvisit, idlink_va),
+              INDEX index_idvisit_idpageview (idvisit, idpageview),
+              INDEX index_idvisit_server_time (idvisit, server_time),
+              INDEX index_idsite_server_time (idsite, server_time),
+              INDEX index_idvisit_idaction_url_time (idvisit, idaction_url, time_spent),
+              INDEX index_idvisit_idaction_name_time (idvisit, idaction_name, time_spent)
+            )");
+
+        try {
+            $writer = new PageViewTimeWriter();
+            $visit = new VisitProperties(['idvisit' => 1]);
+            $event = $this->makeAction(Action::TYPE_EVENT, 1000);
+
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 998), $visit, $this->makeRequest('aaaaaa', 0, isNewVisit: true));
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
+            // a retried request must not add a second row
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 20));
+            $writer->write($event, $visit, $this->makeRequest('bbbbbb', 50));
+            $writer->write($event, $visit, $this->makeRequest('', 65));
+
+            $rows = $this->fetchRowsByPvId();
+            $this->assertCount(2, $this->fetchPageViewTimeRows());
+            $this->assertSame(20, (int) $rows['aaaaaa']['time_spent']);
+            $this->assertSame(45, (int) $rows['bbbbbb']['time_spent']);
+        } finally {
+            Db::exec("DROP TABLE `$table`");
+            Db::exec(DbHelper::getTableCreateSql('log_page_view_time'));
+        }
+    }
+
     public function testWriterErrorInsideATrackerTransactionFailsTheBatch()
     {
         // The error may have rolled back the whole transaction (e.g. a deadlock), so carrying on
@@ -684,9 +932,52 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         return $request;
     }
 
+    private function makeAction(int $type, int $idLinkVisitAction): Action
+    {
+        $action = $this->createMock(Action::class);
+        $action->method('getActionType')->willReturn($type);
+        $action->method('getIdLinkVisitAction')->willReturn($idLinkVisitAction);
+        return $action;
+    }
+
+    /**
+     * Tracks the first pageview of a visit through the tracker and returns a second one for the writer.
+     */
+    private function trackPageViewAndMakeTheNextOne(): Action
+    {
+        $tracker = $this->getTracker($this->baseTime);
+        $tracker->setPageviewId('aaaaaa');
+        $tracker->setUrl('https://example.org/page-a');
+        Fixture::checkResponse($tracker->doTrackPageView('Page A'));
+
+        return $this->makeAction(Action::TYPE_PAGE_URL, 999);
+    }
+
+    /**
+     * Rows the tracker connection read through an index or sorted so far.
+     */
+    private function countTrackerRowsRead(): int
+    {
+        $rows = Tracker::getDatabase()->fetchAll(
+            "SHOW SESSION STATUS WHERE Variable_name IN ('Handler_read_key', 'Handler_read_next', 'Handler_read_prev', 'Sort_rows')"
+        );
+
+        return (int) array_sum(array_column($rows, 'Value'));
+    }
+
+    private function countTrackerRowsSorted(): int
+    {
+        return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Sort_rows'")['Value'];
+    }
+
     private function countTrackerSelects(): int
     {
         return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Com_select'")['Value'];
+    }
+
+    private function countTrackerUpdates(): int
+    {
+        return (int) Tracker::getDatabase()->fetchRow("SHOW SESSION STATUS LIKE 'Com_update'")['Value'];
     }
 
     private function getTracker(string $timestamp): \MatomoTracker
