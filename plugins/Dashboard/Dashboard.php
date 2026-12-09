@@ -364,7 +364,8 @@ class Dashboard extends \Piwik\Plugin
             $columns[$index] = $widgets;
         }
 
-        $layoutObject->columns = $columns;
+        // The dashboard JavaScript reads columns as a list, in their stored order
+        $layoutObject->columns = array_values($columns);
 
         return $this->encodeLayout($layoutObject);
     }
