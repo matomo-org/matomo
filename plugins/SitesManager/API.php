@@ -100,6 +100,9 @@ class API extends \Piwik\Plugin\API
     public const OPTION_KEEP_URL_FRAGMENTS_GLOBAL = 'SitesManager_KeepURLFragmentsGlobal';
     public const OPTION_EXCLUDE_TYPE_QUERY_PARAMS_GLOBAL = 'SitesManager_ExcludeTypeQueryParamsGlobal';
 
+    // Latest start date the ts_created TIMESTAMP column can store in any session time zone
+    private const MAX_START_DATE = '2038-01-18';
+
     private SettingsProvider $settingsProvider;
 
     private SettingsMetadata $settingsMetadata;
@@ -877,7 +880,7 @@ class API extends \Piwik\Plugin\API
         if (is_null($startDate)) {
             $bind['ts_created'] = Date::now()->getDatetime();
         } else {
-            $bind['ts_created'] = Date::factory($startDate)->getDatetime();
+            $bind['ts_created'] = $this->checkAndReturnStartDate($startDate);
         }
 
         $bind['type'] = $this->checkAndReturnType($type);
@@ -1749,7 +1752,7 @@ class API extends \Piwik\Plugin\API
             $bind['group'] = trim($group);
         }
         if (isset($startDate)) {
-            $bind['ts_created'] = Date::factory($startDate)->getDatetime();
+            $bind['ts_created'] = $this->checkAndReturnStartDate($startDate);
         }
 
         // check and update type only if it has changed
@@ -2040,6 +2043,22 @@ class API extends \Piwik\Plugin\API
         if (empty($siteName)) {
             throw new Exception($this->translator->translate("SitesManager_ExceptionEmptyName"));
         }
+    }
+
+    /**
+     * Parses the website start date and returns it as a datetime string.
+     *
+     * @param mixed $startDate
+     */
+    private function checkAndReturnStartDate($startDate): string
+    {
+        $date = Date::factory($startDate);
+
+        if ($date->isLater(Date::factory(self::MAX_START_DATE))) {
+            throw new Exception($this->translator->translate('SitesManager_ExceptionInvalidStartDate', [$date->getDatetime(), self::MAX_START_DATE]));
+        }
+
+        return $date->getDatetime();
     }
 
     /**
