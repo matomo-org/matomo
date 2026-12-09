@@ -33,6 +33,7 @@ interface ComplianceStoreState {
 export interface ComplianceStore {
   state: DeepReadonly<ComplianceStoreState>;
   setIdSite: (idSite: string) => void;
+  reload: () => void;
   saveComplianceStatus: (enabled: boolean, password: string) => void;
 }
 
@@ -124,6 +125,7 @@ export function createComplianceStore(initialType: string): ComplianceStore {
   return {
     state: publicState,
     setIdSite,
+    reload: fetchCompliance,
     saveComplianceStatus,
   };
 }

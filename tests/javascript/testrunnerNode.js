@@ -20,7 +20,9 @@ main();
 
 async function main() {
 
-    const browser = await puppeteer.launch(browserConfig);
+    // The whole QUnit run is awaited in one call below. The UI tests' protocolTimeout (300s) would cut
+    // it off before its own 10 minute timeout, so let that timeout decide.
+    const browser = await puppeteer.launch(Object.assign({}, browserConfig, {protocolTimeout: 660000}));
     const page = await browser.newPage();
 
     page.on('console', async (consoleMessage) => {

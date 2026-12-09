@@ -55,7 +55,7 @@ class Latitude extends Base
      */
     public function onExistingVisit(Request $request, Visitor $visitor, $action)
     {
-        return $this->getUrlOverrideValueIfAllowed('lat', $request);
+        return $this->getLocationForExistingVisit('lat', $request, $visitor, $action);
     }
 
     /**
