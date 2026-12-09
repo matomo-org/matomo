@@ -416,7 +416,7 @@ class API extends \Piwik\Plugin\API
      *
      * Not available over HTTP.
      *
-     * @param int[] $idVisits At most 100 visit ids, duplicates are ignored
+     * @param array<int|string> $idVisits At most 100 visit ids, duplicates are ignored
      * @ignore
      * @internal
      */
@@ -431,9 +431,7 @@ class API extends \Piwik\Plugin\API
         Live::checkIsVisitorLogAvailable($idSite);
 
         $idVisits = array_values(array_unique(array_map(function ($idVisit): int {
-            $validated = is_int($idVisit) || is_string($idVisit)
-                ? filter_var($idVisit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                : false;
+            $validated = filter_var($idVisit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if (false === $validated) {
                 throw new \InvalidArgumentException('Each visit id must be a positive integer.');
             }
