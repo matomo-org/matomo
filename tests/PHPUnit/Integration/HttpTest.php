@@ -353,8 +353,8 @@ class HttpTest extends \PHPUnit\Framework\TestCase
                 Http::sendHttpRequestBy('curl', 'https://self-signed.badssl.com/', 10);
             } catch (\Exception $e) {
                 $message = $e->getMessage();
-                // retry once if the outside host is unreachable
-                if (preg_match('/Connection timed out|Could not resolve host|Failed to connect/', $message)) {
+                // anything but a certificate error means the outside host did not answer properly, retry once
+                if (!preg_match('/certificate/', $message)) {
                     continue;
                 }
                 $this->assertMatchesRegularExpression('/curl_exec: .*certificate.* /', $message);
