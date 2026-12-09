@@ -350,7 +350,7 @@
         "SiteAnonymizationConfig": "Configuración de anonimización de este sitio",
         "SiteDataNotAvailable": "Datos no disponibles",
         "SiteDataNotAvailableCertainSites": "Datos restringidos para algunos sitios",
-        "TeaserHeader": "En esta página, puede personalizar cómo Matomo cumple con la privacidad respecto de las legislaciones existentes: %1$s haciendo anónima la IP del visitante%2$s, %3$s eliminando automáticamente los antiguos registros de los visitantes en la base de datos%4$s y %5$s suministrando un mecanismo de renuncia en su sitio web (para que los visitantes no sean rastreados)%6$s",
+        "TeaserHeader": "En esta página, puede personalizar cómo Matomo cumple con la privacidad respecto de las legislaciones existentes: %1$s haciendo anónima la IP del visitante%2$s, %3$s eliminando automáticamente los antiguos registros de los visitantes en la base de datos%4$s y %5$s suministrando un mecanismo de renuncia en su sitio web (para que los visitantes no sean rastreados)%6$s.",
         "TeaserHeadline": "Configuración de privacidad",
         "TermsAndConditionUrl": "URL de Términos y Condiciones",
         "TermsAndConditionUrlDescription": "Un enlace a su página de Términos y Condiciones.",
