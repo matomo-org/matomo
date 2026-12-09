@@ -185,8 +185,9 @@ class RefreshScheduler
 
         return sprintf(
             '%s %s %sfeedback:refresh-survey-campaigns > /dev/null 2>&1 &',
-            // not escaped: findPhpBinary() returns the binary with its own arguments attached
-            $this->getPhpBinary(),
+            // escapeshellcmd(), not escapeshellarg(): findPhpBinary() returns the binary with its
+            // own arguments attached ("/usr/bin/php8.4 -q"), which must stay separate words
+            escapeshellcmd($this->getPhpBinary()),
             escapeshellarg(PIWIK_INCLUDE_PATH . '/console'),
             $domainArg
         );
