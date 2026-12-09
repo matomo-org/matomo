@@ -46,6 +46,8 @@ class API extends \Piwik\Plugin\API
     public const HEIGHT_KEY = 'height';
     public const MAX_WIDTH = 2048;
     public const MAX_HEIGHT = 2048;
+    public const MIN_FONT_SIZE = 2;
+    public const MAX_FONT_SIZE = 72;
 
     /**
      * @var array<string, array<string, string|int|null>>
