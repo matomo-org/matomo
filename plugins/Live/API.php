@@ -49,6 +49,8 @@ require_once PIWIK_INCLUDE_PATH . '/plugins/UserCountry/functions.php';
  */
 class API extends \Piwik\Plugin\API
 {
+    private const MAX_ID_VISITS_PER_LOOKUP = 100;
+
     private LoggerInterface $logger;
 
     public function __construct(LoggerInterface $logger)
@@ -398,6 +400,49 @@ class API extends \Piwik\Plugin\API
         $data = $model->queryLogVisits($idSite, false, false, false, 0, 1, $visitorId, false, 'ASC');
         $dataTable = $this->makeVisitorTableFromArray($data);
         $this->addFilterToCleanVisitors($dataTable, false, true);
+
+        return $dataTable;
+    }
+
+    /**
+     * Returns the visits with the given ids of one website, with the same details as `getLastVisitsDetails`
+     * (including the action details and what plugins add to each visit), most recent first.
+     *
+     * Requires view access to the website and its visits log to be available, as `getLastVisitsDetails` does for
+     * one website. On a website whose visits log may only list the visits of visitors who gave consent
+     * (see {@link Live::isVisitorLogLimitedToConsentedVisits()}), only those visits are returned: there is no way
+     * to get the others. A visit that does not exist, belongs to another website or may not be listed is left out
+     * of the result in the same way.
+     *
+     * Not available over HTTP.
+     *
+     * @param int[] $idVisits At most 100 visit ids, duplicates are ignored
+     * @ignore
+     * @internal
+     */
+    public function getVisitsDetailsByIdVisits(int $idSite, array $idVisits): DataTable
+    {
+        Piwik::checkUserHasViewAccess($idSite);
+        Live::checkIsVisitorLogAvailable($idSite);
+
+        $idVisits = array_values(array_unique(array_map(function ($idVisit): int {
+            $validated = is_int($idVisit) || is_string($idVisit)
+                ? filter_var($idVisit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                : false;
+            if (false === $validated) {
+                throw new \InvalidArgumentException('Each visit id must be a positive integer.');
+            }
+
+            return $validated;
+        }, $idVisits)));
+
+        if (count($idVisits) > self::MAX_ID_VISITS_PER_LOOKUP) {
+            throw new \InvalidArgumentException('At most ' . self::MAX_ID_VISITS_PER_LOOKUP . ' visits can be looked up at once.');
+        }
+
+        $model = new Model();
+        $dataTable = $this->makeVisitorTableFromArray($model->queryLogVisitsByIdVisits($idSite, $idVisits));
+        $this->addFilterToCleanVisitors($dataTable, $flat = false, $doNotFetchActions = false, $filterNow = true);
 
         return $dataTable;
     }

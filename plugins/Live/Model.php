@@ -891,6 +891,42 @@ class Model
     }
 
     /**
+     * Returns the visits with the given ids, most recent first, that belong to the given website (or to the websites
+     * the `Live.API.getIdSitesString` event adds to it). On a website whose visits log may only list the visits of
+     * visitors who gave consent, only those are returned, even on a copy made by {@link withoutConsentFilter()}.
+     *
+     * @param int[] $idVisits
+     * @return array<int, array<string, mixed>> The log_visit rows, as {@link queryLogVisits()} returns them
+     * @internal
+     */
+    public function queryLogVisitsByIdVisits(int $idSite, array $idVisits): array
+    {
+        if (empty($idVisits)) {
+            return [];
+        }
+
+        [$whereClause, $bindIdSites] = $this->getIdSitesWhereClause($idSite);
+
+        $idVisits = array_map('intval', $idVisits);
+        $where = [$whereClause, 'log_visit.idvisit IN (' . Common::getSqlStringFieldsArray($idVisits) . ')'];
+        $bind = array_merge($bindIdSites, $idVisits);
+
+        $model = clone $this;
+        $model->limitToConsentedVisits = true;
+        [$consentCondition, $consentBind] = $model->getConsentedVisitsOnlyCondition($bindIdSites);
+        if ($consentCondition !== '') {
+            $where[] = $consentCondition;
+            $bind = array_merge($bind, $consentBind);
+        }
+
+        $sql = 'SELECT /* Live.queryLogVisitsByIdVisits */ log_visit.* FROM ' . Common::prefixTable('log_visit') . ' AS log_visit
+                WHERE ' . implode(' AND ', $where) . '
+                ORDER BY log_visit.visit_last_action_time DESC, log_visit.idvisit DESC';
+
+        return Db::getReader()->fetchAll($sql, $bind);
+    }
+
+    /**
      * Returns a copy of this model whose queries also return the visits of visitors who did not give consent on
      * websites whose visits log may only list consented visits.
      *
