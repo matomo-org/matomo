@@ -326,6 +326,38 @@ class DashboardTest extends IntegrationTestCase
         $this->assertSame('widgetLivewidget', $columns[0][0]->uniqueId);
     }
 
+    public function testRemoveWidgetsNotAvailableToUserReturnsColumnsAsAListInStoredOrder()
+    {
+        $layout = '{"config":{"layout":"33-33-33"},'
+            . '"columns":{"0":[{"uniqueId":"widgetLivewidget","parameters":{"module":"Live","action":"widget"}}],'
+            . '"2":[{"uniqueId":"widgetVisitsSummaryget","parameters":{"module":"VisitsSummary","action":"get"}}]}}';
+
+        $columns = json_decode($this->dashboard->removeWidgetsNotAvailableToUser($layout), true)['columns'];
+
+        $this->assertTrue(array_is_list($columns));
+        $this->assertCount(2, $columns);
+        $this->assertSame('widgetLivewidget', $columns[0][0]['uniqueId']);
+        $this->assertSame('widgetVisitsSummaryget', $columns[1][0]['uniqueId']);
+    }
+
+    public function testRemoveWidgetsNotAvailableToUserKeepsEmptyColumnsAndWidgetOrder()
+    {
+        $layout = '{"config":{"layout":"33-33-33"},"columns":[[],'
+            . '[{"uniqueId":"widgetVisitsSummaryget","parameters":{"module":"VisitsSummary","action":"get"}},'
+            . '{"uniqueId":"widgetNoSuchModulenoSuchAction","parameters":{"module":"NoSuchModule","action":"noSuchAction"}},'
+            . '{"uniqueId":"widgetLivewidget","parameters":{"module":"Live","action":"widget"}}],[]]}';
+
+        $columns = json_decode($this->dashboard->removeWidgetsNotAvailableToUser($layout), true)['columns'];
+
+        $this->assertTrue(array_is_list($columns));
+        $this->assertSame(array(), $columns[0]);
+        $this->assertSame(
+            array('widgetVisitsSummaryget', 'widgetLivewidget'),
+            array_column($columns[1], 'uniqueId')
+        );
+        $this->assertSame(array(), $columns[2]);
+    }
+
     /**
      * The browser's widget list drops anything not widgetizable, so a layout naming one of those
      * must not be served either: the two have to agree on what exists. Marketplace.overview is the
