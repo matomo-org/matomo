@@ -4778,7 +4778,7 @@ if ($mysql) {
     });
 
     test("trackingHeartBeat closes a page view it already pinged for when the next page view is tracked", function () {
-        expect(19); // 16 below + 3 from the focus and blur events triggered on the window
+        expect(23); // 20 below + 3 from the focus and blur events triggered on the window
 
         var tokenBase = getHeartbeatToken();
 
@@ -4800,6 +4800,12 @@ if ($mysql) {
         unloadTracker.setSiteId(1);
         unloadTracker.enableHeartBeatTimer(5);
 
+        // the heartbeat timer is turned off after a heartbeat, the page view still gets its closing heartbeat
+        var disableTracker = Piwik.getTracker();
+        disableTracker.setTrackerUrl("matomo.php");
+        disableTracker.setSiteId(1);
+        disableTracker.enableHeartBeatTimer(5);
+
         stop();
         Q.delay(1).then(function () {
             tracker.setCustomData('token', 'a' + tokenBase);
@@ -4808,6 +4814,8 @@ if ($mysql) {
             manualTracker.trackPageView('manualFirst');
             unloadTracker.setCustomData('token', 'u' + tokenBase);
             unloadTracker.trackPageView('unloadFirst');
+            disableTracker.setCustomData('token', 'd' + tokenBase);
+            disableTracker.trackPageView('disableFirst');
             triggerEvent(window, 'focus');
 
             return Q.delay(5500);
@@ -4823,7 +4831,12 @@ if ($mysql) {
             tracker.trackPageView('closingSecond');
             manualTracker.setCustomData('token', 'n' + tokenBase);
             manualTracker.trackPageView('manualSecond');
+            manualTracker.setCustomData('token', 'o' + tokenBase); // its pings after this are not checked
             manualTracker.disableHeartBeatTimer();
+
+            disableTracker.disableHeartBeatTimer();
+            disableTracker.setCustomData('token', 'e' + tokenBase);
+            disableTracker.trackPageView('disableSecond');
 
             // the visitor is only just back, so without the earlier heartbeat no ping would be sent on unload
             unloadTracker.setCustomData('token', 'v' + tokenBase);
@@ -4837,6 +4850,8 @@ if ($mysql) {
             tracker.setCustomData('token', 'c' + tokenBase);
             tracker.trackPageView('closingThird');
             tracker.disableHeartBeatTimer();
+            disableTracker.setCustomData('token', 'f' + tokenBase);
+            disableTracker.trackPageView('disableThird');
 
             return Q.delay(1500);
         }).then(function () {
@@ -4877,6 +4892,16 @@ if ($mysql) {
             equal(requests.length, 1, "[unload] one closing heartbeat is sent on unload after a short refocus");
             ok(/ping=1/.test(requests[0]) && /hb=1/.test(requests[0]), "[unload] the closing heartbeat is marked with hb=1");
             equal(getPvId(requests[0]), unloadPvId, "[unload] closing heartbeat carries the pv_id of the page view");
+
+            requests = fetchTrackedRequests('d' + tokenBase, true);
+            equal(requests.length, 2, "[disable] page view and its heartbeat on blur");
+            var disablePvId = getPvId(requests[0]);
+            requests = fetchTrackedRequests('e' + tokenBase, true);
+            equal(requests.length, 2, "[disable] closing heartbeat and the next page view after disableHeartBeatTimer()");
+            pingIndex = /ping=1/.test(requests[0]) ? 0 : 1;
+            ok(/hb=1/.test(requests[pingIndex]) && getPvId(requests[pingIndex]) === disablePvId, "[disable] closing heartbeat carries the pv_id of the page view that ends");
+            requests = fetchTrackedRequests('f' + tokenBase, true);
+            equal(requests.length, 1, "[disable] nothing extra once the heartbeat timer is off");
 
             start();
         }).fail(function (error) {

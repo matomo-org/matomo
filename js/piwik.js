@@ -3311,9 +3311,10 @@ if (typeof window.Matomo !== 'object') {
                         // enabling then this could trigger two requests under circumstances maybe. it's edge case though
 
                         // we only send the heartbeat if onunload the user spent at least 15seconds since last focus
-                        // or the configured heatbeat timer
-                        if (heartBeatSetUp
-                            && (hadWindowMinimalFocusToConsiderViewed() || wasHeartBeatSentForCurrentPageView())
+                        // or the configured heatbeat timer. a page view that had a heartbeat is closed even after
+                        // disableHeartBeatTimer(), otherwise its time would stay at the last heartbeat
+                        if ((heartBeatSetUp && hadWindowMinimalFocusToConsiderViewed())
+                            || wasHeartBeatSentForCurrentPageView()
                         ) {
                             heartBeatPingIfActivityAlias();
                         }
@@ -4619,7 +4620,8 @@ if (typeof window.Matomo !== 'object') {
                 if (lastTrackerRequestTime + configHeartBeatDelay <= now) {
                     // hb=1 tells the server this ping reports the page losing focus or closing,
                     // unlike a manual ping() or the one sent when cookie consent is given
-                    heartBeatSentForIdPageView = configIdPageView;
+                    // after disableHeartBeatTimer() only one closing heartbeat is sent for the page view
+                    heartBeatSentForIdPageView = heartBeatSetUp ? configIdPageView : null;
                     trackerInstance.trackRequest('ping=1&hb=1', null, null, 'ping');
 
                     return true;
@@ -4713,7 +4715,8 @@ if (typeof window.Matomo !== 'object') {
              */
             function logPageView(customTitle, customData, callback) {
                 // a manually set page view id is reused by the next page view, the ping could not be told apart
-                if (heartBeatSetUp && !configIdPageViewSetManually && wasHeartBeatSentForCurrentPageView()) {
+                // also after disableHeartBeatTimer(), the page view that had a heartbeat still needs closing
+                if (!configIdPageViewSetManually && wasHeartBeatSentForCurrentPageView()) {
                     // eg a route change in a single page app: report the time of the page view that ends now.
                     // performance timings that are waiting to be sent belong to the next page view
                     // the ping may already carry the next page's url (setCustomUrl), like the pageview that follows it
