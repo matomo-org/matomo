@@ -92,6 +92,13 @@ describe("DeactivatedFeatures", function () {
 
         const footer = await page.$('.visitsLiveFooter');
         expect(footer).to.be.not.ok;
+
+        // the counters are the widget's last content, so their bottom corners follow the widget's rounded border
+        const corners = await page.evaluate(() => {
+            const style = window.getComputedStyle(document.querySelector('.widget #visitsTotal'));
+            return [style.borderBottomLeftRadius, style.borderBottomRightRadius];
+        });
+        expect(corners).to.deep.equal(['7px', '7px']);
     });
 
     it('it should not show visits log, when opened directly but disabled', async function () {

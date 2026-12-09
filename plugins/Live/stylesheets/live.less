@@ -98,6 +98,13 @@
     overflow-x: auto;
 }
 
+// Without the visits log (aggregated counters only) no footer follows the counters, so they are the
+// widget's last content: round their bottom corners to the widget border (8px minus its 1px width).
+.widget div:last-child > #visitsTotal:last-child {
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
 #visitsTotal table.dataTable {
     td:first-child, th:first-child {
         padding-left: 14px;
