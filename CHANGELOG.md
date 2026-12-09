@@ -57,6 +57,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
 * The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
+* `Piwik\Concurrency\Lock::reacquireLock()` is deprecated and will be removed in Matomo 7; use `Piwik\Concurrency\Lock::extendLock()` instead.
 
 ### HTTP API
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.

@@ -32,7 +32,7 @@ class Lock
 
     /**
      * @param string $namespace
-     * @param int|null $defaultTtl defaults to {@link self::DEFAULT_TTL}
+     * @param int|null $defaultTtl Only used by {@link reacquireLock()}; defaults to {@link self::DEFAULT_TTL}.
      */
     public function __construct(LockBackend $backend, $namespace, $defaultTtl = null)
     {
@@ -50,8 +50,7 @@ class Lock
     /**
      * For BC only
      *
-     * @todo remove in Matomo 6.0
-     * @deprecated use {@link reacquireLock()} instead.
+     * @deprecated since Matomo 5.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function reexpireLock(): bool
     {
@@ -59,7 +58,10 @@ class Lock
     }
 
     /**
-     * Reacquires the current lock. The TTL will be extended if 1/4 of the TTL already passed by.
+     * Makes the lock expire the default TTL from now, once more than three quarters of that TTL have passed since the
+     * lock was last acquired or extended. Returns `false` when it is too early and when {@link extendLock()} fails.
+     *
+     * @deprecated since Matomo 6.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function reacquireLock(): bool
     {
@@ -180,8 +182,7 @@ class Lock
     /**
      * For BC only
      *
-     * @deprecated use {@link extendLock()} instead.
-     * @todo remove in Matomo 6.0
+     * @deprecated since Matomo 5.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function expireLock($ttlInSeconds): bool
     {
