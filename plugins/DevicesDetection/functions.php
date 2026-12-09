@@ -301,7 +301,7 @@ function getOsFullName($label)
     }
     if (!empty($label) && $label != ';') {
         $os   = substr($label, 0, 3);
-        $ver  = substr($label, 4, 15);
+        $ver  = mb_substr($label, 4, 15, 'UTF-8');
         $name = OperatingSystemParser::getNameFromId(_mapLegacyOsShortCodes($os), $ver);
         if (!empty($name)) {
             return $name;
