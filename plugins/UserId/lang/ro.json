@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "Valorile User ID nu sunt colectate. Rapoartele User ID, segmentele și analizele între vizite bazate pe User ID nu sunt disponibile.",
         "UserIdDisabledSettingImpactConsentAware": "Pentru vizitatorii care nu și-au dat consimțământul, valorile User ID nu sunt colectate, iar rapoartele User ID, segmentele și analizele între vizite nu sunt disponibile pentru aceștia.",
         "UserIdDisabledSettingRequirementNote": "Colectarea User ID în timpul urmăririi trebuie să fie dezactivată.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Colectarea User ID în timpul urmăririi trebuie să fie dezactivată pentru vizitatorii care nu și-au dat consimțământul.",
         "UserIdDisabledSettingTitle": "Urmărirea User ID dezactivată",
         "UserIdDisabledSettingWhatItDoes": "Urmărirea User ID este dezactivată. Implementările de urmărire nu trebuie să trimită User ID-uri folosind setUserId sau metode echivalente.<br><br>Astfel se împiedică identificarea directă a vizitatorilor și asocierea lor între vizite sau dispozitive.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Urmărirea User ID este dezactivată pentru vizitatorii care nu și-au dat consimțământul. Implementările de urmărire nu trebuie să trimită User ID-uri pentru aceștia folosind setUserId sau metode echivalente.<br><br>Astfel se împiedică identificarea directă a acestor vizitatori și asocierea lor între vizite sau dispozitive. Pentru vizitatorii care și-au dat consimțământul, User ID-ul este colectat așa cum a fost trimis.",
