@@ -86,6 +86,8 @@ class HomepageAnalyzer
 
     private ?string $lastFailureReason = null;
 
+    private ?string $lastFailureCode = null;
+
     private const EMPTY_CRAWL_STATS = [
         'blockedPages' => 0,
         'failedFetches' => 0,
@@ -111,7 +113,7 @@ class HomepageAnalyzer
 
         if (empty($url)) {
             $this->crawlStats = self::EMPTY_CRAWL_STATS;
-            $this->lastFailureReason = 'No homepage URL is configured.';
+            $this->setFailure('no_url', 'No homepage URL is configured.');
             return null;
         }
 
@@ -124,17 +126,19 @@ class HomepageAnalyzer
     public function analyzeUrl(string $url, ?int $idSite = null, int $timeout = 5): ?array
     {
         $this->crawlStats = self::EMPTY_CRAWL_STATS;
-        $this->lastFailureReason = null;
+        $this->setFailure(null, null);
         $startUrl = $this->normalizeCrawlUrl($url);
         if ($startUrl === null) {
-            $this->lastFailureReason = 'The homepage URL is invalid or does not use HTTP(S).';
+            $this->setFailure('invalid_url', 'The homepage URL is invalid or does not use HTTP(S).');
             return null;
         }
 
         $response = $this->usableResponse($this->fetchHomepage($startUrl, $timeout), $startUrl);
 
         if ($response === null) {
-            $this->lastFailureReason = $this->lastFailureReason ?? 'The homepage request returned no response.';
+            if ($this->lastFailureCode === null) {
+                $this->setFailure('transport_error', 'The homepage request returned no response.');
+            }
             return null;
         }
 
@@ -142,7 +146,7 @@ class HomepageAnalyzer
         $html = $response['data'] ?? '';
 
         if ($html === '') {
-            $this->lastFailureReason = 'The homepage returned an empty body (HTTP ' . $status . ').';
+            $this->setFailure('empty_body', 'The homepage returned an empty body (HTTP ' . $status . ').');
             $this->getLogger()->debug(
                 'Goals recommendations: empty homepage body for {url} (HTTP status {status}).',
                 ['url' => $startUrl, 'status' => $status]
@@ -159,7 +163,7 @@ class HomepageAnalyzer
 
         $host = $this->getUrlAuthority($startUrl);
         if ($host === '') {
-            $this->lastFailureReason = 'The homepage URL has no host.';
+            $this->setFailure('invalid_url', 'The homepage URL has no host.');
             return null;
         }
 
@@ -173,7 +177,7 @@ class HomepageAnalyzer
         $manualSignals['outlinkHosts'] = array_filter($manualSignals['outlinkHosts'], $isExternal, ARRAY_FILTER_USE_KEY);
 
         // Failed secondary requests do not make the scan itself a failure.
-        $this->lastFailureReason = null;
+        $this->setFailure(null, null);
 
         $this->getLogger()->debug(
             'Goals recommendations: analysed {url} '
@@ -307,7 +311,7 @@ class HomepageAnalyzer
     {
         // Respect the same internet-features kill switch SiteContentDetector honours.
         if (0 === GeneralConfig::getIntegerConfigValue('enable_internet_features', 0)) {
-            $this->lastFailureReason = 'Internet features are disabled.';
+            $this->setFailure('internet_disabled', 'Internet features are disabled.');
             $this->getLogger()->debug(
                 'Goals recommendations: internet features are disabled; skipping homepage fetch.'
             );
@@ -332,7 +336,7 @@ class HomepageAnalyzer
                 true // $validateEgressIp: SSRF-safe fetch (public-IP only, per-redirect revalidation, pinned)
             );
         } catch (EgressBlockedException $e) {
-            $this->lastFailureReason = 'Homepage request refused: ' . $this->getSafeExceptionMessage($e);
+            $this->setFailure('egress_blocked', 'Homepage request refused: ' . $this->getSafeExceptionMessage($e));
             $this->getLogger()->debug(
                 'Goals recommendations: homepage fetch for {url} was refused: {message}',
                 // host only, so a configured URL carrying userinfo keeps credentials out of the log
@@ -340,7 +344,7 @@ class HomepageAnalyzer
             );
             return null;
         } catch (\Exception $e) {
-            $this->lastFailureReason = 'Homepage request failed: ' . $this->getSafeExceptionMessage($e);
+            $this->setFailure('transport_error', 'Homepage request failed: ' . $this->getSafeExceptionMessage($e));
             ++$this->crawlStats['failedFetches'];
             $this->getLogger()->debug(
                 'Goals recommendations: homepage fetch failed for {url}: {message}',
@@ -377,11 +381,15 @@ class HomepageAnalyzer
                 && stripos($contentType, 'application/xhtml+xml') === false
             )
         ) {
-            $this->lastFailureReason = !is_int($status)
-                ? 'The homepage returned no valid HTTP status.'
-                : 'The homepage returned HTTP ' . $status . '.';
-            if (is_int($status) && $status >= 200 && $status < 300) {
-                $this->lastFailureReason = 'The homepage returned non-HTML content (HTTP ' . $status . ').';
+            if (!is_int($status)) {
+                $this->setFailure('http_error', 'The homepage returned no valid HTTP status.');
+            } elseif ($status >= 200 && $status < 300) {
+                $this->setFailure('non_html', 'The homepage returned non-HTML content (HTTP ' . $status . ').');
+            } else {
+                $this->setFailure(
+                    in_array($status, self::BLOCKED_STATUSES, true) ? 'blocked' : 'http_error',
+                    'The homepage returned HTTP ' . $status . '.'
+                );
             }
             if (in_array($status, self::BLOCKED_STATUSES, true)) {
                 ++$this->crawlStats['blockedPages'];
@@ -421,6 +429,21 @@ class HomepageAnalyzer
     public function getLastFailureReason(): ?string
     {
         return $this->lastFailureReason;
+    }
+
+    /**
+     * Stable code for the last failed scan, or null after a successful one: no_url, invalid_url,
+     * internet_disabled, egress_blocked, transport_error, blocked, http_error, non_html or empty_body.
+     */
+    public function getLastFailureCode(): ?string
+    {
+        return $this->lastFailureCode;
+    }
+
+    private function setFailure(?string $code, ?string $reason): void
+    {
+        $this->lastFailureCode = $code;
+        $this->lastFailureReason = $reason;
     }
 
     private function getSafeExceptionMessage(\Exception $exception): string
