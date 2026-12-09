@@ -51,6 +51,10 @@ See https://matomo.org/docs/requirements/.
 
 See https://matomo.org/docs/installation/.
 
+You can also deploy it on a VPS with NodeRings:
+
+[![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/matomo)
+
 ## Develop for Matomo
 
 When using Matomo for development you need to [install Matomo from the Git repository](https://matomo.org/faq/how-to-install/faq_18271/).
