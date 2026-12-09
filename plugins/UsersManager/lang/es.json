@@ -83,7 +83,7 @@
         "DoNotStoreToken": "No comparta este token con nadie más, ya que es tan confidencial como su nombre de usuario y contraseña.",
         "EditUser": "Modificar usuario",
         "Email": "Correo electrónico",
-        "EmailChangeNotificationSubject": "Su dirección de correo-e de tu cuenta Matomo acaba de ser modificada.",
+        "EmailChangeNotificationSubject": "Su dirección de correo-e de tu cuenta Matomo acaba de ser modificada",
         "EmailChangedEmail1": "La dirección de correo electrónico asociado con su cuenta ha sido cambiado a %1$s",
         "EmailChangedEmail2": "Este cambio fue iniciado desde el siguiente dispositivo: %1$s (Dirección IP = %2$s).",
         "EmailChangedEmailSuperUser": "Un superusuario ha cambiado la dirección de correo electrónico asociada a su cuenta a %1$s",
