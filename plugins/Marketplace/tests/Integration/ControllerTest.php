@@ -548,15 +548,39 @@ class ControllerTest extends IntegrationTestCase
     {
         $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
         $info['name'] = 'SecondBarometer';
+        $info['displayName'] = 'Second Gauge';
         $this->pluginInfoAnswers['SecondBarometer'] = $info;
         $this->requestPlugin('Barometer', 'alice');
         $this->requestPlugin('SecondBarometer', 'alice');
-        $this->installFailure = new \Exception('This plugin was not found in the Marketplace.');
+        $this->installFailure = new \Exception('Could not create a required data directory.');
 
         $this->dispatchInstallRequested(null);
 
         self::assertSame(['Barometer', 'SecondBarometer'], $this->installedPlugins);
-        self::assertCount(2, $this->getNotificationMessages());
+        self::assertSame(
+            [
+                Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Barometer', 'Could not create a required data directory.']),
+                Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Second Gauge', 'Could not create a required data directory.']),
+            ],
+            $this->getNotificationMessages()
+        );
+    }
+
+    public function testInstallRequestedPluginsEscapesTheDisplayNameInAnHtmlFailureNotice()
+    {
+        $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
+        $info['displayName'] = '<b>Gauge</b>';
+        $this->requestPlugin('Barometer', 'alice');
+        $this->pluginInfoAnswers['Barometer'] = $info;
+        $this->installFailure = new \Piwik\Exception\Exception('Disk <em>full</em>');
+        $this->installFailure->setIsHtmlMessage();
+
+        $this->dispatchInstallRequested('Barometer');
+
+        self::assertSame(
+            [Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['&lt;b&gt;Gauge&lt;/b&gt;', 'Disk <em>full</em>'])],
+            $this->getNotificationMessages()
+        );
     }
 
     public function testInstallRequestedPluginsRejectsAnInvalidPluginName()

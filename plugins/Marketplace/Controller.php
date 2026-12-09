@@ -922,7 +922,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $isOutage = $pluginInfo === [] && !$isMarketplaceAnswer;
             if (!$isOutage || !in_array($e->getMessage(), $notifiedFailures, true)) {
                 $notifiedFailures[] = $e->getMessage();
-                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e);
+                $displayName = $isOutage ? '' : (($pluginInfo['displayName'] ?? '') ?: $pluginName);
+                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $displayName);
             }
             return self::REQUESTED_PLUGIN_FAILED;
         }
@@ -1116,8 +1117,15 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         return $referrer !== '' && Url::isLocalUrl($referrer) ? $referrer : '';
     }
 
-    private function notifyAboutFailedInstallOrUpdate($pluginName, array $currentPluginInfo, \Throwable $e): void
-    {
+    /**
+     * @param string $displayName when given, a message naming neither it nor the plugin is prefixed with it
+     */
+    private function notifyAboutFailedInstallOrUpdate(
+        $pluginName,
+        array $currentPluginInfo,
+        \Throwable $e,
+        string $displayName = ''
+    ): void {
         $message = $e->getMessage();
         $isRaw = false;
         if (stripos($message, 'PCLZIP_ERR_BAD_FORMAT') !== false) {
@@ -1132,13 +1140,22 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $message = Piwik::translate($translateKey, [$pluginName, Url::getExternalLinkTag($downloadLink), '</a>', Url::getExternalLinkTag($faqLink), '</a>']);
             $isRaw = true;
         }
+        $isRaw = $isRaw || (method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage());
+        if (
+            $displayName !== ''
+            && stripos($message, $displayName) === false
+            && stripos($message, $pluginName) === false
+        ) {
+            $message = Piwik::translate('Marketplace_RequestedPluginInstallFailed', [
+                $isRaw ? Common::sanitizeInputValue($displayName) : $displayName,
+                $message,
+            ]);
+        }
         $notification = new Notification($message);
         $notification->context = Notification::CONTEXT_ERROR;
         $notification->type = Notification::TYPE_PERSISTENT;
         $notification->flags = Notification::FLAG_CLEAR;
-        if ((method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage()) || $isRaw) {
-            $notification->raw = true;
-        }
+        $notification->raw = $isRaw;
         Notification\Manager::notify('CorePluginsAdmin_InstallPlugin' . $pluginName, $notification);
     }
 
