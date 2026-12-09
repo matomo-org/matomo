@@ -9,7 +9,6 @@
 
 namespace Piwik\Plugins\Feedback\Survey;
 
-use Piwik\Container\StaticContainer;
 use Piwik\Http;
 use Piwik\Log\LoggerInterface;
 use Piwik\Piwik;
@@ -37,12 +36,15 @@ class CampaignRefresher
 
     private string $url;
 
-    public function __construct(CampaignStore $store, CampaignParser $parser, LoggerInterface $logger, ?string $url = null)
+    /**
+     * @param string $url the `Feedback.surveyCampaignsUrl` DI entry, see config/config.php
+     */
+    public function __construct(CampaignStore $store, CampaignParser $parser, LoggerInterface $logger, string $url)
     {
         $this->store = $store;
         $this->parser = $parser;
         $this->logger = $logger;
-        $this->url = $url ?? StaticContainer::get('Feedback.surveyCampaignsUrl');
+        $this->url = $url;
     }
 
     /**

@@ -31,9 +31,22 @@ class CampaignStore
 
     private const OPTION_NAME = 'Feedback.surveyCampaigns';
 
+    private CampaignParser $parser;
+
+    public function __construct(CampaignParser $parser)
+    {
+        $this->parser = $parser;
+    }
+
     /**
-     * The enabled campaigns with valid fields, as associative arrays with the Marketplace's
-     * field names. Campaigns past their endDate (UTC) are left out.
+     * The enabled campaigns, as associative arrays with the Marketplace's field names. Campaigns
+     * past their endDate (UTC) are left out.
+     *
+     * Only `enabled` (true), `id` (non-empty string), `endDate` (YYYY-MM-DD), `percentage` (0 to
+     * 100) and `surveyUrl` (https:// with a host) are checked. The other fields, such as
+     * `bannerText`, `ctaText`, `priority`, `userTypes`, `instanceTypes`, `plugins` and `metrics`,
+     * are as the Marketplace sent them and may be missing or of any type: check them before use,
+     * and escape them like any other external text.
      *
      * @return list<array<string, mixed>>
      */
@@ -118,6 +131,10 @@ class CampaignStore
         ) {
             return null;
         }
+
+        // checked again so that a value not written by save(), or written by an older version, can
+        // never hand an invalid campaign to a page load
+        $stored['campaigns'] = array_values(array_filter($stored['campaigns'], [$this->parser, 'isValidCampaign']));
 
         return $stored;
     }

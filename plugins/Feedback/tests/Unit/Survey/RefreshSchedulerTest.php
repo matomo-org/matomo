@@ -13,6 +13,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Piwik\CliMulti\CliPhp;
 use Piwik\Date;
+use Piwik\Plugins\Feedback\Survey\CampaignParser;
 use Piwik\Log\NullLogger;
 use Piwik\Plugins\Feedback\Survey\CampaignRefresher;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryCampaignStore;
@@ -55,7 +56,7 @@ class RefreshSchedulerTest extends TestCase
         parent::setUp();
 
         Date::$now = self::FIVE_AM;
-        $this->store = new InMemoryCampaignStore();
+        $this->store = new InMemoryCampaignStore(new CampaignParser());
         $this->refresher = $this->createMock(CampaignRefresher::class);
         $this->refresher->method('refresh')->willReturnCallback(function () {
             $this->refreshes++;

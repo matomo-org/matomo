@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Feedback\tests\Unit\Survey;
 
 use PHPUnit\Framework\TestCase;
 use Piwik\Date;
+use Piwik\Plugins\Feedback\Survey\CampaignParser;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryCampaignStore;
 use Piwik\Plugins\Feedback\Survey\CampaignStore;
 
@@ -30,7 +31,7 @@ class CampaignStoreTest extends TestCase
         parent::setUp();
 
         Date::$now = self::NOW;
-        $this->store = new InMemoryCampaignStore();
+        $this->store = new InMemoryCampaignStore(new CampaignParser());
     }
 
     public function tearDown(): void
@@ -105,6 +106,22 @@ class CampaignStoreTest extends TestCase
         $this->assertSame([], $this->store->getCampaigns());
         $this->assertSame(12, $this->store->getInvitationIntervalMonths());
         $this->assertNull($this->store->getRefreshedAt());
+    }
+
+    public function testInvalidEntriesInTheStoredValueAreLeftOut(): void
+    {
+        $this->store->option = (string) json_encode([
+            'refreshedAt' => self::NOW,
+            'invitationIntervalMonths' => 12,
+            'campaigns' => [
+                'not a campaign',
+                ['id' => 'no-end-date', 'enabled' => true, 'surveyUrl' => 'https://example-survey-tool.com/s/a', 'percentage' => 5],
+                array_merge($this->campaign('disabled', '2027-12-31'), ['enabled' => false]),
+                $this->campaign('valid', '2027-12-31'),
+            ],
+        ]);
+
+        $this->assertSame(['valid'], array_column($this->store->getCampaigns(), 'id'));
     }
 
     private function campaign(string $id, string $endDate): array
