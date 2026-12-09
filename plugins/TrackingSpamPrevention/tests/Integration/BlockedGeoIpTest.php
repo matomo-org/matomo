@@ -98,6 +98,27 @@ class BlockedGeoIpTest extends IntegrationTestCase
         $this->assertFalse($this->makeGeoIpDetecting('MyTest Hosting Ltd', $settings)->isExcludedProvider('127.0.0.1', 'en'));
     }
 
+    /**
+     * @dataProvider getBeijingBaiduNetcomCases
+     */
+    public function testIsExcludedProviderMatchesBeijingBaiduNetcomOnlyUnderTheDefaultList(string $mode, bool $expected)
+    {
+        $settings = new SystemSettings();
+        $settings->cloudBlockingMode->setValue($mode);
+        $settings->organisationBlockList->setValue(['my custom org']);
+
+        $blockedGeoIp = $this->makeGeoIpDetecting('Beijing Baidu Netcom Science and Technology Co., Ltd.', $settings);
+
+        $this->assertSame($expected, $blockedGeoIp->isExcludedProvider('127.0.0.1', 'en'));
+    }
+
+    public function getBeijingBaiduNetcomCases(): iterable
+    {
+        yield 'default list' => [SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, true];
+        yield 'blocking off' => [SystemSettings::CLOUD_BLOCKING_OFF, false];
+        yield 'custom list' => [SystemSettings::CLOUD_BLOCKING_CUSTOM_LIST, false];
+    }
+
     public function testIsExcludedWhenUserCountryPluginIsDisabled()
     {
         \Piwik\Plugin\Manager::getInstance()->deactivatePlugin('UserCountry');

@@ -96,6 +96,7 @@ class Configuration
         'hangzhou alibaba advertising',
         'sharktech',
         'dmit cloud services',
+        'beijing baidu netcom',
     ];
 
     public const KEY_RANGE_THROW_EXCEPTION = 'block_cloud_sync_throw_exception_on_error';
