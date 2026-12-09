@@ -882,6 +882,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         $pluginInfo = [];
         // set before each failure worded here, which names the plugin already
         $namesPlugin = false;
+        $failureKey = 'Marketplace_RequestedPluginInstallFailed';
 
         try {
             $pluginInfo = $this->plugins->getPluginInfoPreferringList($pluginName);
@@ -915,6 +916,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 throw new Exception(Piwik::translate('Marketplace_NoPendingRequestsForPlugin', $displayName));
             }
 
+            // a failure from here on may come after the plugin is active, so it is not called an install failure
+            $failureKey = 'Marketplace_RequestedPluginActivationFailed';
             $numNotified = $this->getPluginTrialService()->activateAndApprove($pluginName);
         } catch (\Throwable $e) {
             $isMarketplaceAnswer = $pluginInfo === [] && $e->getCode() === ServiceException::API_ERROR;
@@ -928,7 +931,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             if (!$isOutage || !in_array($e->getMessage(), $notifiedFailures, true)) {
                 $notifiedFailures[] = $e->getMessage();
                 $failureSubject = $isOutage || $namesPlugin ? '' : (($pluginInfo['displayName'] ?? '') ?: $pluginName);
-                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $failureSubject);
+                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $failureSubject, $failureKey);
             }
             return self::REQUESTED_PLUGIN_FAILED;
         }
@@ -1123,14 +1126,16 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     }
 
     /**
-     * @param string $failureSubject when given, the message is prefixed with it, unless it is the download notice,
-     *                               which names the plugin
+     * @param string $failureSubject when given, the message is prefixed with it by $failureKey, unless it is the
+     *                               download notice, which names the plugin
+     * @param string $failureKey the translation key that prefixes the message, needed with a subject
      */
     private function notifyAboutFailedInstallOrUpdate(
         $pluginName,
         array $currentPluginInfo,
         \Throwable $e,
-        string $failureSubject = ''
+        string $failureSubject = '',
+        string $failureKey = ''
     ): void {
         $message = $e->getMessage();
         $isRaw = false;
@@ -1149,7 +1154,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         }
         $isRaw = $isRaw || (method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage());
         if ($failureSubject !== '') {
-            $message = Piwik::translate('Marketplace_RequestedPluginInstallFailed', [
+            $message = Piwik::translate($failureKey, [
                 $isRaw ? Common::sanitizeInputValue($failureSubject) : $failureSubject,
                 $message,
             ]);

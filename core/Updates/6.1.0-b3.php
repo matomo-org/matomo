@@ -107,10 +107,11 @@ class Updates_6_1_0_b3 extends Updates
     /**
      * Requesters are told of decisions in Matomo only from the newest one recorded here, so the approvals above are not
      * announced. Read by the Marketplace's DecisionNotifications. A baseline a page view stored while the update ran is
-     * raised past the approvals; the value is text, so it is compared as a number. Approvals stamped after the update's own
-     * timestamp do not count, so a decision recorded by a page view while the update runs is still announced. A re-run
-     * covers the approvals an interrupted run recorded, and with them any automatic approval made between the two runs,
-     * which is then not announced either.
+     * raised past the approvals; the value is text, so it is compared as a number. Decisions are announced by ID, so one
+     * recorded by a page view while the update runs may not be announced either: an automatic approval stamped no later
+     * than the update's own timestamp, which counts whole seconds, is not above the baseline, and nor is any decision recorded
+     * before the update's last approval. A re-run covers the approvals an interrupted run recorded, and with them any
+     * automatic approval made between the two runs, which is then not announced either.
      *
      * @return Migration[]
      */
