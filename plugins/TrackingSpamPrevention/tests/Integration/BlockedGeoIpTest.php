@@ -112,7 +112,7 @@ class BlockedGeoIpTest extends IntegrationTestCase
         $this->assertSame($expected, $blockedGeoIp->isExcludedProvider('127.0.0.1', 'en'));
     }
 
-    public function getBeijingBaiduNetcomCases(): iterable
+    public static function getBeijingBaiduNetcomCases(): iterable
     {
         yield 'default list' => [SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, true];
         yield 'blocking off' => [SystemSettings::CLOUD_BLOCKING_OFF, false];
