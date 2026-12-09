@@ -1094,6 +1094,29 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         }
     }
 
+    public function testTheTrackerCacheSaysWhetherTheHeartbeatColumnExists()
+    {
+        $table = Common::prefixTable('log_page_view_time');
+        try {
+            $this->assertTrue($this->rebuildTrackerCacheGeneral()[PageViewTimeWriter::CACHE_KEY_HAS_HEARTBEAT_COLUMN]);
+
+            Db::exec("ALTER TABLE `$table` DROP COLUMN has_heartbeat");
+            $this->assertFalse($this->rebuildTrackerCacheGeneral()[PageViewTimeWriter::CACHE_KEY_HAS_HEARTBEAT_COLUMN]);
+
+            Db::exec("RENAME TABLE `$table` TO `{$table}_moved`");
+            $this->assertFalse($this->rebuildTrackerCacheGeneral()[PageViewTimeWriter::CACHE_KEY_HAS_HEARTBEAT_COLUMN]);
+        } finally {
+            if (DbHelper::tableExists("{$table}_moved")) {
+                $this->restorePageViewTimeTable();
+            }
+            if (!array_key_exists('has_heartbeat', DbHelper::getTableColumns($table))) {
+                Db::exec("ALTER TABLE `$table` ADD COLUMN has_heartbeat TINYINT(1) UNSIGNED NOT NULL DEFAULT 0");
+            }
+            Tracker::disconnectCachedDbConnection();
+            Cache::deleteTrackerCache();
+        }
+    }
+
     public function testWriterErrorInsideATrackerTransactionFailsTheBatch()
     {
         // The error may have rolled back the whole transaction (e.g. a deadlock), so carrying on
@@ -1143,6 +1166,20 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         Db::exec("RENAME TABLE `$table` TO `{$table}_moved`");
 
         return (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+    }
+
+    /**
+     * Built like a tracking request does, on the tracker's own connection.
+     */
+    private function rebuildTrackerCacheGeneral(): array
+    {
+        Cache::deleteTrackerCache();
+        $GLOBALS['PIWIK_TRACKER_MODE'] = true;
+        try {
+            return Cache::getCacheGeneral();
+        } finally {
+            unset($GLOBALS['PIWIK_TRACKER_MODE']);
+        }
     }
 
     private function restorePageViewTimeTable(): void

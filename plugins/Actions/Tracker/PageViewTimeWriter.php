@@ -11,7 +11,7 @@ namespace Piwik\Plugins\Actions\Tracker;
 
 use Piwik\Common;
 use Piwik\Config;
-use Piwik\DbHelper;
+use Piwik\Db;
 use Piwik\Tracker;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\Request;
@@ -95,12 +95,19 @@ class PageViewTimeWriter
     /**
      * Whether core:update has added has_heartbeat yet. Read once per tracker cache rebuild, see
      * {@see \Piwik\Plugins\Actions\Actions::setTrackerCacheGeneral()}.
+     *
+     * Runs in tracking requests too, so it only uses fetchAll(), which both tracker adapters
+     * implement. A missing table, e.g. before an update from Matomo 5, is reported as no column:
+     * failing here would fail every tracking request, as the cache would never be saved.
      */
     public static function hasHeartbeatColumn(): bool
     {
         $table = Common::prefixTable(self::TABLE);
-        return DbHelper::tableExists($table)
-            && array_key_exists('has_heartbeat', DbHelper::getTableColumns($table));
+        try {
+            return !empty(Db::get()->fetchAll("SHOW COLUMNS FROM `$table` LIKE 'has_heartbeat'"));
+        } catch (\Exception $e) {
+            return false;
+        }
     }
 
     /**
