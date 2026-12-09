@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "Kullanıcı kimliği değerleri toplanmaz. Kullanıcı kimliği raporları, dilimler ve kullanıcı kimliği temelli çapraz ziyaret incelemesi kullanılamaz.",
         "UserIdDisabledSettingImpactConsentAware": "Rıza vermemiş ziyaretçiler için User ID değerleri toplanmaz. Bu ziyaretçiler için User ID raporları, dilimleri ve ziyaretler arası analiz kullanılamaz.",
         "UserIdDisabledSettingRequirementNote": "İzleme sırasında kullanıcı kimliğinin toplanması kapalı olmalıdır.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Rıza vermemiş ziyaretçiler için izleme sırasında User ID toplanması kapalı olmalıdır.",
         "UserIdDisabledSettingTitle": "Kullanıcı kimliği izleme kapalı",
         "UserIdDisabledSettingWhatItDoes": "Kullanıcı kimliği izleme kapalı. İzleme uygulamaları, setUserId veya eşdeğer yöntemler kullanarak kullanıcı kimlikleri göndermemelidir.<br><br>Böylece, ziyaretçilerin ziyaretler veya aygıtlar arasında doğrudan tanımlanması ve ilişkilendirilmesi önlenir.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Rıza vermemiş ziyaretçiler için User ID izlemesi kapalıdır. İzleme uygulamaları bu ziyaretçiler için setUserId ya da benzeri yöntemlerle User ID göndermemelidir.<br><br>Böylece bu ziyaretçilerin doğrudan tanınması ve ziyaretler ya da aygıtlar arasında ilişkilendirilmesi önlenir. Rıza veren ziyaretçilerin User ID değeri gönderildiği gibi toplanır.",
