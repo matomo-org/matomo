@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Votre implémentation du suivi doit signaler le consentement de l’internaute. %1$sDécouvrez comment configurer le suivi hybride%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "L’application d’une politique de conformité doit être imposée au site web, par exemple l’exemption de consentement de la CNIL pour la mesure d’audience des sites web présentée ci-dessous.",
         "ComplianceHybridTrackingRequirementsIntro": "Le suivi hybride nécessite les éléments suivants :",
-        "ComplianceHybridTrackingRolloutNote": "Le suivi hybride est déployé progressivement. Il collecte actuellement les noms et mots-clés de campagne, les URL complètes des référents et l’identifiant utilisateur pour les internautes qui donnent leur consentement. Leurs visites apparaissent dans le journal des visites et le profil du visiteur et peuvent être segmentées selon l’état du consentement. Les autres restrictions, ainsi que les fonctionnalités avancées comme les cartes de chaleur et les enregistrements de session, seront bientôt disponibles. %1$sEn savoir plus%2$s",
         "ComplianceHybridTrackingTitle": "Suivi hybride",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Sélectionnez cette option pour activer le suivi hybride sur cette instance.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Sélectionnez cette option pour activer le suivi hybride sur ce site web.",

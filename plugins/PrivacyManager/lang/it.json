@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "La tua implementazione di tracciamento deve comunicare il consenso di chi visita il sito. %1$sScopri come configurare il tracciamento ibrido%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Per il sito web deve essere imposta una policy di conformità, come l'esenzione dal consenso della CNIL per l'analisi dei siti web mostrata di seguito.",
         "ComplianceHybridTrackingRequirementsIntro": "Il tracciamento ibrido richiede quanto segue:",
-        "ComplianceHybridTrackingRolloutNote": "Il tracciamento ibrido viene introdotto gradualmente. Attualmente raccoglie nomi e parole chiave delle campagne, URL completi dei referrer e User ID per chi presta il consenso. Le relative visite compaiono nel registro delle visite e nel profilo del visitatore e possono essere segmentate in base allo stato del consenso. Le restanti restrizioni e le funzionalità avanzate, come Heatmaps e Session Recordings, saranno disponibili a breve. %1$sScopri di più%2$s",
         "ComplianceHybridTrackingTitle": "Tracciamento ibrido",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Seleziona questa opzione per abilitare il tracciamento ibrido per questa istanza.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Seleziona questa opzione per abilitare il tracciamento ibrido per questo sito web.",

@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Vaša implementácia sledovania musí oznamovať súhlas návštevníka. %1$sZistite, ako nastaviť hybridné sledovanie%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Pre web musia byť vynucované pravidlá súladu s požiadavkami, napríklad nižšie uvedená výnimka CNIL zo súhlasu pri webovej analytike.",
         "ComplianceHybridTrackingRequirementsIntro": "Hybridné sledovanie vyžaduje:",
-        "ComplianceHybridTrackingRolloutNote": "Hybridné sledovanie sa zavádza postupne. Momentálne zhromažďuje názvy kampaní, kľúčové slová, úplné URL odkazujúcich zdrojov a ID používateľa pre návštevníkov, ktorí udelili súhlas. Ich návštevy sa zobrazujú v denníku návštev a na stránke „Profil užívateľa“ a možno ich segmentovať podľa stavu súhlasu. Čoskoro pribudne podpora aj pre ostatné obmedzenia a pokročilé funkcie, napríklad Heatmaps and Session Recordings. %1$sZistiť viac%2$s",
         "ComplianceHybridTrackingTitle": "Hybridné sledovanie",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Výberom tejto možnosti povolíte hybridné sledovanie pre túto inštanciu.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Výberom tejto možnosti povolíte hybridné sledovanie pre tento web.",

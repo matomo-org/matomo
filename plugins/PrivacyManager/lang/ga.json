@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Caithfidh do chur i bhfeidhm rianaithe toiliú an chuairteora a thuairisciú. %1$sFaigh amach conas rianú hibrideach a shocrú%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Ní mór beartas comhlíonta a chur i bhfeidhm don suíomh gréasáin, ar nós an díolúine ó thoiliú le haghaidh anailísíocht suímh ghréasáin de chuid an CNIL, mar a thaispeántar thíos.",
         "ComplianceHybridTrackingRequirementsIntro": "Teastaíonn an méid seo a leanas le haghaidh rianú hibrideach:",
-        "ComplianceHybridTrackingRolloutNote": "Tá rianú hibrideach á chur i bhfeidhm i gcéimeanna. Faoi láthair, bailíonn sé ainmneacha feachtas agus eochairfhocail, URLanna iomlána an tsuímh thagartha, agus Aitheantas Úsáideora i gcás cuairteoirí a thugann a gcead. Bíonn cuairteanna na ndaoine seo le feiceáil i Loga na gCuairteanna agus i bPróifíl an Chuairteora, agus is féidir iad a dheighilt de réir stádas an cheada. Beidh na srianta atá fágtha, chomh maith le gnéithe ardleibhéil ar nós Léarscáileanna Teasa agus Taifeadtaí Seisiúin, ar fáil go luath. %1$sFaigh tuilleadh eolais%2$s",
         "ComplianceHybridTrackingTitle": "Rianú Hibrideach",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Roghnaigh an rogha seo chun rianú hibrideach a chumasú don instáinsí seo.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Roghnaigh an rogha seo chun rianú hibrideach a chumasú don suíomh gréasáin seo.",

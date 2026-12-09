@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Ihre Tracking-Implementierung muss die Einwilligung der besuchenden Person melden. %1$sErfahren Sie, wie Sie Hybrid Tracking einrichten%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Für die Website muss eine Compliance-Richtlinie durchgesetzt werden, etwa die unten gezeigte CNIL-Ausnahme von der Einwilligungspflicht für Website-Analysen.",
         "ComplianceHybridTrackingRequirementsIntro": "Für Hybrid Tracking ist Folgendes erforderlich:",
-        "ComplianceHybridTrackingRolloutNote": "Hybrid Tracking wird schrittweise eingeführt. Derzeit erfasst es Kampagnennamen und Suchbegriffe, vollständige Referrer-URLs und die Benutzer-ID für Besuchende, die einwilligen. Ihre Besuche erscheinen im Besucherprotokoll und im Besucherprofil und können nach Einwilligungsstatus segmentiert werden. Die übrigen Einschränkungen sowie erweiterte Funktionen wie Heatmaps und Sitzungsaufzeichnungen werden bald verfügbar sein. %1$sMehr erfahren%2$s",
         "ComplianceHybridTrackingTitle": "Hybrid Tracking",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Wählen Sie diese Option, um Hybrid Tracking für diese Instanz zu aktivieren.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Wählen Sie diese Option, um Hybrid Tracking für diese Website zu aktivieren.",

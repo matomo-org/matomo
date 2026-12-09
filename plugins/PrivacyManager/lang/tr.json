@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "İzleme uygulamanız ziyaretçinin rızasını bildirmelidir. %1$sHibrit izlemenin nasıl ayarlanacağını öğrenin%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Web sitesi için, aşağıda gösterilen CNIL site istatistikleri rıza muafiyeti gibi bir uyumluluk ilkesi uygulanmalıdır.",
         "ComplianceHybridTrackingRequirementsIntro": "Hibrit izleme için şunlar gereklidir:",
-        "ComplianceHybridTrackingRolloutNote": "Hibrit izleme aşamalı olarak kullanıma sunuluyor. Şu anda rıza veren ziyaretçiler için kampanya adlarını ve anahtar kelimelerini, tam yönlendiren URL'lerini ve User ID değerini topluyor. Bu ziyaretçilerin ziyaretleri ziyaret kayıtlarında ve ziyaretçi profilinde görüntülenir ve rıza durumuna göre dilimlenebilir. Kalan kısıtlamalar ve ısı haritaları ile oturum kayıtları gibi gelişmiş özellikler yakında kullanılabilecek. %1$sDaha fazla bilgi edinin%2$s",
         "ComplianceHybridTrackingTitle": "Hibrit izleme",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Bu Matomo kopyası için hibrit izlemeyi açmak için bu seçeneği seçin.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Bu web sitesi için hibrit izlemeyi açmak için bu seçeneği seçin.",

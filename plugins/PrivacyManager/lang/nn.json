@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Sporingsimplementeringa di må rapportere samtykket til den besøkande. %1$sLær korleis du set opp hybridsporing%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Ein etterlevingspolicy må vere handheva for nettstaden, til dømes CNIL sitt unntak frå samtykke for nettstadanalyse som blir vist nedanfor.",
         "ComplianceHybridTrackingRequirementsIntro": "Hybridsporing krev følgjande:",
-        "ComplianceHybridTrackingRolloutNote": "Hybridsporing blir innført trinnvis. Ho samlar no inn kampanjenamn og nøkkelord, fullstendige tilvisar-URL-ar og brukar-ID for besøkande som gjev samtykke. Besøka deira blir viste i besøksloggen og besøksprofilen og kan segmenterast etter samtykkestatus. Dei andre avgrensingane, og avanserte funksjonar som varmekart og øktopptak, kjem snart. %1$sLær meir%2$s",
         "ComplianceHybridTrackingTitle": "Hybridsporing",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Vel dette alternativet for å aktivere hybridsporing for denne installasjonen.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Vel dette alternativet for å aktivere hybridsporing for denne nettstaden.",

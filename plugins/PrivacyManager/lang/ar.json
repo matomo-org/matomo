@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "يجب أن يبلغ تنفيذ التتبع لديك عن موافقة الزائر. %1$sتعرّف على كيفية إعداد التتبع الهجين%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "يجب فرض سياسة امتثال للموقع، مثل إعفاء تحليلات المواقع من الموافقة وفق CNIL الموضح أدناه.",
         "ComplianceHybridTrackingRequirementsIntro": "يتطلب التتبع الهجين ما يلي:",
-        "ComplianceHybridTrackingRolloutNote": "يجري طرح التتبع الهجين على مراحل. وهو يجمع حاليًا أسماء الحملات وكلماتها الرئيسية، وعناوين URL الكاملة للمُحيل، ومعرّف المستخدم للزوار الذين يمنحون موافقتهم، وتظهر زياراتهم في سجل الزيارات والملف الشخصي للزائر، ويمكن تطبيق القطاعات عليها بحسب حالة الموافقة. ستتوفر القيود المتبقية والميزات المتقدمة، مثل الخرائط الحرارية وتسجيلات الجلسات، قريبًا. %1$sتعرّف على المزيد%2$s",
         "ComplianceHybridTrackingTitle": "التتبع الهجين",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "حدد هذا الخيار لتفعيل التتبع الهجين لهذا التثبيت.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "حدد هذا الخيار لتفعيل التتبع الهجين لهذا الموقع.",

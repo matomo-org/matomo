@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Su implementación del seguimiento debe comunicar el consentimiento del visitante. %1$sAprenda a configurar el seguimiento híbrido%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Debe aplicarse una política de cumplimiento al sitio web, como la exención de consentimiento para la analítica web de la CNIL que se muestra a continuación.",
         "ComplianceHybridTrackingRequirementsIntro": "El seguimiento híbrido requiere lo siguiente:",
-        "ComplianceHybridTrackingRolloutNote": "El seguimiento híbrido se está implementando por etapas. Actualmente recopila los nombres y las palabras clave de las campañas, las URL completas del referente y el ID de usuario de los visitantes que dan su consentimiento, cuyas visitas aparecen en el Registro de visitas y el Perfil del visitante y pueden segmentarse según el estado del consentimiento. Las restricciones restantes y las funciones avanzadas, como los mapas de calor y las grabaciones de sesión, estarán disponibles pronto. %1$sMás información%2$s",
         "ComplianceHybridTrackingTitle": "Seguimiento híbrido",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Seleccione esta opción para activar el seguimiento híbrido en esta instancia.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Seleccione esta opción para activar el seguimiento híbrido en este sitio web.",

@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Sinu jälgimislahendus peab edastama külastaja nõusoleku. %1$sUuri, kuidas hübriidjälgimist seadistada%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Veebilehele peab olema jõustatud vastavusreegel, näiteks allpool näidatud CNIL-i veebianalüütika nõusolekuvabastus.",
         "ComplianceHybridTrackingRequirementsIntro": "Hübriidjälgimine nõuab järgmist:",
-        "ComplianceHybridTrackingRolloutNote": "Hübriidjälgimist võetakse kasutusele järk-järgult. Praegu kogub see nõusoleku andnud külastajate kampaanianimesid ja märksõnu, täielikke viitaja URL-e ning kasutaja ID-sid; nende külastused ilmuvad külastuste logis ja külastajaprofiilis ning neid saab nõusoleku oleku järgi segmentida. Ülejäänud piirangud ja täpsemad funktsioonid, näiteks Heatmaps ja Session Recordings, on peagi saadaval. %1$sLoe lähemalt%2$s",
         "ComplianceHybridTrackingTitle": "Hübriidjälgimine",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Vali see valik hübriidjälgimise lubamiseks selle eksemplari jaoks.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Vali see valik hübriidjälgimise lubamiseks selle veebilehe jaoks.",

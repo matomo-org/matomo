@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Útfærsla rakningar þinnar verður að tilkynna um samþykki gestsins. %1$sLærðu að setja upp blandaða rakningu%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Framfylgja verður stefnu um samræmi fyrir vefinn, svo sem undanþágu CNIL frá kröfu um samþykki við vefgreiningu sem er sýnd hér að neðan.",
         "ComplianceHybridTrackingRequirementsIntro": "Blönduð rakning krefst eftirfarandi:",
-        "ComplianceHybridTrackingRolloutNote": "Blönduð rakning er tekin í notkun í áföngum. Hún safnar nú herferðarheitum og leitarorðum, heilum tilvísunarvefslóðum og User ID fyrir gesti sem veita samþykki. Heimsóknir þeirra birtast í heimsóknarskránni og gestayfirlitinu og hægt er að skipta þeim í gagnahluta eftir samþykkisstöðu. Aðrar takmarkanir og háþróaðir eiginleikar eins og Heatmaps og Session Recordings verða tiltæk bráðlega. %1$sFrekari upplýsingar%2$s",
         "ComplianceHybridTrackingTitle": "Blönduð rakning",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Veldu þennan valkost til að virkja blandaða rakningu fyrir þessa uppsetningu.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Veldu þennan valkost til að virkja blandaða rakningu fyrir þennan vef.",

@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Vaša implementacija praćenja mora prijaviti privolu posjetitelja. %1$sSaznajte kako postaviti hibridno praćenje%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Za web-mjesto moraju biti nametnuta pravila usklađenosti, poput izuzeća web-analitike od privole prema CNIL-u prikazanog u nastavku.",
         "ComplianceHybridTrackingRequirementsIntro": "Hibridno praćenje zahtijeva sljedeće:",
-        "ComplianceHybridTrackingRolloutNote": "Hibridno praćenje uvodi se postupno. Trenutačno prikuplja nazive kampanja i ključne riječi, potpune URL-ove izvora posjete i korisnički ID za posjetitelje koji daju privolu. Njihove se posjete prikazuju u zapisniku posjeta i profilu posjetitelja te se mogu segmentirati prema stanju privole. Preostala ograničenja i napredne funkcije poput Heatmaps and Session Recordings bit će dostupni uskoro. %1$sSaznajte više%2$s",
         "ComplianceHybridTrackingTitle": "Hibridno praćenje",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Odaberite ovu opciju kako biste omogućili hibridno praćenje za ovu instancu.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Odaberite ovu opciju kako biste omogućili hibridno praćenje za ovo web-mjesto.",

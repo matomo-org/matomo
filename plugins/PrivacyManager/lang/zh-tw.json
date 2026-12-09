@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "你的追蹤實作必須回報訪客的同意狀態。%1$s了解如何設定混合追蹤%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "網站必須強制執行一項法規遵循政策，例如下方所示的 CNIL 網站分析同意豁免。",
         "ComplianceHybridTrackingRequirementsIntro": "混合追蹤需要符合下列條件：",
-        "ComplianceHybridTrackingRolloutNote": "混合追蹤正分階段推出。目前它會為已給予同意的訪客收集廣告活動名稱與關鍵字、完整的參照連結網址以及使用者 ID；這些訪客的訪問會出現在訪客紀錄與訪客資料中，並可依同意狀態進行區隔。其餘的限制項目，以及熱點圖、工作階段錄製等進階功能，即將推出。%1$s了解更多%2$s",
         "ComplianceHybridTrackingTitle": "混合追蹤",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "選擇這個選項，即可為此執行個體啟用混合追蹤。",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "選擇這個選項，即可為此網站啟用混合追蹤。",

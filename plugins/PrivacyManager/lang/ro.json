@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Implementarea de urmărire trebuie să raporteze consimțământul vizitatorului. %1$sAflați cum să configurați urmărirea hibridă%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Pentru site trebuie impusă o politică de conformitate, cum ar fi scutirea CNIL de consimțământ pentru analiza site-urilor web, afișată mai jos.",
         "ComplianceHybridTrackingRequirementsIntro": "Urmărirea hibridă necesită următoarele:",
-        "ComplianceHybridTrackingRolloutNote": "Urmărirea hibridă este lansată în etape. În prezent, colectează numele și cuvintele cheie ale campaniilor, URL-urile complete ale referenților și User ID-ul pentru vizitatorii care își dau consimțământul; vizitele acestora apar în Jurnalul vizitelor și în profilul vizitatorului și pot fi segmentate după starea consimțământului. Celelalte restricții, precum și funcțiile avansate, cum ar fi Heatmaps și Session Recordings, vor fi disponibile în curând. %1$sAflați mai multe%2$s",
         "ComplianceHybridTrackingTitle": "Urmărire hibridă",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Selectați această opțiune pentru a activa urmărirea hibridă pentru această instanță.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Selectați această opțiune pentru a activa urmărirea hibridă pentru acest site.",

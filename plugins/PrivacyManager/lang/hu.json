@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "A követési megvalósításnak jelentenie kell a látogató hozzájárulását. %1$sIsmerje meg a hibrid követés beállítását%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "A webhelyre megfelelőségi szabályzatot kell kikényszeríteni, például az alább látható, webhelyanalitikára vonatkozó CNIL hozzájárulási mentességet.",
         "ComplianceHybridTrackingRequirementsIntro": "A hibrid követéshez a következők szükségesek:",
-        "ComplianceHybridTrackingRolloutNote": "A hibrid követés bevezetése szakaszosan történik. Jelenleg a hozzájárulásukat megadó látogatók kampányneveit és kulcsszavait, teljes hivatkozó URL-jeit és felhasználói azonosítóját gyűjti; ezeknek a látogatóknak a látogatásai megjelennek a Látogatási naplóban és a Látogatói profilban, és a hozzájárulás állapota szerint szegmentálhatók. A további korlátozások, valamint a speciális funkciók, például a Heatmaps és a Session Recordings, hamarosan elérhetők lesznek. %1$sTovábbi információ%2$s",
         "ComplianceHybridTrackingTitle": "Hibrid követés",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Válassza ezt a lehetőséget a hibrid követés engedélyezéséhez ebben a példányban.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Válassza ezt a lehetőséget a hibrid követés engedélyezéséhez ezen a webhelyen.",

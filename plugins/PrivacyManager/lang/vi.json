@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Việc triển khai theo dõi của bạn phải báo cáo sự đồng ý của khách truy cập. %1$sTìm hiểu cách thiết lập theo dõi kết hợp%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Phải có chính sách tuân thủ được áp dụng bắt buộc cho trang web, chẳng hạn điều kiện miễn yêu cầu đồng ý đối với phân tích trang web theo CNIL được hiển thị bên dưới.",
         "ComplianceHybridTrackingRequirementsIntro": "Theo dõi kết hợp yêu cầu những điều sau:",
-        "ComplianceHybridTrackingRolloutNote": "Theo dõi kết hợp đang được triển khai theo từng giai đoạn. Hiện tại, tính năng này thu thập tên và từ khóa chiến dịch, URL nguồn giới thiệu đầy đủ và ID người dùng của những khách truy cập đã đồng ý; các lượt truy cập của họ xuất hiện trong Nhật ký truy cập và Hồ sơ khách truy cập và có thể được phân đoạn theo trạng thái đồng ý. Các hạn chế còn lại và các tính năng nâng cao như Heatmaps và Session Recordings sẽ sớm được hỗ trợ. %1$sTìm hiểu thêm%2$s",
         "ComplianceHybridTrackingTitle": "Theo dõi kết hợp",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Chọn tùy chọn này để bật theo dõi kết hợp cho hệ thống này.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Chọn tùy chọn này để bật theo dõi kết hợp cho trang web này.",

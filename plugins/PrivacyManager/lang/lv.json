@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Jūsu uzskaites risinājumam jāziņo par apmeklētāja piekrišanu. %1$sUzziniet, kā iestatīt hibrīdo uzskaiti%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Vietnei jābūt piespiedu kārtā piemērotai atbilstības politikai, piemēram, tālāk parādītajam CNIL vietņu analītikas piekrišanas izņēmumam.",
         "ComplianceHybridTrackingRequirementsIntro": "Hibrīdajai uzskaitei nepieciešams:",
-        "ComplianceHybridTrackingRolloutNote": "Hibrīdā uzskaite tiek ieviesta pakāpeniski. Pašlaik tā vāc kampaņu nosaukumus un atslēgvārdus, pilnus novirzītāju URL un lietotāja ID apmeklētājiem, kuri sniedz piekrišanu; viņu apmeklējumi ir redzami apmeklējumu žurnālā un apmeklētāja profilā, un tos var segmentēt pēc piekrišanas statusa. Pārējie ierobežojumi un papildu funkcijas, piemēram, Heatmaps un Session Recordings, būs pieejamas drīzumā. %1$sUzzināt vairāk%2$s",
         "ComplianceHybridTrackingTitle": "Hibrīdā uzskaite",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Atlasiet šo opciju, lai iespējotu hibrīdo uzskaiti šai instancei.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Atlasiet šo opciju, lai iespējotu hibrīdo uzskaiti šai vietnei.",

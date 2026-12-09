@@ -79,7 +79,6 @@
         "ComplianceHybridTrackingRequirementConsent": "Implementasi pelacakan Anda harus melaporkan persetujuan pengunjung. %1$sPelajari cara menyiapkan pelacakan hibrida%2$s",
         "ComplianceHybridTrackingRequirementPolicy": "Kebijakan kepatuhan harus diberlakukan untuk situs web, seperti pengecualian persetujuan analitik situs web CNIL yang ditampilkan di bawah ini.",
         "ComplianceHybridTrackingRequirementsIntro": "Pelacakan hibrida memerlukan hal-hal berikut:",
-        "ComplianceHybridTrackingRolloutNote": "Pelacakan hibrida diluncurkan secara bertahap. Saat ini, fitur ini mengumpulkan nama dan kata kunci kampanye, URL perujuk lengkap, serta ID Pengguna untuk pengunjung yang memberikan persetujuan; kunjungan mereka muncul di Log Kunjungan dan Profil Pengunjung serta dapat disegmentasi berdasarkan status persetujuan. Pembatasan lainnya, serta fitur lanjutan seperti Peta Panas dan Rekaman Sesi, akan segera tersedia. %1$sPelajari lebih lanjut%2$s",
         "ComplianceHybridTrackingTitle": "Pelacakan Hibrida",
         "ComplianceHybridTrackingToggleHelpAllWebsites": "Pilih opsi ini untuk mengaktifkan pelacakan hibrida untuk instans ini.",
         "ComplianceHybridTrackingToggleHelpSingleWebsite": "Pilih opsi ini untuk mengaktifkan pelacakan hibrida untuk situs web ini.",
