@@ -548,7 +548,7 @@ class ControllerTest extends IntegrationTestCase
     {
         $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
         $info['name'] = 'SecondBarometer';
-        $info['displayName'] = 'Second Gauge';
+        $info['displayName'] = 'Data';
         $this->pluginInfoAnswers['SecondBarometer'] = $info;
         $this->requestPlugin('Barometer', 'alice');
         $this->requestPlugin('SecondBarometer', 'alice');
@@ -560,7 +560,7 @@ class ControllerTest extends IntegrationTestCase
         self::assertSame(
             [
                 Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Barometer', 'Could not create a required data directory.']),
-                Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Second Gauge', 'Could not create a required data directory.']),
+                Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Data', 'Could not create a required data directory.']),
             ],
             $this->getNotificationMessages()
         );
@@ -581,6 +581,18 @@ class ControllerTest extends IntegrationTestCase
             [Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['&lt;b&gt;Gauge&lt;/b&gt;', 'Disk <em>full</em>'])],
             $this->getNotificationMessages()
         );
+    }
+
+    public function testInstallRequestedPluginsLeavesTheDownloadNoticeUnprefixed()
+    {
+        $this->requestPlugin('Barometer', 'alice');
+        $this->installFailure = new \Exception('PCLZIP_ERR_BAD_FORMAT (-10) : Unable to find End of Central Dir Record signature');
+
+        $this->dispatchInstallRequested('Barometer');
+
+        $messages = $this->getNotificationMessages();
+        self::assertCount(1, $messages);
+        self::assertStringStartsWith('The Barometer plugin could not be installed', $messages[0]);
     }
 
     public function testInstallRequestedPluginsRejectsAnInvalidPluginName()

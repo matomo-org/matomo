@@ -880,6 +880,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         array &$notifiedFailures
     ): string {
         $pluginInfo = [];
+        // set before each failure worded here, which names the plugin already
+        $namesPlugin = false;
 
         try {
             $pluginInfo = $this->plugins->getPluginInfoPreferringList($pluginName);
@@ -887,6 +889,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
             if (empty($pluginInfo['isFree'])) {
                 if ($wasChosen) {
+                    $namesPlugin = true;
                     throw new Exception(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $displayName));
                 }
 
@@ -898,6 +901,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                     return self::REQUESTED_PLUGIN_DEFERRED;
                 }
 
+                $namesPlugin = true;
                 throw new Exception(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $displayName));
             }
 
@@ -907,6 +911,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
             // another super user may have declined them while the plugin was looked up or downloaded
             if (!$this->getPluginTrialService()->hasPendingRequests($pluginName)) {
+                $namesPlugin = true;
                 throw new Exception(Piwik::translate('Marketplace_NoPendingRequestsForPlugin', $displayName));
             }
 
@@ -922,8 +927,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $isOutage = $pluginInfo === [] && !$isMarketplaceAnswer;
             if (!$isOutage || !in_array($e->getMessage(), $notifiedFailures, true)) {
                 $notifiedFailures[] = $e->getMessage();
-                $displayName = $isOutage ? '' : (($pluginInfo['displayName'] ?? '') ?: $pluginName);
-                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $displayName);
+                $failureSubject = $isOutage || $namesPlugin ? '' : (($pluginInfo['displayName'] ?? '') ?: $pluginName);
+                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $failureSubject);
             }
             return self::REQUESTED_PLUGIN_FAILED;
         }
@@ -1118,17 +1123,19 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     }
 
     /**
-     * @param string $displayName when given, a message naming neither it nor the plugin is prefixed with it
+     * @param string $failureSubject when given, the message is prefixed with it, unless it is the download notice,
+     *                               which names the plugin
      */
     private function notifyAboutFailedInstallOrUpdate(
         $pluginName,
         array $currentPluginInfo,
         \Throwable $e,
-        string $displayName = ''
+        string $failureSubject = ''
     ): void {
         $message = $e->getMessage();
         $isRaw = false;
         if (stripos($message, 'PCLZIP_ERR_BAD_FORMAT') !== false) {
+            $failureSubject = '';
             $faqLink = Url::addCampaignParametersToMatomoLink('https://matomo.org/faq/plugins/faq_21/');
             if (!empty($currentPluginInfo['isPaid'])) {
                 $downloadLink = Url::addCampaignParametersToMatomoLink('https://shop.matomo.org/my-account/downloads');
@@ -1141,13 +1148,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $isRaw = true;
         }
         $isRaw = $isRaw || (method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage());
-        if (
-            $displayName !== ''
-            && stripos($message, $displayName) === false
-            && stripos($message, $pluginName) === false
-        ) {
+        if ($failureSubject !== '') {
             $message = Piwik::translate('Marketplace_RequestedPluginInstallFailed', [
-                $isRaw ? Common::sanitizeInputValue($displayName) : $displayName,
+                $isRaw ? Common::sanitizeInputValue($failureSubject) : $failureSubject,
                 $message,
             ]);
         }
