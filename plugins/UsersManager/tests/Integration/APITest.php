@@ -1163,6 +1163,55 @@ class APITest extends IntegrationTestCase
         self::assertResultCountHeader(2);
     }
 
+    public function testGetUsersPlusRoleShouldSearchByLoginIfUserHasAdminAccess()
+    {
+        $this->addUserWithAccess('userLogin2', 'admin', 1, 'manager@example.org');
+        $this->addUserWithAccess('marketingLead', 'view', 1, 'lead@example.org');
+        $this->addUserWithAccess('marketingAssistant', 'write', 1, 'assistant@example.org');
+        $this->addUserWithAccess('salesLead', 'view', 1, 'marketing@example.org');
+        $this->setCurrentUser('userLogin2', 'admin', 1);
+
+        $users = $this->api->getUsersPlusRole(1, null, null, 'marketing');
+        $this->cleanUsers($users);
+        $expected = [
+            [
+                'login'            => 'marketingAssistant',
+                'role'             => 'write',
+                'capabilities'     => [],
+                'superuser_access' => false,
+            ],
+            [
+                'login'            => 'marketingLead',
+                'role'             => 'view',
+                'capabilities'     => [],
+                'superuser_access' => false,
+            ],
+        ];
+        self::assertEquals($expected, $users);
+        self::assertResultCountHeader(2);
+
+        $users = $this->api->getUsersPlusRole(1, 1, 1, 'marketing');
+        self::assertEquals(['marketingLead'], array_column($users, 'login'));
+        self::assertResultCountHeader(2);
+    }
+
+    public function testGetUsersPlusRoleShouldApplyLimitAndOffsetToSearchResultsIfUserHasSuperuserAccess()
+    {
+        $this->addUserWithAccess('userLogin2', 'superuser', 1);
+        $this->addUserWithAccess('marketingLead', 'view', 1, 'lead@example.org');
+        $this->addUserWithAccess('salesLead', 'view', 1, 'marketing@example.org');
+        $this->addUserWithAccess('supportLead', 'view', 1, 'support@example.org');
+        $this->setCurrentUser('userLogin2', 'superuser', 1);
+
+        $users = $this->api->getUsersPlusRole(1, null, null, 'marketing');
+        self::assertEquals(['marketingLead', 'salesLead'], array_column($users, 'login'));
+        self::assertResultCountHeader(2);
+
+        $users = $this->api->getUsersPlusRole(1, 1, 1, 'marketing');
+        self::assertEquals(['salesLead'], array_column($users, 'login'));
+        self::assertResultCountHeader(2);
+    }
+
     public function testGetUsersPlusRoleShouldApplyLimitAndOffsetCorrectly()
     {
         $this->addUserWithAccess('searchTextLogin', 'superuser', 1, 'someemail@email.com');
