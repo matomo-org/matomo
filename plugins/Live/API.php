@@ -422,6 +422,11 @@ class API extends \Piwik\Plugin\API
      */
     public function getVisitsDetailsByIdVisits(int $idSite, array $idVisits): DataTable
     {
+        if ($idSite < 1) {
+            // the visits log checks would otherwise fall back to the idSite of the current request
+            throw new \InvalidArgumentException('The website id must be a positive integer.');
+        }
+
         Piwik::checkUserHasViewAccess($idSite);
         Live::checkIsVisitorLogAvailable($idSite);
 

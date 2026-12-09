@@ -152,6 +152,14 @@ class VisitsDetailsByIdVisitsTest extends IntegrationTestCase
         API::getInstance()->getVisitsDetailsByIdVisits($this->policySite, [$this->visits['policy:1']]);
     }
 
+    public function testAWebsiteIdThatIsNotPositiveIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The website id must be a positive integer.');
+
+        API::getInstance()->getVisitsDetailsByIdVisits(0, [$this->visits['other:1']]);
+    }
+
     /**
      * @dataProvider getInvalidIdVisits
      *
