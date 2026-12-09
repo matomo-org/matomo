@@ -4,7 +4,7 @@
         "JsTrackingCodeInstallCheckFailureMessageWordpress": "Fallo en la verificación del código de seguimiento. Verifica que has instalado el plugin \"%1$s\" y seguido todos los pasos correctamente. %2$sSaber más%3$s.",
         "JsTrackingCodeInstallCheckSuccessMessage": "¡El código de seguimiento se ha instalado correctamente! Esta pantalla desaparecerá tan pronto como se registren algunos datos para tu sitio web.",
         "OptionalTestInstallationDescription": "Opcional: para comprobar que el código de seguimiento puede enviar solicitudes a su instancia de Matomo, introduzca la URL exacta de la que está realizando el seguimiento y haga clic en \"Probar instalación\". Se abrirá una nueva pestaña, que debería cerrarse en un plazo de 10 segundos.",
-        "PluginDescription": "Valida si el código de seguimiento ha sido instalado en tu sitio y si puede enviar solicitudes de seguimiento a tu instancia de Matomo.",
+        "PluginDescription": "Valida si el código de seguimiento ha sido instalado en tu sitio y si puede enviar solicitudes de seguimiento a tu instancia de Matomo",
         "TestInstallationBtnText": "Probar instalación"
     }
 }
