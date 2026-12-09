@@ -44,24 +44,20 @@ class GoogleTagManager extends SiteContentDetectionAbstract
 
     public function isDetected(?string $data = null, ?array $headers = null): bool
     {
-        $needle = 'gtm.start';
-
-        if (str_contains($data, $needle)) {
-            return true;
+        if (empty($data)) {
+            return false;
         }
 
-        if (str_contains($data, 'gtm.js')) {
-            return true;
-        }
-
-        $tests = ["/googletagmanager/i"];
-        foreach ($tests as $test) {
-            if (preg_match($test, $data) === 1) {
+        // the standalone Google tag (gtag.js) is served from googletagmanager.com as well,
+        // so the domain alone doesn't mean a Tag Manager container is used
+        foreach (['gtm.start', 'gtm.js', 'googletagmanager.com/ns.html'] as $needle) {
+            if (str_contains($data, $needle)) {
                 return true;
             }
         }
 
-        return false;
+        // a container can also be loaded through other Google endpoints (gtag/js, amp.json), told apart by its GTM- id
+        return (bool) preg_match('~googletagmanager\.com/[^"\'\s<>]*[?&;]id=GTM-~i', $data);
     }
 
     public function renderInstructionsTab(SiteContentDetector $detector): string
