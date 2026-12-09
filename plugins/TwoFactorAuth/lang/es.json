@@ -23,7 +23,7 @@
         "RecoveryCodesRegenerated": "Códigos de recuperación generados. Asegúrese de descargar o imprimir los códigos recién generados.",
         "RecoveryCodesSecurity": "Protege sus códigos de recuperación como una contraseña.",
         "RequireTwoFAForAll": "Exigir la autenticación de dos factores a todos",
-        "RequireTwoFAForAllInformation": "Exige que los demás usuarios también inicien sesión con 2FA mediante una aplicación OTP en su dispositivo móvil. (Como requisito previo, usted mismo debe usar 2FA).",
+        "RequireTwoFAForAllInformation": "Exige que los demás usuarios también inicien sesión con 2FA mediante una aplicación OTP en su dispositivo móvil. (Como requisito previo, usted mismo debe usar 2FA.)",
         "RequiredAuthCodeNotConfiguredAPI": "Debe configurar la autenticación de dos factores. Inicie sesión para hacerlo.",
         "RequiredToSetUpTwoFactorAuthentication": "Debe configurar la autenticación de dos factores antes de iniciar sesión.",
         "ResetOwnTwoFactorAuthNotAllowed": "Para desactivar la autenticación de dos factores de su propia cuenta, utilice su configuración personal de seguridad.",
