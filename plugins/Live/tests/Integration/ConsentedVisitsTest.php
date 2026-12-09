@@ -606,7 +606,7 @@ class ConsentedVisitsTest extends IntegrationTestCase
      */
     private function getLastVisitIds(int|string $idSite, string $segment = ''): array
     {
-        $visits = API::getInstance()->getLastVisitsDetails($idSite, 'day', '2024-03-01', $segment ?: false);
+        $visits = API::getInstance()->getLastVisitsDetails($idSite, 'day', '2024-03-01', $segment ?: false, 100);
         $this->assertInstanceOf(DataTable::class, $visits);
         $visits->applyQueuedFilters();
 
