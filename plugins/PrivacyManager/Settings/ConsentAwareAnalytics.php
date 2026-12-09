@@ -11,7 +11,12 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\PrivacyManager\Settings;
 
+use Piwik\Piwik;
+use Piwik\Plugins\DevicesDetection\Settings\DeviceModelDetectionDisabled;
+use Piwik\Plugins\DevicesDetection\Settings\OnlyMajorVersions;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\Resolution\Settings\ScreenResolutionDetectionDisabled;
+use Piwik\Plugins\SitesManager\SitesManager;
 use Piwik\Plugins\UserId\Settings\UserIdDisabled;
 use Piwik\Settings\FieldConfig;
 use Piwik\Settings\Interfaces\MeasurableSettingInterface;
@@ -103,6 +108,23 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
     }
 
     /**
+     * The text a compliance setting shows for the given scope: the consent-aware variant, keyed
+     * `<key>ConsentAware`, where that scope measures consent (see isMeasuredForScope()), and the
+     * plain one otherwise. A scope that does not measure consent treats every visitor the same,
+     * so the plain text is what is true there.
+     *
+     * @param array<int, mixed> $params as for Piwik::translate()
+     */
+    public static function translateForScope(?int $idSite, string $translationKey, array $params = []): string
+    {
+        if (self::isMeasuredForScope($idSite)) {
+            return Piwik::translate($translationKey . 'ConsentAware', $params);
+        }
+
+        return Piwik::translate($translationKey, $params);
+    }
+
+    /**
      * Turns it on or off for the whole instance, or for a site when one is given.
      */
     public static function setEnabled(bool $enabled, ?int $idSite = null): void
@@ -133,6 +155,37 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
     }
 
     /**
+     * Whether consent is measured while tracking this site: it measures consent-aware analytics
+     * and does not force cookieless tracking, under which consent changes nothing.
+     *
+     * This is Request::measuresConsentAwareAnalytics() for when no request is at hand - a report
+     * or segment deciding whether consented visits can have stored what it shows - so that what
+     * they offer stays in step with what tracking stores. Read from the tracker cache.
+     */
+    public static function isMeasuredForSite(int $idSite): bool
+    {
+        if ($idSite <= 0 || !self::isEnabled($idSite)) {
+            return false;
+        }
+
+        return !(new PrivacyManagerConfig($idSite))->forceCookielessTracking;
+    }
+
+    /**
+     * Whether the given scope measures consent: for a website, as isMeasuredForSite() says; for
+     * all websites, when consent-aware analytics is on for the whole instance and it does not
+     * force cookieless tracking.
+     */
+    public static function isMeasuredForScope(?int $idSite): bool
+    {
+        if (null === $idSite) {
+            return self::isEnabledForInstance() && !(new PrivacyManagerConfig())->forceCookielessTracking;
+        }
+
+        return self::isMeasuredForSite($idSite);
+    }
+
+    /**
      * Whether a compliance policy is imposing something on this site that consent can lift.
      *
      * Consent relaxes a restriction that is in force. Where none is - no policy is enforced, or
@@ -150,12 +203,25 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
 
         $siteAttributes = TrackerCache::getCacheWebsiteAttributes($idSite);
 
-        // The enforced value is the whole of this one, unlike the two below, because the
-        // measurable form of the setting is not registered anywhere and so cannot be set: what
-        // is cached here only ever comes from a policy. Were it ever exposed, the admin's own
+        // The enforced value is the whole of these two, unlike the ones below, because the
+        // measurable form of either setting is not registered anywhere and so cannot be set: what
+        // is cached here only ever comes from a policy. Were one ever exposed, the admin's own
         // value would have to be kept apart from the policy's the way the others are, since
         // consent lifts what a policy imposes and not what the admin chose for themselves.
-        if (true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)) {
+        if (
+            true === ($siteAttributes[CampaignParameterValuesMasked::class] ?? false)
+            || true === ($siteAttributes[ScreenResolutionDetectionDisabled::class] ?? false)
+        ) {
+            return true;
+        }
+
+        // The device settings have no value of their own either: what is cached for them is
+        // only ever what their enforcement requires, so whenever they withhold something there
+        // is a restriction for consent to lift.
+        if (
+            true === ($siteAttributes[DeviceModelDetectionDisabled::class] ?? false)
+            || true === ($siteAttributes[OnlyMajorVersions::class] ?? false)
+        ) {
             return true;
         }
 
@@ -166,8 +232,19 @@ class ConsentAwareAnalytics implements SystemSettingInterface, MeasurableSetting
             return true;
         }
 
-        $config = new PrivacyManagerConfig($idSite);
+        // consent removes the URL query parameters the admin excluded themselves rather than the
+        // ones excluded under the policy, so it changes something wherever the two lists differ,
+        // even where the policy's list is the shorter one. A cache written before the two were kept
+        // apart has no answer here.
+        if (true === ($siteAttributes[SitesManager::EXCLUDED_PARAMETERS_DIFFER_UNDER_POLICY_CACHE_KEY] ?? false)) {
+            return true;
+        }
 
-        return $config->anonymizeReferrer !== (string) $config->getConfiguredValue('anonymizeReferrer');
+        // The third-party cookie is deliberately not counted: consent does not lift it. It could
+        // not be read back to recognise a consenting visitor without their visitor ID changing
+        // with consent, so writing it would only link them on the instance's other websites.
+
+        // every privacy setting consent lifts back to the admin's own value
+        return (new PrivacyManagerConfig($idSite))->isConfiguredValueOverriddenByPolicy();
     }
 }
