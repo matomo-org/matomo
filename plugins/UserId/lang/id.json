@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "Nilai ID pengguna tidak dikumpulkan. Laporan ID pengguna, segmen, dan analisis lintas kunjungan berdasarkan ID pengguna tidak tersedia.",
         "UserIdDisabledSettingImpactConsentAware": "Untuk pengunjung yang belum memberikan persetujuan, nilai ID pengguna tidak dikumpulkan, dan laporan ID pengguna, segmen, serta analisis lintas kunjungan tidak tersedia untuk mereka.",
         "UserIdDisabledSettingRequirementNote": "Pengumpulan ID pengguna selama pelacakan harus dinonaktifkan.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Pengumpulan ID pengguna selama pelacakan harus dinonaktifkan untuk pengunjung yang belum memberikan persetujuan.",
         "UserIdDisabledSettingTitle": "Pelacakan ID Pengguna Dinonaktifkan",
         "UserIdDisabledSettingWhatItDoes": "Pelacakan ID pengguna dinonaktifkan. Implementasi pelacakan tidak boleh mengirim ID pengguna menggunakan setUserId atau metode yang setara.<br><br>Hal ini mencegah pengunjung diidentifikasi secara langsung dan dikaitkan lintas kunjungan atau perangkat.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Pelacakan ID pengguna dinonaktifkan untuk pengunjung yang belum memberikan persetujuan. Implementasi pelacakan tidak boleh mengirim ID pengguna untuk mereka menggunakan setUserId atau metode yang setara.<br><br>Hal ini mencegah pengunjung tersebut diidentifikasi secara langsung dan dikaitkan lintas kunjungan atau perangkat. Jika pengunjung telah memberikan persetujuan, ID penggunanya dikumpulkan sebagaimana dikirim.",
