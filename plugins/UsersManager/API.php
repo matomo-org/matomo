@@ -148,7 +148,7 @@ class API extends \Piwik\Plugin\API
      * Example of how you would overwrite the UsersManager_API with your own class:
      * Call the following in your plugin __construct() for example:
      *
-     * StaticContainer::getContainer()->set('UsersManager_API', \Piwik\Plugins\MyCustomUsersManager\API::getInstance());
+     * StaticContainer::get(Container::class)->set('UsersManager_API', \Piwik\Plugins\MyUsers\API::getInstance());
      *
      * @return API
      */

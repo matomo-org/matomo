@@ -10,7 +10,8 @@
 namespace Piwik\Exception\DI;
 
 /**
- * Thrown when a container entry exists but cannot be created, e.g. because a dependency fails to resolve.
+ * Thrown when a container entry, or the class or interface of that name, cannot be resolved, e.g. because of a
+ * circular dependency or because no entry defines which class implements an interface.
  *
  * @api
  */

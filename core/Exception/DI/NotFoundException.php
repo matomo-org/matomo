@@ -10,7 +10,8 @@
 namespace Piwik\Exception\DI;
 
 /**
- * Thrown when no container entry is registered under the requested name.
+ * Thrown when a name requested from the container is neither a container entry nor the name of an existing class or
+ * interface.
  *
  * @api
  */
