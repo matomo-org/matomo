@@ -200,6 +200,24 @@ class TasksTest extends IntegrationTestCase
         $this->assertEquals($expected, $tasks);
     }
 
+    public function testScheduleAddsTrackingCodeRemindersForOtherSitesWhenACreationDateCannotBeParsed()
+    {
+        Fixture::createWebsite(Date::now()->subDay(5)->getDatetime());
+        $idSite = Fixture::createWebsite(Date::now()->subDay(2)->getDatetime());
+        Fixture::createWebsite(Date::now()->subDay(4)->getDatetime());
+        Db::query('UPDATE ' . Common::prefixTable('site') . ' SET ts_created = ? WHERE idsite = ?', ['1990-01-01 00:00:00', $idSite]);
+
+        $this->tasks->schedule();
+
+        $reminders = [];
+        foreach ($this->tasks->getScheduledTasks() as $task) {
+            if ($task->getMethodName() === 'checkSiteHasTrackedVisits') {
+                $reminders[] = $task->getMethodParameter();
+            }
+        }
+        $this->assertEquals([1, 3], $reminders);
+    }
+
     public function testCheckSiteHasTrackedVisitsDoesNothingIfTheSiteHasVisits()
     {
         $idSite = Fixture::createWebsite('2012-01-01 00:00:00');
