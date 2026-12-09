@@ -47,7 +47,7 @@
                 :model-value="customLogo"
                 @update:model-value="onCustomLogoChange($event)"
                 :title="translate('CoreAdminHome_LogoUpload')"
-                :inline-help="translate('CoreAdminHome_LogoUploadHelp', 'JPG / PNG / GIF', '110')"
+                :inline-help="translate('CoreAdminHome_CustomLogoUploadHelp', '110')"
               />
 
               <div class="row">

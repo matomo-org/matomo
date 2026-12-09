@@ -37,6 +37,15 @@ describe("CustomLogoUpload", function () {
         });
         await page.waitForTimeout(200);
 
+        const helpTexts = await page.evaluate(function () {
+            function helpOf(name) {
+                return $('input[name="' + name + '"]').closest('.form-group').find('.form-help').text();
+            }
+            return { logo: helpOf('customLogo'), favicon: helpOf('customFavicon') };
+        });
+        expect(helpTexts.logo).to.contain('110 pixels').and.to.contain('light and dark backgrounds');
+        expect(helpTexts.favicon).to.contain('16 pixels').and.not.to.contain('light and dark backgrounds');
+
         expect(await page.screenshotSelector(contentSelector)).to.matchImage('enable_logo_upload');
     });
 
