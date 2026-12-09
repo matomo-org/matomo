@@ -11,7 +11,9 @@ namespace Piwik\Plugins\Feedback\tests\Unit\Survey;
 
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Piwik\CliMulti\CliPhp;
 use Piwik\Date;
+use Piwik\Log\NullLogger;
 use Piwik\Plugins\Feedback\Survey\CampaignRefresher;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryCampaignStore;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\TestRefreshScheduler;
@@ -38,7 +40,15 @@ class RefreshSchedulerTest extends TestCase
 
     private TestRefreshScheduler $scheduler;
 
+    /**
+     * Refreshes made in the scheduled run itself.
+     */
     private int $refreshes = 0;
+
+    /**
+     * Refreshes spawned in the background that completed.
+     */
+    private int $spawnedRefreshes = 0;
 
     public function setUp(): void
     {
@@ -53,8 +63,14 @@ class RefreshSchedulerTest extends TestCase
 
             return true;
         });
-        $this->scheduler = new TestRefreshScheduler($this->store, $this->refresher);
+        $cliPhp = $this->createMock(CliPhp::class);
+        $cliPhp->method('findPhpBinary')->willReturn('/usr/bin/php');
+        $this->scheduler = new TestRefreshScheduler($this->store, $this->refresher, $cliPhp, new NullLogger());
         $this->scheduler->refreshHour = 5;
+        $this->scheduler->onSpawn = function () {
+            $this->spawnedRefreshes++;
+            $this->store->saveEmpty();
+        };
     }
 
     public function tearDown(): void
@@ -83,15 +99,26 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame(8, $this->scheduler->getRefreshHour());
     }
 
+    public function testTheRefreshIsSpawnedAtOnceWithoutWaiting(): void
+    {
+        $this->scheduler->check();
+
+        $this->assertCount(1, $this->scheduler->commands);
+        $this->assertStringStartsWith('/usr/bin/php ', $this->scheduler->commands[0]);
+        $this->assertStringEndsWith(' feedback:refresh-survey-campaigns > /dev/null 2>&1 &', $this->scheduler->commands[0]);
+        $this->assertStringNotContainsString('sleep', $this->scheduler->commands[0]);
+        $this->assertSame(0, $this->refreshes);
+    }
+
     public function testAMissingListIsRefreshedOnlyInTheOwnHour(): void
     {
         Date::$now = self::FIVE_AM - self::HOUR;
         $this->scheduler->check();
-        $this->assertSame(0, $this->refreshes);
+        $this->assertSame([], $this->scheduler->commands);
 
         Date::$now = self::FIVE_AM + self::HOUR - 1;
         $this->scheduler->check();
-        $this->assertSame(1, $this->refreshes);
+        $this->assertSame(1, $this->spawnedRefreshes);
     }
 
     public function testTheListIsRefreshedOnceADayInTheOwnHour(): void
@@ -102,7 +129,8 @@ class RefreshSchedulerTest extends TestCase
             $this->scheduler->check();
         }
 
-        $this->assertSame(3, $this->refreshes);
+        $this->assertSame(3, $this->spawnedRefreshes);
+        $this->assertSame(0, $this->refreshes);
         $this->assertSame(5, (int) gmdate('G', (int) $this->store->getRefreshedAt()));
     }
 
@@ -114,22 +142,56 @@ class RefreshSchedulerTest extends TestCase
         Date::$now = self::FIVE_AM + self::DAY;
         $this->scheduler->check();
 
-        $this->assertSame(2, $this->refreshes);
+        $this->assertSame(2, $this->spawnedRefreshes);
     }
 
-    public function testAMissedOwnHourIsCaughtUpInTheNextRunAfter25Hours(): void
+    public function testAnInstallationThatCannotSpawnRefreshesInTheScheduledRunOfItsHour(): void
+    {
+        $this->scheduler->spawnable = false;
+
+        Date::$now = self::FIVE_AM - self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(0, $this->refreshes);
+
+        Date::$now = self::FIVE_AM;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->refreshes);
+        $this->assertSame([], $this->scheduler->commands);
+    }
+
+    public function testAMissedOwnHourIsCaughtUpInTheScheduledRunAfter25Hours(): void
     {
         $this->scheduler->check();
 
         // due, but not yet the own hour
         Date::$now = self::FIVE_AM + self::DAY - 1;
         $this->scheduler->check();
-        $this->assertSame(1, $this->refreshes);
+        $this->assertSame(0, $this->refreshes);
 
         // nothing drove the scheduler at 05:00, the next run is at 06:00
         Date::$now = self::FIVE_AM + self::DAY + self::HOUR;
         $this->scheduler->check();
-        $this->assertSame(2, $this->refreshes);
+        $this->assertSame(1, $this->refreshes);
+        $this->assertCount(1, $this->scheduler->commands);
+    }
+
+    public function testASpawnedRefreshThatNeverCompletedIsCaughtUpInTheScheduledRun(): void
+    {
+        // a scheduler unit that kills its children on exit
+        $this->scheduler->onSpawn = null;
+
+        $this->scheduler->check();
+        $this->assertSame([], $this->store->getCampaigns());
+        $this->assertSame(self::FIVE_AM, $this->store->getRefreshedAt());
+
+        // the next day's own hour spawns again, and that one is killed too
+        Date::$now = self::FIVE_AM + self::DAY;
+        $this->scheduler->check();
+        $this->assertCount(2, $this->scheduler->commands);
+
+        Date::$now = self::FIVE_AM + self::DAY + self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->refreshes);
     }
 
     public function testAFailedRefreshIsRetriedInTheOwnHourTheNextDay(): void
@@ -139,10 +201,10 @@ class RefreshSchedulerTest extends TestCase
 
         Date::$now = self::FIVE_AM + self::DAY - self::HOUR;
         $this->scheduler->check();
-        $this->assertSame(1, $this->refreshes);
+        $this->assertSame(1, $this->spawnedRefreshes);
 
         Date::$now = self::FIVE_AM + self::DAY;
         $this->scheduler->check();
-        $this->assertSame(2, $this->refreshes);
+        $this->assertSame(2, $this->spawnedRefreshes);
     }
 }
