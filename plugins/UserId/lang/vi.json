@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "Không thu thập giá trị ID người dùng. Các báo cáo, phân đoạn và phân tích giữa các lượt truy cập dựa trên ID người dùng sẽ không khả dụng.",
         "UserIdDisabledSettingImpactConsentAware": "Đối với khách truy cập chưa đồng ý, không thu thập giá trị ID người dùng và các báo cáo ID người dùng, phân đoạn cũng như phân tích giữa các lượt truy cập sẽ không khả dụng cho họ.",
         "UserIdDisabledSettingRequirementNote": "Phải tắt việc thu thập ID người dùng khi theo dõi.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Phải tắt việc thu thập ID người dùng khi theo dõi đối với khách truy cập chưa đồng ý.",
         "UserIdDisabledSettingTitle": "Đã tắt theo dõi ID người dùng",
         "UserIdDisabledSettingWhatItDoes": "Theo dõi ID người dùng bị tắt. Các phương thức triển khai theo dõi không được gửi ID người dùng bằng setUserId hoặc phương thức tương đương.<br><br>Điều này ngăn việc nhận diện trực tiếp khách truy cập và liên kết họ giữa các lượt truy cập hoặc thiết bị.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Theo dõi ID người dùng bị tắt đối với khách truy cập chưa đồng ý. Các phương thức triển khai theo dõi không được gửi ID người dùng của họ bằng setUserId hoặc phương thức tương đương.<br><br>Điều này ngăn việc nhận diện trực tiếp những khách truy cập đó và liên kết họ giữa các lượt truy cập hoặc thiết bị. Khi khách truy cập đã đồng ý, ID người dùng của họ được thu thập đúng như đã gửi.",
