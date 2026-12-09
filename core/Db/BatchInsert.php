@@ -139,6 +139,16 @@ class BatchInsert
         return false;
     }
 
+    /**
+     * Returns the directory the database client may read files from for LOAD DATA LOCAL INFILE.
+     *
+     * @internal
+     */
+    public static function getLocalLoadDataDirectory(): string
+    {
+        return StaticContainer::get('path.tmp') . '/assets/';
+    }
+
     private static function getBestPathForLoadData()
     {
         try {
@@ -149,12 +159,45 @@ class BatchInsert
         }
 
         if (empty($path) || !@is_dir($path) || !@is_writable($path)) {
-            $path = StaticContainer::get('path.tmp') . '/assets/';
+            $path = self::getLocalLoadDataDirectory();
         } elseif (!Common::stringEndsWith($path, '/')) {
             $path .= '/';
         }
 
         return $path;
+    }
+
+    /**
+     * Copies a file that is not in the LOAD DATA LOCAL directory into it.
+     *
+     * @return string|null the path of the copy, or null if the file is in the directory already or could not be copied
+     */
+    private static function copyToLocalLoadDataDirectory(string $filePath): ?string
+    {
+        $directory = self::getLocalLoadDataDirectory();
+        if (realpath(dirname($filePath)) === realpath($directory)) {
+            return null;
+        }
+
+        $copy = $directory . basename($filePath);
+
+        return @copy($filePath, $copy) ? $copy : null;
+    }
+
+    private static function getPathForLoadDataQuery(string $filePath): string
+    {
+        // Chroot environment: prefix the path with the absolute chroot path
+        $chrootPath = Config::getInstance()->General['absolute_chroot_path'];
+        if (!empty($chrootPath)) {
+            $filePath = $chrootPath . $filePath;
+        }
+
+        // On Windows, MySQL expects forward slashes as directory separators
+        if (SettingsServer::isWindows()) {
+            $filePath = str_replace('\\', '/', $filePath);
+        }
+
+        return $filePath;
     }
 
     /**
@@ -170,19 +213,7 @@ class BatchInsert
      */
     public static function createTableFromCSVFile($tableName, $fields, $filePath, $fileSpec)
     {
-        // Chroot environment: prefix the path with the absolute chroot path
-        $chrootPath = Config::getInstance()->General['absolute_chroot_path'];
-        if (!empty($chrootPath)) {
-            $filePath = $chrootPath . $filePath;
-        }
-
-        // On Windows, MySQL expects forward slashes as directory separators
-        if (SettingsServer::isWindows()) {
-            $filePath = str_replace('\\', '/', $filePath);
-        }
-
         $query = "
-				'$filePath'
 			REPLACE
 			INTO TABLE
 				`" . $tableName . "`";
@@ -233,8 +264,16 @@ class BatchInsert
 
         $exceptions = array();
         foreach ($keywords as $keyword) {
+            $loadPath = $filePath;
+            $localCopy = null;
+            if ($keyword === 'LOCAL ') {
+                // the database client only reads LOCAL files from the LOAD DATA LOCAL directory
+                $localCopy = self::copyToLocalLoadDataDirectory($filePath);
+                $loadPath = $localCopy ?? $filePath;
+            }
+
             $queryStart = 'LOAD DATA ' . $keyword . 'INFILE ';
-            $sql = $queryStart . $query;
+            $sql = $queryStart . "'" . self::getPathForLoadDataQuery($loadPath) . "'" . $query;
             try {
                 $result = @Db::exec($sql);
                 if (empty($result) || $result < 0) {
@@ -249,6 +288,10 @@ class BatchInsert
                     $message .= "\n" . $e->getTraceAsString();
                 }
                 $exceptions[] = "\n  Try #" . (count($exceptions) + 1) . ': ' . $queryStart . ": " . $message;
+            } finally {
+                if ($localCopy !== null) {
+                    @unlink($localCopy);
+                }
             }
         }
 
