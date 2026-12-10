@@ -13,6 +13,8 @@ const { fetch } = vi.hoisted(() => ({ fetch: vi.fn() }));
 
 vi.mock('CoreHome', async () => {
   const { ref } = await import('vue');
+  // the real encoding, so the edit link is tested with what the browser will actually get
+  const { default: RealMatomoUrl } = await import('../../../../CoreHome/vue/src/MatomoUrl/MatomoUrl');
 
   return {
     translate: (key: string, ...args: string[]) => [key, ...args].join('|'),
@@ -28,11 +30,12 @@ vi.mock('CoreHome', async () => {
       hashParsed: ref({}),
       urlParsed: ref({ idSite: '12', period: 'day', date: 'yesterday' }),
       updateHash: vi.fn(),
-      stringify: (params: Record<string, string>) => new URLSearchParams(params).toString(),
+      stringify: (params: QueryParameters) => RealMatomoUrl.stringify(params),
     },
   };
 });
 
+import { MatomoUrl } from 'CoreHome';
 import SiteWithoutData from './SiteWithoutData.vue';
 
 const DETECTION_TIMEOUT_MS = 30000;
@@ -100,6 +103,7 @@ describe('SitesManager/SiteWithoutData', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    MatomoUrl.urlParsed.value = { idSite: '12', period: 'day', date: 'yesterday' };
   });
 
   it('shows the detected recommendation without a failure notice', async () => {
@@ -128,6 +132,36 @@ describe('SitesManager/SiteWithoutData', () => {
     expect(notice.find('#start-tracking-detection-edit-url').attributes('href'))
       .toBe('?module=SitesManager&action=index&idSite=12&period=day&date=yesterday#/?editsiteid=12');
     expect(wrapper.findAll('#start-tracking-method-list .list-entry')).toHaveLength(2);
+  });
+
+  it('encodes special characters of the URL parameters in the edit link', async () => {
+    MatomoUrl.urlParsed.value = {
+      idSite: '12&editsiteid=99',
+      period: 'range',
+      date: '2026-01-01,2026-01-31&module=CoreAdminHome#x y',
+    };
+    routeFetch(() => Promise.resolve(methodsResponse({ detectionFailed: true })));
+
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    const href = wrapper.find('#start-tracking-detection-edit-url').attributes('href');
+    expect(href).toBe(
+      '?module=SitesManager&action=index&idSite=12%26editsiteid%3D99&period=range'
+      + '&date=2026-01-01,2026-01-31%26module%3DCoreAdminHome%23x%20y'
+      + '#/?editsiteid=12%26editsiteid%3D99',
+    );
+
+    // no value can add a parameter or end the query early
+    const [query, hash] = href!.slice(1).split('#/?');
+    expect(Object.fromEntries(new URLSearchParams(query))).toEqual({
+      module: 'SitesManager',
+      action: 'index',
+      idSite: '12&editsiteid=99',
+      period: 'range',
+      date: '2026-01-01,2026-01-31&module=CoreAdminHome#x y',
+    });
+    expect(Object.fromEntries(new URLSearchParams(hash))).toEqual({ editsiteid: '12&editsiteid=99' });
   });
 
   it('hides the edit link from users who cannot edit the site', async () => {
