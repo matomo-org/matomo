@@ -11,7 +11,11 @@ declare(strict_types=1);
 
 namespace Piwik\Tests\Integration\Db;
 
+use Piwik\Common;
+use Piwik\Container\StaticContainer;
+use Piwik\Db;
 use Piwik\Db\Adapter;
+use Piwik\Db\BatchInsert;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Tracker\Db\DbException;
@@ -82,6 +86,62 @@ class AdapterTest extends IntegrationTestCase
             $this->assertSame(2002, $e->getCode());
             $this->assertNull($e->getPrevious());
         }
+    }
+
+    /**
+     * @dataProvider getAdapterNames
+     */
+    public function testLoadDataLocalInfileOnlyReadsFilesFromTheLoadDataDirectory(string $adapterName, string $extension): void
+    {
+        if (!extension_loaded($extension)) {
+            $this->markTestSkipped('needs the ' . $extension . ' extension');
+        }
+
+        if ($extension === 'mysqli' && ini_get('mysqli.allow_local_infile')) {
+            $this->markTestSkipped('mysqli.allow_local_infile lets mysqli load files from any directory');
+        }
+
+        $dbInfos = Db::getDatabaseConfig();
+        /** @var Adapter\Pdo\Mysql|Adapter\Mysqli $db */
+        $db = Adapter::factory($adapterName, $dbInfos);
+
+        if (!$db->fetchOne('SELECT @@local_infile')) {
+            $this->markTestSkipped('needs local_infile enabled on the database server');
+        }
+
+        $insideFile = BatchInsert::getLocalLoadDataDirectory() . 'adaptertest-' . Common::getRandomString(8) . '.csv';
+        /** @var string $tmpPath */
+        $tmpPath = StaticContainer::get('path.tmp');
+        $outsideFile = $tmpPath . '/adaptertest-' . Common::getRandomString(8) . '.csv';
+        file_put_contents($insideFile, "1\n");
+        file_put_contents($outsideFile, "2\n");
+
+        try {
+            $db->exec('CREATE TEMPORARY TABLE adaptertest_load_data (value INT)');
+            $this->assertSame(1, (int) $db->exec("LOAD DATA LOCAL INFILE '$insideFile' INTO TABLE adaptertest_load_data"));
+
+            try {
+                // the mysqli adapter reports a failed statement as -1 affected rows instead of throwing
+                $this->assertLessThan(1, (int) $db->exec("LOAD DATA LOCAL INFILE '$outsideFile' INTO TABLE adaptertest_load_data"));
+            } catch (\Zend_Db_Exception | \PDOException $e) {
+                $this->assertStringContainsString('2068', $e->getMessage());
+            }
+
+            $this->assertSame(['1'], array_map('strval', $db->fetchCol('SELECT value FROM adaptertest_load_data')));
+        } finally {
+            @unlink($insideFile);
+            @unlink($outsideFile);
+            $db->closeConnection();
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public function getAdapterNames(): iterable
+    {
+        yield 'PDO' => ['PDO\\MYSQL', 'pdo_mysql'];
+        yield 'mysqli' => ['MYSQLI', 'mysqli'];
     }
 
     /**
