@@ -96,9 +96,12 @@ class Updates_5_2_0 extends PiwikUpdates
 
         // compare order-insensitively: a never-customised pre-5.2.0 config holds the same entries in the
         // order older updates merged them, which need not match the constant's order
-        sort($organisations);
-        sort($defaults);
+        $unknown = array_diff($organisations, $defaults);
 
-        return $organisations === $defaults;
+        // a copy taken before later additions reached the default list lacks them, and is still the default
+        $missing = array_diff($defaults, $organisations);
+        $missingOnlyLaterAdditions = array_diff($missing, Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS_ADDED_AFTER_5_2_0) === [];
+
+        return $unknown === [] && $missingOnlyLaterAdditions;
     }
 }

@@ -99,6 +99,17 @@ class Configuration
         'beijing baidu netcom',
     ];
 
+    /**
+     * The entries of DEFAULT_GEOIP_MATCH_PROVIDERS added after 5.2.0, which started storing the list as
+     * the `organisation_block_list` setting. A stored copy of an older default list lacks some of them, and
+     * the updates still have to recognise it as the default list. Add every new default entry here too.
+     *
+     * @internal
+     */
+    public const DEFAULT_GEOIP_MATCH_PROVIDERS_ADDED_AFTER_5_2_0 = [
+        'beijing baidu netcom',
+    ];
+
     public const KEY_RANGE_THROW_EXCEPTION = 'block_cloud_sync_throw_exception_on_error';
 
     /** @deprecated since 5.1.0, the allow list was moved to the `ip_allow_list` system setting */
