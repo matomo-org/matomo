@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "genomsnittlig genereringstid",
         "AverageVisitDuration": "genomsnittlig besökslängd",
+        "ColumnNbUniqVisitorsEstimated": "Unika besökare (uppskattat)",
+        "ColumnNbUsersEstimated": "Användare (uppskattat)",
         "GenerateQueries": "%s utförda förfrågningar",
         "GenerateTime": "%s sekunder för att generera sidan",
         "MaxNbActions": "max åtgärder vid ett besök",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "unika utlänkar",
         "NbUniquePageviewsDescription": "unika sidvisningar",
         "NbUniqueVisitors": "unika besökare",
+        "NbUniqueVisitorsEstimated": "unika besökare (uppskattat)",
         "NbUsersDescription": "användare",
+        "NbUsersEstimatedDescription": "användare (uppskattat)",
         "NbVisitsBounced": "besök som studsat (lämnade efter en sidvisning)",
         "NbVisitsDescription": "besök",
         "PluginDescription": "Rapporter för allmän analytics-statistik: besök, unika besökare, antal slutförda mål, avvisningsfrekvens , etc.",
