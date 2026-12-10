@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "mänskliga besök har studsat (lämnade webbplatsen efter en sida)",
         "SparklineHumanVisits": "mänskliga besök",
         "WidgetGraphAIAgents": "AI-agenter över tid",
-        "WidgetOverviewAIAgents": "Översikt över AI-agenter"
+        "WidgetOverviewAIAgents": "Översikt över AI-agenter",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Unika AI-agentbesökare (uppskattat)",
+        "ColumnAIAgentUsersEstimated": "AI-agentanvändare (uppskattat)",
+        "ColumnHumanUniqueVisitorsEstimated": "Unika mänskliga besökare (uppskattat)",
+        "ColumnHumanUsersEstimated": "Mänskliga användare (uppskattat)"
     }
 }
