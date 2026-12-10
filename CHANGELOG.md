@@ -61,6 +61,8 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
 * The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
+* The always-active feature flag `Piwik\Plugins\PrivacyManager\FeatureFlags\PrivacyCompliance` is deprecated and will be removed in Matomo 7; compliance policy settings always apply, so plugins can stop checking it.
+* The always-active feature flag `Piwik\Plugins\PrivacyManager\FeatureFlags\GranularPrivacyCompliance` is deprecated and will be removed in Matomo 7; Matomo no longer checks it, so plugins can stop checking it too.
 
 ### HTTP API
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
@@ -87,6 +89,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
 
 ### Other changes
+* The `GranularPrivacyCompliance` feature flag is always active and no longer gates anything. The *Privacy → Compliance* page always shows the per-setting compliance table, and `PrivacyManager.getCompliancePolicySettings`, `PrivacyManager.setCompliancePolicySettings` and `PrivacyManager.enforceCompliancePolicySettings` are always available to a superuser. A `GranularPrivacyCompliance_feature` entry under `[FeatureFlags]` in config.ini.php is ignored.
 * The chart parameters built by `Piwik\Plugins\CoreVisualizations\JqplotDataGenerator\Chart::setAxisXLabels()` now hold the x-axis `ticks` as plain text instead of HTML-encoded, so a label like `My "quoted" video` shows as written on bar chart axes and in pie chart legends. `labels` stay HTML-encoded. Plugin JavaScript that inserts `axes.xaxis.ticks` values into HTML, for example in a tooltip, must now escape them, e.g. with `piwikHelper.htmlEntities()`.
 * Action names stored in `log_action.name` are now truncated to 4096 characters if they exceed the column limit.
 * Error log records written during tracking requests no longer include the request's query string as context, as it holds visitor data.

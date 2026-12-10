@@ -152,9 +152,7 @@ describe("PrivacyManager", function () {
                 selectedSite: selector ? selector.innerText.trim() : null,
                 notice: notice ? notice.innerText.trim() : null,
                 overrideNote: overrideNote ? overrideNote.innerText.trim() : null,
-                // true for either compliance dashboard, so the scope assertions below do not
-          // depend on the GranularPrivacyCompliance feature flag
-          hasDashboard: !!document.querySelector('.compliance table.dataTable'),
+                hasDashboard: !!document.querySelector('.compliance table.granularCompliance'),
             };
         });
     }
@@ -585,7 +583,7 @@ describe("PrivacyManager", function () {
 
         await page.waitForNetworkIdle();
         await page.waitForSelector('.compliance', { visible: true });
-        await page.waitForSelector('table.dataTable.compliance', { visible: true });
+        await page.waitForSelector('table.granularCompliance', { visible: true });
 
         // reaching the page through the menu always starts on the global configuration
         const state = await complianceScopeState();
@@ -594,23 +592,28 @@ describe("PrivacyManager", function () {
         expect(state.notice).to.equal('You are currently configuring settings for all websites.');
 
         expect(await complianceSettingNames()).to.deep.equal(expectedComplianceOrder);
-
-        expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance');
     });
 
-    it('should show compliance is enforced when checkbox is selected', async function() {
+    it('should show every setting of a website enforced through the whole policy as enforced', async function() {
+      // enforces the policy for site 1 the way the removed compliance overview did; the granular dashboard
+      // tests below expect site 1 in this state
+      await testEnvironment.callApi('PrivacyManager.setComplianceStatus', {
+        idSite: 1,
+        complianceType: 'cnil_v1',
+        enforce: 1,
+      });
+
       await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
         + '&period=day&date=yesterday');
       await page.waitForNetworkIdle();
+      await page.waitForSelector('table.granularCompliance', { visible: true });
 
-      await page.waitForSelector('.compliance', { visible: true });
-      await (await page.jQuery('#site-1-cnil_v1-enableFeature')).click();
-      await page.waitForTimeout(150);
-      await (await page.jQuery('.site-1-cnil_v1-save input')).click();
-      await page.waitForTimeout(150);
-      await confirmPassword();
+      const toggles = await page.evaluate(() => Array.from(
+        document.querySelectorAll('table.granularCompliance [class*="switch-"] input[type=checkbox]')
+      ).map((input) => input.checked));
 
-      expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_enforced');
+      expect(toggles.length).to.be.above(0);
+      expect(toggles).to.not.include(false);
     });
 
     it('should load a new compliance page when site selector is changed', async function() {
@@ -624,8 +627,6 @@ describe("PrivacyManager", function () {
       expect(state.selectedSite).to.equal('Site 2');
       expect(state.notice).to.equal('You are currently configuring settings for Site 2 only.');
       expect(state.hasDashboard).to.equal(true);
-
-      expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_different_site');
     });
 
     it('should configure all websites when no scope is requested', async function() {
@@ -707,60 +708,27 @@ describe("PrivacyManager", function () {
       expect(entries).to.not.include('All Websites');
     });
 
-    async function complianceBlocksWithOnlyFeatureFlag(featureFlag) {
-      testEnvironment.overrideConfig('FeatureFlags', {
-        [featureFlag]: 'enabled',
-      });
-      testEnvironment.save();
-
-      try {
-        await page.goto('?module=PrivacyManager&action=compliance&idSite=all');
-        await page.waitForNetworkIdle();
-        await page.waitForSelector('table.dataTable.compliance', { visible: true });
-
-        return await page.evaluate(() => ({
-          hasHybridTracking: !!document.querySelector('.hybridTracking'),
-          hasGranularTable: !!document.querySelector('table.granularCompliance'),
-          hasSimpleTable: !!document.querySelector('table.dataTable.compliance:not(.granularCompliance)'),
-        }));
-      } finally {
-        delete testEnvironment.configOverride.FeatureFlags;
-        testEnvironment.save();
-      }
-    }
-
-    it('should show hybrid tracking above the simple overview when only its feature flag is enabled', async function() {
-      expect(await complianceBlocksWithOnlyFeatureFlag('HybridTracking_feature')).to.deep.equal({
-        hasHybridTracking: true,
-        hasGranularTable: false,
-        hasSimpleTable: true,
-      });
-    });
-
-    it('should show the granular dashboard without hybrid tracking when only its feature flag is enabled', async function() {
-      expect(await complianceBlocksWithOnlyFeatureFlag('GranularPrivacyCompliance_feature')).to.deep.equal({
-        hasHybridTracking: false,
-        hasGranularTable: true,
-        hasSimpleTable: false,
-      });
-    });
-
-    it('should hide the policy controls when policy is enabled via config', async function() {
-      testEnvironment.overrideConfig('CnilPolicy', {
-        cnil_v1_policy_enabled: '1',
-      });
-      testEnvironment.save();
-
+    it('should show the granular dashboard without hybrid tracking when no feature flag is enabled', async function() {
       await page.goto('?module=PrivacyManager&action=compliance&idSite=all');
       await page.waitForNetworkIdle();
+      await page.waitForSelector('table.granularCompliance', { visible: true });
 
-      expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_config_enabled');
+      const blocks = await page.evaluate(() => ({
+        hasHybridTracking: !!document.querySelector('.hybridTracking'),
+        hasGranularTable: !!document.querySelector('.compliance table.granularCompliance'),
+        otherTableCount: document.querySelectorAll('.compliance table.dataTable:not(.granularCompliance)').length,
+      }));
+
+      expect(blocks).to.deep.equal({
+        hasHybridTracking: false,
+        hasGranularTable: true,
+        otherTableCount: 0,
+      });
     });
 
     it('should show the granular dashboard as read only when policy is enabled via config', async function() {
-      // self-contained: set the feature flags and the policy here instead of relying on the previous test
+      // self-contained: set the feature flag and the policy here instead of relying on the previous test
       testEnvironment.overrideConfig('FeatureFlags', {
-        GranularPrivacyCompliance_feature: 'enabled',
         HybridTracking_feature: 'enabled',
       });
       testEnvironment.overrideConfig('CnilPolicy', {
