@@ -119,6 +119,14 @@ class VisitsDetailsByIdVisitsTest extends IntegrationTestCase
         $this->assertSame([], $this->getIdVisits($this->otherSite, []));
     }
 
+    public function testOneHundredVisitIdsAreAcceptedOnceDuplicatesAreRemoved(): void
+    {
+        $idVisits = range($this->visits['other:1'], $this->visits['other:1'] + 99);
+        $idVisits[] = $this->visits['other:1'];
+
+        $this->assertSame([$this->visits['other:1']], $this->getIdVisits($this->otherSite, $idVisits));
+    }
+
     public function testTheVisitIsEnrichedAsInTheVisitsLog(): void
     {
         $visits = API::getInstance()->getVisitsDetailsByIdVisits($this->policySite, [$this->visits['policy:1']]);
