@@ -507,6 +507,25 @@ class ServiceTest extends IntegrationTestCase
         self::assertCount(0, Manager::getPendingInMemoryNotifications());
     }
 
+    public function testADismissedDecisionNoticeLeavesTheRequestersOtherSessionsAtTheirNextPage()
+    {
+        $this->recordDecisionBaseline();
+        $this->setSessionEnabled(true);
+        $this->requestAs('alice', 'PremiumPlugin');
+        (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+        $this->switchTo('alice');
+        (new Service())->createNotificationsIfNeeded();
+        $declinedId = (string) $this->findDeclinedNoticeId();
+        $otherSession = $_SESSION;
+
+        $this->startNewSessionAs('alice');
+        $this->dismissAs('alice', $declinedId);
+        $_SESSION = $otherSession;
+        (new Service())->createNotificationsIfNeeded();
+
+        self::assertArrayNotHasKey($declinedId, Manager::getAllNotificationsToDisplay());
+    }
+
     public function testDismissingTheApprovedNoticeKeepsAnEarlierDecline()
     {
         $this->recordDecisionBaseline();
@@ -524,6 +543,25 @@ class ServiceTest extends IntegrationTestCase
         $this->startNewSessionAs('alice');
 
         self::assertSame([$declinedId], array_keys(Manager::getPendingInMemoryNotifications()));
+    }
+
+    public function testDismissingANoticeAgainLeavesTheOtherSessionsAlone()
+    {
+        $this->recordDecisionBaseline();
+        $this->setSessionEnabled(true);
+        $this->requestAs('alice', 'PremiumPlugin');
+        (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+        $this->switchTo('alice');
+        (new Service())->createNotificationsIfNeeded();
+        $declinedId = (string) $this->findDeclinedNoticeId();
+        $this->dismissAs('alice', $declinedId);
+        Option::clearCachedOption('Marketplace.PluginTrialRequestsChanged');
+        $marker = Storage::getChangeMarker();
+
+        $this->dismissAs('alice', $declinedId);
+
+        Option::clearCachedOption('Marketplace.PluginTrialRequestsChanged');
+        self::assertSame($marker, Storage::getChangeMarker());
     }
 
     public function testDismissingAnotherUsersDecisionNoticeDismissesNothing()

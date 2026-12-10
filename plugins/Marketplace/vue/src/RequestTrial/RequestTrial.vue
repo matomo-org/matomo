@@ -5,46 +5,27 @@
 -->
 
 <template>
-  <div class="ui-confirm requestPlugin" ref="confirm">
-    <button
-      type="button"
-      class="btn-close modal-close"
-      :aria-label="translate('General_Close')"
-    ><span class="icon-close"></span></button>
-    <h2 class="requestPlugin__title">{{ translate(
+  <PluginRequestModal
+    class="requestPlugin"
+    ref="confirm"
+    :title="translate(
       isInstallRequest ? 'Marketplace_RequestInstallTitle' : 'Marketplace_RequestTrialTitle',
       plugin?.displayName,
-    ) }}</h2>
-    <p class="requestPlugin__intro">{{ translate(
-      isInstallRequest ? 'Marketplace_RequestInstallIntro' : 'Marketplace_RequestTrialIntro',
-    ) }}</p>
-    <div class="requestPlugin__message">
-      <label class="requestPlugin__label" for="requestPluginMessage">{{ translate('Marketplace_RequestMessageLabel') }}</label>
-      <!-- no maxlength: it cuts a pasted note short without saying so -->
-      <textarea
-        id="requestPluginMessage"
-        class="materialize-textarea requestPlugin__messageInput"
-        :placeholder="translate('Marketplace_RequestMessagePlaceholder')"
-        :aria-invalid="isNoteTooLong ? 'true' : undefined"
-        :aria-describedby="errorMessage ? 'requestPluginError' : undefined"
-        v-model="message"
-      />
-    </div>
-    <!-- aria-live rather than role="alert": modalConfirm turns every [role] element into a footer button.
-         Always rendered, as screen readers announce a change to a live region but not always a new one. -->
-    <p
-      id="requestPluginError"
-      class="requestPlugin__error"
-      aria-live="polite"
-    >{{ errorMessage }}</p>
-    <input role="no" type="button" :value="translate('General_Cancel')"/>
-    <!-- a filled button rather than a footer link, which leaves closing the dialog to us -->
-    <input role="validation" type="button" :value="translate('Marketplace_SendRequest')"/>
-  </div>
+    )"
+    :intro="translate(isInstallRequest ? 'Marketplace_RequestInstallIntro' : 'Marketplace_RequestTrialIntro')"
+    :label="translate('Marketplace_RequestMessageLabel')"
+    input-id="requestPluginMessage"
+    :placeholder="translate('Marketplace_RequestMessagePlaceholder')"
+    :invalid="isNoteTooLong"
+    error-id="requestPluginError"
+    :error-message="errorMessage"
+    :submit-label="translate('Marketplace_SendRequest')"
+    v-model="message"
+  />
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue';
+import { ComponentPublicInstance, defineComponent, PropType } from 'vue';
 
 import {
   AjaxHelper,
@@ -55,12 +36,16 @@ import {
 } from 'CoreHome';
 import { PluginCard } from '../types';
 import manageRequestsUrl from '../ManageRequests/manageRequestsUrl';
+import PluginRequestModal from '../PluginRequestModal/PluginRequestModal.vue';
 import { MAX_NOTE_LENGTH, noteLength } from './noteLength';
 
 // AjaxHelper never settles a request that got no response at all (status 0), so stop waiting for it after this
 const SEND_TIMEOUT_MS = 30000;
 
 export default defineComponent({
+  components: {
+    PluginRequestModal,
+  },
   props: {
     modelValue: {
       type: Object as PropType<PluginCard | null>,
@@ -94,7 +79,7 @@ export default defineComponent({
       this.isOpen = true;
 
       Matomo.helper.modalConfirm(
-        this.$refs.confirm as HTMLElement,
+        (this.$refs.confirm as ComponentPublicInstance).$el as HTMLElement,
         {
           // the dialog stays open until the request is saved, so a failed one keeps its note for another try
           validation: () => {
@@ -112,7 +97,7 @@ export default defineComponent({
           },
           // the message box rather than the footer's last button, so typing does not end up there
           focusSelector: '#requestPluginMessage',
-          classes: 'requestPluginModal',
+          classes: 'pluginRequestModal',
         },
       );
     },
@@ -190,7 +175,7 @@ export default defineComponent({
 
         this.sentDialogId = dialogId;
         if (isDialogOpen()) {
-          $(this.$refs.confirm as HTMLElement).closest('.modal').modal('close');
+          $((this.$refs.confirm as ComponentPublicInstance).$el as HTMLElement).closest('.modal').modal('close');
         }
 
         const notificationInstanceId = NotificationsStore.show({

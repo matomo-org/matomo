@@ -11,9 +11,11 @@ namespace Piwik\Tests\Integration\Updates;
 
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
+use Piwik\Date;
 use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Option;
+use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
@@ -115,6 +117,65 @@ class Updates610b3Test extends IntegrationTestCase
             [(int) $decisionIds[0], (int) $decisionIds[0]],
             array_map('intval', array_column(Db::fetchAll('SELECT iddecision FROM ' . Common::prefixTable('plugin_trial_request')), 'iddecision'))
         );
+    }
+
+    /**
+     * @dataProvider getBaselinesBeforeTheUpdate
+     */
+    public function testRequestersAreToldOnlyOfDecisionsAfterTheApprovalsItRecorded(?string $storedBaseline): void
+    {
+        $this->addRequest('ActivatedPlugin', 'alice', '2026-09-01 10:00:00');
+        $baselineOption = (new \ReflectionClassConstant(DecisionNotifications::class, 'BASELINE_OPTION_NAME'))->getValue();
+
+        if ($storedBaseline === null) {
+            Option::delete($baselineOption);
+        } else {
+            Option::set($baselineOption, $storedBaseline);
+        }
+
+        $this->runUpdate();
+
+        $approvalId = (int) Db::fetchOne('SELECT MAX(iddecision) FROM ' . Common::prefixTable('plugin_request_decision'));
+        self::assertGreaterThan(0, $approvalId);
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
+
+        // decisions page views record before the baseline is, a super user's and a plugin activation's: the re-run
+        // stands in for that interleaving
+        Db::query(
+            'INSERT INTO ' . Common::prefixTable('plugin_request_decision')
+            . " (plugin_name, decision, decided_by, num_requests, ts_decided) VALUES"
+            . " ('OtherPlugin', 'declined', 'superadmin', 1, ?),"
+            . " ('ActivatedLaterPlugin', 'approved', NULL, 1, ?)",
+            array_fill(0, 2, Date::now()->addDay(1)->getDatetime())
+        );
+        $this->runUpdate();
+
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
+    }
+
+    public function testARerunAfterTheApprovalWasRecordedButNotTheBaselineStillCoversIt(): void
+    {
+        $this->addRequest('ActivatedPlugin', 'alice', '2026-09-01 10:00:00');
+        $baselineOption = (new \ReflectionClassConstant(DecisionNotifications::class, 'BASELINE_OPTION_NAME'))->getValue();
+
+        $this->runUpdate();
+        $approvalId = (int) Db::fetchOne('SELECT MAX(iddecision) FROM ' . Common::prefixTable('plugin_request_decision'));
+        // as if the update stopped before the baseline was raised, and was re-run later
+        Db::query('UPDATE ' . Common::prefixTable('plugin_request_decision') . " SET ts_decided = '2026-09-03 10:00:00'");
+        Option::set($baselineOption, '0');
+        $this->runUpdate();
+
+        Option::clearCachedOption($baselineOption);
+        self::assertSame((string) $approvalId, Option::get($baselineOption));
+    }
+
+    public function getBaselinesBeforeTheUpdate(): iterable
+    {
+        yield 'none stored yet' => [null];
+        // as a page view while the update ran would have stored it, before the approvals
+        yield 'stored during the update' => ['0'];
     }
 
     private function addRequest(string $pluginName, ?string $login, string $requestedAt): void

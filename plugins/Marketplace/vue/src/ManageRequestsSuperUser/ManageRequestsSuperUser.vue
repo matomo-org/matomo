@@ -11,23 +11,30 @@
     <p class="manageRequestsSuperUser__intro">{{ translate('Marketplace_ManageRequestsSuperUserIntro') }}</p>
 
     <div class="manageRequestsSuperUser__tabList" role="tablist">
+      <!-- only the selected tab's panel is rendered, so only that tab names one it controls -->
       <button
         v-for="tab in tabs"
+        :id="`manageRequestsTab-${tab.id}`"
         :key="tab.id"
         type="button"
         role="tab"
         class="manageRequestsSuperUser__tabItem"
         :class="{ 'manageRequestsSuperUser__tabItem--active': tab.id === activeTab }"
         :aria-selected="tab.id === activeTab ? 'true' : 'false'"
+        :aria-controls="tab.id === activeTab ? `manageRequestsPanel-${tab.id}` : undefined"
+        :tabindex="tab.id === activeTab ? 0 : -1"
         :data-tab="tab.id"
         @click="activeTab = tab.id"
+        @keydown="onTabKeydown"
       >{{ tab.label }}</button>
     </div>
 
     <div
       v-if="activeTab === 'pending'"
+      id="manageRequestsPanel-pending"
       class="manageRequestsSuperUser__panel manageRequestsSuperUser__pending"
       role="tabpanel"
+      aria-labelledby="manageRequestsTab-pending"
     >
       <p v-if="pending.length === 0" class="manageRequestsSuperUser__empty">
         {{ translate('Marketplace_PendingRequestsEmpty') }}
@@ -249,10 +256,9 @@
                               {{ requester.requestedAtPretty }}
                             </td>
                             <td class="manageRequestsSuperUser__requesterCell">
-                              <span
-                                class="manageRequestsSuperUser__note"
-                                :title="requester.message || undefined"
-                              >{{ requester.message || '-' }}</span>
+                              <span class="manageRequestsSuperUser__requesterNote">{{
+                                requester.message || '-'
+                              }}</span>
                             </td>
                           </tr>
                           </tbody>
@@ -269,7 +275,13 @@
       </template>
     </div>
 
-    <div v-else class="manageRequestsSuperUser__panel manageRequestsSuperUser__history" role="tabpanel">
+    <div
+      v-else
+      id="manageRequestsPanel-history"
+      class="manageRequestsSuperUser__panel manageRequestsSuperUser__history"
+      role="tabpanel"
+      aria-labelledby="manageRequestsTab-history"
+    >
       <p v-if="decisions.length === 0" class="manageRequestsSuperUser__empty">
         {{ translate('Marketplace_NoPluginRequestDecisions') }}
       </p>
@@ -333,45 +345,27 @@
       </template>
     </div>
 
-    <div class="ui-confirm manageRequestsSuperUser__declineDialog" ref="declineDialog">
-      <button
-        type="button"
-        class="btn-close modal-close"
-        :aria-label="translate('General_Close')"
-      ><span class="icon-close"></span></button>
-      <h2 class="manageRequestsSuperUser__declineTitle">{{ translate('Marketplace_DeclineRequestTitle') }}</h2>
-      <p class="manageRequestsSuperUser__declineIntro">{{ declineText }}</p>
-      <div class="manageRequestsSuperUser__declineMessage">
-        <label class="manageRequestsSuperUser__declineLabel" for="declineRequestNote">
-          {{ translate('Marketplace_MessageToRequesters') }}
-        </label>
-        <!-- no maxlength: it cuts a pasted note short without saying so -->
-        <textarea
-          id="declineRequestNote"
-          class="materialize-textarea manageRequestsSuperUser__declineInput"
-          :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
-          :aria-invalid="isDeclineNoteTooLong ? 'true' : undefined"
-          :aria-describedby="isDeclineNoteTooLong ? 'declineRequestNoteError' : undefined"
-          v-model="declineNote"
-        />
-      </div>
-      <!-- aria-live rather than role="alert": modalConfirm turns every [role] element into a footer button.
-           Always rendered, as screen readers announce a change to a live region but not always a new one. -->
-      <p
-        id="declineRequestNoteError"
-        class="manageRequestsSuperUser__declineError"
-        aria-live="polite"
-      >{{ isDeclineNoteTooLong
+    <PluginRequestModal
+      class="manageRequestsSuperUser__declineDialog"
+      ref="declineDialog"
+      :title="translate('Marketplace_DeclineRequestTitle')"
+      :intro="declineText"
+      :label="translate('Marketplace_MessageToRequesters')"
+      input-id="declineRequestNote"
+      :placeholder="translate('Marketplace_MessageToRequestersPlaceholder')"
+      :invalid="isDeclineNoteTooLong"
+      error-id="declineRequestNoteError"
+      :error-message="isDeclineNoteTooLong
         ? translate('Marketplace_PluginRequestNoteTooLong', `${declineNoteLength}`, `${maxNoteLength}`)
-        : '' }}</p>
-      <input role="no" type="button" :value="translate('General_Cancel')"/>
-      <input role="validation" type="button" :value="translate('Marketplace_DeclineRequest')"/>
-    </div>
+        : ''"
+      :submit-label="translate('Marketplace_DeclineRequest')"
+      v-model="declineNote"
+    />
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue';
+import { ComponentPublicInstance, defineComponent, PropType } from 'vue';
 import {
   AjaxHelper,
   Alert,
@@ -391,6 +385,7 @@ import {
   toShopPeriod,
   variationPrice,
 } from '../PluginDetails/shopPricing';
+import PluginRequestModal from '../PluginRequestModal/PluginRequestModal.vue';
 import SortableHeader from '../SortableHeader/SortableHeader.vue';
 import { nextSortOrder, SortOrder } from '../SortableHeader/sortOrder';
 import { MAX_NOTE_LENGTH, noteLength } from '../RequestTrial/noteLength';
@@ -578,6 +573,7 @@ export default defineComponent({
   },
   components: {
     Alert,
+    PluginRequestModal,
     SortableHeader,
   },
   directives: {
@@ -712,6 +708,31 @@ export default defineComponent({
     },
   },
   methods: {
+    /**
+     * The arrow keys, Home and End move between the tabs and select the one they reach, as in the ARIA tabs pattern
+     */
+    onTabKeydown(event: KeyboardEvent) {
+      // Alt+Left and Alt+Right stay the browser's Back and Forward
+      if (event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+
+      const ids = this.tabs.map((tab) => tab.id);
+      const current = ids.indexOf(this.activeTab);
+      const next = {
+        ArrowRight: (current + 1) % ids.length,
+        ArrowLeft: (current - 1 + ids.length) % ids.length,
+        Home: 0,
+        End: ids.length - 1,
+      }[event.key];
+      if (next === undefined) {
+        return;
+      }
+
+      event.preventDefault();
+      this.activeTab = ids[next];
+      (this.$el as HTMLElement).querySelector<HTMLElement>(`#manageRequestsTab-${ids[next]}`)?.focus();
+    },
     isExpanded(plugin: PendingPluginRequest): boolean {
       return this.expandedPlugins.includes(plugin.pluginName);
     },
@@ -827,7 +848,7 @@ export default defineComponent({
       this.decliningPlugin = plugin;
       this.declineNote = '';
 
-      const dialog = this.$refs.declineDialog as HTMLElement;
+      const dialog = (this.$refs.declineDialog as ComponentPublicInstance).$el as HTMLElement;
 
       Matomo.helper.modalConfirm(
         dialog,
@@ -848,7 +869,7 @@ export default defineComponent({
             this.decliningPlugin = null;
           },
           focusSelector: '#declineRequestNote',
-          classes: 'manageRequestsSuperUser__declineModal',
+          classes: 'pluginRequestModal',
         },
       );
     },
@@ -880,7 +901,8 @@ export default defineComponent({
         });
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
-        return this.refreshHistory();
+        // not awaited, so the actions are enabled again without waiting for the history; AjaxHelper shows its errors
+        this.refreshHistory().catch(() => undefined);
       }).catch(() => {
         // AjaxHelper already shows the error, and the row stays for another try
       }).finally(() => {

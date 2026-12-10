@@ -26,6 +26,7 @@ final class DecisionNotifications
 {
     private const SEEN_OPTION_NAME = 'Marketplace.PluginRequestDecisionsSeen.%s';
     private const DISMISSED_OPTION_NAME = 'Marketplace.PluginRequestDecisionsDismissed.%s';
+    // also written by the 6.1.0-b3 update
     private const BASELINE_OPTION_NAME = 'Marketplace.PluginRequestDecisionsBaseline';
     public const APPROVED_ID_PREFIX = 'Marketplace_PluginRequestsApproved_';
     public const DECLINED_ID_PREFIX = 'Marketplace_PluginRequestDeclined_';
@@ -160,6 +161,8 @@ final class DecisionNotifications
         // only the current user's own decisions are read, so no other user's notice can be dismissed
         $decisions = StaticContainer::get(RequestHistory::class)->getDecisionsOfLogin($login, $seen);
         $dismissed = self::getDismissed($login);
+        $storedSeen = $seen;
+        $storedDismissed = $dismissed;
 
         foreach ($decisions as $decision) {
             $id = (int) $decision['iddecision'];
@@ -182,6 +185,12 @@ final class DecisionNotifications
             return $id > $seen;
         }));
 
+        sort($dismissed);
+        sort($storedDismissed);
+        if ($seen === $storedSeen && $dismissed === $storedDismissed) {
+            return; // a repeated or unknown id: the change marker would make every user's sessions check again
+        }
+
         Option::set(sprintf(self::SEEN_OPTION_NAME, $login), (string) $seen);
         if ($dismissed === []) {
             Option::delete(sprintf(self::DISMISSED_OPTION_NAME, $login));
@@ -193,7 +202,10 @@ final class DecisionNotifications
         if (!self::userExists($login)) {
             Option::delete(sprintf(self::SEEN_OPTION_NAME, $login));
             Option::delete(sprintf(self::DISMISSED_OPTION_NAME, $login));
+            return;
         }
+
+        Storage::markChanged();
     }
 
     /**
@@ -246,8 +258,8 @@ final class DecisionNotifications
     }
 
     /**
-     * The newest decision when decisions were first looked for, so a requester is not told of the decisions recorded
-     * before then, such as the approvals the 6.1.0-b3 update recorded for every request made before it
+     * The newest decision when the 6.1.0-b3 update ran, so a requester is not told of the approvals it recorded for
+     * every request made before it. A new install stores it when decisions are first looked for.
      */
     private static function getBaseline(): ?int
     {

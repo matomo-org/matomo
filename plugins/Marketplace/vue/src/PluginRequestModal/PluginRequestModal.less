@@ -1,5 +1,5 @@
-// the modal the dialog is moved into, as designed: 600px wide, 32px padding and 24px between its parts
-.requestPluginModal {
+// the Materialize modal a plugin request dialog is moved into: 600px wide, 32px padding and 24px between its parts
+.pluginRequestModal {
   width: 600px;
   max-width: 90%;
   padding: 32px;
@@ -13,6 +13,7 @@
     box-shadow: @_modal_box-shadow-dark;
   });
 
+  // override: Materialize places the close button, pads the content and floats the footer buttons
   .btn-close {
     top: 24px;
     right: 24px;
@@ -48,13 +49,12 @@
   }
 }
 
-// only the dialog with a message: the confirmation shown while requests are off keeps its centred text
-.requestPluginModal .requestPlugin {
-  // the modal's padding is the only one: Dashboard pads every .ui-confirm
+// the modal's padding is the only one: Dashboard pads every .ui-confirm
+.pluginRequestModal .pluginRequestModal__dialog {
   padding: 0;
 }
 
-.requestPluginModal .requestPlugin__title {
+.pluginRequestModal .pluginRequestModal__title {
   // room for the close button
   padding-right: 24px;
   margin: 0 0 24px;
@@ -64,7 +64,7 @@
   text-align: left;
 }
 
-.requestPluginModal .requestPlugin__intro {
+.pluginRequestModal .pluginRequestModal__intro {
   margin: 0 0 24px;
   color: @theme-color-text-lighter;
   font-size: 14px;
@@ -73,12 +73,12 @@
   text-align: left;
 }
 
-.requestPluginModal .requestPlugin__label {
+.pluginRequestModal .pluginRequestModal__label {
   display: block;
 }
 
 // one underlined line, as the other fields
-.requestPluginModal .requestPlugin__messageInput {
+.pluginRequestModal .pluginRequestModal__input {
   min-height: 0;
   height: 2.5rem;
   margin: 0;
@@ -87,7 +87,7 @@
   resize: none;
 }
 
-.requestPluginModal .requestPlugin__error {
+.pluginRequestModal .pluginRequestModal__error {
   margin: 8px 0 0;
 
   &:empty {

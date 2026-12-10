@@ -469,8 +469,10 @@ class ControllerTest extends IntegrationTestCase
         self::assertCount(1, StaticContainer::get(RequestHistory::class)->getPendingRequests());
         self::assertSame([], StaticContainer::get(RequestHistory::class)->getDecisions());
         self::assertSame([], $this->getDecisionEmailRecipients());
-        self::assertCount(1, $this->getNotificationMessages());
-        self::assertStringContainsString('Barometer', $this->getNotificationMessages()[0]);
+        self::assertSame(
+            [Piwik::translate('Marketplace_RequestedPluginActivationFailed', ['Barometer', 'The plugin Barometer was not found.'])],
+            $this->getNotificationMessages()
+        );
     }
 
     public function testInstallRequestedPluginsDoesNotActivateAPluginDeclinedWhileItWasLookedUp()
@@ -485,9 +487,9 @@ class ControllerTest extends IntegrationTestCase
         self::assertFalse(PluginManager::getInstance()->isPluginActivated('TreemapVisualization'));
         $decisions = StaticContainer::get(RequestHistory::class)->getDecisions();
         self::assertSame([RequestHistory::DECISION_DECLINED], array_column($decisions, 'decision'));
-        self::assertStringContainsString(
-            Piwik::translate('Marketplace_NoPendingRequestsForPlugin', 'Treemap Visualization'),
-            implode(' ', $this->getNotificationMessages())
+        self::assertSame(
+            [Piwik::translate('Marketplace_NoPendingRequestsForPlugin', 'Treemap Visualization')],
+            $this->getNotificationMessages()
         );
     }
 
@@ -548,15 +550,83 @@ class ControllerTest extends IntegrationTestCase
     {
         $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
         $info['name'] = 'SecondBarometer';
+        $info['displayName'] = 'Data';
         $this->pluginInfoAnswers['SecondBarometer'] = $info;
         $this->requestPlugin('Barometer', 'alice');
         $this->requestPlugin('SecondBarometer', 'alice');
-        $this->installFailure = new \Exception('This plugin was not found in the Marketplace.');
+        $this->installFailure = new \Exception('Could not create a required data directory.');
 
         $this->dispatchInstallRequested(null);
 
         self::assertSame(['Barometer', 'SecondBarometer'], $this->installedPlugins);
-        self::assertCount(2, $this->getNotificationMessages());
+        self::assertSame(
+            [
+                [Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Barometer', 'Could not create a required data directory.']), false],
+                [Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['Data', 'Could not create a required data directory.']), false],
+            ],
+            $this->getNotificationMessagesAndRawFlags()
+        );
+    }
+
+    public function testInstallRequestedPluginsEscapesTheDisplayNameInAnHtmlFailureNotice()
+    {
+        $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
+        $info['displayName'] = '<b>Gauge</b>';
+        $this->requestPlugin('Barometer', 'alice');
+        $this->pluginInfoAnswers['Barometer'] = $info;
+        $this->installFailure = new \Piwik\Exception\Exception('Disk <em>full</em>');
+        $this->installFailure->setIsHtmlMessage();
+
+        $this->dispatchInstallRequested('Barometer');
+
+        self::assertSame(
+            [[Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['&lt;b&gt;Gauge&lt;/b&gt;', 'Disk <em>full</em>']), true]],
+            $this->getNotificationMessagesAndRawFlags()
+        );
+    }
+
+    public function testInstallRequestedPluginsLeavesMarkupInAPlainFailureNoticeToBeEscapedOnDisplay()
+    {
+        $info = json_decode($this->service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
+        $info['displayName'] = '<b>Gauge</b>';
+        $this->requestPlugin('Barometer', 'alice');
+        $this->pluginInfoAnswers['Barometer'] = $info;
+        $this->installFailure = new \Exception('Disk <em>full</em>');
+
+        $this->dispatchInstallRequested('Barometer');
+
+        self::assertSame(
+            [[Piwik::translate('Marketplace_RequestedPluginInstallFailed', ['<b>Gauge</b>', 'Disk <em>full</em>']), false]],
+            $this->getNotificationMessagesAndRawFlags()
+        );
+    }
+
+    public function testInstallRequestedPluginsReportsAFailureAfterActivationAsAnActivationFailure()
+    {
+        $this->requestPlugin('TreemapVisualization', 'alice');
+        Piwik::addAction('PluginManager.pluginActivated', function () {
+            throw new \Exception('An observer failed');
+        });
+
+        $this->dispatchInstallRequested('TreemapVisualization');
+
+        self::assertTrue(PluginManager::getInstance()->isPluginActivated('TreemapVisualization'));
+        self::assertSame(
+            [[Piwik::translate('Marketplace_RequestedPluginActivationFailed', ['Treemap Visualization', 'An observer failed']), false]],
+            $this->getNotificationMessagesAndRawFlags()
+        );
+    }
+
+    public function testInstallRequestedPluginsLeavesTheDownloadNoticeUnprefixed()
+    {
+        $this->requestPlugin('Barometer', 'alice');
+        $this->installFailure = new \Exception('PCLZIP_ERR_BAD_FORMAT (-10) : Unable to find End of Central Dir Record signature');
+
+        $this->dispatchInstallRequested('Barometer');
+
+        $messages = $this->getNotificationMessages();
+        self::assertCount(1, $messages);
+        self::assertStringStartsWith('The Barometer plugin could not be installed', $messages[0]);
     }
 
     public function testInstallRequestedPluginsRejectsAnInvalidPluginName()
@@ -671,9 +741,9 @@ class ControllerTest extends IntegrationTestCase
 
         self::assertSame([], $this->installedPlugins);
         self::assertCount(1, StaticContainer::get(RequestHistory::class)->getPendingRequests());
-        self::assertStringContainsString(
-            Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', 'Paid Plugin 1'),
-            implode(' ', $this->getNotificationMessages())
+        self::assertSame(
+            [Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', 'Paid Plugin 1')],
+            $this->getNotificationMessages()
         );
     }
 
@@ -685,9 +755,9 @@ class ControllerTest extends IntegrationTestCase
 
         self::assertSame([], $this->installedPlugins);
         self::assertCount(1, StaticContainer::get(RequestHistory::class)->getPendingRequests());
-        self::assertStringContainsString(
-            Piwik::translate('Marketplace_NoPendingRequestsForPlugin', 'PaidPlugin1'),
-            implode(' ', $this->getNotificationMessages())
+        self::assertSame(
+            [Piwik::translate('Marketplace_NoPendingRequestsForPlugin', 'PaidPlugin1')],
+            $this->getNotificationMessages()
         );
     }
 
@@ -973,6 +1043,16 @@ class ControllerTest extends IntegrationTestCase
     {
         return array_values(array_map(static function ($notification) {
             return $notification->message;
+        }, NotificationManager::getAllNotificationsToDisplay()));
+    }
+
+    /**
+     * @return list<array{string, bool}>
+     */
+    private function getNotificationMessagesAndRawFlags(): array
+    {
+        return array_values(array_map(static function ($notification) {
+            return [$notification->message, $notification->raw];
         }, NotificationManager::getAllNotificationsToDisplay()));
     }
 

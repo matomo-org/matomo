@@ -116,8 +116,10 @@ function mountPage(
   history: PluginRequestDecision[] = makeHistory(1),
   stubs: Record<string, unknown> = {},
   props: Record<string, unknown> = {},
+  attachTo: HTMLElement | undefined = undefined,
 ) {
   return mount(ManageRequestsSuperUser, {
+    attachTo,
     props: {
       pendingRequests,
       history,
@@ -194,6 +196,52 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
       expect(wrapper.find('.manageRequestsSuperUser__pending').exists()).toBe(false);
       expect(wrapper.find('.manageRequestsSuperUser__history').exists()).toBe(true);
+    });
+
+    it('ties the selected tab and its panel to each other', async () => {
+      const wrapper = mountPage();
+
+      expect(tab(wrapper, 'pending').attributes('aria-controls')).toBe('manageRequestsPanel-pending');
+      expect(tab(wrapper, 'history').attributes('aria-controls')).toBeUndefined();
+      expect(wrapper.find('[role="tabpanel"]').attributes('id')).toBe('manageRequestsPanel-pending');
+      expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('manageRequestsTab-pending');
+
+      await showHistory(wrapper);
+
+      expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('manageRequestsTab-history');
+    });
+
+    it('moves between the tabs with the arrow keys, Home and End', async () => {
+      // attached, so the focus can be checked
+      const wrapper = mountPage(undefined, undefined, {}, {}, document.body);
+
+      try {
+        expect(tab(wrapper, 'pending').attributes('tabindex')).toBe('0');
+        expect(tab(wrapper, 'history').attributes('tabindex')).toBe('-1');
+
+        await tab(wrapper, 'pending').trigger('keydown', { key: 'ArrowRight' });
+        expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
+        expect(tab(wrapper, 'history').attributes('tabindex')).toBe('0');
+        expect(document.activeElement).toBe(tab(wrapper, 'history').element);
+
+        await tab(wrapper, 'history').trigger('keydown', { key: 'ArrowRight' });
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
+
+        await tab(wrapper, 'pending').trigger('keydown', { key: 'End' });
+        expect(tab(wrapper, 'history').attributes('aria-selected')).toBe('true');
+
+        await tab(wrapper, 'history').trigger('keydown', { key: 'Home' });
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
+        expect(document.activeElement).toBe(tab(wrapper, 'pending').element);
+
+        const back = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, cancelable: true });
+        tab(wrapper, 'pending').element.dispatchEvent(back);
+        await flushPromises();
+        expect(back.defaultPrevented).toBe(false);
+        expect(tab(wrapper, 'pending').attributes('aria-selected')).toBe('true');
+      } finally {
+        wrapper.unmount();
+      }
     });
   });
 
@@ -439,6 +487,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         ['joejoe@example.test', '2026-11-01', '-'],
       ]);
       expect(wrapper.find('.manageRequestsSuperUser__email').text()).toBe('jane@example.test');
+      // shown in full rather than behind a hover title
+      expect(wrapper.find('.manageRequestsSuperUser__requesterNote').attributes('title')).toBeUndefined();
 
       await toggle.trigger('click');
 
@@ -519,7 +569,7 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(modalConfirm).toHaveBeenCalledTimes(1);
       expect(modalConfirm.mock.calls[0][2]).toMatchObject({
         focusSelector: '#declineRequestNote',
-        classes: 'manageRequestsSuperUser__declineModal',
+        classes: 'pluginRequestModal',
       });
       expect(dialog.find('h2').text()).toBe('Marketplace_DeclineRequestTitle');
       expect(dialog.find('p').text()).toBe('Marketplace_DeclineRequestTextMany:2');
@@ -568,6 +618,22 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
         message: 'Marketplace_RequestDeclinedMany:2',
         context: 'success',
       }));
+    });
+
+    it('enables the actions again without waiting for the history to reload', async () => {
+      ajaxPost.mockResolvedValue({ value: 2 });
+      ajaxFetch.mockReturnValue(new Promise(() => undefined));
+      const wrapper = mountPage([
+        makePending({ isFree: true, priceFrom: null }),
+        makePending({ pluginName: 'Cohorts', isFree: true, priceFrom: null }),
+      ]);
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
+      expect(row(wrapper, 'Funnels').exists()).toBe(false);
+      expect(wrapper.find('.manageRequestsSuperUser__installAllFree').attributes('aria-disabled')).toBeUndefined();
     });
 
     it('reports one user when one request was declined', async () => {

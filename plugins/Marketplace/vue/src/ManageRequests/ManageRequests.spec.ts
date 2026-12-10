@@ -163,6 +163,6 @@ describe('Marketplace/ManageRequests', () => {
       .toBe('Marketplace_NoPluginRequestsYetHelp');
     expect(wrapper.find('.manageRequests__empty a').text()).toBe('Marketplace_BrowseMarketplace');
     expect(wrapper.find('.manageRequests__empty a').attributes('href'))
-      .toBe('?module=Marketplace&action=overview');
+      .toBe('?module=Marketplace&action=overview&idSite=1');
   });
 });
