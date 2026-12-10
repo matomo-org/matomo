@@ -130,7 +130,7 @@ class Config
     }
 
     /**
-     * If PrivacyCompliance is enabled and specific settings are requested, return their value, otherwise
+     * If one of the settings a compliance policy can enforce is requested, return its value, otherwise
      * return a provided option value
      *
      * @param false|string $optionValue

@@ -194,14 +194,14 @@ class ApiTest extends IntegrationTestCase
         }
     }
 
-    public function testGetCompliancePolicySettingsWorksWhenFeatureIsDisabledInTheConfig(): void
+    public function testGetCompliancePolicySettingsIgnoresALeftoverDisabledFeatureFlag(): void
     {
-        // the feature is forced on, so a config value disabling it is ignored
-        $this->disableGranularComplianceFeature();
+        // the granular compliance settings used to be behind a feature flag that existing configs may still disable
+        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'disabled'];
 
         $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
 
-        $this->assertSame('cnil_v1', $payload['policy']);
+        $this->assertArrayHasKey('PrivacyManager.IPAnonymisation', $this->getSettingsById($payload));
     }
 
     public function testGetCompliancePolicySettingsThrowsForInvalidPolicy(): void
@@ -385,6 +385,69 @@ class ApiTest extends IntegrationTestCase
 
         $this->assertSame('site', $payload['wholePolicyActive']);
         $this->assertTrue(ThirdPartyCookies::getInstance($this->siteId)->getValue());
+    }
+
+    public function testSetCompliancePolicySettingsIgnoresALeftoverDisabledFeatureFlag(): void
+    {
+        // the granular compliance settings used to be behind a feature flag that existing configs may still disable
+        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'disabled'];
+
+        $payload = $this->api->setCompliancePolicySettings(
+            $this->siteId,
+            'cnil_v1',
+            ['PrivacyManager.IPAnonymisation' => 1]
+        );
+
+        $this->assertTrue($this->getSettingsById($payload)['PrivacyManager.IPAnonymisation']['enforced']);
+    }
+
+    public function testEnforceCompliancePolicySettingsIgnoresALeftoverDisabledFeatureFlag(): void
+    {
+        // the granular compliance settings used to be behind a feature flag that existing configs may still disable
+        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'disabled'];
+
+        $payload = $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
+
+        $this->assertTrue($payload['policyEnforced']);
+    }
+
+    /**
+     * @dataProvider getCompliancePolicySettingsWriteMethods
+     */
+    public function testCompliancePolicySettingsWritesRequireSuperUserAccess(string $method): void
+    {
+        $fakeAccess = StaticContainer::getContainer()->get(Access::class);
+        $fakeAccess->setSuperUserAccess(false);
+        $fakeAccess->setIdSitesAdmin([$this->siteId]);
+
+        $updates = $this->captureCompliancePolicySettingsUpdated();
+
+        try {
+            if ($method === 'setCompliancePolicySettings') {
+                $this->api->setCompliancePolicySettings(
+                    $this->siteId,
+                    'cnil_v1',
+                    ['PrivacyManager.IPAnonymisation' => 1]
+                );
+            } else {
+                $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
+            }
+            $this->fail('A user without super user access must not change compliance policy settings');
+        } catch (NoAccessException $e) {
+            // expected
+        }
+
+        $this->assertNull(IPAnonymisation::getStoredEnforcementState($this->siteId));
+        $this->assertCount(0, $updates);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public function getCompliancePolicySettingsWriteMethods(): iterable
+    {
+        yield 'set individual settings' => ['setCompliancePolicySettings'];
+        yield 'enforce every setting' => ['enforceCompliancePolicySettings'];
     }
 
     public function testSetCompliancePolicySettingsThrowsForUnknownSettingId(): void
@@ -750,11 +813,6 @@ class ApiTest extends IntegrationTestCase
         }
 
         return $changes;
-    }
-
-    private function disableGranularComplianceFeature(): void
-    {
-        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'disabled'];
     }
 
     private function allowThirdPartyCookiesInTheConfig(): void
