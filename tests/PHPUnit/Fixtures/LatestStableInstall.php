@@ -75,19 +75,35 @@ class LatestStableInstall extends Fixture
         $url = $this->getDownloadUrl();
 
         $archiveFile = $this->getArchiveDestPath();
-        Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
-
         $installSubdirectory = $this->getInstallSubdirectoryPath();
         Filesystem::mkdir($installSubdirectory);
 
-        $archive = Unzip::factory('PclZip', $archiveFile);
-        $archiveFiles = $archive->extract($installSubdirectory);
+        // builds.matomo.org sometimes resets the connection or sends a truncated archive
+        for ($attempt = 1;; $attempt++) {
+            try {
+                Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
 
-        if (
-            0 == $archiveFiles
-            || 0 == count($archiveFiles)
-        ) {
-            throw new \Exception("Failed to extract matomo build ZIP archive.");
+                $archive = Unzip::factory('PclZip', $archiveFile);
+                $archiveFiles = $archive->extract($installSubdirectory);
+
+                if (
+                    0 == $archiveFiles
+                    || 0 == count($archiveFiles)
+                ) {
+                    throw new \Exception("Failed to extract matomo build ZIP archive.");
+                }
+
+                break;
+            } catch (\Exception $e) {
+                if ($attempt >= 3) {
+                    throw $e;
+                }
+
+                if (file_exists($archiveFile)) {
+                    unlink($archiveFile);
+                }
+                sleep(5);
+            }
         }
 
         shell_exec('mv "' . $installSubdirectory . '"/matomo/* "' . $installSubdirectory . '"');
