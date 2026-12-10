@@ -636,8 +636,12 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(wrapper.find('.manageRequestsSuperUser__installAllFree').attributes('aria-disabled')).toBeUndefined();
     });
 
-    it('removes the row when another superuser already decided it', async () => {
-      ajaxPost.mockRejectedValue(new ApiResponseError('Marketplace_PluginRequestAlreadyDecided'));
+    it.each([
+      'Marketplace_PluginRequestAlreadyDecided',
+      'Marketplace_NoPendingPluginRequests',
+      'Marketplace_PluginAlreadyActiveRequestsApproved',
+    ])('removes the row when the requests are no longer pending (%s)', async (message) => {
+      ajaxPost.mockRejectedValue(new ApiResponseError(message));
       const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
 
       (await openDeclineDialog(wrapper, 'Funnels'))();

@@ -22,6 +22,7 @@ use Piwik\Plugins\Marketplace\Api\Client;
 use Piwik\Plugins\Marketplace\BackgroundWarmer;
 use Piwik\Plugins\Marketplace\Environment;
 use Piwik\Plugins\Marketplace\Marketplace;
+use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
 use Piwik\Request\AuthenticationToken;
 use Piwik\Scheduler\Scheduler;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -34,6 +35,25 @@ use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 class MarketplaceTest extends IntegrationTestCase
 {
     private $cacheKey = 'Marketplace_ExpiredPlugins';
+
+    public function testAFailedRequestCleanupIsLoggedRatherThanThrown(): void
+    {
+        // Service is final, so a stand-in that fails as a broken install would
+        StaticContainer::getContainer()->set(PluginTrialService::class, new class {
+            public function cancelRequest(string $pluginName): void
+            {
+                throw new \Error('cleanup crashed');
+            }
+        });
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with(
+            'Could not remove the requests for plugin {plugin}: {exception}',
+            self::callback(fn (array $context) => $context['plugin'] === 'PremiumPlugin' && $context['exception'] instanceof \Error)
+        );
+        StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
+
+        (new Marketplace())->removePluginTrialRequest('PremiumPlugin');
+    }
 
     public function testCheckForUpdatesClearsTheInvalidLicensesCache(): void
     {

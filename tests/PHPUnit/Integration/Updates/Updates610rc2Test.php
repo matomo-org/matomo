@@ -16,6 +16,7 @@ use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Option;
 use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
+use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
@@ -176,6 +177,17 @@ class Updates610rc2Test extends IntegrationTestCase
         yield 'none stored yet' => [null];
         // as a page view while the update ran would have stored it, before the approvals
         yield 'stored during the update' => ['0'];
+    }
+
+    public function testADecisionMadeAfterOnlyTheFirstStepRanIsSkipped(): void
+    {
+        $this->addRequest('PremiumPlugin', 'alice', '2026-11-01 00:00:00');
+        $update = new Updates_6_1_0_rc2(StaticContainer::get(MigrationFactory::class));
+        $update->getMigrations(new Updater())[0]->exec();
+
+        self::assertNull(
+            (new RequestHistory())->addDecision('PremiumPlugin', RequestHistory::DECISION_DECLINED, null, null, time())
+        );
     }
 
     private function addRequest(string $pluginName, ?string $login, string $requestedAt): void

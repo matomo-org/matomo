@@ -417,9 +417,6 @@ class API extends \Piwik\Plugin\API
         );
     }
 
-    /**
-     * Requests are also off when plugin_trial_request_expiration_in_days = -1, which stores none
-     */
     private function checkValidPluginName(string $pluginName): void
     {
         if (!$this->pluginManager->isValidPluginName($pluginName)) {

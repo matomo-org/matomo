@@ -68,6 +68,21 @@ class DecisionEmailTest extends IntegrationTestCase
         }
     }
 
+    public function testAnEmailThatFailsWithAnErrorDoesNotStopTheOthers(): void
+    {
+        $this->requestAs('alice', 'PremiumPlugin');
+        $this->requestAs('bob', 'PremiumPlugin');
+        Piwik::addAction('Mail.send', function (Mail $mail) {
+            if (array_key_exists('alice@example.org', $mail->getRecipients())) {
+                throw new \Error('mailer crashed');
+            }
+        });
+
+        $this->decideAsSuperUser('PremiumPlugin', RequestHistory::DECISION_DECLINED);
+
+        self::assertSame(['alice@example.org', 'bob@example.org'], $this->getRecipients());
+    }
+
     public function testApprovingEmailsTheRequesters(): void
     {
         $this->requestAs('alice', 'PremiumPlugin');

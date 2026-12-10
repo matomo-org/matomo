@@ -383,7 +383,7 @@ final class Service
     }
 
     /**
-     * @throws NoPrivilegesException when plugin requests are switched off, as a report that is not enabled
+     * Requests are also off when plugin_trial_request_expiration_in_days = -1, which stores none
      */
     public function checkIsEnabled(): void
     {

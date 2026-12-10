@@ -546,6 +546,13 @@ interface ManageRequestsSuperUserState {
   declineNote: string;
 }
 
+// what a decline answers once another superuser has decided the requests, or activating the plugin approved them
+const NO_LONGER_PENDING_ERRORS = [
+  'Marketplace_PluginRequestAlreadyDecided',
+  'Marketplace_NoPendingPluginRequests',
+  'Marketplace_PluginAlreadyActiveRequestsApproved',
+];
+
 export default defineComponent({
   props: {
     /** From Marketplace.getPendingPluginRequests, with the dates formatted. */
@@ -797,11 +804,6 @@ export default defineComponent({
         return;
       }
 
-      // opened in another tab or window, so this page stays as it is
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-        return;
-      }
-
       this.isInstalling = true;
     },
     onTrialClick(event: MouseEvent, isBusy: boolean) {
@@ -915,10 +917,10 @@ export default defineComponent({
         // not awaited, so the actions are enabled again without waiting for the history; AjaxHelper shows its errors
         this.refreshHistory().catch(() => undefined);
       }).catch((error: unknown) => {
-        // AjaxHelper already shows the error. The row stays for another try, unless another superuser decided it
-        if (error instanceof ApiResponseError
-          && error.message === translate('Marketplace_PluginRequestAlreadyDecided')
-        ) {
+        // AjaxHelper already shows the error. The row stays for another try, unless the requests are no longer pending
+        if (error instanceof ApiResponseError && NO_LONGER_PENDING_ERRORS.some(
+          (key) => error.message === translate(key),
+        )) {
           this.removePending(plugin.pluginName);
           this.refreshHistory().catch(() => undefined);
         }
