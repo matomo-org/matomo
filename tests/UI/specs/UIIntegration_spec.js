@@ -724,7 +724,7 @@ describe("UIIntegrationTest", function () { // TODO: Rename to Piwik?
 
             // the scrollspy marks the first visible letter as active in a throttled resize handler
             await page.resizeViewportToFullPage();
-            await page.waitForSelector('.glossaryPage .pagination a.active');
+            await page.waitForSelector('.glossaryPage .pagination a.active', {visible: true});
 
             expect(await page.screenshot({fullPage: true})).to.matchImage('glossary_widgetized');
         });
@@ -761,6 +761,8 @@ describe("UIIntegrationTest", function () { // TODO: Rename to Piwik?
             await page.waitForNetworkIdle();
 
             await page.waitForSelector('.widgetpreview-preview .widget', {visible: true});
+            // the annotation markers under the graph load in a separate request
+            await page.waitForSelector('.widgetpreview-preview .evolution-annotations');
 
             await page.evaluate(function () {
                 $('.formEmbedCode').each(function () {
