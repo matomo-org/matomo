@@ -21,6 +21,7 @@ use Piwik\Container\StaticContainer;
 use Piwik\DataAccess\Model as CoreModel;
 use Piwik\Date;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
+use Piwik\Http\BadRequestException;
 use Piwik\Intl\Data\Provider\CurrencyDataProvider;
 use Piwik\Measurable\Type\TypeManager;
 use Piwik\Option;
@@ -801,8 +802,8 @@ class API extends \Piwik\Plugin\API
      * @param string|null $timezone Timezone string, e.g. `'Europe/London'`. Defaults to the global default timezone.
      * @param string|null $currency Currency code, e.g. `'EUR'`. Defaults to the global default currency.
      * @param string|null $group Website group identifier. Requires Superuser access.
-     * @param string|null $startDate Date at which statistics for this website will start, in `YYYY-MM-DD` format.
-     *                               Defaults to today's date.
+     * @param string|null $startDate Date at which statistics for this website will start, in `YYYY-MM-DD` format,
+     *                               no later than 2038-01-18. Defaults to today's date.
      * @param string|null $excludedUserAgents Comma-separated list of user agent substrings to exclude.
      * @param int|null $keepURLFragments If `1`, URL fragments will be kept when tracking. If `2`, they
      *                                   will be removed. If `0`, the default global behavior will be used.
@@ -1661,7 +1662,8 @@ class API extends \Piwik\Plugin\API
      * @param string|null $timezone Timezone string, e.g. `'Europe/London'`.
      * @param string|null $currency Currency code, e.g. `'EUR'`.
      * @param string|null $group Group name where this website belongs. Requires Superuser access.
-     * @param string|null $startDate Date at which statistics for this website will start, in `YYYY-MM-DD` format.
+     * @param string|null $startDate Date at which statistics for this website will start, in `YYYY-MM-DD` format,
+     *                               no later than 2038-01-18.
      * @param string|null $excludedUserAgents Comma-separated list of user agent substrings to exclude.
      * @param int|null $keepURLFragments If `1`, URL fragments will be kept when tracking. If `2`, they will be
      *                                   removed. If `0`, the default global behavior will be used.
@@ -2055,7 +2057,7 @@ class API extends \Piwik\Plugin\API
         $date = Date::factory($startDate);
 
         if ($date->isLater(Date::factory(self::MAX_START_DATE))) {
-            throw new Exception($this->translator->translate('SitesManager_ExceptionInvalidStartDate', [$date->getDatetime(), self::MAX_START_DATE]));
+            throw new BadRequestException($this->translator->translate('SitesManager_ExceptionInvalidStartDate', [$date->getDatetime(), self::MAX_START_DATE]));
         }
 
         return $date->getDatetime();

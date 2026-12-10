@@ -15,6 +15,7 @@ use Piwik\Access\Role\Write;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
+use Piwik\Http\BadRequestException;
 use Piwik\Option;
 use Piwik\Piwik;
 use Piwik\Plugin;
@@ -998,7 +999,8 @@ class ApiTest extends IntegrationTestCase
 
     public function testAddSiteFailsWhenStartDateIsLaterThanLatestSupportedDate()
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(BadRequestException::class);
+        $this->expectExceptionCode(400);
         $this->expectExceptionMessage('SitesManager_ExceptionInvalidStartDate');
 
         API::getInstance()->addSite('site1', 'http://main.url', startDate: '2038-01-19');
@@ -1021,7 +1023,8 @@ class ApiTest extends IntegrationTestCase
         try {
             API::getInstance()->updateSite($idsite, startDate: '2038-01-19');
             $this->fail('Expected exception not thrown');
-        } catch (\Exception $e) {
+        } catch (BadRequestException $e) {
+            $this->assertSame(400, $e->getCode());
             $this->assertStringContainsString('SitesManager_ExceptionInvalidStartDate', $e->getMessage());
         }
 
