@@ -253,8 +253,10 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         $this->checkSitePermission();
 
         // The page asks for the methods without detection when a detection request failed or timed out, so the user
-        // can still pick a method manually.
-        $skipDetection = Request::fromRequest()->getBoolParameter('skipDetection', false);
+        // can still pick a method manually. When the parameter is given, a value that is not a boolean is rejected.
+        $request = Request::fromRequest();
+        $skipDetection = array_key_exists('skipDetection', $request->getParameters())
+            && $request->getBoolParameter('skipDetection');
 
         if (!$skipDetection) {
             $this->siteContentDetector->detectContent([], $this->idSite);

@@ -266,6 +266,18 @@ class ControllerTest extends IntegrationTestCase
         self::assertNotEmpty($response['trackingMethods']);
     }
 
+    public function testTrackingMethodsRejectAnInvalidSkipDetectionValue()
+    {
+        $_GET['skipDetection'] = 'sometimes';
+
+        $detector = $this->mockDetector($siteFetchFailed = false);
+        $detector->expects(self::never())->method('detectContent');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->getTrackingMethodsForSite($detector);
+    }
+
     /**
      * A detector that fetches nothing, so the tests never request a real website.
      *
