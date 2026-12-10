@@ -14,6 +14,11 @@ namespace Piwik\Plugins\PrivacyManager\FeatureFlags;
 use Piwik\Plugins\FeatureFlags\FeatureFlagInterface;
 use Piwik\Plugins\FeatureFlags\ForcedFeatureFlagStateInterface;
 
+/**
+ * Always active. Plugins that still check it keep applying compliance policy settings.
+ *
+ * @deprecated since Matomo 6.1.0, compliance policy settings always apply. Will be removed in Matomo 7.
+ */
 class PrivacyCompliance implements FeatureFlagInterface, ForcedFeatureFlagStateInterface
 {
     public function getName(): string

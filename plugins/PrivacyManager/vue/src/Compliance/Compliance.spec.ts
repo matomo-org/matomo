@@ -40,7 +40,6 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { MatomoUrl, SiteSelector } from 'CoreHome';
 import { Field } from 'CorePluginsAdmin';
 import Compliance from './Compliance.vue';
-import ComplianceOverview from './ComplianceOverview.vue';
 import GranularComplianceOverview from './GranularComplianceOverview.vue';
 import HybridTracking from './HybridTracking.vue';
 
@@ -73,7 +72,7 @@ describe('PrivacyManager/Compliance', () => {
 
     expect(scopeField(wrapper).props('modelValue')).toEqual('all');
     expect(wrapper.findComponent(SiteSelector).exists()).toBe(false);
-    expect(wrapper.findComponent(ComplianceOverview).props('idSite')).toEqual('all');
+    expect(wrapper.findComponent(GranularComplianceOverview).props('idSite')).toEqual('all');
     expect(wrapper.find('.complianceScopeNotice').text())
       .toEqual('PrivacyManager_ComplianceScopeAllWebsitesNotice');
   });
@@ -94,7 +93,7 @@ describe('PrivacyManager/Compliance', () => {
 
     expect(scopeField(wrapper).props('modelValue')).toEqual('site');
     expect(wrapper.findComponent(SiteSelector).exists()).toBe(true);
-    expect(wrapper.findComponent(ComplianceOverview).props('idSite')).toEqual('2');
+    expect(wrapper.findComponent(GranularComplianceOverview).props('idSite')).toEqual('2');
     expect(wrapper.find('.complianceScopeNotice').text())
       .toEqual('PrivacyManager_ComplianceScopeSingleWebsiteNotice|Site 2');
   });
@@ -108,7 +107,7 @@ describe('PrivacyManager/Compliance', () => {
 
     expect(scopeField(wrapper).props('modelValue')).toEqual('all');
     expect(wrapper.findComponent(SiteSelector).exists()).toBe(false);
-    expect(wrapper.findComponent(ComplianceOverview).props('idSite')).toEqual('all');
+    expect(wrapper.findComponent(GranularComplianceOverview).props('idSite')).toEqual('all');
   });
 
   it('waits for a website to be picked before configuring a single website', async () => {
@@ -118,13 +117,13 @@ describe('PrivacyManager/Compliance', () => {
     await flushPromises();
 
     expect(wrapper.findComponent(SiteSelector).exists()).toBe(true);
-    expect(wrapper.findComponent(ComplianceOverview).exists()).toBe(false);
+    expect(wrapper.findComponent(GranularComplianceOverview).exists()).toBe(false);
     expect(wrapper.find('.complianceScopeNotice').exists()).toBe(false);
 
     await wrapper.findComponent(SiteSelector).vm.$emit('update:modelValue', { id: 3, name: 'Site 3' });
     await flushPromises();
 
-    expect(wrapper.findComponent(ComplianceOverview).props('idSite')).toEqual('3');
+    expect(wrapper.findComponent(GranularComplianceOverview).props('idSite')).toEqual('3');
     expect(wrapper.find('.complianceScopeNotice').text())
       .toEqual('PrivacyManager_ComplianceScopeSingleWebsiteNotice|Site 3');
   });
@@ -135,17 +134,19 @@ describe('PrivacyManager/Compliance', () => {
     expect(wrapper.findComponent(SiteSelector).props('showAllSitesItem')).toBe(false);
   });
 
-  it('shows the granular overview when the granular dashboard is enabled', async () => {
-    const wrapper = await createWrapper({ idSite: 'all' }, { granularComplianceEnabled: true });
+  it('shows one granular overview per compliance policy without any feature flag', async () => {
+    const wrapper = await createWrapper({ idSite: 'all' });
 
-    expect(wrapper.findComponent(ComplianceOverview).exists()).toBe(false);
-    expect(wrapper.findComponent(GranularComplianceOverview).props('idSite')).toEqual('all');
+    const overviews = wrapper.findAllComponents(GranularComplianceOverview);
+    expect(overviews).toHaveLength(1);
+    expect(overviews[0].props('complianceType')).toEqual('cnil_v1');
+    expect(overviews[0].props('title')).toEqual('CNIL');
   });
 
   it('shows hybrid tracking for the chosen scope only when its feature is enabled', async () => {
     const both = await createWrapper(
       { idSite: '2', complianceScope: 'site' },
-      { granularComplianceEnabled: true, hybridTrackingEnabled: true },
+      { hybridTrackingEnabled: true },
     );
     expect(both.findComponent(HybridTracking).props('idSite')).toEqual('2');
 
@@ -153,16 +154,8 @@ describe('PrivacyManager/Compliance', () => {
     expect(none.findComponent(HybridTracking).exists()).toBe(false);
   });
 
-  it('shows hybrid tracking above the simple overview without the granular dashboard', async () => {
-    const wrapper = await createWrapper({ idSite: 'all' }, { hybridTrackingEnabled: true });
-
-    expect(wrapper.findComponent(HybridTracking).props('idSite')).toEqual('all');
-    expect(wrapper.findComponent(ComplianceOverview).exists()).toBe(true);
-    expect(wrapper.findComponent(GranularComplianceOverview).exists()).toBe(false);
-  });
-
-  it('shows the granular dashboard without hybrid tracking when only that feature is enabled', async () => {
-    const wrapper = await createWrapper({ idSite: 'all' }, { granularComplianceEnabled: true });
+  it('shows the granular dashboard without hybrid tracking when that feature is not enabled', async () => {
+    const wrapper = await createWrapper({ idSite: 'all' });
 
     expect(wrapper.findComponent(GranularComplianceOverview).exists()).toBe(true);
     expect(wrapper.findComponent(HybridTracking).exists()).toBe(false);
@@ -171,7 +164,7 @@ describe('PrivacyManager/Compliance', () => {
   it('waits for a website to be picked before showing hybrid tracking', async () => {
     const wrapper = await createWrapper(
       { idSite: '1' },
-      { granularComplianceEnabled: true, hybridTrackingEnabled: true },
+      { hybridTrackingEnabled: true },
     );
 
     await scopeField(wrapper).vm.$emit('update:modelValue', 'site');
@@ -180,24 +173,8 @@ describe('PrivacyManager/Compliance', () => {
     expect(wrapper.findComponent(HybridTracking).exists()).toBe(false);
   });
 
-  it('reloads the simple policy tables once hybrid tracking is saved', async () => {
-    const wrapper = await createWrapper({ idSite: 'all' }, { hybridTrackingEnabled: true });
-    const before = wrapper.findComponent(ComplianceOverview);
-    expect(before.props('reloadCount')).toBe(0);
-
-    await wrapper.findComponent(HybridTracking).vm.$emit('saved');
-    await flushPromises();
-
-    const after = wrapper.findComponent(ComplianceOverview);
-    expect(after.vm).toBe(before.vm);
-    expect(after.props('reloadCount')).toBe(1);
-  });
-
   it('reloads the policy tables once hybrid tracking is saved', async () => {
-    const wrapper = await createWrapper(
-      { idSite: 'all' },
-      { granularComplianceEnabled: true, hybridTrackingEnabled: true },
-    );
+    const wrapper = await createWrapper({ idSite: 'all' }, { hybridTrackingEnabled: true });
     const before = wrapper.findComponent(GranularComplianceOverview);
     expect(before.props('reloadCount')).toBe(0);
 

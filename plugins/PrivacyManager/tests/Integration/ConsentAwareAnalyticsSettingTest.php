@@ -292,10 +292,8 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
 
     public function testGetAndSetRequireTheHybridTrackingFeature(): void
     {
-        // the granular compliance feature alone is not enough
         Config::getInstance()->FeatureFlags = [
             'HybridTracking_feature' => 'disabled',
-            'GranularPrivacyCompliance_feature' => 'enabled',
         ];
 
         try {
