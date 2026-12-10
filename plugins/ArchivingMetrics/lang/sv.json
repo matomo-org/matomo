@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Registrerar mätvärden för arkiveringens prestanda."
+    }
+}
