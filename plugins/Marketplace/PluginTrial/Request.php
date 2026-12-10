@@ -220,7 +220,7 @@ class Request
                 if ($email->send() !== false) {
                     $this->numNotified++;
                 }
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 StaticContainer::get(LoggerInterface::class)->warning(
                     'Could not send {class} email: {exception}',
                     ['class' => get_class($email), 'exception' => $e]

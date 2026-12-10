@@ -194,6 +194,11 @@ class API extends \Piwik\Plugin\API
             throw new BadRequestException(Piwik::translate('Marketplace_FreePluginHasNoTrial'));
         }
 
+        // activating a plugin approves its pending requests, so this one would be approved unseen
+        if ($this->pluginManager->isPluginActivated($pluginInfo['name'])) {
+            throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginAlreadyActive', $pluginInfo['name']));
+        }
+
         $this->checkNotRequestedByCurrentUser($pluginInfo['name']);
 
         $this->pluginTrialService->request(
@@ -420,7 +425,7 @@ class API extends \Piwik\Plugin\API
     {
         // a feature that is off, as the Manage Requests page answers it
         if (!$this->pluginTrialService->isEnabled()) {
-            throw new NoPrivilegesException('Plugin requests are not enabled', 403);
+            throw new NoPrivilegesException(Piwik::translate('Marketplace_PluginRequestsNotEnabled'), 403);
         }
     }
 

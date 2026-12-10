@@ -457,8 +457,12 @@ class Marketplace extends \Piwik\Plugin
     {
         try {
             StaticContainer::get(PluginTrialService::class)->cancelRequest($pluginName);
-        } catch (\Exception $e) {
-            // ignore any type of error
+        } catch (\Throwable $e) {
+            // activating the plugin must still succeed
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'Could not remove the requests for plugin {plugin}: {exception}',
+                ['plugin' => $pluginName, 'exception' => $e]
+            );
         }
     }
 

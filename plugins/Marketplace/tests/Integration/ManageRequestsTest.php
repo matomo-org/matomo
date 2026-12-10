@@ -172,7 +172,7 @@ class ManageRequestsTest extends IntegrationTestCase
         // answered with 403 as a feature that is off, not 500
         $this->expectException(NoPrivilegesException::class);
         $this->expectExceptionCode(403);
-        $this->expectExceptionMessage('Plugin requests are not enabled');
+        $this->expectExceptionMessage('Marketplace_PluginRequestsNotEnabled');
 
         // called directly, as a dispatch that fails leaves its output buffer open
         StaticContainer::get(Controller::class)->manageRequests();
@@ -379,7 +379,7 @@ class ManageRequestsTest extends IntegrationTestCase
 
         $this->expectException(NoPrivilegesException::class);
         $this->expectExceptionCode(403);
-        $this->expectExceptionMessage('Plugin requests are not enabled');
+        $this->expectExceptionMessage('Marketplace_PluginRequestsNotEnabled');
 
         StaticContainer::get(Controller::class)->getPluginRequestHistory();
     }

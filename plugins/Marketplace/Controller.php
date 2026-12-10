@@ -230,7 +230,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     {
         if (!$this->getPluginTrialService()->isEnabled()) {
             // a feature that is off, as a report that is not enabled, rather than an error
-            throw new NoPrivilegesException('Plugin requests are not enabled', 403);
+            throw new NoPrivilegesException(Piwik::translate('Marketplace_PluginRequestsNotEnabled'), 403);
         }
     }
 
