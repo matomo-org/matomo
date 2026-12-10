@@ -485,7 +485,13 @@ class ScheduledReports extends \Piwik\Plugin
             // add unsubscribe links to content
             if ($htmlContent) {
                 $link = SettingsPiwik::getPiwikUrl() . 'index.php?module=ScheduledReports&action=unsubscribe&token=' . $tokens[$email];
-                $bodyContent = str_replace(ReportRenderer\Html::UNSUBSCRIBE_LINK_PLACEHOLDER, Common::sanitizeInputValue($link), $htmlContent);
+                $placeholder = ReportRenderer\Html::UNSUBSCRIBE_LINK_PLACEHOLDER;
+                $bodyContent = $htmlContent;
+                // The footer, which ends the body, holds the link
+                $position = strrpos($htmlContent, $placeholder);
+                if ($position !== false) {
+                    $bodyContent = substr_replace($htmlContent, Common::sanitizeInputValue($link), $position, strlen($placeholder));
+                }
 
                 $mail->setBodyHtml($bodyContent);
             }
