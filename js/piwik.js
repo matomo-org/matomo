@@ -2460,13 +2460,19 @@ if (typeof window.Matomo !== 'object') {
                 // Guard against installing the activity tracker more than once per Tracker instance
                 heartBeatSetUp = false,
 
+                // the HeartBeat unload plugin can't be removed, so it is added once per Tracker instance
+                heartBeatUnloadPluginAdded = false,
+
+                // heartbeat delay kept after disableHeartBeatTimer(), so closing heartbeats stay rate-limited
+                closingHeartBeatDelay = null,
+
                 // bool used to detect whether this browser window had focus at least once. So far we cannot really
                 // detect this 100% correct for an iframe so whenever Matomo is loaded inside an iframe we presume
                 // the window had focus at least once.
                 hadWindowFocusAtLeastOnce = isInsideAnIframe(),
                 timeWindowLastFocused = null,
 
-                // pv_id of the page view the last heartbeat ping was sent for
+                // pv_id of the page view the last heartbeat ping was sent for, cleared by the next page view
                 heartBeatSentForIdPageView = null,
 
                 // Timestamp of last tracker request sent to Matomo
@@ -3267,9 +3273,10 @@ if (typeof window.Matomo !== 'object') {
 
             function wasHeartBeatSentForCurrentPageView() {
                 // once the server received a heartbeat for a page view, only requests of that page view extend
-                // its time. so we send another one when the visitor leaves it, even shortly after refocusing.
-                // it is still skipped when another request was sent less than configHeartBeatDelay ago
-                return !!configIdPageView && heartBeatSentForIdPageView === configIdPageView;
+                // its time. so we send another one when the visitor leaves it, even shortly after refocusing,
+                // and also after disableHeartBeatTimer(). it is still skipped when another request was sent
+                // less than the heartbeat delay ago. without consent it would only be queued, so none is sent
+                return !!configHasConsent && !!configIdPageView && heartBeatSentForIdPageView === configIdPageView;
             }
 
             function heartBeatOnBlur() {
@@ -3302,17 +3309,21 @@ if (typeof window.Matomo !== 'object') {
                 addEventListener(windowAlias, 'blur', heartBeatOnBlur);
                 addEventListener(windowAlias, 'visibilitychange', heartBeatOnVisible);
 
+                if (heartBeatUnloadPluginAdded) {
+                    return;
+                }
+                heartBeatUnloadPluginAdded = true;
+
                 // when using multiple trackers then we need to add this event for each tracker
                 coreHeartBeatCounter++;
                 Matomo.addPlugin('HeartBeat' + coreHeartBeatCounter, {
                     unload: function () {
-                        // we can't remove the unload plugin event when disabling heart beat timer but we at least
-                        // check if it is still enabled... note: when enabling heart beat, then disabling, then
-                        // enabling then this could trigger two requests under circumstances maybe. it's edge case though
+                        // we can't remove the unload plugin event when disabling heart beat timer. it only sends a
+                        // ping while the timer is enabled, or to close a page view that already had a heartbeat,
+                        // otherwise its time would stay at the last heartbeat
 
                         // we only send the heartbeat if onunload the user spent at least 15seconds since last focus
-                        // or the configured heatbeat timer. a page view that had a heartbeat is closed even after
-                        // disableHeartBeatTimer(), otherwise its time would stay at the last heartbeat
+                        // or the configured heatbeat timer
                         if ((heartBeatSetUp && hadWindowMinimalFocusToConsiderViewed())
                             || wasHeartBeatSentForCurrentPageView()
                         ) {
@@ -4617,11 +4628,11 @@ if (typeof window.Matomo !== 'object') {
                     return false; // no tracking request was ever sent so lets not send heartbeat now
                 }
 
-                if (lastTrackerRequestTime + configHeartBeatDelay <= now) {
+                // after disableHeartBeatTimer() only closing heartbeats are sent, with the last delay
+                if (lastTrackerRequestTime + (configHeartBeatDelay || closingHeartBeatDelay) <= now) {
                     // hb=1 tells the server this ping reports the page losing focus or closing,
                     // unlike a manual ping() or the one sent when cookie consent is given
-                    // after disableHeartBeatTimer() only one closing heartbeat is sent for the page view
-                    heartBeatSentForIdPageView = heartBeatSetUp ? configIdPageView : null;
+                    heartBeatSentForIdPageView = configIdPageView;
                     trackerInstance.trackRequest('ping=1&hb=1', null, null, 'ping');
 
                     return true;
@@ -4725,6 +4736,8 @@ if (typeof window.Matomo !== 'object') {
                     heartBeatPingIfActivityAlias();
                     performanceTracked = wasPerformanceTracked;
                 }
+                // a closing heartbeat belongs to one page view only, also when its id is reused
+                heartBeatSentForIdPageView = null;
 
                 if (!configIdPageViewSetManually) {
                     configIdPageView = generateUniqueId();
@@ -7215,6 +7228,7 @@ if (typeof window.Matomo !== 'object') {
             this.enableHeartBeatTimer = function (heartBeatDelayInSeconds) {
                 heartBeatDelayInSeconds = Math.max(heartBeatDelayInSeconds || 15, 5);
                 configHeartBeatDelay = heartBeatDelayInSeconds * 1000;
+                closingHeartBeatDelay = configHeartBeatDelay;
 
                 // if a tracking request has already been sent, start the heart beat timeout
                 if (lastTrackerRequestTime !== null) {
@@ -7224,6 +7238,10 @@ if (typeof window.Matomo !== 'object') {
 
             /**
              * Disable heartbeat if it was previously activated.
+             *
+             * If the current page view already had a heartbeat, a ping is still sent when the page is hidden
+             * or closed (at most once per the last heartbeat delay) and before the next page view, so its
+             * time is not cut short. This stops at the next page view.
              */
             this.disableHeartBeatTimer = function () {
 

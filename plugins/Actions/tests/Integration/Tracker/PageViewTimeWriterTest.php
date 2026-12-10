@@ -588,6 +588,19 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(0, (int) $rows['bbbbbb']['has_heartbeat']);
     }
 
+    public function testHeartbeatRowStillAtZeroIsClosedByALaterPageview()
+    {
+        // A heartbeat in the second of its pageview measures 0s, which the reports read as not
+        // measured and fill with the gap. The row has to say the same.
+        $tracker = $this->trackPageA();
+        $this->trackPing($tracker, 0, true);
+        $this->trackPageB($tracker, 300);
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(300, (int) $rows['aaaaaa']['time_spent']);
+        $this->assertSame(1, (int) $rows['aaaaaa']['has_heartbeat']);
+    }
+
     public function testPingWithoutHeartbeatMarkerStillLetsTheNextPageviewCloseTheRow()
     {
         // tracker.ping() and the ping sent when cookie consent is given say nothing about the

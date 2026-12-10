@@ -4778,7 +4778,7 @@ if ($mysql) {
     });
 
     test("trackingHeartBeat closes a page view it already pinged for when the next page view is tracked", function () {
-        expect(23); // 20 below + 3 from the focus and blur events triggered on the window
+        expect(28); // 25 below + 3 from the focus and blur events triggered on the window
 
         var tokenBase = getHeartbeatToken();
 
@@ -4831,12 +4831,16 @@ if ($mysql) {
             tracker.trackPageView('closingSecond');
             manualTracker.setCustomData('token', 'n' + tokenBase);
             manualTracker.trackPageView('manualSecond');
-            manualTracker.setCustomData('token', 'o' + tokenBase); // its pings after this are not checked
+            // the reused page view id had its closing heartbeat, so turning the timer off ends its pings
+            manualTracker.setCustomData('token', 'o' + tokenBase);
             manualTracker.disableHeartBeatTimer();
 
+            // the page is hidden after the timer was turned off: the unload below closes this page view too.
+            // turning the timer on and off again must not add a second ping per hide
+            disableTracker.disableHeartBeatTimer();
+            disableTracker.enableHeartBeatTimer(5);
             disableTracker.disableHeartBeatTimer();
             disableTracker.setCustomData('token', 'e' + tokenBase);
-            disableTracker.trackPageView('disableSecond');
 
             // the visitor is only just back, so without the earlier heartbeat no ping would be sent on unload
             unloadTracker.setCustomData('token', 'v' + tokenBase);
@@ -4850,8 +4854,26 @@ if ($mysql) {
             tracker.setCustomData('token', 'c' + tokenBase);
             tracker.trackPageView('closingThird');
             tracker.disableHeartBeatTimer();
+            unloadTracker.setCustomData('token', 'w' + tokenBase); // its pings after this are not checked
+
+            // hidden again: the page view still had a heartbeat, so it is closed again
+            disableTracker.setCustomData('token', 'h' + tokenBase);
+            unloadTracker.hook.test._beforeUnloadHandler();
+            unloadTracker.unsetPageIsUnloading();
+
+            return Q.delay(5500);
+        }).then(function () {
+            // the visitor came back and kept reading: the next page view closes it again
             disableTracker.setCustomData('token', 'f' + tokenBase);
+            disableTracker.trackPageView('disableSecond');
+            disableTracker.setCustomData('token', 'g' + tokenBase);
             disableTracker.trackPageView('disableThird');
+            unloadTracker.trackPageView('unloadSecond'); // so it sends nothing in later tests
+
+            // the new page view never had a heartbeat, so hiding it sends nothing
+            disableTracker.setCustomData('token', 'i' + tokenBase);
+            unloadTracker.hook.test._beforeUnloadHandler();
+            unloadTracker.unsetPageIsUnloading();
 
             return Q.delay(1500);
         }).then(function () {
@@ -4884,6 +4906,7 @@ if ($mysql) {
             equal(requests.length, 2, "[manual] page view and its heartbeat on blur");
             requests = fetchTrackedRequests('n' + tokenBase, true);
             ok(requests.length === 1 && /action_name=manualSecond/.test(requests[0]), "[manual] no closing heartbeat when the page view id was set manually");
+            equal(fetchTrackedRequests('o' + tokenBase, true).length, 0, "[manual] no pings on hide after the next page view and disableHeartBeatTimer()");
 
             requests = fetchTrackedRequests('u' + tokenBase, true);
             equal(requests.length, 2, "[unload] page view and its heartbeat on blur");
@@ -4897,11 +4920,17 @@ if ($mysql) {
             equal(requests.length, 2, "[disable] page view and its heartbeat on blur");
             var disablePvId = getPvId(requests[0]);
             requests = fetchTrackedRequests('e' + tokenBase, true);
-            equal(requests.length, 2, "[disable] closing heartbeat and the next page view after disableHeartBeatTimer()");
+            equal(requests.length, 1, "[disable] closing heartbeat when the page is hidden after disableHeartBeatTimer()");
+            ok(/ping=1/.test(requests[0]) && /hb=1/.test(requests[0]) && getPvId(requests[0]) === disablePvId, "[disable] closing heartbeat on hide carries the pv_id of the page view");
+            requests = fetchTrackedRequests('h' + tokenBase, true);
+            ok(requests.length === 1 && /hb=1/.test(requests[0]) && getPvId(requests[0]) === disablePvId, "[disable] a later hide closes the page view again");
+            requests = fetchTrackedRequests('f' + tokenBase, true);
+            equal(requests.length, 2, "[disable] closing heartbeat and the next page view after the visitor came back");
             pingIndex = /ping=1/.test(requests[0]) ? 0 : 1;
             ok(/hb=1/.test(requests[pingIndex]) && getPvId(requests[pingIndex]) === disablePvId, "[disable] closing heartbeat carries the pv_id of the page view that ends");
-            requests = fetchTrackedRequests('f' + tokenBase, true);
-            equal(requests.length, 1, "[disable] nothing extra once the heartbeat timer is off");
+            requests = fetchTrackedRequests('g' + tokenBase, true);
+            equal(requests.length, 1, "[disable] nothing extra for a page view without a heartbeat");
+            equal(fetchTrackedRequests('i' + tokenBase, true).length, 0, "[disable] no ping on hide after the next page view");
 
             start();
         }).fail(function (error) {

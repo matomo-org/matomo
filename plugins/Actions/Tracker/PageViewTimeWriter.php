@@ -17,6 +17,7 @@ use Piwik\Tracker\Action;
 use Piwik\Tracker\Request;
 use Piwik\Tracker\TrackerConfig;
 use Piwik\Tracker\Visit\VisitProperties;
+use Piwik\Updater\Migration\Db as MigrationDb;
 
 /**
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
@@ -98,15 +99,20 @@ class PageViewTimeWriter
      *
      * Runs in tracking requests too, so it only uses fetchAll(), which both tracker adapters
      * implement. A missing table, e.g. before an update from Matomo 5, is reported as no column:
-     * failing here would fail every tracking request, as the cache would never be saved.
+     * failing here would fail every tracking request, as the cache would never be saved. Other
+     * errors are thrown, so a lost connection is not cached as no column.
      */
     public static function hasHeartbeatColumn(): bool
     {
         $table = Common::prefixTable(self::TABLE);
+        $db = Db::get();
         try {
-            return !empty(Db::get()->fetchAll("SHOW COLUMNS FROM `$table` LIKE 'has_heartbeat'"));
+            return !empty($db->fetchAll("SHOW COLUMNS FROM `$table` LIKE 'has_heartbeat'"));
         } catch (\Exception $e) {
-            return false;
+            if ($db->isErrNo($e, MigrationDb::ERROR_CODE_TABLE_NOT_EXISTS)) {
+                return false;
+            }
+            throw $e;
         }
     }
 
@@ -306,6 +312,8 @@ class PageViewTimeWriter
         // A row its own heartbeat has measured is left as it is: this pageview may come from
         // another tab, long after that one was closed. A hit with the row's own pv_id is the
         // exception, e.g. a site search on that page. Without a pv_id the bound null matches nothing.
+        // A row still at 0 is raised as well, e.g. when its heartbeat came in the second of its
+        // pageview: the reports read 0 as not measured and fill it with this gap anyway.
         // The lookup leaves such a row out of `changes`, so no UPDATE is sent for it. The UPDATE
         // checks it again, because in a transaction the lookup may not see a heartbeat committed
         // after the transaction's snapshot. Before core:update has added has_heartbeat, no row
@@ -314,7 +322,7 @@ class PageViewTimeWriter
         $mayRaiseSql = '';
         $mayRaiseBinds = [];
         if ($this->isHeartbeatColumnInstalled()) {
-            $mayRaiseSql = ' AND (has_heartbeat = 0 OR idpageview = ?)';
+            $mayRaiseSql = ' AND (has_heartbeat = 0 OR time_spent = 0 OR idpageview = ?)';
             $mayRaiseBinds = [$pvId];
         }
 

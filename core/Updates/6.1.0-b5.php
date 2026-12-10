@@ -17,7 +17,8 @@ use Piwik\Updates;
 
 /**
  * Adds the column that remembers a pageview's time was reported by its own heartbeat ping, so a later pageview
- * in the visit no longer raises it.
+ * in the visit no longer raises it. Only a column with a default is added, which MySQL 8.0.12+ and MariaDB do
+ * without rebuilding the table, and Matomo 6.0 code can still write to it.
  */
 class Updates_6_1_0_b5 extends Updates
 {
