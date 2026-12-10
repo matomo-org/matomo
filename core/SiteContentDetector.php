@@ -206,7 +206,7 @@ class SiteContentDetector
      * Returns false when the result came from the cache, when site data was passed in, or when no request was made
      * (no site URL, or internet features disabled).
      *
-     * @since 6.1.0
+     * @internal
      */
     public function wasSiteFetchFailed(): bool
     {

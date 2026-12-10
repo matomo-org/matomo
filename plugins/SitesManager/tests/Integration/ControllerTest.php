@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\SitesManager\tests\Integration;
 
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugins\SitesManager\API;
@@ -34,12 +35,16 @@ class ControllerTest extends IntegrationTestCase
     /** @var array */
     private $backupPost;
 
+    /** @var mixed */
+    private $backupEnableSitesAdmin;
+
     public function setUp(): void
     {
         parent::setUp();
 
         $this->backupGet = $_GET;
         $this->backupPost = $_POST;
+        $this->backupEnableSitesAdmin = Config::getInstance()->General['enable_sites_admin'];
 
         if (!Fixture::siteCreated(1)) {
             Fixture::createWebsite('2021-01-01 00:00:00');
@@ -61,6 +66,7 @@ class ControllerTest extends IntegrationTestCase
     {
         $_GET = $this->backupGet;
         $_POST = $this->backupPost;
+        Config::getInstance()->General['enable_sites_admin'] = $this->backupEnableSitesAdmin;
 
         parent::tearDown();
     }
@@ -217,6 +223,69 @@ class ControllerTest extends IntegrationTestCase
             'keepURLFragments' => '1',
             'exclusionTypeForQueryParams' => 'custom',
         ];
+    }
+
+    public function testTrackingMethodsReportAFailedSiteFetchToAnAdmin()
+    {
+        $response = $this->getTrackingMethodsForSite($this->mockDetector($siteFetchFailed = true));
+
+        self::assertTrue($response['detectionFailed']);
+        self::assertTrue($response['canEditSite']);
+    }
+
+    public function testTrackingMethodsDoNotOfferToEditTheSiteWhenSiteManagementIsDisabled()
+    {
+        Config::getInstance()->General['enable_sites_admin'] = 0;
+
+        $response = $this->getTrackingMethodsForSite($this->mockDetector($siteFetchFailed = true));
+
+        self::assertTrue($response['detectionFailed']);
+        self::assertFalse($response['canEditSite']);
+    }
+
+    public function testTrackingMethodsDoNotOfferToEditTheSiteToAViewOnlyUser()
+    {
+        FakeAccess::clearAccess($superUser = false, $idSitesAdmin = [], $idSitesView = [1], $identity = 'viewUser');
+
+        $response = $this->getTrackingMethodsForSite($this->mockDetector($siteFetchFailed = true));
+
+        self::assertTrue($response['detectionFailed']);
+        self::assertFalse($response['canEditSite']);
+    }
+
+    public function testTrackingMethodsSkipDetectionWhenAsked()
+    {
+        $_GET['skipDetection'] = '1';
+
+        $detector = $this->mockDetector($siteFetchFailed = true);
+        $detector->expects(self::never())->method('detectContent');
+
+        $response = $this->getTrackingMethodsForSite($detector);
+
+        self::assertFalse($response['detectionFailed']);
+        self::assertNotEmpty($response['trackingMethods']);
+    }
+
+    /**
+     * A detector that fetches nothing, so the tests never request a real website.
+     *
+     * @return SiteContentDetector&\PHPUnit\Framework\MockObject\MockObject
+     */
+    private function mockDetector(bool $siteFetchFailed): SiteContentDetector
+    {
+        $detector = $this->getMockBuilder(SiteContentDetector::class)
+            ->onlyMethods(['detectContent', 'wasSiteFetchFailed'])
+            ->getMock();
+        $detector->method('wasSiteFetchFailed')->willReturn($siteFetchFailed);
+
+        return $detector;
+    }
+
+    private function getTrackingMethodsForSite(SiteContentDetector $detector): array
+    {
+        $controller = new Controller($detector);
+
+        return json_decode($controller->getTrackingMethodsForSite(), true);
     }
 
     private function renderSiteWithoutDataCta(): string

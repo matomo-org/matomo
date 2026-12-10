@@ -397,7 +397,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             // The site could not be read and nothing was detected another way, so the page explains why there is no
             // tailored recommendation.
             'detectionFailed' => !$skipDetection && !$somethingDetected && $this->siteContentDetector->wasSiteFetchFailed(),
-            'canEditSite' => Piwik::isUserHasAdminAccess($this->idSite),
+            // The link opens the site's edit form, which is unavailable when site management is disabled in the config.
+            'canEditSite' => Piwik::isUserHasAdminAccess($this->idSite) && SitesManager::isSitesAdminEnabled(),
             // The standalone page gets these as template variables; the SPA gate has to fetch them.
             'ctaContent' => $this->renderSiteWithoutDataCta(),
             'afterTrackingMethodsContent' => $this->getAfterTrackingMethodsContent(),
