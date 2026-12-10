@@ -216,6 +216,91 @@ class Url
     }
 
     /**
+     * Returns true if the directory in {@link getCurrentScriptPath()} may not be the one Matomo is
+     * served from, because the raw request path is not canonical. The web server decodes and
+     * normalises the path before resolving which script to run, while {@link getCurrentScriptName()}
+     * works on the raw request URI and normalises it differently.
+     *
+     * @internal
+     */
+    public static function isCurrentScriptPathAmbiguous(): bool
+    {
+        // build the same string getCurrentScriptName() resolves the directory from
+        $url = '';
+        $proxyUriHeader = GeneralConfig::getConfigValue('proxy_uri_header');
+        if (
+            is_scalar($proxyUriHeader)
+            && (int) $proxyUriHeader === 1
+            && !empty($_SERVER['HTTP_X_FORWARDED_URI'])
+        ) {
+            $url .= (string) $_SERVER['HTTP_X_FORWARDED_URI'];
+        }
+
+        $forwardedPrefix = $url;
+
+        if (!empty($_SERVER['REQUEST_URI'])) {
+            $requestUri = (string) $_SERVER['REQUEST_URI'];
+
+            // getCurrentScriptName() collapses the '//' this join makes when the prefix ends in '/'
+            if (str_ends_with($url, '/') && str_starts_with($requestUri, '/')) {
+                $requestUri = substr($requestUri, 1);
+            }
+
+            $url .= $requestUri;
+
+            if (preg_match('~^https?://[^/]+($|/.*)~D', $url, $matches)) {
+                $url = $matches[1];
+            }
+
+            $url = explode('?', $url, 2)[0];
+
+            // PATH_INFO is decoded but stripped from the raw path by its length; a PATH_INFO at least as
+            // long as the path empties it, and getCurrentScriptName() then falls back to SCRIPT_NAME
+            $pathInfo = (string) ($_SERVER['PATH_INFO'] ?? '');
+            if ($pathInfo !== '') {
+                if (mb_strlen($pathInfo) >= mb_strlen($url)) {
+                    return false;
+                }
+
+                if (!str_ends_with($url, $pathInfo)) {
+                    return true;
+                }
+            }
+        }
+
+        // getCurrentScriptName() falls back to SCRIPT_NAME, which the server sets
+        if ($url === '') {
+            return false;
+        }
+
+        // getCurrentScriptName() prepends the '/' a prefix without one leaves out
+        if ($forwardedPrefix !== '' && !str_starts_with($url, '/')) {
+            $url = '/' . $url;
+        }
+
+        return self::isNonCanonicalPath($url);
+    }
+
+    private static function isNonCanonicalPath(string $path): bool
+    {
+        if (
+            !str_starts_with($path, '/')
+            || str_contains($path, '?')
+            || str_contains($path, '#')
+            || str_contains($path, '\\')
+            || preg_match('/%(2e|2f|5c|(?![0-9a-f]{2}))/i', $path) === 1
+        ) {
+            return true;
+        }
+
+        $segments = array_slice(explode('/', $path), 1);
+        $lastSegment = array_pop($segments);
+
+        return in_array($lastSegment, ['.', '..', '~'], true)
+            || array_intersect($segments, ['', '.', '..', '~']) !== [];
+    }
+
+    /**
      * Returns the current URL's protocol.
      *
      * @return string `'https'` or `'http'`

@@ -205,6 +205,68 @@ class UrlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('example.com', Url::getHost());
     }
 
+    public function getCurrentScriptPathAmbiguityData(): array
+    {
+        return [
+            'root' => ['/', null, false],
+            'index file' => ['/index.php?module=CoreHome', null, false],
+            'subdirectory' => ['/analytics/index.php', null, false],
+            'cron script' => ['/misc/cron/archive.php', null, false],
+            'encoded space' => ['/my%20analytics/', null, false],
+            'encoded dot in query string' => ['/index.php?url=%2e%2e%2f', null, false],
+            'encoded dot segment' => ['/foo/%2e%2e/index.php', null, true],
+            'encoded dot segment uppercase' => ['/foo/%2E%2E/index.php', null, true],
+            'encoded slash' => ['/foo/%2f', null, true],
+            'encoded backslash' => ['/%5cfoo/', null, true],
+            'invalid percent escape' => ['/x/%2/misc/crone/index.php', null, true],
+            'literal backslash' => ['/\\foo/', null, true],
+            'path info' => ['/index.php/foo', '/foo', false],
+            'path info set to the script name' => ['/index.php?module=CoreHome', '/index.php', false],
+            'encoded space in path info' => ['/index.php/a%20b', '/a b', true],
+            'dot segment in path info' => ['/analytics/index.php/a/b/../c', '/a/c', true],
+            'double slash in path info' => ['/analytics/index.php/x//y', '/x/y', true],
+            'encoded path info' => ['/index.php/a%2eb', '/a.b', true],
+            'path info longer than the path' => ['/analytics/', '/analytics/index.php', false],
+            'no request uri' => ['', '/foo', false],
+            'full url in request uri' => ['https://example.org/analytics/index.php', null, false],
+            'relative path' => ['index.php', null, true],
+            'empty segment before parent segment' => ['/x//../index.php', null, true],
+            'parent segment' => ['/x/y/../../index.php', null, true],
+            'trailing parent segment' => ['/x/..', null, true],
+            'current segment' => ['/x/./index.php', null, true],
+            'tilde segment' => ['/bar/~/index.php', null, true],
+            'hash' => ['/foo/bar#/../index.php', null, true],
+            'forwarded uri prefix' => ['/index.php', null, false, '/analytics'],
+            'non-canonical forwarded uri prefix' => ['/index.php', null, true, '/x/%2e%2e'],
+            'forwarded uri prefix ignored without proxy_uri_header' => ['/index.php', null, false, '/x/%2e%2e', 0],
+            'forwarded uri prefix with trailing slash' => ['/index.php', null, false, '/matomo/'],
+            'forwarded uri prefix without leading slash' => ['/index.php', null, false, 'matomo'],
+            'forwarded uri prefix with query string' => ['/index.php', null, false, '/matomo/index.php?x=1'],
+            'forwarded uri prefix with path info' => ['/index.php/foo', '/foo', false, '/analytics'],
+            'path info reaching into forwarded uri prefix' => ['/', '/x', true, '/analytics'],
+            'forwarded uri prefix before full url' => ['https://example.org/index.php', null, true, '/analytics'],
+        ];
+    }
+
+    /**
+     * @dataProvider getCurrentScriptPathAmbiguityData
+     */
+    public function testIsCurrentScriptPathAmbiguous(
+        string $requestUri,
+        ?string $pathInfo,
+        bool $expected,
+        ?string $forwardedUri = null,
+        int $proxyUriHeader = 1
+    ): void {
+        Config::getInstance()->General['proxy_uri_header'] = $proxyUriHeader;
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
+        $_SERVER['REQUEST_URI'] = $requestUri;
+        $_SERVER['PATH_INFO'] = $pathInfo;
+        $_SERVER['HTTP_X_FORWARDED_URI'] = $forwardedUri;
+
+        $this->assertSame($expected, Url::isCurrentScriptPathAmbiguous());
+    }
+
     /**
      * @dataProvider getProtocol
      */

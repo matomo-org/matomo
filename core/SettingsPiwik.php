@@ -213,6 +213,7 @@ class SettingsPiwik
                 && Url::isValidHost($host)
                 && !Url::isLocalHost($host)
                 && $isProxyHostValid
+                && !Url::isCurrentScriptPathAmbiguous()
             ) {
                 self::overwritePiwikUrl($currentUrl);
             }
