@@ -19,14 +19,14 @@ use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
-use Piwik\Updates\Updates_6_1_0_b3;
+use Piwik\Updates\Updates_6_1_0_rc2;
 
-require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
+require_once __DIR__ . '/../../../../core/Updates/6.1.0-rc2.php';
 
 /**
  * @group Updates
  */
-class Updates610b3Test extends IntegrationTestCase
+class Updates610rc2Test extends IntegrationTestCase
 {
     public function setUp(): void
     {
@@ -188,7 +188,7 @@ class Updates610b3Test extends IntegrationTestCase
 
     private function runUpdate(): void
     {
-        $update = new Updates_6_1_0_b3(StaticContainer::get(MigrationFactory::class));
+        $update = new Updates_6_1_0_rc2(StaticContainer::get(MigrationFactory::class));
         $update->doUpdate(new Updater());
     }
 }
