@@ -49,7 +49,7 @@ import ManageRequestsSuperUser, {
   PendingPluginRequest,
   PluginRequestDecision,
 } from './ManageRequestsSuperUser.vue';
-import { translateStub } from '../testCoreHomeMock';
+import { ApiResponseError, translateStub } from '../testCoreHomeMock';
 import { IPluginShopVariation } from '../types';
 
 function makePending(overrides: Partial<PendingPluginRequest> = {}): PendingPluginRequest {
@@ -634,6 +634,27 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
       expect(wrapper.find('.manageRequestsSuperUser__installAllFree').attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('removes the row when another superuser already decided it', async () => {
+      ajaxPost.mockRejectedValue(new ApiResponseError('Marketplace_PluginRequestAlreadyDecided'));
+      const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(row(wrapper, 'Funnels').exists()).toBe(false);
+      expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
+    });
+
+    it('keeps the row for another try when the decline fails otherwise', async () => {
+      ajaxPost.mockRejectedValue(new ApiResponseError('General_ErrorRequest'));
+      const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(row(wrapper, 'Funnels').exists()).toBe(true);
     });
 
     it('reports one user when one request was declined', async () => {

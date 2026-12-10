@@ -111,6 +111,7 @@
                       type="button"
                       class="manageRequestsSuperUser__toggle"
                       :aria-expanded="isExpanded(plugin) ? 'true' : 'false'"
+                      :aria-controls="isExpanded(plugin) ? requesterPanelId(plugin) : undefined"
                       :aria-label="translate('Marketplace_ShowPluginRequesters', plugin.displayName)"
                       @click="toggleRequesters(plugin)"
                     >
@@ -206,6 +207,7 @@
               </tr>
               <tr
                 v-if="isExpanded(plugin) || isClosing(plugin)"
+                :id="requesterPanelId(plugin)"
                 class="manageRequestsSuperUser__requesterPanel"
                 :data-plugin="plugin.pluginName"
               >
@@ -368,6 +370,7 @@
 import { ComponentPublicInstance, defineComponent, PropType } from 'vue';
 import {
   AjaxHelper,
+  ApiResponseError,
   Alert,
   Matomo,
   MatomoUrl,
@@ -794,6 +797,11 @@ export default defineComponent({
         return;
       }
 
+      // opened in another tab or window, so this page stays as it is
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
       this.isInstalling = true;
     },
     onTrialClick(event: MouseEvent, isBusy: boolean) {
@@ -823,6 +831,9 @@ export default defineComponent({
       })}`;
     },
     decisionLabel,
+    requesterPanelId(plugin: PendingPluginRequest): string {
+      return `manageRequestsSuperUserRequesters-${plugin.pluginName}`;
+    },
     removePending(pluginName: string) {
       this.pending = this.pending.filter((plugin) => plugin.pluginName !== pluginName);
       this.expandedPlugins = this.expandedPlugins.filter((name) => name !== pluginName);
@@ -903,8 +914,14 @@ export default defineComponent({
 
         // not awaited, so the actions are enabled again without waiting for the history; AjaxHelper shows its errors
         this.refreshHistory().catch(() => undefined);
-      }).catch(() => {
-        // AjaxHelper already shows the error, and the row stays for another try
+      }).catch((error: unknown) => {
+        // AjaxHelper already shows the error. The row stays for another try, unless another superuser decided it
+        if (error instanceof ApiResponseError
+          && error.message === translate('Marketplace_PluginRequestAlreadyDecided')
+        ) {
+          this.removePending(plugin.pluginName);
+          this.refreshHistory().catch(() => undefined);
+        }
       }).finally(() => {
         this.busyPlugins = this.busyPlugins.filter((name) => name !== plugin.pluginName);
       });

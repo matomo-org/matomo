@@ -319,6 +319,7 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_MessageToRequestersPlaceholder';
         $translationKeys[] = 'Marketplace_DeclineRequest';
         $translationKeys[] = 'Marketplace_RequestDeclinedOne';
+        $translationKeys[] = 'Marketplace_PluginRequestAlreadyDecided';
         $translationKeys[] = 'Marketplace_RequestDeclinedMany';
         $translationKeys[] = 'CorePluginsAdmin_History';
         $translationKeys[] = 'General_Action';

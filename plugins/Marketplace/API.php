@@ -10,7 +10,6 @@
 namespace Piwik\Plugins\Marketplace;
 
 use Exception;
-use Piwik\Exception\NoPrivilegesException;
 use Piwik\Exception\ThingNotFoundException;
 use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
@@ -180,7 +179,7 @@ class API extends \Piwik\Plugin\API
     public function requestTrial(string $pluginName, string $message = ''): bool
     {
         Piwik::checkUserIsNotAnonymous();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
             throw new BadRequestException('Cannot request trial as a super user');
@@ -221,7 +220,7 @@ class API extends \Piwik\Plugin\API
     public function requestInstall(string $pluginName, string $message = ''): bool
     {
         Piwik::checkUserIsNotAnonymous();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
             throw new BadRequestException(Piwik::translate('Marketplace_SuperUserCannotRequestInstall'));
@@ -271,7 +270,7 @@ class API extends \Piwik\Plugin\API
     public function declinePluginRequest(string $pluginName, string $note = ''): int
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         $note = $this->checkNote($note);
         $this->checkHasPendingRequests($pluginName);
@@ -291,7 +290,7 @@ class API extends \Piwik\Plugin\API
     public function getMyPluginRequests(): array
     {
         Piwik::checkUserIsNotAnonymous();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         $requests = $this->requestHistory->getRequestsOfLogin(Piwik::getCurrentUserLogin());
         // a user requests few plugins, and the cached lists expire, or are not kept at all in development mode
@@ -325,7 +324,7 @@ class API extends \Piwik\Plugin\API
     public function getPendingPluginRequests(): array
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         $plugins = [];
         foreach ($this->requestHistory->getPendingRequests() as $request) {
@@ -388,7 +387,7 @@ class API extends \Piwik\Plugin\API
     public function getPluginRequestHistory(): array
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->pluginTrialService->checkIsEnabled();
 
         $decisions = $this->requestHistory->getDecisions();
         $displayNames = $this->getDisplayNames(array_column($decisions, 'plugin_name'));
@@ -421,14 +420,6 @@ class API extends \Piwik\Plugin\API
     /**
      * Requests are also off when plugin_trial_request_expiration_in_days = -1, which stores none
      */
-    private function checkPluginRequestsActive(): void
-    {
-        // a feature that is off, as the Manage Requests page answers it
-        if (!$this->pluginTrialService->isEnabled()) {
-            throw new NoPrivilegesException(Piwik::translate('Marketplace_PluginRequestsNotEnabled'), 403);
-        }
-    }
-
     private function checkValidPluginName(string $pluginName): void
     {
         if (!$this->pluginManager->isValidPluginName($pluginName)) {

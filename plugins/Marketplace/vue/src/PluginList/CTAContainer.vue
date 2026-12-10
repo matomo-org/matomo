@@ -163,7 +163,7 @@
   </template>
 
   <template v-else-if="arePluginRequestsActive">
-    <!-- not a plugin without a licence, which the Super User is shown as such: an ended trial is still installed -->
+    <!-- not a plugin without a licence, which the superuser is shown as such: an ended trial is still installed -->
     <CTAStatus
       v-if="plugin.isInstalled && !plugin.isMissingLicense"
       tone="success"

@@ -347,6 +347,17 @@ class RequestHistory
     }
 
     /**
+     * Returns whether any user has ever requested the plugin
+     */
+    public function hasAnyRequest(string $pluginName): bool
+    {
+        return false !== Db::get()->fetchOne(
+            'SELECT 1 FROM ' . $this->getTable() . ' WHERE plugin_name = ? LIMIT 1',
+            [$pluginName]
+        );
+    }
+
+    /**
      * Returns whether the login has ever requested the plugin, or null while the 6.0.0-b6 update has not yet created
      * the table.
      */

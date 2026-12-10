@@ -718,6 +718,7 @@ class ServiceTest extends IntegrationTestCase
         $this->setSessionEnabled(true);
         $this->requestAs('alice', 'PremiumPlugin');
         $this->requestAs('alice', 'PremiumPlugin2');
+        $this->requestAs('bob', 'PremiumPlugin');
         (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
         (new Service())->decide('PremiumPlugin2', RequestHistory::DECISION_APPROVED);
         $this->activatePlugins('PremiumPlugin2');
@@ -733,6 +734,9 @@ class ServiceTest extends IntegrationTestCase
 
         self::assertFalse(Option::get('Marketplace.PluginRequestDecisionsSeen.alice'));
         self::assertFalse(Option::get('Marketplace.PluginRequestDecisionsDismissed.alice'));
+        // alice's request is kept anonymised, bob's as it was
+        self::assertSame(['bob', null], array_column((new RequestHistory())->getRequests('PremiumPlugin'), 'login'));
+        self::assertCount(2, (new RequestHistory())->getDecisions());
     }
 
     public function testOnlyTheRequesterIsToldOfADecision()

@@ -170,7 +170,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function manageRequests(): string
     {
         Piwik::checkUserIsNotAnonymous();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
             return $this->renderManageRequests('@Marketplace/manageRequestsSuperUser', [
@@ -221,17 +221,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function getPluginRequestHistory(): string
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
 
         return json_encode($this->getFormattedPluginRequestHistory());
-    }
-
-    private function checkPluginRequestsActive(): void
-    {
-        if (!$this->getPluginTrialService()->isEnabled()) {
-            // a feature that is off, as a report that is not enabled, rather than an error
-            throw new NoPrivilegesException(Piwik::translate('Marketplace_PluginRequestsNotEnabled'), 403);
-        }
     }
 
     /**
@@ -801,7 +793,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function installRequestedPlugins(): void
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
         $this->dieIfPluginsAdminIsDisabled();
 
         $pluginName = Request::fromRequest()->getStringParameter('pluginName', '');

@@ -38,14 +38,7 @@ class Updates_6_1_0_rc2 extends Updates
 
         return array_merge(
             [
-                // the defaults make every request stored so far a pending trial request without a note
-                $this->migration->db->addColumns('plugin_trial_request', [
-                    'request_type' => "VARCHAR(10) NOT NULL DEFAULT 'trial'",
-                    'message' => 'TEXT NULL',
-                    'iddecision' => 'INTEGER UNSIGNED NULL',
-                    'display_name' => 'VARCHAR(255) NULL',
-                ]),
-                $this->migration->db->addIndex('plugin_trial_request', ['iddecision', 'plugin_name'], 'index_iddecision_plugin_name'),
+                // created first, so a decision made before the columns exist finds them missing rather than the table
                 $this->migration->db->createTable('plugin_request_decision', [
                     'iddecision' => 'INTEGER UNSIGNED NOT NULL AUTO_INCREMENT',
                     'plugin_name' => 'VARCHAR(60) NOT NULL',
@@ -56,6 +49,14 @@ class Updates_6_1_0_rc2 extends Updates
                     'ts_decided' => 'DATETIME NOT NULL',
                 ], ['iddecision']),
                 $this->migration->db->addIndex('plugin_request_decision', ['ts_decided'], 'index_ts_decided'),
+                // the defaults make every request stored so far a pending trial request without a note
+                $this->migration->db->addColumns('plugin_trial_request', [
+                    'request_type' => "VARCHAR(10) NOT NULL DEFAULT 'trial'",
+                    'message' => 'TEXT NULL',
+                    'iddecision' => 'INTEGER UNSIGNED NULL',
+                    'display_name' => 'VARCHAR(255) NULL',
+                ]),
+                $this->migration->db->addIndex('plugin_trial_request', ['iddecision', 'plugin_name'], 'index_iddecision_plugin_name'),
             ],
             $this->getFulfilledRequestMigrations($decidedAt),
             $this->getDecisionNoticeBaselineMigrations($decidedAt)
