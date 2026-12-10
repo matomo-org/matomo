@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\ScheduledReports\tests;
 
+use PHPMailer\PHPMailer\PHPMailer;
 use Piwik\Plugins\ScheduledReports\API;
 use Piwik\Plugins\ScheduledReports\ScheduledReports;
 use Piwik\Plugins\ScheduledReports\SubscriptionModel;
@@ -23,6 +24,11 @@ use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
  */
 class SubscriptionModelTest extends IntegrationTestCase
 {
+    /**
+     * @var array<int, array{to: string[], body: string}>
+     */
+    private $sentMails = [];
+
     public function testUpdateReportSubscriptions()
     {
         $model = new SubscriptionModel();
@@ -98,6 +104,43 @@ class SubscriptionModelTest extends IntegrationTestCase
         ];
     }
 
+    public function getReportFormats()
+    {
+        return [['html'], ['pdf']];
+    }
+
+    /**
+     * @dataProvider getReportFormats
+     */
+    public function testSendReportAddsEachRecipientsUnsubscribeLink($reportFormat)
+    {
+        Fixture::loadAllTranslations();
+
+        if (!Fixture::siteCreated(1)) {
+            Fixture::createWebsite('2012-01-01 00:00:00');
+        }
+
+        Fixture::createSuperUser(false);
+
+        FakeAccess::$identity  = 'superUserLogin';
+        FakeAccess::$superUser = true;
+
+        $reportId = $this->createAndSendReport(true, ['test@matomo.org'], $reportFormat);
+
+        $subscriptions = (new SubscriptionModel())->getReportSubscriptions($reportId);
+        $tokens = array_column($subscriptions, 'token', 'email');
+
+        $this->assertCount(2, $this->sentMails);
+
+        foreach ($this->sentMails as $mail) {
+            $this->assertCount(1, $mail['to']);
+
+            $link = 'index.php?module=ScheduledReports&amp;action=unsubscribe&amp;token=' . $tokens[$mail['to'][0]];
+            $this->assertSame(1, substr_count($mail['body'], $link));
+            $this->assertSame(1, substr_count($mail['body'], 'action=unsubscribe'));
+        }
+    }
+
     private function assertSubscriptionEmails($subscriptions, $emails)
     {
         $this->assertEquals(count($subscriptions), count($emails));
@@ -107,10 +150,9 @@ class SubscriptionModelTest extends IntegrationTestCase
         }
     }
 
-    private function createAndSendReport($emailMe = true, $additionalEmails = [])
+    private function createAndSendReport($emailMe = true, $additionalEmails = [], $reportFormat = 'pdf')
     {
         $reportType   = 'email';
-        $reportFormat = 'pdf';
         $reports      = array('VisitsSummary_get', 'UserCountry_getCountry');
         $parameters   = [
             ScheduledReports::DISPLAY_FORMAT_PARAMETER => ScheduledReports::DISPLAY_FORMAT_TABLES_ONLY,
@@ -135,6 +177,14 @@ class SubscriptionModelTest extends IntegrationTestCase
     {
         return array(
             'Piwik\Access' => new FakeAccess(),
+            'observers.global' => \Piwik\DI::add([
+                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail) {
+                    $this->sentMails[] = [
+                        'to' => array_column($mail->getToAddresses(), 0),
+                        'body' => $mail->Body,
+                    ];
+                })],
+            ]),
         );
     }
 }
