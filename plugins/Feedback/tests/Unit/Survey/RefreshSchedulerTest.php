@@ -77,6 +77,7 @@ class RefreshSchedulerTest extends TestCase
     public function tearDown(): void
     {
         Date::$now = null;
+        unset($GLOBALS['CONFIG_INI_PATH_RESOLVER'], $_SERVER['HTTP_HOST']);
 
         parent::tearDown();
     }
@@ -109,6 +110,33 @@ class RefreshSchedulerTest extends TestCase
         $this->assertStringEndsWith(' feedback:refresh-survey-campaigns > /dev/null 2>&1 &', $this->scheduler->commands[0]);
         $this->assertStringNotContainsString('sleep', $this->scheduler->commands[0]);
         $this->assertSame(0, $this->refreshes);
+    }
+
+    public function testAnInstallWithAPerHostnameConfigPassesItsHostnameToTheSpawnedRefresh(): void
+    {
+        $GLOBALS['CONFIG_INI_PATH_RESOLVER'] = function () {
+            return PIWIK_USER_PATH . '/config/analytics.example.com.config.ini.php';
+        };
+        $_SERVER['HTTP_HOST'] = 'analytics.example.com';
+
+        $this->scheduler->check();
+
+        $this->assertStringContainsString(
+            " --matomo-domain='analytics.example.com' feedback:refresh-survey-campaigns ",
+            $this->scheduler->commands[0]
+        );
+    }
+
+    public function testAnInstallWithTheDefaultConfigPassesNoHostname(): void
+    {
+        $GLOBALS['CONFIG_INI_PATH_RESOLVER'] = function () {
+            return PIWIK_USER_PATH . '/config/config.ini.php';
+        };
+        $_SERVER['HTTP_HOST'] = 'analytics.example.com';
+
+        $this->scheduler->check();
+
+        $this->assertStringNotContainsString('--matomo-domain', $this->scheduler->commands[0]);
     }
 
     public function testAMissingListIsRefreshedOnlyInTheOwnHour(): void
@@ -146,6 +174,16 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame(2, $this->spawnedRefreshes);
     }
 
+    public function testASecondRunInTheOwnHourDoesNotRefreshAgain(): void
+    {
+        $this->scheduler->check();
+
+        Date::$now = self::FIVE_AM + 30 * 60;
+        $this->scheduler->check();
+
+        $this->assertCount(1, $this->scheduler->commands);
+    }
+
     public function testAnInstallationThatCannotSpawnRefreshesInTheScheduledRunOfItsHour(): void
     {
         $this->scheduler->spawnable = false;
@@ -174,6 +212,25 @@ class RefreshSchedulerTest extends TestCase
         $this->scheduler->check();
         $this->assertSame(1, $this->refreshes);
         $this->assertCount(1, $this->scheduler->commands);
+    }
+
+    public function testAfterACatchUpTheNextOwnHourRefreshesInTheBackgroundAgain(): void
+    {
+        $this->scheduler->check();
+
+        // nothing drove the scheduler at 05:00 on the second day, so 06:10 catches up
+        Date::$now = self::FIVE_AM + self::DAY + self::HOUR + 10 * 60;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->refreshes);
+
+        // the third day's own hour comes less than 23 hours after the catch-up
+        for ($day = 2; $day <= 4; $day++) {
+            Date::$now = self::FIVE_AM + $day * self::DAY;
+            $this->scheduler->check();
+        }
+
+        $this->assertSame(4, $this->spawnedRefreshes);
+        $this->assertSame(1, $this->refreshes);
     }
 
     public function testASpawnedRefreshThatNeverCompletedIsCaughtUpInTheScheduledRun(): void

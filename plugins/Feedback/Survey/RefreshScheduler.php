@@ -32,12 +32,6 @@ use Piwik\Option;
 class RefreshScheduler
 {
     /**
-     * An hour short of a day, so that the run in the chosen hour finds yesterday's list due even
-     * when it ran a little earlier in the hour than yesterday's.
-     */
-    public const REFRESH_AFTER_SECONDS = 23 * 3600;
-
-    /**
      * When the chosen hour's refresh did not happen, because nothing drove the scheduler in that
      * hour or the spawned process did not complete, the next run after this refreshes itself, so
      * the list does not go stale.
@@ -63,21 +57,17 @@ class RefreshScheduler
     }
 
     /**
-     * Called every hour. In this installation's hour, once the list is due, starts the refresh in
-     * the background, or refreshes in this run where nothing can be started. A refresh that did
-     * not happen in that hour is made in this run once the list is overdue.
+     * Called every hour. In this installation's hour, unless the list was already refreshed in
+     * that hour, starts the refresh in the background, or refreshes in this run where nothing can
+     * be started. A refresh that did not happen in that hour is made in this run once the list is
+     * overdue.
      */
     public function check(): void
     {
         $now = Date::getNowTimestamp();
         $refreshedAt = $this->store->getRefreshedAt();
-        $age = null === $refreshedAt ? null : $now - $refreshedAt;
 
-        if (null !== $age && $age < self::REFRESH_AFTER_SECONDS) {
-            return;
-        }
-
-        if (null !== $age && $age >= self::CATCH_UP_AFTER_SECONDS) {
+        if (null !== $refreshedAt && $now - $refreshedAt >= self::CATCH_UP_AFTER_SECONDS) {
             // refreshed here rather than spawned again: a spawned one may be what did not complete
             $this->refresher->refresh();
 
@@ -85,6 +75,13 @@ class RefreshScheduler
         }
 
         if ((int) gmdate('G', $now) !== $this->getRefreshHour()) {
+            return;
+        }
+
+        // due by the start of the hour, not by age: after a catch-up later in the day, an age
+        // threshold would skip the next own hour and every refresh would become a catch-up
+        $hourStart = $now - $now % 3600;
+        if (null !== $refreshedAt && $refreshedAt >= $hourStart) {
             return;
         }
 
