@@ -73,8 +73,15 @@ TestingEnvironment.prototype.save = function () {
         copy[key] = this[key];
     }
 
-    fs.writeFileSync(testingEnvironmentOverridePath, JSON.stringify(copy));
+    writeOverrideFile(JSON.stringify(copy));
 };
+
+// write then rename, so a PHP request never reads a truncated file and drops the overrides
+function writeOverrideFile(content) {
+    var tmpPath = testingEnvironmentOverridePath + '.tmp';
+    fs.writeFileSync(tmpPath, content);
+    fs.renameSync(tmpPath, testingEnvironmentOverridePath);
+}
 
 TestingEnvironment.prototype.callApi = function (method, params) {
     params.module = "API";
@@ -294,7 +301,7 @@ TestingEnvironment.prototype.teardownFixture = function (fixtureClass, done) {
 };
 
 TestingEnvironment.prototype.deleteAndSave = function () {
-    fs.writeFileSync(testingEnvironmentOverridePath, "{}");
+    writeOverrideFile("{}");
     this.reload();
 };
 
