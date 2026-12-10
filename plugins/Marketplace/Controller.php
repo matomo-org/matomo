@@ -273,7 +273,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $requests;
         }
 
-        // until the 6.1.0-rc2 update the history cannot be read with its decisions: a pending request is in the plugin's
+        // until the 6.2.0-b1 update the history cannot be read with its decisions: a pending request is in the plugin's
         // option, and an earlier one only in the history's plugin names, as a trial, the only type there was. Neither records a
         // decision, so until the update runs a request that was already decided is shown as pending
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {

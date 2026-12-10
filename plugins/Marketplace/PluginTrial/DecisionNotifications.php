@@ -26,7 +26,7 @@ final class DecisionNotifications
 {
     private const SEEN_OPTION_NAME = 'Marketplace.PluginRequestDecisionsSeen.%s';
     private const DISMISSED_OPTION_NAME = 'Marketplace.PluginRequestDecisionsDismissed.%s';
-    // also written by the 6.1.0-rc2 update
+    // also written by the 6.2.0-b1 update
     private const BASELINE_OPTION_NAME = 'Marketplace.PluginRequestDecisionsBaseline';
     public const APPROVED_ID_PREFIX = 'Marketplace_PluginRequestsApproved_';
     public const DECLINED_ID_PREFIX = 'Marketplace_PluginRequestDeclined_';
@@ -258,7 +258,7 @@ final class DecisionNotifications
     }
 
     /**
-     * The newest decision when the 6.1.0-rc2 update ran, so a requester is not told of the approvals it recorded for
+     * The newest decision when the 6.2.0-b1 update ran, so a requester is not told of the approvals it recorded for
      * every request made before it. A new install stores it when decisions are first looked for.
      */
     private static function getBaseline(): ?int

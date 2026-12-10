@@ -69,7 +69,7 @@ class RequestHistory
             throw new BadRequestException(Piwik::translate('Marketplace_PluginRequestNeedsUpdate'));
         }
 
-        // until the 6.1.0-rc2 update adds the columns, a request is stored as every request was before
+        // until the 6.2.0-b1 update adds the columns, a request is stored as every request was before
         return $this->write(
             'INSERT INTO ' . $this->getTable() . ' (plugin_name, login, ts_requested) VALUES (?, ?, ?)',
             [$pluginName, $login, $requestedAt]
@@ -82,7 +82,7 @@ class RequestHistory
      *
      * @param string $decision one of the DECISION_* constants
      * @param string|null $decidedBy the deciding super user, or null for a decision Matomo made itself
-     * @return Decision|null null when no request was pending or the 6.1.0-rc2 update has not yet run
+     * @return Decision|null null when no request was pending or the 6.2.0-b1 update has not yet run
      */
     public function addDecision(string $pluginName, string $decision, ?string $decidedBy, ?string $note, int $decisionTime): ?Decision
     {
@@ -370,7 +370,7 @@ class RequestHistory
 
     /**
      * Returns the names of the plugins the login has ever requested, or null while the 6.0.0-b6 update has not yet
-     * created the table. Unlike getRequestsOfLogin(), this can be read before the 6.1.0-rc2 update.
+     * created the table. Unlike getRequestsOfLogin(), this can be read before the 6.2.0-b1 update.
      *
      * @return string[]|null
      */
@@ -384,7 +384,7 @@ class RequestHistory
     }
 
     /**
-     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.1.0-rc2 update has run
+     * Returns whether any of the plugin's requests has not been decided yet, false until the 6.2.0-b1 update has run
      */
     public function hasPendingRequests(string $pluginName): bool
     {
@@ -413,7 +413,7 @@ class RequestHistory
         try {
             $this->write('UPDATE ' . $this->getTable() . ' SET login = NULL, message = NULL WHERE login = ?', [$login]);
         } catch (\Exception $e) {
-            // the 6.1.0-rc2 update adds message, and a user can be deleted before it runs
+            // the 6.2.0-b1 update adds message, and a user can be deleted before it runs
             if (!Db::get()->isErrNo($e, Migration\Db::ERROR_CODE_UNKNOWN_COLUMN)) {
                 throw $e;
             }
@@ -506,7 +506,7 @@ class RequestHistory
     }
 
     /**
-     * Reads nothing until the 6.1.0-rc2 update has added the decisions
+     * Reads nothing until the 6.2.0-b1 update has added the decisions
      *
      * @param list<mixed> $bind
      * @return list<array<string, mixed>>

@@ -1080,7 +1080,7 @@ class ServiceTest extends IntegrationTestCase
     {
         $this->setSessionEnabled(true);
         $this->requestAs('alice', 'PremiumPlugin');
-        // like the approvals the 6.1.0-rc2 update records for every earlier request
+        // like the approvals the 6.2.0-b1 update records for every earlier request
         (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_APPROVED);
 
         $this->switchTo('alice');
