@@ -11,7 +11,7 @@ namespace Piwik\Plugins\CoreAdminHome\Commands;
 
 use Piwik\Application\Kernel\GlobalSettingsProvider;
 use Piwik\Concurrency\Lock;
-use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
@@ -102,7 +102,7 @@ Usage examples:
         }
 
         // each rotation saves the whole config, so two runs at once could overwrite each other's new keys
-        $lock = new Lock(StaticContainer::get(LockBackend::class), 'CoreAdminHome.rotateEncryptionKeys');
+        $lock = StaticContainer::get(LockFactory::class)->create('CoreAdminHome.rotateEncryptionKeys');
         if (!$dryRun && !$lock->acquireLock('', self::LOCK_TTL_IN_SECONDS)) {
             $this->getOutput()->writeln(
                 '<error>Another encryption key rotation is running. If an earlier run was interrupted, try again in an hour.</error>'

@@ -12,6 +12,8 @@ namespace Piwik\Tests\Integration\Concurrency;
 use Piwik\Common;
 use Piwik\Concurrency\Lock;
 use Piwik\Concurrency\LockBackend\MySqlLockBackend;
+use Piwik\Concurrency\LockFactory;
+use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -46,6 +48,15 @@ class LockTest extends IntegrationTestCase
         new Lock(new MySqlLockBackend(), 'aLongStringWithOver38CharactersIsNotSupported');
     }
 
+    public function testLockFactoryFromTheContainerCreatesLocksInTheConfiguredBackend()
+    {
+        $lock = StaticContainer::get(LockFactory::class)->create('TestLock');
+
+        $this->assertTrue($lock->acquireLock(0));
+        $this->assertFalse($this->lock->acquireLock(0));
+        $this->assertNotEmpty((new MySqlLockBackend())->get('TestLock0'));
+    }
+
     public function testAcquireLockShouldLockInCaseItIsNotLockedYet()
     {
         $this->assertTrue($this->lock->acquireLock(0));
@@ -55,6 +66,49 @@ class LockTest extends IntegrationTestCase
 
         $this->assertTrue($this->lock->acquireLock(0));
         $this->assertFalse($this->lock->acquireLock(0));
+    }
+
+    public function testFailedAcquireLockForAnotherIdLosesTheCurrentLock()
+    {
+        $other = $this->createLock(new MySqlLockBackend());
+        $this->assertTrue($this->lock->acquireLock('a'));
+        $this->assertTrue($other->acquireLock('b'));
+
+        $this->assertFalse($this->lock->acquireLock('b'));
+        $this->assertFalse($this->lock->isLocked());
+
+        $this->lock->unlock();
+        $this->assertFalse($other->acquireLock('a'));
+    }
+
+    public function testAcquireLockWithoutTtlKeepsTheLockUntilUnlock()
+    {
+        $this->assertTrue($this->lock->acquireLock('a', 0));
+
+        $this->assertGreaterThan(time() + 365 * 86400, (int) $this->getLockExpirationTime());
+    }
+
+    public function testIsLockedShouldBeFalseOnceAnotherProcessTookTheExpiredKey()
+    {
+        $this->assertTrue($this->lock->acquireLock('a'));
+        $this->expireAllLocks();
+
+        $other = $this->createLock(new MySqlLockBackend());
+        $this->assertTrue($other->acquireLock('a'));
+
+        $this->assertFalse($this->lock->isLocked());
+        $this->assertFalse($this->lock->extendLock(60));
+        $this->assertTrue($other->isLocked());
+    }
+
+    public function testExtendLockShouldRenewAnExpiredLockNobodyTook()
+    {
+        $this->assertTrue($this->lock->acquireLock('a'));
+        $this->expireAllLocks();
+        $this->assertFalse($this->lock->isLocked());
+
+        $this->assertTrue($this->lock->extendLock(60));
+        $this->assertTrue($this->lock->isLocked());
     }
 
     public function testAcquireLockShouldBeAbleToLockMany()
@@ -194,6 +248,11 @@ class LockTest extends IntegrationTestCase
     private function createLock($mysql)
     {
         return new Lock($mysql, 'TestLock');
+    }
+
+    private function expireAllLocks()
+    {
+        Db::query("UPDATE `" . Common::prefixTable('locks') . "` SET expiry_time = UNIX_TIMESTAMP() - 10");
     }
 
     private function getLockExpirationTime()
