@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Ghi nhận các chỉ số về hiệu suất tổng hợp báo cáo."
+    }
+}

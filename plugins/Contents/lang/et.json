@@ -1,8 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "Sisu näitamine",
+        "ContentInteraction": "Sisuga suhtlus",
+        "ContentInteractionSegmentHelp": "Sisuga suhtluse tüüp, näiteks \"click\" või \"submit\".",
+        "ContentInteractions": "Sisuga suhtlused",
         "ContentName": "Sisu nimi",
+        "ContentNameReportDocumentation": "See aruanne näitab sinu külastajate vaadatud ja suhtluse saanud sisu nimesid.",
+        "ContentNameSegmentHelp": "Sisuploki nimi, näiteks \"Müügireklaam\"",
+        "ContentNames": "Sisu nimed",
         "ContentPiece": "Sisu tükk",
+        "ContentPieceReportDocumentation": "See aruanne näitab sisu tükke, mida sinu külastajad vaatasid ja millega nad suhtlesid.",
+        "ContentPieceSegmentHelp": "Tegelik sisu, näiteks \"ad.jpg\" või \"Minu tekstreklaam\"",
+        "ContentPieces": "Sisu tükid",
+        "ContentTarget": "Sisu sihtkoht",
+        "ContentTargetSegmentHelp": "Näiteks sihtlehe URL: \"http://landingpage.example.com\"",
+        "ContentTargets": "Sisu sihtkohad",
         "Contents": "Sisud",
-        "InteractionRate": "Koostoime mõju"
+        "ContentsSubcategoryHelp1": "Sisu jälgimine aitab määrata kindlate sisuosade populaarsust sinu veebilehe või rakenduse mis tahes lehel. See jaotis esitab sinu veebilehe eri sisuosade näitamiste ja nendega suhtlemiste arvu.",
+        "ContentsSubcategoryHelp2": "Loe lisateavet sisu jälgimise juhendist.",
+        "Impressions": "Näitamised",
+        "ImpressionsMetricDocumentation": "Kordade arv, mil lehel kuvati sisuplokki, näiteks bännerit või reklaami.",
+        "InteractionRate": "Koostoime mõju",
+        "InteractionRateMetricDocumentation": "Sisu näitamiste ja suhtluste suhe.",
+        "InteractionsMetricDocumentation": "Kordade arv, mil sisuplokiga suheldi (näiteks klõpsati bänneril või reklaamil).",
+        "PluginDescription": "Lehe sisu ja bännerite jälgimine võimaldab mõõta iga sinu lehtedel oleva sisuosa (reklaambänner, pilt või muu üksus) tulemuslikkust (vaatamised, klõpsud, CTR)."
     }
 }

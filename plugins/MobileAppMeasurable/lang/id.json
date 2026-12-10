@@ -2,6 +2,7 @@
     "MobileAppMeasurable": {
         "MobileApp": "Aplikasi Seluler",
         "MobileAppDescription": "Aplikasi seluler untuk iOS, Android, atau sistem operasi seluler lainnya.",
+        "MobileAppLongDescription": "Lacak aktivitas pengguna di dalam aplikasi native iOS dan Android. Data yang dikumpulkan dapat mencakup tampilan layar, peristiwa dalam aplikasi, detail perangkat, dan sesi pengguna. Terukur ini dirancang untuk aplikasi yang menggunakan SDK seluler Matomo.",
         "MobileApps": "Aplikasi Seluler"
     }
 }

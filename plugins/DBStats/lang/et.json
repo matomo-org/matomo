@@ -10,6 +10,7 @@
         "MetricDataByYear": "Mõõttabelid aasta järgi",
         "MetricTables": "Mõõttabelid",
         "OtherTables": "Muud tabelid",
+        "PluginDescription": "Pakub üksikasjalikke aruandeid MySQL-i andmebaasi kasutamise kohta. Saadaval superkasutajatele jaotises Diagnostika.",
         "ReportDataByYear": "Raporti tabelid aasta järgi",
         "ReportTables": "Raporti tabelid",
         "RowCount": "Ridade arv",

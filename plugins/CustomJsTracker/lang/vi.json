@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Chúng tôi khuyến nghị cấp quyền ghi cho %1$s bằng lệnh: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Tệp trình theo dõi JavaScript Matomo %s không có quyền ghi, nghĩa là các tiện ích khác không thể mở rộng trình theo dõi JavaScript. Trong tương lai, ngay cả một số tính năng cốt lõi cũng có thể không hoạt động như mong đợi.",
+        "DiagnosticPiwikJsWritable": "Trình theo dõi JavaScript có quyền ghi (%s)",
+        "PluginDescription": "Cho phép bất kỳ tiện ích nào mở rộng tệp theo dõi JavaScript Matomo (matomo.js) và thêm chức năng mới cùng khả năng đo lường trang web."
+    }
+}

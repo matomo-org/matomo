@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "真人訪問已跳出（只瀏覽一頁就離開網站）",
         "SparklineHumanVisits": "真人訪問數",
         "WidgetGraphAIAgents": "AI 代理隨時間變化",
-        "WidgetOverviewAIAgents": "AI 代理總覽"
+        "WidgetOverviewAIAgents": "AI 代理總覽",
+        "ColumnAIAgentUniqueVisitorsEstimated": "不重複 AI 代理訪客數（估計）",
+        "ColumnAIAgentUsersEstimated": "AI 代理使用者（估計）",
+        "ColumnHumanUniqueVisitorsEstimated": "不重複真人訪客數（估計）",
+        "ColumnHumanUsersEstimated": "真人使用者（估計）"
     }
 }

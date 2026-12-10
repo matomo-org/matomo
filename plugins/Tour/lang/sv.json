@@ -2,6 +2,8 @@
     "Tour": {
         "AddAnnotation": "Lägg till en anteckning",
         "AddAnotherWebsite": "Lägg till en webbplats",
+        "AddRecommendedGoals": "Lägg till rekommenderade mål",
+        "AddRecommendedGoalsDescription": "Granska målrekommendationerna för webbplatsen och skapa de mål som passar.",
         "AddReport": "Lägg till en schemalagd rapport",
         "AddSegment": "Lägg till segment",
         "BecomeMatomoExpert": "Bli en Matomo-expert",

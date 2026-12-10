@@ -1,8 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "ظهور المحتوى",
+        "ContentInteraction": "تفاعل مع المحتوى",
+        "ContentInteractionSegmentHelp": "نوع التفاعل مع المحتوى. على سبيل المثال \"click\" أو \"submit\".",
+        "ContentInteractions": "التفاعلات مع المحتوى",
+        "ContentName": "اسم المحتوى",
+        "ContentNameReportDocumentation": "يعرض هذا التقرير أسماء المحتوى الذي شاهده زوارك وتفاعلوا معه.",
+        "ContentNameSegmentHelp": "اسم كتلة المحتوى، على سبيل المثال \"إعلان تخفيضات\"",
+        "ContentNames": "أسماء المحتوى",
         "ContentPiece": "جزء من المحتوى",
+        "ContentPieceReportDocumentation": "يعرض هذا التقرير أجزاء المحتوى التي شاهدها زوارك وتفاعلوا معها.",
+        "ContentPieceSegmentHelp": "المحتوى الفعلي. على سبيل المثال \"ad.jpg\" أو \"إعلاني النصي\"",
+        "ContentPieces": "أجزاء المحتوى",
+        "ContentTarget": "وجهة المحتوى",
+        "ContentTargetSegmentHelp": "على سبيل المثال عنوان URL لصفحة مقصودة: \"http://landingpage.example.com\"",
+        "ContentTargets": "وجهات المحتوى",
         "Contents": "عنوان المحتوى",
+        "ContentsSubcategoryHelp1": "يساعدك تتبع المحتوى على تحديد مدى شعبية أجزاء معينة من المحتوى في أي صفحة من موقعك أو تطبيقك. يعرض هذا القسم عدد مرات الظهور والتفاعلات التي تتلقاها أجزاء المحتوى المختلفة على موقعك.",
+        "ContentsSubcategoryHelp2": "تعرّف على المزيد في دليل تتبع المحتوى.",
         "Impressions": "طباعة",
-        "InteractionRate": "نسبة المشاركة"
+        "ImpressionsMetricDocumentation": "عدد مرات عرض كتلة محتوى، مثل لافتة أو إعلان، على صفحة.",
+        "InteractionRate": "نسبة المشاركة",
+        "InteractionRateMetricDocumentation": "نسبة مرات ظهور المحتوى إلى التفاعلات.",
+        "InteractionsMetricDocumentation": "عدد مرات التفاعل مع كتلة محتوى (مثل 'النقر' على لافتة أو إعلان).",
+        "PluginDescription": "يتيح لك تتبع المحتوى واللافتات قياس أداء أي عنصر محتوى على صفحاتك (المشاهدات والنقرات ومعدل النقر إلى الظهور)، مثل لافتة إعلانية أو صورة أو أي عنصر آخر."
     }
 }

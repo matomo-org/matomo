@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "hemen çıkan insan ziyaretleri (bir sayfadan sonra siteden ayrılan)",
         "SparklineHumanVisits": "insan ziyaretleri",
         "WidgetGraphAIAgents": "Zamana göre yapay zekâ aracıları",
-        "WidgetOverviewAIAgents": "Yapay zekâ aracıları özeti"
+        "WidgetOverviewAIAgents": "Yapay zekâ aracıları özeti",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Tekil yapay zekâ aracısı ziyaretçileri (tahmini)",
+        "ColumnAIAgentUsersEstimated": "Yapay zekâ aracısı kullanıcıları (tahmini)",
+        "ColumnHumanUniqueVisitorsEstimated": "Tekil insan ziyaretçiler (tahmini)",
+        "ColumnHumanUsersEstimated": "İnsan kullanıcılar (tahmini)"
     }
 }

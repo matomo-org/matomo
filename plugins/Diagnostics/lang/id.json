@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Semua direktori pribadi tidak dapat diakses dari internet.",
+        "ArchivingFailuresCheck": "Arsip yang Gagal",
+        "ArchivingFailuresComment": "%1$s arsip tidak dapat diproses dan sedang menunggu untuk dicoba ulang, dan %2$s arsip dihentikan setelah mencapai jumlah percobaan maksimum. Laporan untuk arsip yang dihentikan, dan untuk jangka waktu yang memuatnya, tidak diperbarui hingga arsip tersebut dicoba ulang. Kegagalan tertua terjadi pada %3$s. Gunakan perintah konsol %4$s untuk melihat kesalahan dan mencobanya ulang.",
         "BrowserAndAutoArchivingEnabledComment": "Sepertinya peramban dan pengarsipan otomatis diaktifkan. Pengarsipan otomatis terakhir dimulai pada %3$s yang lalu. Jika %1$spengarsipan otomatis%2$s diaktifkan, Anda harus menonaktifkan pengarsipan peramban di \"Pengaturan Umum\".",
         "BrowserAndAutoArchivingEnabledLabel": "Peramban dan Pengarsipan otomatis diaktifkan",
         "BrowserTriggeredArchivingEnabled": "Untuk kinerja Matomo yang optimal dan cepat, sangat disarankan untuk menyiapkan crontab untuk mengarsipkan laporan Anda secara otomatis dan untuk menonaktifkan pemicu peramban di pengaturan Matomo. %1$sPelajari lebih lanjut.%2$s",
@@ -12,12 +14,16 @@
         "CronArchivingLastRunCheck": "Penyelesaian Pengarsipan Terakhir yang Berhasil",
         "CronArchivingRanSuccessfullyXAgo": "Proses pengarsipan berhasil diselesaikan %1$s lalu.",
         "CronArchivingRunDetails": "Harap periksa apakah Anda telah menyiapkan crontab yang memanggil perintah konsol %1$s, dan Anda telah mengatur %2$s untuk menerima kesalahan melalui surel jika pengarsipan gagal. Anda juga dapat mencoba menjalankan perintah konsol untuk mengarsipkan laporan Anda secara manual: %3$s. %4$sPelajari lebih lanjut.%5$s",
+        "DatabaseCollationCharset": "Kolasi asali untuk pengodean karakter yang Anda konfigurasi adalah: <code>%1$s</code>",
+        "DatabaseCollationConnection": "Kolasi koneksi yang saat ini Anda gunakan adalah: <code>%1$s</code>",
+        "DatabaseCollationNotConfigured": "Koneksi basis data Anda dikonfigurasi tanpa kolasi eksplisit. Mohon perbarui <code>[database] collation = ''</code> di berkas \"config/config.ini.php\" dengan kolasi yang akan digunakan, agar semua fitur basis data berfungsi sebagaimana mestinya.",
         "DatabaseReaderConnection": "Koneksi Pembaca Basis Data",
         "DatabaseUtf8Requirement": "Fitur ini diperlukan untuk dapat menyimpan karakter UTF8 4 byte. Tanpa utf8mb4, %1$s digunakan sebagai pengganti karakter khusus, emotikon (emoji), karakter Asia yang kurang umum, berbagai simbol sejarah atau matematika. Untuk informasi terperinci, Anda dapat melihatnya di %2$sFAQ%3$s.",
         "DatabaseUtf8mb4CharsetAvailableButNotUsed": "Basis data Anda mendukung pengodean karakter utf8mb4, tetapi tabel basis data Anda belum dikonversi. Anda dapat melakukannya dengan menjalankan perintah %1$s atau mengaktifkan konversi otomatis di Pengaturan Umum.",
         "EnableRequiredDirectoriesDiagnostic": "Pemeriksaan ini dilewati karena dinonaktifkan di dalam pengaturan. Untuk mengaktifkannya, centang set [General] enable_required_directories_diagnostic = 1 dalam berkas \"config/config.ini.php\".",
         "HideUnchanged": "Jika Anda hanya ingin melihat nilai yang sudah diubah, Anda dapat %1$smenyembunyikan semua nilai yang tidak berubah%2$s.",
         "HtaccessWarningNginx": "Untuk memastikan bahwa berkas sensitif tidak dapat diakses secara langsung, disarankan untuk mengkonfigurasi server web Anda untuk membatasi akses ke direktori tertentu. Untuk informasi lebih lanjut, silakan lihat %1$s konfigurasi server nginx resmi %2$s",
+        "MariaDbNotConfigured": "Versi basis data Anda menunjukkan bahwa Anda mungkin menggunakan server MariaDb. Jika demikian, mohon pastikan untuk mengatur <code>[database] schema = Mariadb</code> di berkas \"config/config.ini.php\" agar semua fitur basis data berfungsi sebagaimana mestinya.",
         "MysqlMaxPacketSize": "Ukuran Paket Maksimum",
         "MysqlMaxPacketSizeWarning": "Disarankan untuk mengonfigurasi '%1$smax_allowed_packet%2$s' minimal ke %3$s di basis data MySQL Anda. Saat ini disetel ke %4$s.",
         "MysqlTemporaryTablesWarning": "Izin MySQL CREATE TEMPORARY TABLES diperlukan agar Matomo berfungsi dengan baik.",
@@ -26,12 +32,15 @@
         "PHPFPMWarningApache": "PHP FPM akan mengabaikan aturan .htaccess untuk berkas .php. Untuk memastikan bahwa berkas sensitif tidak dapat diakses secara langsung, disarankan untuk mengecualikan direktori tertentu agar tidak ditangani oleh PHP FPM dengan menambahkan baris %1$s ke bagian %2$s di konfigurasi host virtual apache Anda tepat di atas baris %3$s.",
         "PHPFPMWarningGeneric": "PHP FPM mungkin mengabaikan aturan .htaccess untuk berkas .php. Untuk memastikan bahwa berkas sensitif tidak dapat diakses secara langsung, disarankan untuk mengkonfigurasi server web Anda untuk mengecualikan direktori /config agar tidak ditangani oleh PHP FPM.",
         "PHPFPMWarningNginx": "PHP FPM akan mengabaikan aturan .htaccess untuk berkas .php. Untuk memastikan bahwa berkas sensitif tidak dapat diakses secara langsung, disarankan untuk mengecualikan direktori tertentu agar tidak ditangani oleh PHP FPM. Untuk informasi lebih lanjut silakan lihat %1$s konfigurasi server nginx resmi %2$s",
+        "PrivateDirectoryCantCheckUrl": "Pemeriksaan URL %1$s gagal: %2$s",
         "PrivateDirectoryInternetDisabled": "Kami tidak dapat memeriksa apakah URL berikut dapat diakses karena fitur internet dinonaktifkan di Matomo.",
         "PrivateDirectoryIsAccessible": "Kami menemukan bahwa URL di atas dapat diakses melalui peramban, tetapi seharusnya TIDAK seperti itu. Mengizinkan mereka untuk diakses dapat menimbulkan potensi risiko keamanan karena isinya dapat memberikan informasi tentang server dan pengguna Anda. Harap batasi akses tersebut.",
         "PrivateDirectoryManualCheck": "Silakan buka URL secara manual di peramban untuk melihat apakah Anda dapat mengaksesnya. Jika bisa, Anda mungkin perlu mengubah konfigurasi server Anda karena berkas/direktori ini tidak boleh diakses melalui peramban dari Internet atau Intranet.",
         "RecommendedPrivateDirectories": "Direktori Pribadi yang Direkomendasikan",
         "RequiredPrivateDirectories": "Direktori Pribadi yang Diperlukan",
         "Sections": "Bagian",
+        "SessionStorageFormat": "Format Penyimpanan Sesi",
+        "SessionStorageFormatWarning": "Sesi disimpan sebagai %1$s karena session.serialize_handler tidak dapat diatur ke php_serialize, sehingga perubahan yang dibuat oleh dua permintaan pada waktu yang sama dapat hilang. Atur ke php_serialize di php.ini Anda.",
         "UrlsAccessibleViaBrowser": "Kami menemukan bahwa URL di atas dapat diakses melalui peramban, tetapi sebaiknya tidak. Jika memungkinkan, harap batasi akses tersebut."
     }
 }

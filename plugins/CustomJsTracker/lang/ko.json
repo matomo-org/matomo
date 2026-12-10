@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "다음 명령을 실행하여 %1$s에 쓰기 권한을 부여하는 것이 좋습니다: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Matomo JavaScript 추적기 파일 %s에 쓸 수 없으므로 다른 플러그인이 JavaScript 추적기를 확장할 수 없습니다. 향후 일부 핵심 기능도 예상대로 작동하지 않을 수 있습니다.",
+        "DiagnosticPiwikJsWritable": "쓰기 가능한 JavaScript 추적기(%s)",
+        "PluginDescription": "모든 플러그인이 Matomo JavaScript 추적 파일(matomo.js)을 확장하여 새로운 기능과 웹사이트 측정 기능을 추가할 수 있도록 합니다."
+    }
+}

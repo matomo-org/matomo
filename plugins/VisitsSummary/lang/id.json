@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "Rata-rata waktu generasi",
         "AverageVisitDuration": "rata-rata durasi kunjungan",
+        "ColumnNbUniqVisitorsEstimated": "Pengunjung unik (perkiraan)",
+        "ColumnNbUsersEstimated": "Pengguna (perkiraan)",
         "GenerateQueries": "%s kueri dijalankan",
         "GenerateTime": "%s detik untuk menghasilkan halaman",
         "MaxNbActions": "aksi maksimal dalam satu kunjungan",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "tautan luar unik",
         "NbUniquePageviewsDescription": "tampilan halaman unik",
         "NbUniqueVisitors": "pengunjung unik",
+        "NbUniqueVisitorsEstimated": "pengunjung unik (perkiraan)",
         "NbUsersDescription": "pengguna",
+        "NbUsersEstimatedDescription": "pengguna (perkiraan)",
         "NbVisitsBounced": "kunjungan telah terpental (meninggalkan situs web setelah satu halaman)",
         "NbVisitsDescription": "kunjungan",
         "PluginDescription": "Melaporkan metrik analitik umum: kunjungan, pengunjung unik, jumlah tindakan, rasio pantulan, dll.",

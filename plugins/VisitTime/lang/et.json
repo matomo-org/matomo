@@ -1,9 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Lokaalne aeg: tund (külastuse algus)",
+        "ColumnLocalMinute": "Lokaalne aeg: minut (külastuse algus)",
         "ColumnLocalTime": "Lokaalne aeg",
+        "ColumnServerHour": "Serveri aeg: tund",
+        "ColumnSiteHour": "Veebilehe aeg: tund",
+        "ColumnUTCMinute": "Aeg UTC järgi: minut",
+        "ColumnVisitEndSiteHour": "Veebilehe aeg: tund (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCDate": "Aeg UTC järgi: kuupäev (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCDayOfMonth": "Aeg UTC järgi: kuu päev (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCDayOfWeek": "Aeg UTC järgi: nädalapäev (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCDayOfYear": "Aeg UTC järgi: aasta päev (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCMinute": "Aeg UTC järgi: minut (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCMonth": "Aeg UTC järgi: kuu (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCQuarter": "Aeg UTC järgi: kvartal (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCSecond": "Aeg UTC järgi: sekund (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCWeekOfYear": "Aeg UTC järgi: aasta nädal (viimase tegevuse aeg)",
+        "ColumnVisitEndUTCYear": "Aeg UTC järgi: aasta (viimase tegevuse aeg)",
+        "ColumnVisitStartSiteHour": "Veebilehe aeg: tund (külastuse algus)",
+        "ColumnVisitStartUTCMinute": "Aeg UTC järgi: minut (külastuse algus)",
         "DayOfWeek": "Nädalapäev",
         "LocalTime": "Külastused kohaliku kellaaja järgi",
+        "PluginDescription": "Esitab sinu veebilehte või rakendust vaatavate külastajate kohaliku aja ja serveri aja.",
+        "SiteTime": "Külastused tundide kaupa veebilehe ajavööndis",
         "SubmenuTimes": "Külastusajad",
-        "VisitsByDayOfWeek": "Külastused nädalapäeva järgi"
+        "TimesSubcategoryHelp": "Jaotis „Külastusajad“ näitab, millal inimesed sinu veebilehte külastavad. Populaarsed kohalikud kellaajad aitavad kohandada veebilehte külastajate elurütmiga. Populaarseimad serveriajad näitavad tehnilist nõudlust.",
+        "VisitsByDayOfWeek": "Külastused nädalapäeva järgi",
+        "WidgetByDayOfWeekDocumentation": "See graafik näitab sinu veebilehe külastuste arvu igal nädalapäeval.",
+        "WidgetLocalTimeDocumentation": "See graafik näitab, mis kell oli külastuste ajal %1$s külastajate ajavööndites %2$s.",
+        "WidgetSiteTimeDocumentation": "See graafik näitab, mis kell oli külastuste ajal %1$s veebilehe ajavööndis %2$s."
     }
 }

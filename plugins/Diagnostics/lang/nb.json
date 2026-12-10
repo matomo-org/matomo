@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Ingen private mapper kan nås fra Internett.",
+        "ArchivingFailuresCheck": "Mislykkede arkiveringer",
+        "ArchivingFailuresComment": "%1$s arkiver kunne ikke behandles og venter på nytt forsøk, og %2$s arkiver ble gitt opp etter at maksimalt antall forsøk var nådd. Rapporter for arkiver som er gitt opp, og for periodene som inneholder dem, oppdateres ikke før de forsøkes på nytt. Den eldste feilen skjedde %3$s. Bruk konsollkommandoen %4$s for å se feilene og forsøke på nytt.",
         "BrowserAndAutoArchivingEnabledComment": "Det ser ut til at både nettleser- og auto-arkivering er påskrudd. Auto-arkivering startet sist for %3$s siden. Hvis %1$sAuto-arkivering%2$s er påskrudd, bør du skru av nettleser-arkivering i «Generelle innstillinger».",
         "BrowserAndAutoArchivingEnabledLabel": "Nettleser- og auto-arkivering påskrudd",
         "BrowserTriggeredArchivingEnabled": "For optimal og rask Matomo-ytelse anbefales det sterkt å sette opp en crontab for å arkivere rapportene dine automatisk, og for å skru av nettleseren-utløsing i Matomo-innstillingene. %1$sLær mer.%2$s",

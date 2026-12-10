@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Os insights mostram apenas o segmento selecionado. Os segmentos comparados são ignorados.",
         "ControlComparedToDescription": "Aumento comparado com",
         "ControlFilterByDescription": "Mostrar todos, apenas movedores, apenas novos ou apenas desaparecidos",
         "DatePeriodCombinationNotSupported": "Não é possível gerar insights para esta combinação de período e data.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Nenhuma linha corresponde ao critério",
         "OverviewWidgetTitle": "Visão Geral Insights",
         "PluginDescription": "Fornece Insights sobre o seu tráfego. Insights estão disponíveis como widgets do painel de controle e também como um novo ícone nos relatórios, permitindo que você veja as tendências mais importantes em seus dados.",
+        "SelectedComparisonIgnored": "Os insights não podem utilizar a comparação selecionada no seletor de data; por isso, eles realizam a comparação com %s.",
         "TitleConsideredInsightsChanges": "As linhas aumentaram ou diminuíram em pelo menos %1$s visitas (%2$s%% de %3$s total de visitas).",
         "TitleConsideredInsightsGrowth": "As seguintes linhas têm um crescimento de pelo menos %1$s%% comparado com %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Considerados móveis apenas se cresceram mais de %1$s%% visitas ou encolheu menos de %2$s%% visitas, novas entradas apenas se elas aumentaram mais de %3$s%% visitas (%4$s), e desaparecer linhas se encolheram menos de %5$s%% visitas (%6$s).",

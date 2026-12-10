@@ -1,16 +1,25 @@
 {
     "VisitorInterest": {
-        "BetweenXYMinutes": "%1$s-%2$s min.",
-        "BetweenXYSeconds": "%1$s-%2$ss",
+        "BetweenXYMinutes": "%1$s–%2$s min",
+        "BetweenXYSeconds": "%1$s–%2$ss",
         "ColumnPagesPerVisit": "Lapas apmeklējumā",
+        "ColumnPercentageVisitsDocumentation": "Visu apmeklējumu procentuālā daļa, kuros apmeklētājiem līdz šim kopā bijis šāds apmeklējumu skaits.",
         "ColumnVisitDuration": "Apmeklējuma ilgums",
+        "Engagement": "Iesaiste",
         "NPages": "%s lapas",
         "OnePage": "1 lapa",
+        "PluginDescription": "Apmeklētāju interese: skatīto lapu skaits, vietnē pavadītais laiks, dienas kopš pēdējā apmeklējuma un vairāk.",
         "VisitNum": "Apmeklējuma numurs",
+        "VisitsByDaysSinceLast": "Apmeklējumi pēc dienu skaita kopš pēdējā apmeklējuma",
         "VisitsPerDuration": "Apmeklējumi pēc apmeklējuma ilguma",
         "VisitsPerNbOfPages": "Apmeklējumi pēc lapu skaita",
-        "WidgetLengths": "Apmeklējumu garums",
+        "WidgetLengths": "Apmeklējumu ilgums",
+        "WidgetLengthsDocumentation": "Apmeklējumu skaits ar noteiktu kopējo ilgumu. Sākotnēji ziņojums tiek rādīts kā tagu mākonis, kurā biežāk sastopamie ilgumi ir lielākā fontā.",
         "WidgetPages": "Lapas apmeklējumā",
-        "visitsByVisitCount": "Apmeklējumu pēc apmeklējuma numura"
+        "WidgetPagesDocumentation": "Apmeklējumu skaits ar noteiktu lapu skatījumu skaitu. Sākotnēji ziņojums tiek rādīts kā tagu mākonis, kurā biežāk sastopamie lapu skaiti ir lielākā fontā.",
+        "WidgetVisitsByDaysSinceLast": "Apmeklējumi pēc dienu skaita kopš pēdējā apmeklējuma",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Apmeklējumu skaits no atkārtotiem apmeklētājiem, kuru pēdējais apmeklējums bija pirms noteikta dienu skaita.",
+        "WidgetVisitsByNumDocumentation": "Apmeklētāju skaits, kuri sasniedz N-to apmeklējumu. Proti, to apmeklētāju kopskaits, kuri jūsu vietni apmeklē noteiktu reižu skaitu vai vairāk.",
+        "visitsByVisitCount": "Apmeklējumi pēc apmeklējuma numura"
     }
 }

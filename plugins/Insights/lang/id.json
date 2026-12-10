@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Wawasan hanya menampilkan segmen yang dipilih. Segmen pembanding diabaikan.",
         "ControlComparedToDescription": "Pertumbuhan dibandingkan dengan",
         "ControlFilterByDescription": "Tampilkan semua, hanya penggerak, hanya yang baru, atau hanya yang lenyap",
         "DatePeriodCombinationNotSupported": "Tidak mungkin menghasilkan wawasan untuk kombinasi tanggal dan periode ini.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Tidak ada baris yang sesuai dengan kriteria",
         "OverviewWidgetTitle": "Ikhtisar Wawasan",
         "PluginDescription": "Memberikan Wawasan tentang lalu lintas Anda. Wawasan tersedia sebagai widget dasbor serta ikon baru dalam laporan, memungkinkan Anda untuk melihat tren terpenting dalam data Anda.",
+        "SelectedComparisonIgnored": "Wawasan tidak dapat menggunakan perbandingan yang dipilih di pemilih tanggal, sehingga wawasan membandingkan dengan %s sebagai gantinya.",
         "TitleConsideredInsightsChanges": "Baris bertambah atau berkurang setidaknya %1$s kunjungan (%2$s%% dari %3$s total kunjungan).",
         "TitleConsideredInsightsGrowth": "Baris berikut ini memiliki pertumbuhan setidaknya %1$s%% dibandingkan dengan %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Dianggap penggerak hanya jika mereka tumbuh lebih dari %1$s%% kunjungan atau menyusut kurang dari %2$s%% kunjungan, entri baru hanya jika meningkat lebih dari %3$s%% kunjungan (%4$s) , dan menghapus baris jika menyusut kurang dari %5$s%% kunjungan (%6$s).",

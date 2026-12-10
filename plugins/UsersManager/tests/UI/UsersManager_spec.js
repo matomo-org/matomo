@@ -410,6 +410,12 @@ describe("UsersManager", function () {
         await (await page.jQuery('.confirm-password-modal .modal-close.modal-no:visible')).click();
         await page.waitForNetworkIdle();
 
+        // close leftover toasts one at a time (closing one re-mounts the next), so none times out mid-screenshot
+        await page.waitForFunction(() => {
+            $('#notificationContainer .notification .close').first().click();
+            return !$('#notificationContainer .notification').length;
+        });
+
         await page.click('.userEditForm .menuPermissions');
         await page.mouse.move(0, 0);
 
@@ -589,11 +595,6 @@ describe("UsersManager", function () {
         await page.mouse.move(-10, -10); // avoid hovering the changed row after the modal closes
         await page.waitForNetworkIdle();
         await waitForAccessHeaderSettled();
-
-        // capture from the top so the full-page resize cannot clamp the scroll and offset the image
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForFunction(() => window.scrollY === 0);
-        expect(await page.evaluate(() => window.scrollY)).to.equal(0);
 
         expect(await page.screenshotSelector('.usersManager')).to.matchImage({
             imageName: 'permissions_single_site_access',

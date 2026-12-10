@@ -1,1 +1,27 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "חשיפה לתוכן",
+        "ContentInteraction": "אינטראקציה עם תוכן",
+        "ContentInteractionSegmentHelp": "סוג האינטראקציה עם התוכן. למשל \"click\" או \"submit\".",
+        "ContentInteractions": "אינטראקציות עם תוכן",
+        "ContentName": "שם התוכן",
+        "ContentNameReportDocumentation": "דוח זה מציג את שמות התכנים שהמבקרים שלכם צפו בהם וקיימו איתם אינטראקציה.",
+        "ContentNameSegmentHelp": "שם של בלוק תוכן, למשל \"מודעת מבצע\"",
+        "ContentNames": "שמות התכנים",
+        "ContentPiece": "פריט תוכן",
+        "ContentPieceReportDocumentation": "דוח זה מציג את פריטי התוכן שהמבקרים שלכם צפו בהם וקיימו איתם אינטראקציה.",
+        "ContentPieceSegmentHelp": "התוכן עצמו. למשל \"ad.jpg\" או \"מודעת הטקסט שלי\"",
+        "ContentPieces": "פריטי תוכן",
+        "ContentTarget": "יעד התוכן",
+        "ContentTargetSegmentHelp": "למשל כתובת URL של דף נחיתה: \"http://landingpage.example.com\"",
+        "ContentTargets": "יעדי התוכן",
+        "Contents": "תכנים",
+        "ContentsSubcategoryHelp1": "מעקב אחר תוכן עוזר לקבוע את מידת הפופולריות של פריטי תוכן מסוימים בכל עמוד באתר או ביישום שלכם. חלק זה מדווח על מספר החשיפות והאינטראקציות שפריטי התוכן השונים באתר מקבלים.",
+        "ContentsSubcategoryHelp2": "מידע נוסף במדריך למעקב אחר תוכן.",
+        "Impressions": "חשיפות",
+        "ImpressionsMetricDocumentation": "מספר הפעמים שבהן בלוק תוכן, כגון באנר או מודעה, הוצג בעמוד.",
+        "InteractionRate": "שיעור אינטראקציה",
+        "InteractionsMetricDocumentation": "מספר הפעמים שבהן התקיימה אינטראקציה עם בלוק תוכן (למשל, 'לחיצה' על באנר או מודעה).",
+        "PluginDescription": "מעקב אחר תוכן ובאנרים מאפשר למדוד את הביצועים (צפיות, לחיצות ושיעור לחיצה) של כל פריט תוכן בעמודים שלכם (מודעת באנר, תמונה או כל פריט אחר)."
+    }
+}

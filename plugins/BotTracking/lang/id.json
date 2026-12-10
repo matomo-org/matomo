@@ -105,6 +105,17 @@
         "TopPageUrlsLast30MinutesDocumentation": "Menampilkan URL halaman yang diminta oleh bot obrolan AI selama 30 menit terakhir, diurutkan berdasarkan jumlah permintaan bot.",
         "TopPageUrlsLast30MinutesTitle": "URL Halaman Teratas - 30 Menit Terakhir",
         "TopPageUrlsLast8HoursDocumentation": "Menampilkan URL halaman yang diminta oleh bot obrolan AI selama 8 jam terakhir, diurutkan berdasarkan jumlah permintaan bot.",
-        "TopPageUrlsLast8HoursTitle": "URL Halaman Teratas - 8 Jam Terakhir"
+        "TopPageUrlsLast8HoursTitle": "URL Halaman Teratas - 8 Jam Terakhir",
+        "AIChatbotsAIFavouredPagesDocumentation": "Menampilkan halaman yang sering diminta oleh chatbot AI tetapi lebih jarang dikunjungi oleh manusia. Berguna untuk menemukan konten yang ditampilkan atau dirujuk oleh sistem AI tetapi belum banyak menarik keterlibatan langsung dari manusia.",
+        "AIChatbotsLast30MinutesDocumentation": "Menampilkan permintaan chatbot AI yang tercatat selama 30 menit terakhir, dikelompokkan per chatbot.",
+        "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
+        "AIChatbotTrafficRatioValue": "%1$s×",
+        "ColumnAIChatbotTrafficRatio": "Rasio lalu lintas chatbot AI",
+        "ColumnAIChatbotTrafficRatioDocumentation": "Rasio permintaan chatbot AI terhadap tampilan halaman yang dilakukan oleh manusia, secara langsung atau melalui agen AI. Nilai 2,0× berarti terdapat dua kali lebih banyak permintaan chatbot AI dibandingkan tampilan halaman.",
+        "NoDataHttpTrackingApiInstructions1": "HTTP Tracking API memungkinkan Anda melacak permintaan chatbot AI langsung di Matomo saat Anda memerlukan integrasi khusus. Kirim permintaan chatbot AI yang terdeteksi ke Matomo dengan parameter pelacakan bot yang diperlukan.",
+        "NoDataHttpTrackingApiInstructions2": "Identifikasi permintaan chatbot AI di aplikasi atau server Anda.",
+        "NoDataHttpTrackingApiInstructions3": "Kirim permintaan tersebut ke Matomo menggunakan HTTP Tracking API dengan ID situs Matomo Anda dan parameter pelacakan bot yang diperlukan.",
+        "NoDataHttpTrackingApiInstructions4": "Setelah dikonfigurasi dan terjadi aktivitas chatbot AI, pastikan aktivitas tersebut muncul di laporan Chatbot AI.",
+        "NoDataLinkApiReference": "Referensi API: %1$sReferensi HTTP Tracking API%2$s"
     }
 }

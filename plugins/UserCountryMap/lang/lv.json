@@ -1,6 +1,28 @@
 {
     "UserCountryMap": {
         "AndNOthers": "u.c. %s",
+        "Cities": "Pilsētas",
+        "Countries": "Valstis",
+        "DaysAgo": "pirms %s dienām",
+        "GoalConversions": "%s mērķu reklāmguvumi",
+        "HoursAgo": "pirms %s stundām",
+        "MinutesAgo": "pirms %s minūtēm",
+        "NoVisit": "Nav apmeklējumu",
+        "NoVisitsInfo": "Apmeklējumi netiek rādīti, jo nevienam apmeklējumam šajā periodā nav pareizas ģeolokācijas informācijas (ģeogrāfiskā platuma un garuma).",
+        "NoVisitsInfo2": "Novērsiet šo problēmu, izmantojot GeoIP ģeolokācijas pakalpojumu sniedzēju ar GeoIP pilsētu datubāzi. Lai gan tas ir maz ticams, dažām IP adresēm joprojām var nebūt iespējams noteikt ģeogrāfisko atrašanās vietu.",
+        "None": "Nav",
+        "PluginDescription": "Nodrošina logrīkus \"Apmeklētāju karte\" un \"Reāllaika karte\". Nepieciešams spraudnis \"UserCountry\".",
+        "RealTimeMap": "Reāllaika karte",
+        "RealTimeMapHelp": "Rāda vietnes apmeklētāju atrašanās vietas pēdējās 30 minūtēs un mirgo, kad ierodas jauni apmeklētāji. Nesenie apmeklējumi tiek rādīti kā lieli oranži burbuļi, bet senāki — kā mazāki pelēki burbuļi. Karte tiek atjaunināta ik pēc piecām sekundēm.",
+        "Regions": "Reģioni",
+        "Searches": "%s meklējumi",
+        "SecondsAgo": "pirms %s sekundēm",
+        "ShowingVisits": "Apmeklējumi ar noteiktu atrašanās vietu pēdējā periodā:",
+        "Unlocated": "<b>%1$s</b> %2$s apmeklējumu no %3$s neizdevās noteikt ģeogrāfisko atrašanās vietu.",
+        "VisitorMap": "Apmeklētāju karte",
+        "WithUnknownCity": "%s no nezināmām pilsētām",
+        "WithUnknownRegion": "%s no nezināmiem reģioniem",
+        "WorldWide": "Visā pasaulē",
         "map": "karte"
     }
 }

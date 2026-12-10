@@ -11,45 +11,43 @@ declare(strict_types=1);
 
 namespace Piwik\Updates;
 
+use Piwik\Container\StaticContainer;
+use Piwik\Filesystem;
+use Piwik\Plugins\Installation\ServerFilesGenerator;
 use Piwik\Updater;
-use Piwik\Updater\Migration\Factory as MigrationFactory;
 use Piwik\Updates;
 
 /**
- * Adds the column that remembers a pageview's time was reported by its own heartbeat ping, so a later pageview
- * in the visit no longer raises it. Only a column with a default is added, which MySQL 8.0.12+ and MariaDB do
- * without rebuilding the table, and Matomo 6.0 code can still write to it.
+ * Removes release archives that earlier versions decompressed during an update and did not clean up,
+ * and checks that the generated misc/.htaccess allows web cron.
  */
 class Updates_6_1_0_b5 extends Updates
 {
-    private MigrationFactory $migration;
-
-    public function __construct(MigrationFactory $factory)
-    {
-        $this->migration = $factory;
-    }
-
-    public function getMigrations(Updater $updater)
-    {
-        return [
-            $this->migration->db->addColumn(
-                'log_page_view_time',
-                'has_heartbeat',
-                'TINYINT(1) UNSIGNED NOT NULL DEFAULT 0'
-            ),
-        ];
-    }
-
     /**
      * @return void
      */
     public function doUpdate(Updater $updater)
     {
-        $updater->executeMigrations(__FILE__, $this->getMigrations($updater));
-    }
+        /** @var string $tmpPath */
+        $tmpPath = StaticContainer::get('path.tmp');
 
-    public static function isMajorUpdate()
-    {
-        return true;
+        foreach (['matomo', 'piwik'] as $flavor) {
+            $directory = $tmpPath . '/latest/' . $flavor;
+
+            // skip a recently decompressed archive, an update may still be copying from it
+            $modifiedAt = @filemtime($directory);
+            if (!is_link($directory) && $modifiedAt !== false && $modifiedAt < time() - 3600) {
+                Filesystem::unlinkRecursive($directory, true);
+            }
+        }
+
+        // web cron (misc/cron/archive.php) relies on the rule the generated misc/.htaccess now contains
+        ServerFilesGenerator::createHtAccessFiles();
+        if (!ServerFilesGenerator::isWebCronAllowedByHtAccess()) {
+            throw new \Exception(
+                'Matomo could not update misc/.htaccess. If you trigger archiving through misc/cron/archive.php'
+                . ' on Apache, make the file writable and run ./console core:create-security-files.'
+            );
+        }
     }
 }

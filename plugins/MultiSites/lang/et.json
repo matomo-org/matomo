@@ -1,7 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "Tehisintellekti vestlusrobotite päringud",
+        "AiChatbotsSegmentationTooltip": "Selle näitaja puhul pole segmentimine saadaval, sest tehisintellekti vestlusrobotite (näiteks ChatGPT) päringud pole seotud tavaliste külastuste ega külastajatega.",
+        "AllWebsitesDashboardDocumentation": "See aruanne annab ülevaate igast sinu veebilehest ning sisaldab sinu külastajate kõige üldisemaid näitajaid.",
+        "AllWebsitesDashboardErrorMessage": "Andmed pole praegu saadaval. Põhjuseks võib olla ajutine serveriprobleem või liiga suur andmemaht aruandes. Proovi hiljem uuesti. Kui probleem püsib, võta abi saamiseks ühendust oma Matomo haldajaga.",
         "AllWebsitesDashboardTitle": "Kõik veebilehed",
         "Evolution": "Muutus ajas",
-        "LoadingWebsites": "Veebilehtede avamine"
+        "EvolutionComparisonDay": "Sel päeval: %1$s (%2$s), võrreldes %3$s (%2$s) eelmise perioodi vastavas osas (%4$s). Muutus ajas: %5$s",
+        "EvolutionComparisonIncomplete": "Praegu valitud ajavahemikust on möödunud %1$s.",
+        "EvolutionComparisonMonth": "Sel kuul: %1$s (%2$s), võrreldes %3$s (%2$s) eelmise perioodi vastavas osas (%4$s). Muutus ajas: %5$s",
+        "EvolutionComparisonProportional": "Kui ka eelmisest perioodist oli möödunud %1$s, oleks hinnanguline tulemus %2$s (%3$s)\n(eelmise perioodi kogutulemus oli %4$s (%3$s)).",
+        "EvolutionComparisonWeek": "Sel nädalal: %1$s (%2$s), võrreldes %3$s (%2$s) eelmise perioodi vastavas osas (%4$s). Muutus ajas: %5$s",
+        "EvolutionComparisonYear": "Sel aastal: %1$s (%2$s), võrreldes %3$s (%2$s) eelmise perioodi vastavas osas (%4$s). Muutus ajas: %5$s",
+        "EvolutionFromPreviousDay": "Võrreldes eelmise päevaga",
+        "EvolutionFromPreviousMonth": "Võrreldes eelmise kuuga",
+        "EvolutionFromPreviousPeriod": "Võrreldes eelmise perioodiga",
+        "EvolutionFromPreviousWeek": "Võrreldes eelmise nädalaga",
+        "EvolutionFromPreviousYear": "Võrreldes eelmise aastaga",
+        "HitsIncludingAiTooltip": "Hõlmab kõiki inimeste päringuid ja tehisintellekti vestlusrobotite päringuid",
+        "LoadingWebsites": "Veebilehtede avamine",
+        "MetricDocumentationAiChatbotsRequests": "Selle veebilehe salvestatud tehisintellekti vestlusrobotite päringute koguarv.",
+        "MetricDocumentationEvolution": "Selle näitaja protsentuaalne muutus võrreldes selle veebilehe eelmise perioodiga. Positiivne väärtus näitab kasvu ja negatiivne väärtus vähenemist.",
+        "MetricDocumentationHits": "Selle veebilehe salvestatud tegevuste koguarv, sealhulgas lehevaatamised, allalaadimised ja väljuvad lingid.",
+        "MetricDocumentationHitsIncludingAi": "Selle veebilehe salvestatud tegevuste koguarv, sealhulgas lehevaatamised, allalaadimised, väljuvad lingid ja tehisintellekti vestlusrobotite päringud.",
+        "MetricDocumentationPageviews": "Sellel veebilehel vaadatud lehtede koguarv. See hõlmab sama lehe mitut vaatamist ühe külastaja poolt.",
+        "MetricDocumentationRevenue": "Selle veebilehe jälgitud kogutulu. Näitaja on saadaval, kui e-äri jälgimine on lubatud, ning kajastab oste või eesmärkidel põhinevat tulu.",
+        "MetricDocumentationVisits": "Selle veebilehe salvestatud külastuste koguarv. Külastus algab, kui kasutaja veebilehele siseneb, ja lõpeb pärast tegevusetuse perioodi või seansi aegumisel.",
+        "MetricDocumentationWebsite": "Töölaual kuvatavate jälgitavate veebilehtede loend. Iga rida tähistab eraldi veebilehte koos selle analüütikaandmetega.",
+        "PluginDescription": "Vaata ja võrdle kõiki oma veebilehti ja rakendusi kasulikul töölaual „Kõik veebilehed“.",
+        "SegmentationNotSupported": "Segmentimist ei toetata",
+        "SingleWebsitesDashboardDocumentation": "See aruanne annab ülevaate kindlast veebilehest ning sisaldab sinu külastajate kõige üldisemaid näitajaid.",
+        "TopLinkTooltip": "Võrdle kõigi oma veebilehtede veebianalüütika statistikat."
     }
 }

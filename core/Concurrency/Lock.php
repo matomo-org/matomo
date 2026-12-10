@@ -12,6 +12,10 @@ namespace Piwik\Concurrency;
 use Piwik\Common;
 use Piwik\Date;
 
+/**
+ * A lock stored in a lock backend, so that it also excludes other processes and servers. Get one from
+ * {@link LockFactory::create()}; an object holds at most one lock at a time.
+ */
 class Lock
 {
     public const MAX_KEY_LEN = 70;
@@ -28,7 +32,7 @@ class Lock
 
     /**
      * @param string $namespace
-     * @param int|null $defaultTtl defaults to {@link self::DEFAULT_TTL}
+     * @param int|null $defaultTtl Only used by {@link reacquireLock()}; defaults to {@link self::DEFAULT_TTL}.
      */
     public function __construct(LockBackend $backend, $namespace, $defaultTtl = null)
     {
@@ -46,8 +50,7 @@ class Lock
     /**
      * For BC only
      *
-     * @todo remove in Matomo 6.0
-     * @deprecated use {@link reacquireLock()} instead.
+     * @deprecated since Matomo 5.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function reexpireLock(): bool
     {
@@ -55,7 +58,10 @@ class Lock
     }
 
     /**
-     * Reacquires the current lock. The TTL will be extended if 1/4 of the TTL already passed by.
+     * Makes the lock expire the default TTL from now, once more than three quarters of that TTL have passed since the
+     * lock was last acquired or extended. Returns `false` when it is too early and when {@link extendLock()} fails.
+     *
+     * @deprecated since Matomo 6.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function reacquireLock(): bool
     {
@@ -113,11 +119,16 @@ class Lock
     }
 
     /**
-     * Acquires a lock with the given id using the provided TTL
+     * Acquires the lock for the given id, unless its key is already locked, even by this object.
      *
-     * @param string $id
-     * @param int $ttlInSeconds
-     * @return bool
+     * The key is the namespace followed by the id; above 70 characters, its end is replaced by the MD5 hash of the id.
+     * Acquire one id at a time: a call for another id, even a failed one, can make this object lose track of its
+     * current lock, which then stays locked until its TTL ends.
+     *
+     * @param string|int $id The id to lock.
+     * @param int $ttlInSeconds Seconds until the lock expires; `0` keeps it until {@link unlock()} is called.
+     * @return bool Whether the lock was acquired.
+     * @api
      */
     public function acquireLock($id, $ttlInSeconds = 60)
     {
@@ -141,7 +152,10 @@ class Lock
     }
 
     /**
-     * Return if the acquired lock is currently locked
+     * Returns whether this object still holds its lock: it was acquired, not released, and has not expired or been
+     * taken by another lock since.
+     *
+     * @api
      */
     public function isLocked(): bool
     {
@@ -153,7 +167,9 @@ class Lock
     }
 
     /**
-     * Releases the acquired lock
+     * Releases the lock if this object still holds it, and does nothing otherwise.
+     *
+     * @api
      */
     public function unlock(): void
     {
@@ -166,14 +182,22 @@ class Lock
     /**
      * For BC only
      *
-     * @deprecated use {@link extendLock()} instead.
-     * @todo remove in Matomo 6.0
+     * @deprecated since Matomo 5.1.0, use {@link extendLock()} instead. Will be removed in Matomo 7.
      */
     public function expireLock($ttlInSeconds): bool
     {
         return $this->extendLock($ttlInSeconds);
     }
 
+    /**
+     * Makes the lock expire the given number of seconds from now, unless another lock has taken its key since. With the
+     * default MySQL backend, this also renews a lock that already expired.
+     *
+     * @param int $ttlInSeconds Seconds from now until the lock expires.
+     * @return bool Whether the lock was extended; `false` if this object holds no lock, its key has another value, or
+     *              the TTL is not greater than 0.
+     * @api
+     */
     public function extendLock($ttlInSeconds): bool
     {
         if ($ttlInSeconds > 0) {

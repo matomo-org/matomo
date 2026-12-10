@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "A Forgalmi elemzések csak a kiválasztott szegmenst mutatják. Az összehasonlított szegmenseket a rendszer figyelmen kívül hagyja.",
+        "ControlComparedToDescription": "A növekedés összehasonlítási alapja:",
+        "ControlFilterByDescription": "Összes, csak változó, csak új vagy csak eltűnt elemek megjelenítése",
+        "DatePeriodCombinationNotSupported": "Ehhez a dátum- és időszak-kombinációhoz nem készíthető forgalmi elemzés.",
+        "DayComparedToPreviousDay": "előző nap",
+        "DayComparedToPreviousWeek": "előző hét azonos napja",
+        "DayComparedToPreviousYear": "előző év azonos napja",
+        "Filter": "Szűrő",
+        "FilterIncreaserAndDecreaser": "Növekvő &amp; csökkenő elemek",
+        "FilterOnlyDecreaser": "Csak csökkenő elemek",
+        "FilterOnlyDisappeared": "Csak eltűnt elemek",
+        "FilterOnlyIncreaser": "Csak növekvő elemek",
+        "FilterOnlyMovers": "Csak változó elemek",
+        "FilterOnlyNew": "Csak új elemek",
+        "IgnoredChanges": "A(z) %s látogatásnál kevesebbet érintő változásokat figyelmen kívül hagytuk.",
+        "MonthComparedToPreviousMonth": "előző hónap",
+        "MonthComparedToPreviousYear": "előző év azonos hónapja",
+        "MoversAndShakersWidgetTitle": "Jelentős változások",
+        "NoResultMatchesCriteria": "Egyetlen sor sem felel meg a feltételeknek",
+        "OverviewWidgetTitle": "Forgalmi elemzések áttekintése",
+        "PluginDescription": "Elemzéseket nyújt a forgalmáról. Ezek vezérlőpulti widgetként és a jelentések új ikonján keresztül is elérhetők, így láthatja adatai legfontosabb trendjeit.",
+        "SelectedComparisonIgnored": "A Forgalmi elemzések nem tudják használni a dátumválasztóban kiválasztott összehasonlítást, ezért helyette a következővel hasonlítanak össze: %s.",
+        "TitleConsideredInsightsChanges": "A sorok látogatásszáma legalább %1$s értékkel nőtt vagy csökkent (az összesen %3$s látogatás %2$s%%-a).",
+        "TitleConsideredInsightsGrowth": "Az alábbi sorok legalább %1$s%%-os növekedést mutatnak ehhez képest: %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Változó elemnek csak akkor számít egy sor, ha látogatásszámának változása %1$s%% fölött vagy %2$s%% alatt van; új bejegyzésnek akkor, ha a növekedése meghaladja a(z) %3$s%%-ot (%4$s); eltűnt sornak pedig akkor, ha a látogatásszám változása %5$s%% alá csökkent (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "A(z) %1$s értéke %2$s értékről %3$s értékre változott a(z) %4$s időszakhoz képest. Ennek alapján minden sornál %5$s%%-os változás várható.",
+        "TitleRowChangeDetails": "A(z) „%1$s” értéke %2$s (%3$s) értékről %4$s (%5$s) értékre változott %6$s.",
+        "TitleRowDisappearedDetails": "A(z) „%1$s” értéke %2$s értékkel csökkent, és eltűnt a(z) %3$s időszakban a(z) %4$s időszakhoz képest.",
+        "TitleRowMoverAndShaker": "Ez a sor az átlagosnál nagyobb hatást gyakorolt.",
+        "TitleRowNewDetails": "A(z) „%1$s” értéke %2$s értékkel nőtt, és újnak számít a(z) %3$s időszakhoz képest.",
+        "WeekComparedToPreviousWeek": "előző hét",
+        "WidgetCategory": "Forgalmi elemzések",
+        "YearComparedToPreviousYear": "előző év"
+    }
+}

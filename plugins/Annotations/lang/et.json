@@ -9,11 +9,16 @@
         "ClickToStarOrUnstar": "Vali et kommentaari hinnata",
         "CreateNewAnnotation": "Loo uus kommentaar…",
         "EnterAnnotationText": "Sisesta oma märkmed…",
+        "HideAnnotations": "Peida annotatsioonid",
         "HideAnnotationsFor": "Peida %s kommentaarid…",
         "IconDesc": "Vaata antud ajavahemiku märkmeid.",
         "IconDescHideNotes": "Peida antud ajavahemiku märkmed.",
+        "InlineQuickHelp": "Saad luua annotatsioone, et märkida erilisi sündmusi (näiteks uus blogipostitus või veebilehe kujunduse muutmine), salvestada oma andmeanalüüse või talletada kõike muud, mida oluliseks pead.",
         "LoginToAnnotate": "Sisene, et luua kommentaar.",
         "NoAnnotations": "Antud ajavahemiku kohta puuduvad märkmed.",
-        "ViewAndAddAnnotations": "Vaata ja lisa märkmeid %s kohta…"
+        "PluginDescription": "Võimaldab lisada eri päevadele märkmeid, et tähistada veebilehel tehtud muudatusi, salvestada oma andmete kohta tehtud analüüse ja jagada mõtteid kolleegidega. Andmetele annotatsioone lisades tagad, et mäletad, miks andmed just sellised on.",
+        "ShowAnnotations": "Näita annotatsioone",
+        "ViewAndAddAnnotations": "Vaata ja lisa märkmeid %s kohta…",
+        "YouCannotModifyThisNote": "Sa ei saa seda annotatsiooni muuta, sest sa pole seda loonud ja sul puudub selle veebilehe administraatori juurdepääs."
     }
 }

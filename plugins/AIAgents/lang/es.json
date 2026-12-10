@@ -33,6 +33,10 @@
         "WidgetGraphAIAgents": "Agentes de IA a lo largo del tiempo",
         "WidgetOverviewAIAgents": "Resumen de agentes de IA",
         "AIAgentsOverview": "Resumen de agentes de IA",
-        "AIAgentsOverviewSubcategoryDescription": "Vea de un vistazo cómo interactúan con su sitio los agentes de IA y los visitantes humanos. Este resumen muestra métricas y tendencias combinadas para que pueda detectar rápidamente los cambios antes de consultar los informes detallados."
+        "AIAgentsOverviewSubcategoryDescription": "Vea de un vistazo cómo interactúan con su sitio los agentes de IA y los visitantes humanos. Este resumen muestra métricas y tendencias combinadas para que pueda detectar rápidamente los cambios antes de consultar los informes detallados.",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Visitantes únicos de agentes de IA (estimados)",
+        "ColumnAIAgentUsersEstimated": "Usuarios de agentes de IA (estimados)",
+        "ColumnHumanUniqueVisitorsEstimated": "Visitantes humanos únicos (estimados)",
+        "ColumnHumanUsersEstimated": "Usuarios humanos (estimados)"
     }
 }

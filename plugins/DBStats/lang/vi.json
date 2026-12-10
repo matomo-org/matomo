@@ -10,6 +10,7 @@
         "MetricDataByYear": "Bảng thông số theo năm",
         "MetricTables": "Bảng tính",
         "OtherTables": "Bảng khác",
+        "PluginDescription": "Cung cấp báo cáo chi tiết về việc sử dụng cơ sở dữ liệu MySQL. Khả dụng cho Siêu người dùng trong mục Chẩn đoán.",
         "ReportDataByYear": "Bảng báo cáo bởi năm",
         "ReportTables": "Bảng báo cáo",
         "RowCount": "Hàng đếm",

@@ -2,6 +2,8 @@
     "Tour": {
         "AddAnnotation": "Tambahkan anotasi",
         "AddAnotherWebsite": "Tambahkan website lain",
+        "AddRecommendedGoals": "Tambah sasaran yang direkomendasikan",
+        "AddRecommendedGoalsDescription": "Tinjau rekomendasi sasaran untuk situs web Anda dan buat sasaran yang sesuai.",
         "AddReport": "Tambahkan laporan terjadwal",
         "AddSegment": "Tambahkan segmen",
         "BecomeMatomoExpert": "Menjadi ahli Matomo",

@@ -1,5 +1,11 @@
 {
     "DevicePlugins": {
-        "WidgetPlugins": "Sirviku lisatarkvarad"
+        "BrowserWithNoPluginsEnabled": "%1$s ilma lubatud lisamooduliteta",
+        "BrowserWithPluginsEnabled": "%1$s, kus on lubatud lisamoodulid %2$s",
+        "ColumnPercentageVisitsDocumentation": "Nende külastuste osakaal kõigist külastustest, mille puhul lisamoodul tuvastati. Üks külastus võib hõlmata mitut lisamoodulit. Väärtus ümardatakse allapoole täisarvuni.",
+        "PluginDescription": "Näitab külastajate veebisirvijates toetatud lisamoodulite loendit.",
+        "PluginDetectionDoesNotWorkInIE": "Märkus: lisamoodulite tuvastamine ei tööta Internet Exploreri versioonides enne versiooni 11. See aruanne põhineb ainult muudel veebisirvijatel ja IE uuematel versioonidel.",
+        "WidgetPlugins": "Sirviku lisatarkvarad",
+        "WidgetPluginsDocumentation": "See aruanne näitab, millised veebisirvija lisamoodulid olid sinu külastajatel lubatud. See teave võib olla oluline, et valida oma sisu edastamiseks sobiv viis."
     }
 }

@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "מתעד מדדים על ביצועי ההעברה לארכיון."
+    }
+}

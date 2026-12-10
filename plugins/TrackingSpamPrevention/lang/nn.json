@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "Liste over tillatne IP-adresser",
         "SettingIpBlockListHelp": "Angi IP-adressene eller CIDR-områda som skal blokkerast frå å sende sporingsførespurnader. Skriv inn éin verdi per linje. Matomo kan automatisk blokkere fleire IP-adresser som ikkje står på denne lista, til dømes IP-område for skyleverandørar som blir henta dagleg når «Blokker trafikk frå IP-område for skyleverandørar» er skrudd på, eller IP-adresser som er mellombels utestengde for å ha gått over grensa for talet på handlingar.",
         "SettingIpBlockListTitle": "Liste over blokkerte IP-adresser",
+        "SettingMaxActionsCipDescription": "Ei IP-adresse som er sett med sporingsparameteren cip, blir berre blokkert når token_auth for førespurnaden har superbrukartilgang.",
         "SettingMaxActionsDescription": "Standardverdien «0» registrerer alle handlingar. Dei fleste nettstader har vanlegvis ikkje meir enn 100 til 300. Det kan vere trygt å gå ut frå at annan aktivitet er sporingsspam, ein bot eller eit åtak. Matomo sluttar å registrere fleire handlingar og blokkerer IP-adressene i opptil 24 timar for å redusere belastninga på tenaren og ta vare på datakvaliteten.",
         "SettingMaxActionsTitle": "Flest handlingar som skal registrerast per besøk",
         "SettingNotificationEmailDescription": "Denne e-postadressa blir varsla kvar gong ei IP-adresse blir utestengd for å ha for mange handlingar. I framtida kan det kome fleire varslingsgrunnar.",
