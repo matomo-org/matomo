@@ -3,8 +3,19 @@
         "ColumnConfiguration": "การตั้งค่า",
         "ColumnResolution": "ความละเอียด",
         "Configurations": "การกำหนดค่า",
+        "PluginDescription": "รายงานความละเอียดหน้าจอของผู้เข้าชม",
         "Resolutions": "ความละเอียด",
+        "ScreenResolutionDetectionDisabled": "ปิดใช้งานการตรวจจับความละเอียดหน้าจอ",
+        "ScreenResolutionDetectionDisabledImpact": "ไม่มีการเก็บข้อมูลความละเอียดหน้าจอ และไม่สามารถใช้รายงานความละเอียดหน้าจอในส่วน <strong>ผู้เข้าชม &gt; อุปกรณ์</strong> ได้",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "สำหรับผู้เข้าชมที่ยังไม่ได้ให้ความยินยอม จะไม่มีการเก็บข้อมูลความละเอียดหน้าจอ และจะแสดงเป็นไม่ทราบในรายงานความละเอียดหน้าจอในส่วน <strong>ผู้เข้าชม &gt; อุปกรณ์</strong>",
+        "ScreenResolutionDetectionDisabledRequirementNote": "ต้องปิดการตรวจจับความละเอียดหน้าจอและรายงานความละเอียดหน้าจอ",
+        "ScreenResolutionDetectionDisabledRequirementNoteConsentAware": "ต้องปิดการตรวจจับความละเอียดหน้าจอสำหรับผู้เข้าชมที่ยังไม่ได้ให้ความยินยอม",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "ปิดใช้งานการตรวจจับความละเอียดหน้าจอ<br><br>ช่วยลดความเสี่ยงในการระบุตัวผู้เข้าชมจากการกำหนดค่าหน้าจอ",
+        "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "ปิดใช้งานการตรวจจับความละเอียดหน้าจอสำหรับผู้เข้าชมที่ยังไม่ได้ให้ความยินยอม<br><br>ช่วยลดความเสี่ยงในการระบุตัวผู้เข้าชมจากการกำหนดค่าหน้าจอ หากผู้เข้าชมให้ความยินยอมแล้ว ระบบจะตรวจจับและจัดเก็บความละเอียดหน้าจอของผู้เข้าชม",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "รายงานความละเอียดหน้าจอถูกปิดใช้งานตามนโยบายการปฏิบัติตามข้อกำหนด",
         "WidgetGlobalVisitors": "การตั้งค่าผู้เข้าชมโดยรวม",
-        "WidgetResolutions": "ความละเอียดจอภาพ"
+        "WidgetGlobalVisitorsDocumentation": "รายงานนี้แสดงการกำหนดค่าโดยรวมที่พบบ่อยที่สุดในกลุ่มผู้เข้าชม การกำหนดค่าคือการรวมกันของระบบปฏิบัติการ ประเภทเบราว์เซอร์ และความละเอียดหน้าจอ",
+        "WidgetResolutions": "ความละเอียดจอภาพ",
+        "WidgetResolutionsDocumentation": "รายงานนี้แสดงความละเอียดหน้าจอที่ผู้เข้าชมใช้ขณะดูเว็บไซต์"
     }
 }

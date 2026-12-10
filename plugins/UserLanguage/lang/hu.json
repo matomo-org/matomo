@@ -1,6 +1,9 @@
 {
     "UserLanguage": {
         "BrowserLanguage": "Böngésző nyelve",
-        "LanguageCode": "Nyelvi kód"
+        "LanguageCode": "Nyelvi kód",
+        "PluginDescription": "Jelentést készít a látogatók böngészőjében használt elsődleges nyelvről.",
+        "getLanguageCodeDocumentation": "Megmutatja a látogatók böngészőiben beállított pontos nyelvkódot, például „német – Ausztria (de-at)”.",
+        "getLanguageDocumentation": "Megmutatja, milyen nyelvet használnak a látogatók böngészői, például „francia”."
     }
 }

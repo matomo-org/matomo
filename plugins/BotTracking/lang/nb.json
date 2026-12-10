@@ -111,6 +111,11 @@
         "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
         "AIChatbotTrafficRatioValue": "%1$s×",
         "ColumnAIChatbotTrafficRatio": "Trafikkforhold for KI-chatboter",
-        "ColumnAIChatbotTrafficRatioDocumentation": "Forholdet mellom forespørsler fra KI-chatboter og sidevisninger fra mennesker, direkte eller via KI-agenter. En verdi på 2.0× betyr at det var dobbelt så mange forespørsler fra KI-chatboter som sidevisninger."
+        "ColumnAIChatbotTrafficRatioDocumentation": "Forholdet mellom forespørsler fra KI-chatboter og sidevisninger fra mennesker, direkte eller via KI-agenter. En verdi på 2.0× betyr at det var dobbelt så mange forespørsler fra KI-chatboter som sidevisninger.",
+        "NoDataHttpTrackingApiInstructions1": "HTTP-sporings-API-et lar deg spore KI-chatbot-forespørsler direkte i Matomo når du trenger en egendefinert integrasjon. Send oppdagede KI-chatbot-forespørsler til Matomo med de nødvendige parameterne for botsporing.",
+        "NoDataHttpTrackingApiInstructions2": "Identifiser KI-chatbot-forespørsler i applikasjonen eller på tjeneren din.",
+        "NoDataHttpTrackingApiInstructions3": "Send forespørslene til Matomo via HTTP-sporings-API-et med nettsted-ID-en din fra Matomo og de nødvendige parameterne for botsporing.",
+        "NoDataHttpTrackingApiInstructions4": "Når oppsettet er ferdig og det forekommer KI-chatbot-aktivitet, kontroller at den vises i KI-chatbot-rapportene.",
+        "NoDataLinkApiReference": "API-referanse: %1$sReferanse for HTTP-sporings-API-et%2$s"
     }
 }

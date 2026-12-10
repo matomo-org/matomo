@@ -18,8 +18,7 @@ use Piwik\Access\Role\Admin;
 use Piwik\Access\RolesProvider;
 use Piwik\Auth\Password;
 use Piwik\Common;
-use Piwik\Concurrency\Lock;
-use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
@@ -148,7 +147,7 @@ class API extends \Piwik\Plugin\API
      * Example of how you would overwrite the UsersManager_API with your own class:
      * Call the following in your plugin __construct() for example:
      *
-     * StaticContainer::getContainer()->set('UsersManager_API', \Piwik\Plugins\MyCustomUsersManager\API::getInstance());
+     * StaticContainer::get(Container::class)->set('UsersManager_API', \Piwik\Plugins\MyUsers\API::getInstance());
      *
      * @return API
      */
@@ -1931,7 +1930,7 @@ class API extends \Piwik\Plugin\API
 
     private function executeConcurrencySafe(string $userLogin, callable $callback): void
     {
-        $lock = new Lock(StaticContainer::get(LockBackend::class), 'UsersManager.changePermissions');
+        $lock = StaticContainer::get(LockFactory::class)->create('UsersManager.changePermissions');
         $lock->execute($userLogin, $callback);
     }
 }

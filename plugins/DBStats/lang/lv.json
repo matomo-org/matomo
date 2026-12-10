@@ -1,12 +1,21 @@
 {
     "DBStats": {
+        "DBSize": "Datubāzes izmērs",
         "DataSize": "Datu izmērs",
         "DatabaseUsage": "Datubāzes lietojums",
+        "EstimatedSize": "Aptuvenais izmērs",
         "IndexSize": "Indeksa izmērs",
         "LearnMore": "Lai uzzinātu vairāk par to, kā Matomo apstrādā datus un kā Matomo tiek galā ar vidēja un augsta apmeklējuma vietnēm, apskatiet dokumentāciju %s.",
         "MainDescription": "Matomo glabā visus Jūsu tīkla analīzes datus MySQL datubāzē. Pašlaik Matomo tabulas lieto %s.",
+        "MetricDataByYear": "Rādītāju tabulas pa gadiem",
+        "MetricTables": "Rādītāju tabulas",
+        "OtherTables": "Citas tabulas",
+        "PluginDescription": "Nodrošina detalizētus MySQL datubāzes lietojuma ziņojumus. Pieejams galvenajiem lietotājiem sadaļā Diagnostika.",
+        "ReportDataByYear": "Ziņojumu tabulas pa gadiem",
+        "ReportTables": "Ziņojumu tabulas",
         "RowCount": "Rindu skaits",
         "Table": "Tabula",
-        "TotalSize": "Kopējais izmērs"
+        "TotalSize": "Kopējais izmērs",
+        "TrackerTables": "Uzskaites tabulas"
     }
 }

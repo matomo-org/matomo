@@ -7,14 +7,16 @@
         "Activity": "Aktivnost",
         "AlwaysActivatedPluginsList": "Sljedeći dodaci su uvijek aktivirani i ne mogu se deaktivirati: %s",
         "AuthorHomepage": "Web-stranica autora",
+        "ChangeSettingsPossible": "Možeš promijeniti %1$spostavke%2$s za ovaj dodatak.",
         "Changelog": "Dnevnik promjena",
         "Deactivate": "Deaktiviraj",
         "History": "Povijest",
-        "Inactive": "Neaktivno",
+        "Inactive": "Neaktivni",
         "InstallNewPlugins": "Instaliraj nove dodatke",
         "InstallNewThemes": "Instaliraj nove teme",
         "InstalledPlugins": "Instalirani dodaci",
         "InstalledThemes": "Instalirane teme",
+        "Status": "Stanje",
         "Websites": "Web-stranice"
     }
 }

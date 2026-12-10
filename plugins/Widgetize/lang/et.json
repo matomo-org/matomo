@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Ava uues aknas"
+        "DirectLink": "› Otselink",
+        "DisplayDashboardInIframe": "Saad kuvada ka kogu Matomo töölaua oma rakenduses või veebilehel IFRAME'i abil (%1$svaata näidet%2$s). Parameetrile date saab määrata kindla kalendrikuupäeva, \"today\" või \"yesterday\". Parameetrile period saab määrata \"day\", \"week\", \"month\" või \"year\". Parameetrile language saab määrata tõlke keelekoodi, näiteks language=fr. Näiteks idSite=1 ja date=yesterday korral saad kirjutada:",
+        "DisplayDashboardInIframeAllSites": "Saad põimida ka kõigi veebilehtede töölaua IFRAME'i (%1$svaata näidet%2$s)",
+        "EmbedIframe": "&rsaquo; Põimi Iframe",
+        "ErrorTokenAuthFailed": "Seda vidina URL-i ei saanud antud väärtusega <code>token_auth</code> autentida. Vidinate URL-id töötavad ainult autentimistõenditega, mille loomisel oli valik „Luba ainult turvalised päringud“ märkimata. Loo %1$sturvalisuse lehel%2$s URL-is kasutatav autentimistõend või anna %3$sanonüümsele kasutajale vaatamisõigus%4$s, et põimida see vidin ilma autentimistõendita.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Seda vidina URL-i ei saanud autentida, sest URL-il põhinev <code>token_auth</code> on selles Matomo eksemplaris serveripoliitikaga keelatud. Anna %1$sanonüümsele kasutajale vaatamisõigus%2$s või hangi vidin serveripoolse puhverserveri kaudu, mis saadab autentimistõendi POST-iga.",
+        "Intro": "Matomoga saad ühe klõpsuga %1$seksportida oma veebianalüütika aruandeid%2$s oma blogisse, veebilehele või sisevõrgu töölauale…",
+        "OpenInNewWindow": "Ava uues aknas",
+        "PluginDescription": "Kuva mis tahes Matomo aruanne oma veebilehel või rakenduses lihtsa HTML-i „embed“-sildi abil.",
+        "Reports": "Aruannete põimimine vidinatena",
+        "SelectAReport": "Vali aruanne ning kopeeri ja kleebi oma lehele vidina all olev põimimiskood:",
+        "TooHighAccessLevel": "Sel kasutajal on superkasutaja õigused. Vidinate põimimine superkasutaja autentimistõendiga pole lubatud. %1$sLisateavet leiad KKK-st.%2$s",
+        "TopLinkTooltip": "Ekspordi Matomo aruanded vidinatena ja põimi töölaud oma rakendusse iframe'ina.",
+        "UrlTokensDisabledByPolicy": "URL-il põhinev <code>token_auth</code> on selles Matomo eksemplaris serveripoliitikaga keelatud (<code>only_allow_secure_auth_tokens</code> on lubatud). Vidinate URL-e ei saa autentida autentimistõendi parameetriga. Nende vidinate avaldamiseks salasõnaga kaitstud lehel anna %1$sanonüümsele kasutajale vaatamisõigus%2$s või hangi vidinad serveripoolse puhverserveri kaudu, mis saadab autentimistõendi POST-iga.",
+        "ViewAccessRequired": "Sel kasutajal on vähemalt osaliselt kirjutamisõigus. Kasutada saab ainult nende kasutajate autentimistõendeid, kellel on üksnes vaatamisõigus. Lisateavet leiad siit: %1$s.",
+        "ViewableAnonymously": "Kui soovid, et sinu vidinad oleksid kõigile nähtavad, pead esmalt andma anonüümsele kasutajale vaatamisõiguse %1$skasutajate haldamise jaotises%2$s. <br>Kui avaldad vidinaid salasõnaga kaitstud või privaatsel lehel, ei pea sa tingimata lubama kasutajal 'anonymous' oma aruandeid vaadata. Sel juhul saad vidina URL-ile lisada salajase parameetri <code>token_auth</code>. Oma autentimistõendeid saad hallata %3$sturvalisuse lehel%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "URL-i parameetrina saab kasutada ainult autentimistõendeid, mille loomisel oli valik „Luba ainult turvalised päringud“ märkimata. Ainult turvaliseks märgitud autentimistõendid tuleb saata POST-i kaudu ja need ei autendi vidina URL-i."
     }
 }

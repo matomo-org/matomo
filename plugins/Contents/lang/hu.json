@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Tartalom megjelenítése",
+        "ContentInteraction": "Tartalominterakció",
+        "ContentInteractionSegmentHelp": "A tartalommal végzett interakció típusa. Például „click” vagy „submit”.",
+        "ContentInteractions": "Tartalominterakciók",
+        "ContentName": "Tartalom neve",
+        "ContentNameReportDocumentation": "Ez a jelentés megmutatja a látogatók által megtekintett és interakcióval érintett tartalmak nevét.",
+        "ContentNameSegmentHelp": "Egy tartalomblokk neve, például „Akciós hirdetés”.",
+        "ContentNames": "Tartalomnevek",
+        "ContentPiece": "Tartalomelem",
+        "ContentPieceReportDocumentation": "Ez a jelentés megmutatja a látogatók által megtekintett és interakcióval érintett tartalomelemeket.",
+        "ContentPieceSegmentHelp": "A tényleges tartalom, például „ad.jpg” vagy „Saját szöveges hirdetésem”.",
+        "ContentPieces": "Tartalomelemek",
+        "ContentTarget": "Tartalom célja",
+        "ContentTargetSegmentHelp": "Például egy céloldal URL-címe: „http://landingpage.example.com”",
+        "ContentTargets": "Tartalomcélok",
+        "Contents": "Tartalmak",
+        "ContentsSubcategoryHelp1": "A tartalomkövetés segít meghatározni a webhelye vagy alkalmazása bármely oldalán található konkrét tartalomelemek népszerűségét. Ez a rész a webhely különböző tartalomelemeinek megjelenítéseiről és interakcióiról ad jelentést.",
+        "ContentsSubcategoryHelp2": "További információ a Tartalomkövetési útmutatóban.",
+        "Impressions": "Megjelenítések",
+        "ImpressionsMetricDocumentation": "Azon alkalmak száma, amikor egy tartalomblokk, például banner vagy hirdetés megjelent egy oldalon.",
+        "InteractionRate": "Interakciós arány",
+        "InteractionRateMetricDocumentation": "A tartalommegjelenítések és az interakciók aránya.",
+        "InteractionsMetricDocumentation": "A tartalomblokkal végzett interakciók száma, például egy bannerre vagy hirdetésre történő kattintás.",
+        "PluginDescription": "A tartalom- és bannerkövetéssel mérheti az oldalain található bármely tartalomelem teljesítményét: megtekintéseket, kattintásokat és átkattintási arányt (CTR). Ilyen elem lehet például egy hirdetési banner, kép vagy bármely más elem."
+    }
+}

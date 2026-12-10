@@ -1,7 +1,9 @@
 {
     "UserLanguage": {
-        "BrowserLanguage": "لغة المستعرض",
+        "BrowserLanguage": "لغة متصفح الويب",
         "LanguageCode": "كود اللغة",
-        "PluginDescription": "يعرض اللغة التي تستخدمها مستعرضات زوَّارك."
+        "PluginDescription": "يعرض اللغة الأساسية لمتصفحات الويب التي يستخدمها زوارك.",
+        "getLanguageCodeDocumentation": "يعرض رمز اللغة الدقيق المضبوط في متصفحات الزوار. (مثل \"الألمانية — النمسا (de-at)\")",
+        "getLanguageDocumentation": "يعرض اللغة التي تستخدمها متصفحات الزوار. (مثل \"الفرنسية\")"
     }
 }

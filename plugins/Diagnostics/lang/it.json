@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Tutte le directory private sono accessibili da Internet.",
+        "ArchivingFailuresCheck": "Archiviazioni non riuscite",
+        "ArchivingFailuresComment": "Non è stato possibile elaborare %1$s archivi, che sono in attesa di un nuovo tentativo, mentre per %2$s archivi i tentativi sono stati interrotti dopo il raggiungimento del numero massimo. I report degli archivi per cui i tentativi sono stati interrotti e dei periodi che li contengono non vengono aggiornati finché non viene effettuato un nuovo tentativo. L'errore più vecchio si è verificato il %3$s. Usa il comando console %4$s per visualizzare gli errori e riprovare.",
         "BrowserAndAutoArchivingEnabledComment": "Sembra che sia il browser che l'archiviazione automatica siano abilitati. L'archiviazione automatica è iniziata l'ultima volta %3$s fa. Se l'%1$sarchiviazione automatica%2$s è abilitata, è necessario disabilitarla nelle \"Impostazioni generali\" del browser.",
         "BrowserAndAutoArchivingEnabledLabel": "Browser e Auto-archiviazione abilitati",
         "BrowserTriggeredArchivingEnabled": "Per delle prestazioni ottimali e un Matomo veloce, è altamente raccomandato di impostare un crontab per archiviare automaticamente i tuoi report, e di disabilitare l'attivazione dal browser nelle impostazioni di Matomo. %1$sLeggi altro.%2$s",
@@ -12,12 +14,16 @@
         "CronArchivingLastRunCheck": "Ultima archiviazione completata con successo",
         "CronArchivingRanSuccessfullyXAgo": "Il processo di archiviazione è stato completato con successo %1$s fa.",
         "CronArchivingRunDetails": "Verifica di aver configurato un crontab per chiamare il comando di console %1$s, e di aver configurato un %2$s per ricevere gli errori via email se l'archiviazione fallisce. Puoi anche provare a eseguire il comando di console per archiviare manualmente i tuoi report: %3$s. %4$sPer saperne di più.%5$s",
+        "DatabaseCollationCharset": "La collation predefinita per il set di caratteri configurato è: <code>%1$s</code>",
+        "DatabaseCollationConnection": "La collation della connessione attualmente in uso è: <code>%1$s</code>",
+        "DatabaseCollationNotConfigured": "La connessione al tuo database è configurata senza una collation esplicita. Aggiorna <code>[database] collation = ''</code> nel file \"config/config.ini.php\" con la collation da utilizzare per garantire il corretto funzionamento di tutte le funzionalità del database.",
         "DatabaseReaderConnection": "Connessione al Lettore del Database",
         "DatabaseUtf8Requirement": "Ciò è richiesto per conservare i caratteri UTF8 a 4-byte. Se il charset utf8mb4 non è disponibile, caratteri speciali come le emoji, i caratteri meno comuni delle lingue asiatiche, vari glifi antichi o i simboli matematici verranno sostituiti con %1$s. Puoi leggere più dettagli su questo argomento in %2$squeste FAQ%3$s.",
         "DatabaseUtf8mb4CharsetAvailableButNotUsed": "Il tuo database supporta il charset utf8mb4, ma le tabelle del tuo database non sono ancora state convertite. Puoi farlo eseguendo il comando %1$s o attivando la conversione automatica nelle Impostazioni Generali.",
         "EnableRequiredDirectoriesDiagnostic": "Questo controllo è stato saltato perchè è disabilitato nelle configurazioni. Per abilitare questo controllo imposta [General] enable_required_directories_diagnostic = 1 nel file \"config/config.ini.php\".",
         "HideUnchanged": "Se vuoi vedere soltanto i valori cambiati, puoi %1$snascondere tutti quelli che non sono cambiati%2$s.",
         "HtaccessWarningNginx": "Per garantire che i file sensibili non siano accessibili direttamente, si consiglia di configurare il server web per limitare l'accesso a determinate directory. Per maggiori informazioni, consultare la %1$s configurazione ufficiale del server nginx %2$s",
+        "MariaDbNotConfigured": "La versione del tuo database indica che potresti utilizzare un server MariaDb. In tal caso, assicurati di impostare <code>[database] schema = Mariadb</code> nel file \"config/config.ini.php\" per garantire il corretto funzionamento di tutte le funzionalità del database.",
         "MysqlMaxPacketSize": "Dimensione Massima Pacchetto",
         "MysqlMaxPacketSizeWarning": "Si raccomanda di impostare la dimensione '%1$smax_allowed_packet%2$s' nel tuo database MySQL ad almeno %3$s. Quella impostata al momento è %4$s.",
         "MysqlTemporaryTablesWarning": "È richiesta da Matomo per funzionare correttamente l'autorizzazione CREATE TEMPORARY TABLES.",
@@ -33,6 +39,8 @@
         "RecommendedPrivateDirectories": "Directory private consigliate",
         "RequiredPrivateDirectories": "Directory private richieste",
         "Sections": "Sezioni",
+        "SessionStorageFormat": "Formato di memorizzazione delle sessioni",
+        "SessionStorageFormatWarning": "Le sessioni sono memorizzate come %1$s perché non è stato possibile impostare session.serialize_handler su php_serialize, quindi le modifiche apportate contemporaneamente da due richieste potrebbero andare perse. Impostalo su php_serialize nel tuo php.ini.",
         "UrlsAccessibleViaBrowser": "Abbiamo riscontrato che i suddetti URL sono accessibili tramite il browser, ma raccomandiamo che non lo siano. Se possibile, vi preghiamo di limitarne l'accesso."
     }
 }

@@ -1,6 +1,21 @@
 {
     "Widgetize": {
+        "DirectLink": "› Liên kết trực tiếp",
+        "DisplayDashboardInIframe": "Bạn cũng có thể hiển thị toàn bộ bảng điều khiển Matomo trong ứng dụng hoặc trang web bằng IFRAME (%1$sxem ví dụ%2$s). Tham số date có thể được đặt thành một ngày cụ thể, \"today\" hoặc \"yesterday\". Tham số period có thể được đặt thành \"day\", \"week\", \"month\" hoặc \"year\". Tham số language có thể được đặt thành mã ngôn ngữ của một bản dịch, chẳng hạn language=fr. Ví dụ, với idSite=1 và date=yesterday, bạn có thể viết:",
+        "DisplayDashboardInIframeAllSites": "Bạn cũng có thể chuyển bảng điều khiển tất cả trang web thành tiện ích trong IFRAME (%1$sxem ví dụ%2$s)",
+        "EmbedIframe": "&rsaquo; Nhúng Iframe",
+        "ErrorTokenAuthFailed": "Không thể xác thực URL tiện ích này bằng <code>token_auth</code> đã cung cấp. URL tiện ích chỉ hoạt động với mã thông báo được tạo khi bỏ chọn 'Chỉ cho phép yêu cầu an toàn'. Tạo mã thông báo có thể dùng trong URL từ %1$strang Bảo mật%2$s hoặc cấp %3$squyền xem cho người dùng ẩn danh%4$s để nhúng tiện ích này mà không cần mã thông báo.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Không thể xác thực URL tiện ích này vì <code>token_auth</code> qua URL bị tắt theo chính sách máy chủ trên bản cài đặt Matomo này. Cấp %1$squyền xem cho người dùng ẩn danh%2$s hoặc lấy tiện ích qua proxy phía máy chủ gửi mã thông báo bằng POST.",
+        "Intro": "Với Matomo, bạn có thể %1$sxuất báo cáo phân tích web%2$s lên blog, trang web hoặc bảng điều khiển mạng nội bộ… chỉ bằng một lần nhấp.",
         "OpenInNewWindow": "Mở trong một cửa sổ mới",
-        "TopLinkTooltip": "Xuất các báo cáo Matomo như các Widget và nhúng Bảng điều khiển trong ứng dụng của bạn như một iframe."
+        "PluginDescription": "Hiển thị bất kỳ báo cáo Matomo nào trong trang web hoặc ứng dụng bằng thẻ HTML \"embed\" đơn giản.",
+        "Reports": "Chuyển báo cáo thành tiện ích",
+        "SelectAReport": "Chọn báo cáo rồi sao chép và dán mã nhúng bên dưới tiện ích vào trang của bạn:",
+        "TooHighAccessLevel": "Người dùng này có quyền Siêu người dùng. Không được phép nhúng tiện ích bằng xác thực mã thông báo của Siêu người dùng. %1$sXem câu hỏi thường gặp để biết thêm thông tin.%2$s",
+        "TopLinkTooltip": "Xuất báo cáo Matomo dưới dạng tiện ích và nhúng bảng điều khiển trong ứng dụng của bạn bằng iframe.",
+        "UrlTokensDisabledByPolicy": "<code>token_auth</code> qua URL bị tắt theo chính sách máy chủ trên bản cài đặt Matomo này (<code>only_allow_secure_auth_tokens</code> được bật). Không thể xác thực URL tiện ích bằng tham số mã thông báo. Để công bố các tiện ích này trên trang được bảo vệ bằng mật khẩu, hãy cấp %1$squyền xem cho người dùng ẩn danh%2$s hoặc lấy tiện ích qua proxy phía máy chủ gửi mã thông báo bằng POST.",
+        "ViewAccessRequired": "Người dùng này có một số quyền ghi. Chỉ có thể dùng mã thông báo của người dùng chỉ có quyền xem. Xem %1$s để biết thêm thông tin.",
+        "ViewableAnonymously": "Nếu muốn mọi người đều xem được các tiện ích, trước hết bạn phải đặt quyền 'xem' cho người dùng ẩn danh trong %1$sphần Quản lý người dùng%2$s. <br>Ngoài ra, nếu công bố tiện ích trên trang riêng tư hoặc được bảo vệ bằng mật khẩu, bạn không nhất thiết phải cho phép 'anonymous' xem báo cáo. Trong trường hợp này, bạn có thể thêm tham số bí mật <code>token_auth</code> vào URL tiện ích. Bạn có thể quản lý mã thông báo xác thực trên %3$strang Bảo mật%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Chỉ những mã thông báo được tạo khi bỏ chọn 'Chỉ cho phép yêu cầu an toàn' mới có thể dùng làm tham số URL. Các mã thông báo được đánh dấu chỉ dành cho yêu cầu an toàn phải được gửi qua POST và sẽ không xác thực được URL tiện ích."
     }
 }

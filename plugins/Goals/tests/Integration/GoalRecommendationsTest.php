@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Goals\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Option;
@@ -547,7 +548,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
     }
 
     /** @dataProvider getFailedScanScenarios */
-    public function testFailedScanLogsReason(array $response, ?\Exception $exception, bool $internetEnabled, string $expectedReason): void
+    public function testFailedScanLogsReason(array $response, ?\Exception $exception, bool $internetEnabled, string $expectedReason, string $expectedCode): void
     {
         Config::getInstance()->General['enable_internet_features'] = (int) $internetEnabled;
         $validator = $this->createMock(\Piwik\Http\EgressHostValidator::class);
@@ -578,6 +579,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
         // This is the condition Cloud's scanned KPI uses to report "failed".
         $this->assertNull($result['generatedAt']);
         $this->assertSame([], $result['goals']);
+        $this->assertSame($expectedCode, $result['failureReason']);
     }
 
     public function getFailedScanScenarios(): array
@@ -585,19 +587,21 @@ class GoalRecommendationsTest extends IntegrationTestCase
         $ok = ['status' => 200, 'headers' => [], 'data' => '<html></html>'];
 
         return [
-            'internet disabled' => [$ok, null, false, 'Internet features are disabled.'],
-            'bot protection' => [array_merge($ok, ['status' => 403]), null, true, 'The homepage returned HTTP 403.'],
-            'server error' => [array_merge($ok, ['status' => 500]), null, true, 'The homepage returned HTTP 500.'],
-            'non HTML' => [array_merge($ok, ['headers' => ['Content-Type' => 'application/json']]), null, true, 'The homepage returned non-HTML content (HTTP 200).'],
-            'empty body' => [array_merge($ok, ['data' => '']), null, true, 'The homepage returned an empty body (HTTP 200).'],
+            'internet disabled' => [$ok, null, false, 'Internet features are disabled.', 'internet_disabled'],
+            'bot protection' => [array_merge($ok, ['status' => 403]), null, true, 'The homepage returned HTTP 403.', 'blocked'],
+            'server error' => [array_merge($ok, ['status' => 500]), null, true, 'The homepage returned HTTP 500.', 'http_error'],
+            'non HTML' => [array_merge($ok, ['headers' => ['Content-Type' => 'application/json']]), null, true, 'The homepage returned non-HTML content (HTTP 200).', 'non_html'],
+            'empty body' => [array_merge($ok, ['data' => '']), null, true, 'The homepage returned an empty body (HTTP 200).', 'empty_body'],
             'egress blocked' => [
                 $ok, new \Piwik\Http\EgressBlockedException('Refusing to fetch: host could not be resolved.'), true,
                 'Homepage request refused: Piwik\\Http\\EgressBlockedException: Refusing to fetch: host could not be resolved.',
+                'egress_blocked',
             ],
-            'timeout' => [$ok, new \Exception('curl_exec: Operation timed out'), true, 'Homepage request failed: Exception: curl_exec: Operation timed out'],
+            'timeout' => [$ok, new \Exception('curl_exec: Operation timed out'), true, 'Homepage request failed: Exception: curl_exec: Operation timed out', 'transport_error'],
             'sensitive URL and newline' => [
                 $ok, new \Exception("Failed fetching https://user:password@example.org/private?token=secret\nTry again"), true,
                 'Homepage request failed: Exception: Failed fetching [redacted URL] Try again',
+                'transport_error',
             ],
         ];
     }
@@ -628,12 +632,13 @@ class GoalRecommendationsTest extends IntegrationTestCase
             $deterministic,
             $manual,
             new RecommendationStore(),
-            StaticContainer::get(LockBackend::class),
+            StaticContainer::get(LockFactory::class),
             $this->createMock(AiRecommender::class)
         );
 
         $result = $service->getRecommendations($this->idSite, false);
 
+        $this->assertSame($analysis === null ? 'unknown' : null, $result['failureReason']);
         $this->assertCount($expectedType === null ? 0 : 1, $result['warnings']);
         if ($expectedType !== null) {
             $this->assertSame($expectedType, $result['warnings'][0]['type']);
@@ -714,7 +719,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
             $deterministic,
             $manual,
             new RecommendationStore(),
-            $lockBackend ?? StaticContainer::get(LockBackend::class),
+            $lockBackend ? new LockFactory($lockBackend) : StaticContainer::get(LockFactory::class),
             $aiRecommender
         );
     }

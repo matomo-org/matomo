@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Vhledy zobrazují pouze vybraný segment. Porovnávané segmenty jsou ignorovány.",
         "ControlComparedToDescription": "Růst ve srovnání s",
         "ControlFilterByDescription": "Zobrazit vše, pouze vzestupné trendy, pouze nové nebo ztracené",
         "DatePeriodCombinationNotSupported": "Pro tuto kombinaci období a data není možné vytvořit vhledy.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Kritériím neodpovídají žádné řádky",
         "OverviewWidgetTitle": "Přehled vhledů",
         "PluginDescription": "Poskytuje informace o návštěvnosti. Přehledy jsou k dispozici jako widgety na ovládacím panelu a také jako nová ikona v přehledech, která vám umožní vidět nejdůležitější trendy ve vašich datech.",
+        "SelectedComparisonIgnored": "Vhledy nemohou použít porovnání vybrané ve výběru data, a proto místo toho porovnávají s %s.",
         "TitleConsideredInsightsChanges": "Řádky zvýšené nebo snížené o aspoň %1$s návštěv (%2$s%% z %3$s celkových návštěv).",
         "TitleConsideredInsightsGrowth": "Následující řádky mají růst aspoň %1$s%% ve srovnání s %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Trendy jsem uvedené jen pokud vzrostly více než o %1$s %% návštěv, nebo se klesly o méně než %2$s %% návštěv. Nové záznamy pokud se zvýšily o více než %3$s %% návštěv (%4$s), ztracené pokud klesly o méně než %5$s %% návštěv (%6$s).",

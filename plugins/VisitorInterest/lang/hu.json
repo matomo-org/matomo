@@ -1,15 +1,25 @@
 {
     "VisitorInterest": {
         "BetweenXYMinutes": "%1$s-%2$s perc",
-        "BetweenXYSeconds": "%1$s-%2$ss",
+        "BetweenXYSeconds": "%1$s–%2$s mp",
         "ColumnPagesPerVisit": "Weblapok/látogatás",
+        "ColumnPercentageVisitsDocumentation": "A látogatások azon százalékos aránya, amelyeknél a látogató addig összesen ennyi látogatást tett.",
         "ColumnVisitDuration": "Látogatás időtartama",
         "Engagement": "Érdeklődés foka",
         "NPages": "%s oldal",
         "OnePage": "1 oldal",
+        "PluginDescription": "Látogatói érdeklődés: megtekintett oldalak száma, a webhelyen töltött idő, az utolsó látogatás óta eltelt napok és egyéb adatok.",
+        "VisitNum": "Látogatás sorszáma",
+        "VisitsByDaysSinceLast": "Látogatások az utolsó látogatás óta eltelt napok szerint",
         "VisitsPerDuration": "Látogatások/látogatás időtartama",
         "VisitsPerNbOfPages": "Látogatások/weblapok száma",
         "WidgetLengths": "Látogatások időtartama",
-        "WidgetPages": "Weblapok/látogatás"
+        "WidgetLengthsDocumentation": "Az adott teljes időtartamú látogatások száma. A jelentés kezdetben címkefelhőként jelenik meg, amelyben a gyakoribb időtartamok nagyobb betűmérettel láthatók.",
+        "WidgetPages": "Weblapok/látogatás",
+        "WidgetPagesDocumentation": "Az adott számú oldalmegtekintést tartalmazó látogatások száma. A jelentés kezdetben címkefelhőként jelenik meg, amelyben a gyakoribb oldalszámok nagyobb betűmérettel láthatók.",
+        "WidgetVisitsByDaysSinceLast": "Látogatások az utolsó látogatás óta eltelt napok szerint",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Azon visszatérő látogatók látogatásainak száma, akiknek előző látogatása adott számú nappal korábban történt.",
+        "WidgetVisitsByNumDocumentation": "Az N-edik látogatásukat elérő látogatók száma, vagyis azok teljes száma, akik legalább adott számú alkalommal keresték fel a webhelyét.",
+        "visitsByVisitCount": "Látogatások a látogatás sorszáma szerint"
     }
 }

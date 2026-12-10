@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "تعرض الرؤى التحليلية القطاع المحدد فقط. يتم تجاهل القطاعات المقارَنة.",
+        "ControlComparedToDescription": "النمو بالمقارنة مع",
+        "ControlFilterByDescription": "عرض الكل، أو الصفوف الموجودة في الفترتين فقط، أو الصفوف الجديدة فقط، أو الصفوف المختفية فقط",
+        "DatePeriodCombinationNotSupported": "لا يمكن إنشاء رؤى تحليلية باستخدام هذا التاريخ وهذه الفترة معًا.",
+        "DayComparedToPreviousDay": "اليوم السابق",
+        "DayComparedToPreviousWeek": "اليوم نفسه في الأسبوع السابق",
+        "DayComparedToPreviousYear": "اليوم نفسه في السنة السابقة",
+        "Filter": "التصفية",
+        "FilterIncreaserAndDecreaser": "الزيادات والانخفاضات",
+        "FilterOnlyDecreaser": "الانخفاضات فقط",
+        "FilterOnlyDisappeared": "الصفوف المختفية فقط",
+        "FilterOnlyIncreaser": "الزيادات فقط",
+        "FilterOnlyMovers": "الصفوف الموجودة في الفترتين فقط",
+        "FilterOnlyNew": "الصفوف الجديدة فقط",
+        "IgnoredChanges": "تم تجاهل التغييرات التي تؤثر في عدد زيارات يقل عن %s.",
+        "MonthComparedToPreviousMonth": "الشهر السابق",
+        "MonthComparedToPreviousYear": "الشهر نفسه في السنة السابقة",
+        "MoversAndShakersWidgetTitle": "أبرز التغيّرات",
+        "NoResultMatchesCriteria": "لا توجد صفوف تطابق المعايير",
+        "OverviewWidgetTitle": "نظرة عامة على الرؤى التحليلية",
+        "PluginDescription": "يوفّر رؤى تحليلية عن حركة زياراتك. تتوفر الرؤى التحليلية كعناصر واجهة في لوحة المعلومات، وكذلك كرمز جديد في التقارير، مما يتيح لك رؤية أهم الاتجاهات في بياناتك.",
+        "SelectedComparisonIgnored": "لا يمكن للرؤى التحليلية استخدام المقارنة المحددة في محدّد التاريخ، لذا تجري المقارنة مع %s بدلًا من ذلك.",
+        "TitleConsideredInsightsChanges": "تغيّر عدد الزيارات لكل صف بالزيادة أو الانخفاض بما لا يقل عن %1$s (%2$s%% من إجمالي الزيارات البالغ %3$s).",
+        "TitleConsideredInsightsGrowth": "تُظهر الصفوف التالية نموًا لا يقل عن %1$s%% مقارنةً بـ%2$s.",
+        "TitleConsideredMoversAndShakersChanges": "لا تُعتبر الصفوف الموجودة في الفترتين إلا إذا زادت بأكثر من %1$s%% من الزيارات أو انخفضت بأقل من %2$s%% من الزيارات، والصفوف الجديدة إلا إذا زادت بأكثر من %3$s%% من الزيارات (%4$s)، والصفوف المختفية إذا انخفضت بأقل من %5$s%% من الزيارات (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "تغيّرت قيمة %1$s من %2$s إلى %3$s مقارنةً بـ%4$s. وبناءً على ذلك، يُتوقّع تغيّر قيمة كل صف بنسبة %5$s%%.",
+        "TitleRowChangeDetails": "تغيّرت قيمة %6$s للصف '%1$s' من %2$s (%3$s) إلى %4$s (%5$s).",
+        "TitleRowDisappearedDetails": "انخفضت قيمة '%1$s' بمقدار %2$s، واختفى الصف في %3$s مقارنةً بـ%4$s.",
+        "TitleRowMoverAndShaker": "كان أثر هذا الصف أكبر من المتوسط.",
+        "TitleRowNewDetails": "زادت قيمة '%1$s' بمقدار %2$s، والصف جديد مقارنةً بـ%3$s.",
+        "WeekComparedToPreviousWeek": "الأسبوع السابق",
+        "WidgetCategory": "الرؤى التحليلية",
+        "YearComparedToPreviousYear": "السنة السابقة"
+    }
+}

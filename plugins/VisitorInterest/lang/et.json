@@ -1,19 +1,25 @@
 {
     "VisitorInterest": {
-        "BetweenXYMinutes": "%1$s-%2$s min",
-        "BetweenXYSeconds": "%1$s-%2$ss",
+        "BetweenXYMinutes": "%1$s–%2$s min",
+        "BetweenXYSeconds": "%1$s–%2$s s",
         "ColumnPagesPerVisit": "Lehekülgi külastuse jooksul",
+        "ColumnPercentageVisitsDocumentation": "Nende külastuste osakaal kõigist külastustest, mille puhul külastajal oli selleks hetkeks kogunenud antud arv külastusi.",
         "ColumnVisitDuration": "Külastuse kestvus",
         "Engagement": "Korduvused",
         "NPages": "%s lehte",
         "OnePage": "1 leht",
+        "PluginDescription": "Külastajate huvi: vaadatud lehtede arv, veebilehel veedetud aeg, päevade arv viimasest külastusest ja muud näitajad.",
         "VisitNum": "Külastuste arv",
         "VisitsByDaysSinceLast": "Külastused viimase külastusaja järgi",
         "VisitsPerDuration": "Külastused külastuste pikkuse järgi",
         "VisitsPerNbOfPages": "Külastused külastatud lehtede arvu järgi",
-        "WidgetLengths": "Külastuste kestvus",
+        "WidgetLengths": "Külastuste kestus",
+        "WidgetLengthsDocumentation": "Mitu külastust oli kindla kogukestusega. Esialgu kuvatakse aruanne sildipilvena, kus sagedamini esinevad kestused on suuremas kirjas.",
         "WidgetPages": "Lehekülgi külastuse jooksul",
+        "WidgetPagesDocumentation": "Mitu külastust hõlmas kindlat arvu lehevaatamisi. Esialgu kuvatakse aruanne sildipilvena, kus sagedamini esinevad lehtede arvud on suuremas kirjas.",
         "WidgetVisitsByDaysSinceLast": "Külastused viimase külastusaja järgi",
-        "visitsByVisitCount": "Külastused külastuste arvu järgi"
+        "WidgetVisitsByDaysSinceLastDocumentation": "Mitu külastust tegid korduvkülastajad, kelle viimane külastus oli teatud arv päevi tagasi.",
+        "WidgetVisitsByNumDocumentation": "Külastajate arv, kes jõudsid oma N-nda külastuseni. See tähendab nende külastajate koguarvu, kes külastavad sinu veebilehte teatud arv kordi või rohkem.",
+        "visitsByVisitCount": "Külastused külastuse järjekorranumbri järgi"
     }
 }

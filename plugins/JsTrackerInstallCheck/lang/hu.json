@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "A követőkód ellenőrzése sikertelen. Ellenőrizze, hogy megfelelően telepítette-e a kódot. %1$sTovábbi információ%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "A követőkód ellenőrzése sikertelen. Ellenőrizze, hogy telepítette-e a(z) „%1$s” bővítményt, és végrehajtotta-e az összes lépést. %2$sTovábbi információ%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "A követőkód telepítése sikerült! Ez a képernyő eltűnik, amint a webhelyéhez adatok kerülnek követésre.",
+        "OptionalTestInstallationDescription": "Nem kötelező: annak teszteléséhez, hogy a követőkód képes-e kéréseket küldeni a Matomo-példányának, adja meg a követett pontos URL-címet, majd kattintson a „Telepítés tesztelése” gombra. Egy új lap nyílik meg, amelynek 10 másodpercen belül be kell záródnia.",
+        "PluginDescription": "Ellenőrzi, hogy a követőkód telepítve van-e a webhelyén, és képes-e követési kéréseket küldeni a Matomo-példányának",
+        "TestInstallationBtnText": "Telepítés tesztelése"
+    }
+}

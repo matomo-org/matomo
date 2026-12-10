@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "vidējais ģenerēšanas ilgums",
         "AverageVisitDuration": "vidējais apmeklējuma ilgums",
+        "ColumnNbUniqVisitorsEstimated": "Unikālie apmeklētāji (aptuveni)",
+        "ColumnNbUsersEstimated": "Lietotāji (aptuveni)",
         "GenerateQueries": "%s vaicājumi izpildīti",
         "GenerateTime": "%s sekundes nepieciešamas, lai ģenerētu lapu",
         "MaxNbActions": "maksimālais darbību skaits vienā apmeklējumā",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "unikālās ārējās saites",
         "NbUniquePageviewsDescription": "unikālie lapas skatījumi",
         "NbUniqueVisitors": "unikālie apmeklētāji",
+        "NbUniqueVisitorsEstimated": "unikālie apmeklētāji (aptuveni)",
         "NbUsersDescription": "lietotāji",
+        "NbUsersEstimatedDescription": "lietotāji (aptuveni)",
         "NbVisitsBounced": "apmeklējumi ir atlēkuši (atstāj tīmekļa vietni pēc vienas lapas)",
         "NbVisitsDescription": "apmeklējumi",
         "PluginDescription": "Ziņojumi par vispārīgiem analīzes rādījumiem: apmeklējumiem, unikāliem apmeklētājiem, darbību skaitu, atlēcienu skaitu utt.",

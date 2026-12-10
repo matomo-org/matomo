@@ -1,6 +1,9 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "Richieste dei chatbot IA",
+        "AiChatbotsSegmentationTooltip": "La segmentazione non è disponibile per questa metrica perché le richieste dei chatbot IA (come quelle di ChatGPT) non sono collegate a visite o visitatori regolari.",
         "AllWebsitesDashboardDocumentation": "Questo report offre una panoramica informativa per ciascuno dei tuoi siti web, contenente le metriche più comuni sui tuoi visitatori.",
+        "AllWebsitesDashboardErrorMessage": "I dati non sono attualmente disponibili. La causa potrebbe essere un problema temporaneo del server o una quantità eccessiva di dati nel report. Riprova più tardi. Se il problema persiste, contatta chi amministra il tuo Matomo per assistenza.",
         "AllWebsitesDashboardTitle": "Tutti i siti",
         "Evolution": "Evoluzione",
         "EvolutionComparisonDay": "%1$s %2$s questo giorno rispetto a %3$s %2$s nel periodo parziale precedente (%4$s) Evoluzione: %5$s",
@@ -9,8 +12,23 @@
         "EvolutionComparisonProportional": "Quando anche il periodo precedente era completo al %1$s, ci sarebbe stata una stima di %2$s %3$s \n(su un totale di %4$s %3$s nel periodo precedente).",
         "EvolutionComparisonWeek": "%1$s %2$s questa settimana rispetto a %3$s %2$s nel periodo parziale precedente (%4$s) Evoluzione: %5$s",
         "EvolutionComparisonYear": "%1$s %2$s quest'anno rispetto a %3$s %2$s nel periodo parziale precedente (%4$s) Evoluzione: %5$s",
+        "EvolutionFromPreviousDay": "Rispetto al giorno precedente",
+        "EvolutionFromPreviousMonth": "Rispetto al mese precedente",
+        "EvolutionFromPreviousPeriod": "Rispetto al periodo precedente",
+        "EvolutionFromPreviousWeek": "Rispetto alla settimana precedente",
+        "EvolutionFromPreviousYear": "Rispetto all'anno precedente",
+        "HitsIncludingAiTooltip": "Include tutti gli accessi umani e le richieste dei chatbot IA",
         "LoadingWebsites": "Caricamento siti web",
+        "MetricDocumentationAiChatbotsRequests": "Numero totale di richieste dei chatbot IA registrate per questo sito web.",
+        "MetricDocumentationEvolution": "La variazione percentuale di questa metrica rispetto al periodo precedente per questo sito web. Un valore positivo indica una crescita, mentre uno negativo segnala una diminuzione.",
+        "MetricDocumentationHits": "Il numero totale di azioni registrate per questo sito web, incluse visualizzazioni di pagina, download e link in uscita.",
+        "MetricDocumentationHitsIncludingAi": "Il numero totale di azioni registrate per questo sito web, incluse visualizzazioni di pagina, download, link in uscita e richieste dei chatbot IA.",
+        "MetricDocumentationPageviews": "Il numero totale di pagine visualizzate su questo sito web. Include più visualizzazioni della stessa pagina da parte di un singolo visitatore.",
+        "MetricDocumentationRevenue": "Il ricavo totale tracciato per questo sito web. Questa metrica è disponibile se il tracking Ecommerce è abilitato e riflette gli acquisti o i ricavi basati sugli obiettivi.",
+        "MetricDocumentationVisits": "Il numero totale di visite registrate per questo sito web. Una visita inizia quando qualcuno accede al sito e termina dopo un periodo di inattività o alla scadenza della sessione.",
+        "MetricDocumentationWebsite": "L'elenco dei siti web tracciati visualizzati nella dashboard. Ogni riga rappresenta un sito web distinto con i relativi dati di analisi.",
         "PluginDescription": "Guarda e confronta tutti i siti e le app in questa utile dashboard 'Tutti i Siti'.",
+        "SegmentationNotSupported": "Segmentazione non supportata",
         "SingleWebsitesDashboardDocumentation": "Questo report offre una panoramica informativa per un sito web specifico, contenente le metriche più comuni sui tuoi visitatori.",
         "TopLinkTooltip": "Compara le statistiche web di tutti i tuoi siti web."
     }

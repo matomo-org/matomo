@@ -64,5 +64,17 @@ In a shell, execute for example the following to trigger archiving on the local 
         exit;
     }
 
+    if (file_exists(PIWIK_DOCUMENT_ROOT . '/bootstrap.php')) {
+        require_once PIWIK_DOCUMENT_ROOT . '/bootstrap.php';
+    }
+    require_once PIWIK_INCLUDE_PATH . '/core/bootstrap.php';
+
+    // web cron needs a readable config
+    if (!is_readable(Piwik\Config::getLocalConfigPath())) {
+        http_response_code(503);
+        echo "Matomo is not set up yet.\n";
+        exit;
+    }
+
     require_once PIWIK_INCLUDE_PATH . "/index.php";
 }

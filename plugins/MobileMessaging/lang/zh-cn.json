@@ -40,7 +40,7 @@
         "Settings_SMSAPIAccount": "管理短信 API 帐户",
         "Settings_SMSProvider": "短信服务商",
         "Settings_SelectCountry": "选择国家",
-        "Settings_SuperAdmin": "用户设置",
+        "Settings_SuperAdmin": "超级用户设置",
         "Settings_SuspiciousPhoneNumber": "如果没有收到短信，试试前面不要 0。例如. %s",
         "Settings_UpdateOrDeleteAccount": "您也可以 %1$s修改%2$s 或 %3$s删除%4$s 这个帐号。",
         "Settings_ValidatePhoneNumber": "有效",

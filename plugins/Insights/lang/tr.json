@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "İçgörüler yalnızca seçilmiş dilimi gösterir. Karşılaştırılan dilimler yok sayılır.",
         "ControlComparedToDescription": "Şununla karşılaştırmalı büyüme",
         "ControlFilterByDescription": "Tümünü görüntüle, yalnızca göçenler, yalnızca yeniler ya da yalnızca kaybolanlar",
         "DatePeriodCombinationNotSupported": "Bu tarih ve zaman aralığı kombinasyonu için içgörü oluşturulamıyor.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Ölçüte uyan bir satır bulunamadı",
         "OverviewWidgetTitle": "İçgörü özeti",
         "PluginDescription": "Trafiğiniz ile ilgili içgörüler sunar. Ayrıntılı bilgiler pano bileşeni olarak kullanılabileceği gibi raporlardaki yeni bir simge ile verilerinizdeki en önemli eğilimlerin görüntülenmesini sağlar.",
+        "SelectedComparisonIgnored": "İçgörüler tarih seçicide seçilmiş karşılaştırmayı kullanamadığından, bunun yerine %s ile karşılaştırma yapar.",
         "TitleConsideredInsightsChanges": "En az %1$s ziyaret artan ya da azalan satırlar (%2$s %% / %3$s toplam ziyaret).",
         "TitleConsideredInsightsGrowth": "Şu satırlarda %2$s değerine göre en az %1$s%% büyüme var.",
         "TitleConsideredMoversAndShakersChanges": "Göçen ziyaretleri, yalnızca %1$s%% değerinden fazla artar ya da %2$s%% değerinden fazla azalırsa, yeni kayıt ziyaretleri, yalnızca %3$s%% (%4$s) değerinden fazla artar ve kaybolanlar satırı yalnızca %5$s%% (%6$s) değerinden fazla azalırsa hesaba katılır.",

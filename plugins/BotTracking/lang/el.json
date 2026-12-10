@@ -107,6 +107,15 @@
         "TopPageUrlsLast30MinutesDocumentation": "Εμφανίζει τις διευθύνσεις URL των σελίδων που ζητήθηκαν από μποτ ΤΝ στα τελευταία 30 λεπτά, ταξινομημένα με τις αιτήσεις των μποτ.",
         "TopPageUrlsLast30MinutesTitle": "Κορυφαίες διευθύνσεις σελίδων URL - Τελευταία 30 λεπτά",
         "TopPageUrlsLast8HoursDocumentation": "Εμφανίζει τις διευθύνσεις URL που ζητήθηκαν από τα μποτ ΤΝ τις τελευταίες 8 ώρες, ταξινομημένες με τις αιτήσεις των μποτ.",
-        "TopPageUrlsLast8HoursTitle": "Κορυφαίες διευθύνσεις URL σελίδων - Τελευταίες 8 ώρες"
+        "TopPageUrlsLast8HoursTitle": "Κορυφαίες διευθύνσεις URL σελίδων - Τελευταίες 8 ώρες",
+        "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
+        "AIChatbotTrafficRatioValue": "%1$s×",
+        "ColumnAIChatbotTrafficRatio": "Αναλογία κίνησης chatbot ΤΝ",
+        "ColumnAIChatbotTrafficRatioDocumentation": "Η αναλογία των αιτήσεων chatbot ΤΝ προς τις προβολές σελίδων που πραγματοποιούνται από ανθρώπους, απευθείας ή μέσω πρακτόρων ΤΝ. Η τιμή 2.0× σημαίνει ότι οι αιτήσεις chatbot ΤΝ ήταν διπλάσιες από τις προβολές σελίδων.",
+        "NoDataHttpTrackingApiInstructions1": "Το HTTP Tracking API σάς επιτρέπει να ιχνηλατείτε αιτήσεις chatbot ΤΝ απευθείας στο Matomo όταν χρειάζεστε προσαρμοσμένη ενσωμάτωση. Στείλτε στο Matomo τις αιτήσεις chatbot ΤΝ που εντοπίζονται, με τις απαιτούμενες παραμέτρους ιχνηλάτησης bot.",
+        "NoDataHttpTrackingApiInstructions2": "Εντοπίστε τις αιτήσεις chatbot ΤΝ στην εφαρμογή ή στον διακομιστή σας.",
+        "NoDataHttpTrackingApiInstructions3": "Στείλτε τις αιτήσεις στο Matomo μέσω του HTTP Tracking API, με το ID ιστοτόπου σας στο Matomo και τις απαιτούμενες παραμέτρους ιχνηλάτησης bot.",
+        "NoDataHttpTrackingApiInstructions4": "Αφού ολοκληρωθεί η ρύθμιση και υπάρξει δραστηριότητα chatbot ΤΝ, επαληθεύστε ότι εμφανίζεται στις αναφορές Chatbot ΤΝ.",
+        "NoDataLinkApiReference": "Τεκμηρίωση API: %1$sΤεκμηρίωση HTTP Tracking API%2$s"
     }
 }

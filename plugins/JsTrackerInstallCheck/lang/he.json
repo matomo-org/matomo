@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "אימות קוד המעקב נכשל. יש לבדוק שהקוד הותקן כראוי. %1$sמידע נוסף%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "אימות קוד המעקב נכשל. יש לבדוק שהתוסף \"%1$s\" הותקן ושכל השלבים בוצעו. %2$sמידע נוסף%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "קוד המעקב הותקן בהצלחה! מסך זה ייעלם ברגע שייאספו נתוני מעקב כלשהם עבור האתר שלכם.",
+        "OptionalTestInstallationDescription": "לא חובה: כדי לבדוק שקוד המעקב יכול לשלוח בקשות להתקנת Matomo שלכם, יש להזין את כתובת ה-URL המדויקת שאחריה אתם עוקבים וללחוץ על \"בדיקת ההתקנה\". תיפתח לשונית חדשה, שאמורה להיסגר בתוך 10 שניות.",
+        "PluginDescription": "בדיקה שקוד המעקב הותקן באתר שלכם ושהוא יכול לשלוח בקשות מעקב להתקנת Matomo שלכם",
+        "TestInstallationBtnText": "בדיקת ההתקנה"
+    }
+}

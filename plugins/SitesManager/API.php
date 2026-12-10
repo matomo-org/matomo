@@ -14,8 +14,7 @@ use Exception;
 use Matomo\Network\IPUtils;
 use Piwik\Access;
 use Piwik\Common;
-use Piwik\Concurrency\Lock;
-use Piwik\Concurrency\LockBackend;
+use Piwik\Concurrency\LockFactory;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\DataAccess\Model as CoreModel;
@@ -1048,7 +1047,7 @@ class API extends \Piwik\Plugin\API
             $this->confirmCurrentUserPassword($passwordConfirmation);
         }
 
-        $lock = new Lock(StaticContainer::get(LockBackend::class), 'SitesManager.deleteSite');
+        $lock = StaticContainer::get(LockFactory::class)->create('SitesManager.deleteSite');
         // we use the same lock id for all requests to ensure only one site is removed at a time and the check for one remaining site can't be bypassed
         $lock->execute('delete', function () use ($idSite) {
             $idSites = $this->getSitesId();

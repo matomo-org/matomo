@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Situs web",
         "WebsiteDescription": "Sebuah situs web terdiri dari halaman web yang biasanya disajikan dari satu domain di web.",
+        "WebsiteLongDescription": "Lacak interaksi pengunjung seperti tampilan halaman, klik, unduhan, dan peristiwa di situs web publik. Satu terukur dapat mencakup beberapa domain dan subdomain, atau Anda dapat membuat terukur terpisah untuk masing-masing.",
         "Websites": "Situs web"
     }
 }

@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP-aadress blokeeriti liiga paljude tegevuste tekitamise tõttu.",
+        "BlockCloudNoteInternetDisabled": "Kuna internet on sinu Matomo seadistuses välja lülitatud, ei tööta see funktsioon.",
+        "PluginDescription": "See lisatarkvara pakub mitmesuguseid võimalusi, et takistada rämpsliikluse tekitajatel ja robotitel sinu andmete ebatäpseks muutmist, et saaksid oma andmeid taas usaldada.",
+        "SettingBlockCloudIpRangesHelp": "Blokeeri jälgimispäringud tuntud pilveteenusepakkujate IP-vahemike hallatava loendi abil. See katab täiendavalt pilveteenusepakkujate liiklust, mida seadistatud GeoIP organisatsiooninimede loend ei pruugi tuvastada. Pilveteenusepakkujate IP-vahemike loendit uuendatakse automaatselt iga 24 tunni järel.",
+        "SettingBlockCloudIpRangesTitle": "Blokeeri pilveteenusepakkujate IP-vahemikest tulevad liikluspäringud",
+        "SettingBlockHeadlessDescription": "Need on kasutajaliideseta brauserid, mida kasutatakse peamiselt automatiseerimiseks. Kui sul on ainult tavalised veebilehed või rakendused, peaks selle valiku lubamine olema ohutu. See võib blokeerida täiendavaid roboteid ja rämpspäringuid, mida muidu ei tuvastataks.",
+        "SettingBlockHeadlessTitle": "Blokeeri kasutajaliideseta brauserid",
+        "SettingBlockSdksAndLibrariesHelp": "Luba see valik ainult siis, kui jälgimine toimub JavaScripti jälgija või Matomo Tag Manageri abil. See blokeerib HTTP-klientide ja mitte-JavaScripti jälgimisteekide saadetud jälgimispäringud, sealhulgas sellised tööriistad nagu cURL, Guzzle ja Postman.%3$s%1$sMärkus:%2$s Ära luba seda valikut, kui saadad jälgimisandmeid Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK või teiste mitte-JavaScripti jälgimisteekide abil.",
+        "SettingBlockSdksAndLibrariesTitle": "Blokeeri SDK-de ja serveripoolsete teekide liiklus",
+        "SettingCloudBlockingModeHelp": "Vali, kuidas Matomo peaks käsitlema pilvemajutuse pakkujate jälgimispäringuid. Võid igasuguse blokeerimise keelata, kasutada Matomo pakkujate vaikeloendit või hallata oma kohandatud loendit. Matomo loendit võidakse aja jooksul pakkujate lisandumisel või muutumisel uuendada.",
+        "SettingCloudBlockingModeOptionCustomList": "Kasuta kohandatud organisatsioonide loendit",
+        "SettingCloudBlockingModeOptionDefaultList": "Kasuta Matomo pakkujate vaikeloendit (soovitatav)",
+        "SettingCloudBlockingModeOptionOff": "Ära blokeeri pilvemajutuse pakkujaid",
+        "SettingCloudBlockingModeTitle": "Blokeeri pilvemajutuse pakkujate jälgimispäringud",
+        "SettingCustomOrganisationBlockListHelp": "Blokeeri jälgimispäringud, kui külastaja IP-aadress kuulub määratud organisatsioonile, näiteks majutus- või pilveteenusepakkujale. Sisesta igale reale üks organisatsioon. Soovimatute vastete vältimiseks kasuta täpseid nimesid. Sobivaks loetakse iga organisatsioon, mille nimi sisaldab sinu sisestatud väärtust. Matomo kasutab seda loendit oma pakkujate vaikeloendi asemel.",
+        "SettingDefaultOrganisationBlockListHelp": "See on praegune Matomo hallatav organisatsioonide vaikeloend. Loendit võidakse aja jooksul pakkujate lisandumisel või muutumisel uuendada.",
+        "SettingDefaultOrganisationBlockListTitle": "Organisatsioonide vaikimisi blokeerimisloend",
+        "SettingExcludedCountriesDescription": "Ära jälgi külastajaid nendest riikidest. Sinu sihtpiirkonnast väljaspool olevad külastajad on tõenäoliselt robotid või rämpsliikluse tekitajad. Võid kasutada seda ka teiste jurisdiktsioonide privaatsusõigusaktide vältimiseks.",
+        "SettingExcludedCountriesTitle": "Välista riigid",
+        "SettingIncludedCountriesDescription": "See välistab kõik teised riigid. Lisateavet leiad seadest „Välista riigid“.",
+        "SettingIncludedCountriesTitle": "Jälgi ainult nende riikide külastajaid",
+        "SettingIpAllowListHelp": "Määra IP-aadressid või CIDR-vahemikud, millel on lubatud jälgimispäringuid saata. Sisesta igale reale üks väärtus.",
+        "SettingIpAllowListTitle": "IP-aadresside lubamisloend",
+        "SettingIpBlockListHelp": "Määra IP-aadressid või CIDR-vahemikud, millelt jälgimispäringute saatmine blokeerida. Sisesta igale reale üks väärtus. Matomo võib automaatselt blokeerida ka muid IP-aadresse, mida selles loendis ei kuvata, näiteks iga päev hangitavaid pilveteenusepakkujate IP-vahemikke, kui „Blokeeri pilveteenusepakkujate IP-vahemikest tulevad liikluspäringud“ on lubatud, või IP-aadresse, mis blokeeritakse ajutiselt tegevuste arvu ülempiiri ületamise tõttu.",
+        "SettingIpBlockListTitle": "IP-aadresside blokeerimisloend",
+        "SettingMaxActionsCipDescription": "Jälgimisparameetriga cip määratud IP-aadress blokeeritakse ainult siis, kui päringu token_auth omab superkasutaja õigusi.",
+        "SettingMaxActionsDescription": "Vaikeväärtus „0“ salvestab kõik tegevused. Enamikul veebilehtedel pole tavaliselt rohkem kui 100 kuni 300 tegevust. Võib olla mõistlik eeldada, et muu tegevus on jälgimisrämps, robot või rünnak. Matomo lõpetab edasiste tegevuste salvestamise ja blokeerib nende IP-aadressid kuni 24 tunniks, et vähendada serveri koormust ja säilitada andmete täpsus.",
+        "SettingMaxActionsTitle": "Maksimaalne salvestatavate tegevuste arv külastuse kohta",
+        "SettingNotificationEmailDescription": "Sellele e-posti aadressile saadetakse teade iga kord, kui IP-aadress blokeeritakse liiga paljude tegevuste tõttu. Tulevikus võidakse lisada muid teavitamise põhjuseid.",
+        "SettingNotificationEmailTitle": "Teadete e-posti aadress",
+        "SettingOrganisationBlockListPlaceholder": "Pilvemajutuse pakkuja A%1$sPilvemajutuse pakkuja B",
+        "SettingOrganisationBlockListTitle": "Organisatsioonide blokeerimisloend",
+        "SettingsIntroduction": "Rämps- ja robotiliiklus võivad jälgimispäringute arvu suurendada ja lisada sinu aruannetesse soovimatuid andmeid. Seadista need valikud, et vähendada seda liiklust enne, kui see sinu analüütikat mõjutab."
+    }
+}

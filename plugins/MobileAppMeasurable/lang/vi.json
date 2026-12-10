@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "Ứng dụng di động",
+        "MobileAppDescription": "Ứng dụng di động gốc cho iOS, Android hoặc hệ điều hành di động khác.",
+        "MobileAppLongDescription": "Theo dõi hoạt động người dùng trong các ứng dụng iOS và Android gốc. Dữ liệu được thu thập có thể gồm lượt xem màn hình, sự kiện trong ứng dụng, thông tin thiết bị và phiên người dùng. Đối tượng đo lường này được thiết kế cho các ứng dụng sử dụng SDK di động của Matomo.",
+        "MobileApps": "Các ứng dụng di động"
+    }
+}

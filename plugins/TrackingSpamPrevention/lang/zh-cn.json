@@ -1,7 +1,7 @@
 {
     "TrackingSpamPrevention": {
         "BanIpNotificationMailSubject": "有 IP 因产生过多活动而被阻止。",
-        "BlockCloudNoteInternetDisabled": "由于在您的Matomo配置中网络已关闭，此功能将无法运作。",
+        "BlockCloudNoteInternetDisabled": "由于您的 Matomo 配置已关闭互联网访问，此功能将无法使用。",
         "PluginDescription": "这个插件提供多种选项来防止垃圾信息发送者和机器人让您的数据不准确，使您能再次信任您自身的数据。",
         "SettingBlockCloudIpRangesHelp": "使用一份持续维护的已知云服务提供商 IP 范围列表来阻止跟踪请求。对于可能无法通过已配置的 GeoIP 组织名称列表识别的云服务提供商流量，这可以提供额外的覆盖。云服务提供商 IP 范围列表每 24 小时自动更新一次。",
         "SettingBlockCloudIpRangesTitle": "阻止来自云服务提供商 IP 范围的流量请求",
@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "IP 白名单",
         "SettingIpBlockListHelp": "指定要阻止发送跟踪请求的 IP 地址或 CIDR 范围。每行输入一个值。Matomo 可能会自动阻止其他不会出现在此列表中的 IP，例如启用“阻止来自云服务提供商 IP 范围的流量请求”时每天获取的云服务提供商 IP 范围，或因超过最大动作数限制而被临时封禁的 IP。",
         "SettingIpBlockListTitle": "IP 黑名单",
+        "SettingMaxActionsCipDescription": "通过 cip 跟踪参数设置的 IP 地址，只有在请求的 token_auth 拥有超级用户权限时才会被阻止。",
         "SettingMaxActionsDescription": "默认值“0”表示记录所有动作。大多数网站的动作通常不超过 100 到 300 个。可以合理地认为其他活动是跟踪垃圾、机器人或攻击。Matomo 会停止记录更多动作，并将其 IP 地址封锁最长 24 小时，以降低服务器负载并保持数据准确性。",
         "SettingMaxActionsTitle": "每次访问要记录的最大活动数",
         "SettingNotificationEmailDescription": "每当有 IP 因动作过多而被封禁时，都会通知此电子邮件地址。将来可能会增加更多通知原因。",

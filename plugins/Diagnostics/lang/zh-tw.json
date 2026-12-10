@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "所有私有目錄都無法從網際網路存取。",
+        "ArchivingFailuresCheck": "彙整失敗",
+        "ArchivingFailuresComment": "有 %1$s 個彙整無法處理，正在等待重試；另有 %2$s 個彙整在達到最大嘗試次數後已放棄。已放棄的彙整及包含它們的期間，其報表在重試之前都不會更新。最早的失敗發生於 %3$s。請使用主控台指令 %4$s 查看錯誤並重試。",
         "BrowserAndAutoArchivingEnabledComment": "看起來瀏覽器彙整與自動彙整都已啟用。自動彙整上次於 %3$s 前開始執行。如果已啟用%1$s自動彙整%2$s，你應該在「一般設定」中停用瀏覽器彙整。",
         "BrowserAndAutoArchivingEnabledLabel": "瀏覽器彙整與自動彙整均已啟用",
         "BrowserTriggeredArchivingEnabled": "為了獲得最佳效能並讓 Matomo 保持快速，我們強烈建議你設定 crontab 工作排程來自動彙整報表，並在 Matomo 設定中停用瀏覽器觸發彙整。%1$s了解更多。%2$s",

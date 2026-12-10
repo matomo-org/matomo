@@ -1,11 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "Lượt hiển thị nội dung",
+        "ContentInteraction": "Tương tác với nội dung",
+        "ContentInteractionSegmentHelp": "Loại tương tác với nội dung. Ví dụ \"click\" hoặc \"submit\".",
+        "ContentInteractions": "Các tương tác với nội dung",
         "ContentName": "Tên nội dung",
+        "ContentNameReportDocumentation": "Báo cáo này hiển thị tên các nội dung mà khách truy cập đã xem và tương tác.",
+        "ContentNameSegmentHelp": "Tên của một khối nội dung, ví dụ \"Ad Sale\"",
+        "ContentNames": "Tên nội dung",
         "ContentPiece": "Thành phần nội dung",
+        "ContentPieceReportDocumentation": "Báo cáo này hiển thị các phần nội dung mà khách truy cập đã xem và tương tác.",
+        "ContentPieceSegmentHelp": "Nội dung thực tế. Ví dụ \"ad.jpg\" hoặc \"My text ad\"",
+        "ContentPieces": "Các phần nội dung",
         "ContentTarget": "Đối tượng nội dung",
+        "ContentTargetSegmentHelp": "Ví dụ URL của trang đích: \"http://landingpage.example.com\"",
+        "ContentTargets": "Đích nội dung",
         "Contents": "Nội dung",
+        "ContentsSubcategoryHelp1": "Theo dõi nội dung giúp bạn xác định mức độ phổ biến của các phần nội dung cụ thể trên bất kỳ trang nào của trang web hoặc ứng dụng. Phần này báo cáo số lượt hiển thị và tương tác mà các phần nội dung khác nhau trên trang web nhận được.",
+        "ContentsSubcategoryHelp2": "Tìm hiểu thêm trong hướng dẫn Theo dõi nội dung.",
         "Impressions": "Lượt hiển thị cho người dùng",
+        "ImpressionsMetricDocumentation": "Số lần một khối nội dung, như biểu ngữ hoặc quảng cáo, được hiển thị trên trang.",
         "InteractionRate": "Tỷ lệ tương tác",
+        "InteractionRateMetricDocumentation": "Tỷ lệ giữa số lượt hiển thị nội dung và số lượt tương tác.",
+        "InteractionsMetricDocumentation": "Số lần một khối nội dung được tương tác (ví dụ: 'nhấp' vào biểu ngữ hoặc quảng cáo).",
         "PluginDescription": "Chức năng theo dõi nội dung và banner cho phép bạn đánh giá được hiệu quả (lượt xem, click, CTR) của bất kỳ trang web nào."
     }
 }

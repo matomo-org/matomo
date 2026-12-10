@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "인트라넷 웹사이트",
+        "IntranetDescription": "인트라넷 측정 대상은 웹사이트와 같지만 내부 네트워크에 호스팅됩니다.",
+        "IntranetLongDescription": "조직의 네트워크 안에서만 접근할 수 있는 내부 사이트를 추적하세요. Matomo는 인트라넷 환경에서 고유 방문자를 더 정확하게 식별하기 위해 자사 쿠키를 사용합니다.",
+        "Intranets": "인트라넷 웹사이트"
+    }
+}

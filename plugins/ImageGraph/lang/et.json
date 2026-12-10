@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "Selles aruandes ei leitud veergu „%1$s“. Proovi mõnda järgmistest: %2$s.",
+        "PluginDescription": "Genereeri oma andmearuannete jaoks kauneid staatilisi PNG-graafikuid."
+    }
+}

@@ -1,6 +1,16 @@
 {
     "AIProviders": {
+        "AIProcessing": "Processamento de IA",
+        "AIProcessingHelp": "Ambas as categorias estão desativadas por padrão e se aplicam a todos os sites. Os recursos de IA enviam dados apenas das categorias que você permitir aqui.",
+        "AIProcessingIntro": "Você pode optar por ativar ou desativar o uso de ferramentas e recursos com inteligência artificial no Matomo. Seus dados não serão usados para treinamento de modelos pelos nossos provedores de serviços de IA. Lembre-se de evitar compartilhar informações confidenciais nos seus dados de entrada.",
+        "AIProcessingSaveSuccess": "Configurações de processamento de IA salvas.",
+        "AggregatedAnalyticsData": "Dados analíticos agregados",
+        "AggregatedAnalyticsDataDescription": "Conceda às ferramentas e funcionalidades de IA acesso aos seus dados agregados de relatórios, incluindo informações relevantes como segmentos, objetivos, sites e dimensões. Por exemplo, visitas por página, por país e por campanha. Os dados brutos de visitas não estão incluídos.",
+        "AnthropicDefaultModelDescription": "Modelo padrão: claude-haiku-4-5",
         "ApiKey": "Chave da API",
+        "ApiKeyAlreadyConfiguredPlaceholder": "Insira uma nova chave para substituir a existente.",
+        "ApiKeyPlaceholder": "Insira sua chave de API",
+        "BackToPreviousPage": "Voltar à página anterior",
         "DefaultBadge": "Padrão",
         "Model": "Modelo",
         "TestingConnection": "Testando…"

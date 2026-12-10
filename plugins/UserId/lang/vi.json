@@ -1,7 +1,18 @@
 {
     "UserId": {
         "PluginDescription": "Hiển thị báo cáo người dùng",
+        "ThereIsNoDataForThisReportHelp": "%1$sĐọc hướng dẫn sử dụng để tìm hiểu cách tạo dữ liệu cho báo cáo này.%2$s",
         "UserId": "ID người dùng",
-        "UserReportTitle": "ID người dùng"
+        "UserIdDisabledSettingImpact": "Không thu thập giá trị ID người dùng. Các báo cáo, phân đoạn và phân tích giữa các lượt truy cập dựa trên ID người dùng sẽ không khả dụng.",
+        "UserIdDisabledSettingImpactConsentAware": "Đối với khách truy cập chưa đồng ý, không thu thập giá trị ID người dùng và các báo cáo ID người dùng, phân đoạn cũng như phân tích giữa các lượt truy cập sẽ không khả dụng cho họ.",
+        "UserIdDisabledSettingRequirementNote": "Phải tắt việc thu thập ID người dùng khi theo dõi.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Phải tắt việc thu thập ID người dùng khi theo dõi đối với khách truy cập chưa đồng ý.",
+        "UserIdDisabledSettingTitle": "Đã tắt theo dõi ID người dùng",
+        "UserIdDisabledSettingWhatItDoes": "Theo dõi ID người dùng bị tắt. Các phương thức triển khai theo dõi không được gửi ID người dùng bằng setUserId hoặc phương thức tương đương.<br><br>Điều này ngăn việc nhận diện trực tiếp khách truy cập và liên kết họ giữa các lượt truy cập hoặc thiết bị.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Theo dõi ID người dùng bị tắt đối với khách truy cập chưa đồng ý. Các phương thức triển khai theo dõi không được gửi ID người dùng của họ bằng setUserId hoặc phương thức tương đương.<br><br>Điều này ngăn việc nhận diện trực tiếp những khách truy cập đó và liên kết họ giữa các lượt truy cập hoặc thiết bị. Khi khách truy cập đã đồng ý, ID người dùng của họ được thu thập đúng như đã gửi.",
+        "UserIdSegmentHelp": "bất kỳ chuỗi duy nhất không trống nào dùng để nhận diện người dùng (như địa chỉ email hoặc tên người dùng).",
+        "UserReportDocumentation": "Hiển thị lượt truy cập và các chỉ số tổng quát khác cho từng ID người dùng.",
+        "UserReportTitle": "ID người dùng",
+        "VisitorsUserSubcategoryHelp": "Báo cáo ID người dùng hiển thị các lượt truy cập gắn với tất cả người dùng đã đăng ký và đăng nhập. Tìm hiểu cách từng người dùng sử dụng trang web và xác định những người dùng hoạt động nhiều nhất và ít nhất."
     }
 }

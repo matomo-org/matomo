@@ -1,5 +1,11 @@
 {
     "DevicePlugins": {
-        "WidgetPlugins": "Bővítmények listája"
+        "BrowserWithNoPluginsEnabled": "%1$s engedélyezett bővítmények nélkül",
+        "BrowserWithPluginsEnabled": "%1$s a következő engedélyezett bővítményekkel: %2$s",
+        "ColumnPercentageVisitsDocumentation": "Azon látogatások százalékos aránya, amelyek során a bővítmény felismerhető volt. Egy látogatás több bővítményt is tartalmazhat. Az érték egész számra lefelé kerekített.",
+        "PluginDescription": "Jelentést készít a látogatók böngészőiben támogatott bővítményekről.",
+        "PluginDetectionDoesNotWorkInIE": "Megjegyzés: a bővítmények felismerése nem működik az Internet Explorer 11 előtti verzióiban. Ez a jelentés csak a nem IE-böngészők és az IE újabb verzióinak adataira épül.",
+        "WidgetPlugins": "Bővítmények listája",
+        "WidgetPluginsDocumentation": "Ez a jelentés megmutatja, mely böngészőbővítmények voltak engedélyezve a látogatóknál. Ez az információ fontos lehet a tartalom megfelelő megjelenítési módjának kiválasztásához."
     }
 }

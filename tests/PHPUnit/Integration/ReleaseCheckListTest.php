@@ -617,21 +617,25 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             // Don't run the test on local dev machine, as we may have other files (not in GIT) that would fail this test
             $this->markTestSkipped("Skipped this test on local dev environment.");
         }
-        $maximumTotalFilesizesExpectedInMb = 70;
+        // translation files are excluded from the size, as they keep growing with new languages and strings
+        $maximumTotalFilesizesExpectedInMb = 50;
         $minimumTotalFilesizesExpectedInMb = 38;
         $minimumExpectedFilesCount = 7000;
 
         $filesizes = $this->getAllFilesizes();
-        $sumFilesizes = array_sum($filesizes);
+        $filesizesWithoutTranslations = array_filter($filesizes, function ($file) {
+            return !preg_match('#^' . preg_quote(PIWIK_INCLUDE_PATH, '#') . '/(plugins/[^/]+/)?lang/[^/]+\.json$#', $file);
+        }, ARRAY_FILTER_USE_KEY);
+        $sumFilesizes = array_sum($filesizesWithoutTranslations);
 
-        $filesOrderedBySize = $filesizes;
+        $filesOrderedBySize = $filesizesWithoutTranslations;
         arsort($filesOrderedBySize);
 
         $this->assertLessThan(
             $maximumTotalFilesizesExpectedInMb * 1024 * 1024,
             $sumFilesizes,
             sprintf(
-                "Sum of all files should be less than $maximumTotalFilesizesExpectedInMb Mb.
+                "Sum of all files (without translations) should be less than $maximumTotalFilesizesExpectedInMb Mb.
                     \nGot total file sizes of: %d Mb.
                     \nBiggest files: %s",
                 $sumFilesizes / 1024 / 1024,

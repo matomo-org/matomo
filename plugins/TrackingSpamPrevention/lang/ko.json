@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "활동이 너무 많이 발생하여 IP 주소가 차단되었습니다.",
+        "BlockCloudNoteInternetDisabled": "Matomo 설정에서 인터넷이 비활성화되어 있으므로 이 기능은 작동하지 않습니다.",
+        "PluginDescription": "스패머와 봇으로 인해 데이터가 부정확해지는 것을 방지하는 다양한 옵션을 제공하여 데이터를 다시 신뢰할 수 있도록 돕는 플러그인입니다.",
+        "SettingBlockCloudIpRangesHelp": "관리되는 알려진 클라우드 제공업체 IP 범위 목록을 사용하여 추적 요청을 차단합니다. 설정된 GeoIP 조직 이름 목록으로 식별하지 못하는 클라우드 제공업체 트래픽도 추가로 차단할 수 있습니다. 클라우드 제공업체 IP 범위 목록은 24시간마다 자동으로 업데이트됩니다.",
+        "SettingBlockCloudIpRangesTitle": "클라우드 제공업체 IP 범위의 트래픽 요청 차단",
+        "SettingBlockHeadlessDescription": "사용자 인터페이스가 없는 브라우저로 주로 자동화에 사용됩니다. 일반적인 웹사이트나 앱만 운영한다면 이 옵션을 활성화해도 대체로 문제가 없습니다. 다른 방법으로는 감지되지 않는 추가 봇과 스팸 요청을 차단할 수 있습니다.",
+        "SettingBlockHeadlessTitle": "헤드리스 브라우저 차단",
+        "SettingBlockSdksAndLibrariesHelp": "JavaScript 추적기 또는 Matomo Tag Manager로 추적하는 경우에만 이 옵션을 활성화하세요. cURL, Guzzle, Postman과 같은 도구를 포함하여 HTTP 클라이언트와 JavaScript 이외의 추적 라이브러리가 보내는 추적 요청을 차단합니다.%3$s%1$s참고:%2$s Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK 또는 기타 JavaScript 이외의 추적 라이브러리로 추적 데이터를 보내는 경우 이 옵션을 활성화하지 마세요.",
+        "SettingBlockSdksAndLibrariesTitle": "SDK 및 서버 측 라이브러리의 트래픽 차단",
+        "SettingCloudBlockingModeHelp": "클라우드 호스팅 제공업체의 추적 요청을 Matomo에서 처리할 방법을 선택하세요. 차단하지 않거나, Matomo의 기본 제공업체 목록을 적용하거나, 자체 사용자 지정 목록을 관리할 수 있습니다. 제공업체가 추가되거나 변경되면 Matomo의 목록도 업데이트될 수 있습니다.",
+        "SettingCloudBlockingModeOptionCustomList": "사용자 지정 조직 목록 사용",
+        "SettingCloudBlockingModeOptionDefaultList": "Matomo 기본 제공업체 목록 사용(권장)",
+        "SettingCloudBlockingModeOptionOff": "클라우드 호스팅 제공업체 차단 안 함",
+        "SettingCloudBlockingModeTitle": "클라우드 호스팅 제공업체의 추적 요청 차단",
+        "SettingCustomOrganisationBlockListHelp": "방문자의 IP 주소가 호스팅 또는 클라우드 제공업체와 같이 지정한 조직에 속하면 추적 요청을 차단합니다. 한 줄에 조직 하나씩 입력하세요. 의도하지 않은 일치를 피하려면 구체적인 이름을 사용하세요. 입력한 값이 이름에 포함된 모든 조직이 일치합니다. Matomo는 기본 제공업체 목록 대신 이 목록을 사용합니다.",
+        "SettingDefaultOrganisationBlockListHelp": "Matomo가 관리하는 현재 기본 조직 목록입니다. 제공업체가 추가되거나 변경되면 목록도 업데이트될 수 있습니다.",
+        "SettingDefaultOrganisationBlockListTitle": "기본 조직 차단 목록",
+        "SettingExcludedCountriesDescription": "이 국가의 방문자를 추적하지 않습니다. 대상 지역 밖의 방문자는 봇이나 스패머일 가능성이 높으며, 다른 관할 지역의 개인정보 보호법 적용을 피하는 용도로 사용할 수도 있습니다.",
+        "SettingExcludedCountriesTitle": "국가 제외",
+        "SettingIncludedCountriesDescription": "다른 모든 국가는 제외됩니다. 자세한 내용은 \"국가 제외\" 설정을 확인하세요.",
+        "SettingIncludedCountriesTitle": "이 국가의 방문자만 추적",
+        "SettingIpAllowListHelp": "추적 요청을 보낼 수 있는 IP 주소 또는 CIDR 범위를 지정하세요. 한 줄에 하나씩 입력하세요.",
+        "SettingIpAllowListTitle": "IP 허용 목록",
+        "SettingIpBlockListHelp": "추적 요청 전송을 차단할 IP 주소 또는 CIDR 범위를 지정하세요. 한 줄에 하나씩 입력하세요. Matomo는 이 목록에 표시되지 않는 IP도 자동으로 차단할 수 있습니다. 예를 들어 \"클라우드 제공업체 IP 범위의 트래픽 요청 차단\"이 활성화되었을 때 매일 가져오는 클라우드 제공업체 IP 범위나 최대 활동 수를 초과하여 일시적으로 차단된 IP가 해당됩니다.",
+        "SettingIpBlockListTitle": "IP 차단 목록",
+        "SettingMaxActionsCipDescription": "cip 추적 매개변수로 설정한 IP 주소는 요청의 token_auth에 슈퍼 사용자 접근 권한이 있는 경우에만 차단됩니다.",
+        "SettingMaxActionsDescription": "기본값 \"0\"은 모든 활동을 기록합니다. 대부분의 사이트에서 방문당 활동은 보통 100~300회를 넘지 않습니다. 이를 넘는 활동은 추적 스팸, 봇 또는 공격으로 간주해도 될 수 있습니다. Matomo는 서버 부하를 줄이고 데이터의 정확성을 유지하기 위해 추가 활동 기록을 중단하고 해당 IP 주소를 최대 24시간 차단합니다.",
+        "SettingMaxActionsTitle": "방문당 기록할 최대 활동 수",
+        "SettingNotificationEmailDescription": "활동 수가 너무 많아 IP 주소가 차단될 때마다 이 이메일 주소로 알립니다. 향후 다른 알림 사유가 추가될 수 있습니다.",
+        "SettingNotificationEmailTitle": "알림 이메일",
+        "SettingOrganisationBlockListPlaceholder": "클라우드 호스팅 제공업체 A%1$s클라우드 호스팅 제공업체 B",
+        "SettingOrganisationBlockListTitle": "조직 차단 목록",
+        "SettingsIntroduction": "스팸과 봇 트래픽은 추적 요청 수를 부풀리고 보고서에 원치 않는 데이터를 추가할 수 있습니다. 분석에 영향을 주기 전에 이러한 트래픽을 줄이도록 설정하세요."
+    }
+}

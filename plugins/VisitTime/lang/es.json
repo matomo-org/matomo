@@ -1,12 +1,12 @@
 {
     "VisitTime": {
         "ColumnLocalHour": "Hora local - hora (inicio de la visita)",
-        "ColumnLocalMinute": "Hora local - minuto (inicio de la visita)",
+        "ColumnLocalMinute": "Hora local — minuto (inicio de la visita)",
         "ColumnLocalTime": "Hora local",
-        "ColumnServerHour": "Hora del servidor - hora",
+        "ColumnServerHour": "Hora del servidor — hora",
         "ColumnSiteHour": "Hora del sitio — hora",
         "ColumnUTCMinute": "Hora UTC — minuto",
-        "ColumnVisitEndSiteHour": "Hora del sitio — hora (hora de la última acción)",
+        "ColumnVisitEndSiteHour": "Hora del sitio — hora (tiempo de la acción última)",
         "ColumnVisitEndUTCDate": "Hora UTC — fecha (hora de la última acción)",
         "ColumnVisitEndUTCDayOfMonth": "Hora UTC — día del mes (hora de la última acción)",
         "ColumnVisitEndUTCDayOfWeek": "Hora UTC — día de la semana (hora de la última acción)",
@@ -24,6 +24,7 @@
         "PluginDescription": "Informa el horario local y el horario del servidor cuando sus visitantes visualizan su sitio de internet o aplicación.",
         "SiteTime": "Visitas por hora en la zona horaria del sitio",
         "SubmenuTimes": "Tiempos",
+        "TimesSubcategoryHelp": "La sección \"Tiempos\" muestra cuándo visitan las personas su sitio web. Los horarios locales con más visitas le ayudan a adaptar su sitio web a los hábitos de quienes lo visitan. Los horarios del servidor con más visitas revelan la demanda técnica.",
         "VisitsByDayOfWeek": "Visitas por día de la semana",
         "WidgetByDayOfWeekDocumentation": "Este gráfico muestra el número de visitas que su sitio de internet recibió en cada día de la semana.",
         "WidgetLocalTimeDocumentation": "Este gráfico muestra qué hora era %1$s,en las zonas horarias de los visitantes %2$s, cuando visitaron el sitio.",

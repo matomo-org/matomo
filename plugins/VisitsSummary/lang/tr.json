@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "ortalama üretilme süresi",
         "AverageVisitDuration": "ortalama ziyaret süresi",
+        "ColumnNbUniqVisitorsEstimated": "Tekil ziyaretçiler (tahmini)",
+        "ColumnNbUsersEstimated": "Kullanıcılar (tahmini)",
         "GenerateQueries": "%s sorgu çalıştırıldı",
         "GenerateTime": "sayfa %s saniyede üretildi",
         "MaxNbActions": "bir ziyarette yapılan en fazla işlem",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "tekil dışarı giden bağlantı",
         "NbUniquePageviewsDescription": "tekil sayfa gösterimi",
         "NbUniqueVisitors": "tekil ziyaretçi",
+        "NbUniqueVisitorsEstimated": "tekil ziyaretçi (tahmini)",
         "NbUsersDescription": "kullanıcı",
+        "NbUsersEstimatedDescription": "kullanıcı (tahmini)",
         "NbVisitsBounced": "hemen çıkan ziyaretler (bir sayfadan sonra siteden ayrılan)",
         "NbVisitsDescription": "ziyaret",
         "PluginDescription": "Bu rapor, ziyaretler, tekil ziyaretçiler, işlem sayısı, hemen çıkma oranı gibi genel istatistik ölçümlerini içerir.",

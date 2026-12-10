@@ -52,7 +52,7 @@
         "KeywordsReportDocumentation": "本报表显示访客搜索哪些关键字后来到了您的网站。%s 点击表中的一行，可查看用于搜索该关键字的搜索引擎列表。",
         "KeywordsReportDocumentationNote": "注意：此报表列出了大多数未定义的关键词，因为大多数搜索引擎不会发送搜索引擎上使用的确切关键词。",
         "PercentOfX": "占%s％",
-        "PluginDescription": "报告引荐数据：搜索引擎，关键词，网站，广告活动，社会化媒体，直接进入。",
+        "PluginDescription": "报告来源数据：搜索引擎、关键词、网站、广告活动、社交媒体、AI 助手和直接链接。",
         "ProductSubcategoryHelp": "产品视图可以帮助您识别表现出色或表现不佳的产品和类别，以揭示与您的产品选择和商店页面相关的趋势和机会。",
         "Referrer": "来源分析",
         "ReferrerName": "来源名称",

@@ -1,7 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Staðartími — klukkustund (upphaf heimsóknar)",
+        "ColumnLocalMinute": "Staðartími — mínúta (upphaf heimsóknar)",
         "ColumnLocalTime": "Staðartími",
+        "ColumnServerHour": "Tími þjóns — klukkustund",
+        "ColumnSiteHour": "Tími vefs — klukkustund",
+        "ColumnUTCMinute": "Tími í UTC — mínúta",
+        "ColumnVisitEndSiteHour": "Tími vefs — klukkustund (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCDate": "Tími í UTC — dagsetning (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCDayOfMonth": "Tími í UTC — dagur mánaðar (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCDayOfWeek": "Tími í UTC — vikudagur (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCDayOfYear": "Tími í UTC — dagur árs (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCMinute": "Tími í UTC — mínúta (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCMonth": "Tími í UTC — mánuður (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCQuarter": "Tími í UTC — ársfjórðungur (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCSecond": "Tími í UTC — sekúnda (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCWeekOfYear": "Tími í UTC — vika árs (tími síðustu aðgerðar)",
+        "ColumnVisitEndUTCYear": "Tími í UTC — ár (tími síðustu aðgerðar)",
+        "ColumnVisitStartSiteHour": "Tími vefs — klukkustund (upphaf heimsóknar)",
+        "ColumnVisitStartUTCMinute": "Tími í UTC — mínúta (upphaf heimsóknar)",
+        "DayOfWeek": "Vikudagur",
         "LocalTime": "Heimsóknir miðað við staðartíma",
-        "SubmenuTimes": "Tímar"
+        "PluginDescription": "Skýrslur um staðartíma og tíma þjóns þegar gestirnir þínir skoða vefinn þinn eða forritið.",
+        "SiteTime": "Heimsóknir á klukkustund í tímabelti vefsins",
+        "SubmenuTimes": "Tímar",
+        "TimesSubcategoryHelp": "Hlutinn \"Tímar\" sýnir hvenær fólk heimsækir vefinn þinn. Vinsælir staðartímar hjálpa þér að laga vefinn að lífi gestanna. Vinsælustu tímar þjónsins sýna tæknilega eftirspurn.",
+        "VisitsByDayOfWeek": "Heimsóknir eftir vikudegi",
+        "WidgetByDayOfWeekDocumentation": "Þetta línurit sýnir fjölda heimsókna á vefinn þinn eftir vikudegi.",
+        "WidgetLocalTimeDocumentation": "Þetta línurit sýnir hvað klukkan var í %1$s tímabeltum gestanna %2$s í heimsóknum þeirra.",
+        "WidgetSiteTimeDocumentation": "Þetta línurit sýnir hvað klukkan var í %1$s tímabelti vefsins %2$s í heimsóknunum."
     }
 }

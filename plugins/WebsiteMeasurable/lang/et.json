@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Veebileht",
+        "WebsiteDescription": "Veebileht koosneb veebidokumentidest, mida pakutakse veebis tavaliselt ühe domeeni kaudu.",
+        "WebsiteLongDescription": "Jälgi avalikul veebilehel külastajate tegevusi, näiteks lehevaatamisi, klõpse, allalaadimisi ja sündmusi. Üks mõõdetav objekt võib hõlmata mitut domeeni ja alamdomeeni või võid luua igaühe jaoks eraldi mõõdetava objekti.",
         "Websites": "Veebisaidid"
     }
 }

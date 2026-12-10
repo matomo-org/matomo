@@ -1,1 +1,19 @@
-{}
+{
+    "Events": {
+        "AvgEventValue": "Vidējā notikuma vērtība ir: %s",
+        "AvgValue": "Vidējā vērtība",
+        "AvgValueDocumentation": "Visu šī notikuma vērtību vidējā vērtība",
+        "Category": "Kategorija",
+        "Event": "Notikums",
+        "EventAction": "Notikuma darbība",
+        "EventActions": "Notikumu darbības",
+        "EventActionsReportDocumentation": "Šajā ziņojumā redzams, cik reižu notikusi katra notikuma darbība. Rindas apakštabulā varat skatīt notikumu kategorijas un nosaukumus, kas uzskaitīti kopā ar katru notikuma darbību. Varat mainīt rādāmo informāciju, mainot sekundāro dimensiju ar saiti ziņojuma apakšā.",
+        "EventCategories": "Notikumu kategorijas",
+        "EventCategoriesReportDocumentation": "Šajā ziņojumā redzamas katra uzskaitītā notikuma kategorijas un to reižu skaits. Katras rindas apakštabulā varat skatīt notikumu darbības un nosaukumus, kas uzskaitīti kopā ar katru notikuma kategoriju. Varat mainīt rādāmo informāciju, mainot sekundāro dimensiju ar saiti ziņojuma apakšā.",
+        "EventCategory": "Notikuma kategorija",
+        "EventName": "Notikuma nosaukums",
+        "EventNames": "Notikumu nosaukumi",
+        "EventNamesReportDocumentation": "Šajā ziņojumā redzami ar katru uzskaitīto notikumu saistītie nosaukumi un to reižu skaits. Katras rindas apakštabulā varat skatīt notikumu darbības un kategorijas, kas uzskaitītas kopā ar katru notikuma nosaukumu. Varat mainīt rādāmo informāciju, mainot sekundāro dimensiju ar saiti ziņojuma apakšā.",
+        "PluginDescription": "Uzskaitiet notikumus un saņemiet ziņojumus par apmeklētāju darbībām."
+    }
+}

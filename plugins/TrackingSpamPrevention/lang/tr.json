@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "İzin verilen IP adresleri listesi",
         "SettingIpBlockListHelp": "İzleme isteklerinin gönderilmesinin engelleneceği IP adreslerini veya CIDR aralıklarını belirtin. Her satıra bir değer yazın. Matomo, \"Bulut hizmeti sağlayıcı IP aralıklarından gelen trafik istekleri engellensin\" seçeneği açıldığında günlük olarak alınan bulut hizmeti sağlayıcısı IP aralıkları veya en fazla işlem sayısı sınırını aştığı için geçici olarak yasaklanan IP adresleri gibi bu listede görünmeyecek ek IP adreslerini otomatik olarak engelleyebilir.",
         "SettingIpBlockListTitle": "Engellenecek IP adresleri listesi",
+        "SettingMaxActionsCipDescription": "cip izleme parametresiyle ayarlanan bir IP adresi, yalnızca isteğin token_auth değeri süper kullanıcı erişimine sahipse engellenir.",
         "SettingMaxActionsDescription": "Varsayılan \"0\" değeri tüm işlemleri kaydeder. Çoğu sitede, genellikle 100 ile 300 arasındadır. Daha yüksek işlem sayısının istenmeyen, bir bot ya da bir saldırı izlemesi olduğunu varsaymak güvenli olabilir. Bu durumda Matomo, sunucu yükünü azaltmak ve veri tutarlılığını korumak için bu IP adreslerini 24 saat süreyle engelleyerek işlemlerini kaydetmeyi durdurur.",
         "SettingMaxActionsTitle": "Bir ziyarette kaydedilecek en fazla işlem sayısı",
         "SettingNotificationEmailDescription": "Çok fazla işlem yapılan bir IP adresi engellendiğinde bu e-posta adresine bildirim gönderilir. Gelecekte başka bildirim nedenleri de eklenebilir.",

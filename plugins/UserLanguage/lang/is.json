@@ -1,5 +1,9 @@
 {
     "UserLanguage": {
-        "LanguageCode": "Kóði tungumáls"
+        "BrowserLanguage": "Tungumál vafra",
+        "LanguageCode": "Kóði tungumáls",
+        "PluginDescription": "Skýrslur um aðaltungumál vafra gestanna þinna.",
+        "getLanguageCodeDocumentation": "Sýnir hvaða nákvæma tungumálskóða vafrar gestanna eru stilltir á. (t.d. \"þýska — Austurríki (de-at)\")",
+        "getLanguageDocumentation": "Sýnir hvaða tungumál vafrar gestanna nota. (t.d. \"franska\")"
     }
 }

@@ -32,6 +32,7 @@
         "NoMoreVisits": "Dette er alle besøkene til denne besøkende.",
         "OnClickPause": "%s kjører … Klikk for å sette på pause.",
         "OnClickStart": "%s er stoppet. Klikk for å starte.",
+        "OnlyConsentedVisitsShown": "Bare besøk fra besøkende som har gitt samtykke, vises, siden etterlevelsespolicyen for dette nettstedet deaktiverer besøksloggen.",
         "PageRefreshed": "Antall ganger siden ble vist/gjenoppfrisket på rad.",
         "PluginDescription": "Gir besøkslogg i sanntid og lar deg se besøk som de skjer i oversiktsminiprogrammet. Tillegget lar deg også se en besøksprofil for en gitt bruker.",
         "PreviousVisitor": "Forrige besøkende",
