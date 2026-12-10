@@ -99,7 +99,9 @@ class TestingEnvironmentVariables
         }
 
         $overridePath = $includePath . '/tmp/testingPathOverride.json';
-        file_put_contents($overridePath, json_encode($this->behaviorOverrideProperties));
+        $tmpPath = $overridePath . '.' . getmypid() . '.tmp';
+        file_put_contents($tmpPath, json_encode($this->behaviorOverrideProperties));
+        rename($tmpPath, $overridePath);
     }
 
     public function delete()
