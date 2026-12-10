@@ -24,7 +24,7 @@
         "DefaultSettingsHelp": "Matomo kommer med vissa standardinställningar. Du kan ändra dom redan nu, eller senare via administratörssidorna.",
         "DownloadSystemCheck": "Ladda ner systemkontroll",
         "Email": "E-post",
-        "EmailPrivacyNotice": "Din e-postadress kommer endast att användas för att skicka dig nyhetsbrevet. Vi delar inte din e-post med någon annan eller använder den för något annat syfte. Avsluta prenumerationen när du vill. Läs %1$sintegritetspolicyn%2$s för mer info.",
+        "EmailPrivacyNotice": "E-postadressen används bara för att skicka nyhetsbrevet. Vi delar den inte med någon annan och använder den inte i något annat syfte. Du kan när som helst avsluta prenumerationen. Läs mer i vår %1$sintegritetspolicy%2$s.",
         "ErrorExpired1": "Din Matomo-installation påbörjades för mer än 3 dagar sedan, men har inte slutförts.",
         "ErrorExpired2": "Följ dessa steg för att fortsätta installationen:",
         "ErrorExpired3": "Öppna filen %1$sconfig/config.ini.php%2$s i din Matomo-installationskatalog.",
