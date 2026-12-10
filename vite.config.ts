@@ -81,7 +81,7 @@ function umdMetadataPlugin(): Plugin {
       fs.mkdirSync(distDir, { recursive: true });
       fs.writeFileSync(
         path.join(distDir, 'umd.metadata.json'),
-        `${JSON.stringify({ dependsOn: [...dependsOn] }, null, 2)}\n`,
+        `${JSON.stringify({ dependsOn: [...dependsOn].sort() }, null, 2)}\n`,
       );
     },
   };
