@@ -147,8 +147,6 @@ interface SiteWithoutDataState {
   detectionFailed: boolean,
   methodsUnavailable: boolean,
   canEditSite: boolean,
-  hasStartedSiteDataCheck: boolean,
-  requestTimer: number|null,
   abortController: AbortController|null,
   updateCheckInterval: number,
   currentInterval: number,
@@ -164,6 +162,28 @@ interface SiteWithoutDataState {
 // which can take a while.
 // Past this, give up and offer the tracking methods without a detected recommendation.
 const DETECTION_TIMEOUT_MS = 30000;
+
+// AjaxHelper never settles an aborted or dropped request, so the timer guarantees an outcome.
+// Aborting from outside (a retry, leaving the page) only stops the timer: the request then stays
+// unsettled, like any aborted AjaxHelper request.
+function fetchWithTimeout<T>(
+  params: QueryParameters,
+  abortController: AbortController,
+  timeoutMs: number,
+): Promise<T> {
+  let timer = 0;
+  const timedOut = new Promise<never>((resolve, reject) => {
+    timer = window.setTimeout(() => {
+      abortController.abort();
+      reject(new Error('The request timed out'));
+    }, timeoutMs);
+  });
+  abortController.signal.addEventListener('abort', () => window.clearTimeout(timer));
+
+  const request = AjaxHelper.fetch<T>(params, { createErrorNotification: false, abortController });
+
+  return Promise.race([request, timedOut]).finally(() => window.clearTimeout(timer));
+}
 
 export default defineComponent({
   emits: ['dismissed'],
@@ -183,8 +203,6 @@ export default defineComponent({
       detectionFailed: false,
       methodsUnavailable: false,
       canEditSite: false,
-      hasStartedSiteDataCheck: false,
-      requestTimer: null,
       abortController: null,
       updateCheckInterval: 1000,
       currentInterval: 1000,
@@ -202,46 +220,44 @@ export default defineComponent({
     });
 
     this.loadTrackingMethods();
+    this.checkIfSiteHasData();
   },
   beforeUnmount() {
     this.cancelPendingRequest();
   },
   methods: {
-    loadTrackingMethods(): Promise<void> {
+    async loadTrackingMethods(): Promise<void> {
       this.loading = true;
 
-      return this.requestTrackingMethods(false)
-        // detection failed or timed out: still offer the methods, without a recommendation
-        .catch(() => this.requestTrackingMethods(true).then((response) => ({
-          ...response,
-          detectionFailed: true,
-        })))
-        .then((response) => {
-          this.trackingMethods = response.trackingMethods;
-          this.recommendedMethod = response.recommendedMethod;
-          this.detectionFailed = !!response.detectionFailed;
-          this.canEditSite = !!response.canEditSite;
-          this.methodsUnavailable = false;
-          this.fetchedCtaContent = response.ctaContent || '';
-          this.fetchedAfterTrackingMethodsContent = response.afterTrackingMethodsContent || '';
-        })
-        .catch(() => {
-          this.trackingMethods = [];
-          this.recommendedMethod = null;
-          this.detectionFailed = true;
-          this.methodsUnavailable = true;
-        })
-        .finally(() => {
-          this.loading = false;
-          this.showMethodDetails = this.findTrackingMethod(
-            MatomoUrl.hashParsed.value.activeTab as string,
-          );
+      try {
+        let response: TrackingMethodsResponse;
 
-          if (!this.hasStartedSiteDataCheck) {
-            this.hasStartedSiteDataCheck = true;
-            this.checkIfSiteHasData();
-          }
-        });
+        try {
+          response = await this.requestTrackingMethods(false);
+        } catch (e) {
+          // detection failed or timed out: still offer the methods, without a recommendation
+          response = { ...await this.requestTrackingMethods(true), detectionFailed: true };
+        }
+
+        this.trackingMethods = response.trackingMethods;
+        this.recommendedMethod = response.recommendedMethod;
+        this.detectionFailed = !!response.detectionFailed;
+        this.canEditSite = !!response.canEditSite;
+        this.methodsUnavailable = false;
+        this.fetchedCtaContent = response.ctaContent || '';
+        this.fetchedAfterTrackingMethodsContent = response.afterTrackingMethodsContent || '';
+      } catch (e) {
+        // not even the methods could be loaded
+        this.trackingMethods = [];
+        this.recommendedMethod = null;
+        this.detectionFailed = true;
+        this.methodsUnavailable = true;
+      }
+
+      this.loading = false;
+      this.showMethodDetails = this.findTrackingMethod(
+        MatomoUrl.hashParsed.value.activeTab as string,
+      );
     },
     requestTrackingMethods(skipDetection: boolean): Promise<TrackingMethodsResponse> {
       const params: QueryParameters = {
@@ -257,32 +273,13 @@ export default defineComponent({
       const abortController = new AbortController();
       this.abortController = abortController;
 
-      // AjaxHelper never settles an aborted or dropped request, so the timer guarantees an outcome
-      const timeout = new Promise<never>((resolve, reject) => {
-        this.requestTimer = window.setTimeout(() => {
-          abortController.abort();
-          reject(new Error('Detecting the site timed out'));
-        }, DETECTION_TIMEOUT_MS);
-      });
-
-      const request = AjaxHelper.fetch<TrackingMethodsResponse>(
+      return fetchWithTimeout<TrackingMethodsResponse>(
         params,
-        { createErrorNotification: false, abortController },
+        abortController,
+        DETECTION_TIMEOUT_MS,
       );
-
-      return Promise.race([request, timeout]).finally(() => {
-        this.clearRequestTimer();
-      });
-    },
-    clearRequestTimer() {
-      if (this.requestTimer !== null) {
-        window.clearTimeout(this.requestTimer);
-        this.requestTimer = null;
-      }
     },
     cancelPendingRequest() {
-      this.clearRequestTimer();
-
       if (this.abortController) {
         this.abortController.abort();
         this.abortController = null;
