@@ -24,6 +24,20 @@ class ServerFilesGenerator
     }
 
     /**
+     * Whether the .htaccess files let Apache serve web cron (misc/cron/archive.php).
+     *
+     * @internal
+     */
+    public static function isWebCronAllowedByHtAccess(): bool
+    {
+        $miscHtAccess = PIWIK_INCLUDE_PATH . '/misc/.htaccess';
+
+        return !is_file($miscHtAccess)
+            || is_file(PIWIK_INCLUDE_PATH . '/misc/cron/.htaccess')
+            || str_contains((string) @file_get_contents($miscHtAccess), '<Files "archive.php">');
+    }
+
+    /**
      * Generate Apache .htaccess files to restrict access
      * .htaccess files are created on all webservers even Nginx, as sometimes Nginx knows how to handle .htaccess files
      */
@@ -71,12 +85,18 @@ Header set Cache-Control \"Cache-Control: private, no-cache, no-store\"
             $allow . "\n" .
             "</Files>\n";
 
+        $allowWebCron =
+            "# Allow direct web access to Web cron (misc/cron/archive.php)\n" .
+            "<Files \"archive.php\">\n" .
+            $allow . "\n" .
+            "</Files>\n";
+
         $directoriesToProtect = array(
             '/js'           => $allowAny . $noCachePreview,
             '/libs'         => $denyAll . $allowStaticAssets,
             '/vendor'       => $denyAll . $allowStaticAssets,
             '/plugins'      => $denyAll . $allowStaticAssets . $allowManifestFile,
-            '/misc'         => $denyAll . $allowStaticAssets,
+            '/misc'         => $denyAll . $allowStaticAssets . $allowWebCron,
             '/node_modules' => $denyAll . $allowStaticAssets,
         );
         foreach ($directoriesToProtect as $directoryToProtect => $content) {

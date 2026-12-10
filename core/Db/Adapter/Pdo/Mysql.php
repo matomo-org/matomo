@@ -15,7 +15,9 @@ use PDOException;
 use Piwik\Config;
 use Piwik\Db;
 use Piwik\Db\AdapterInterface;
+use Piwik\Db\BatchInsert;
 use Piwik\Db\Schema;
+use Piwik\Filesystem;
 use Piwik\Piwik;
 use Zend_Config;
 use Zend_Db_Adapter_Pdo_Mysql;
@@ -29,9 +31,15 @@ class Mysql extends Zend_Db_Adapter_Pdo_Mysql implements AdapterInterface
      */
     public function __construct($config)
     {
-        // Enable LOAD DATA INFILE
-        if (defined('PDO::MYSQL_ATTR_LOCAL_INFILE')) {
-            $config['driver_options'][PDO::MYSQL_ATTR_LOCAL_INFILE] = true;
+        // Allow LOAD DATA LOCAL INFILE only for files in Matomo's tmp/assets/ directory
+        if (defined('PDO::MYSQL_ATTR_LOCAL_INFILE_DIRECTORY')) {
+            $localLoadDataDirectory = BatchInsert::getLocalLoadDataDirectory();
+            if (!is_dir($localLoadDataDirectory)) {
+                Filesystem::mkdir($localLoadDataDirectory);
+            }
+            if (is_dir($localLoadDataDirectory)) {
+                $config['driver_options'][PDO::MYSQL_ATTR_LOCAL_INFILE_DIRECTORY] = $localLoadDataDirectory;
+            }
         }
         if ($config['enable_ssl']) {
             if (!empty($config['ssl_key'])) {

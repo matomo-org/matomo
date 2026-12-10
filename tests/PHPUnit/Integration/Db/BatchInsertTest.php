@@ -10,8 +10,11 @@
 namespace Piwik\Tests\Integration\Db;
 
 use Piwik\Common;
+use Piwik\Config;
+use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Db\BatchInsert;
+use Piwik\Filesystem;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
 class BatchInsertTest extends IntegrationTestCase
@@ -71,5 +74,42 @@ class BatchInsertTest extends IntegrationTestCase
                     'access' => 'view',
                 ),
         ), $all);
+    }
+
+    public function testCreateTableFromCSVFileLoadsAFileOutsideTheLocalDirectoryWithLocal(): void
+    {
+        if (!Db::fetchOne('SELECT @@local_infile')) {
+            $this->markTestSkipped('needs local_infile enabled on the database server');
+        }
+
+        /** @var string $tmpPath */
+        $tmpPath = StaticContainer::get('path.tmp');
+        $directory = $tmpPath . '/batchinserttest-' . Common::getRandomString(8) . '/';
+        $fileName = 'batchinserttest.csv';
+        Filesystem::mkdir($directory);
+        file_put_contents($directory . $fileName, "1\r\n2\r\n");
+
+        $general = Config::getInstance()->General;
+        // skips the server-side attempt, so only LOAD DATA LOCAL INFILE is tried
+        Config::getInstance()->General = array_merge($general, ['multi_server_environment' => 1]);
+
+        try {
+            Db::exec('CREATE TEMPORARY TABLE batchinserttest_load_data (value INT)');
+
+            $loaded = BatchInsert::createTableFromCSVFile(
+                'batchinserttest_load_data',
+                ['value'],
+                $directory . $fileName,
+                ['delim' => "\t", 'quote' => '"', 'eol' => "\r\n"]
+            );
+
+            $this->assertTrue($loaded);
+            $rows = Db::fetchAll('SELECT value FROM batchinserttest_load_data ORDER BY value');
+            $this->assertEquals(['1', '2'], array_column($rows, 'value'));
+            $this->assertFileDoesNotExist(BatchInsert::getLocalLoadDataDirectory() . $fileName);
+        } finally {
+            Config::getInstance()->General = $general;
+            Filesystem::unlinkRecursive($directory, true);
+        }
     }
 }

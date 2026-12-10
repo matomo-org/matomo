@@ -13,7 +13,9 @@ use Exception;
 use Piwik\Config;
 use Piwik\Db;
 use Piwik\Db\AdapterInterface;
+use Piwik\Db\BatchInsert;
 use Piwik\Db\Schema;
+use Piwik\Filesystem;
 use Piwik\Piwik;
 use Zend_Config;
 use Zend_Db_Adapter_Mysqli;
@@ -27,8 +29,16 @@ class Mysqli extends Zend_Db_Adapter_Mysqli implements AdapterInterface
      */
     public function __construct($config)
     {
-        // Enable LOAD DATA INFILE
-        $config['driver_options'][MYSQLI_OPT_LOCAL_INFILE] = true;
+        // Allow LOAD DATA LOCAL INFILE only for files in Matomo's tmp/assets/ directory (unless php.ini enables mysqli.allow_local_infile)
+        if (defined('MYSQLI_OPT_LOAD_DATA_LOCAL_DIR')) {
+            $localLoadDataDirectory = BatchInsert::getLocalLoadDataDirectory();
+            if (!is_dir($localLoadDataDirectory)) {
+                Filesystem::mkdir($localLoadDataDirectory);
+            }
+            if (is_dir($localLoadDataDirectory)) {
+                $config['driver_options'][MYSQLI_OPT_LOAD_DATA_LOCAL_DIR] = $localLoadDataDirectory;
+            }
+        }
 
         if ($config['enable_ssl']) {
             if (!empty($config['ssl_key'])) {
