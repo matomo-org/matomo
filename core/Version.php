@@ -22,7 +22,7 @@ final class Version
      * The current Matomo version.
      * @var string
      */
-    public const VERSION = '6.1.0-b5';
+    public const VERSION = '6.1.0-b5.20261210180357';
 
     public const MAJOR_VERSION = 6;
 
