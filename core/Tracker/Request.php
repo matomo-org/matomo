@@ -76,12 +76,12 @@ class Request
 
     /**
      * @param $params
-     * @param string $tokenAuth
+     * @param string|false|null $tokenAuth null to use the token of the current HTTP request
      */
     public function __construct(
         $params,
         #[\SensitiveParameter]
-        $tokenAuth = ''
+        $tokenAuth = null
     ) {
         if (!is_array($params)) {
             $params = array();
@@ -186,12 +186,14 @@ class Request
                 return;
             }
 
+            $mayUseTokenOfHttpRequest = $tokenAuth === null;
+
             try {
                 if (empty($tokenAuth) && !empty($this->params)) {
                     $tokenAuth = StaticContainer::get(AuthenticationToken::class)->getAuthToken($this->params);
                 }
 
-                if (empty($tokenAuth)) {
+                if (empty($tokenAuth) && $mayUseTokenOfHttpRequest) {
                     $tokenAuth = StaticContainer::get(AuthenticationToken::class)->getAuthToken();
                 }
             } catch (AuthenticationFailedException | BadRequestException $e) {

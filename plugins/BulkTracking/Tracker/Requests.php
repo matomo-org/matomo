@@ -110,6 +110,7 @@ class Requests
         list($requests, $tokenAuth) = $this->getRequestsAndTokenAuth($jsonData);
 
         $validRequests = array();
+        $requestTokenAuth = empty($tokenAuth) ? null : $tokenAuth;
 
         if (!empty($requests)) {
             foreach ($requests as $index => $request) {
@@ -120,10 +121,10 @@ class Requests
                     $url = @parse_url($request);
                     if (!empty($url['query'])) {
                         @parse_str($url['query'], $params);
-                        $validRequests[] = new Request($params, $tokenAuth);
+                        $validRequests[] = new Request($params, $requestTokenAuth);
                     }
                 } else {
-                    $validRequests[] = new Request($request, $tokenAuth);
+                    $validRequests[] = new Request($request, $requestTokenAuth);
                 }
             }
         }
