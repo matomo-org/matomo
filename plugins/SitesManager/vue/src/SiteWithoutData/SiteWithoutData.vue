@@ -41,7 +41,11 @@
         >
           {{ translate('SitesManager_SiteWithoutDataDetectionRetry') }}
         </button>
-        <a v-if="canEditSite" :href="editSiteLink" id="start-tracking-detection-edit-url">
+        <a
+          v-if="canEditSite"
+          :href="$sanitizeUrl(editSiteLink)"
+          id="start-tracking-detection-edit-url"
+        >
           {{ translate('SitesManager_SiteWithoutDataDetectionFailedEditUrl') }}
         </a>
       </div>
@@ -148,6 +152,8 @@ interface SiteWithoutDataState {
   methodsUnavailable: boolean,
   canEditSite: boolean,
   abortController: AbortController|null,
+  siteDataCheckTimer: number,
+  isUnmounted: boolean,
   updateCheckInterval: number,
   currentInterval: number,
   maxInterval: number,
@@ -204,6 +210,8 @@ export default defineComponent({
       methodsUnavailable: false,
       canEditSite: false,
       abortController: null,
+      siteDataCheckTimer: 0,
+      isUnmounted: false,
       updateCheckInterval: 1000,
       currentInterval: 1000,
       maxInterval: 30000,
@@ -224,6 +232,11 @@ export default defineComponent({
   },
   beforeUnmount() {
     this.cancelPendingRequest();
+
+    // the screen can be left without a page load (e.g. to AI Insights): stop polling for tracked
+    // data, or a later hit would reload whatever page the user moved on to
+    this.isUnmounted = true;
+    window.clearTimeout(this.siteDataCheckTimer);
   },
   methods: {
     async loadTrackingMethods(): Promise<void> {
@@ -252,6 +265,7 @@ export default defineComponent({
         this.recommendedMethod = null;
         this.detectionFailed = true;
         this.methodsUnavailable = true;
+        this.canEditSite = false;
       }
 
       this.loading = false;
@@ -342,12 +356,16 @@ export default defineComponent({
       };
 
       AjaxHelper.fetch(params, options).then((response) => {
+        if (this.isUnmounted) {
+          return;
+        }
+
         if (response && response.value !== '') {
           window.broadcast.propagateNewPage('date=today');
           return;
         }
 
-        window.setTimeout(this.checkIfSiteHasData, this.currentInterval);
+        this.siteDataCheckTimer = window.setTimeout(this.checkIfSiteHasData, this.currentInterval);
         this.currentInterval = Math.min(
           this.currentInterval + this.updateCheckInterval,
           this.maxInterval,

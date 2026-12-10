@@ -11,6 +11,7 @@ namespace Piwik\Plugins\SitesManager\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
 use Piwik\Plugins\SitesManager\API;
 use Piwik\Plugins\SitesManager\Controller;
@@ -273,7 +274,8 @@ class ControllerTest extends IntegrationTestCase
         $detector = $this->mockDetector($siteFetchFailed = false);
         $detector->expects(self::never())->method('detectContent');
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(BadRequestException::class);
+        $this->expectExceptionCode(400);
 
         $this->getTrackingMethodsForSite($detector);
     }

@@ -85,6 +85,7 @@ function mountComponent(): VueWrapper {
     global: {
       mocks: {
         translate: (key: string, ...args: string[]) => [key, ...args].join('|'),
+        $sanitizeUrl: (url: string) => url,
       },
     },
   });
@@ -98,6 +99,7 @@ describe('SitesManager/SiteWithoutData', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('shows the detected recommendation without a failure notice', async () => {
@@ -218,5 +220,87 @@ describe('SitesManager/SiteWithoutData', () => {
 
     const dataChecks = fetch.mock.calls.filter(([params]) => params.method === 'Live.getMostRecentVisitsDateTime');
     expect(dataChecks).toHaveLength(1);
+  });
+
+  it('clears the edit link when a retry fails completely', async () => {
+    routeFetch(() => Promise.resolve(methodsResponse({ detectionFailed: true })));
+
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.find('#start-tracking-detection-edit-url').exists()).toBe(true);
+
+    routeFetch(() => Promise.reject(new Error('Something went wrong')));
+    await wrapper.find('#start-tracking-detection-retry').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('#start-tracking-detection-failed').text()).toContain('General_ErrorRequest');
+    expect(wrapper.find('#start-tracking-detection-edit-url').exists()).toBe(false);
+  });
+
+  it('stops checking for tracked data when the screen is left while detection is pending', async () => {
+    const propagateNewPage = vi.fn();
+    vi.stubGlobal('broadcast', { propagateNewPage });
+
+    let respondToDataCheck: (response: unknown) => void = () => {};
+    fetch.mockImplementation((params: QueryParameters) => {
+      if (params.method === 'Live.getMostRecentVisitsDateTime') {
+        return new Promise((resolve) => {
+          respondToDataCheck = resolve;
+        });
+      }
+
+      // detection is still running
+      return new Promise(() => {});
+    });
+    const dataChecks = () => fetch.mock.calls
+      .filter(([params]) => params.method === 'Live.getMostRecentVisitsDateTime');
+
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    // first check finds nothing yet, so the next one is scheduled
+    respondToDataCheck({ value: '' });
+    await flushPromises();
+    expect(dataChecks()).toHaveLength(1);
+
+    // a check that is in flight when the screen is left must not reload the page either
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(dataChecks()).toHaveLength(2);
+
+    wrapper.unmount();
+
+    respondToDataCheck({ value: '2026-12-11 10:00:00' });
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(60000);
+
+    expect(propagateNewPage).not.toHaveBeenCalled();
+    expect(dataChecks()).toHaveLength(2);
+  });
+
+  it('stops the scheduled check for tracked data when the screen is left', async () => {
+    let respondToDataCheck: (response: unknown) => void = () => {};
+    fetch.mockImplementation((params: QueryParameters) => {
+      if (params.method === 'Live.getMostRecentVisitsDateTime') {
+        return new Promise((resolve) => {
+          respondToDataCheck = resolve;
+        });
+      }
+
+      return new Promise(() => {});
+    });
+    const dataChecks = () => fetch.mock.calls
+      .filter(([params]) => params.method === 'Live.getMostRecentVisitsDateTime');
+
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    respondToDataCheck({ value: '' });
+    await flushPromises();
+
+    wrapper.unmount();
+    await vi.advanceTimersByTimeAsync(60000);
+
+    expect(dataChecks()).toHaveLength(1);
   });
 });

@@ -14,6 +14,7 @@ use Piwik\API\ResponseBuilder;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Http\BadRequestException;
 use Piwik\Http\JsonResponse;
 use Piwik\Log\LoggerInterface;
 use Piwik\Piwik;
@@ -255,8 +256,15 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         // The page asks for the methods without detection when a detection request failed or timed out, so the user
         // can still pick a method manually. When the parameter is given, a value that is not a boolean is rejected.
         $request = Request::fromRequest();
-        $skipDetection = array_key_exists('skipDetection', $request->getParameters())
-            && $request->getBoolParameter('skipDetection');
+        $skipDetection = false;
+
+        if (array_key_exists('skipDetection', $request->getParameters())) {
+            try {
+                $skipDetection = $request->getBoolParameter('skipDetection');
+            } catch (\InvalidArgumentException $e) {
+                throw new BadRequestException(Piwik::translate('General_InvalidValueForParameter', ['skipDetection']));
+            }
+        }
 
         if (!$skipDetection) {
             $this->siteContentDetector->detectContent([], $this->idSite);
