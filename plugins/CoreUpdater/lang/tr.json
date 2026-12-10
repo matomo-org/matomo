@@ -37,7 +37,7 @@
         "FeedbackRequest": "Görüş ve önerilerinizi Matomo ekibi ile paylaşmaktan çekinmeyin:",
         "HelpMessageContent": "Güncelleme sırasında sık karşılaşılaşılan sorunlarla ilgili %1$s Matomo SSS %2$s bölümüne bakın. %3$s Sistem yöneticinizle görüşün. Genellikle MySQL kurulumu ilgili olan sorunun giderilmesine yardımcı olabilir.",
         "HelpMessageIntroductionWhenError": "Üstteki ileti bir çekirdek hatası ile ilgilidir. Sorunun nedenini açıklayabilir ancak ayrıntılı destek almak için:",
-        "HelpMessageIntroductionWhenWarning": "Güncelleme tamamlandı ancak bazı sorunlar çıktı. Lütfen bilgi almak için yukarıdaki açıklamalara bakın. ayrıntılı destek almak için:",
+        "HelpMessageIntroductionWhenWarning": "Güncelleme tamamlandı, ancak işlem sırasında bazı sorunlar çıktı. Ayrıntılar için lütfen yukarıdaki açıklamaları okuyun. Daha fazla yardım için:",
         "HighTrafficPiwikServerEnableMaintenance": "Trafiği yüksek olan bir Matomo sunucusu yönetiyorsanız %1$sziyaretçi izlemeyi geçici olarak kapatarak Matomo kullanıcı arayüzü bakım kipine geçirmeniz%2$s önerilir.",
         "IncompatbilePluginsWillBeDisabledInfo": "Bazı eklentiler Matomo %s sürümü ile uyumlu değil. Mağazada güncellemesi yayınlanan eklentiler güncellenecek. Güncellemesi olmayan eklentiler güncelleme sonrasında etkisizleştirilecek:",
         "InstallingTheLatestVersion": "Son sürüm yükleniyor",

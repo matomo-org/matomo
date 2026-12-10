@@ -3,8 +3,16 @@
         "ColumnConfiguration": "Uppsetning",
         "ColumnResolution": "Skjáupplausn",
         "Configurations": "Uppsetningar",
+        "PluginDescription": "Skýrslur um skjáupplausn gestanna þinna.",
         "Resolutions": "Skjáupplausnir",
+        "ScreenResolutionDetectionDisabled": "Greining skjáupplausnar óvirk",
+        "ScreenResolutionDetectionDisabledImpact": "Upplýsingum um skjáupplausn er ekki safnað og skýrslur um skjáupplausn undir <strong>Gestir &gt; Tæki</strong> eru ekki tiltækar.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Greining skjáupplausnar og skýrsla um skjáupplausn verða að vera óvirkar.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Greining skjáupplausnar er óvirk.<br><br>Þetta dregur úr hættu á að bera kennsl á gesti út frá skjástillingum þeirra.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Stefna um samræmi gerir skýrslu um skjáupplausn óvirka.",
         "WidgetGlobalVisitors": "Altæk gestastilling",
-        "WidgetResolutions": "Skjáupplausnir"
+        "WidgetGlobalVisitorsDocumentation": "Þessi skýrsla sýnir algengustu heildarstillingar gestanna þinna. Stilling er samsetning stýrikerfis, tegundar vafra og skjáupplausnar.",
+        "WidgetResolutions": "Skjáupplausnir",
+        "WidgetResolutionsDocumentation": "Þessi skýrsla sýnir skjáupplausnina sem gestirnir þínir notuðu þegar þeir skoðuðu vefinn þinn."
     }
 }

@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "网站",
         "WebsiteDescription": "网站是有独立域名的页面集合。",
+        "WebsiteLongDescription": "跟踪面向公众的网站上的访客互动，例如页面浏览、点击、下载和事件。一个衡量标准可以包含多个域名和子域名，您也可以为每个域名或子域名分别创建衡量标准。",
         "Websites": "网站"
     }
 }

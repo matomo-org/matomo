@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Tīmekļa vietne",
         "WebsiteDescription": "Tīmekļa vietne sastāv no tīmekļa lapām, kas parasti tiek nodrošinātas no viena domēna tīmeklī.",
+        "WebsiteLongDescription": "Uzskaitiet apmeklētāju mijiedarbības, piemēram, lapu skatījumus, klikšķus, lejupielādes un notikumus publiski pieejamā vietnē. Viens mērāmais objekts var ietvert vairākus domēnus un apakšdomēnus, vai arī katram varat izveidot atsevišķu mērāmo objektu.",
         "Websites": "Tīmekļa vietnes"
     }
 }

@@ -1,6 +1,8 @@
 {
     "MobileAppMeasurable": {
         "MobileApp": "Mobiilirakendus",
+        "MobileAppDescription": "Omarakendus iOS-i, Androidi või mõne muu mobiilse operatsioonisüsteemi jaoks.",
+        "MobileAppLongDescription": "Jälgi kasutajate tegevust iOS-i ja Androidi omarakendustes. Kogutavad andmed võivad hõlmata ekraanivaateid, rakendusesiseseid sündmusi, seadme üksikasju ja kasutajaseansse. See mõõdetav objekt on mõeldud rakendustele, mis kasutavad Matomo mobiilseid SDK-sid.",
         "MobileApps": "Mobiilirakendused"
     }
 }

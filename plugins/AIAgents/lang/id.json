@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "kunjungan manusia telah pental (keluar dari website setelah satu halaman)",
         "SparklineHumanVisits": "kunjungan manusia",
         "WidgetGraphAIAgents": "Agen AI dari Waktu ke Waktu",
-        "WidgetOverviewAIAgents": "Ikhtisar Agen AI"
+        "WidgetOverviewAIAgents": "Ikhtisar Agen AI",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Pengunjung Unik Agen AI (perkiraan)",
+        "ColumnAIAgentUsersEstimated": "Pengguna Agen AI (perkiraan)",
+        "ColumnHumanUniqueVisitorsEstimated": "Pengunjung Unik Manusia (perkiraan)",
+        "ColumnHumanUsersEstimated": "Pengguna Manusia (perkiraan)"
     }
 }

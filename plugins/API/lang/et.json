@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "Kui soovid seda autentimistõendit muuta, ava oma %1$sisiklike seadete leht%2$s.",
+        "EvolutionMetricName": "Muutus ajas: %s",
+        "GenerateVisits": "Kui sul pole tänase kohta andmeid, saad neid genereerida lisatarkvaraga %1$s, avades Matomo administreerimisalas jaotise „Arendus → Külastuste generaator“.",
         "Glossary": "Sõnastik",
-        "LoadedAPIs": "Edukalt laetud %s API-id",
-        "MoreInformation": "Et saada rohkem infot Matomou API-st, vaata %1$sMatomou API tutvustus%2$s ja %3$sMatomou API juhend%4$s.",
-        "UserAuthentication": "Kasutaja autentimine"
+        "KeepTokenSecret": "See token_auth on sama salajane kui sinu kasutajatunnus ja salasõna, %1$sära jaga seda teistega%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Tutvu levinud mõistetega, et Matomo analüütikast võimalikult palju kasu saada.",
+        "LoadedAPIs": "Laaditud API-sid: %s",
+        "MainMetricsReportDocumentation": "See aruanne annab ülevaate kõigi kategooriate ja lisatarkvara kõige olulisematest näitajatest.",
+        "MoreInformation": "Lisateavet Matomo API-de kohta leiad jaotistest %1$s„Matomo API sissejuhatus“%2$s ja %3$s„Matomo API viide“%4$s.",
+        "PluginDescription": "Kõik Matomo andmed on saadaval lihtsate API-de kaudu. See lisatarkvara on veebiteenuse sisenemispunkt, mille kaudu saad hankida oma veebianalüütika andmeid vormingutes XML, JSON, PHP, CSV jne.",
+        "ReportingApiReference": "Aruandlus-API viide",
+        "TopLinkTooltip": "Juurdepääs oma veebianalüütika andmetele programmiliselt lihtsa API kaudu vormingutes JSON, XML jne.",
+        "UserAuthentication": "Kasutaja autentimine",
+        "UsingTokenAuth": "Kui soovid %1$spärida andmeid skriptist, crontab'ist jne%2$s, pead autentimist nõudvate URL-ide puhul lisama API-kutsetele URL-i parameetri '%3$s'."
     }
 }

@@ -1,5 +1,6 @@
 {
     "ImageGraph": {
-        "ColumnOrdinateMissing": "Cột này '%1$s' không thấy trong báo cáo này. Thử bất kỳ của %2$s"
+        "ColumnOrdinateMissing": "Không tìm thấy cột \"%1$s\" trong báo cáo này. Hãy thử một trong các cột %2$s.",
+        "PluginDescription": "Tạo hình ảnh biểu đồ PNG tĩnh đẹp mắt cho bất kỳ báo cáo dữ liệu nào."
     }
 }

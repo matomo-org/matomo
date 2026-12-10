@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "gjennomsnittleg genereringstid",
         "AverageVisitDuration": "gjennomsnittleg besøkstid",
+        "ColumnNbUniqVisitorsEstimated": "Unike besøkande (estimert)",
+        "ColumnNbUsersEstimated": "Brukarar (estimert)",
         "GenerateQueries": "%s spørjingar køyrd",
         "GenerateTime": "%s sekundar å generera denne siden",
         "MaxNbActions": "flest handlingar i eitt besøk",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "unike utgåande lenkjer",
         "NbUniquePageviewsDescription": "unike sidevisingar",
         "NbUniqueVisitors": "unike besøkande",
+        "NbUniqueVisitorsEstimated": "unike besøkande (estimert)",
         "NbUsersDescription": "brukarar",
+        "NbUsersEstimatedDescription": "brukarar (estimert)",
         "NbVisitsBounced": "besøk sprett (forlét nettstaden etter éi side)",
         "NbVisitsDescription": "besøk",
         "PluginDescription": "Rapporterer generelle analysemåltal: besøk, unike besøkande, tal på handlingar, sprettfrekvens osb.",

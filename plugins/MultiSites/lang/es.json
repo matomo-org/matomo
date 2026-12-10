@@ -27,7 +27,7 @@
         "MetricDocumentationRevenue": "Ingresos totales registrados para este sitio web. Esta métrica está disponible si el seguimiento de comercio electrónico está habilitado y refleja las compras o los ingresos generados por objetivos.",
         "MetricDocumentationVisits": "El número total de visitas registradas en este sitio web. Una visita comienza cuando un usuario accede al sitio y finaliza tras un periodo de inactividad o cuando caduca la sesión.",
         "MetricDocumentationWebsite": "La lista de sitios web analizados que se muestra en el panel de control. Cada fila representa un sitio web independiente con sus datos analíticos correspondientes.",
-        "PluginDescription": "Vea y compare todos sus páginas web y aplicaciones en este útil panel 'Toda las páginas web'",
+        "PluginDescription": "Vea y compare todos sus páginas web y aplicaciones en este útil panel 'Toda las páginas web'.",
         "SegmentationNotSupported": "La segmentación no es compatible",
         "SingleWebsitesDashboardDocumentation": "Este informe le brinda una descripción general informativa de una página web específica, que contiene las métricas más generales sobre sus visitantes.",
         "TopLinkTooltip": "Comparar la estadísticas de Análisis de internet para todos sus sitios."

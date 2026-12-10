@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "מומלץ להפוך את %1$s לניתן לכתיבה באמצעות הפקודה הבאה: %2$s",
+        "DiagnosticPiwikJsNotWritable": "קובץ רכיב המעקב של Matomo ב-JavaScript‏ %s אינו ניתן לכתיבה, ולכן תוספים אחרים אינם יכולים להרחיב אותו. בעתיד ייתכן שגם חלק מיכולות הליבה לא יפעלו כצפוי.",
+        "DiagnosticPiwikJsWritable": "רכיב מעקב JavaScript הניתן לכתיבה (%s)",
+        "PluginDescription": "מאפשר לכל תוסף להרחיב את קובץ המעקב של Matomo ב-JavaScript‏ (matomo.js) ולהוסיף פונקציונליות חדשה ויכולות מדידת אתרים."
+    }
+}

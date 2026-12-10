@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "timp mediu de generare",
         "AverageVisitDuration": "durata medie a vizitei",
+        "ColumnNbUniqVisitorsEstimated": "Vizitatori unici (estimare)",
+        "ColumnNbUsersEstimated": "Utilizatori (estimare)",
         "GenerateQueries": "%s interogari executate",
         "GenerateTime": "%s secunde pentru generarea pagini",
         "MaxNbActions": "maximum de acțiuni într-o vizită",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "linkuri externe unice",
         "NbUniquePageviewsDescription": "vizualizări unice de pagină",
         "NbUniqueVisitors": "vizitatori unici",
+        "NbUniqueVisitorsEstimated": "vizitatori unici (estimare)",
         "NbUsersDescription": "utilizatori",
+        "NbUsersEstimatedDescription": "utilizatori (estimare)",
         "NbVisitsBounced": "vizite cu respingere (au părăsit site-ul după o pagină)",
         "NbVisitsDescription": "vizite",
         "PluginDescription": "Raportează metricile generale de analiză: vizite, vizitatori unici, număr de acțiuni, rata de respingere etc.",

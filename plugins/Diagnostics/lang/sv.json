@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Alla privata kataloger är oåtkomliga via internet.",
+        "ArchivingFailuresCheck": "Misslyckade arkiveringar",
+        "ArchivingFailuresComment": "%1$s arkiveringar kunde inte bearbetas och väntar på ett nytt försök. %2$s arkiveringar övergavs när det högsta antalet försök hade nåtts. Rapporter för övergivna arkiveringar och de perioder de omfattar uppdateras inte förrän ett nytt försök har gjorts. Det äldsta felet inträffade %3$s. Kör konsolkommandot %4$s för att visa felen och försöka igen.",
         "BrowserAndAutoArchivingEnabledComment": "Det verkar som att både webbläsare och automatisk arkivering är aktiverade. Automatisk arkivering startade senast %3$s sedan. Om %1$sautomatisk arkivering%2$s är aktiverat bör du inaktivera webbläsararkivering i \"Allmänna inställningar\".",
         "BrowserAndAutoArchivingEnabledLabel": "Webbläsare och automatisk arkivering aktiverat",
         "BrowserTriggeredArchivingEnabled": "För optimal prestanda och en snabb Matomo rekommenderas det starkt att du ställer in en crontab för att automatiskt arkivera dina rapporter och inaktivera webbläsarutlösningen i Matomo-inställningarna. %1$sLäs mer.%2$s",
@@ -37,6 +39,8 @@
         "RecommendedPrivateDirectories": "Rekommenderade privata kataloger",
         "RequiredPrivateDirectories": "Obligatoriska privata kataloger",
         "Sections": "Sektioner",
+        "SessionStorageFormat": "Sessionslagringsformat",
+        "SessionStorageFormatWarning": "Sessioner lagras som %1$s eftersom session.serialize_handler inte kunde ställas in på php_serialize. Därför kan ändringar som görs samtidigt i två förfrågningar gå förlorade. Ställ in värdet på php_serialize i php.ini.",
         "UrlsAccessibleViaBrowser": "Vi upptäckte att ovanstående URL:ar är åtkomliga via en webbläsare, men vi rekommenderar att de inte är det. Om möjligt bör du begränsa åtkomsten till dem."
     }
 }

@@ -75,7 +75,7 @@
         "SiteSearchFollowingPagesDoc": "När besökare söker på din webbplats så letar dom efter en speciell sida, innehåll, produkt eller tjänst. Den här rapporten listar de sidor med flest klick efter en intern sökning. Med andra ord, en lista med dom mest sökta sidorna av besökare som redan hittat till din webbplats.",
         "SiteSearchIntro": "Att spåra sökningar som besökare gör på webbplatsen är ett väldigt effektivt sätt att lära sig mer om vad dom letar efter. Det kan hjälpa till med nya idéer för innehåll eller nya produkter som potentiella kunder letar efter. Det kan även förbättra den allmänna upplevelsen besökarna får på din webbplats.",
         "SiteSearchKeyword": "Nyckelord (Webbplatssökning)",
-        "SiteSearchKeywordCount": "Antal sökord (webbplatssökning)",
+        "SiteSearchKeywordCount": "Antal sökord (sökning på webbplatsen)",
         "SiteSearchKeywordCounts": "Antal sökord (webbplatssökning)",
         "SiteSearchKeywords": "Nyckelord (Sajtsökning)",
         "SiteSearchKeywordsDocumentation": "Den här rapporten listar nyckelorden som besökare sökt efter med din interna sökmotor.",

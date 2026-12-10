@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Sisevõrgu veebileht",
+        "IntranetDescription": "Sisevõrgu mõõdetav objekt on nagu veebileht, kuid seda majutatakse sisevõrgus.",
+        "IntranetLongDescription": "Jälgi sisemisi veebilehti, millele pääseb ligi ainult sinu organisatsiooni võrgus. Matomo kasutab esimese osapoole küpsiseid, et tuvastada sisevõrgukeskkonnas kordumatuid külastajaid täpsemalt.",
+        "Intranets": "Sisevõrgu veebilehed"
+    }
+}

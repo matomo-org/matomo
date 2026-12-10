@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "نوصي بجعل %1$s قابلًا للكتابة بتشغيل هذا الأمر: %2$s",
+        "DiagnosticPiwikJsNotWritable": "ملف متتبّع JavaScript في Matomo، وهو %s، غير قابل للكتابة، مما يعني أن الإضافات الأخرى لا تستطيع توسيع متتبّع JavaScript. وقد لا تعمل حتى بعض الميزات الأساسية كما هو متوقع في المستقبل.",
+        "DiagnosticPiwikJsWritable": "متتبّع JavaScript قابل للكتابة (%s)",
+        "PluginDescription": "يسمح لأي إضافة بتوسيع ملف تتبع JavaScript في Matomo (matomo.js) وإضافة وظائف جديدة وإمكانات لقياس المواقع."
+    }
+}

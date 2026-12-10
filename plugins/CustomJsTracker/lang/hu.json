@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Javasoljuk, hogy tegye írhatóvá a(z) %1$s fájlt a következő parancs futtatásával: %2$s",
+        "DiagnosticPiwikJsNotWritable": "A Matomo JavaScript-követőfájlja (%s) nem írható, ezért más bővítmények nem tudják kibővíteni a JavaScript-követőt. A jövőben még egyes alapfunkciók sem feltétlenül fognak a várt módon működni.",
+        "DiagnosticPiwikJsWritable": "Írható JavaScript-követő (%s)",
+        "PluginDescription": "Lehetővé teszi, hogy bármely bővítmény kibővítse a Matomo JavaScript-követőfájlját (matomo.js), és új funkciókat, illetve webhelymérési lehetőségeket adjon hozzá."
+    }
+}

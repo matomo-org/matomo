@@ -1,1 +1,34 @@
-{}
+{
+    "Insights": {
+        "ControlComparedToDescription": "צמיחה בהשוואה ל-",
+        "ControlFilterByDescription": "הצגת הכול, רק נתונים שהשתנו, רק חדשים או רק כאלה שנעלמו",
+        "DatePeriodCombinationNotSupported": "לא ניתן ליצור תובנות לצירוף זה של תאריך ותקופה.",
+        "DayComparedToPreviousDay": "היום הקודם",
+        "DayComparedToPreviousWeek": "אותו יום בשבוע הקודם",
+        "DayComparedToPreviousYear": "אותו יום בשנה הקודמת",
+        "Filter": "סינון",
+        "FilterIncreaserAndDecreaser": "עליות וירידות",
+        "FilterOnlyDecreaser": "רק ירידות",
+        "FilterOnlyDisappeared": "רק נתונים שנעלמו",
+        "FilterOnlyIncreaser": "רק עליות",
+        "FilterOnlyMovers": "רק נתונים שהשתנו",
+        "FilterOnlyNew": "רק נתונים חדשים",
+        "IgnoredChanges": "שינויים המשפיעים על פחות מ-%s ביקורים לא נכללו.",
+        "MonthComparedToPreviousMonth": "החודש הקודם",
+        "MonthComparedToPreviousYear": "אותו חודש בשנה הקודמת",
+        "MoversAndShakersWidgetTitle": "שינויים בולטים",
+        "NoResultMatchesCriteria": "אין שורות התואמות לקריטריונים",
+        "OverviewWidgetTitle": "סקירת תובנות",
+        "PluginDescription": "מספק תובנות על התעבורה שלכם. התובנות זמינות כיישומונים בלוח הבקרה וגם כסמל חדש בדוחות, ומאפשרות לראות את המגמות החשובות ביותר בנתונים שלכם.",
+        "TitleConsideredInsightsChanges": "השורות עלו או ירדו בלפחות %1$s ביקורים (%2$s%% מתוך %3$s ביקורים בסך הכול).",
+        "TitleConsideredInsightsGrowth": "לשורות הבאות יש צמיחה של לפחות %1$s%% בהשוואה ל-%2$s.",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s השתנה מ-%2$s ל-%3$s בהשוואה ל-%4$s. על סמך זאת צפוי שינוי של %5$s%% בכל שורה.",
+        "TitleRowChangeDetails": "'%1$s' השתנה מ-%2$s (%3$s) ל-%4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "'%1$s' ירד ב-%2$s ונעלם ב-%3$s בהשוואה ל-%4$s.",
+        "TitleRowMoverAndShaker": "לשורה זו הייתה השפעה גבוהה מהממוצע.",
+        "TitleRowNewDetails": "'%1$s' עלה ב-%2$s והוא חדש בהשוואה ל-%3$s.",
+        "WeekComparedToPreviousWeek": "השבוע הקודם",
+        "WidgetCategory": "תובנות",
+        "YearComparedToPreviousYear": "השנה הקודמת"
+    }
+}

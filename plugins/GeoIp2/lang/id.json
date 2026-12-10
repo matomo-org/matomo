@@ -50,7 +50,7 @@
         "ServerBasedVariablesConfiguration": "Konfigurasi untuk variabel server yang digunakan oleh modul server GeoIP 2",
         "ServerVariableFor": "Variabel server untuk %s",
         "SetupAutomaticUpdatesOfGeoIP": "Siapkan pembaruan otomatis basis data geolokasi",
-        "ShowCustomServerVariablesConfig": "Saya menggunakan modul server GeoIp2 (Nginx, Apache...) dan ingin mengonfigurasi variabel server",
+        "ShowCustomServerVariablesConfig": "Saya menggunakan modul server GeoIP2 (Nginx, Apache…) dan ingin mengonfigurasi variabel server",
         "ThisUrlIsNotAValidGeoIPDB": "Berkas yang diunduh bukanlah basis data geolokasi yang valid. Silakan periksa kembali URL atau unduh berkas secara manual.",
         "UnsupportedArchiveType": "Menemukan jenis arsip yang tidak didukung %1$s.",
         "UpdaterHasNotBeenRun": "Pembaruan belum pernah dijalankan.",

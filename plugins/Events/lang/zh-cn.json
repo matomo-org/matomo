@@ -4,7 +4,7 @@
         "AvgValue": "平均值",
         "AvgValueDocumentation": "此事件的所有值的平均值",
         "Category": "类别",
-        "ColumnNbUniqVisitorsDocumentation": "在您的网站上触发了事件的去重访客数。每位访客只计算一次，即使他们多次访问网站或触发多个事件。",
+        "ColumnNbUniqVisitorsDocumentation": "在您的网站上触发了事件的独立访客数。每位访客只计算一次，即使他们多次访问网站或触发多个事件。",
         "ColumnNbVisitsDocumentation": "至少触发了一个事件的访问总数。",
         "Event": "事件",
         "EventAction": "事件行为",

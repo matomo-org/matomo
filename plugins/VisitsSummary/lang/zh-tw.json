@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "平均載入時間",
         "AverageVisitDuration": "平均停留時間",
+        "ColumnNbUniqVisitorsEstimated": "不重複訪客數（估計）",
+        "ColumnNbUsersEstimated": "使用者（估計）",
         "GenerateQueries": "已執行 %s 個查詢",
         "GenerateTime": "%s 秒載入網頁",
         "MaxNbActions": "單次訪問最大活動數",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "不重複離開連結數",
         "NbUniquePageviewsDescription": "不重複瀏覽數",
         "NbUniqueVisitors": "不重複訪客",
+        "NbUniqueVisitorsEstimated": "不重複訪客（估計）",
         "NbUsersDescription": "使用者",
+        "NbUsersEstimatedDescription": "使用者（估計）",
         "NbVisitsBounced": "跳出數（只瀏覽一頁就離開）",
         "NbVisitsDescription": "訪問數",
         "PluginDescription": "報告一般的分析指標：訪問數、不重複訪客數、活動數、跳出率等等。",

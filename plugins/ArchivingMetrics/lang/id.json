@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Mencatat metrik tentang kinerja pengarsipan."
+    }
+}

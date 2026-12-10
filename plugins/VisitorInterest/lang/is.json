@@ -7,9 +7,18 @@
         "Engagement": "Þáttaka",
         "NPages": "%s síður",
         "OnePage": "1 síða",
+        "PluginDescription": "Áhugi gesta: fjöldi skoðaðra síðna, tími á vefnum, dagar frá síðustu heimsókn og fleira.",
+        "VisitNum": "Númer heimsóknar",
+        "VisitsByDaysSinceLast": "Heimsóknir eftir dögum frá síðustu heimsókn",
         "VisitsPerDuration": "Heimsóknir per lengd heimsóknar",
         "VisitsPerNbOfPages": "Heimsóknir per fjölda síðna",
         "WidgetLengths": "Lengd heimsókna",
-        "WidgetPages": "Síður á hverja heimsókn"
+        "WidgetLengthsDocumentation": "Fjöldi heimsókna með tiltekna heildarlengd. Upphaflega er skýrslan sýnd sem orðaský þar sem algengari tímalengdir eru með stærra letri.",
+        "WidgetPages": "Síður á hverja heimsókn",
+        "WidgetPagesDocumentation": "Fjöldi heimsókna með tilteknum fjölda síðuflettinga. Upphaflega er skýrslan sýnd sem orðaský þar sem algengari síðufjöldi er með stærra letri.",
+        "WidgetVisitsByDaysSinceLast": "Heimsóknir eftir dögum frá síðustu heimsókn",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Fjöldi heimsókna frá endurkomugestum sem heimsóttu vefinn síðast fyrir tilteknum fjölda daga.",
+        "WidgetVisitsByNumDocumentation": "Fjöldi gesta sem ná N-tu heimsókn sinni. Það er heildarfjöldi gesta sem heimsækir vefinn þinn tiltekinn fjölda skipta eða oftar.",
+        "visitsByVisitCount": "Heimsóknir eftir númeri heimsóknar"
     }
 }

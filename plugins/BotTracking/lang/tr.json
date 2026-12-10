@@ -107,6 +107,15 @@
         "TopPageUrlsLast30MinutesDocumentation": "Son 30 dakika boyunca yapay zekâ sohbet robotları tarafından istenen, sohbet robotu isteklerine göre sıralanmış sayfa adreslerini gösterir.",
         "TopPageUrlsLast30MinutesTitle": "Önde gelen sayfa adresleri - Son 30 dakika",
         "TopPageUrlsLast8HoursDocumentation": "Son 8 saat boyunca yapay zekâ sohbet robotları tarafından istenilen, sohbet robotu isteklerine göre sıralanmış sayfa adreslerini gösterir.",
-        "TopPageUrlsLast8HoursTitle": "Önde gelen sayfa adresleri - Son 8 saat"
+        "TopPageUrlsLast8HoursTitle": "Önde gelen sayfa adresleri - Son 8 saat",
+        "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
+        "AIChatbotTrafficRatioValue": "%1$s×",
+        "ColumnAIChatbotTrafficRatio": "Yapay zekâ sohbet robotu trafik oranı",
+        "ColumnAIChatbotTrafficRatioDocumentation": "Yapay zekâ sohbet robotu isteklerinin, insanların doğrudan ya da yapay zekâ aracıları üzerinden yaptığı sayfa görüntülemelerine oranı. 2.0× değeri, yapay zekâ sohbet robotu isteklerinin sayfa görüntülemelerinin iki katı olduğu anlamına gelir.",
+        "NoDataHttpTrackingApiInstructions1": "HTTP izleme API'si, özel bir bütünleştirme gerektiğinde yapay zekâ sohbet robotu isteklerini doğrudan Matomo üzerinde izlemenizi sağlar. Algılanan yapay zekâ sohbet robotu isteklerini gerekli bot izleme parametreleriyle Matomo üzerine gönderin.",
+        "NoDataHttpTrackingApiInstructions2": "Uygulamanızda ya da sunucunuzda yapay zekâ sohbet robotu isteklerini belirleyin.",
+        "NoDataHttpTrackingApiInstructions3": "İstekleri, Matomo site kimliğiniz ve gerekli bot izleme parametreleriyle HTTP izleme API'si üzerinden Matomo üzerine gönderin.",
+        "NoDataHttpTrackingApiInstructions4": "Yapılandırma tamamlandıktan ve yapay zekâ sohbet robotu etkinliği oluştuktan sonra, bu etkinliğin yapay zekâ sohbet robotu raporlarında görüntülendiğini kontrol edin.",
+        "NoDataLinkApiReference": "API başvurusu: %1$sHTTP izleme API'si başvurusu%2$s"
     }
 }

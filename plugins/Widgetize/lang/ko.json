@@ -1,6 +1,21 @@
 {
     "Widgetize": {
+        "DirectLink": "› 직접 링크",
+        "DisplayDashboardInIframe": "전체 Matomo 대시보드를 애플리케이션이나 웹사이트에 IFRAME으로 표시할 수도 있습니다(%1$s예시 보기%2$s). date 매개변수에는 특정 날짜, \"today\" 또는 \"yesterday\"를 지정할 수 있습니다. period 매개변수에는 \"day\", \"week\", \"month\" 또는 \"year\"를 지정할 수 있습니다. language 매개변수에는 language=fr처럼 번역의 언어 코드를 지정할 수 있습니다. 예를 들어 idSite=1 및 date=yesterday인 경우 다음과 같이 작성할 수 있습니다:",
+        "DisplayDashboardInIframeAllSites": "모든 웹사이트 대시보드를 IFRAME 위젯으로 표시할 수도 있습니다(%1$s예시 보기%2$s)",
+        "EmbedIframe": "› Iframe 삽입",
+        "ErrorTokenAuthFailed": "제공된 <code>token_auth</code>로 이 위젯 URL을 인증하지 못했습니다. 위젯 URL은 '안전한 요청만 허용'을 선택 해제하여 생성한 토큰에서만 작동합니다. %1$s보안 페이지%2$s에서 URL에 사용할 수 있는 토큰을 생성하거나, 토큰 없이 이 위젯을 삽입하려면 %3$s익명 사용자에게 보기 접근 권한을 부여%4$s하세요.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "이 Matomo 인스턴스의 서버 정책에 따라 URL 기반 <code>token_auth</code>가 비활성화되어 있어 이 위젯 URL을 인증하지 못했습니다. %1$s익명 사용자에게 보기 접근 권한을 부여%2$s하거나 POST로 토큰을 전송하는 서버 측 프록시를 통해 위젯을 가져오세요.",
+        "Intro": "Matomo에서는 한 번의 클릭으로 블로그, 웹사이트 또는 인트라넷 대시보드에 %1$s웹 분석 보고서를 내보낼 수 있습니다%2$s…",
         "OpenInNewWindow": "새 창에서 열기",
-        "TopLinkTooltip": "Matomo 보고서를 위젯으로 내보내고 당신의 애플리케이션 대시보드에 IFRAME으로 삽입할 수 있습니다."
+        "PluginDescription": "간단한 \"embed\" HTML 태그로 모든 Matomo 보고서를 웹사이트나 앱에 표시할 수 있습니다.",
+        "Reports": "보고서를 위젯으로 만들기",
+        "SelectAReport": "보고서를 선택하고 위젯 아래의 삽입 코드를 복사하여 페이지에 붙여 넣으세요:",
+        "TooHighAccessLevel": "이 사용자에게는 슈퍼 사용자 접근 권한이 있습니다. 슈퍼 사용자 토큰 인증으로 위젯을 삽입하는 것은 허용되지 않습니다. %1$s자세한 내용은 FAQ를 확인하세요.%2$s",
+        "TopLinkTooltip": "Matomo 보고서를 위젯으로 내보내고 대시보드를 iframe으로 앱에 삽입하세요.",
+        "UrlTokensDisabledByPolicy": "이 Matomo 인스턴스의 서버 정책에 따라 URL 기반 <code>token_auth</code>가 비활성화되어 있습니다(<code>only_allow_secure_auth_tokens</code> 활성화). 위젯 URL은 토큰 매개변수로 인증할 수 없습니다. 비밀번호로 보호된 페이지에 이 위젯을 게시하려면 %1$s익명 사용자에게 보기 접근 권한을 부여%2$s하거나 POST로 토큰을 전송하는 서버 측 프록시를 통해 위젯을 가져오세요.",
+        "ViewAccessRequired": "이 사용자에게는 일부 쓰기 접근 권한이 있습니다. 보기 접근 권한만 가진 사용자의 토큰만 사용할 수 있습니다. 자세한 내용은 %1$s을(를) 확인하세요.",
+        "ViewableAnonymously": "모든 사람이 위젯을 볼 수 있도록 하려면 먼저 %1$s사용자 관리 섹션%2$s에서 익명 사용자에게 '보기' 권한을 부여해야 합니다. <br>또는 비밀번호로 보호된 페이지나 비공개 페이지에 위젯을 게시하는 경우에는 '익명' 사용자가 보고서를 볼 수 있도록 반드시 허용할 필요는 없습니다. 이 경우 위젯 URL에 비밀 <code>token_auth</code> 매개변수를 추가할 수 있습니다. 인증 토큰은 %3$s보안 페이지%4$s에서 관리할 수 있습니다.",
+        "ViewableAnonymouslyUrlTokenRequirement": "'안전한 요청만 허용'을 선택 해제하여 생성한 토큰만 URL 매개변수로 사용할 수 있습니다. 안전한 요청만 허용하도록 설정된 토큰은 POST로 전송해야 하며 위젯 URL을 인증하지 않습니다."
     }
 }

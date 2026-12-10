@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Verifikasi kode pelacakan gagal. Mohon pastikan bahwa Anda telah memasang kode dengan benar. %1$sPelajari lebih lanjut%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Verifikasi kode pelacakan gagal. Mohon pastikan bahwa Anda telah memasang pengaya \"%1$s\" dan mengikuti semua langkahnya. %2$sPelajari lebih lanjut%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Kode pelacakan berhasil dipasang! Layar ini akan hilang segera setelah ada data yang terlacak untuk situs web Anda.",
+        "OptionalTestInstallationDescription": "Opsional: untuk menguji bahwa kode pelacakan dapat mengirim permintaan ke instans Matomo Anda, masukkan URL persis yang Anda lacak lalu klik \"Uji pemasangan\". Sebuah tab baru akan terbuka dan seharusnya tertutup dalam 10 detik.",
+        "PluginDescription": "Memvalidasi apakah kode pelacakan telah dipasang di situs Anda dan dapat mengirim permintaan pelacakan kembali ke instans Matomo Anda",
+        "TestInstallationBtnText": "Uji pemasangan"
+    }
+}

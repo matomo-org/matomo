@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "IP 允許清單",
         "SettingIpBlockListHelp": "指定要封鎖、不允許送出追蹤請求的 IP 位址或 CIDR 範圍，一行一個。Matomo 可能會自動封鎖其他不會出現在此清單中的 IP，例如啟用「封鎖來自雲端供應商 IP 範圍的流量請求」時每日取得的雲端供應商 IP 範圍，或是因超過最大活動數限制而被暫時封鎖的 IP。",
         "SettingIpBlockListTitle": "IP 封鎖清單",
+        "SettingMaxActionsCipDescription": "只有在請求的 token_auth 具有超級使用者權限時，透過 cip 追蹤參數設定的 IP 位址才會被封鎖。",
         "SettingMaxActionsDescription": "預設值「0」會紀錄所有活動。多數網站通常不會超過 100 到 300 個。超過這個範圍時，可以合理推測是垃圾追蹤、機器人或攻擊。Matomo 會停止紀錄後續活動，並封鎖其 IP 位址最多 24 小時，以降低伺服器負載並維持資料準確度。",
         "SettingMaxActionsTitle": "每次訪問要紀錄的最大活動數",
         "SettingNotificationEmailDescription": "每當有 IP 因為活動數過多而被封鎖時，系統會通知這個 e-mail 位址。未來可能會加入更多通知原因。",

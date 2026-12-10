@@ -1,6 +1,18 @@
 {
     "Resolution": {
         "ColumnConfiguration": "הגדרה",
-        "WidgetResolutions": "רזולוציית מסך"
+        "ColumnResolution": "רזולוציה",
+        "Configurations": "הגדרות",
+        "PluginDescription": "דיווח על רזולוציות המסך של המבקרים שלכם.",
+        "Resolutions": "רזולוציות",
+        "ScreenResolutionDetectionDisabled": "זיהוי רזולוציית המסך מושבת",
+        "ScreenResolutionDetectionDisabledImpact": "מידע על רזולוציית המסך אינו נאסף, ודוחות רזולוציות המסך תחת <strong>מבקרים &gt; מכשירים</strong> אינם זמינים.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "יש להשבית את זיהוי רזולוציית המסך ואת דוח רזולוציות המסך.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "זיהוי רזולוציית המסך מושבת.<br><br>כך מצטמצם הסיכון לזיהוי מבקרים על סמך הגדרת המסך שלהם.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "דוח רזולוציות המסך מושבת עקב מדיניות הציות.",
+        "WidgetGlobalVisitors": "הגדרת המבקר",
+        "WidgetGlobalVisitorsDocumentation": "דוח זה מציג את ההגדרות הכוללות הנפוצות ביותר בקרב המבקרים שלכם. הגדרה היא שילוב של מערכת הפעלה, סוג דפדפן ורזולוציית מסך.",
+        "WidgetResolutions": "רזולוציית מסך",
+        "WidgetResolutionsDocumentation": "דוח זה מציג את רזולוציות המסך שבהן השתמשו המבקרים בעת הצפייה באתר שלכם."
     }
 }

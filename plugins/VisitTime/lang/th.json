@@ -1,8 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "เวลาท้องถิ่น — ชั่วโมง (เริ่มการเข้าชม)",
+        "ColumnLocalMinute": "เวลาท้องถิ่น — นาที (เริ่มการเข้าชม)",
         "ColumnLocalTime": "เวลาของท้องถิ่น",
+        "ColumnServerHour": "เวลาเซิร์ฟเวอร์ — ชั่วโมง",
+        "ColumnSiteHour": "เวลาเว็บไซต์ — ชั่วโมง",
+        "ColumnUTCMinute": "เวลา UTC — นาที",
+        "ColumnVisitEndSiteHour": "เวลาเว็บไซต์ — ชั่วโมง (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCDate": "เวลา UTC — วันที่ (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCDayOfMonth": "เวลา UTC — วันในเดือน (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCDayOfWeek": "เวลา UTC — วันในสัปดาห์ (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCDayOfYear": "เวลา UTC — วันในปี (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCMinute": "เวลา UTC — นาที (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCMonth": "เวลา UTC — เดือน (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCQuarter": "เวลา UTC — ไตรมาส (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCSecond": "เวลา UTC — วินาที (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCWeekOfYear": "เวลา UTC — สัปดาห์ในปี (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitEndUTCYear": "เวลา UTC — ปี (เวลาของการดำเนินการล่าสุด)",
+        "ColumnVisitStartSiteHour": "เวลาเว็บไซต์ — ชั่วโมง (เริ่มการเข้าชม)",
+        "ColumnVisitStartUTCMinute": "เวลา UTC — นาที (เริ่มการเข้าชม)",
         "DayOfWeek": "วันในสัปดาห์",
         "LocalTime": "จำนวนผู้ชมต่อเวลาท้องถิ่น",
-        "SubmenuTimes": "เวลา"
+        "PluginDescription": "รายงานเวลาท้องถิ่นและเวลาเซิร์ฟเวอร์ที่ผู้เข้าชมดูเว็บไซต์หรือแอปของคุณ",
+        "SiteTime": "การเข้าชมรายชั่วโมงตามโซนเวลาของเว็บไซต์",
+        "SubmenuTimes": "เวลา",
+        "TimesSubcategoryHelp": "ส่วน \"เวลา\" แสดงว่าผู้คนเข้าชมเว็บไซต์เมื่อใด เวลาท้องถิ่นที่นิยมเข้าชมช่วยให้คุณปรับเว็บไซต์ให้เข้ากับชีวิตประจำวันของผู้เข้าชม ส่วนเวลาเซิร์ฟเวอร์ที่มีผู้เข้าชมมากที่สุดแสดงความต้องการใช้ทรัพยากรทางเทคนิค",
+        "VisitsByDayOfWeek": "การเข้าชมตามวันในสัปดาห์",
+        "WidgetByDayOfWeekDocumentation": "กราฟนี้แสดงจำนวนการเข้าชมที่เว็บไซต์ได้รับในแต่ละวันของสัปดาห์",
+        "WidgetLocalTimeDocumentation": "กราฟนี้แสดงเวลาใน%1$sโซนเวลาของผู้เข้าชม%2$s ขณะที่เข้าชม",
+        "WidgetSiteTimeDocumentation": "กราฟนี้แสดงเวลาใน%1$sโซนเวลาของเว็บไซต์%2$s ขณะที่มีการเข้าชม"
     }
 }

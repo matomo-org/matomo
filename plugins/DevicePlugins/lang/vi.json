@@ -2,6 +2,9 @@
     "DevicePlugins": {
         "BrowserWithNoPluginsEnabled": "%1$s không có plugin nào được kích hoạt",
         "BrowserWithPluginsEnabled": "%1$s với plugin %2$s đã kích hoạt",
+        "ColumnPercentageVisitsDocumentation": "Tỷ lệ phần trăm trong tổng số lượt truy cập có phát hiện tiện ích. Một lượt truy cập có thể bao gồm nhiều tiện ích. Giá trị được làm tròn xuống số nguyên.",
+        "PluginDescription": "Báo cáo danh sách tiện ích được hỗ trợ trong trình duyệt của khách truy cập.",
+        "PluginDetectionDoesNotWorkInIE": "Lưu ý: Phát hiện tiện ích không hoạt động trong Internet Explorer trước phiên bản 11. Báo cáo này chỉ dựa trên các trình duyệt khác IE và các phiên bản IE mới hơn.",
         "WidgetPlugins": "Các Plugin trình duyệt",
         "WidgetPluginsDocumentation": "Báo cáo này cho thấy các plugin trình duyệt mà khách truy cập của bạn đã kích hoạt. Thông tin này có thể là quan trọng cho việc lựa chọn cách đúng để cung cấp nội dung của bạn."
     }

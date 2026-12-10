@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "Daftar IP yang diizinkan",
         "SettingIpBlockListHelp": "Tentukan alamat IP atau rentang CIDR yang diblokir agar tidak dapat mengirim permintaan pelacakan. Masukkan satu nilai per baris. Matomo dapat memblokir IP tambahan secara otomatis yang tidak akan muncul dalam daftar ini, seperti rentang IP penyedia cloud yang diambil setiap hari saat \"Blokir permintaan lalu lintas dari rentang IP penyedia cloud\" diaktifkan, atau IP yang diblokir sementara karena melampaui batas maksimum tindakan.",
         "SettingIpBlockListTitle": "Daftar IP yang diblokir",
+        "SettingMaxActionsCipDescription": "Alamat IP yang diatur dengan parameter pelacakan cip hanya diblokir jika token_auth permintaan tersebut memiliki akses Pengguna Super.",
         "SettingMaxActionsDescription": "Nilai default \"0\" mencatat semua tindakan. Sebagian besar situs biasanya memiliki tidak lebih dari 100 hingga 300 tindakan per kunjungan. Aktivitas di luar jumlah tersebut dapat diasumsikan sebagai spam pelacakan, bot, atau serangan. Matomo berhenti mencatat tindakan selanjutnya dan memblokir alamat IP terkait hingga 24 jam untuk mengurangi beban server dan menjaga akurasi data.",
         "SettingMaxActionsTitle": "Jumlah maksimum tindakan yang dicatat per kunjungan",
         "SettingNotificationEmailDescription": "Alamat email ini akan menerima notifikasi setiap kali suatu IP diblokir karena menghasilkan terlalu banyak tindakan. Alasan notifikasi lainnya mungkin ditambahkan di masa mendatang.",

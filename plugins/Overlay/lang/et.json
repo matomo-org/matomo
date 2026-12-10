@@ -3,10 +3,20 @@
         "Clicks": "%s klikki",
         "ClicksFromXLinks": "%1$s klikki %2$s lingilt",
         "Domain": "Domeen",
+        "ErrorNoSiteUrls": "HOIATUS: selle veebilehe jaoks pole Matomos veebilehe URL-e määratud. See võib põhjustada statistika kihi ja muude funktsioonide tõrkeid või kummalist käitumist. Selle parandamiseks lisa veebilehe seadetes URL Matomo administreerimise jaotises.",
+        "ErrorNotLoading": "Lehe statistika kihi seanssi pole veel õnnestunud käivitada.",
+        "ErrorNotLoadingDetails": "Paremal laaditud lehel ei pruugi olla Matomo jälgimiskoodi. Sel juhul proovi käivitada statistika kiht lehtede aruandes mõne muu lehe jaoks.",
+        "ErrorNotLoadingDetailsSSL": "Kuna kasutad Matomot HTTPS-i kaudu, on kõige tõenäolisem põhjus see, et sinu veebileht ei toeta SSL-i. Proovi kasutada Matomot HTTP kaudu.",
+        "ErrorNotLoadingLink": "Klõpsa siin, et saada rohkem tõrkeotsingu nõuandeid",
         "Link": "Link",
         "Location": "Asukoht",
+        "NoData": "Valitud ajavahemiku kohta pole selle lehe andmeid.",
         "OneClick": "1 klikk",
         "OpenFullScreen": "Ava täisekraani vaade (ilma külgribata)",
-        "Overlay": "Lehe statistika kiht"
+        "Overlay": "Lehe statistika kiht",
+        "PluginDescription": "Vaata oma analüütikaandmeid statistika kihina oma tegelikul veebilehel. Näed, mitu korda on kasutajad igal lingil klõpsanud. Märkus: lisatarkvara Transitions peab olema lubatud.",
+        "RedirectUrlError": "Üritad avada lehe statistika kihti URL-i „%1$s“ jaoks. %2$s Ükski Matomo seadetes määratud domeen ei vasta lingile.",
+        "RedirectUrlErrorAdmin": "Saad lisada domeeni täiendava URL-ina %1$sseadetes%2$s.",
+        "RedirectUrlErrorUser": "Palu oma administraatoril lisada domeen täiendava URL-ina."
     }
 }

@@ -1,5 +1,11 @@
 {
     "DevicePlugins": {
-        "BrowserWithNoPluginsEnabled": "%1$s ללא תוספים פעילים"
+        "BrowserWithNoPluginsEnabled": "%1$s ללא תוספים פעילים",
+        "BrowserWithPluginsEnabled": "%1$s עם התוספים הפעילים %2$s",
+        "ColumnPercentageVisitsDocumentation": "אחוז הביקורים מתוך כלל הביקורים שבהם זוהה התוסף. ביקור יכול לכלול כמה תוספים. הערך מעוגל כלפי מטה למספרים שלמים.",
+        "PluginDescription": "דיווח על רשימת התוספים הנתמכים בדפדפני המבקרים.",
+        "PluginDetectionDoesNotWorkInIE": "הערה: זיהוי תוספים אינו פועל ב-Internet Explorer בגרסאות שלפני 11. דוח זה מבוסס רק על דפדפנים אחרים ועל גרסאות חדשות יותר של IE.",
+        "WidgetPlugins": "תוספי דפדפן",
+        "WidgetPluginsDocumentation": "דוח זה מציג אילו תוספי דפדפן הפעילו המבקרים שלכם. מידע זה עשוי להיות חשוב לבחירת הדרך המתאימה להצגת התוכן שלכם."
     }
 }

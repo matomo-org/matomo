@@ -1,11 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Giờ địa phương — giờ (bắt đầu lượt truy cập)",
+        "ColumnLocalMinute": "Giờ địa phương — phút (bắt đầu lượt truy cập)",
         "ColumnLocalTime": "Giờ địa phương",
+        "ColumnServerHour": "Giờ máy chủ — giờ",
+        "ColumnSiteHour": "Giờ trang web — giờ",
+        "ColumnUTCMinute": "Giờ UTC — phút",
+        "ColumnVisitEndSiteHour": "Giờ trang web — giờ (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCDate": "Giờ UTC — ngày (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCDayOfMonth": "Giờ UTC — ngày trong tháng (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCDayOfWeek": "Giờ UTC — ngày trong tuần (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCDayOfYear": "Giờ UTC — ngày trong năm (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCMinute": "Giờ UTC — phút (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCMonth": "Giờ UTC — tháng (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCQuarter": "Giờ UTC — quý (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCSecond": "Giờ UTC — giây (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCWeekOfYear": "Giờ UTC — tuần trong năm (thời điểm hành động cuối cùng)",
+        "ColumnVisitEndUTCYear": "Giờ UTC — năm (thời điểm hành động cuối cùng)",
+        "ColumnVisitStartSiteHour": "Giờ trang web — giờ (bắt đầu lượt truy cập)",
+        "ColumnVisitStartUTCMinute": "Giờ UTC — phút (bắt đầu lượt truy cập)",
         "DayOfWeek": "Ngày trong tuần",
         "LocalTime": "Lượt truy cập mỗi giờ địa phương",
+        "PluginDescription": "Báo cáo giờ địa phương và giờ máy chủ khi khách truy cập xem trang web hoặc ứng dụng của bạn.",
+        "SiteTime": "Lượt truy cập mỗi giờ theo múi giờ của trang web",
         "SubmenuTimes": "Số lần",
+        "TimesSubcategoryHelp": "Phần \"Thời gian\" hiển thị thời điểm mọi người truy cập trang web. Các khung giờ địa phương phổ biến giúp bạn điều chỉnh trang web cho phù hợp với sinh hoạt của họ. Các khung giờ máy chủ phổ biến nhất cho thấy nhu cầu về mặt kỹ thuật.",
         "VisitsByDayOfWeek": "Các lượt truy cập theo ngày trong tuần",
         "WidgetByDayOfWeekDocumentation": "Đồ thị này cho thấy số lần truy cập mà trang web của bạn nhận được mỗi ngày trong tuần.",
-        "WidgetLocalTimeDocumentation": "Đồ thị này cho thấy thời điểm nào nó đã ở trong %1$s múi giờ của khách truy cập %2$s trong các lượt truy cập của họ."
+        "WidgetLocalTimeDocumentation": "Đồ thị này cho thấy thời điểm nào nó đã ở trong %1$s múi giờ của khách truy cập %2$s trong các lượt truy cập của họ.",
+        "WidgetSiteTimeDocumentation": "Biểu đồ này hiển thị thời gian theo %1$s múi giờ của trang web %2$s trong các lượt truy cập."
     }
 }

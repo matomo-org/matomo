@@ -32,6 +32,7 @@
         "NoMoreVisits": "Acestea sunt toate vizitele acestui vizitator.",
         "OnClickPause": "%s rulează… Faceți clic pentru a-l întrerupe.",
         "OnClickStart": "%s este oprit. Faceți clic pentru a-l porni.",
+        "OnlyConsentedVisitsShown": "Sunt afișate doar vizitele vizitatorilor care și-au dat consimțământul, deoarece politica de conformitate a acestui site dezactivează jurnalul vizitelor.",
         "PageRefreshed": "De cate ori aceasta pagina a fost vizualizata / reincarcata într-un rând.",
         "PluginDescription": "Oferă jurnalul vizitelor în direct și vă permite să urmăriți vizitatorii live în widget-ul în timp real din panoul de control. Pentru orice utilizator se poate consulta un profil de vizitator.",
         "PreviousVisitor": "Vizitatorul anterior",

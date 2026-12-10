@@ -79,7 +79,7 @@
         "ThemesDescription": "主题可以改变 Matomo 界面外观，提供全新的分析报告视觉体验。",
         "ThemesManagement": "管理主题",
         "TypeWordToConfirm": "请输入 %1$s，以确认您知晓这些数据将被永久删除。",
-        "UninstallConfirm": "您正在卸载%s插件。插件将从您的平台彻底删除，无法恢复。您确定要这么做吗？",
+        "UninstallConfirm": "您即将卸载插件 %s。该插件及其收集的所有数据都将从您的平台中彻底删除，且无法恢复。您确定要执行此操作吗？",
         "UpdateSelected": "更新选择的项目",
         "Version": "版本",
         "ViewAllMarketplacePlugins": "浏览所有的市场插件",

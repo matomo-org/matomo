@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Iesakām padarīt %1$s rakstāmu, izpildot šo komandu: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Matomo JavaScript uzskaites datne %s nav rakstāma, tādēļ citi spraudņi nevar paplašināt JavaScript uzskaites kodu. Nākotnē pat dažas pamatfunkcijas var nedarboties, kā paredzēts.",
+        "DiagnosticPiwikJsWritable": "Rakstāma JavaScript uzskaites datne (%s)",
+        "PluginDescription": "Ļauj jebkuram spraudnim paplašināt Matomo JavaScript uzskaites datni (matomo.js) un pievienot jaunas funkcijas un vietņu mērīšanas iespējas."
+    }
+}

@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Salvestab arhiveerimise jõudluse näitajaid."
+    }
+}

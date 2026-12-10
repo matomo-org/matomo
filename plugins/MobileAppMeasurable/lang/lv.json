@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "Mobilā lietotne",
+        "MobileAppDescription": "Vietējā mobilā lietotne iOS, Android vai jebkurai citai mobilajai operētājsistēmai.",
+        "MobileAppLongDescription": "Uzskaitiet lietotāju darbības vietējās iOS un Android lietotnēs. Savāktie dati var ietvert ekrānu skatījumus, notikumus lietotnē, ierīces informāciju un lietotāju sesijas. Šis mērāmais objekts ir paredzēts lietotnēm, kas izmanto Matomo mobilos SDK.",
+        "MobileApps": "Mobilās lietotnes"
+    }
+}

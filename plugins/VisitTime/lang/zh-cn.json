@@ -21,10 +21,11 @@
         "ColumnVisitStartUTCMinute": "UTC 时间 — 分钟（访问开始时）",
         "DayOfWeek": "星期几的",
         "LocalTime": "日报表",
-        "PluginDescription": "报告本地时间，当访问者浏览您的网站或应用程序服务器的时间。",
+        "PluginDescription": "报告访客浏览您的网站或应用时的本地时间和服务器时间。",
         "SiteTime": "按网站时区统计的每小时访问",
         "SubmenuTimes": "访问时间",
-        "VisitsByDayOfWeek": "周报表",
+        "TimesSubcategoryHelp": "“时间”部分显示人们何时访问您的网站。了解访客当地最常见的访问时间，有助于让网站适应他们的生活习惯。服务器端最繁忙的时段则反映技术资源需求。",
+        "VisitsByDayOfWeek": "按星期几统计的访问",
         "WidgetByDayOfWeekDocumentation": "本图形显示一周内网站每天的访问次数。",
         "WidgetLocalTimeDocumentation": "本报表显示根据%1$s 访客所在时区 %2$s的时间的统计。",
         "WidgetSiteTimeDocumentation": "此图表显示访问期间%1$s网站时区%2$s的时间。"

@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Jälgimiskoodi kontroll ebaõnnestus. Veendu, et oled koodi õigesti paigaldanud. %1$sLisateave%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Jälgimiskoodi kontroll ebaõnnestus. Veendu, et oled paigaldanud lisatarkvara „%1$s“ ja järginud kõiki samme. %2$sLisateave%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Jälgimiskood on edukalt paigaldatud! See kuva kaob niipea, kui sinu veebilehe kohta on jälgimisandmeid kogutud.",
+        "OptionalTestInstallationDescription": "Valikuline: et testida, kas jälgimiskood saab saata päringuid sinu Matomo eksemplarile, sisesta täpne jälgitav URL ja klõpsa „Testi paigaldust“. Avaneb uus vahekaart, mis peaks sulguma 10 sekundi jooksul.",
+        "PluginDescription": "Kontrolli, kas jälgimiskood on sinu veebilehele paigaldatud ja saab saata jälgimispäringuid sinu Matomo eksemplarile",
+        "TestInstallationBtnText": "Testi paigaldust"
+    }
+}

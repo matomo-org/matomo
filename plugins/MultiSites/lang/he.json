@@ -1,5 +1,35 @@
 {
     "MultiSites": {
-        "AllWebsitesDashboardTitle": "כל האתרים"
+        "AiChatbotsRequests": "בקשות מצ׳אטבוטים של בינה מלאכותית",
+        "AiChatbotsSegmentationTooltip": "פילוח למקטעים אינו זמין למדד זה משום שבקשות של צ׳אטבוטים של בינה מלאכותית (כגון ChatGPT) אינן מקושרות לביקורים או למבקרים רגילים.",
+        "AllWebsitesDashboardDocumentation": "דוח זה מספק סקירת מידע לכל אחד מהאתרים שלכם, הכוללת את המדדים הכלליים ביותר בנוגע למבקרים שלכם.",
+        "AllWebsitesDashboardErrorMessage": "הנתונים אינם זמינים כרגע. ייתכן שהסיבה היא תקלה זמנית בשרת או שהדוח מכיל נתונים רבים מדי. יש לנסות שוב מאוחר יותר. אם הבעיה נמשכת, יש לפנות להנהלת מערכת Matomo לקבלת עזרה.",
+        "AllWebsitesDashboardTitle": "כל האתרים",
+        "Evolution": "התפתחות",
+        "EvolutionComparisonDay": "%1$s %2$s ביום זה לעומת %3$s %2$s בתקופה החלקית הקודמת (%4$s). התפתחות: %5$s",
+        "EvolutionComparisonIncomplete": "%1$s מתקופת הזמן שנבחרה כבר חלפו.",
+        "EvolutionComparisonMonth": "%1$s %2$s בחודש זה לעומת %3$s %2$s בתקופה החלקית הקודמת (%4$s). התפתחות: %5$s",
+        "EvolutionComparisonProportional": "כאשר גם %1$s מהתקופה הקודמת חלפו, היו בה לפי ההערכה %2$s %3$s\n(מתוך סך של %4$s %3$s בתקופה הקודמת).",
+        "EvolutionComparisonWeek": "%1$s %2$s בשבוע זה לעומת %3$s %2$s בתקופה החלקית הקודמת (%4$s). התפתחות: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s בשנה זו לעומת %3$s %2$s בתקופה החלקית הקודמת (%4$s). התפתחות: %5$s",
+        "EvolutionFromPreviousDay": "מהיום הקודם",
+        "EvolutionFromPreviousMonth": "מהחודש הקודם",
+        "EvolutionFromPreviousPeriod": "מהתקופה הקודמת",
+        "EvolutionFromPreviousWeek": "מהשבוע הקודם",
+        "EvolutionFromPreviousYear": "מהשנה הקודמת",
+        "HitsIncludingAiTooltip": "כולל את כל הפניות של בני אדם ואת הבקשות מצ׳אטבוטים של בינה מלאכותית",
+        "LoadingWebsites": "טעינת אתרים",
+        "MetricDocumentationAiChatbotsRequests": "מספר הבקשות הכולל מצ׳אטבוטים של בינה מלאכותית שתועדו לאתר זה.",
+        "MetricDocumentationEvolution": "אחוז השינוי במדד זה בהשוואה לתקופה הקודמת עבור אתר זה. ערך חיובי מציין צמיחה, וערך שלילי מציין ירידה.",
+        "MetricDocumentationHits": "מספר הפעולות הכולל שתועדו לאתר זה, כולל צפיות בדפים, הורדות וקישורים יוצאים.",
+        "MetricDocumentationHitsIncludingAi": "מספר הפעולות הכולל שתועדו לאתר זה, כולל צפיות בדפים, הורדות, קישורים יוצאים ובקשות מצ׳אטבוטים של בינה מלאכותית.",
+        "MetricDocumentationPageviews": "מספר העמודים הכולל שנצפו באתר זה. כולל צפיות חוזרות באותו עמוד של מבקר יחיד.",
+        "MetricDocumentationRevenue": "סך הרווח שנעקב לאתר זה. מדד זה זמין כאשר המעקב אחר מסחר אלקטרוני מופעל ומשקף רכישות או רווח המבוסס על יעדים.",
+        "MetricDocumentationVisits": "מספר הביקורים הכולל שתועדו לאתר זה. ביקור מתחיל כאשר משתמש ניגש לאתר ומסתיים לאחר פרק זמן של חוסר פעילות או כאשר תוקף ההפעלה פג.",
+        "MetricDocumentationWebsite": "רשימת האתרים שבמעקב המוצגים בלוח הבקרה. כל שורה מייצגת אתר נפרד עם נתוני הניתוח שלו.",
+        "PluginDescription": "הצגה והשוואה של כל האתרים והיישומים שלכם בלוח הבקרה השימושי \"כל האתרים\".",
+        "SegmentationNotSupported": "אין תמיכה בפילוח למקטעים",
+        "SingleWebsitesDashboardDocumentation": "דוח זה מספק סקירת מידע על אתר מסוים, הכוללת את המדדים הכלליים ביותר בנוגע למבקרים שלכם.",
+        "TopLinkTooltip": "השוואת נתוני ניתוח פעילות הרשת לכל האתרים שלכם."
     }
 }
