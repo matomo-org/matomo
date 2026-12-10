@@ -211,7 +211,7 @@ class ComputedMetric extends ProcessedMetric
             } else {
                 $this->type = Dimension::TYPE_NUMBER; // default to number
                 $metric1 = $this->getMetricsList()->getMetric($this->metric1);
-                if ($metric1) {
+                if ($metric1 instanceof ArchivedMetric) {
                     $dimension = $metric1->getDimension();
                     if ($dimension && $dimension->getType() != Dimension::TYPE_BOOL) {
                         $this->type = $dimension->getType();
@@ -305,7 +305,7 @@ class ComputedMetric extends ProcessedMetric
             $metric2 = $metric->getMetric($this->metric2);
 
             if ($this->aggregation === self::AGGREGATION_AVG) {
-                if ($metric1 && $metric1 instanceof ArchivedMetric && $metric2 && $metric2 instanceof ArchivedMetric) {
+                if ($metric1 && $metric1 instanceof ArchivedMetric && $metric2) {
                     return Piwik::translate('General_ComputedMetricAverageDocumentation', array($metric1->getDimension()->getName(), $metric2->getTranslatedName()));
                 }
 
@@ -316,7 +316,17 @@ class ComputedMetric extends ProcessedMetric
                 return Piwik::translate('General_ComputedMetricAverageDocumentation', array($this->metric1, $this->metric2));
             } elseif ($this->aggregation === self::AGGREGATION_RATE) {
                 if ($metric1 && $metric1 instanceof ArchivedMetric) {
-                    return Piwik::translate('General_ComputedMetricRateDocumentation', array($metric1->getDimension()->getNamePlural(), $metric2->getDimension()->getNamePlural()));
+                    $metric1Name = $metric1->getDimension()->getNamePlural();
+
+                    if ($metric2 instanceof ArchivedMetric) {
+                        return Piwik::translate('General_ComputedMetricRateDocumentation', array($metric1Name, $metric2->getDimension()->getNamePlural()));
+                    }
+
+                    if ($metric2) {
+                        return Piwik::translate('General_ComputedMetricRateDocumentation', array($metric1Name, $metric2->getTranslatedName()));
+                    }
+
+                    return Piwik::translate('General_ComputedMetricRateShortDocumentation', array($metric1Name));
                 } else {
                     return Piwik::translate('General_ComputedMetricRateShortDocumentation', array($this->metric1));
                 }

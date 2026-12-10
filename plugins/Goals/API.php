@@ -192,6 +192,9 @@ class API extends \Piwik\Plugin\API
      *               non-URL `{name, howTo, category}` ideas the user must create manually, an optional
      *               `aiError`, a `warnings` list explaining a thin result (site blocked the crawler,
      *               pages rendered in the browser, scan stopped early, few trackable actions),
+     *               a `failureReason` code when the homepage could not be analysed (`no_url`,
+     *               `invalid_url`, `internet_disabled`, `egress_blocked`, `transport_error`, `blocked`,
+     *               `http_error`, `non_html`, `empty_body` or `unknown`, null otherwise),
      *               the `generatedAt` timestamp of the scan, `remainingAiScans`
      *               (AI-assisted scans left today, or null when unlimited) and, in development
      *               mode only, a `debug` payload describing the crawl and the scored candidates.
@@ -199,7 +202,7 @@ class API extends \Piwik\Plugin\API
      *   mode: string, goals: array<int, array<string, mixed>>,
      *   manualGoals: array<int, array{name: string, howTo: string, category: string}>,
      *   warnings: array<int, array{type: string, severity: string, message: string}>,
-     *   aiError: ?string, generatedAt: ?int, remainingAiScans: ?int,
+     *   aiError: ?string, failureReason: ?string, generatedAt: ?int, remainingAiScans: ?int,
      *   providerName: string, aiAvailability: string, privacyNote: string,
      *   debug: ?array<string, mixed>
      * }

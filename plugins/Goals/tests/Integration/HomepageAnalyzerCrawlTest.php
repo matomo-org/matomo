@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Goals\tests\Integration;
 use Piwik\Config;
 use Piwik\Plugins\Goals\Recommendations\HomepageAnalyzer;
 use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
+use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -85,15 +86,24 @@ class HomepageAnalyzerCrawlTest extends IntegrationTestCase
 
         $this->assertNull($analyzer->analyzeUrl('http://example.com/no-status'));
         $this->assertSame('The homepage returned no valid HTTP status.', $analyzer->getLastFailureReason());
+        $this->assertSame('http_error', $analyzer->getLastFailureCode());
         $this->assertNull($analyzer->analyzeUrl('http://example.com/no-response'));
         $this->assertSame('The homepage request returned no response.', $analyzer->getLastFailureReason());
+        $this->assertSame('transport_error', $analyzer->getLastFailureCode());
         $this->assertNull($analyzer->analyzeUrl('ftp://example.com'));
         $this->assertSame('The homepage URL is invalid or does not use HTTP(S).', $analyzer->getLastFailureReason());
+        $this->assertSame('invalid_url', $analyzer->getLastFailureCode());
 
         $analysis = $analyzer->analyze($this->idSite);
         $this->assertNotNull($analysis);
         $this->assertSame(1, $analysis['crawl']['blockedPages']);
         $this->assertNull($analyzer->getLastFailureReason());
+        $this->assertNull($analyzer->getLastFailureCode());
+
+        Site::setSiteFromArray($this->idSite, ['main_url' => '']);
+        $this->assertNull($analyzer->analyze($this->idSite));
+        $this->assertSame('no_url', $analyzer->getLastFailureCode());
+        Site::clearCache();
     }
 
     public function testCrawlRewritesLinksToTheSameOriginPageTheyRedirectTo()

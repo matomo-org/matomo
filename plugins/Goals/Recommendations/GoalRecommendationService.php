@@ -110,7 +110,7 @@ class GoalRecommendationService
      *   mode: string, goals: array<int, array<string, mixed>>,
      *   manualGoals: array<int, array{name: string, howTo: string, category: string}>,
      *   warnings: array<int, array{type: string, severity: string, message: string}>,
-     *   aiError: ?string, generatedAt: ?int, remainingAiScans: ?int,
+     *   aiError: ?string, failureReason: ?string, generatedAt: ?int, remainingAiScans: ?int,
      *   providerName: string, aiAvailability: string, privacyNote: string,
      *   debug: ?array<string, mixed>
      * }
@@ -136,7 +136,7 @@ class GoalRecommendationService
      *   mode: string, goals: array<int, array<string, mixed>>,
      *   manualGoals: array<int, array{name: string, howTo: string, category: string}>,
      *   warnings: array<int, array{type: string, severity: string, message: string}>,
-     *   aiError: ?string, generatedAt: ?int, remainingAiScans: ?int,
+     *   aiError: ?string, failureReason: ?string, generatedAt: ?int, remainingAiScans: ?int,
      *   providerName: string, aiAvailability: string, privacyNote: string,
      *   debug: ?array<string, mixed>
      * }
@@ -163,6 +163,7 @@ class GoalRecommendationService
                 'warnings' => $warnings,
                 // the blocked warning already explains the empty result
                 'aiError' => empty($warnings) ? Piwik::translate('Goals_RecommendCouldNotAnalyze') : null,
+                'failureReason' => $this->homepageAnalyzer->getLastFailureCode() ?? 'unknown',
                 'generatedAt' => null,
                 'remainingAiScans' => $this->getRemainingAiScans($idSite),
                 'providerName' => $this->getConfiguredProviderName(),
@@ -244,6 +245,7 @@ class GoalRecommendationService
             'manualGoals' => $manualGoals,
             'warnings' => $warnings,
             'aiError' => $aiError,
+            'failureReason' => null,
             'generatedAt' => $saved['generatedAt'],
             'remainingAiScans' => $this->getRemainingAiScans($idSite),
             'providerName' => $this->getConfiguredProviderName(),
