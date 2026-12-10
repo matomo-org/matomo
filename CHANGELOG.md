@@ -80,6 +80,10 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * With `[Tracker] record_statistics = 0`, the tracking endpoint now also answers requests with `send_image=0` with `503` instead of `204`, and bulk requests with `503` and `"status":"error"` instead of a success response.
 * An exception implementing `Piwik\Http\HttpCodeException` thrown while tracking, except `PluginDeactivatedException` and `PluginNotFoundException`, is now answered with its `4xx` or `5xx` status code instead of `500` (or `400` for an invalid request parameter); in a bulk request, a `4xx` code other than `408` and `429` counts the request as invalid, while `408`, `429` and `5xx` fail the whole bulk request.
 * A PHP error such as a `TypeError` while tracking is now answered with `500` and logged instead of ending in a fatal error, and a failing `Tracker.end` listener is answered with an error status, such as `500`, instead of `200` with an `Error:` body, or only logged once the request was recorded. Fatal errors are now logged too.
+* New tracker request parameter `hb`: the JavaScript tracker sends `hb=1` with the `ping=1` request of its heartbeat timer (`enableHeartBeatTimer()`), and other tracking clients can send `ping=1&hb=1` with the pageview's `pv_id` to get the same behaviour.
+* A page time measured by a heartbeat is no longer raised by a later pageview in the same visit, only by requests with the same `pv_id`.
+* Once a page view had a heartbeat, the JavaScript tracker sends another `ping=1&hb=1` for it each time the page is hidden or closed (at most once per heartbeat delay) and before the next page view, also after `disableHeartBeatTimer()`.
+* The `log_page_view_time` log table has a new `has_heartbeat` column.
 
 ### Archiving
 * Different `core:archive` processes can now archive "All visits" and segments of the same site and an overlapping period at the same time. State that an archiver shares across a site's segments must therefore also be safe to use while the "All visits" archive is processed.
