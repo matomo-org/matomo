@@ -34,6 +34,7 @@ class Updater
     public const OPTION_LATEST_VERSION = 'UpdateCheck_LatestVersion';
     public const PATH_TO_EXTRACT_LATEST_VERSION = '/latest/';
     public const DOWNLOAD_TIMEOUT = 720;
+    private const EXTRACTION_DIRECTORY_PREFIX = 'release-';
 
     /**
      * @var Translator
@@ -101,11 +102,15 @@ class Updater
         $activatedPlugins = $pluginManager->getActivatedPlugins();
         Option::set('OneClickUpdate_ActivatedPlugins', json_encode($activatedPlugins));
 
+        // unpack into a randomly named directory, removed at the end of the update
+        $extractionPath = $this->tmpPath . self::PATH_TO_EXTRACT_LATEST_VERSION . self::EXTRACTION_DIRECTORY_PREFIX
+            . Common::getRandomString(32) . '/';
+
         try {
             $archiveFile = $this->downloadArchive($newVersion, $url);
             $messages[] = $this->translator->translate('CoreUpdater_DownloadingUpdateFromX', $url);
 
-            $extractedArchiveDirectory = $this->decompressArchive($archiveFile);
+            $extractedArchiveDirectory = $this->decompressArchive($archiveFile, $extractionPath);
             $messages[] = $this->translator->translate('CoreUpdater_UnpackingTheUpdate');
 
             $this->verifyDecompressedArchive($extractedArchiveDirectory);
@@ -117,6 +122,8 @@ class Updater
             throw $e;
         } catch (Exception $e) {
             throw new UpdaterException($e, $messages);
+        } finally {
+            Filesystem::unlinkRecursive($extractionPath, true);
         }
 
         $validFor10Minutes = time() + (60 * 10);
@@ -248,7 +255,7 @@ class Updater
         return $messages;
     }
 
-    private function downloadArchive($version, $url)
+    protected function downloadArchive($version, $url)
     {
         $path = $this->tmpPath . self::PATH_TO_EXTRACT_LATEST_VERSION;
         $archiveFile = $path . 'latest.zip';
@@ -267,18 +274,9 @@ class Updater
         return $archiveFile;
     }
 
-    private function decompressArchive($archiveFile)
+    private function decompressArchive(string $archiveFile, string $extractionPath): string
     {
-        $extractionPath = $this->tmpPath . self::PATH_TO_EXTRACT_LATEST_VERSION;
-
-        foreach (['piwik', 'matomo'] as $flavor) {
-            $extractedArchiveDirectory = $extractionPath . $flavor;
-
-            // Remove previous decompressed archive
-            if (file_exists($extractedArchiveDirectory)) {
-                Filesystem::unlinkRecursive($extractedArchiveDirectory, true);
-            }
-        }
+        $this->removePreviousExtractions();
 
         $archive = Unzip::factory('PclZip', $archiveFile);
         $archiveFiles = $archive->extract($extractionPath);
@@ -301,6 +299,32 @@ class Updater
         }
 
         throw new \Exception('Could not find matomo or piwik directory in downloaded archive!');
+    }
+
+    /**
+     * Removes archives decompressed by earlier updates.
+     */
+    private function removePreviousExtractions(): void
+    {
+        $latestPath = $this->tmpPath . self::PATH_TO_EXTRACT_LATEST_VERSION;
+
+        foreach (@scandir($latestPath) ?: [] as $entry) {
+            if (
+                $entry !== 'piwik'
+                && $entry !== 'matomo'
+                && !str_starts_with($entry, self::EXTRACTION_DIRECTORY_PREFIX)
+            ) {
+                continue;
+            }
+
+            $directory = $latestPath . $entry;
+
+            // skip a recently decompressed archive, another update may still be using it
+            $modifiedAt = @filemtime($directory);
+            if (is_dir($directory) && !is_link($directory) && $modifiedAt !== false && $modifiedAt < time() - 3600) {
+                Filesystem::unlinkRecursive($directory, true);
+            }
+        }
     }
 
     private function verifyDecompressedArchive($extractedArchiveDirectory)
@@ -411,8 +435,6 @@ class Updater
             Filesystem::copyRecursive($extractedArchiveDirectory, PIWIK_DOCUMENT_ROOT, true);
             $model->removeGoneFiles($extractedArchiveDirectory, PIWIK_DOCUMENT_ROOT);
         }
-
-        Filesystem::unlinkRecursive($extractedArchiveDirectory, true);
 
         Filesystem::clearPhpCaches();
     }
