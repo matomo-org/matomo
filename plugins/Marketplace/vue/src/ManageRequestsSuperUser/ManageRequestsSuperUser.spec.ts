@@ -8,9 +8,10 @@
 import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
 
 const {
-  modalConfirm, ajaxPost, ajaxFetch, showNotification, closeModal,
+  modalConfirm, ajaxPost, ajaxFetch, showNotification, closeModal, translate,
 } = vi.hoisted(() => ({
   modalConfirm: vi.fn(),
+  translate: vi.fn(),
   ajaxPost: vi.fn(),
   ajaxFetch: vi.fn(),
   showNotification: vi.fn(),
@@ -22,7 +23,14 @@ vi.stubGlobal('$', () => ({ closest: () => ({ modal: closeModal }) }));
 // Pulled in dynamically: a vi.mock() factory is hoisted above the file's own imports.
 vi.mock('CoreHome', async () => ({
   ...(await import('../testCoreHomeMock')).coreHomeMock(),
-  Matomo: { helper: { modalConfirm } },
+  translate: (key: string, ...args: string[]) => translate(key, ...args),
+  Matomo: {
+    helper: {
+      modalConfirm,
+      // what the browser's htmlDecode does to the one entity the specs use
+      htmlDecode: (value: string) => value.replace(/&amp;/g, '&'),
+    },
+  },
   AjaxHelper: { post: ajaxPost, fetch: ajaxFetch },
   NotificationsStore: { show: showNotification, scrollToNotification: vi.fn() },
   externalRawLink: (url: string) => `${url}?mtm_campaign=test`,
@@ -167,6 +175,8 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
     modalConfirm.mockClear();
     closeModal.mockClear();
     showNotification.mockClear();
+    translate.mockReset();
+    translate.mockImplementation(translateStub);
     ajaxPost.mockReset();
     ajaxFetch.mockReset();
     ajaxFetch.mockResolvedValue(makeHistory(1));
@@ -649,6 +659,22 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
 
       expect(row(wrapper, 'Funnels').exists()).toBe(false);
       expect(ajaxFetch).toHaveBeenCalledWith({ module: 'Marketplace', action: 'getPluginRequestHistory' });
+    });
+
+    it('removes the row when the message is HTML-encoded and followed by a backtrace', async () => {
+      translate.mockImplementation((key: string) => (
+        key === 'Marketplace_PluginRequestAlreadyDecided' ? 'Already decided & done' : key
+      ));
+      ajaxPost.mockRejectedValue(new ApiResponseError(
+        // as the JSON renderer sends it, with the line break before the backtrace turned into a space
+        'Already decided &amp; done #0 plugins/Marketplace/API.php(1): Service->decline()',
+      ));
+      const wrapper = mountPage([makePending(), makePending({ pluginName: 'Cohorts' })]);
+
+      (await openDeclineDialog(wrapper, 'Funnels'))();
+      await flushPromises();
+
+      expect(row(wrapper, 'Funnels').exists()).toBe(false);
     });
 
     it('keeps the row for another try when the decline fails otherwise', async () => {

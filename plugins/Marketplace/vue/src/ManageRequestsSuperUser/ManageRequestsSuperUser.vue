@@ -918,9 +918,12 @@ export default defineComponent({
         this.refreshHistory().catch(() => undefined);
       }).catch((error: unknown) => {
         // AjaxHelper already shows the error. The row stays for another try, unless the requests are no longer pending
-        if (error instanceof ApiResponseError && NO_LONGER_PENDING_ERRORS.some(
-          (key) => error.message === translate(key),
-        )) {
+        // (the message arrives HTML-encoded, and in development mode a backtrace follows it after a space)
+        const message = error instanceof ApiResponseError ? Matomo.helper.htmlDecode(error.message) : '';
+        if (NO_LONGER_PENDING_ERRORS.some((key) => {
+          const text = translate(key);
+          return message === text || (message.startsWith(text) && /\s/.test(message.charAt(text.length)));
+        })) {
           this.removePending(plugin.pluginName);
           this.refreshHistory().catch(() => undefined);
         }

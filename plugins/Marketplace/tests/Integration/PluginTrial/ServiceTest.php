@@ -1089,6 +1089,26 @@ class ServiceTest extends IntegrationTestCase
         self::assertCount(0, Manager::getPendingInMemoryNotifications());
     }
 
+    public function testABaselineTheUpdateRaisedWhileAPageViewReadTheDecisionsIsKept()
+    {
+        $optionName = 'Marketplace.PluginRequestDecisionsBaseline';
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        $requestHistory->add('Barometer', 'aUser', time(), RequestHistory::REQUEST_TYPE_INSTALL);
+        $requestHistory->addDecision('Barometer', RequestHistory::DECISION_DECLINED, 'superUserLogin', null, time());
+        Option::delete($optionName);
+        // the page view finds no baseline, and Option caches that, before the update stores one directly
+        self::assertFalse(Option::get($optionName));
+        Db::query(
+            'INSERT INTO `' . Common::prefixTable('option') . "` (option_name, option_value, autoload) VALUES (?, '1000', 0)",
+            [$optionName]
+        );
+
+        DecisionNotifications::createIfNeeded();
+
+        Option::clearCachedOption($optionName);
+        self::assertSame('1000', Option::get($optionName));
+    }
+
     private function recordDecisionBaseline(): void
     {
         // on an instance the first page view does this, long before a request is decided

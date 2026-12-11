@@ -122,16 +122,14 @@ class Updates_6_2_0_b1 extends Updates
         $decisionTable = Common::prefixTable('plugin_request_decision');
         $optionName = 'Marketplace.PluginRequestDecisionsBaseline';
 
+        $lastApproval = "SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable` WHERE decided_by IS NULL AND ts_decided <= ?";
+
+        // one statement, so a page view never reads a baseline stored but not yet raised
         return [
             $this->migration->db->boundSql(
-                "INSERT IGNORE INTO `$optionTable` (option_name, option_value, autoload) VALUES (?, '0', 0)",
-                [$optionName]
-            ),
-            $this->migration->db->boundSql(
-                "UPDATE `$optionTable`
-                 SET option_value = GREATEST(CAST(option_value AS UNSIGNED), (SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable` WHERE decided_by IS NULL AND ts_decided <= ?))
-                 WHERE option_name = ?",
-                [$decidedAt, $optionName]
+                "INSERT INTO `$optionTable` (option_name, option_value, autoload) VALUES (?, ($lastApproval), 0)
+                 ON DUPLICATE KEY UPDATE option_value = GREATEST(CAST(option_value AS UNSIGNED), ($lastApproval))",
+                [$optionName, $decidedAt, $decidedAt]
             ),
         ];
     }

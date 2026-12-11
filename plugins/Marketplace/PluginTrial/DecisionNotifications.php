@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Marketplace\PluginTrial;
 
+use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Notification as MatomoNotification;
@@ -269,11 +270,18 @@ final class DecisionNotifications
         }
 
         $baseline = StaticContainer::get(RequestHistory::class)->getLastDecisionId();
-        if ($baseline !== null) {
-            Option::set(self::BASELINE_OPTION_NAME, (string) $baseline);
+        if ($baseline === null) {
+            return null;
         }
 
-        return $baseline;
+        // not Option::set, which would overwrite a baseline the 6.2.0-b1 update raised after this request read it
+        Db::query(
+            'INSERT IGNORE INTO `' . Common::prefixTable('option') . '` (option_name, option_value, autoload) VALUES (?, ?, 0)',
+            [self::BASELINE_OPTION_NAME, (string) $baseline]
+        );
+        Option::clearCachedOption(self::BASELINE_OPTION_NAME);
+
+        return (int) Option::get(self::BASELINE_OPTION_NAME);
     }
 
     public static function removeFromSession(): void
