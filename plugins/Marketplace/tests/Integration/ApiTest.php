@@ -938,6 +938,40 @@ class ApiTest extends IntegrationTestCase
         self::assertSame('install', $byPlugin['Barometer']['requestType']);
     }
 
+    public function testGetPendingPluginRequestsApprovesAndLeavesOutTheRequestsOfAnActivatedPlugin(): void
+    {
+        $this->returnPluginInfos();
+        $this->setUser();
+        $this->api->requestInstall('Barometer');
+        // left pending without a pending option, as by an activation while the update ran
+        StaticContainer::get(RequestHistory::class)->add('Marketplace', 'aUser', time());
+
+        $this->setSuperUser();
+        $pending = $this->api->getPendingPluginRequests();
+
+        self::assertSame(['Barometer'], array_column($pending, 'pluginName'));
+        self::assertSame(['approved'], $this->getStoredDecisions());
+        self::assertFalse((new Storage('Marketplace'))->hasPendingRequests());
+    }
+
+    public function testGetPendingPluginRequestsStillListsTheOthersWhenApprovingAnActivatedPluginThrows(): void
+    {
+        $this->returnPluginInfos();
+        $this->setUser();
+        $this->api->requestInstall('Barometer');
+        StaticContainer::get(RequestHistory::class)->add('Marketplace', 'aUser', time());
+        Piwik::addAction('Marketplace.pluginRequestDecided', static function () {
+            throw new Exception('observer failed');
+        });
+
+        $this->setSuperUser();
+        $pending = $this->api->getPendingPluginRequests();
+
+        self::assertSame(['Barometer'], array_column($pending, 'pluginName'));
+        // the observer runs once the approval is stored
+        self::assertSame(['approved'], $this->getStoredDecisions());
+    }
+
     public function testGetPendingPluginRequestsAsksAnUnreachableMarketplaceOnce(): void
     {
         $this->returnPluginInfos();

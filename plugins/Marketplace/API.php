@@ -10,7 +10,9 @@
 namespace Piwik\Plugins\Marketplace;
 
 use Exception;
+use Piwik\Container\StaticContainer;
 use Piwik\Exception\ThingNotFoundException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
 use Piwik\Plugins\Marketplace\Plugins as MarketplacePlugins;
@@ -308,7 +310,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns the pending plugin requests, one entry per plugin with the most recently requested first.
+     * Returns the pending plugin requests, one entry per plugin with the most recently requested first. Requests of a
+     * plugin that is already active are approved instead of listed.
      *
      * @internal
      * @return list<array{pluginName: string, displayName: string, isFree: bool|null, priceFrom: array<string, mixed>|null,
@@ -327,8 +330,14 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService->checkIsEnabled();
 
         $plugins = [];
+        $activated = [];
         foreach ($this->requestHistory->getPendingRequests() as $request) {
             $pluginName = $request['plugin_name'];
+
+            // activation approves a plugin's requests, but they stay pending when that failed or the update had not read them yet
+            if ($activated[$pluginName] ??= $this->pluginManager->isPluginActivated($pluginName)) {
+                continue;
+            }
 
             // newest first, so the first request seen of a plugin is its latest
             $plugins[$pluginName] ??= [
@@ -343,6 +352,18 @@ class API extends \Piwik\Plugin\API
                 'requestedAt' => $request['ts_requested'],
                 'message' => $request['message'],
             ];
+        }
+
+        foreach (array_keys(array_filter($activated)) as $pluginName) {
+            try {
+                $this->pluginTrialService->cancelRequest($pluginName);
+            } catch (\Throwable $e) {
+                // must not hide the other plugins' requests; an approval that did not complete is retried on the next listing
+                StaticContainer::get(LoggerInterface::class)->warning(
+                    'Approving the requests for plugin {plugin} failed: {exception}',
+                    ['plugin' => $pluginName, 'exception' => $e]
+                );
+            }
         }
 
         $pluginInfos = $this->marketplaceClient->getInfoOfPlugins(array_keys($plugins), true);
