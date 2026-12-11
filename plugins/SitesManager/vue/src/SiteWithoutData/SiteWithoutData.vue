@@ -28,6 +28,28 @@
     />
 
     <template v-if="!loading && !showMethodDetails">
+      <div class="row" id="start-tracking-detection-failed" v-if="detectionFailed">
+        <span class="icon-warning" />
+        <h2>{{ translate('SitesManager_SiteWithoutDataDetectionFailedTitle') }}</h2>
+        <p v-if="methodsUnavailable">{{ translate('General_ErrorRequest', '', '') }}</p>
+        <p v-else>{{ translate('SitesManager_SiteWithoutDataDetectionFailedText') }}</p>
+        <button
+          type="button"
+          class="btn"
+          id="start-tracking-detection-retry"
+          @click="loadTrackingMethods()"
+        >
+          {{ translate('SitesManager_SiteWithoutDataDetectionRetry') }}
+        </button>
+        <a
+          v-if="canEditSite"
+          :href="$sanitizeUrl(editSiteLink)"
+          id="start-tracking-detection-edit-url"
+        >
+          {{ translate('SitesManager_SiteWithoutDataDetectionFailedEditUrl') }}
+        </a>
+      </div>
+
       <div class="row" id="start-tracking-detection" v-if="recommendedMethod">
         <!--div id="share-button">
             <a href="">
@@ -47,7 +69,7 @@
         </a>
       </div>
 
-      <div class="row" id="start-tracking-method-list">
+      <div class="row" id="start-tracking-method-list" v-if="!methodsUnavailable">
         <span class="icon-search"></span>
         <h2>{{ translate('SitesManager_SiteWithoutDataOtherInstallMethods') }}</h2>
         <p>{{ translate('SitesManager_SiteWithoutDataOtherInstallMethodsIntro') }}</p>
@@ -116,8 +138,22 @@ interface TrackingMethod {
   priority: number,
   wasDetected: boolean
 }
+interface TrackingMethodsResponse {
+  trackingMethods: Array<TrackingMethod>,
+  recommendedMethod: TrackingMethod|null,
+  detectionFailed?: boolean,
+  canEditSite?: boolean,
+  ctaContent?: string,
+  afterTrackingMethodsContent?: string,
+}
 interface SiteWithoutDataState {
   loading: boolean,
+  detectionFailed: boolean,
+  methodsUnavailable: boolean,
+  canEditSite: boolean,
+  abortController: AbortController|null,
+  siteDataCheckTimer: number,
+  isUnmounted: boolean,
   updateCheckInterval: number,
   currentInterval: number,
   maxInterval: number,
@@ -126,6 +162,33 @@ interface SiteWithoutDataState {
   trackingMethods: Array<TrackingMethod>,
   fetchedCtaContent: string,
   fetchedAfterTrackingMethodsContent: string,
+}
+
+// Detection fetches the site on the server, and on Cloud also looks it up via BuiltWith,
+// which can take a while.
+// Past this, give up and offer the tracking methods without a detected recommendation.
+const DETECTION_TIMEOUT_MS = 30000;
+
+// AjaxHelper never settles an aborted or dropped request, so the timer guarantees an outcome.
+// Aborting from outside (a retry, leaving the page) only stops the timer: the request then stays
+// unsettled, like any aborted AjaxHelper request.
+function fetchWithTimeout<T>(
+  params: QueryParameters,
+  abortController: AbortController,
+  timeoutMs: number,
+): Promise<T> {
+  let timer = 0;
+  const timedOut = new Promise<never>((resolve, reject) => {
+    timer = window.setTimeout(() => {
+      abortController.abort();
+      reject(new Error('The request timed out'));
+    }, timeoutMs);
+  });
+  abortController.signal.addEventListener('abort', () => window.clearTimeout(timer));
+
+  const request = AjaxHelper.fetch<T>(params, { createErrorNotification: false, abortController });
+
+  return Promise.race([request, timedOut]).finally(() => window.clearTimeout(timer));
 }
 
 export default defineComponent({
@@ -143,6 +206,12 @@ export default defineComponent({
   data(): SiteWithoutDataState {
     return {
       loading: true,
+      detectionFailed: false,
+      methodsUnavailable: false,
+      canEditSite: false,
+      abortController: null,
+      siteDataCheckTimer: 0,
+      isUnmounted: false,
       updateCheckInterval: 1000,
       currentInterval: 1000,
       maxInterval: 30000,
@@ -154,33 +223,82 @@ export default defineComponent({
     };
   },
   created() {
-    const params: QueryParameters = {
-      module: 'SitesManager',
-      action: 'getTrackingMethodsForSite',
-    };
-
-    AjaxHelper.fetch(params).then((response) => {
-      this.trackingMethods = response.trackingMethods;
-      this.recommendedMethod = response.recommendedMethod;
-      this.fetchedCtaContent = response.ctaContent || '';
-      this.fetchedAfterTrackingMethodsContent = response.afterTrackingMethodsContent || '';
-      this.loading = false;
-
-      // set up watch once all data was fetched, to ensure tracking methods are available
-      watch(() => MatomoUrl.hashParsed.value.activeTab as string, (activeTab) => {
-        this.showMethodDetails = this.findTrackingMethod(activeTab);
-      });
-
-      if (MatomoUrl.hashParsed.value.activeTab) {
-        this.showMethodDetails = this.findTrackingMethod(
-          MatomoUrl.hashParsed.value.activeTab as string,
-        );
-      }
-
-      this.checkIfSiteHasData();
+    watch(() => MatomoUrl.hashParsed.value.activeTab as string, (activeTab) => {
+      this.showMethodDetails = this.findTrackingMethod(activeTab);
     });
+
+    this.loadTrackingMethods();
+    this.checkIfSiteHasData();
+  },
+  beforeUnmount() {
+    this.cancelPendingRequest();
+
+    // the screen can be left without a page load (e.g. to AI Insights): stop polling for tracked
+    // data, or a later hit would reload whatever page the user moved on to
+    this.isUnmounted = true;
+    window.clearTimeout(this.siteDataCheckTimer);
   },
   methods: {
+    async loadTrackingMethods(): Promise<void> {
+      this.loading = true;
+
+      try {
+        let response: TrackingMethodsResponse;
+
+        try {
+          response = await this.requestTrackingMethods(false);
+        } catch (e) {
+          // detection failed or timed out: still offer the methods, without a recommendation
+          response = { ...await this.requestTrackingMethods(true), detectionFailed: true };
+        }
+
+        this.trackingMethods = response.trackingMethods;
+        this.recommendedMethod = response.recommendedMethod;
+        this.detectionFailed = !!response.detectionFailed;
+        this.canEditSite = !!response.canEditSite;
+        this.methodsUnavailable = false;
+        this.fetchedCtaContent = response.ctaContent || '';
+        this.fetchedAfterTrackingMethodsContent = response.afterTrackingMethodsContent || '';
+      } catch (e) {
+        // not even the methods could be loaded
+        this.trackingMethods = [];
+        this.recommendedMethod = null;
+        this.detectionFailed = true;
+        this.methodsUnavailable = true;
+        this.canEditSite = false;
+      }
+
+      this.loading = false;
+      this.showMethodDetails = this.findTrackingMethod(
+        MatomoUrl.hashParsed.value.activeTab as string,
+      );
+    },
+    requestTrackingMethods(skipDetection: boolean): Promise<TrackingMethodsResponse> {
+      const params: QueryParameters = {
+        module: 'SitesManager',
+        action: 'getTrackingMethodsForSite',
+      };
+
+      if (skipDetection) {
+        params.skipDetection = 1;
+      }
+
+      this.cancelPendingRequest();
+      const abortController = new AbortController();
+      this.abortController = abortController;
+
+      return fetchWithTimeout<TrackingMethodsResponse>(
+        params,
+        abortController,
+        DETECTION_TIMEOUT_MS,
+      );
+    },
+    cancelPendingRequest() {
+      if (this.abortController) {
+        this.abortController.abort();
+        this.abortController = null;
+      }
+    },
     onIgnoreClick(event: MouseEvent) {
       // standalone page: let the link navigate (controller redirects). SPA: hide in place via Ajax.
       if (!this.embeddedInReporting) {
@@ -238,12 +356,16 @@ export default defineComponent({
       };
 
       AjaxHelper.fetch(params, options).then((response) => {
+        if (this.isUnmounted) {
+          return;
+        }
+
         if (response && response.value !== '') {
           window.broadcast.propagateNewPage('date=today');
           return;
         }
 
-        window.setTimeout(this.checkIfSiteHasData, this.currentInterval);
+        this.siteDataCheckTimer = window.setTimeout(this.checkIfSiteHasData, this.currentInterval);
         this.currentInterval = Math.min(
           this.currentInterval + this.updateCheckInterval,
           this.maxInterval,
@@ -263,6 +385,19 @@ export default defineComponent({
         module: 'SitesManager',
         action: 'ignoreNoDataMessage',
       })}`;
+    },
+    editSiteLink(): string {
+      const { period, date } = MatomoUrl.urlParsed.value;
+      const idSite = MatomoUrl.urlParsed.value.idSite || Matomo.idSite;
+      const query = MatomoUrl.stringify({
+        module: 'SitesManager',
+        action: 'index',
+        idSite,
+        period,
+        date,
+      });
+
+      return `?${query}#/?${MatomoUrl.stringify({ editsiteid: idSite })}`;
     },
     headline() {
       if (this.showMethodDetails && this.showMethodDetails.name) {
