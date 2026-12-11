@@ -1,5 +1,12 @@
 [
   {
+    "title":       "Hybrid tracking for CNIL-compliant websites",
+    "description": "Superusers can now turn on hybrid tracking. Visitors who give their consent are measured without the CNIL restrictions, while other visitors are still measured under them.",
+    "version":     "6.1.0",
+    "link_name":   "Learn how to set up hybrid tracking",
+    "link":        "https://matomo.org/faq/how-to/configure-matomo-analytics-for-hybrid-tracking/"
+  },
+  {
     "title":       "User Opt-Out Improvements",
     "description": "The privacy manager user opt-out has been updated to provide new code generation options that improve compatibility and allow additional customisation.",
     "version":     "4.12.0",
