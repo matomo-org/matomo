@@ -583,6 +583,7 @@ class CronArchive
         $responses = $this->cliMultiHandler->request($urls);
 
         $this->disconnectDb();
+        $this->reconnectDbIfConnectionLost();
 
         $timers = $this->cliMultiHandler->getTimers();
         $successCount = 0;
@@ -940,9 +941,29 @@ class CronArchive
 
         if (time() > ($this->lastDbReset + $twoHoursInSeconds)) {
             // we aim to through DB connections away only after 2 hours
-            $this->lastDbReset = time();
-            Db::destroyDatabaseObject();
-            Tracker::disconnectCachedDbConnection();
+            $this->resetDbConnections();
+        }
+    }
+
+    private function resetDbConnections(): void
+    {
+        $this->lastDbReset = time();
+        Db::destroyDatabaseObject();
+        Tracker::disconnectCachedDbConnection();
+    }
+
+    private function reconnectDbIfConnectionLost(): void
+    {
+        try {
+            Db::fetchOne('SELECT 1');
+        } catch (Exception $e) {
+            // servers and drivers report a closed connection differently (2006, 2013, 4031), so any failure gets
+            // fresh connections: if the database is still unreachable, the next query fails with that error
+            $this->logger->info('Lost the database connection while waiting for archiving requests ({message}), reconnecting.', [
+                'message' => $e->getMessage(),
+            ]);
+
+            $this->resetDbConnections();
         }
     }
 
