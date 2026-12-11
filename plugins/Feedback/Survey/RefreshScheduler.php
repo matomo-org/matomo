@@ -67,6 +67,13 @@ class RefreshScheduler
         $now = Date::getNowTimestamp();
         $refreshedAt = $this->store->getRefreshedAt();
 
+        if (null === $refreshedAt) {
+            // so that the catch-up below applies to an installation whose scheduler never runs in
+            // its hour, and to one whose spawned process never completes, as under a scheduler unit
+            // that kills its children on exit. $refreshedAt stays null: the list is still due.
+            $this->store->saveEmpty();
+        }
+
         if (null !== $refreshedAt && $now - $refreshedAt >= self::CATCH_UP_AFTER_SECONDS) {
             // refreshed here rather than spawned again: a spawned one may be what did not complete
             $this->refresher->refresh();
@@ -86,12 +93,6 @@ class RefreshScheduler
         }
 
         if ($this->canSpawn()) {
-            if (null === $refreshedAt) {
-                // so that the catch-up above applies if the spawned process never completes, as
-                // under a scheduler unit that kills its children on exit
-                $this->store->saveEmpty();
-            }
-
             $this->spawn();
 
             return;

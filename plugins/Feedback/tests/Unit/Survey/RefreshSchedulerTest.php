@@ -174,6 +174,35 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame(2, $this->spawnedRefreshes);
     }
 
+    public function testANewInstallationWhoseSchedulerNeverRunsInItsHourCatchesUp(): void
+    {
+        // a once-a-day cron at 04:00, an hour before the own hour
+        Date::$now = self::FIVE_AM - self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(0, $this->refreshes);
+        $this->assertSame([], $this->store->getCampaigns());
+
+        Date::$now = self::FIVE_AM - self::HOUR + self::DAY;
+        $this->scheduler->check();
+        $this->assertSame(0, $this->refreshes);
+
+        Date::$now = self::FIVE_AM - self::HOUR + 2 * self::DAY;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->refreshes);
+        $this->assertSame([], $this->scheduler->commands);
+    }
+
+    public function testAListFirstStoredEarlierInTheDayIsStillRefreshedInTheOwnHour(): void
+    {
+        Date::$now = self::FIVE_AM - 2 * self::HOUR;
+        $this->scheduler->check();
+
+        Date::$now = self::FIVE_AM;
+        $this->scheduler->check();
+
+        $this->assertSame(1, $this->spawnedRefreshes);
+    }
+
     public function testASecondRunInTheOwnHourDoesNotRefreshAgain(): void
     {
         $this->scheduler->check();
