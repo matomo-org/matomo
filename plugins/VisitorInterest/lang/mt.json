@@ -1,1 +1,25 @@
-{}
+{
+    "VisitorInterest": {
+        "BetweenXYMinutes": "%1$s–%2$s min",
+        "BetweenXYSeconds": "%1$s–%2$ss",
+        "ColumnPagesPerVisit": "Paġni għal kull żjara",
+        "ColumnPercentageVisitsDocumentation": "Il-perċentwal tat-total taż-żjarat, fejn il-viżitaturi kellhom dan l-ammont ta' żjarat b'kollox s'issa.",
+        "ColumnVisitDuration": "Tul taż-żjara",
+        "Engagement": "Involviment",
+        "NPages": "%s paġni",
+        "OnePage": "1 paġna",
+        "PluginDescription": "Interess tal-viżitaturi: numru ta' paġni li ntwerew, ħin imqatta' fuq is-sit web, jiem mill-aħħar żjara, u aktar.",
+        "VisitNum": "Numru taż-żjara",
+        "VisitsByDaysSinceLast": "Żjarat skont il-jiem mill-aħħar żjara",
+        "VisitsPerDuration": "Żjarat skont it-tul taż-żjara",
+        "VisitsPerNbOfPages": "Żjarat skont in-numru ta' paġni",
+        "WidgetLengths": "Tul taż-żjarat",
+        "WidgetLengthsDocumentation": "Kemm żjarat kellhom ċertu tul totali. Inizjalment, ir-rapport jintwera bħala sħaba ta' tags, fejn it-tulijiet l-aktar komuni għandhom tipa akbar.",
+        "WidgetPages": "Paġni għal kull żjara",
+        "WidgetPagesDocumentation": "Kemm żjarat kienu jinvolvu ċertu numru ta' vedute tal-paġni. Inizjalment, ir-rapport jintwera bħala sħaba ta' tags, fejn in-numri ta' paġni l-aktar komuni għandhom tipa akbar.",
+        "WidgetVisitsByDaysSinceLast": "Żjarat skont il-jiem mill-aħħar żjara",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Kemm żjarat kienu minn viżitaturi li jirritornaw li l-aħħar żjara tagħhom kienet ċertu numru ta' jiem ilu.",
+        "WidgetVisitsByNumDocumentation": "In-numru ta' viżitaturi li jaslu għall-N-il żjara tagħhom. Jiġifieri, l-ammont totali ta' viżitaturi li jżuru s-sit web tiegħek ċertu numru ta' drabi jew aktar.",
+        "visitsByVisitCount": "Żjarat skont in-numru taż-żjara"
+    }
+}

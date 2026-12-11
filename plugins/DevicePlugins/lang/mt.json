@@ -1,1 +1,11 @@
-{}
+{
+    "DevicePlugins": {
+        "BrowserWithNoPluginsEnabled": "%1$s mingħajr plugins attivati",
+        "BrowserWithPluginsEnabled": "%1$s bil-plugins %2$s attivati",
+        "ColumnPercentageVisitsDocumentation": "Il-perċentwal tat-total taż-żjarat fejn instab il-plugin. Żjara tista' tinkludi diversi plugins. Il-valur jiġi arrotondat 'l isfel għal numri sħaħ.",
+        "PluginDescription": "Jirrapporta l-lista tal-plugins li huma appoġġjati fil-brawżers tal-viżitaturi.",
+        "PluginDetectionDoesNotWorkInIE": "Nota: Id-detezzjoni tal-plugins ma taħdimx f'Internet Explorer qabel il-verżjoni 11. Dan ir-rapport huwa bbażat biss fuq brawżers li mhumiex IE u fuq verżjonijiet aktar ġodda ta' IE.",
+        "WidgetPlugins": "Plugins tal-Brawżer",
+        "WidgetPluginsDocumentation": "Dan ir-rapport juri liema plugins tal-brawżer kellhom attivati l-viżitaturi tiegħek. Din l-informazzjoni tista' tkun importanti biex tagħżel il-mod it-tajjeb kif twassal il-kontenut tiegħek."
+    }
+}

@@ -1,1 +1,34 @@
-{}
+{
+    "VisitsSummary": {
+        "AverageGenerationTime": "ħin medju tal-ġenerazzjoni",
+        "AverageVisitDuration": "tul medju taż-żjara",
+        "ColumnNbUniqVisitorsEstimated": "Viżitaturi uniċi (stmati)",
+        "ColumnNbUsersEstimated": "Utenti (stmati)",
+        "GenerateQueries": "%s queries eżegwiti",
+        "GenerateTime": "%s sekondi biex tiġi ġġenerata l-paġna",
+        "MaxNbActions": "massimu ta' azzjonijiet f'żjara waħda",
+        "NbActionsDescription": "%s azzjonijiet",
+        "NbActionsPerVisit": "azzjonijiet (vedute tal-paġni, tniżżiliet, links esterni u tfittxijiet interni fis-sit) għal kull żjara",
+        "NbDownloadsDescription": "tniżżiliet",
+        "NbKeywordsDescription": "kliem ewlieni uniku",
+        "NbOutlinksDescription": "links esterni",
+        "NbPageviewsDescription": "vedute tal-paġni",
+        "NbSearchesDescription": "total ta' tfittxijiet fis-sit web tiegħek",
+        "NbUniqueDownloadsDescription": "tniżżiliet uniċi",
+        "NbUniqueOutlinksDescription": "links esterni uniċi",
+        "NbUniquePageviewsDescription": "vedute tal-paġni uniċi",
+        "NbUniqueVisitors": "viżitaturi uniċi",
+        "NbUniqueVisitorsEstimated": "viżitaturi uniċi (stmati)",
+        "NbUsersDescription": "utenti",
+        "NbUsersEstimatedDescription": "utenti (stmati)",
+        "NbVisitsBounced": "żjarat għamlu bbawnsjar (telqu mis-sit web wara paġna waħda)",
+        "NbVisitsDescription": "żjarat",
+        "PluginDescription": "Jirrapporta metriċi ġenerali tal-analitika: żjarat, viżitaturi uniċi, numru ta' azzjonijiet, rata ta' bbawnsjar, eċċ.",
+        "VisitsSummary": "Sommarju taż-Żjarat",
+        "VisitsSummaryDocumentation": "Din hija ħarsa ġenerali tal-evoluzzjoni taż-żjarat.",
+        "VisitsSummaryReportDocumentation": "Dan ir-rapport jipprovdi ħarsa ġenerali ħafna ta' kif iġibu ruħhom il-viżitaturi tiegħek.",
+        "WidgetLastVisits": "Żjarat matul iż-Żmien",
+        "WidgetOverviewGraph": "Ħarsa Ġenerali taż-Żjarat (bil-graff)",
+        "WidgetVisits": "Ħarsa Ġenerali taż-Żjarat"
+    }
+}

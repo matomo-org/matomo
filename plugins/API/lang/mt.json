@@ -1,1 +1,18 @@
-{}
+{
+    "API": {
+        "ChangeTokenHint": "Jekk trid tibdel dan it-token, jekk jogħġbok mur fil-%1$spaġna tal-issettjar personali tiegħek%2$s.",
+        "EvolutionMetricName": "Evoluzzjoni ta' %s",
+        "GenerateVisits": "Jekk m'għandekx data għal illum, tista' tiġġenera ftit billi tuża l-plugin %1$s, billi tmur f''Żvilupp → Ġeneratur tal-Viżitaturi' fiż-żona tal-amministrazzjoni ta' Matomo.",
+        "Glossary": "Glossarju",
+        "KeepTokenSecret": "Dan it-token_auth huwa sigriet daqs il-login u l-password tiegħek, %1$s la taqsmux%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Itgħallem dwar it-termini użati b'mod komuni biex tagħmel l-aħjar użu mill-analitika ta' Matomo.",
+        "LoadedAPIs": "Ġew mgħobbija %s APIs",
+        "MainMetricsReportDocumentation": "Dan ir-rapport jagħti ħarsa ġenerali lejn l-aktar metriċi importanti fil-kategoriji u l-plugins kollha.",
+        "MoreInformation": "Aktar informazzjoni dwar l-APIs ta' Matomo hija disponibbli fl-%1$sIntroduzzjoni għall-API ta' Matomo%2$s u fir-%3$sReferenza tal-API ta' Matomo%4$s.",
+        "PluginDescription": "Id-data kollha f'Matomo hija disponibbli permezz ta' APIs sempliċi. Dan il-plugin huwa l-punt tad-dħul tas-servizz web, li tista' ssejjaħlu biex tikseb id-data tal-analitika tal-web tiegħek f'XML, JSON, PHP, CSV, eċċ.",
+        "ReportingApiReference": "Referenza tal-API tar-Rapportar",
+        "TopLinkTooltip": "Aċċessa d-data tal-Analitika tal-Web tiegħek b'mod programmatiku permezz ta' API sempliċi f'JSON, XML, eċċ.",
+        "UserAuthentication": "Awtentikazzjoni tal-utent",
+        "UsingTokenAuth": "Jekk trid %1$stitlob data minn ġo script, crontab, eċċ.%2$s trid iżżid il-parametru tal-URL '%3$s' mas-sejħiet tal-API għall-URLs li jeħtieġu awtentikazzjoni."
+    }
+}
