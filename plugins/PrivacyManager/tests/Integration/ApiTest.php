@@ -193,13 +193,14 @@ class ApiTest extends IntegrationTestCase
         }
     }
 
-    public function testGetCompliancePolicySettingsThrowsWhenFeatureIsNotEnabled(): void
+    public function testGetCompliancePolicySettingsWorksWhenFeatureIsDisabledInTheConfig(): void
     {
+        // the feature is forced on, so a config value disabling it is ignored
         $this->disableGranularComplianceFeature();
 
-        $this->expectExceptionMessage('Granular compliance configuration is not enabled');
+        $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
 
-        $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
+        $this->assertSame('cnil_v1', $payload['policy']);
     }
 
     public function testGetCompliancePolicySettingsThrowsForInvalidPolicy(): void
@@ -322,15 +323,6 @@ class ApiTest extends IntegrationTestCase
 
         // the policy override must not mask the raw non-compliant config
         $this->assertSame('non_compliant', $thirdPartyCookies['status']);
-    }
-
-    public function testSetCompliancePolicySettingsThrowsWhenFeatureIsNotEnabled(): void
-    {
-        $this->disableGranularComplianceFeature();
-
-        $this->expectExceptionMessage('Granular compliance configuration is not enabled');
-
-        $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['PrivacyManager.IPAnonymisation' => 1]);
     }
 
     public function testSetCompliancePolicySettingsThrowsForUnknownSettingId(): void

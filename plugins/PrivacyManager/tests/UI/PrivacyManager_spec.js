@@ -598,21 +598,6 @@ describe("PrivacyManager", function () {
         expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance');
     });
 
-    it('should show compliance is enforced when checkbox is selected', async function() {
-      await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
-        + '&period=day&date=yesterday');
-      await page.waitForNetworkIdle();
-
-      await page.waitForSelector('.compliance', { visible: true });
-      await (await page.jQuery('#site-1-cnil_v1-enableFeature')).click();
-      await page.waitForTimeout(150);
-      await (await page.jQuery('.site-1-cnil_v1-save input')).click();
-      await page.waitForTimeout(150);
-      await confirmPassword();
-
-      expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_enforced');
-    });
-
     it('should load a new compliance page when site selector is changed', async function() {
       await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
         + '&period=day&date=yesterday');
@@ -705,44 +690,6 @@ describe("PrivacyManager", function () {
       );
 
       expect(entries).to.not.include('All Websites');
-    });
-
-    async function complianceBlocksWithOnlyFeatureFlag(featureFlag) {
-      testEnvironment.overrideConfig('FeatureFlags', {
-        [featureFlag]: 'enabled',
-      });
-      testEnvironment.save();
-
-      try {
-        await page.goto('?module=PrivacyManager&action=compliance&idSite=all');
-        await page.waitForNetworkIdle();
-        await page.waitForSelector('table.dataTable.compliance', { visible: true });
-
-        return await page.evaluate(() => ({
-          hasHybridTracking: !!document.querySelector('.hybridTracking'),
-          hasGranularTable: !!document.querySelector('table.granularCompliance'),
-          hasSimpleTable: !!document.querySelector('table.dataTable.compliance:not(.granularCompliance)'),
-        }));
-      } finally {
-        delete testEnvironment.configOverride.FeatureFlags;
-        testEnvironment.save();
-      }
-    }
-
-    it('should show hybrid tracking above the simple overview when only its feature flag is enabled', async function() {
-      expect(await complianceBlocksWithOnlyFeatureFlag('HybridTracking_feature')).to.deep.equal({
-        hasHybridTracking: true,
-        hasGranularTable: false,
-        hasSimpleTable: true,
-      });
-    });
-
-    it('should show the granular dashboard without hybrid tracking when only its feature flag is enabled', async function() {
-      expect(await complianceBlocksWithOnlyFeatureFlag('GranularPrivacyCompliance_feature')).to.deep.equal({
-        hasHybridTracking: false,
-        hasGranularTable: true,
-        hasSimpleTable: false,
-      });
     });
 
     it('should hide the policy controls when policy is enabled via config', async function() {
@@ -968,8 +915,7 @@ describe("PrivacyManager", function () {
     });
 
     after(async function () {
-      // a hybrid tracking test that failed part way would leave it on for later tests. The API
-      // needs the feature flag, so this runs before the flag is removed
+      // a hybrid tracking test that failed part way would leave it on for later tests
       try {
         for (const idSite of ['all', 1, 2]) {
           await testEnvironment.callApi('PrivacyManager.setConsentAwareAnalytics', { idSite, enabled: 0 });

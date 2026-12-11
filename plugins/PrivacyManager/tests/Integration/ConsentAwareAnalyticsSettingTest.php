@@ -290,23 +290,17 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
         $this->api->getConsentAwareAnalytics($this->idSite);
     }
 
-    public function testGetAndSetRequireTheHybridTrackingFeature(): void
+    public function testGetAndSetWorkWhenTheHybridTrackingFeatureIsDisabledInTheConfig(): void
     {
-        // the granular compliance feature alone is not enough
+        // the feature is forced on, so a config value disabling it is ignored
         Config::getInstance()->FeatureFlags = [
             'HybridTracking_feature' => 'disabled',
-            'GranularPrivacyCompliance_feature' => 'enabled',
+            'GranularPrivacyCompliance_feature' => 'disabled',
         ];
 
-        try {
-            $this->api->setConsentAwareAnalytics($this->idSite, '1');
-            $this->fail('It was turned on without the feature');
-        } catch (Exception $e) {
-            $this->assertSame('Hybrid tracking is not enabled', $e->getMessage());
-        }
+        $this->api->setConsentAwareAnalytics($this->idSite, '1');
 
-        $this->expectExceptionMessage('Hybrid tracking is not enabled');
-        $this->api->getConsentAwareAnalytics($this->idSite);
+        $this->assertTrue($this->api->getConsentAwareAnalytics($this->idSite)['enabled']);
     }
 
     public function testSetRequiresThePasswordWhenUsingASessionToken(): void
