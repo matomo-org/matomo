@@ -737,6 +737,31 @@ describe("EvolutionGraph", function () {
             expect(Object.is(ticks[0], 0)).to.equal(true);
         });
 
+        it("should scale the axis to values below 1 instead of using whole-number ticks", async function () {
+            const ticks = await getTicksForSeries(0, 0.05, 0.1);
+            expect(ticks).to.deep.equal([0, 0.1, 0.2]);
+        });
+
+        it("should use a decimal step that fits small values without rounding artefacts", async function () {
+            const ticks = await getTicksForSeries(0, 0.02, 0.08);
+            expect(ticks).to.deep.equal([0, 0.05, 0.1]);
+        });
+
+        it("should add decimal ticks below zero for a small negative value", async function () {
+            const ticks = await getTicksForSeries(0, 0.1, -0.08);
+            expect(ticks).to.deep.equal([-0.1, 0, 0.1, 0.2]);
+        });
+
+        it("should end a decimal axis at zero when every small value is negative", async function () {
+            const ticks = await getTicksForSeries(0, -0.05, -0.08);
+            expect(ticks).to.deep.equal([-0.1, -0.05, 0]);
+        });
+
+        it("should keep whole-number ticks for values of 1 and above", async function () {
+            const ticks = await getTicksForSeries(0, 40, 50);
+            expect(ticks).to.deep.equal([0, 30, 60]);
+        });
+
         it("should show complete month labels on a monthly graph", async function () {
             await page.goto(visitsAndBounceRateUrl.replace('period=day', 'period=month')
                 .replace('evolution_day_last_n=30', 'evolution_month_last_n=12'));
