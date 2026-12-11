@@ -230,6 +230,11 @@ class UrlTest extends \PHPUnit\Framework\TestCase
             'no request uri' => ['', '/foo', false],
             'full url in request uri' => ['https://example.org/analytics/index.php', null, false],
             'relative path' => ['index.php', null, true],
+            'double slash' => ['/matomo//index.php', null, false],
+            'triple slash' => ['/a///b/index.php', null, true],
+            'leading triple slash' => ['///matomo/index.php', null, true],
+            'double slash before path info' => ['/analytics/index.php//x', '/x', true],
+            'forwarded uri prefix with trailing slash before double slash' => ['//index.php', null, true, '/matomo/'],
             'empty segment before parent segment' => ['/x//../index.php', null, true],
             'parent segment' => ['/x/y/../../index.php', null, true],
             'trailing parent segment' => ['/x/..', null, true],
@@ -245,6 +250,7 @@ class UrlTest extends \PHPUnit\Framework\TestCase
             'forwarded uri prefix with path info' => ['/index.php/foo', '/foo', false, '/analytics'],
             'path info reaching into forwarded uri prefix' => ['/', '/x', true, '/analytics'],
             'forwarded uri prefix before full url' => ['https://example.org/index.php', null, true, '/analytics'],
+            'forwarded uri prefix before uppercase full url' => ['HTTPS://example.org/index.php', null, true, '/analytics'],
         ];
     }
 

@@ -241,9 +241,9 @@ class Url
         if (!empty($_SERVER['REQUEST_URI'])) {
             $requestUri = (string) $_SERVER['REQUEST_URI'];
 
-            // getCurrentScriptName() collapses the '//' this join makes when the prefix ends in '/'
-            if (str_ends_with($url, '/') && str_starts_with($requestUri, '/')) {
-                $requestUri = substr($requestUri, 1);
+            // a prefix in front of a full URL stops getCurrentScriptName() stripping its scheme and host
+            if ($forwardedPrefix !== '' && preg_match('~^https?://~i', $requestUri) === 1) {
+                return true;
             }
 
             $url .= $requestUri;
@@ -262,7 +262,8 @@ class Url
                     return false;
                 }
 
-                if (!str_ends_with($url, $pathInfo)) {
+                // a '/' left in front of PATH_INFO, from a '//' the server merged, ends up in the script path
+                if (!str_ends_with($url, $pathInfo) || str_ends_with(mb_substr($url, 0, -mb_strlen($pathInfo)), '/')) {
                     return true;
                 }
             }
@@ -288,16 +289,14 @@ class Url
             || str_contains($path, '?')
             || str_contains($path, '#')
             || str_contains($path, '\\')
+            // getCurrentScriptName() collapses '//' in a single pass, so longer runs keep a '//'
+            || str_contains($path, '///')
             || preg_match('/%(2e|2f|5c|(?![0-9a-f]{2}))/i', $path) === 1
         ) {
             return true;
         }
 
-        $segments = array_slice(explode('/', $path), 1);
-        $lastSegment = array_pop($segments);
-
-        return in_array($lastSegment, ['.', '..', '~'], true)
-            || array_intersect($segments, ['', '.', '..', '~']) !== [];
+        return array_intersect(explode('/', $path), ['.', '..', '~']) !== [];
     }
 
     /**

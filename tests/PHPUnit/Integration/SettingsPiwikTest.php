@@ -26,6 +26,8 @@ class SettingsPiwikTest extends IntegrationTestCase
     {
         return [
             'canonical path' => ['/analytics/index.php?module=CoreHome', 'http://example.org/analytics/'],
+            'double slash' => ['/analytics//index.php?module=CoreHome', 'http://example.org/analytics/'],
+            'triple slash' => ['/analytics///index.php?module=CoreHome', 'https://stored.example.org/'],
             'non-canonical path' => ['/x//../index.php?module=CoreHome', 'https://stored.example.org/'],
             'invalid escape split by the cron path strip' => ['/x/%2/misc/crone/index.php', 'https://stored.example.org/'],
             'cron script' => ['/misc/cron/archive.php', 'http://example.org/'],
