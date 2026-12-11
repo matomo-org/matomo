@@ -29,6 +29,7 @@ use Piwik\Widget\WidgetConfig;
 use Piwik\Plugins\Live\MeasurableSettings;
 use Piwik\Plugins\Live\Model;
 use Piwik\Plugins\Live\SystemSettings;
+use Piwik\Plugins\Live\VisitorProfile;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Policy\PolicyEnforcementBypass;
 use Piwik\Policy\CnilPolicy;
@@ -340,12 +341,20 @@ class ConsentedVisitsTest extends IntegrationTestCase
     /**
      * @dataProvider getSitesAndTheConsentedVisitsNoticeTheyShow
      */
-    public function testTheConsentedVisitsNoticeAndUnavailableSegmentsFollowEverySiteTheVisitsLogCovers(
+    public function testTheConsentedVisitsNoticeFollowsEverySiteTheVisitsLogCovers(
         string $site,
         string $expectedNotice
     ): void {
         $this->rollUpSite = Fixture::createWebsite('2020-01-01 00:00:00');
-        $idSite = ['policy' => $this->policySite, 'other' => $this->otherSite, 'rollUp' => $this->rollUpSite][$site];
+        if ($site === 'limitedRollUp') {
+            CnilPolicy::setActiveStatus($this->rollUpSite, true);
+            ConsentAwareAnalytics::setEnabled(true, $this->rollUpSite);
+        } elseif ($site === 'rollUpOfASiteWithoutConsentAwareAnalytics') {
+            ConsentAwareAnalytics::setEnabled(false, $this->policySite);
+        }
+        Fixture::clearInMemoryCaches();
+
+        $idSite = ['policy' => $this->policySite, 'other' => $this->otherSite][$site] ?? $this->rollUpSite;
 
         $widget = $this->dispatchLiveController('widget', ['idSite' => $idSite]);
         $this->assertSame(1, preg_match('/consented-visits-only="([^"]*)"/', $widget, $consentedVisitsOnly));
@@ -360,32 +369,22 @@ class ConsentedVisitsTest extends IntegrationTestCase
             'getVisitorProfilePopup',
             ['idSite' => $idSite, 'visitorId' => $this->getVisitorId('alice')]
         );
-        $segments = $this->getUnavailableSegmentsGlobal($idSite);
 
-        $coversPolicySite = $expectedNotice !== 'none';
         $this->assertSame(
             [
-                'limited sites' => $coversPolicySite ? [$this->policySite] : [],
                 'widget notice' => $expectedNotice,
                 'visits log notice' => $expectedNotice,
                 'visitor profile notice' => $expectedNotice,
-                'userId segment unavailable' => $coversPolicySite,
+                // only the site of the page tells which segments its visits log cannot filter by
+                'userId segment unavailable' => $expectedNotice === 'this website',
             ],
             [
-                'limited sites' => Live::getIdSitesLimitedToConsentedVisits($idSite),
                 'widget notice' => $widgetNotice,
                 'visits log notice' => $this->getConsentedVisitsNoticeShown($visitsLog),
                 'visitor profile notice' => $this->getConsentedVisitsNoticeShown($profile),
-                'userId segment unavailable' => in_array('userId', $segments, true),
+                'userId segment unavailable' => in_array('userId', $this->getUnavailableSegmentsGlobal($idSite), true),
             ]
         );
-
-        if ($coversPolicySite) {
-            // plus the segments the policy removes by limiting segments
-            $this->assertContains('visitIp', $segments);
-        } else {
-            $this->assertSame([], $segments);
-        }
     }
 
     public function getSitesAndTheConsentedVisitsNoticeTheyShow(): iterable
@@ -393,6 +392,28 @@ class ConsentedVisitsTest extends IntegrationTestCase
         yield 'the policy site' => ['policy', 'this website'];
         yield 'a site without policy' => ['other', 'none'];
         yield 'a site whose visits log covers the policy site' => ['rollUp', 'some websites'];
+        yield 'a policy site whose visits log covers the policy site' => ['limitedRollUp', 'this website'];
+        // the visits log of a policy site without consent-aware analytics lists no visit at all
+        yield 'a site whose visits log covers a policy site without consent-aware analytics' => [
+            'rollUpOfASiteWithoutConsentAwareAnalytics',
+            'none',
+        ];
+    }
+
+    public function testTheVisitorProfileStillLoadsMoreVisitsWhenOnlyACoveredSiteIsLimited(): void
+    {
+        $this->rollUpSite = Fixture::createWebsite('2020-01-01 00:00:00');
+        for ($i = 0; $i <= VisitorProfile::VISITOR_PROFILE_MAX_VISITS_TO_SHOW; $i++) {
+            $this->trackVisit($this->otherSite, 'dave', self::SAFARI, 1);
+        }
+
+        $profile = $this->dispatchLiveController(
+            'getVisitorProfilePopup',
+            ['idSite' => $this->rollUpSite, 'visitorId' => $this->getVisitorId('dave')]
+        );
+
+        $this->assertSame('some websites', $this->getConsentedVisitsNoticeShown($profile));
+        $this->assertStringContainsString('<a href="#">' . Piwik::translate('Live_LoadMoreVisits') . '</a>', $profile);
     }
 
     private function getConsentedVisitsNoticeShown(string $html): string
@@ -763,7 +784,7 @@ class ConsentedVisitsTest extends IntegrationTestCase
             'Piwik\Access' => new FakeAccess(),
             'observers.global' => DI::add([
                 ['Live.API.getIdSitesString', DI::value(function (&$idSites) {
-                    if ($this->rollUpSite > 0 && $idSites === [$this->rollUpSite]) {
+                    if ($this->rollUpSite > 0 && array_map('intval', $idSites) === [$this->rollUpSite]) {
                         $idSites = [$this->otherSite, $this->policySite];
                     }
                 })],

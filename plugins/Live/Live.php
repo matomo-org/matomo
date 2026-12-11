@@ -60,29 +60,20 @@ class Live extends \Piwik\Plugin
 
     /**
      * Returns the segments the visits log of the requested site cannot filter by while it only lists the visits of
-     * visitors who gave consent on any site it covers, as the visitor profile is not enabled and the compliance
-     * policy may limit segments
+     * visitors who gave consent, as the visitor profile is not enabled and the compliance policy may limit segments
      *
      * @return string[]
      */
     private static function getSegmentsUnavailableToTheVisitorLog(): array
     {
         $idSite = (int) Common::getRequestVar('idSite', 0, 'int');
-        if ($idSite <= 0) {
-            return [];
-        }
-
-        $limitedIdSites = self::getIdSitesLimitedToConsentedVisits($idSite);
-        if (empty($limitedIdSites)) {
+        if ($idSite <= 0 || !self::isVisitorLogLimitedToConsentedVisits($idSite)) {
             return [];
         }
 
         $segments = ['userId', 'visitorId'];
-        foreach ($limitedIdSites as $limitedIdSite) {
-            if (LimitSegments::getInstance($limitedIdSite)->getValue()) {
-                $segments = array_merge($segments, array_column(CoreHome::SEGMENTS_REMOVED_BY_LIMIT_SEGMENTS, 1));
-                break;
-            }
+        if (LimitSegments::getInstance($idSite)->getValue()) {
+            $segments = array_merge($segments, array_column(CoreHome::SEGMENTS_REMOVED_BY_LIMIT_SEGMENTS, 1));
         }
 
         return array_values(array_unique($segments));
@@ -238,20 +229,34 @@ class Live extends \Piwik\Plugin
     }
 
     /**
-     * Returns the sites whose visits log may only list the visits of visitors who gave consent (see
-     * {@link isVisitorLogLimitedToConsentedVisits()}) among the given site and the sites its visits log and visitor
-     * profile query, for example the child sites of a Roll-Up (see {@link Model::getQueriedIdSites()}).
+     * Returns the sites whose visits the visits log and the visitor profile of the given site only list for visitors
+     * who gave consent: the given site if its visits log is limited to them (see
+     * {@link isVisitorLogLimitedToConsentedVisits()}), and the other sites they query, for example the child sites of a
+     * Roll-Up (see {@link Model::getQueriedIdSites()}), whose visits log is shown with only those visits (see
+     * {@link isVisitorLogShownForConsentedVisits()}). The result is kept for the request.
      *
      * @return int[]
      */
-    public static function getIdSitesLimitedToConsentedVisits(int $idSite): array
+    private static function getIdSitesLimitedToConsentedVisits(int $idSite): array
     {
-        $idSites = array_merge([$idSite], (new Model())->getQueriedIdSites($idSite));
-        $idSites = array_unique(array_map('intval', $idSites));
+        $cache = Cache::getTransientCache();
+        $cacheId = 'Live.idSitesLimitedToConsentedVisits.' . $idSite;
+        if ($cache->contains($cacheId)) {
+            return $cache->fetch($cacheId);
+        }
 
-        return array_values(array_filter($idSites, function (int $idSite): bool {
-            return self::isVisitorLogLimitedToConsentedVisits($idSite);
-        }));
+        $limitedIdSites = self::isVisitorLogLimitedToConsentedVisits($idSite) ? [$idSite] : [];
+
+        $queriedIdSites = array_unique(array_map('intval', (new Model())->getQueriedIdSites($idSite)));
+        foreach ($queriedIdSites as $queriedIdSite) {
+            if ($queriedIdSite !== $idSite && self::isVisitorLogShownForConsentedVisits($queriedIdSite)) {
+                $limitedIdSites[] = $queriedIdSite;
+            }
+        }
+
+        $cache->save($cacheId, $limitedIdSites);
+
+        return $limitedIdSites;
     }
 
     /**

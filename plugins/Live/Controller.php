@@ -219,11 +219,10 @@ class Controller extends \Piwik\Plugin\Controller
         $view->goals = Request::processRequest('Goals.getGoals', ['idSite' => $this->idSite, 'filter_limit' => '-1'], $default = []);
         $view->visitorData = $visitorData;
         $view->exportLink = $this->getVisitorProfileExportLink();
-        $consentedVisitsNotice = Live::isVisitorProfileEnabled($this->idSite)
-            ? Live::getConsentedVisitsNoticeTranslationKey((int) $this->idSite)
-            : 'Live_OnlyConsentedVisitsShown';
-        $view->consentedVisitsOnly = $consentedVisitsNotice !== null;
-        $view->consentedVisitsOnlyForSomeWebsites = $consentedVisitsNotice === 'Live_OnlyConsentedVisitsShownForSomeWebsites';
+        $view->consentedVisitsOnly = !Live::isVisitorProfileEnabled($this->idSite);
+        $view->consentedVisitsNotice = $view->consentedVisitsOnly
+            ? 'Live_OnlyConsentedVisitsShown'
+            : Live::getConsentedVisitsNoticeTranslationKey((int) $this->idSite);
 
         $this->setWidgetizedVisitorProfileUrl($view);
 
