@@ -81,8 +81,14 @@ class UserTableFilter
         }
 
         if ($this->filterSearch) {
-            $conditions[] = '(u.login LIKE ? OR u.email LIKE ?)';
-            $bind = array_merge($bind, ['%' . $this->filterSearch . '%', '%' . $this->filterSearch . '%']);
+            // Email is only searchable for super users
+            if (Piwik::hasUserSuperUserAccess()) {
+                $conditions[] = '(u.login LIKE ? OR u.email LIKE ?)';
+                $bind = array_merge($bind, ['%' . $this->filterSearch . '%', '%' . $this->filterSearch . '%']);
+            } else {
+                $conditions[] = 'u.login LIKE ?';
+                $bind[] = '%' . $this->filterSearch . '%';
+            }
         }
 
         if ($this->filterStatus) {
