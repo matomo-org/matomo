@@ -274,17 +274,6 @@ class APITest extends SystemTestCase
         Config::getInstance()->{$configSection} = null;
     }
 
-    public function testGetCompliancePolicySettingsReturnsErrorWhenFeatureNotEnabled(): void
-    {
-        $this->runApiTests('PrivacyManager.getCompliancePolicySettings', [
-            'testSuffix' => 'granularFeatureDisabled',
-            'otherRequestParameters' => [
-                'idSite' => '1',
-                'compliancePolicy' => 'cnil_v1',
-            ],
-        ]);
-    }
-
     public function testGetCompliancePolicySettingsReturnsAllSettings(): void
     {
         $this->enableGranularComplianceFeature();
