@@ -84,10 +84,7 @@
         :noclear="true"
         context="info"
       >
-        {{ privacyPolicyNote }}
-        <a v-if="!isPrivacyPolicyConfigControlled" :href="privacyPolicyLink">
-          {{ translate('PrivacyManager_ViewPrivacyComplianceOverview') }}
-        </a>
+        <span v-html="$sanitize(privacyPolicyNote)"></span>
       </Notification>
     </div>
   </div>
@@ -102,7 +99,13 @@ import {
   Component,
   markRaw,
 } from 'vue';
-import { useExternalPluginComponent, MatomoUrl, Notification, translate } from 'CoreHome';
+import {
+  useExternalPluginComponent,
+  Matomo,
+  MatomoUrl,
+  Notification,
+  translate,
+} from 'CoreHome';
 import FieldCheckbox from './FieldCheckbox.vue';
 import FieldCheckboxArray from './FieldCheckboxArray.vue';
 import FieldExpandableSelect, {
@@ -467,7 +470,15 @@ export default defineComponent({
         ? POLICY_LOCKED_NOTES
         : POLICY_CONSTRAINED_NOTES;
 
-      return translate(notes[this.privacyPolicyScope ?? ''] ?? notes.instance, control.policyTitle);
+      // only a superuser can open the compliance overview, so only they get it as a link
+      const showLink = !this.isPrivacyPolicyConfigControlled && Matomo.hasSuperUserAccess;
+
+      return translate(
+        notes[this.privacyPolicyScope ?? ''] ?? notes.instance,
+        control.policyTitle,
+        showLink ? `<a href="${this.privacyPolicyLink}">` : '',
+        showLink ? '</a>' : '',
+      );
     },
     privacyPolicyLink() {
       const idSite = this.getExtraMetadataIdSite;

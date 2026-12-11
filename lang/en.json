@@ -135,7 +135,7 @@
         "ComplianceCNILStatusLegendCompliantEnforced": "<b>Compliant (enforced):</b> Enforcement has been enabled directly in this table.",
         "ComplianceCNILStatusLegendManual": "<b>Manual:</b> Matomo cannot control or verify the status of this <b>CNIL</b> requirement. It must be completed and checked outside this page.",
         "ComplianceCNILStatusLegendNonCompliant": "<b>Non-compliant:</b> This <b>CNIL</b> requirement is not currently met. Where a toggle is available, enforcement can be enabled and saved.",
-        "ComplianceCNILTitle": "CNIL Website Analytics Compliance",
+        "ComplianceCNILTitle": "CNIL Compliance",
         "ComplianceCNILUnknownSettingOptOutImpact": "Visitors can opt out of Matomo tracking through the configured opt-out interface. Until the interface is added to the website, visitors do not have access to this opt-out mechanism.",
         "ComplianceCNILUnknownSettingOptOutNotes": "A Matomo opt-out interface must be manually configured and made available to visitors. %1$sLearn more%2$s.<br><br>This ensures visitors have a way to decline participation in audience measurement.",
         "ComplianceCNILUnknownSettingOptOutTitle": "Opt-Out Configured",
