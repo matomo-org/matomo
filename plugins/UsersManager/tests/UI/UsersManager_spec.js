@@ -984,7 +984,7 @@ describe("UsersManager", function () {
             await page.waitForNetworkIdle();
 
             await page.evaluate(function () { // show new user
-                $('#user-text-filter').val('0login3conchords@example.com').change();
+                $('#user-text-filter').val('0login3').change();
             });
 
             await page.mouse.move(-10, -10);
