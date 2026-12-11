@@ -17,6 +17,7 @@ use Piwik\Http\EgressHostValidator;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager;
 use Piwik\Tests\Framework\Fixture;
+use Piwik\Tests\Unit\Http\OAuth\CertificateFiles;
 use Piwik\Version;
 
 /**
@@ -28,6 +29,41 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     private ?array $originalBlocklist = null;
 
     private ?EgressHostValidator $originalEgressValidator = null;
+
+    private static CertificateFiles $certificate;
+
+    /**
+     * @var resource
+     */
+    private static $selfSignedServer;
+
+    /**
+     * @var resource[]
+     */
+    private static array $selfSignedServerPipes = [];
+
+    private static string $selfSignedUrl;
+
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+
+        self::$certificate = new CertificateFiles();
+        self::$selfSignedServer = proc_open(
+            [PHP_BINARY, PIWIK_INCLUDE_PATH . '/tests/resources/selfSignedTlsServer.php', self::$certificate->writeCombinedFile()],
+            [['pipe', 'r'], ['pipe', 'w']],
+            self::$selfSignedServerPipes
+        );
+        self::$selfSignedUrl = 'https://127.0.0.1:' . (int) fgets(self::$selfSignedServerPipes[1]) . '/';
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        proc_terminate(self::$selfSignedServer);
+        self::$certificate->delete();
+
+        parent::tearDownAfterClass();
+    }
 
     protected function setUp(): void
     {
@@ -339,30 +375,12 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $this->assertStringMatchesFormat('%d.%d.%d', $result);
     }
 
-    /**
-     * error message can be:
-     *      curl_exec: server certificate verification failed. CAfile: /home/travis/build/piwik/piwik/core/DataFiles/cacert.pem CRLfile: none. Hostname requested was: self-signed.badssl.com
-     * or
-     *      curl_exec: SSL certificate problem: self signed certificate. Hostname requested was: self-signed.badssl.com
-     */
     public function testCurlHttpsFailsWithInvalidCertificate()
     {
-        for ($attempt = 1; $attempt <= 2; $attempt++) {
-            try {
-                // use a domain from https://badssl.com/
-                Http::sendHttpRequestBy('curl', 'https://self-signed.badssl.com/', 10);
-            } catch (\Exception $e) {
-                $message = $e->getMessage();
-                // anything but a certificate error means the outside host did not answer properly, retry once
-                if (!preg_match('/certificate/', $message)) {
-                    continue;
-                }
-                $this->assertMatchesRegularExpression('/curl_exec: .*certificate.* /', $message);
-                return;
-            }
-            $this->fail('Request to self-signed.badssl.com succeeded despite an invalid certificate');
-        }
-        $this->markTestSkipped('self-signed.badssl.com unreachable');
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessageMatches('/curl_exec: .*certificate.* /');
+
+        Http::sendHttpRequestBy('curl', self::$selfSignedUrl, 10);
     }
 
     public function testFopenHttpsFailsWithInvalidCertificate()
@@ -370,8 +388,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessageMatches('/failed to open stream/i');
 
-        // use a domain from https://badssl.com/
-        Http::sendHttpRequestBy('fopen', 'https://self-signed.badssl.com/', 10);
+        Http::sendHttpRequestBy('fopen', self::$selfSignedUrl, 10);
     }
 
     public function testSocketHttpsWorksWithValidCertificate()
