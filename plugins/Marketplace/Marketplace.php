@@ -319,6 +319,9 @@ class Marketplace extends \Piwik\Plugin
         $translationKeys[] = 'Marketplace_MessageToRequestersPlaceholder';
         $translationKeys[] = 'Marketplace_DeclineRequest';
         $translationKeys[] = 'Marketplace_RequestDeclinedOne';
+        $translationKeys[] = 'Marketplace_PluginRequestAlreadyDecided';
+        $translationKeys[] = 'Marketplace_NoPendingPluginRequests';
+        $translationKeys[] = 'Marketplace_PluginAlreadyActiveRequestsApproved';
         $translationKeys[] = 'Marketplace_RequestDeclinedMany';
         $translationKeys[] = 'CorePluginsAdmin_History';
         $translationKeys[] = 'General_Action';
@@ -457,8 +460,12 @@ class Marketplace extends \Piwik\Plugin
     {
         try {
             StaticContainer::get(PluginTrialService::class)->cancelRequest($pluginName);
-        } catch (\Exception $e) {
-            // ignore any type of error
+        } catch (\Throwable $e) {
+            // activating the plugin must still succeed
+            StaticContainer::get(LoggerInterface::class)->warning(
+                'Could not remove the requests for plugin {plugin}: {exception}',
+                ['plugin' => $pluginName, 'exception' => $e]
+            );
         }
     }
 

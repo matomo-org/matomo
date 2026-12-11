@@ -185,7 +185,7 @@ class ControllerTest extends IntegrationTestCase
             'requestedBy' => 'bob',
         ]));
 
-        // before the 6.1.0-b3 update neither the decisions nor this user's requests can be read
+        // before the 6.2.0-b1 update neither the decisions nor this user's requests can be read
         $preUpdateHistory = new class extends RequestHistory {
             /** @var string */
             public $requestedEarlier;

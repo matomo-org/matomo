@@ -16,17 +16,18 @@ use Piwik\Db;
 use Piwik\DbHelper;
 use Piwik\Option;
 use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
+use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
-use Piwik\Updates\Updates_6_1_0_b3;
+use Piwik\Updates\Updates_6_2_0_b1;
 
-require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
+require_once __DIR__ . '/../../../../core/Updates/6.2.0-b1.php';
 
 /**
  * @group Updates
  */
-class Updates610b3Test extends IntegrationTestCase
+class Updates620b1Test extends IntegrationTestCase
 {
     public function setUp(): void
     {
@@ -178,6 +179,17 @@ class Updates610b3Test extends IntegrationTestCase
         yield 'stored during the update' => ['0'];
     }
 
+    public function testADecisionMadeAfterOnlyTheFirstStepRanIsSkipped(): void
+    {
+        $this->addRequest('PremiumPlugin', 'alice', '2026-11-01 00:00:00');
+        $update = new Updates_6_2_0_b1(StaticContainer::get(MigrationFactory::class));
+        $update->getMigrations(new Updater())[0]->exec();
+
+        self::assertNull(
+            (new RequestHistory())->addDecision('PremiumPlugin', RequestHistory::DECISION_DECLINED, null, null, time())
+        );
+    }
+
     private function addRequest(string $pluginName, ?string $login, string $requestedAt): void
     {
         Db::query(
@@ -188,7 +200,7 @@ class Updates610b3Test extends IntegrationTestCase
 
     private function runUpdate(): void
     {
-        $update = new Updates_6_1_0_b3(StaticContainer::get(MigrationFactory::class));
+        $update = new Updates_6_2_0_b1(StaticContainer::get(MigrationFactory::class));
         $update->doUpdate(new Updater());
     }
 }

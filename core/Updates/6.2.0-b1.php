@@ -20,7 +20,7 @@ use Piwik\Updates;
 /**
  * Lets a plugin request be for an install as well as a trial, carry a note, and end with a superuser's decision.
  */
-class Updates_6_1_0_b3 extends Updates
+class Updates_6_2_0_b1 extends Updates
 {
     private MigrationFactory $migration;
 
@@ -38,14 +38,7 @@ class Updates_6_1_0_b3 extends Updates
 
         return array_merge(
             [
-                // the defaults make every request stored so far a pending trial request without a note
-                $this->migration->db->addColumns('plugin_trial_request', [
-                    'request_type' => "VARCHAR(10) NOT NULL DEFAULT 'trial'",
-                    'message' => 'TEXT NULL',
-                    'iddecision' => 'INTEGER UNSIGNED NULL',
-                    'display_name' => 'VARCHAR(255) NULL',
-                ]),
-                $this->migration->db->addIndex('plugin_trial_request', ['iddecision', 'plugin_name'], 'index_iddecision_plugin_name'),
+                // created first, so a decision made before the columns exist finds them missing rather than the table
                 $this->migration->db->createTable('plugin_request_decision', [
                     'iddecision' => 'INTEGER UNSIGNED NOT NULL AUTO_INCREMENT',
                     'plugin_name' => 'VARCHAR(60) NOT NULL',
@@ -56,6 +49,14 @@ class Updates_6_1_0_b3 extends Updates
                     'ts_decided' => 'DATETIME NOT NULL',
                 ], ['iddecision']),
                 $this->migration->db->addIndex('plugin_request_decision', ['ts_decided'], 'index_ts_decided'),
+                // the defaults make every request stored so far a pending trial request without a note
+                $this->migration->db->addColumns('plugin_trial_request', [
+                    'request_type' => "VARCHAR(10) NOT NULL DEFAULT 'trial'",
+                    'message' => 'TEXT NULL',
+                    'iddecision' => 'INTEGER UNSIGNED NULL',
+                    'display_name' => 'VARCHAR(255) NULL',
+                ]),
+                $this->migration->db->addIndex('plugin_trial_request', ['iddecision', 'plugin_name'], 'index_iddecision_plugin_name'),
             ],
             $this->getFulfilledRequestMigrations($decidedAt),
             $this->getDecisionNoticeBaselineMigrations($decidedAt)
@@ -121,16 +122,14 @@ class Updates_6_1_0_b3 extends Updates
         $decisionTable = Common::prefixTable('plugin_request_decision');
         $optionName = 'Marketplace.PluginRequestDecisionsBaseline';
 
+        $lastApproval = "SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable` WHERE decided_by IS NULL AND ts_decided <= ?";
+
+        // one statement, so a page view never reads a baseline stored but not yet raised
         return [
             $this->migration->db->boundSql(
-                "INSERT IGNORE INTO `$optionTable` (option_name, option_value, autoload) VALUES (?, '0', 0)",
-                [$optionName]
-            ),
-            $this->migration->db->boundSql(
-                "UPDATE `$optionTable`
-                 SET option_value = GREATEST(CAST(option_value AS UNSIGNED), (SELECT COALESCE(MAX(iddecision), 0) FROM `$decisionTable` WHERE decided_by IS NULL AND ts_decided <= ?))
-                 WHERE option_name = ?",
-                [$decidedAt, $optionName]
+                "INSERT INTO `$optionTable` (option_name, option_value, autoload) VALUES (?, ($lastApproval), 0)
+                 ON DUPLICATE KEY UPDATE option_value = GREATEST(CAST(option_value AS UNSIGNED), ($lastApproval))",
+                [$optionName, $decidedAt, $decidedAt]
             ),
         ];
     }

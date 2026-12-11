@@ -296,6 +296,25 @@ class ApiTest extends IntegrationTestCase
         $this->api->requestTrial('UnknownPlugin');
     }
 
+    public function testRequestTrialIsRejectedForAnActivePlugin(): void
+    {
+        $this->setUser();
+        // a paid plugin's info under the name of one that is active in every Matomo
+        $service = $this->service;
+        $this->service->setOnDownloadCallback(static function () use ($service) {
+            $info = json_decode($service->getFixtureContent('v2.0_plugins_PaidPlugin1_info.json'), true);
+            $info['name'] = 'Marketplace';
+
+            return json_encode($info);
+        });
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Marketplace_RequestedPluginAlreadyActive');
+        $this->expectExceptionCode(400);
+
+        $this->api->requestTrial('Marketplace');
+    }
+
     public function testRequestTrialRequiresValidPluginName(): void
     {
         $this->expectException(Exception::class);
@@ -678,7 +697,7 @@ class ApiTest extends IntegrationTestCase
             $this->api->$method('Barometer');
             self::fail('The method ran while requests are disabled');
         } catch (Exception $e) {
-            self::assertSame('Plugin requests are not enabled', $e->getMessage());
+            self::assertSame('Marketplace_PluginRequestsNotEnabled', $e->getMessage());
             self::assertSame(403, $e->getCode());
         } finally {
             $config->General = $general;
@@ -834,7 +853,7 @@ class ApiTest extends IntegrationTestCase
         $this->disablePluginRequests();
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Plugin requests are not enabled');
+        $this->expectExceptionMessage('Marketplace_PluginRequestsNotEnabled');
         $this->expectExceptionCode(403);
 
         $this->api->$method();

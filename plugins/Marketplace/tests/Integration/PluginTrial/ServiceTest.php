@@ -718,6 +718,7 @@ class ServiceTest extends IntegrationTestCase
         $this->setSessionEnabled(true);
         $this->requestAs('alice', 'PremiumPlugin');
         $this->requestAs('alice', 'PremiumPlugin2');
+        $this->requestAs('bob', 'PremiumPlugin');
         (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_DECLINED);
         (new Service())->decide('PremiumPlugin2', RequestHistory::DECISION_APPROVED);
         $this->activatePlugins('PremiumPlugin2');
@@ -733,6 +734,9 @@ class ServiceTest extends IntegrationTestCase
 
         self::assertFalse(Option::get('Marketplace.PluginRequestDecisionsSeen.alice'));
         self::assertFalse(Option::get('Marketplace.PluginRequestDecisionsDismissed.alice'));
+        // alice's request is kept anonymised, bob's as it was
+        self::assertSame(['bob', null], array_column((new RequestHistory())->getRequests('PremiumPlugin'), 'login'));
+        self::assertCount(2, (new RequestHistory())->getDecisions());
     }
 
     public function testOnlyTheRequesterIsToldOfADecision()
@@ -1076,13 +1080,33 @@ class ServiceTest extends IntegrationTestCase
     {
         $this->setSessionEnabled(true);
         $this->requestAs('alice', 'PremiumPlugin');
-        // like the approvals the 6.1.0-b3 update records for every earlier request
+        // like the approvals the 6.2.0-b1 update records for every earlier request
         (new Service())->decide('PremiumPlugin', RequestHistory::DECISION_APPROVED);
 
         $this->switchTo('alice');
         (new Service())->createNotificationsIfNeeded();
 
         self::assertCount(0, Manager::getPendingInMemoryNotifications());
+    }
+
+    public function testABaselineTheUpdateRaisedWhileAPageViewReadTheDecisionsIsKept()
+    {
+        $optionName = 'Marketplace.PluginRequestDecisionsBaseline';
+        $requestHistory = StaticContainer::get(RequestHistory::class);
+        $requestHistory->add('Barometer', 'aUser', time(), RequestHistory::REQUEST_TYPE_INSTALL);
+        $requestHistory->addDecision('Barometer', RequestHistory::DECISION_DECLINED, 'superUserLogin', null, time());
+        Option::delete($optionName);
+        // the page view finds no baseline, and Option caches that, before the update stores one directly
+        self::assertFalse(Option::get($optionName));
+        Db::query(
+            'INSERT INTO `' . Common::prefixTable('option') . "` (option_name, option_value, autoload) VALUES (?, '1000', 0)",
+            [$optionName]
+        );
+
+        DecisionNotifications::createIfNeeded();
+
+        Option::clearCachedOption($optionName);
+        self::assertSame('1000', Option::get($optionName));
     }
 
     private function recordDecisionBaseline(): void

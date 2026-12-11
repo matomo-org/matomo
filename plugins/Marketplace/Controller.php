@@ -170,7 +170,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function manageRequests(): string
     {
         Piwik::checkUserIsNotAnonymous();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
             return $this->renderManageRequests('@Marketplace/manageRequestsSuperUser', [
@@ -221,17 +221,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function getPluginRequestHistory(): string
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
 
         return json_encode($this->getFormattedPluginRequestHistory());
-    }
-
-    private function checkPluginRequestsActive(): void
-    {
-        if (!$this->getPluginTrialService()->isEnabled()) {
-            // a feature that is off, as a report that is not enabled, rather than an error
-            throw new NoPrivilegesException('Plugin requests are not enabled', 403);
-        }
     }
 
     /**
@@ -281,7 +273,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $requests;
         }
 
-        // until the 6.1.0-b3 update the history cannot be read with its decisions: a pending request is in the plugin's
+        // until the 6.2.0-b1 update the history cannot be read with its decisions: a pending request is in the plugin's
         // option, and an earlier one only in the history's plugin names, as a trial, the only type there was. Neither records a
         // decision, so until the update runs a request that was already decided is shown as pending
         foreach (Storage::getAllInStorage() as $pluginName => $storage) {
@@ -801,7 +793,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public function installRequestedPlugins(): void
     {
         Piwik::checkUserHasSuperUserAccess();
-        $this->checkPluginRequestsActive();
+        $this->getPluginTrialService()->checkIsEnabled();
         $this->dieIfPluginsAdminIsDisabled();
 
         $pluginName = Request::fromRequest()->getStringParameter('pluginName', '');

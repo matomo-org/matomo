@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Marketplace\PluginTrial;
 use Exception;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
+use Piwik\Exception\NoPrivilegesException;
 use Piwik\Notification\Manager as NotificationManager;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager;
@@ -147,7 +148,7 @@ final class Service
         }
 
         return (new Storage($pluginName))->wasRequested()
-            || StaticContainer::get(RequestHistory::class)->getRequests($pluginName) !== [];
+            || StaticContainer::get(RequestHistory::class)->hasAnyRequest($pluginName);
     }
 
     /**
@@ -379,5 +380,15 @@ final class Service
     public function isEnabled(): bool
     {
         return -1 !== GeneralConfig::getIntegerConfigValue('plugin_trial_request_expiration_in_days', 0);
+    }
+
+    /**
+     * Requests are also off when plugin_trial_request_expiration_in_days = -1, which stores none
+     */
+    public function checkIsEnabled(): void
+    {
+        if (!$this->isEnabled()) {
+            throw new NoPrivilegesException(Piwik::translate('Marketplace_PluginRequestsNotEnabled'), 403);
+        }
     }
 }

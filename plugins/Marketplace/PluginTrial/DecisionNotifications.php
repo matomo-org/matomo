@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Marketplace\PluginTrial;
 
+use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Notification as MatomoNotification;
@@ -26,7 +27,7 @@ final class DecisionNotifications
 {
     private const SEEN_OPTION_NAME = 'Marketplace.PluginRequestDecisionsSeen.%s';
     private const DISMISSED_OPTION_NAME = 'Marketplace.PluginRequestDecisionsDismissed.%s';
-    // also written by the 6.1.0-b3 update
+    // also written by the 6.2.0-b1 update
     private const BASELINE_OPTION_NAME = 'Marketplace.PluginRequestDecisionsBaseline';
     public const APPROVED_ID_PREFIX = 'Marketplace_PluginRequestsApproved_';
     public const DECLINED_ID_PREFIX = 'Marketplace_PluginRequestDeclined_';
@@ -258,7 +259,7 @@ final class DecisionNotifications
     }
 
     /**
-     * The newest decision when the 6.1.0-b3 update ran, so a requester is not told of the approvals it recorded for
+     * The newest decision when the 6.2.0-b1 update ran, so a requester is not told of the approvals it recorded for
      * every request made before it. A new install stores it when decisions are first looked for.
      */
     private static function getBaseline(): ?int
@@ -269,11 +270,18 @@ final class DecisionNotifications
         }
 
         $baseline = StaticContainer::get(RequestHistory::class)->getLastDecisionId();
-        if ($baseline !== null) {
-            Option::set(self::BASELINE_OPTION_NAME, (string) $baseline);
+        if ($baseline === null) {
+            return null;
         }
 
-        return $baseline;
+        // not Option::set, which would overwrite a baseline the 6.2.0-b1 update raised after this request read it
+        Db::query(
+            'INSERT IGNORE INTO `' . Common::prefixTable('option') . '` (option_name, option_value, autoload) VALUES (?, ?, 0)',
+            [self::BASELINE_OPTION_NAME, (string) $baseline]
+        );
+        Option::clearCachedOption(self::BASELINE_OPTION_NAME);
+
+        return (int) Option::get(self::BASELINE_OPTION_NAME);
     }
 
     public static function removeFromSession(): void
