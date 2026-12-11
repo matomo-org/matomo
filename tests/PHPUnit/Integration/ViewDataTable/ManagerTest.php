@@ -108,7 +108,7 @@ class ManagerTest extends IntegrationTestCase
         $controllerAction = 'API.get';
 
         // simulate an invalid list of parameters (contains 'filters')
-        $paramsKey = sprintf('viewDataTableParameters_%s_%s', $login, $controllerAction);
+        $paramsKey = ViewDataTableManager::getUserOptionNamePrefix($login) . $controllerAction;
         Option::set($paramsKey, json_encode($params));
 
         // check the invalid list is fetched without the overridable parameter
@@ -160,6 +160,17 @@ class ManagerTest extends IntegrationTestCase
         $this->assertEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin1', 'API.get4'));
         $this->assertNotEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin2', 'API.get3'));
         $this->assertNotEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin3', 'API.get5'));
+    }
+
+    public function testClearUserViewDataTableParametersWithSimilarLogins()
+    {
+        ViewDataTableManager::saveViewDataTableParameters('mylogin', 'API.get', array('flat' => 1));
+        ViewDataTableManager::saveViewDataTableParameters('mylogin_2', 'API.get', array('flat' => 1));
+
+        ViewDataTableManager::clearUserViewDataTableParameters('mylogin');
+
+        $this->assertEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin', 'API.get'));
+        $this->assertNotEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin_2', 'API.get'));
     }
 
     public function testSaveViewDataTableParametersWithContainerIdMergesWithExistingContainerParameters()
