@@ -1,1 +1,33 @@
-{}
+{
+    "VisitTime": {
+        "ColumnLocalHour": "Ħin lokali — siegħa (bidu taż-żjara)",
+        "ColumnLocalMinute": "Ħin lokali — minuta (bidu taż-żjara)",
+        "ColumnLocalTime": "Ħin lokali",
+        "ColumnServerHour": "Ħin tas-server — siegħa",
+        "ColumnSiteHour": "Ħin tas-sit — siegħa",
+        "ColumnUTCMinute": "Ħin f'UTC — minuta",
+        "ColumnVisitEndSiteHour": "Ħin tas-sit — siegħa (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCDate": "Ħin f'UTC — data (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCDayOfMonth": "Ħin f'UTC — jum tax-xahar (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCDayOfWeek": "Ħin f'UTC — jum tal-ġimgħa (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCDayOfYear": "Ħin f'UTC — jum tas-sena (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCMinute": "Ħin f'UTC — minuta (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCMonth": "Ħin f'UTC — xahar (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCQuarter": "Ħin f'UTC — kwart tas-sena (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCSecond": "Ħin f'UTC — sekonda (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCWeekOfYear": "Ħin f'UTC — ġimgħa tas-sena (ħin tal-aħħar azzjoni)",
+        "ColumnVisitEndUTCYear": "Ħin f'UTC — sena (ħin tal-aħħar azzjoni)",
+        "ColumnVisitStartSiteHour": "Ħin tas-sit — siegħa (bidu taż-żjara)",
+        "ColumnVisitStartUTCMinute": "Ħin f'UTC — minuta (bidu taż-żjara)",
+        "DayOfWeek": "Jum tal-ġimgħa",
+        "LocalTime": "Żjarat skont il-ħin lokali",
+        "PluginDescription": "Jirrapporta l-ħin lokali u l-ħin tas-server ta' meta l-viżitaturi tiegħek iżuru s-sit web jew l-app tiegħek.",
+        "SiteTime": "Żjarat għal kull siegħa fiż-żona tal-ħin tas-sit",
+        "SubmenuTimes": "Ħinijiet",
+        "TimesSubcategoryHelp": "It-taqsima \"Ħinijiet\" turi meta n-nies iżuru s-sit tiegħek. Il-ħinijiet lokali l-aktar popolari jgħinuk tadatta s-sit tiegħek għall-ħajja tagħhom. Il-ħinijiet tas-server l-aktar popolari juru d-domanda teknika.",
+        "VisitsByDayOfWeek": "Żjarat skont il-jum tal-ġimgħa",
+        "WidgetByDayOfWeekDocumentation": "Dan il-graff juri n-numru ta' żjarat li rċieva s-sit web tiegħek f'kull jum tal-ġimgħa.",
+        "WidgetLocalTimeDocumentation": "Dan il-graff juri x'ħin kien %1$s fiż-żoni tal-ħin tal-viżitaturi %2$s matul iż-żjarat tagħhom.",
+        "WidgetSiteTimeDocumentation": "Dan il-graff juri x'ħin kien %1$s fiż-żona tal-ħin tas-sit %2$s matul iż-żjarat."
+    }
+}
