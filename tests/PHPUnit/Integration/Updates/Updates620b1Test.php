@@ -40,9 +40,9 @@ class Updates620b1Test extends IntegrationTestCase
         Option::set('viewDataTableParameters_alice_VisitsSummary.get_VisitOverviewWithGraph', '{"flat":"1"}');
         Option::set('viewDataTableParameters_böb.1_Referrers.getAll', '{"filter_limit":"5"}');
         Option::set('viewDataTableParameters_carol_Actions.getPageTitles', '{"filter_limit":"10"}');
-        // starts with login carol too, but only carol_x is followed by a report
+        // login containing _
         Option::set('viewDataTableParameters_carol_x_Actions.getPageUrls', '{"filter_limit":"25"}');
-        // could belong to ed or ed_a.b
+        // login containing _ and .
         Option::set('viewDataTableParameters_ed_a.b_Actions.getPageUrls', '{"filter_limit":"30"}');
         // gets longer than an option name can be
         $longReport = 'Actions.getPageUrls_' . str_repeat('ü', 80);
@@ -64,11 +64,10 @@ class Updates620b1Test extends IntegrationTestCase
         $this->assertSame('{"filter_limit":"10"}', $this->getSaved('carol', 'Actions.getPageTitles'));
         $this->assertSame('{"filter_limit":"25"}', $this->getSaved('carol_x', 'Actions.getPageUrls'));
         $this->assertFalse($this->getSaved('carol', 'x_Actions.getPageUrls'));
-        $this->assertFalse($this->getSaved('ed', 'a.b_Actions.getPageUrls'));
-        $this->assertFalse($this->getSaved('ed_a.b', 'Actions.getPageUrls'));
+        $this->assertSame('{"filter_limit":"30"}', $this->getSaved('ed_a.b', 'Actions.getPageUrls'));
 
         $this->assertEquals([], $this->getOptionNamesLike('viewDataTableParameters\_%'));
-        $this->assertCount(7, $this->getOptionNamesLike('viewDataTableUserParameters\_%'));
+        $this->assertCount(8, $this->getOptionNamesLike('viewDataTableUserParameters\_%'));
     }
 
     public function testNothingToDoWithoutSavedViewParameters(): void

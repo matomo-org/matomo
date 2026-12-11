@@ -162,7 +162,7 @@ class ManagerTest extends IntegrationTestCase
         $this->assertNotEmpty(ViewDataTableManager::getViewDataTableParameters('mylogin3', 'API.get5'));
     }
 
-    public function testClearUserViewDataTableParametersKeepsParametersOfLoginsStartingWithTheSameText()
+    public function testClearUserViewDataTableParametersWithSimilarLogins()
     {
         ViewDataTableManager::saveViewDataTableParameters('mylogin', 'API.get', array('flat' => 1));
         ViewDataTableManager::saveViewDataTableParameters('mylogin_2', 'API.get', array('flat' => 1));
