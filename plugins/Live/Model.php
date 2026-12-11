@@ -891,9 +891,14 @@ class Model
     }
 
     /**
-     * Returns the visits with the given ids, most recent first, that belong to the given website (or to the websites
-     * the `Live.API.getIdSitesString` event adds to it). On a website whose visits log may only list the visits of
-     * visitors who gave consent, only those are returned, even on a copy made by {@link withoutConsentFilter()}.
+     * Returns the visits with the given ids, most recent first, that belong to the websites the visits log would
+     * query for the given website (the `Live.API.getIdSitesString` event can replace it), keeping only the websites
+     * whose visits log is available. On a website whose visits log may only list the visits of visitors who gave
+     * consent, only those are returned, even on a copy made by {@link withoutConsentFilter()}, except while the
+     * policy enforcement is bypassed.
+     *
+     * Neither checks access nor bounds or validates the visit ids: callers must go through
+     * {@link API::getVisitsDetailsByIdVisits()}.
      *
      * @param int[] $idVisits
      * @return array<int, array<string, mixed>> The log_visit rows, as {@link queryLogVisits()} returns them
@@ -905,15 +910,26 @@ class Model
             return [];
         }
 
-        [$whereClause, $bindIdSites] = $this->getIdSitesWhereClause($idSite);
+        [, $idSites] = $this->getIdSitesWhereClause($idSite);
+
+        $idSites = array_values(array_filter(array_map('intval', $idSites), function (int $id): bool {
+            return $id > 0 && Live::isVisitorLogAvailable($id);
+        }));
+
+        if (empty($idSites)) {
+            return [];
+        }
 
         $idVisits = array_map('intval', $idVisits);
-        $where = [$whereClause, 'log_visit.idvisit IN (' . Common::getSqlStringFieldsArray($idVisits) . ')'];
-        $bind = array_merge($bindIdSites, $idVisits);
+        $where = [
+            'log_visit.idsite IN (' . Common::getSqlStringFieldsArray($idSites) . ')',
+            'log_visit.idvisit IN (' . Common::getSqlStringFieldsArray($idVisits) . ')',
+        ];
+        $bind = array_merge($idSites, $idVisits);
 
         $model = clone $this;
         $model->limitToConsentedVisits = true;
-        [$consentCondition, $consentBind] = $model->getConsentedVisitsOnlyCondition($bindIdSites);
+        [$consentCondition, $consentBind] = $model->getConsentedVisitsOnlyCondition($idSites);
         if ($consentCondition !== '') {
             $where[] = $consentCondition;
             $bind = array_merge($bind, $consentBind);
@@ -923,7 +939,17 @@ class Model
                 WHERE ' . implode(' AND ', $where) . '
                 ORDER BY log_visit.visit_last_action_time DESC, log_visit.idvisit DESC';
 
-        return Db::getReader()->fetchAll($sql, $bind);
+        $sql = DbHelper::addMaxExecutionTimeHintToQuery($sql, $this->getLiveQueryMaxExecutionTime());
+
+        $readerDb = Db::getReader();
+        try {
+            return $readerDb->fetchAll($sql, $bind);
+        } catch (Exception $e) {
+            $this->handleMaxExecutionTimeError($readerDb, $e, '', Date::now(), Date::now(), null, 0, [
+                'sql' => $sql, 'bind' => $bind,
+            ]);
+            throw $e;
+        }
     }
 
     /**

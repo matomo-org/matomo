@@ -405,22 +405,27 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns the visits with the given ids of one website, with the same details as `getLastVisitsDetails`
-     * (including the action details and what plugins add to each visit), most recent first.
+     * Returns the visits with the given ids, with the same details as `getLastVisitsDetails` (including the action
+     * details unless `$doNotFetchActions` is set, and what plugins add to each visit), most recent first.
      *
      * Requires view access to the website and its visits log to be available, as `getLastVisitsDetails` does for
-     * one website. On a website whose visits log may only list the visits of visitors who gave consent
-     * (see {@link Live::isVisitorLogLimitedToConsentedVisits()}), only those visits are returned: there is no way
-     * to get the others. A visit that does not exist, belongs to another website or may not be listed is left out
-     * of the result in the same way.
+     * one website. The visits are looked up in the websites the visits log would query for this website (a
+     * `Live.API.getIdSitesString` listener can replace it), keeping only those whose visits log is available. On a
+     * website whose visits log may only list the visits of visitors who gave consent
+     * (see {@link Live::isVisitorLogLimitedToConsentedVisits()}), only those visits are returned, except while the
+     * policy enforcement is bypassed (see {@link \Piwik\Policy\PolicyEnforcementBypass::run()}), as in the rest of
+     * the visits log. A visit that does not exist, is outside these websites or may not be listed is left out of the
+     * result in the same way.
      *
      * Not available over HTTP.
      *
-     * @param array<int|string> $idVisits At most 500 visit ids, duplicates are ignored
+     * @param array<int|string> $idVisits At most 500 visit ids, each a positive int or a string of digits without
+     *                                    leading zero; duplicates are ignored
+     * @param bool $doNotFetchActions Whether to skip the action details, as in `getLastVisitsDetails`
      * @ignore
      * @internal
      */
-    public function getVisitsDetailsByIdVisits(int $idSite, array $idVisits): DataTable
+    public function getVisitsDetailsByIdVisits(int $idSite, array $idVisits, bool $doNotFetchActions = false): DataTable
     {
         if ($idSite < 1) {
             // the visits log checks would otherwise fall back to the idSite of the current request
@@ -431,7 +436,14 @@ class API extends \Piwik\Plugin\API
         Live::checkIsVisitorLogAvailable($idSite);
 
         $idVisits = array_values(array_unique(array_map(function ($idVisit): int {
-            $validated = filter_var($idVisit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (is_int($idVisit) && $idVisit > 0) {
+                return $idVisit;
+            }
+
+            // filter_var() rejects a leading zero and a value beyond PHP_INT_MAX, ctype_digit() signs and spaces
+            $validated = is_string($idVisit) && ctype_digit($idVisit)
+                ? filter_var($idVisit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                : false;
             if (false === $validated) {
                 throw new \InvalidArgumentException('Each visit id must be a positive integer.');
             }
@@ -444,8 +456,13 @@ class API extends \Piwik\Plugin\API
         }
 
         $model = new Model();
-        $dataTable = $this->makeVisitorTableFromArray($model->queryLogVisitsByIdVisits($idSite, $idVisits));
-        $this->addFilterToCleanVisitors($dataTable, $flat = false, $doNotFetchActions = false, $filterNow = true);
+        $rows = $model->queryLogVisitsByIdVisits($idSite, $idVisits);
+        if (empty($rows)) {
+            return new DataTable();
+        }
+
+        $dataTable = $this->makeVisitorTableFromArray($rows);
+        $this->addFilterToCleanVisitors($dataTable, $flat = false, $doNotFetchActions, $filterNow = true);
 
         return $dataTable;
     }
