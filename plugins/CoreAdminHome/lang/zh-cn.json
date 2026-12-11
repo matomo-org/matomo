@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "你可以定义域名或子域名，例如 http://example.com 或 http://stats.example.com。或是使用 * 允许所有域名的跨域请求",
         "CustomLogoFeedbackInfo": "如果您定制了 Matomo 图标，那您可能也想在顶部菜单隐藏 %1$s 链接。在 %2$s管理插件%3$s 页面禁用反馈（Feedback）插件就可以了。",
         "CustomLogoHelpText": "您可以定制 Matomo 的 logo，它将被显示在用户界面和报表邮件中。",
+        "CustomLogoUploadHelp": "请上传高度至少 %1$s 像素的 JPG、PNG 或 GIF 图片。您的徽标会显示在浅色和深色背景上（取决于用户的主题），因此请避免使用过浅或过深的颜色。建议使用透明背景。",
         "DeclineInvite": "拒绝邀请",
         "DeleteAllFailures": "删除所有记录",
         "DevelopmentProcess": "虽然我们的开发过程包括数千个自动化测试，但Beta测试人员在实现Matomo中的“无错误策略”方面发挥着关键作用。",
