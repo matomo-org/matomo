@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Turinio parodymas",
+        "ContentInteraction": "Sąveika su turiniu",
+        "ContentInteractionSegmentHelp": "Sąveikos su turiniu tipas. Pavyzdžiui, „click“ arba „submit“.",
+        "ContentInteractions": "Sąveikos su turiniu",
+        "ContentName": "Turinio pavadinimas",
+        "ContentNameReportDocumentation": "Šioje ataskaitoje rodomi turinio, kurį lankytojai peržiūrėjo ir su kuriuo sąveikavo, pavadinimai.",
+        "ContentNameSegmentHelp": "Turinio bloko pavadinimas, pavyzdžiui, „Išpardavimo skelbimas“",
+        "ContentNames": "Turinio pavadinimai",
+        "ContentPiece": "Turinio elementas",
+        "ContentPieceReportDocumentation": "Šioje ataskaitoje rodomi turinio elementai, kuriuos lankytojai peržiūrėjo ir su kuriais sąveikavo.",
+        "ContentPieceSegmentHelp": "Pats turinys. Pavyzdžiui, „ad.jpg“ arba „Mano tekstinis skelbimas“",
+        "ContentPieces": "Turinio elementai",
+        "ContentTarget": "Turinio paskirties vieta",
+        "ContentTargetSegmentHelp": "Pavyzdžiui, nukreipimo puslapio URL: „http://landingpage.example.com“",
+        "ContentTargets": "Turinio paskirties vietos",
+        "Contents": "Turinys",
+        "ContentsSubcategoryHelp1": "Turinio sekimas padeda nustatyti konkrečių turinio elementų populiarumą bet kuriame svetainės ar programėlės puslapyje. Šioje skiltyje pateikiamas įvairių svetainės turinio elementų parodymų ir sąveikų skaičius.",
+        "ContentsSubcategoryHelp2": "Daugiau sužinosite turinio sekimo vadove.",
+        "Impressions": "Parodymai",
+        "ImpressionsMetricDocumentation": "Kiek kartų turinio blokas, pavyzdžiui, reklamjuostė ar skelbimas, buvo parodytas puslapyje.",
+        "InteractionRate": "Sąveikos rodiklis",
+        "InteractionRateMetricDocumentation": "Turinio parodymų ir sąveikų santykis.",
+        "InteractionsMetricDocumentation": "Sąveikų su turinio bloku skaičius (pavyzdžiui, reklamjuostės ar skelbimo paspaudimų).",
+        "PluginDescription": "Turinio ir reklamjuosčių sekimas leidžia vertinti bet kurio jūsų puslapių turinio elemento (reklamjuostės, vaizdo ar kito elemento) rezultatus: peržiūras, paspaudimus ir paspaudimų rodiklį (CTR)."
+    }
+}
