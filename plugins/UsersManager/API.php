@@ -1095,7 +1095,7 @@ class API extends \Piwik\Plugin\API
             throw new Exception($message);
         }
 
-        $this->model->deleteUser($userLogin);
+        $this->model->deleteUser($user['login']);
 
         $container = StaticContainer::getContainer();
         $email = $container->make(UserDeletedEmail::class, [
