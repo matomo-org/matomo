@@ -78,6 +78,9 @@ class UserChanges
     /**
      * Return an array of changes and update the user's popup last shown timestamp
      *
+     * If the user has unread changes, only those are returned. Otherwise (no changes read yet, or all changes
+     * already read) all changes are returned.
+     *
      * @return array
      */
     public function getChanges(): array
@@ -85,7 +88,18 @@ class UserChanges
         $usersModel = new UsersModel();
         $usersModel->updateUserFields($this->user['login'], ['ts_changes_shown' => Date::now()->getDatetime()]);
 
-        return $this->changesModel->getChangeItems();
+        $changes = $this->changesModel->getChangeItems();
+
+        $idchangeLastViewed = $this->getIdchangeLastViewed();
+        if ($idchangeLastViewed === null) {
+            return $changes;
+        }
+
+        $unreadChanges = array_values(array_filter($changes, function ($change) use ($idchangeLastViewed) {
+            return isset($change['idchange']) && $change['idchange'] > $idchangeLastViewed;
+        }));
+
+        return empty($unreadChanges) ? $changes : $unreadChanges;
     }
 
     /**
