@@ -119,9 +119,9 @@ class VisitsDetailsByIdVisitsTest extends IntegrationTestCase
         $this->assertSame([], $this->getIdVisits($this->otherSite, []));
     }
 
-    public function testOneHundredVisitIdsAreAcceptedOnceDuplicatesAreRemoved(): void
+    public function testFiveHundredVisitIdsAreAcceptedOnceDuplicatesAreRemoved(): void
     {
-        $idVisits = range($this->visits['other:1'], $this->visits['other:1'] + 99);
+        $idVisits = range($this->visits['other:1'], $this->visits['other:1'] + 499);
         $idVisits[] = $this->visits['other:1'];
 
         $this->assertSame([$this->visits['other:1']], $this->getIdVisits($this->otherSite, $idVisits));
@@ -190,7 +190,7 @@ class VisitsDetailsByIdVisitsTest extends IntegrationTestCase
         yield 'negative' => [[-1], 'positive integer'];
         yield 'not a number' => [['3abc'], 'positive integer'];
         yield 'float' => [[1.5], 'positive integer'];
-        yield 'too many' => [range(1, 101), 'At most 100 visits'];
+        yield 'too many' => [range(1, 501), 'At most 500 visits'];
     }
 
     /**

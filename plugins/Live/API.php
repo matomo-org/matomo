@@ -49,7 +49,7 @@ require_once PIWIK_INCLUDE_PATH . '/plugins/UserCountry/functions.php';
  */
 class API extends \Piwik\Plugin\API
 {
-    private const MAX_ID_VISITS_PER_LOOKUP = 100;
+    private const MAX_ID_VISITS_PER_LOOKUP = 500;
 
     private LoggerInterface $logger;
 
@@ -416,7 +416,7 @@ class API extends \Piwik\Plugin\API
      *
      * Not available over HTTP.
      *
-     * @param array<int|string> $idVisits At most 100 visit ids, duplicates are ignored
+     * @param array<int|string> $idVisits At most 500 visit ids, duplicates are ignored
      * @ignore
      * @internal
      */
