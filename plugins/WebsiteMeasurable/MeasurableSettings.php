@@ -455,8 +455,8 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     {
         $scope = EcommerceRestricted::getEnforcementScope($idSite);
         $notes = [
-            PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG => 'Ecommerce_EcommercePolicyRestrictedNoteConfig',
-            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE => 'Ecommerce_EcommercePolicyRestrictedNoteWebsite',
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG => 'Ecommerce_EcommercePolicyRestrictedNoticeConfig',
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE => 'Ecommerce_EcommercePolicyRestrictedNoticeWebsite',
         ];
 
         $linkStart = '';
@@ -472,7 +472,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
         }
 
         return Piwik::translate(
-            $notes[$scope] ?? 'Ecommerce_EcommercePolicyRestrictedNoteInstance',
+            $notes[$scope] ?? 'Ecommerce_EcommercePolicyRestrictedNoticeInstance',
             [$policyClass::getTitle(), $linkStart, $linkEnd]
         );
     }

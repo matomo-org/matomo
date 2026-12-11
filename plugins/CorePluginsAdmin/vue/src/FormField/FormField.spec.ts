@@ -103,9 +103,9 @@ describe('FormField compliance policy note', () => {
   });
 
   it.each([
-    ['config', 'PrivacyManager_PolicyControlledSettingLockedConfig'],
-    ['instance', 'PrivacyManager_PolicyControlledSettingLockedInstance'],
-    ['site', 'PrivacyManager_PolicyControlledSettingLockedWebsite'],
+    ['config', 'PrivacyManager_PolicyControlledSettingLockedNoticeConfig'],
+    ['instance', 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance'],
+    ['site', 'PrivacyManager_PolicyControlledSettingLockedNoticeWebsite'],
   ])('names the %s scope in the note of a locked field', (scope, expectedKey) => {
     const wrapper = mountField({
       cnil: control({ scope: scope as CompliancePolicyControl['scope'], constraintType: 'exact' }),
@@ -115,9 +115,9 @@ describe('FormField compliance policy note', () => {
   });
 
   it.each([
-    ['config', 'PrivacyManager_PolicyControlledSettingConstrainedConfig'],
-    ['instance', 'PrivacyManager_PolicyControlledSettingConstrainedInstance'],
-    ['site', 'PrivacyManager_PolicyControlledSettingConstrainedWebsite'],
+    ['config', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeConfig'],
+    ['instance', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeInstance'],
+    ['site', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite'],
   ])('names the %s scope in the note of a bounded field', (scope, expectedKey) => {
     const wrapper = mountField({
       cnil: control({ scope: scope as CompliancePolicyControl['scope'], constraintType: 'min' }),
@@ -133,7 +133,7 @@ describe('FormField compliance policy note', () => {
     });
 
     expect(wrapper.find('.notification').text())
-      .toContain('PrivacyManager_PolicyControlledSettingLockedInstance');
+      .toContain('PrivacyManager_PolicyControlledSettingLockedNoticeInstance');
   });
 
   it('reports the furthest reaching scope when policies disagree', () => {
@@ -145,7 +145,7 @@ describe('FormField compliance policy note', () => {
     });
 
     expect(wrapper.find('.notification').text())
-      .toContain('PrivacyManager_PolicyControlledSettingLockedConfig');
+      .toContain('PrivacyManager_PolicyControlledSettingLockedNoticeConfig');
   });
 
   describe('link to the compliance overview', () => {
@@ -154,8 +154,8 @@ describe('FormField compliance policy note', () => {
     });
 
     it.each([
-      ['instance', 'exact', 'PrivacyManager_PolicyControlledSettingLockedInstance'],
-      ['site', 'min', 'PrivacyManager_PolicyControlledSettingConstrainedWebsite'],
+      ['instance', 'exact', 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance'],
+      ['site', 'min', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite'],
     ])('puts the link inside the sentence of a %s/%s note for a superuser', (scope, constraintType, key) => {
       const wrapper = mountField({
         cnil: control({
@@ -180,7 +180,7 @@ describe('FormField compliance policy note', () => {
       const note = wrapper.find('.notification');
 
       expect(note.text()).toBe(
-        'PrivacyManager_PolicyControlledSettingLockedInstance|CNIL is enforced. Superusers can change it from the overview.',
+        'PrivacyManager_PolicyControlledSettingLockedNoticeInstance|CNIL is enforced. Superusers can change it from the overview.',
       );
       expect(note.find('a').exists()).toBe(false);
     });
@@ -192,7 +192,7 @@ describe('FormField compliance policy note', () => {
       const note = wrapper.find('.notification');
 
       expect(note.text()).toBe(
-        'PrivacyManager_PolicyControlledSettingLockedConfig|CNIL is enforced by the config file.',
+        'PrivacyManager_PolicyControlledSettingLockedNoticeConfig|CNIL is enforced by the config file.',
       );
       expect(note.find('a').exists()).toBe(false);
     });

@@ -135,16 +135,16 @@ import {
 
 // note shown when the policy requirement is the only compliant value, so the field is read-only
 const POLICY_LOCKED_NOTES: Record<string, string> = {
-  config: 'PrivacyManager_PolicyControlledSettingLockedConfig',
-  instance: 'PrivacyManager_PolicyControlledSettingLockedInstance',
-  site: 'PrivacyManager_PolicyControlledSettingLockedWebsite',
+  config: 'PrivacyManager_PolicyControlledSettingLockedNoticeConfig',
+  instance: 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance',
+  site: 'PrivacyManager_PolicyControlledSettingLockedNoticeWebsite',
 };
 
 // note shown when the requirement is only a bound, so stricter values remain selectable
 const POLICY_CONSTRAINED_NOTES: Record<string, string> = {
-  config: 'PrivacyManager_PolicyControlledSettingConstrainedConfig',
-  instance: 'PrivacyManager_PolicyControlledSettingConstrainedInstance',
-  site: 'PrivacyManager_PolicyControlledSettingConstrainedWebsite',
+  config: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeConfig',
+  instance: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeInstance',
+  site: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite',
 };
 
 // most to least far reaching, so that the note names the enforcement that actually applies
