@@ -1,5 +1,8 @@
 {
     "DevicePlugins": {
+        "BrowserWithNoPluginsEnabled": "%1$s be įjungtų papildinių",
+        "BrowserWithPluginsEnabled": "%1$s su įjungtais papildiniais: %2$s",
+        "ColumnPercentageVisitsDocumentation": "Bendro apsilankymų skaičiaus procentinė dalis, kai buvo aptiktas papildinys. Per vieną apsilankymą gali būti aptikti keli papildiniai. Reikšmė apvalinama žemyn iki sveikojo skaičiaus.",
         "PluginDescription": "Praneša lankytojų naršyklėse palaikomų papildinių sąrašą.",
         "PluginDetectionDoesNotWorkInIE": "Pastaba: Papildinių aptikimas neveikia naršyklėse, kurios senesnės nei Internet Explorer 11. Ši ataskaita yra paremta tik ne IE naršyklėmis ir naujesnėmis IE naršyklės versijomis.",
         "WidgetPlugins": "Naršyklės papildiniai",

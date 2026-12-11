@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Svetainė",
+        "WebsiteDescription": "Svetainę sudaro tinklalapiai, paprastai teikiami iš vieno interneto domeno.",
+        "WebsiteLongDescription": "Sekite lankytojų sąveikas viešoje svetainėje: puslapių peržiūras, paspaudimus, atsisiuntimus ir įvykius. Vienas matuojamas objektas gali apimti kelis domenus ir padomenius arba galite kiekvienam sukurti atskirą matuojamą objektą.",
         "Websites": "Svetainės"
     }
 }
