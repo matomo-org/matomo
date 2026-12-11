@@ -4,6 +4,11 @@ This is the Developer Changelog for Matomo platform developers. All changes in o
 
 The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)** lets you see more details about any Matomo release, such as the list of new guides and FAQs, security fixes, and links to all closed issues.
 
+## Matomo 6.2.0
+
+### Other changes
+* The `GranularPrivacyCompliance` and `HybridTracking` feature flags are now always on, and a `[FeatureFlags]` config value no longer turns them off. `consent_aware_analytics` can be turned on without enabling a feature flag.
+
 ## Matomo 6.1.0
 
 ### Breaking Changes
