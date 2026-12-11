@@ -1,0 +1,47 @@
+{
+    "invitationIntervalMonths": 12,
+    "campaigns": [
+        {
+            "id": "cloud-2027-q2",
+            "priority": 3,
+            "enabled": true,
+            "endDate": "2027-06-30",
+            "bannerText": "Tell us about Matomo Cloud",
+            "ctaText": "Take the survey",
+            "surveyUrl": "https://example-survey-tool.com/s/cloud",
+            "userTypes": ["superuser"],
+            "instanceTypes": ["cloud"],
+            "plugins": {"active": [], "inactive": [], "noPremiumPlugins": false},
+            "metrics": [],
+            "percentage": 100
+        },
+        {
+            "id": "pp-2027-q1",
+            "priority": 1,
+            "enabled": true,
+            "endDate": "2027-03-31",
+            "bannerText": "Help us improve premium plugins",
+            "ctaText": "",
+            "surveyUrl": "https://example-survey-tool.com/s/abc",
+            "userTypes": ["admin", "superuser"],
+            "instanceTypes": ["onpremise"],
+            "plugins": {"active": [], "inactive": [], "noPremiumPlugins": true},
+            "metrics": [{"metric": "nb_actions", "period": "day", "date": "last7", "min": 100000}],
+            "percentage": 30
+        },
+        {
+            "id": "reports-2027",
+            "priority": 2,
+            "enabled": false,
+            "endDate": "2027-12-31",
+            "bannerText": "How do you use reports?",
+            "ctaText": "",
+            "surveyUrl": "https://example-survey-tool.com/s/reports",
+            "userTypes": ["view", "write", "admin", "superuser"],
+            "instanceTypes": ["onpremise", "cloud"],
+            "plugins": {"active": ["CustomReports"], "inactive": [], "noPremiumPlugins": false},
+            "metrics": [],
+            "percentage": 0
+        }
+    ]
+}
