@@ -1,6 +1,22 @@
 {
     "Overlay": {
         "Clicks": "%s spustelėjimų",
-        "Location": "Vietovė"
+        "ClicksFromXLinks": "Paspaudimų, atliktų naudojant vieną iš %2$s nuorodų: %1$s",
+        "Domain": "Domenas",
+        "ErrorNoSiteUrls": "ĮSPĖJIMAS: Matomo nenustatytas nė vienas šios svetainės URL. Dėl to perdanga ir kitos funkcijos gali neveikti arba veikti neįprastai. Norėdami išspręsti problemą, Matomo administravimo skiltyje pridėkite URL šios svetainės nustatymuose.",
+        "ErrorNotLoading": "Puslapio perdangos seanso dar nepavyko paleisti.",
+        "ErrorNotLoadingDetails": "Galbūt dešinėje įkeltame puslapyje nėra Matomo sekimo kodo. Tokiu atveju pabandykite paleisti perdangą kitam puslapiui iš puslapių ataskaitos.",
+        "ErrorNotLoadingDetailsSSL": "Kadangi Matomo naudojate per https, tikėtiniausia priežastis yra ta, kad jūsų svetainė nepalaiko SSL. Pabandykite naudoti Matomo per http.",
+        "ErrorNotLoadingLink": "Spustelėkite čia, kad gautumėte daugiau trikčių šalinimo patarimų",
+        "Link": "Nuoroda",
+        "Location": "Vietovė",
+        "NoData": "Pasirinktu laikotarpiu šiam puslapiui duomenų nėra.",
+        "OneClick": "1 paspaudimas",
+        "OpenFullScreen": "Atverti visame ekrane (be šoninės juostos)",
+        "Overlay": "Puslapio perdanga",
+        "PluginDescription": "Peržiūrėkite analizės duomenis kaip perdangą tikrojoje svetainėje. Matykite, kiek kartų naudotojai spustelėjo kiekvieną nuorodą. Pastaba: turi būti įjungtas Transitions įskiepis.",
+        "RedirectUrlError": "Bandote atverti URL „%1$s“ puslapio perdangą. %2$s Nė vienas Matomo nustatymuose nurodytas domenas neatitinka nuorodos.",
+        "RedirectUrlErrorAdmin": "Galite pridėti domeną kaip papildomą URL %1$snustatymuose%2$s.",
+        "RedirectUrlErrorUser": "Paprašykite administratoriaus pridėti domeną kaip papildomą URL."
     }
 }

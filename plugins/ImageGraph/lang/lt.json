@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "Šioje ataskaitoje nepavyko rasti stulpelio „%1$s“. Pabandykite vieną iš šių stulpelių: %2$s.",
+        "PluginDescription": "Generuokite patrauklius statinius PNG diagramų vaizdus bet kuriai duomenų ataskaitai."
+    }
+}

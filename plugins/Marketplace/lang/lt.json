@@ -120,6 +120,7 @@
         "PluginSubscriptionsList": "Tai su jūsų licencijos raktu susietų prenumeratų sąrašas.",
         "PluginUpdateAvailable": "Naudojate versiją %1$s, o nauja versija %2$s jau prieinama.",
         "PluginUploadDisabled": "Papildinių įkėlimas išjungtas konfigūracijos faile. Norėdami įjungti šią funkciją, atnaujinkite konfigūraciją arba susisiekite su administratoriumi",
+        "PluginVersionInfo": "%1$s, išleista %2$s",
         "PluginWebsite": "Papildinio svetainė",
         "PluginsCouldNotBeUpdated": "Nepavyko atnaujinti šių papildinių: %1$s",
         "PluginsNotAvailable": "Nepavyko įkelti papildinių sąrašo. Patikrinkite interneto ryšį ir bandykite dar kartą.",
