@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Saad määrata domeene või alamdomeene, näiteks http://example.com või http://stats.example.com. Kõigi domeenide vaheliste päringute lubamiseks lisa lihtsalt *",
         "CustomLogoFeedbackInfo": "Kui kohandad Matomo logo, võid soovida peita ka ülemise menüü lingi %1$s. Selleks saad keelata Feedbacki lisatarkvara lehel %2$sLisatarkvara haldus%3$s.",
         "CustomLogoHelpText": "Saad kohandada Matomo logo, mida kuvatakse kasutajaliideses ja meiliaruannetes.",
+        "CustomLogoUploadHelp": "Laadi üles JPG-, PNG- või GIF-pilt minimaalse kõrgusega %1$s pikslit. Sinu logo kuvatakse nii heledal kui ka tumedal taustal (olenevalt kasutaja kujundusest), seega väldi väga heledaid või väga tumedaid värve. Soovitatav on läbipaistev taust.",
         "DeclineInvite": "Lükka kutse tagasi",
         "DeleteAllFailures": "Kustuta kõik tõrked",
         "DevelopmentProcess": "Kuigi meie arendusprotsess sisaldab tuhandeid automaatteste, on beetatestijatel Matomo \"vigadeta tarkvara põhimõtte\" saavutamisel oluline roll.",
