@@ -174,22 +174,32 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame(2, $this->spawnedRefreshes);
     }
 
-    public function testANewInstallationWhoseSchedulerNeverRunsInItsHourCatchesUp(): void
+    public function testAOnceADayCronOutsideTheOwnHourRefreshesEveryDay(): void
     {
-        // a once-a-day cron at 04:00, an hour before the own hour
-        Date::$now = self::FIVE_AM - self::HOUR;
+        // 04:00 each day, an hour before the own hour; the first run only stores the empty list
+        for ($day = 0; $day <= 4; $day++) {
+            Date::$now = self::FIVE_AM - self::HOUR + $day * self::DAY;
+            $this->scheduler->check();
+            $this->assertSame($day, $this->refreshes);
+        }
+
+        $this->assertSame([], $this->scheduler->commands);
+    }
+
+    public function testASchedulerThatOnlyRunsInTheOwnHourAndKillsTheSpawnRefreshesInTheRun(): void
+    {
+        // a once-a-day unit at 05:00 that kills its children on exit
+        $this->scheduler->onSpawn = null;
+
+        $this->scheduler->check();
+        Date::$now = self::FIVE_AM + self::DAY;
         $this->scheduler->check();
         $this->assertSame(0, $this->refreshes);
-        $this->assertSame([], $this->store->getCampaigns());
 
-        Date::$now = self::FIVE_AM - self::HOUR + self::DAY;
-        $this->scheduler->check();
-        $this->assertSame(0, $this->refreshes);
-
-        Date::$now = self::FIVE_AM - self::HOUR + 2 * self::DAY;
+        Date::$now = self::FIVE_AM + 2 * self::DAY;
         $this->scheduler->check();
         $this->assertSame(1, $this->refreshes);
-        $this->assertSame([], $this->scheduler->commands);
+        $this->assertCount(2, $this->scheduler->commands);
     }
 
     public function testAListFirstStoredEarlierInTheDayIsStillRefreshedInTheOwnHour(): void
@@ -227,11 +237,11 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame([], $this->scheduler->commands);
     }
 
-    public function testAMissedOwnHourIsCaughtUpInTheScheduledRunAfter25Hours(): void
+    public function testAMissedOwnHourIsCaughtUpInTheNextScheduledRun(): void
     {
         $this->scheduler->check();
 
-        // due, but not yet the own hour
+        // not yet the own hour
         Date::$now = self::FIVE_AM + self::DAY - 1;
         $this->scheduler->check();
         $this->assertSame(0, $this->refreshes);

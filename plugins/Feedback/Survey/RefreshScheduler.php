@@ -32,9 +32,9 @@ use Piwik\Option;
 class RefreshScheduler
 {
     /**
-     * When the chosen hour's refresh did not happen, because nothing drove the scheduler in that
-     * hour or the spawned process did not complete, the next run after this refreshes itself, so
-     * the list does not go stale.
+     * In the chosen hour itself a refresh is spawned again, unless the list is older than this:
+     * then the spawned one is what did not complete, as when a scheduler unit that only runs in
+     * that hour kills its children on exit, and the run refreshes itself.
      */
     public const CATCH_UP_AFTER_SECONDS = 25 * 3600;
 
@@ -59,8 +59,9 @@ class RefreshScheduler
     /**
      * Called every hour. In this installation's hour, unless the list was already refreshed in
      * that hour, starts the refresh in the background, or refreshes in this run where nothing can
-     * be started. A refresh that did not happen in that hour is made in this run once the list is
-     * overdue.
+     * be started. In any other hour, when that hour's refresh did not happen since it last began,
+     * because nothing drove the scheduler then or the spawned process did not complete, this run
+     * refreshes itself.
      */
     public function check(): void
     {
@@ -74,21 +75,24 @@ class RefreshScheduler
             $this->store->saveEmpty();
         }
 
-        if (null !== $refreshedAt && $now - $refreshedAt >= self::CATCH_UP_AFTER_SECONDS) {
-            // refreshed here rather than spawned again: a spawned one may be what did not complete
+        $hourStart = $now - $now % 3600;
+        $hoursSinceOwnHour = ((int) gmdate('G', $now) - $this->getRefreshHour() + 24) % 24;
+        $ownHourStart = $hourStart - $hoursSinceOwnHour * 3600;
+
+        if (
+            null !== $refreshedAt
+            && (($hoursSinceOwnHour > 0 && $refreshedAt < $ownHourStart)
+                || $now - $refreshedAt >= self::CATCH_UP_AFTER_SECONDS)
+        ) {
+            // refreshed here rather than spawned: a spawned one may be what did not complete
             $this->refresher->refresh();
 
             return;
         }
 
-        if ((int) gmdate('G', $now) !== $this->getRefreshHour()) {
-            return;
-        }
-
         // due by the start of the hour, not by age: after a catch-up later in the day, an age
         // threshold would skip the next own hour and every refresh would become a catch-up
-        $hourStart = $now - $now % 3600;
-        if (null !== $refreshedAt && $refreshedAt >= $hourStart) {
+        if ($hoursSinceOwnHour > 0 || (null !== $refreshedAt && $refreshedAt >= $ownHourStart)) {
             return;
         }
 
