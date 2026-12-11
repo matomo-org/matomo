@@ -5,29 +5,47 @@
 -->
 
 <template>
-  <div class="ui-confirm" ref="confirm">
-    <h2>{{ translate('Marketplace_RequestTrialConfirmTitle', plugin?.displayName) }}</h2>
-    <p v-if="plugin?.isTrialPending">
-      {{ translate('Marketplace_RequestTrialConfirmAlreadyRequested') }}
-    </p>
-    <p v-else>{{ translate('Marketplace_RequestTrialConfirmEmailWarning') }}</p>
-    <input role="yes" type="button" :value="translate('General_Yes')"/>
-    <input role="no" type="button" :value="translate('General_No')"/>
-  </div>
+  <PluginRequestModal
+    class="requestPlugin"
+    ref="confirm"
+    :title="translate(
+      isInstallRequest ? 'Marketplace_RequestInstallTitle' : 'Marketplace_RequestTrialTitle',
+      plugin?.displayName,
+    )"
+    :intro="translate(isInstallRequest ? 'Marketplace_RequestInstallIntro' : 'Marketplace_RequestTrialIntro')"
+    :label="translate('Marketplace_RequestMessageLabel')"
+    input-id="requestPluginMessage"
+    :placeholder="translate('Marketplace_RequestMessagePlaceholder')"
+    :invalid="isNoteTooLong"
+    error-id="requestPluginError"
+    :error-message="errorMessage"
+    :submit-label="translate('Marketplace_SendRequest')"
+    v-model="message"
+  />
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue';
+import { ComponentPublicInstance, defineComponent, PropType } from 'vue';
 
 import {
   AjaxHelper,
+  ApiResponseError,
   Matomo,
   NotificationsStore,
   translate,
 } from 'CoreHome';
 import { PluginCard } from '../types';
+import manageRequestsUrl from '../ManageRequests/manageRequestsUrl';
+import PluginRequestModal from '../PluginRequestModal/PluginRequestModal.vue';
+import { MAX_NOTE_LENGTH, noteLength } from './noteLength';
+
+// AjaxHelper never settles a request that got no response at all (status 0), so stop waiting for it after this
+const SEND_TIMEOUT_MS = 30000;
 
 export default defineComponent({
+  components: {
+    PluginRequestModal,
+  },
   props: {
     modelValue: {
       type: Object as PropType<PluginCard | null>,
@@ -35,23 +53,51 @@ export default defineComponent({
     },
   },
   emits: ['update:modelValue', 'trialRequested'],
+  data() {
+    return {
+      message: '',
+      isSending: false,
+      sendError: '',
+      // false from the moment the dialog starts closing, before onCloseEnd clears modelValue
+      isOpen: false,
+      // tells a response which opening of the dialog sent it
+      dialogId: 0,
+      // the opening whose request went through: its other sends then report nothing, success, failure or timeout
+      sentDialogId: -1,
+    };
+  },
   watch: {
     modelValue(newValue) {
       if (!newValue) {
         return;
       }
 
+      this.dialogId += 1;
+      this.message = '';
+      this.isSending = false;
+      this.sendError = '';
+      this.isOpen = true;
+
       Matomo.helper.modalConfirm(
-        this.$refs.confirm as HTMLElement,
+        (this.$refs.confirm as ComponentPublicInstance).$el as HTMLElement,
         {
-          yes: () => {
-            this.requestTrial(newValue);
+          // the dialog stays open until the request is saved, so a failed one keeps its note for another try
+          validation: () => {
+            if (!this.isSending && !this.isNoteTooLong) {
+              this.requestTrial(newValue);
+            }
           },
         },
         {
+          onCloseStart: () => {
+            this.isOpen = false;
+          },
           onCloseEnd: () => {
             this.$emit('update:modelValue', null);
           },
+          // the message box rather than the footer's last button, so typing does not end up there
+          focusSelector: '#requestPluginMessage',
+          classes: 'pluginRequestModal',
         },
       );
     },
@@ -60,21 +106,80 @@ export default defineComponent({
     plugin(): PluginCard {
       return this.modelValue as PluginCard;
     },
+    /** The card offers an install to request rather than a trial. */
+    isInstallRequest(): boolean {
+      return !!this.plugin?.canInstallBeRequested;
+    },
+    noteLength(): number {
+      return noteLength(this.message);
+    },
+    isNoteTooLong(): boolean {
+      return this.noteLength > MAX_NOTE_LENGTH;
+    },
+    errorMessage(): string {
+      if (this.isNoteTooLong) {
+        return translate('Marketplace_PluginRequestNoteTooLong', `${this.noteLength}`, `${MAX_NOTE_LENGTH}`);
+      }
+
+      return this.sendError;
+    },
   },
   methods: {
     requestTrial(plugin: PluginCard) {
+      const { dialogId } = this;
+      const isDialogOpen = () => dialogId === this.dialogId && this.isOpen;
+      const showError = (message: string) => {
+        if (isDialogOpen()) {
+          this.sendError = message;
+          return;
+        }
+
+        // closed while sending, so the dialog can no longer say it failed
+        NotificationsStore.show({
+          message,
+          context: 'error',
+          id: 'requestTrialFailed',
+          placeat: '#notificationContainer',
+          type: 'transient',
+        });
+      };
+
+      this.isSending = true;
+      this.sendError = '';
+
+      // a request given up on that fails later is ignored, so it cannot settle a retry sent meanwhile; if it
+      // succeeds, the request stands and is reported. Once one send of this opening went through, the others
+      // stay quiet whatever they answer
+      let isAbandoned = false;
+      const giveUp = window.setTimeout(() => {
+        isAbandoned = true;
+        if (dialogId === this.dialogId) {
+          this.isSending = false;
+        }
+        if (this.sentDialogId !== dialogId) {
+          showError(translate('Marketplace_PluginRequestSendFailed'));
+        }
+      }, SEND_TIMEOUT_MS);
+
       AjaxHelper.post(
         {
           module: 'API',
-          method: 'Marketplace.requestTrial',
+          method: this.isInstallRequest ? 'Marketplace.requestInstall' : 'Marketplace.requestTrial',
         },
-        { pluginName: plugin.name },
+        { pluginName: plugin.name, message: this.message },
+        { createErrorNotification: false },
       ).then(() => {
+        if (this.sentDialogId === dialogId) {
+          return;
+        }
+
+        this.sentDialogId = dialogId;
+        if (isDialogOpen()) {
+          $((this.$refs.confirm as ComponentPublicInstance).$el as HTMLElement).closest('.modal').modal('close');
+        }
+
         const notificationInstanceId = NotificationsStore.show({
-          message: translate(
-            'Marketplace_RequestTrialSubmitted',
-            plugin.displayName,
-          ),
+          message: translate('Marketplace_PluginRequestSent', `<a href="${manageRequestsUrl()}">`, '</a>'),
           context: 'success',
           id: 'requestTrialSuccess',
           placeat: '#notificationContainer',
@@ -84,6 +189,19 @@ export default defineComponent({
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
         this.$emit('trialRequested');
+      }).catch((error: Error) => {
+        if (isAbandoned || this.sentDialogId === dialogId) {
+          return;
+        }
+
+        showError(error instanceof ApiResponseError && error.message
+          ? Matomo.helper.htmlDecode(error.message)
+          : translate('Marketplace_PluginRequestSendFailed'));
+      }).finally(() => {
+        window.clearTimeout(giveUp);
+        if (!isAbandoned && dialogId === this.dialogId) {
+          this.isSending = false;
+        }
       });
     },
   },

@@ -13,6 +13,7 @@ use Exception;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Db;
+use Piwik\Http\BadRequestException;
 use Piwik\Log\LoggerInterface;
 use Piwik\Option;
 use Piwik\Piwik;
@@ -72,15 +73,19 @@ class Storage
      * super users are notified once per plugin and keep their dismissals. Each request that is recorded adds the
      * current super users to the ones notified.
      *
+     * @param string $requestType one of the RequestHistory::REQUEST_TYPE_* constants
      * @return string one of the REQUEST_* constants
      */
-    public function setRequested(string $pluginDisplayName = ''): string
-    {
+    public function setRequested(
+        string $pluginDisplayName = '',
+        string $requestType = RequestHistory::REQUEST_TYPE_TRIAL,
+        ?string $message = null
+    ): string {
         $requestTime = time();
         $login = Piwik::getCurrentUserLogin();
         $result = self::REQUEST_ALREADY_RECORDED;
 
-        $this->writeWithHistory(function (RequestHistory $history) use ($pluginDisplayName, $requestTime, $login, &$result) {
+        $this->writeWithHistory(function (RequestHistory $history) use ($pluginDisplayName, $requestType, $message, $requestTime, $login, &$result) {
             $storedValue = $this->readStoredValue();
             $storedRequest = $this->decodeStored($storedValue);
             $this->recordInHistory($history, $storedRequest);
@@ -91,13 +96,15 @@ class Storage
                 $this->deleteStoredWithoutRequest();
             }
 
-            if (!$history->add($this->pluginName, $login, $requestTime)) {
+            if (!$history->add($this->pluginName, $login, $requestTime, $requestType, $message, $pluginDisplayName ?: null)) {
                 return;
             }
 
             $request = [
                 'requestTime' => $requestTime,
                 'displayName' => $pluginDisplayName,
+                // the request that made the plugin pending decides how super users are told about it
+                'requestType' => $requestType,
                 'dismissed' => [],
                 'requestedBy' => $login,
                 // filled by addSuperUsers() under the row lock, as a read here sees this transaction's first snapshot and
@@ -162,14 +169,65 @@ class Storage
     }
 
     /**
-     * Ends the pending trial request because the plugin was installed or activated
+     * Ends the pending trial request because the plugin was activated, which approves its requests
+     *
+     * @return Decision|null null when no request was pending
      */
-    public function setFulfilled(): void
+    public function setFulfilled(): ?Decision
     {
-        $this->writeWithHistory(function (RequestHistory $history) {
-            $this->recordInHistory($history, $this->readStored(self::LOCK_FOR_UPDATE));
+        $decided = null;
+
+        $this->writeWithHistory(function (RequestHistory $history) use (&$decided) {
+            $decided = $this->decidePendingRequests($history, RequestHistory::DECISION_APPROVED, null, null);
             $this->clearStorage();
         });
+
+        return $decided;
+    }
+
+    /**
+     * Ends the plugin's pending requests with the current super user's decision. The history's row locks make a second
+     * decision for the same plugin wait until this one is committed, and then find no request left.
+     *
+     * @param string $decision one of the RequestHistory::DECISION_* constants
+     * @param bool $requirePending false records nothing and returns null when no request is pending, instead of failing
+     * @return Decision|null null when no request was pending
+     * @throws Exception when no request of the plugin is pending, so nothing is stored
+     */
+    public function setDecided(string $decision, ?string $note = null, bool $requirePending = true): ?Decision
+    {
+        $decided = null;
+
+        $this->writeWithHistory(function (RequestHistory $history) use ($decision, $note, $requirePending, &$decided) {
+            $decided = $this->decidePendingRequests($history, $decision, Piwik::getCurrentUserLogin(), $note);
+            if ($decided === null && $requirePending) {
+                throw new BadRequestException(Piwik::translate('Marketplace_PluginRequestAlreadyDecided'));
+            }
+
+            $this->clearStorage();
+        });
+
+        return $decided;
+    }
+
+    /**
+     * Locks the history before the option, in the order setRequested() writes them: a decision holding the option's row
+     * lock while waiting for a request's uncommitted history row would deadlock with that request waiting for the option.
+     */
+    private function decidePendingRequests(RequestHistory $history, string $decision, ?string $decidedBy, ?string $note): ?Decision
+    {
+        $this->recordInHistory($history, $this->readStored());
+
+        return $history->addDecision($this->pluginName, $decision, $decidedBy, $note, time());
+    }
+
+    /**
+     * Returns if any of the plugin's requests is still to be decided. Unlike wasRequested(), this also finds a request
+     * recorded while a decision cleared the pending option, which a database reading only committed rows lets through.
+     */
+    public function hasPendingRequests(): bool
+    {
+        return $this->wasRequested() || StaticContainer::get(RequestHistory::class)->hasPendingRequests($this->pluginName);
     }
 
     /**
@@ -220,7 +278,19 @@ class Storage
      */
     public function getDisplayName(): string
     {
-        return $this->storage['displayName'] ?: $this->pluginName;
+        // none is stored for a request made while a decision cleared the pending option, see hasPendingRequests()
+        return ($this->storage['displayName'] ?? '') ?: $this->pluginName;
+    }
+
+    /**
+     * Returns the type of the request that made the plugin pending, one of the RequestHistory::REQUEST_TYPE_* constants.
+     * Requests stored before there were types were all for trials.
+     */
+    public function getRequestType(): string
+    {
+        return ($this->storage['requestType'] ?? null) === RequestHistory::REQUEST_TYPE_INSTALL
+            ? RequestHistory::REQUEST_TYPE_INSTALL
+            : RequestHistory::REQUEST_TYPE_TRIAL;
     }
 
     /**
@@ -484,14 +554,14 @@ class Storage
         $changed = $this->changed;
         $this->changed = null;
         if ($changed) {
-            $this->markChanged();
+            self::markChanged();
         }
     }
 
     private function recordChange(): void
     {
         if ($this->changed === null) {
-            $this->markChanged();
+            self::markChanged();
         } else {
             $this->changed = true;
         }
@@ -499,16 +569,16 @@ class Storage
 
     /**
      * Written after the commit: updating this one row inside every write's transaction would serialise the writes
-     * for different plugins
+     * for different plugins. Also written when a requester dismisses a decision, so their other sessions drop it.
      */
-    private function markChanged(): void
+    public static function markChanged(): void
     {
         try {
             Option::set(self::CHANGE_MARKER_OPTION_NAME, Common::getRandomString(16), 1);
         } catch (\Throwable $e) {
-            // the write is already committed; super users see it at their next periodic check or after the next write
+            // the change is already stored; open pages pick it up at their next periodic check or after the next change
             StaticContainer::get(LoggerInterface::class)->warning(
-                'Could not record that a plugin trial request changed',
+                'Could not record that plugin requests or their decision notices changed',
                 ['exception' => $e]
             );
         }

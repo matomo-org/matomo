@@ -12,9 +12,11 @@ namespace Piwik\Plugins\Marketplace;
 use Exception;
 use Piwik\Common;
 use Piwik\Config\GeneralConfig;
+use Piwik\API\Request as ApiRequest;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\NoPrivilegesException;
 use Piwik\Exception\PluginNotFoundException;
+use Piwik\Http\BadRequestException;
 use Piwik\Http\JsonResponse;
 use Piwik\Date;
 use Piwik\Filesystem;
@@ -28,11 +30,16 @@ use Piwik\Plugins\CorePluginsAdmin\CorePluginsAdmin;
 use Piwik\Plugins\CorePluginsAdmin\PluginInstaller;
 use Piwik\Plugins\CorePluginsAdmin\PluginInstallResults;
 use Piwik\Plugins\Login\PasswordVerifier;
+use Piwik\Plugins\Marketplace\Api\Service\Exception as ServiceException;
 use Piwik\Plugins\Marketplace\Input\PluginName;
 use Piwik\Plugins\Marketplace\Input\PurchaseType;
 use Piwik\Plugins\Marketplace\Input\Sort;
 use Piwik\Plugins\Marketplace\Plugins\InvalidLicenses;
+use Piwik\Plugins\Marketplace\PluginTrial\DecisionNotifications;
+use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
+use Piwik\Plugins\Marketplace\PluginTrial\RequestsNotification;
 use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
+use Piwik\Plugins\Marketplace\PluginTrial\Storage;
 use Piwik\Plugins\Marketplace\PluginTrial\UnsubscribeToken;
 use Piwik\ProxyHttp;
 use Piwik\Request;
@@ -48,8 +55,14 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     public const INSTALL_NONCE = 'Marketplace.installPlugin';
     public const DOWNLOAD_NONCE_PREFIX = 'Marketplace.downloadPlugin.';
     public const UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE = 'Marketplace.unsubscribeTrialRequestEmails';
+    public const INSTALL_REQUESTED_NONCE = 'Marketplace.installRequestedPlugins';
 
     private const FAILURE_SUMMARY_NOTIFICATION_ID = 'Marketplace_PluginsCouldNotBeUpdated';
+
+    private const REQUESTED_PLUGIN_ACTIVATED = 'activated';
+    private const REQUESTED_PLUGIN_DEFERRED = 'deferred';
+    private const REQUESTED_PLUGIN_FAILED = 'failed';
+    private const REQUESTED_PLUGIN_SKIPPED = 'skipped';
 
     private LicenseKey $licenseKey;
     private Plugins $plugins;
@@ -150,6 +163,137 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         ));
     }
 
+    /**
+     * Lists the plugins the current user requested, and what became of each request. A super user gets the pending
+     * requests of all users to decide on, and the decisions made so far.
+     */
+    public function manageRequests(): string
+    {
+        Piwik::checkUserIsNotAnonymous();
+        $this->getPluginTrialService()->checkIsEnabled();
+
+        if (Piwik::hasUserSuperUserAccess()) {
+            return $this->renderManageRequests('@Marketplace/manageRequestsSuperUser', [
+                'pendingRequests' => $this->getPendingPluginRequests(),
+                'history' => $this->getFormattedPluginRequestHistory(),
+                'installRequestedNonce' => Nonce::getNonce(static::INSTALL_REQUESTED_NONCE),
+                'numUsers' => $this->environment->getNumUsers(),
+                'shopUserLimit' => API::SHOP_USER_LIMIT,
+            ]);
+        }
+
+        $requests = ApiRequest::processRequest('Marketplace.getMyPluginRequests', [], []);
+        foreach ($requests as &$request) {
+            $request['requestedAtPretty'] = $this->getIsoDate($request['requestedAt']);
+        }
+
+        return $this->renderManageRequests('@Marketplace/manageRequests', [
+            'requests' => $requests,
+        ]);
+    }
+
+    private function renderManageRequests(string $template, array $variables): string
+    {
+        $view = new View($template);
+        $this->setBasicVariablesViewAs($view, 'admin');
+        // filtered only once core has raised its own page notices into the view: the notices of new requests and of
+        // decisions tell what this page shows, so they are left out here without being dismissed
+        $view->notifications = array_filter(
+            $view->notifications,
+            fn ($id) => !RequestsNotification::isOwnId((string) $id) && !DecisionNotifications::isOwnId((string) $id),
+            ARRAY_FILTER_USE_KEY
+        );
+        foreach ($variables as $key => $value) {
+            $view->$key = $value;
+        }
+        // as renderTemplateAs() does
+        if (isset($view->siteName)) {
+            $view->siteNameDecoded = Common::unsanitizeInputValue($view->siteName);
+        }
+
+        return $view->render();
+    }
+
+    /**
+     * Returns every decision on plugin requests, to refresh the History tab of a super user's Manage Requests page
+     */
+    #[JsonResponse]
+    public function getPluginRequestHistory(): string
+    {
+        Piwik::checkUserHasSuperUserAccess();
+        $this->getPluginTrialService()->checkIsEnabled();
+
+        return json_encode($this->getFormattedPluginRequestHistory());
+    }
+
+    /**
+     * @return list<array<string, mixed>> the rows of API::getPendingPluginRequests(), with their dates formatted
+     */
+    private function getPendingPluginRequests(): array
+    {
+        $plugins = ApiRequest::processRequest('Marketplace.getPendingPluginRequests', [], []);
+        foreach ($plugins as &$plugin) {
+            $plugin['lastRequestedAtPretty'] = $this->getIsoDate($plugin['lastRequestedAt']);
+            foreach ($plugin['requesters'] as &$requester) {
+                $requester['requestedAtPretty'] = $this->getIsoDate($requester['requestedAt']);
+            }
+        }
+
+        return $plugins;
+    }
+
+    /**
+     * @return list<array<string, mixed>> the rows of API::getPluginRequestHistory(), with their dates formatted
+     */
+    private function getFormattedPluginRequestHistory(): array
+    {
+        $decisions = ApiRequest::processRequest('Marketplace.getPluginRequestHistory', [], []);
+        foreach ($decisions as &$decision) {
+            $decision['decidedAtPretty'] = $this->getIsoDate($decision['decidedAt']);
+        }
+
+        return $decisions;
+    }
+
+    /**
+     * Returns the current user's request of each plugin, or null while users cannot request plugins
+     *
+     * @return array<string, array{request_type: string, decision: string|null, ...}>|null keyed by plugin name: the
+     *         rows of RequestHistory::getRequestsOfLogin(), or before the update only these two keys
+     */
+    private function getPluginRequestsOfCurrentUser(): ?array
+    {
+        if (Piwik::hasUserSuperUserAccess() || !$this->getPluginTrialService()->isEnabled()) {
+            return null;
+        }
+
+        $history = StaticContainer::get(RequestHistory::class);
+        $requests = array_column($history->getRequestsOfLogin(Piwik::getCurrentUserLogin()), null, 'plugin_name');
+        if ($requests !== [] || $history->getLastDecisionId() !== null) {
+            return $requests;
+        }
+
+        // until the 6.2.0-b1 update the history cannot be read with its decisions: a pending request is in the plugin's
+        // option, and an earlier one only in the history's plugin names, as a trial, the only type there was. Neither records a
+        // decision, so until the update runs a request that was already decided is shown as pending
+        foreach (Storage::getAllInStorage() as $pluginName => $storage) {
+            if ($storage->wasRequestedByCurrentUser()) {
+                $requests[$pluginName] = ['request_type' => $storage->getRequestType(), 'decision' => null];
+            }
+        }
+
+        foreach ($history->getRequestedPlugins(Piwik::getCurrentUserLogin()) ?? [] as $pluginName) {
+            $requests[$pluginName] ??= ['request_type' => RequestHistory::REQUEST_TYPE_TRIAL, 'decision' => null];
+        }
+
+        return $requests;
+    }
+
+    private function getPluginTrialService(): PluginTrialService
+    {
+        return StaticContainer::get(PluginTrialService::class);
+    }
+
     #[JsonResponse]
     public function getPaidPluginsToInstallAtOnceParams(): string
     {
@@ -172,6 +316,15 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         }
 
         return Date::factory($date)->getLocalized(Date::DATE_FORMAT_LONG);
+    }
+
+    private function getIsoDate(?string $date): string
+    {
+        if (empty($date)) {
+            return '';
+        }
+
+        return Date::factory($date)->toString();
     }
 
     public function pluginDetails()
@@ -271,6 +424,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         $view->uploadLimit = SettingsServer::getPostMaxUploadSize();
         $view->inReportingMenu = (bool) Common::getRequestVar('embed', 0, 'int');
         $view->numUsers = $this->environment->getNumUsers();
+        $view->arePluginRequestsActive = !$view->isSuperUser && $this->getPluginTrialService()->isEnabled();
 
         return $view->render();
     }
@@ -312,19 +466,28 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             Plugins::CAMPAIGN_MEDIUM_OVERVIEW
         );
 
+        $requestsOfUser = $this->getPluginRequestsOfCurrentUser();
+
         foreach ($plugins as &$plugin) {
             if ($plugin['isDownloadable']) {
                 $plugin['downloadNonce'] = Nonce::getNonce(static::DOWNLOAD_NONCE_PREFIX . $plugin['name']);
             }
 
-            $plugin['isTrialRequested'] = false;
-            $plugin['isTrialPending'] = false;
             $plugin['canTrialBeRequested'] = false;
 
             if ($plugin['isEligibleForFreeTrial']) {
-                $plugin['isTrialRequested'] = StaticContainer::get(PluginTrialService::class)->wasRequested($plugin['name']);
-                $plugin['isTrialPending'] = StaticContainer::get(PluginTrialService::class)->isPending($plugin['name']);
                 $plugin['canTrialBeRequested'] = GeneralConfig::getIntegerConfigValue('plugin_trial_request_expiration_in_days', 0) !== -1;
+            }
+
+            if ($requestsOfUser !== null) {
+                $request = $requestsOfUser[$plugin['name']] ?? null;
+                $plugin['requestType'] = $request['request_type'] ?? null;
+                $plugin['requestStatus'] = $request === null ? null : ($request['decision'] ?? 'pending');
+                // as Marketplace.requestInstall accepts it
+                $plugin['canInstallBeRequested'] = $request === null
+                    && !empty($plugin['isFree'])
+                    && empty($plugin['isInstalled'])
+                    && Plugins::canBeInstalledFromMarketplace($plugin);
             }
 
             $plugin = $this->keepPluginCardFields($plugin);
@@ -421,9 +584,10 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             'isMissingLicense',
             'isEligibleForFreeTrial',
             'isNewBundle',
-            'isTrialRequested',
-            'isTrialPending',
             'canTrialBeRequested',
+            'canInstallBeRequested',
+            'requestType',
+            'requestStatus',
             'missingRequirements',
             'numDownloads',
             'numDownloadsPretty',
@@ -465,6 +629,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             return $view->render();
         }
 
+        $settings = StaticContainer::get(UserScopedSettingsAccessManager::class);
+        $wasOn = (bool) $settings->get('Marketplace', $login, UserSettings::NOTIFY_ON_PLUGIN_REQUEST, true);
+
         if ($request->getStringParameter('confirm', '') !== '') {
             $nonce = $request->getStringParameter('nonce', '');
             $nonceError = Nonce::verifyNonceWithErrorMessage(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE, $nonce);
@@ -473,9 +640,6 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             if (!empty($nonce)) {
                 Nonce::discardNonce(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE);
             }
-
-            $settings = StaticContainer::get(UserScopedSettingsAccessManager::class);
-            $wasOn = (bool) $settings->get('Marketplace', $login, UserSettings::NOTIFY_ON_PLUGIN_REQUEST, true);
 
             if ($nonceError !== '') {
                 // a refresh or a second open tab resubmits a nonce the first confirm consumed, so show the outcome
@@ -509,6 +673,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 Piwik::postEvent('Marketplace.trialRequestEmailsUnsubscribed', [$login]);
             }
 
+            $view->success = true;
+        } elseif (!$wasOn) {
+            // already off, by this link or in their settings, so there is nothing left to confirm
             $view->success = true;
         } else {
             $view->nonce = Nonce::getNonce(self::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE);
@@ -617,6 +784,170 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                     'nonce' => null,
                 ]));
         }
+    }
+
+    /**
+     * Installs and activates the requested free plugin given, or every requested free plugin when none is given, and
+     * approves the requests of each plugin that ends up active
+     */
+    public function installRequestedPlugins(): void
+    {
+        Piwik::checkUserHasSuperUserAccess();
+        $this->getPluginTrialService()->checkIsEnabled();
+        $this->dieIfPluginsAdminIsDisabled();
+
+        $pluginName = Request::fromRequest()->getStringParameter('pluginName', '');
+        if ($pluginName !== '' && !$this->pluginManager->isValidPluginName($pluginName)) {
+            throw new BadRequestException('Invalid plugin name given');
+        }
+
+        $params = [
+            'module' => 'Marketplace',
+            'action' => 'installRequestedPlugins',
+            'pluginName' => $pluginName,
+            'nonce' => Request::fromRequest()->getStringParameter('nonce', ''),
+        ];
+        if (!$this->passwordVerify->requirePasswordVerifiedRecently($params)) {
+            return;
+        }
+
+        Nonce::checkNonce(static::INSTALL_REQUESTED_NONCE);
+        $this->displayWarningIfConfigFileNotWritable();
+
+        $pendingPluginNames = array_unique(array_column(
+            StaticContainer::get(RequestHistory::class)->getPendingRequests(),
+            'plugin_name'
+        ));
+
+        if ($pluginName !== '') {
+            if (!in_array($pluginName, $pendingPluginNames, true)) {
+                // eg another super user decided on them in the meantime
+                $this->notifyAboutFailedInstallOrUpdate(
+                    $pluginName,
+                    [],
+                    new Exception(Piwik::translate('Marketplace_NoPendingRequestsForPlugin', $pluginName))
+                );
+                $this->redirectToManageRequests();
+                return;
+            }
+
+            $pendingPluginNames = [$pluginName];
+        }
+
+        $notifiedFailures = [];
+        // a plugin can require another requested plugin, so the ones waiting on one are retried while a pass activates
+        // others; a retry needs an activation in the pass before it, so this ends
+        $canDefer = $pluginName === '';
+        while ($pendingPluginNames !== []) {
+            $deferred = [];
+            $numActivated = 0;
+            foreach ($pendingPluginNames as $name) {
+                $outcome = $this->installRequestedPlugin($name, $pluginName !== '', $canDefer, $notifiedFailures);
+                if ($outcome === self::REQUESTED_PLUGIN_DEFERRED) {
+                    $deferred[] = $name;
+                } elseif ($outcome === self::REQUESTED_PLUGIN_ACTIVATED) {
+                    $numActivated++;
+                }
+            }
+
+            // once a pass activates nothing more, the plugins still waiting are reported as they are
+            $canDefer = $numActivated > 0;
+            $pendingPluginNames = $deferred;
+        }
+
+        $this->redirectToManageRequests();
+    }
+
+    /**
+     * @param bool $wasChosen false when installing all of them, which skips a plugin that is not free, or that the
+     *                        Marketplace does not offer, rather than failing
+     * @param bool $canDefer true returns REQUESTED_PLUGIN_DEFERRED for a plugin whose requirements are not met yet
+     * @param string[] $notifiedFailures the failures already shown, so a Marketplace outage is reported once
+     * @return string one of the REQUESTED_PLUGIN_* constants
+     */
+    private function installRequestedPlugin(
+        string $pluginName,
+        bool $wasChosen,
+        bool $canDefer,
+        array &$notifiedFailures
+    ): string {
+        $pluginInfo = [];
+        // set before each failure worded here, which names the plugin already
+        $namesPlugin = false;
+        $failureKey = 'Marketplace_RequestedPluginInstallFailed';
+
+        try {
+            $pluginInfo = $this->plugins->getPluginInfoPreferringList($pluginName);
+            $displayName = ($pluginInfo['displayName'] ?? '') ?: $pluginName;
+
+            if (empty($pluginInfo['isFree'])) {
+                if ($wasChosen) {
+                    $namesPlugin = true;
+                    throw new Exception(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $displayName));
+                }
+
+                return self::REQUESTED_PLUGIN_SKIPPED;
+            }
+
+            if (!$this->plugins->canRequestedPluginBeInstalled($pluginInfo)) {
+                if ($canDefer && !empty($pluginInfo['missingRequirements'])) {
+                    return self::REQUESTED_PLUGIN_DEFERRED;
+                }
+
+                $namesPlugin = true;
+                throw new Exception(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $displayName));
+            }
+
+            if (!$this->pluginManager->isPluginInFilesystem($pluginName)) {
+                $this->pluginInstaller->installOrUpdatePluginFromMarketplace($pluginName);
+            }
+
+            // another super user may have declined them while the plugin was looked up or downloaded
+            if (!$this->getPluginTrialService()->hasPendingRequests($pluginName)) {
+                $namesPlugin = true;
+                throw new Exception(Piwik::translate('Marketplace_NoPendingRequestsForPlugin', $displayName));
+            }
+
+            // a failure from here on may come after the plugin is active, so it is not called an install failure
+            $failureKey = 'Marketplace_RequestedPluginActivationFailed';
+            $numNotified = $this->getPluginTrialService()->activateAndApprove($pluginName);
+        } catch (\Throwable $e) {
+            $isMarketplaceAnswer = $pluginInfo === [] && $e->getCode() === ServiceException::API_ERROR;
+            if (!$wasChosen && $isMarketplaceAnswer) {
+                // eg a delisted plugin, which the page offers no install for either
+                return self::REQUESTED_PLUGIN_SKIPPED;
+            }
+
+            // an outage hits every plugin alike, while the Marketplace's own answer or a later error is about the one plugin
+            $isOutage = $pluginInfo === [] && !$isMarketplaceAnswer;
+            if (!$isOutage || !in_array($e->getMessage(), $notifiedFailures, true)) {
+                $notifiedFailures[] = $e->getMessage();
+                $failureSubject = $isOutage || $namesPlugin ? '' : (($pluginInfo['displayName'] ?? '') ?: $pluginName);
+                $this->notifyAboutFailedInstallOrUpdate($pluginName, $pluginInfo, $e, $failureSubject, $failureKey);
+            }
+            return self::REQUESTED_PLUGIN_FAILED;
+        }
+
+        if ($numNotified === null) {
+            $notification = new Notification(Piwik::translate('Marketplace_RequestedPluginActivatedAlreadyDecided', $displayName));
+            $notification->context = Notification::CONTEXT_WARNING;
+            Notification\Manager::notify('Marketplace_RequestedPluginInstalled' . $pluginName, $notification);
+            return self::REQUESTED_PLUGIN_ACTIVATED;
+        }
+
+        $notification = new Notification(Piwik::translate(
+            $numNotified === 1 ? 'Marketplace_RequestedPluginInstalledOneUserNotified' : 'Marketplace_RequestedPluginInstalled',
+            [$displayName, $numNotified]
+        ));
+        $notification->context = Notification::CONTEXT_SUCCESS;
+        Notification\Manager::notify('Marketplace_RequestedPluginInstalled' . $pluginName, $notification);
+
+        return self::REQUESTED_PLUGIN_ACTIVATED;
+    }
+
+    private function redirectToManageRequests(): void
+    {
+        Piwik::redirectToModule('Marketplace', 'manageRequests', ['pluginName' => null, 'nonce' => null]);
     }
 
     public function updatePlugin()
@@ -786,11 +1117,22 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         return $referrer !== '' && Url::isLocalUrl($referrer) ? $referrer : '';
     }
 
-    private function notifyAboutFailedInstallOrUpdate($pluginName, array $currentPluginInfo, \Exception $e): void
-    {
+    /**
+     * @param string $failureSubject when given, the message is prefixed with it by $failureKey, unless it is the
+     *                               download notice, which names the plugin
+     * @param string $failureKey the translation key that prefixes the message, needed with a subject
+     */
+    private function notifyAboutFailedInstallOrUpdate(
+        $pluginName,
+        array $currentPluginInfo,
+        \Throwable $e,
+        string $failureSubject = '',
+        string $failureKey = ''
+    ): void {
         $message = $e->getMessage();
         $isRaw = false;
         if (stripos($message, 'PCLZIP_ERR_BAD_FORMAT') !== false) {
+            $failureSubject = '';
             $faqLink = Url::addCampaignParametersToMatomoLink('https://matomo.org/faq/plugins/faq_21/');
             if (!empty($currentPluginInfo['isPaid'])) {
                 $downloadLink = Url::addCampaignParametersToMatomoLink('https://shop.matomo.org/my-account/downloads');
@@ -802,13 +1144,18 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             $message = Piwik::translate($translateKey, [$pluginName, Url::getExternalLinkTag($downloadLink), '</a>', Url::getExternalLinkTag($faqLink), '</a>']);
             $isRaw = true;
         }
+        $isRaw = $isRaw || (method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage());
+        if ($failureSubject !== '') {
+            $message = Piwik::translate($failureKey, [
+                $isRaw ? Common::sanitizeInputValue($failureSubject) : $failureSubject,
+                $message,
+            ]);
+        }
         $notification = new Notification($message);
         $notification->context = Notification::CONTEXT_ERROR;
         $notification->type = Notification::TYPE_PERSISTENT;
         $notification->flags = Notification::FLAG_CLEAR;
-        if ((method_exists($e, 'isHtmlMessage') && $e->isHtmlMessage()) || $isRaw) {
-            $notification->raw = true;
-        }
+        $notification->raw = $isRaw;
         Notification\Manager::notify('CorePluginsAdmin_InstallPlugin' . $pluginName, $notification);
     }
 

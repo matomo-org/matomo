@@ -679,6 +679,63 @@ class PluginsTest extends IntegrationTestCase
         unset($_GET['module'], $_GET['action']);
     }
 
+    public function testGetPriceFromWithCampaignParametersTagsTheCartLinkWithThePageItIsShownOn(): void
+    {
+        $_GET['module'] = 'Marketplace';
+        $_GET['action'] = 'manageRequests';
+
+        try {
+            $plugin = json_decode($this->service->getFixtureContent('v2.0_plugins_NewBundle1_info.json'), true);
+            $priceFrom = $this->plugins->getPriceFromWithCampaignParameters($plugin);
+        } finally {
+            unset($_GET['module'], $_GET['action']);
+        }
+
+        parse_str((string) parse_url($priceFrom['addToCartUrl'], PHP_URL_QUERY), $params);
+
+        self::assertSame('app.marketplace.managerequests', $params['mtm_medium']);
+        self::assertSame('add_to_cart', $params['mtm_placement']);
+        self::assertArrayHasKey('add-to-cart', $params);
+    }
+
+    public function testGetCartLinkForUsersLinksTheVariationTheMarketplaceRecommends(): void
+    {
+        $this->letTheConsumerAnswerHoldingNoLicences();
+        $plugin = $this->getListedPlugin('v2.0_plugins_PaidPlugin1_info.json');
+        $plugin['shop']['variations'][2]['recommended'] = true;
+
+        $cartLink = $this->plugins->getCartLinkForUsers($plugin);
+
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=m&currency=EUR', $cartLink['url']);
+        self::assertTrue($cartLink['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersLinksTheCheapestVariationWithoutARecommendation(): void
+    {
+        $cartLink = $this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_PaidPlugin1_info-license-suppressed.json'));
+
+        self::assertStringStartsWith('https://plugins.piwik.org/PaidPlugin1?add-to-cart=s&currency=EUR', $cartLink['url']);
+        self::assertFalse($cartLink['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersOffersTheTrialOfANewBundle(): void
+    {
+        self::assertTrue($this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_NewBundle1_info.json'))['offersFreeTrial']);
+    }
+
+    public function testGetCartLinkForUsersDoesNotAskTheMarketplaceAgain(): void
+    {
+        $actions = [];
+        $this->service->setOnFetchCallback(static function ($action) use (&$actions) {
+            $actions[] = $action;
+            return null;
+        });
+
+        $this->plugins->getCartLinkForUsers($this->getListedPlugin('v2.0_plugins_PaidPlugin1_info.json'));
+
+        self::assertNotContains('plugins/PaidPlugin1/info', $actions);
+    }
+
     public function testGetPluginInfoLeavesNonMatomoShopLinksUntouched(): void
     {
         // this fixture's cart links point at plugins.piwik.org, which is not a Matomo shop domain
@@ -1436,5 +1493,13 @@ class PluginsTest extends IntegrationTestCase
         return [
             'dev.forced_plugin_update_result' => null,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getListedPlugin(string $fixture): array
+    {
+        return json_decode($this->service->getFixtureContent($fixture), true);
     }
 }

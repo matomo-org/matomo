@@ -19,6 +19,7 @@ vi.mock('CoreHome', () => ({
       modalConfirm: (...args: unknown[]) => modalConfirm(...args),
       showAjaxLoading: vi.fn(),
       hideAjaxLoading: vi.fn(),
+      htmlDecode: (value: string) => value,
     },
   },
   NotificationsStore: {
@@ -123,6 +124,7 @@ describe('ProductPromotion directive', () => {
     expect(post).toHaveBeenCalledWith(
       { module: 'API', method: 'Marketplace.requestTrial' },
       { pluginName: 'AbTesting' },
+      { createErrorNotification: false },
     );
     expect(showNotification).toHaveBeenCalled();
 
@@ -172,6 +174,24 @@ describe('ProductPromotion directive', () => {
     expect(showNotification).toHaveBeenCalledWith(
       expect.objectContaining({ context: 'error' }),
     );
+  });
+
+  it('shows the trial as requested when it had already been requested', async () => {
+    const { element } = mountBanner();
+    post.mockRejectedValue(new Error('Marketplace_PluginAlreadyRequested'));
+    modalConfirm.mockImplementation((node: HTMLElement, callbacks: Record<string, () => void>) => {
+      callbacks.yes();
+    });
+
+    click(element, 'requestTrial');
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(showNotification).not.toHaveBeenCalled();
+    const cta = element.querySelector<HTMLButtonElement>('[data-role=requestTrial]')!;
+    expect(cta.disabled).toBe(true);
+    expect(cta.textContent).toEqual('Marketplace_TrialRequested');
   });
 
   it('keeps the banner and reports the failure when dismissing fails', async () => {
