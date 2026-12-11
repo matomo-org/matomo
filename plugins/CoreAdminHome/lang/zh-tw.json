@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "你可以定義像是 http://example.com 或是 http://stats.example.com 的主域名或子域名。也可以直接增加 * 來允許所有域名的跨來源請求",
         "CustomLogoFeedbackInfo": "如果你自訂了 Matomo 標誌，或許也想隱藏頂端選單中的 %1$s 連結。若要這麼做，可以在%2$s外掛管理%3$s頁面停用意見回饋（Feedback）外掛。",
         "CustomLogoHelpText": "你可以自訂要顯示於使用者介面或報表信件中的 Matomo 標誌。",
+        "CustomLogoUploadHelp": "請上傳高度至少 %1$s 像素的 JPG、PNG 或 GIF 圖片。你的標誌會顯示在淺色和深色背景上（取決於使用者的主題），因此請避免使用過淺或過深的顏色。建議使用透明背景。",
         "DeclineInvite": "拒絕邀請",
         "DeleteAllFailures": "刪除所有失敗紀錄",
         "DevelopmentProcess": "雖然我們的開發過程包含了上千種自動化測試，但 Beta 測試員在實現 Matomo「無 Bug 政策」中扮演了關鍵角色。",
