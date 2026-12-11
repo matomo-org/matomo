@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP ġie pprojbit talli ġġenera wisq azzjonijiet.",
+        "BlockCloudNoteInternetDisabled": "Peress li l-Internet huwa mitfi fil-konfigurazzjoni ta' Matomo tiegħek, din il-funzjonalità mhux se taħdem.",
+        "PluginDescription": "Dan il-plugin joffri diversi għażliet biex jipprevjeni lil min jibgħat spam u lill-bots milli jagħmlu d-data tiegħek inakkurata, biex terġa' tkun tista' toqgħod fuq id-data tiegħek.",
+        "SettingBlockCloudIpRangesHelp": "Imblokka t-talbiet ta' traċċar billi tuża lista miżmuma ta' meded IP magħrufa ta' fornituri Cloud. Dan jipprovdi kopertura addizzjonali għat-traffiku ta' fornituri Cloud li jista' ma jiġix identifikat minn lista ta' ismijiet ta' organizzazzjonijiet GeoIP ikkonfigurati. Il-lista tal-meded IP ta' fornituri Cloud tiġi aġġornata awtomatikament kull 24 siegħa.",
+        "SettingBlockCloudIpRangesTitle": "Imblokka t-talbiet ta' traffiku mill-meded IP ta' fornituri Cloud",
+        "SettingBlockHeadlessDescription": "Dawn huma brawżers mingħajr interfaċċa tal-utent, użati l-aktar għall-awtomazzjoni. Għandu jkun sigur li tixgħel dan jekk għandek biss siti web jew apps regolari. Jista' jimblokka bots u talbiet ta' spam addizzjonali li inkella ma jiġux skoperti.",
+        "SettingBlockHeadlessTitle": "Imblokka l-brawżers headless",
+        "SettingBlockSdksAndLibrariesHelp": "Attiva din l-għażla biss jekk it-traċċar isir bil-JavaScript Tracker jew b'Matomo Tag Manager. Timblokka t-talbiet ta' traċċar mibgħuta minn klijenti HTTP u libreriji ta' traċċar mhux JavaScript, inklużi għodod bħal cURL, Guzzle u Postman.%3$s%1$sNota:%2$s Tattivax din l-għażla jekk tibgħat data tat-traċċar billi tuża l-Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK, jew libreriji oħra ta' traċċar mhux JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Imblokka t-traffiku minn SDKs u libreriji fuq in-naħa tas-server",
+        "SettingCloudBlockingModeHelp": "Agħżel kif Matomo għandu jimmaniġġja t-talbiet ta' traċċar minn fornituri tal-hosting Cloud. Tista' tiddiżattiva kull imblukkar, tapplika l-lista default ta' fornituri ta' Matomo, jew iżżomm il-lista personalizzata tiegħek. Il-lista ta' Matomo tista' tiġi aġġornata maż-żmien hekk kif fornituri jiżdiedu jew jinbidlu.",
+        "SettingCloudBlockingModeOptionCustomList": "Uża lista personalizzata ta' organizzazzjonijiet",
+        "SettingCloudBlockingModeOptionDefaultList": "Uża l-lista default ta' fornituri ta' Matomo (rakkomandat)",
+        "SettingCloudBlockingModeOptionOff": "Timblokkax il-fornituri tal-hosting Cloud",
+        "SettingCloudBlockingModeTitle": "Imblokka t-talbiet ta' traċċar minn fornituri tal-hosting Cloud",
+        "SettingCustomOrganisationBlockListHelp": "Imblokka t-talbiet ta' traċċar meta l-indirizz IP tal-viżitatur jappartjeni għal organizzazzjoni speċifikata, bħal fornitur tal-hosting jew tal-cloud. Daħħal organizzazzjoni waħda għal kull linja. Uża ismijiet speċifiċi biex tevita qbil mhux intenzjonat. Kwalunkwe organizzazzjoni li isimha fih il-valur li ddaħħal tiġi mqabbla. Matomo juża din il-lista minflok il-lista default ta' fornituri tiegħu.",
+        "SettingDefaultOrganisationBlockListHelp": "Din hija l-lista default attwali ta' organizzazzjonijiet miżmuma minn Matomo. Il-lista tista' tiġi aġġornata maż-żmien hekk kif fornituri jiżdiedu jew jinbidlu.",
+        "SettingDefaultOrganisationBlockListTitle": "Lista default ta' organizzazzjonijiet imblukkati",
+        "SettingExcludedCountriesDescription": "Tittraċċax viżitaturi minn dawn il-pajjiżi. Il-viżitaturi barra ż-żona fil-mira tiegħek x'aktarx ikunu bots jew spammers, jew tista' tużah biex tevita l-liġijiet tal-privatezza f'ġurisdizzjonijiet oħra.",
+        "SettingExcludedCountriesTitle": "Eskludi Pajjiżi",
+        "SettingIncludedCountriesDescription": "Dan jeskludi l-pajjiżi l-oħra kollha. L-issettjar \"Eskludi Pajjiżi\" fih aktar informazzjoni.",
+        "SettingIncludedCountriesTitle": "Ittraċċa biss viżitaturi minn dawn il-pajjiżi",
+        "SettingIpAllowListHelp": "Speċifika l-indirizzi IP jew il-meded CIDR li huma permessi jibagħtu talbiet ta' traċċar. Daħħal valur wieħed għal kull linja.",
+        "SettingIpAllowListTitle": "Lista ta' IPs permessi",
+        "SettingIpBlockListHelp": "Speċifika l-indirizzi IP jew il-meded CIDR li għandhom jiġu mblukkati milli jibagħtu talbiet ta' traċċar. Daħħal valur wieħed għal kull linja. Matomo jista' jimblokka IPs addizzjonali awtomatikament li ma jidhrux f'din il-lista, bħall-meded IP ta' fornituri cloud miġbura kuljum meta \"Imblokka t-talbiet ta' traffiku mill-meded IP ta' fornituri Cloud\" ikun attivat, jew IPs ipprojbiti temporanjament talli qabżu l-limitu massimu ta' azzjonijiet.",
+        "SettingIpBlockListTitle": "Lista ta' IPs imblukkati",
+        "SettingMaxActionsCipDescription": "Indirizz IP issettjat bil-parametru tat-traċċar cip jiġi mblukkat biss meta t-token_auth tat-talba jkollu aċċess ta' Superutent.",
+        "SettingMaxActionsDescription": "Valur default ta' \"0\" jirreġistra l-azzjonijiet kollha. Il-biċċa l-kbira tas-siti normalment ma jkollhomx aktar minn 100 sa 300. Jista' jkun sigur li wieħed jassumi li attività oħra hija spam tat-traċċar, bot jew attakk. Matomo jieqaf jirreġistra aktar azzjonijiet u jimblokka l-indirizzi IP tagħhom sa 24 siegħa biex inaqqas it-tagħbija fuq is-server u jippreserva l-preċiżjoni tad-data.",
+        "SettingMaxActionsTitle": "Massimu ta' azzjonijiet li jiġu rreġistrati għal kull żjara",
+        "SettingNotificationEmailDescription": "Dan l-indirizz email jiġi nnotifikat kull meta IP jiġi pprojbit talli kellu wisq azzjonijiet. Fil-futur jistgħu jiżdiedu aktar raġunijiet għan-notifiki.",
+        "SettingNotificationEmailTitle": "Email għan-notifiki",
+        "SettingOrganisationBlockListPlaceholder": "Fornitur tal-Hosting Cloud A%1$sFornitur tal-Hosting Cloud B",
+        "SettingOrganisationBlockListTitle": "Lista ta' organizzazzjonijiet imblukkati",
+        "SettingsIntroduction": "It-traffiku tal-ispam u tal-bots jista' jżid it-talbiet ta' traċċar u jdaħħal data mhux mixtieqa fir-rapporti tiegħek. Ikkonfigura dan l-issettjar biex tnaqqas dan it-traffiku qabel ma jaffettwa l-analitika tiegħek."
+    }
+}
