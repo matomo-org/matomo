@@ -4,13 +4,18 @@ This is the Developer Changelog for Matomo platform developers. All changes in o
 
 The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)** lets you see more details about any Matomo release, such as the list of new guides and FAQs, security fixes, and links to all closed issues.
 
+## Matomo 6.2.0
+
+### Other changes
+* The `GranularPrivacyCompliance` and `HybridTracking` feature flags are now always on, and a `[FeatureFlags]` config value no longer turns them off. `consent_aware_analytics` can be turned on without enabling a feature flag.
+
 ## Matomo 6.1.0
 
 ### Breaking Changes
 * An endpoint entered in the AIProviders settings, for the Custom Provider or for a plugin's provider with an endpoint field, is now requested over the SSRF-safe request path. It is refused when it resolves to a private, loopback, link-local or other reserved address, when the request would go through a configured `[proxy]`, or when the curl extension is not available. To keep using a model server on your own network, such as Ollama on localhost, set its endpoint in the config file instead: `[AIProviders] custom-providerEndpointUrl`. Endpoints set there and the hosted providers are not affected.
 
 ### New features
-* New setting `consent_aware_analytics` (PrivacyManager, off by default), turned on by a superuser on the *Privacy → Compliance* page for the whole instance or for a website. A website measures it when either is on. When it is on and a compliance policy is enforced, a visitor who has given consent is measured without the policy's restrictions on campaign values, the referrer, the User ID, the order ID, the device model, the browser and operating system versions, the IP address and the screen resolution, never beyond what the site's own settings allow. `ConsentAwareAnalytics::isEnabled()` and `ConsentAwareAnalytics::hasRelaxableRestriction()` read it from the tracker cache.
+* New setting `consent_aware_analytics` (PrivacyManager, off by default), turned on by a superuser on the *Privacy → Compliance* page for the whole instance or for a website while the `HybridTracking` feature flag is enabled. A website measures it when either is on. When it is on and a compliance policy is enforced, a visitor who has given consent is measured without the policy's restrictions on campaign values, the referrer, the User ID, the order ID, the device model, the browser and operating system versions, the IP address and the screen resolution, never beyond what the site's own settings allow. `ConsentAwareAnalytics::isEnabled()` and `ConsentAwareAnalytics::hasRelaxableRestriction()` read it from the tracker cache.
 * On a website measuring consent-aware analytics, the *Device Model* and *Screen Resolution* reports, `DevicesDetection.getModel`, `Resolution.getResolution` and the `deviceModel` and `resolution` segments stay available although a policy disables that detection. Both API methods leave out the requested websites where a policy disables that detection and consent-aware analytics is not measured, and the segments are kept only when a single such website is requested. On every website, whether the two reports are listed for a single website now follows what their API answers for it; for several websites or all of them, the listing follows the instance-wide setting.
 * New event `PrivacyManager.consentAwareAnalyticsUpdated`, posted when consent-aware measurement is turned on or off. For a website, `enabled` is the website's own value and `enabledForAllWebsites` says whether it is on for the whole instance.
 * The HTTP Tracking API accepts `consent=1`: the visitor had given consent when the request was sent. Any other value, or no value, means no consent was reported, not a refusal. It is ignored for a site that is not opted in or that forces cookieless tracking.
