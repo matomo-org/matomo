@@ -338,19 +338,22 @@ class ConsentedVisitsTest extends IntegrationTestCase
     }
 
     /**
-     * @dataProvider getSitesAndWhetherTheirVisitsLogCoversAPolicySite
+     * @dataProvider getSitesAndTheConsentedVisitsNoticeTheyShow
      */
     public function testTheConsentedVisitsNoticeAndUnavailableSegmentsFollowEverySiteTheVisitsLogCovers(
         string $site,
-        bool $coversPolicySite
+        string $expectedNotice
     ): void {
         $this->rollUpSite = Fixture::createWebsite('2020-01-01 00:00:00');
         $idSite = ['policy' => $this->policySite, 'other' => $this->otherSite, 'rollUp' => $this->rollUpSite][$site];
 
-        $notice = Piwik::translate('Live_OnlyConsentedVisitsShown');
-
         $widget = $this->dispatchLiveController('widget', ['idSite' => $idSite]);
-        $this->assertSame(1, preg_match('/consented-visits-only="([^"]*)"/', $widget, $matches));
+        $this->assertSame(1, preg_match('/consented-visits-only="([^"]*)"/', $widget, $consentedVisitsOnly));
+        $this->assertSame(1, preg_match('/consented-visits-only-for-some-websites="([^"]*)"/', $widget, $forSomeWebsites));
+        $widgetNotice = 'none';
+        if ($consentedVisitsOnly[1] === 'true') {
+            $widgetNotice = $forSomeWebsites[1] === 'true' ? 'some websites' : 'this website';
+        }
 
         $visitsLog = $this->dispatchLiveController('getVisitorLog', ['idSite' => $idSite]);
         $profile = $this->dispatchLiveController(
@@ -359,21 +362,21 @@ class ConsentedVisitsTest extends IntegrationTestCase
         );
         $segments = $this->getUnavailableSegmentsGlobal($idSite);
 
-        $expected = $coversPolicySite ? 'shown' : 'not shown';
+        $coversPolicySite = $expectedNotice !== 'none';
         $this->assertSame(
             [
                 'limited sites' => $coversPolicySite ? [$this->policySite] : [],
-                'widget notice' => $expected,
-                'visits log notice' => $expected,
-                'visitor profile notice' => $expected,
-                'userId segment unavailable' => $expected,
+                'widget notice' => $expectedNotice,
+                'visits log notice' => $expectedNotice,
+                'visitor profile notice' => $expectedNotice,
+                'userId segment unavailable' => $coversPolicySite,
             ],
             [
                 'limited sites' => Live::getIdSitesLimitedToConsentedVisits($idSite),
-                'widget notice' => $matches[1] === 'true' ? 'shown' : 'not shown',
-                'visits log notice' => str_contains($visitsLog, $notice) ? 'shown' : 'not shown',
-                'visitor profile notice' => str_contains($profile, $notice) ? 'shown' : 'not shown',
-                'userId segment unavailable' => in_array('userId', $segments, true) ? 'shown' : 'not shown',
+                'widget notice' => $widgetNotice,
+                'visits log notice' => $this->getConsentedVisitsNoticeShown($visitsLog),
+                'visitor profile notice' => $this->getConsentedVisitsNoticeShown($profile),
+                'userId segment unavailable' => in_array('userId', $segments, true),
             ]
         );
 
@@ -385,11 +388,23 @@ class ConsentedVisitsTest extends IntegrationTestCase
         }
     }
 
-    public function getSitesAndWhetherTheirVisitsLogCoversAPolicySite(): iterable
+    public function getSitesAndTheConsentedVisitsNoticeTheyShow(): iterable
     {
-        yield 'the policy site' => ['policy', true];
-        yield 'a site without policy' => ['other', false];
-        yield 'a site whose visits log covers the policy site' => ['rollUp', true];
+        yield 'the policy site' => ['policy', 'this website'];
+        yield 'a site without policy' => ['other', 'none'];
+        yield 'a site whose visits log covers the policy site' => ['rollUp', 'some websites'];
+    }
+
+    private function getConsentedVisitsNoticeShown(string $html): string
+    {
+        $notices = [];
+        foreach (['this website' => 'Live_OnlyConsentedVisitsShown', 'some websites' => 'Live_OnlyConsentedVisitsShownForSomeWebsites'] as $notice => $key) {
+            if (str_contains($html, 'severity="info">' . Piwik::translate($key) . '</div>')) {
+                $notices[] = $notice;
+            }
+        }
+
+        return implode(' and ', $notices) ?: 'none';
     }
 
     /**

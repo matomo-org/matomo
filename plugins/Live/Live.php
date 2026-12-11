@@ -255,6 +255,25 @@ class Live extends \Piwik\Plugin
     }
 
     /**
+     * Returns the translation key of the notice telling that the visits log of the given site only lists the visits
+     * of visitors who gave consent on the site itself, or on some of the other sites it covers (see
+     * {@link getIdSitesLimitedToConsentedVisits()}), or null if it lists every visit.
+     */
+    public static function getConsentedVisitsNoticeTranslationKey(int $idSite): ?string
+    {
+        $limitedIdSites = self::getIdSitesLimitedToConsentedVisits($idSite);
+        if (empty($limitedIdSites)) {
+            return null;
+        }
+
+        if (in_array($idSite, $limitedIdSites, true)) {
+            return 'Live_OnlyConsentedVisitsShown';
+        }
+
+        return 'Live_OnlyConsentedVisitsShownForSomeWebsites';
+    }
+
+    /**
      * Returns whether the visits log of the given site is shown with only the visits of visitors who gave consent:
      * it is limited to them (see {@link isVisitorLogLimitedToConsentedVisits()}) and the site measures consent-aware
      * analytics. Without consent-aware analytics no visit holds consent, so the visits log stays hidden, as the
@@ -403,6 +422,7 @@ class Live extends \Piwik\Plugin
         $translationKeys[] = "Live_ClickToViewAllActions";
         $translationKeys[] = "Live_NoMoreVisits";
         $translationKeys[] = 'Live_OnlyConsentedVisitsShown';
+        $translationKeys[] = 'Live_OnlyConsentedVisitsShownForSomeWebsites';
         $translationKeys[] = "Live_ShowMap";
         $translationKeys[] = "Live_HideMap";
         $translationKeys[] = "Live_PageRefreshed";

@@ -8,7 +8,12 @@
 <template>
   <div>
     <Alert v-if="consentedVisitsOnly" severity="info">
-      {{ translate('Live_OnlyConsentedVisitsShown') }}
+      <template v-if="consentedVisitsOnlyForSomeWebsites">
+        {{ translate('Live_OnlyConsentedVisitsShownForSomeWebsites') }}
+      </template>
+      <template v-else>
+        {{ translate('Live_OnlyConsentedVisitsShown') }}
+      </template>
     </Alert>
     <div v-if="isInitialLoading" class="live-widget-loading">
       <MatomoLoader />
@@ -77,6 +82,7 @@ export default defineComponent({
     disableLink: Boolean,
     aggregatedOnly: Boolean,
     consentedVisitsOnly: Boolean,
+    consentedVisitsOnlyForSomeWebsites: Boolean,
   },
   components: {
     Alert,

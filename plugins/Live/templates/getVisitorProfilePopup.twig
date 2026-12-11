@@ -7,7 +7,11 @@
          data-prev-visitor="{{ visitorData.previousVisitorId }}"
          tabindex="0">
         {% if consentedVisitsOnly|default(false) %}
-            <div vue-entry="CoreHome.Alert" severity="info">{{ 'Live_OnlyConsentedVisitsShown'|translate }}</div>
+            {% if consentedVisitsOnlyForSomeWebsites|default(false) %}
+                <div vue-entry="CoreHome.Alert" severity="info">{{ 'Live_OnlyConsentedVisitsShownForSomeWebsites'|translate }}</div>
+            {% else %}
+                <div vue-entry="CoreHome.Alert" severity="info">{{ 'Live_OnlyConsentedVisitsShown'|translate }}</div>
+            {% endif %}
         {% endif %}
         <div class="visitor-profile-options">
             <a href class="visitor-profile-close" title="{{ 'General_Close'|translate }} "></a>

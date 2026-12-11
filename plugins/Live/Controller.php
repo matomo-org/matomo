@@ -46,7 +46,9 @@ class Controller extends \Piwik\Plugin\Controller
         $view = new View('@Live/index');
         $view->idSite = $this->idSite;
         $view->aggregatedOnly = $aggregatedOnly;
-        $view->consentedVisitsOnly = !$aggregatedOnly && !empty(Live::getIdSitesLimitedToConsentedVisits((int) $this->idSite));
+        $consentedVisitsNotice = $aggregatedOnly ? null : Live::getConsentedVisitsNoticeTranslationKey((int) $this->idSite);
+        $view->consentedVisitsOnly = $consentedVisitsNotice !== null;
+        $view->consentedVisitsOnlyForSomeWebsites = $consentedVisitsNotice === 'Live_OnlyConsentedVisitsShownForSomeWebsites';
         $view->isWidgetized = \Piwik\Request::fromRequest()->getIntegerParameter('widget', 0);
         $view->liveRefreshAfterMs = GeneralConfig::getIntegerConfigValue('live_widget_refresh_after_seconds', 0, $this->idSite) * 1000;
         return $this->render($view);
@@ -217,8 +219,11 @@ class Controller extends \Piwik\Plugin\Controller
         $view->goals = Request::processRequest('Goals.getGoals', ['idSite' => $this->idSite, 'filter_limit' => '-1'], $default = []);
         $view->visitorData = $visitorData;
         $view->exportLink = $this->getVisitorProfileExportLink();
-        $view->consentedVisitsOnly = !Live::isVisitorProfileEnabled($this->idSite)
-            || !empty(Live::getIdSitesLimitedToConsentedVisits((int) $this->idSite));
+        $consentedVisitsNotice = Live::isVisitorProfileEnabled($this->idSite)
+            ? Live::getConsentedVisitsNoticeTranslationKey((int) $this->idSite)
+            : 'Live_OnlyConsentedVisitsShown';
+        $view->consentedVisitsOnly = $consentedVisitsNotice !== null;
+        $view->consentedVisitsOnlyForSomeWebsites = $consentedVisitsNotice === 'Live_OnlyConsentedVisitsShownForSomeWebsites';
 
         $this->setWidgetizedVisitorProfileUrl($view);
 
