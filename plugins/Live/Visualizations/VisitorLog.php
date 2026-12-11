@@ -163,7 +163,7 @@ class VisitorLog extends Visualization
         $this->assignTemplateVar('actionsToDisplayCollapsed', StaticContainer::get('Live.pageViewActionsToDisplayCollapsed'));
 
         $idSite = (int) Common::getRequestVar('idSite', 0, 'int');
-        if ($idSite > 0 && Live::isVisitorLogLimitedToConsentedVisits($idSite)) {
+        if ($idSite > 0 && !empty(Live::getIdSitesLimitedToConsentedVisits($idSite))) {
             // a header message, as it is shown even when the visits log has no visit to list, after any message
             // already set for this visits log
             $this->config->show_header_message = $this->config->show_header_message

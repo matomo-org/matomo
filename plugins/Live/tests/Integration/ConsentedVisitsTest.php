@@ -16,6 +16,9 @@ use Piwik\Common;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
+use Piwik\DI;
+use Piwik\FrontController;
+use Piwik\Piwik;
 use Piwik\Plugins\Live\API;
 use Piwik\Plugins\Live\Live;
 use Piwik\Plugins\CoreHome\Columns\Consent;
@@ -56,6 +59,12 @@ class ConsentedVisitsTest extends IntegrationTestCase
      * Site without any policy.
      */
     private int $otherSite;
+
+    /**
+     * Site whose Live queries cover the other site and the policy site, as the queries of a Roll-Up cover its child
+     * sites. Created by the tests that need it.
+     */
+    private int $rollUpSite = 0;
 
     /**
      * Visit ids keyed by "<site>:<user>:<consent>".
@@ -326,6 +335,82 @@ class ConsentedVisitsTest extends IntegrationTestCase
 
         // and the enabled global agrees with the API
         $this->assertFalse(API::getInstance()->isVisitorProfileEnabled($this->policySite));
+    }
+
+    /**
+     * @dataProvider getSitesAndWhetherTheirVisitsLogCoversAPolicySite
+     */
+    public function testTheConsentedVisitsNoticeAndUnavailableSegmentsFollowEverySiteTheVisitsLogCovers(
+        string $site,
+        bool $coversPolicySite
+    ): void {
+        $this->rollUpSite = Fixture::createWebsite('2020-01-01 00:00:00');
+        $idSite = ['policy' => $this->policySite, 'other' => $this->otherSite, 'rollUp' => $this->rollUpSite][$site];
+
+        $notice = Piwik::translate('Live_OnlyConsentedVisitsShown');
+
+        $widget = $this->dispatchLiveController('widget', ['idSite' => $idSite]);
+        $this->assertSame(1, preg_match('/consented-visits-only="([^"]*)"/', $widget, $matches));
+
+        $visitsLog = $this->dispatchLiveController('getVisitorLog', ['idSite' => $idSite]);
+        $profile = $this->dispatchLiveController(
+            'getVisitorProfilePopup',
+            ['idSite' => $idSite, 'visitorId' => $this->getVisitorId('alice')]
+        );
+        $segments = $this->getUnavailableSegmentsGlobal($idSite);
+
+        $expected = $coversPolicySite ? 'shown' : 'not shown';
+        $this->assertSame(
+            [
+                'limited sites' => $coversPolicySite ? [$this->policySite] : [],
+                'widget notice' => $expected,
+                'visits log notice' => $expected,
+                'visitor profile notice' => $expected,
+                'userId segment unavailable' => $expected,
+            ],
+            [
+                'limited sites' => Live::getIdSitesLimitedToConsentedVisits($idSite),
+                'widget notice' => $matches[1] === 'true' ? 'shown' : 'not shown',
+                'visits log notice' => str_contains($visitsLog, $notice) ? 'shown' : 'not shown',
+                'visitor profile notice' => str_contains($profile, $notice) ? 'shown' : 'not shown',
+                'userId segment unavailable' => in_array('userId', $segments, true) ? 'shown' : 'not shown',
+            ]
+        );
+
+        if ($coversPolicySite) {
+            // plus the segments the policy removes by limiting segments
+            $this->assertContains('visitIp', $segments);
+        } else {
+            $this->assertSame([], $segments);
+        }
+    }
+
+    public function getSitesAndWhetherTheirVisitsLogCoversAPolicySite(): iterable
+    {
+        yield 'the policy site' => ['policy', true];
+        yield 'a site without policy' => ['other', false];
+        yield 'a site whose visits log covers the policy site' => ['rollUp', true];
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    private function dispatchLiveController(string $action, array $parameters): string
+    {
+        $get = $_GET;
+        $_GET = array_merge(['module' => 'Live', 'action' => $action, 'period' => 'day', 'date' => '2024-03-01'], $parameters);
+
+        $outputBufferLevel = ob_get_level();
+        try {
+            $html = FrontController::getInstance()->fetchDispatch('Live', $action);
+        } finally {
+            while (ob_get_level() > $outputBufferLevel) {
+                ob_end_clean();
+            }
+            $_GET = $get;
+        }
+
+        return html_entity_decode((string) $html, ENT_QUOTES);
     }
 
     /**
@@ -661,6 +746,13 @@ class ConsentedVisitsTest extends IntegrationTestCase
     {
         return [
             'Piwik\Access' => new FakeAccess(),
+            'observers.global' => DI::add([
+                ['Live.API.getIdSitesString', DI::value(function (&$idSites) {
+                    if ($this->rollUpSite > 0 && $idSites === [$this->rollUpSite]) {
+                        $idSites = [$this->otherSite, $this->policySite];
+                    }
+                })],
+            ]),
         ];
     }
 }

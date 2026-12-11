@@ -548,11 +548,13 @@ class Model
     }
 
     /**
-     * @param $idSite
-     * @param string $table
-     * @return array
+     * Returns the websites whose visits are queried for the given website(s): those websites, or the websites the
+     * `Live.API.getIdSitesString` event replaces them with, for example the child websites of a Roll-Up.
+     *
+     * @param int|string|array<int|string> $idSite
+     * @return array<int|string>
      */
-    private function getIdSitesWhereClause($idSite, $table = 'log_visit')
+    public function getQueriedIdSites($idSite): array
     {
         if (is_array($idSite)) {
             $idSites = $idSite;
@@ -561,6 +563,18 @@ class Model
         }
 
         Piwik::postEvent('Live.API.getIdSitesString', array(&$idSites));
+
+        return $idSites;
+    }
+
+    /**
+     * @param $idSite
+     * @param string $table
+     * @return array
+     */
+    private function getIdSitesWhereClause($idSite, $table = 'log_visit')
+    {
+        $idSites = $this->getQueriedIdSites($idSite);
 
         $idSitesBind = Common::getSqlStringFieldsArray($idSites);
         $whereClause = $table . ".idsite in ($idSitesBind) ";
