@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Anda dapat menentukan domain atau subdomain seperti http://contoh.com atau http://statistik.contoh.com atau untuk mengizinkan permintaan lintas domain untuk semua domain, cukup tambahkan *",
         "CustomLogoFeedbackInfo": "Jika Anda menyesuaikan logo Matomo, Anda mungkin juga tertarik untuk menyembunyikan tautan %1$s di menu atas. Untuk melakukannya, Anda mematikan pengaya Umpan Balik di halaman %2$s Pengelolaan Pengaya%3$s.",
         "CustomLogoHelpText": "Anda dapat Anda dapat menyesuaikan logo Matomo yang akan ditampilkan dalam antarmuka pengguna dan laporan surel.",
+        "CustomLogoUploadHelp": "Harap mengunggah gambar JPG, PNG, atau GIF dengan tinggi minimal %1$s piksel. Logo Anda ditampilkan pada latar belakang terang maupun gelap (tergantung tema pengguna), jadi hindari warna yang sangat terang atau sangat gelap. Latar belakang transparan direkomendasikan.",
         "DeclineInvite": "Tolak Undangan",
         "DeleteAllFailures": "Hapus semua kegagalan",
         "DevelopmentProcess": "Proses pengembangan kami mencakup ribuan pengujian otomatis. Penguji Beta memainkan peran kunci dalam mencapai \"Kebijakan tanpa kesalahan\" di Matomo.",
