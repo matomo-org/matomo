@@ -17,7 +17,7 @@ use Piwik\Updater;
 use Piwik\Updater\Migration;
 use Piwik\Updater\Migration\Factory as MigrationFactory;
 use Piwik\Updates;
-use Piwik\ViewDataTable\Manager as ViewDataTableManager;
+use Piwik\Plugin\Manager as PluginManager;
 
 /**
  * Moves the saved report view settings of each user to option names that start with a hash of the login.
@@ -25,6 +25,7 @@ use Piwik\ViewDataTable\Manager as ViewDataTableManager;
 class Updates_6_2_0_b1 extends Updates
 {
     private const PREVIOUS_OPTION_NAME_PREFIX = 'viewDataTableParameters_';
+    private const NEW_OPTION_NAME_PREFIX = 'viewDataTableUserParameters_';
     private const NAMES_PER_QUERY = 500;
     private const MAX_OPTION_NAME_LENGTH = 191;
 
@@ -54,7 +55,7 @@ class Updates_6_2_0_b1 extends Updates
         $migrations = [];
         foreach ($this->groupOptionNamesByLogin($optionNames) as $login => $namesOfLogin) {
             $previousPrefix = self::PREVIOUS_OPTION_NAME_PREFIX . $login . '_';
-            $newPrefix = ViewDataTableManager::getUserOptionNamePrefix((string) $login);
+            $newPrefix = self::NEW_OPTION_NAME_PREFIX . md5((string) $login) . '_';
 
             // a name that gets too long is cut like Option::set() does, which can only be done one name at a time
             $namesToCut = array_filter($namesOfLogin, function ($name) use ($previousPrefix, $newPrefix) {
@@ -105,32 +106,22 @@ class Updates_6_2_0_b1 extends Updates
     {
         $logins = array_flip(array_column(Db::fetchAll('SELECT login FROM `' . Common::prefixTable('user') . '`'), 'login'));
         $logins['anonymous'] = true;
+        $plugins = array_flip(PluginManager::getAllPluginsNames());
 
         $namesByLogin = [];
         foreach ($optionNames as $optionName) {
             $remainder = substr($optionName, strlen(self::PREVIOUS_OPTION_NAME_PREFIX));
 
+            // the login is followed by the report, which starts with "<Module>."
             $matchingLogins = [];
             $offset = 0;
             while (($position = strpos($remainder, '_', $offset)) !== false) {
                 $candidate = substr($remainder, 0, $position);
-                if (isset($logins[$candidate])) {
+                $module = strstr(substr($remainder, $position + 1), '.', true);
+                if (isset($logins[$candidate]) && $module !== false && isset($plugins[$module])) {
                     $matchingLogins[] = $candidate;
                 }
                 $offset = $position + 1;
-            }
-
-            if (count($matchingLogins) > 1) {
-                // the name continues with the report, which starts with "<Module>.", so keep the logins followed by that
-                $matchingLogins = array_values(array_filter(
-                    $matchingLogins,
-                    function ($login) use ($remainder) {
-                        $report = substr($remainder, strlen((string) $login) + 1);
-                        $dot = strpos($report, '.');
-
-                        return $dot !== false && strpos(substr($report, 0, $dot), '_') === false;
-                    }
-                ));
             }
 
             if (count($matchingLogins) === 1) {
