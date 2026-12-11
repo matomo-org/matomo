@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "http://example.com 또는 http://stats.example.com과 같은 도메인이나 하위 도메인을 정의할 수 있습니다. 모든 도메인의 교차 도메인 요청을 허용하려면 *를 추가하세요.",
         "CustomLogoFeedbackInfo": "Matomo 로고를 변경하거나 상단 메뉴의 %1$s 링크도 숨길 수 있습니다. %2$s 플러그인 관리 %3$s 페이지에서 피드백 플러그인을 비활성화세요.",
         "CustomLogoHelpText": "Matomo 로고를 사용자정의하여 사용자 인터페이스 화면과 이메일 보고서를 볼 수 있습니다.",
+        "CustomLogoUploadHelp": "높이가 최소 %1$s픽셀인 JPG, PNG 또는 GIF 이미지를 업로드하세요. 로고는 사용자 테마에 따라 밝은 배경과 어두운 배경 모두에 표시되므로 너무 밝거나 너무 어두운 색상은 피하세요. 투명 배경을 권장합니다.",
         "DeclineInvite": "초대 거절",
         "DeleteAllFailures": "모든 실패 삭제",
         "DevelopmentProcess": "개발 과정에 수천 개의 자동화된 테스트가 포함되어 있지만, Matomo의 \"버그 없는 소프트웨어 정책\"을 실현하는 데 베타 테스터가 핵심적인 역할을 합니다.",
