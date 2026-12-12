@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Is féidir leat fearainn nó subdomains cosúil le http://example.com nó http://stats.example.com a shainiú. Nó chun iarratais tras-fearainn a cheadú do gach fearann cuir *",
         "CustomLogoFeedbackInfo": "Má shaincheapann tú lógó Matomo, b'fhéidir go mbeadh suim agat an nasc %1$s a cheilt sa roghchlár barr. Chun é sin a dhéanamh, is féidir leat an breiseán Aiseolais a dhíchumasú sa leathanach %2$sManage Plugins%3$s.",
         "CustomLogoHelpText": "Is féidir leat an lógó Matomo a shaincheapadh a thaispeánfar sa chomhéadan úsáideora agus sna tuarascálacha ríomhphoist.",
+        "CustomLogoUploadHelp": "Uaslódáil íomhá JPG, PNG nó GIF le híosairde %1$s picteilín. Taispeántar do lógó ar chúlraí geala agus dorcha araon (ag brath ar théama an úsáideora), mar sin seachain dathanna an-gheala nó an-dorcha. Moltar cúlra trédhearcach.",
         "DeclineInvite": "Diúltaigh Cuireadh",
         "DeleteAllFailures": "Scrios gach teip",
         "DevelopmentProcess": "Cé go n-áirítear ár bpróiseas forbartha na mílte tástálacha uathoibrithe, tá ról lárnach ag Beta Testers maidir leis an \"Polasaí Gan fhabht\" a bhaint amach i Matomo.",

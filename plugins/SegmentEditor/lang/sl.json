@@ -1,6 +1,36 @@
 {
     "SegmentEditor": {
+        "AddANDorORCondition": "Dodaj pogoj %s",
+        "AddNewSegment": "Ustvari nov segment",
+        "AreYouSureDeleteSegment": "Ali res želite izbrisati segment \"%s\"?",
+        "AutoArchivePreProcessed": "segmentirana poročila se obdelajo vnaprej (hitreje, zahteva cron)",
+        "AutoArchiveRealTime": "segmentirana poročila se obdelujejo v realnem času",
+        "ChangingSegmentDefinitionConfirmationNotProcessedOnRequest": "Spremenili boste opredelitev segmenta. Analitična poročila za novi segment ne bodo na voljo do ponovne obdelave poročil. Podatki poročil za ta segment se lahko prikažejo šele čez nekaj ur. Ali želite vseeno nadaljevati?",
+        "ChangingSegmentDefinitionConfirmationProcessedOnRequest": "Spremenili boste opredelitev segmenta. Analitična poročila za novi segment bodo znova obdelana na zahtevo, ko jih naslednjič zahtevate. Prikaz poročil lahko traja nekaj minut. Ali želite vseeno nadaljevati?",
+        "ChooseASegment": "Izberite segment",
+        "CurrentlySelectedSegment": "Trenutno izbrani segment: %s",
+        "DataAvailableAtLaterDate": "Vaša segmentirana analitična poročila bodo na voljo pozneje. Opravičujemo se za nevšečnosti.",
         "DefaultAllVisits": "Vsi obiski",
-        "Test": "Test"
+        "DragDropCondition": "Povleci &amp; spusti pogoj",
+        "HideMessageInFuture": "V prihodnje skrij to sporočilo",
+        "LoadingSegmentedDataMayTakeSomeTime": "Obdelava segmentiranih podatkov obiskovalcev lahko traja nekaj minut…",
+        "OperatorAND": "IN",
+        "OperatorOR": "ALI",
+        "PluginDescription": "Segment je nabor meril za izbiro samo dela celotnega nabora obiskov. S segmenti lahko v poročila vključite poljuben kontekst.",
+        "SaveAndApply": "Shrani &amp; uporabi",
+        "SegmentDisplayedAllWebsites": "vsa spletna mesta",
+        "SegmentDisplayedThisWebsiteOnly": "to spletno mesto",
+        "SegmentIsDisplayedForWebsite": "in se obdeluje za",
+        "SegmentNotApplied": "Segment '%s' ni uporabljen",
+        "SegmentNotAppliedMessage": "Zahtevate podatke za segment po meri '%s'. Trenutne nastavitve te namestitve Matomo zaradi zmogljivosti preprečujejo obdelavo poročil v realnem času.",
+        "SelectSegmentOfVisits": "Izberite segment obiskov:",
+        "SharedWithYou": "Deljeno z vami",
+        "Test": "Test",
+        "ThisSegmentIsVisibleTo": "Ta segment je viden:",
+        "VisibleToAllUsers": "vsem uporabniškim računom",
+        "VisibleToMe": "meni",
+        "VisibleToSuperUser": "Vidno vam je, ker imate pravice superuporabnika",
+        "YouMayChangeSetting": "Spremenite lahko tudi nastavitev v konfiguracijski datoteki (%1$s) ali uredite ta segment in izberete '%2$s'.",
+        "YouMustBeLoggedInToCreateSegments": "Za ustvarjanje in urejanje segmentov obiskovalcev po meri morate biti prijavljeni."
     }
 }

@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Atvērt jaunā logā"
+        "DirectLink": "› Tiešā saite",
+        "DisplayDashboardInIframe": "Varat arī attēlot visu Matomo informācijas paneli savā lietotnē vai vietnē IFRAME ietvarā (%1$sskatīt piemēru%2$s). Parametram date var iestatīt konkrētu kalendāra datumu, \"today\" vai \"yesterday\". Parametram period var iestatīt \"day\", \"week\", \"month\" vai \"year\". Parametram language var iestatīt tulkojuma valodas kodu, piemēram, language=fr. Piemēram, ja idSite=1 un date=yesterday, varat rakstīt:",
+        "DisplayDashboardInIframeAllSites": "Varat arī ievietot visu vietņu informācijas paneli IFRAME ietvarā kā logrīku (%1$sskatīt piemēru%2$s)",
+        "EmbedIframe": "&rsaquo; Iegult iframe",
+        "ErrorTokenAuthFailed": "Šī logrīka URL neizdevās autentificēt ar norādīto <code>token_auth</code>. Logrīku URL darbojas tikai ar žetoniem, kas izveidoti, noņemot atzīmi no 'Atļaut tikai drošus pieprasījumus'. Izveidojiet URL izmantojamu žetonu savā %1$sdrošības lapā%2$s vai piešķiriet %3$sskatīšanas piekļuvi anonīmajam lietotājam%4$s, lai iegultu šo logrīku bez žetona.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Šī logrīka URL neizdevās autentificēt, jo uz URL balstīts <code>token_auth</code>",
+        "Intro": "Ar Matomo varat ar vienu klikšķi %1$seksportēt savus tīmekļa analītikas ziņojumus%2$s uz savu emuāru, vietni vai iekštīkla informācijas paneli…",
+        "OpenInNewWindow": "Atvērt jaunā logā",
+        "PluginDescription": "Attēlojiet jebkuru Matomo ziņojumu savā vietnē vai lietotnē ar vienkāršu \"embed\" HTML tagu.",
+        "Reports": "Ziņojumi logrīkos",
+        "SelectAReport": "Atlasiet ziņojumu un savā lapā kopējiet un ielīmējiet zem logrīka redzamo iegulšanas kodu:",
+        "TooHighAccessLevel": "Šim lietotājam ir galvenā lietotāja piekļuve. Logrīku iegulšana ar galvenā lietotāja žetona autentifikāciju nav atļauta. %1$sPapildinformāciju skatiet BUJ.%2$s",
+        "TopLinkTooltip": "Eksportējiet Matomo ziņojumus kā logrīkus un ieguliet informācijas paneli savā lietotnē kā iframe.",
+        "UrlTokensDisabledByPolicy": "Uz URL balstīts <code>token_auth</code>only_allow_secure_auth_tokens). Logrīku URL nevar autentificēt ar žetona parametru. Lai publicētu šos logrīkus ar paroli aizsargātā lapā, piešķiriet %1$sskatīšanas piekļuvi anonīmajam lietotājam%2$s vai iegūstiet logrīkus caur servera puses starpniekserveri, kas žetonu sūta ar POST.",
+        "ViewAccessRequired": "Šim lietotājam ir vismaz dažas rakstīšanas tiesības. Var izmantot tikai tādu lietotāju žetonus, kuriem ir tikai skatīšanas tiesības. Papildinformāciju skatiet %1$s.",
+        "ViewableAnonymously": "Ja vēlaties, lai logrīkus varētu skatīt ikviens, vispirms %1$slietotāju pārvaldības sadaļā%2$s anonīmajam lietotājam jāpiešķir 'skatīšanas' tiesības. <br>Ja publicējat logrīkus ar paroli aizsargātā vai privātā lapā, jums ne vienmēr jāatļauj 'anonymous' skatīt ziņojumus. Šādā gadījumā logrīka URL varat pievienot slepeno parametru <code>token_auth</code>. Autentifikācijas žetonus varat pārvaldīt savā %3$sdrošības lapā%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Kā URL parametru var izmantot tikai žetonus, kas izveidoti, noņemot atzīmi no 'Atļaut tikai drošus pieprasījumus'. Žetoni, kas atļauj tikai drošus pieprasījumus, jānosūta ar POST, un tie neautentificēs logrīka URL."
     }
 }

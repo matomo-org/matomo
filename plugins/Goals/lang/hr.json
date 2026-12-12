@@ -64,7 +64,7 @@
         "DefaultGoalConvertedOncePerVisit": "(zadano) Cilj se može ostvariti samo jednom po posjeti",
         "DefaultRevenueHelp": "Na primjer, slanje obrasca za kontakt može u prosjeku vrijediti 10 $. Matomo će vam pomoći razumjeti uspješnost segmenata posjetitelja.",
         "DefaultRevenueLabel": "Zadani prihod cilja",
-        "DeleteGoalConfirm": "Zaista želite izbrisati cilj %s?",
+        "DeleteGoalConfirm": "Jeste li sigurni da želite izbrisati cilj %s?",
         "Details": "Detalji cilja",
         "DocumentationRevenueGeneratedByProductSales": "Prodaja proizvoda. Ne uključuje porez, dostavu i popust",
         "Download": "Preuzmi datoteku",

@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "App Mobbli",
+        "MobileAppDescription": "App mobbli nattiva għal iOS, Android jew kwalunkwe sistema operattiva mobbli oħra.",
+        "MobileAppLongDescription": "Ittraċċa l-attività tal-utenti fi ħdan applikazzjonijiet nattivi ta' iOS u Android. Id-data miġbura tista' tinkludi vedute tal-iskrin, avvenimenti fl-app, dettalji tal-apparat u sessjonijiet tal-utenti. Din l-entità li titkejjel hija mfassla għal apps li jużaw l-SDKs mobbli ta' Matomo.",
+        "MobileApps": "Apps Mobbli"
+    }
+}

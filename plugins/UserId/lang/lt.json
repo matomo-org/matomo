@@ -1,5 +1,18 @@
 {
     "UserId": {
-        "UserReportTitle": "Naudotojai"
+        "PluginDescription": "Rodo naudotojų ataskaitas",
+        "ThereIsNoDataForThisReportHelp": "%1$sPerskaitykite naudotojo vadovą ir sužinokite, kaip sugeneruoti duomenis šiai ataskaitai.%2$s",
+        "UserId": "Naudotojo ID",
+        "UserIdDisabledSettingImpact": "Naudotojo ID reikšmės nerenkamos. Naudotojo ID pagrįstos ataskaitos, segmentai ir analizė tarp apsilankymų nepasiekiami.",
+        "UserIdDisabledSettingImpactConsentAware": "Lankytojų, kurie nedavė sutikimo, naudotojo ID reikšmės nerenkamos, o naudotojo ID pagrįstos ataskaitos, segmentai ir analizė tarp apsilankymų jiems nepasiekiami.",
+        "UserIdDisabledSettingRequirementNote": "Sekant turi būti išjungtas naudotojo ID rinkimas.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Sekant turi būti išjungtas sutikimo nedavusių lankytojų naudotojo ID rinkimas.",
+        "UserIdDisabledSettingTitle": "Naudotojo ID sekimas išjungtas",
+        "UserIdDisabledSettingWhatItDoes": "Naudotojo ID sekimas išjungtas. Sekimo sprendimai neturi siųsti naudotojų ID naudodami setUserId ar lygiaverčius metodus.<br><br>Taip neleidžiama tiesiogiai identifikuoti lankytojų ir jų susieti tarp apsilankymų ar įrenginių.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Naudotojo ID sekimas išjungtas lankytojams, kurie nedavė sutikimo. Sekimo sprendimai neturi siųsti šių lankytojų naudotojų ID naudodami setUserId ar lygiaverčius metodus.<br><br>Taip neleidžiama tiesiogiai identifikuoti šių lankytojų ir jų susieti tarp apsilankymų ar įrenginių. Lankytojui davus sutikimą, jo naudotojo ID renkamas toks, koks buvo išsiųstas.",
+        "UserIdSegmentHelp": "bet kuri netuščia unikali eilutė, identifikuojanti naudotoją (pavyzdžiui, el. pašto adresas arba naudotojo vardas).",
+        "UserReportDocumentation": "Rodo kiekvieno atskiro naudotojo ID apsilankymus ir kitus bendruosius rodiklius.",
+        "UserReportTitle": "Naudotojai",
+        "VisitorsUserSubcategoryHelp": "Naudotojo ID ataskaitoje rodomi apsilankymai, susieti su visais užsiregistravusiais ir prisijungusiais naudotojais. Supraskite, kaip svetaine naudojasi konkretūs naudotojai, ir sužinokite, kurie iš jų aktyviausi, o kurie – mažiausiai aktyvūs."
     }
 }

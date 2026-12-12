@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "Ieskati rāda tikai atlasīto segmentu. Salīdzināmie segmenti tiek ignorēti.",
+        "ControlComparedToDescription": "Izaugsme salīdzinājumā ar",
+        "ControlFilterByDescription": "Rādīt visus, tikai mainījušos, tikai jaunos vai tikai pazudušos ierakstus",
+        "DatePeriodCombinationNotSupported": "Šai datuma un perioda kombinācijai nevar ģenerēt ieskatus.",
+        "DayComparedToPreviousDay": "iepriekšējo dienu",
+        "DayComparedToPreviousWeek": "to pašu dienu iepriekšējā nedēļā",
+        "DayComparedToPreviousYear": "to pašu dienu iepriekšējā gadā",
+        "Filter": "Filtrs",
+        "FilterIncreaserAndDecreaser": "Pieaugošie un dilstošie",
+        "FilterOnlyDecreaser": "Tikai dilstošie",
+        "FilterOnlyDisappeared": "Tikai pazudušie",
+        "FilterOnlyIncreaser": "Tikai pieaugošie",
+        "FilterOnlyMovers": "Tikai mainījušies",
+        "FilterOnlyNew": "Tikai jaunie",
+        "IgnoredChanges": "Izmaiņas, kas skar mazāk nekā %s apmeklējumus, tika ignorētas.",
+        "MonthComparedToPreviousMonth": "iepriekšējo mēnesi",
+        "MonthComparedToPreviousYear": "to pašu mēnesi iepriekšējā gadā",
+        "MoversAndShakersWidgetTitle": "Būtiskākās izmaiņas",
+        "NoResultMatchesCriteria": "Neviena rinda neatbilst kritērijiem",
+        "OverviewWidgetTitle": "Ieskatu pārskats",
+        "PluginDescription": "Sniedz ieskatus par jūsu apmeklējumiem. Ieskati ir pieejami kā informācijas paneļa logrīki un jauna ikona pārskatos, kas ļauj redzēt svarīgākās tendences datos.",
+        "SelectedComparisonIgnored": "Ieskati nevar izmantot datuma atlasītājā izvēlēto salīdzinājumu, tāpēc salīdzināšanai izmanto %s.",
+        "TitleConsideredInsightsChanges": "Rindu vērtības palielinājās vai samazinājās vismaz par %1$s apmeklējumiem (%2$s%% no %3$s apmeklējumiem kopā).",
+        "TitleConsideredInsightsGrowth": "Šo rindu pieaugums ir vismaz %1$s%% salīdzinājumā ar %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Ieraksti uzskatīti par mainījušiem tikai tad, ja to apmeklējumi pieauga par vairāk nekā %1$s%% vai samazinājās par mazāk nekā %2$s%%; jaunie ieraksti — tikai tad, ja tie pieauga par vairāk nekā %3$s%% apmeklējumu (%4$s), un pazudušās rindas — ja tās samazinājās par mazāk nekā %5$s%% apmeklējumu (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s mainījās no %2$s uz %3$s salīdzinājumā ar %4$s. Tāpēc katrai rindai sagaidāmas %5$s%% izmaiņas.",
+        "TitleRowChangeDetails": "“%1$s” mainījās no %2$s (%3$s) uz %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "“%1$s” samazinājās par %2$s un pazuda periodā %3$s salīdzinājumā ar %4$s.",
+        "TitleRowMoverAndShaker": "Šīs rindas ietekme bija lielāka par vidējo.",
+        "TitleRowNewDetails": "“%1$s” palielinājās par %2$s un ir jauns ieraksts salīdzinājumā ar %3$s.",
+        "WeekComparedToPreviousWeek": "iepriekšējo nedēļu",
+        "WidgetCategory": "Ieskati",
+        "YearComparedToPreviousYear": "iepriekšējo gadu"
+    }
+}

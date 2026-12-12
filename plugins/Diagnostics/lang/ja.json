@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "すべてのプライベート ディレクトリは、インターネットからアクセスできません。",
+        "ArchivingFailuresCheck": "失敗したアーカイブ",
+        "ArchivingFailuresComment": "%1$s 件のアーカイブを処理できず、再試行を待機しています。また、%2$s 件のアーカイブは最大試行回数に達したため断念されました。断念されたアーカイブ、およびそれを含む期間のレポートは、再試行されるまで更新されません。最も古い失敗は %3$s に発生しました。エラーを確認して再試行するには、コンソールコマンド %4$s を使用してください。",
         "BrowserAndAutoArchivingEnabledComment": "ブラウザと自動アーカイブの両方が有効になっているようです。 自動アーカイブは最後に %3$s より前に開始されました。 %1$s自動アーカイブ%2$sが有効になっている場合は、\"一般設定\" でブラウザのアーカイブを無効にする必要があります。",
         "BrowserAndAutoArchivingEnabledLabel": "ブラウザと自動アーカイブが有効になっています",
         "BrowserTriggeredArchivingEnabled": "最適なパフォーマンスと迅速な Matomo のために、レポートを自動的にアーカイブするように crontab をセットアップし、Matomo 設定でブラウザのトリガーを無効にすることを強くお勧めします。%1$s詳細%2$s",
@@ -37,6 +39,8 @@
         "RecommendedPrivateDirectories": "推奨されるプライベート ディレクトリ",
         "RequiredPrivateDirectories": "必要なプライベート ディレクトリ",
         "Sections": "セクション",
+        "SessionStorageFormat": "セッションの保存形式",
+        "SessionStorageFormatWarning": "session.serialize_handler を php_serialize に設定できなかったため、セッションは %1$s として保存されています。そのため、2 つのリクエストが同時に行った変更が失われる可能性があります。php.ini で php_serialize に設定してください。",
         "UrlsAccessibleViaBrowser": "上記の URL はブラウザからアクセスできることがわかりましたが、アクセスしないことをお勧めします。 可能であれば、それらへのアクセスを制限してください。"
     }
 }

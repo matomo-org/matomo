@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "http://site.com or http://stats.site.com gibi etki alanları tanımlayabilirsiniz ya da * ekleyerek tüm etki alanları arası isteklere izin verebilirsiniz",
         "CustomLogoFeedbackInfo": "Matomo logosunu değiştirdiyseniz, üst menüden %1$s bağlantısını da kaldırmak isteyebilirsiniz. Bunun için, %2$sEklenti yönetimi%3$s bölümünden Geribildirim ( Feedback ) eklentisini etkisizleştirebilirsiniz.",
         "CustomLogoHelpText": "E-posta raporlarında ve kullanıcı arayüzünde kullanılacak olan Matomo logosunu değiştirebilirsiniz.",
+        "CustomLogoUploadHelp": "Lütfen en az %1$s piksel yüksekliğinde bir JPG, PNG ya da GIF dosyası yükleyin. Logonuz açık ve koyu arka planlarda görüntülenir (kullanıcının temasına göre), bu nedenle çok açık ya da çok koyu renklerden kaçının. Saydam bir arka plan kullanmanız önerilir.",
         "DeclineInvite": "Çağrıyı reddet",
         "DeleteAllFailures": "Tüm sorunları sil",
         "DevelopmentProcess": "Geliştirme işlemi sırasında binlerce otomatik sınama yapılır. Bununla birlikte Matomo \"Hatasızlık ilkesi\" hedefine ulaşmak için Beta Testi yapan kullanıcılar önemli bir rol üstlenir.",

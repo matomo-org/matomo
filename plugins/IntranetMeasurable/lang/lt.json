@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Intraneto svetainė",
+        "IntranetDescription": "Intraneto matuojamas objektas yra toks pat kaip svetainė, tačiau talpinamas vidiniame tinkle.",
+        "IntranetLongDescription": "Sekite vidines svetaines, pasiekiamas tik jūsų organizacijos tinkle. Matomo naudoja pirmosios šalies slapukus, kad tiksliau identifikuotų unikalius lankytojus intraneto aplinkoje.",
+        "Intranets": "Intraneto svetainės"
+    }
+}

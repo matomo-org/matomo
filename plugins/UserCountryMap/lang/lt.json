@@ -1,10 +1,28 @@
 {
     "UserCountryMap": {
+        "AndNOthers": "ir dar %s",
+        "Cities": "Miestai",
         "Countries": "Šalys",
         "DaysAgo": "Prieš %s dienų",
+        "GoalConversions": "Uždavinių konversijų: %s",
         "HoursAgo": "Prieš %s valandų",
         "MinutesAgo": "Prieš %s minučių",
+        "NoVisit": "Nėra apsilankymų",
+        "NoVisitsInfo": "Apsilankymai nerodomi, nes nė vienas šio laikotarpio apsilankymas neturi tinkamų geolokacijos duomenų (platumos ir ilgumos).",
+        "NoVisitsInfo2": "Išspręskite šią problemą naudodami GeoIP geolokacijos teikėją su GeoIP miestų duomenų baze. Nors tai mažai tikėtina, kai kurių IP adresų geolokacijos vis tiek gali būti neįmanoma nustatyti.",
+        "None": "Nėra",
+        "PluginDescription": "Prideda lankytojų žemėlapio ir žemėlapio realiuoju laiku valdiklius. Reikalingas UserCountry įskiepis.",
+        "RealTimeMap": "Žemėlapis realiuoju laiku",
+        "RealTimeMapHelp": "Rodo pastarųjų 30 minučių svetainės lankytojų vietą ir mirksi pasirodžius naujiems lankytojams. Naujausi apsilankymai rodomi dideliais oranžiniais apskritimais, o senesni – mažesniais pilkais. Atnaujinama kas penkias sekundes.",
+        "Regions": "Regionai",
+        "Searches": "Paieškų: %s",
         "SecondsAgo": "Prieš %s sekundžių",
+        "ShowingVisits": "Naujausi apsilankymai su nustatyta vieta. Laikotarpis:",
+        "Unlocated": "Apsilankymai iš „%3$s“, kurių vietos nustatyti nepavyko: <b>%1$s</b> %2$s.",
+        "VisitorMap": "Lankytojų žemėlapis",
+        "WithUnknownCity": "%s iš nežinomų miestų",
+        "WithUnknownRegion": "%s iš nežinomų regionų",
+        "WorldWide": "Visame pasaulyje",
         "map": "žemėlapis"
     }
 }

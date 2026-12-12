@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP adresas užblokuotas dėl per didelio sugeneruotų veiksmų skaičiaus.",
+        "BlockCloudNoteInternetDisabled": "Kadangi jūsų Matomo konfigūracijoje internetas išjungtas, ši funkcija neveiks.",
+        "PluginDescription": "Šis įskiepis siūlo įvairių parinkčių, kurios neleidžia brukalų siuntėjams ir robotams iškreipti duomenų, kad vėl galėtumėte jais pasitikėti.",
+        "SettingBlockCloudIpRangesHelp": "Blokuoti sekimo užklausas naudojant prižiūrimą žinomų debesijos teikėjų IP adresų intervalų sąrašą. Tai papildomai apima debesijos teikėjų srautą, kurio gali neatpažinti sukonfigūruotų GeoIP organizacijų pavadinimų sąrašas. Debesijos teikėjų IP adresų intervalų sąrašas automatiškai atnaujinamas kas 24 valandas.",
+        "SettingBlockCloudIpRangesTitle": "Blokuoti srauto užklausas iš debesijos teikėjų IP adresų intervalų",
+        "SettingBlockHeadlessDescription": "Tai naršyklės be naudotojo sąsajos, dažniausiai naudojamos automatizavimui. Jei turite tik įprastas svetaines ar programėles, šią parinktį turėtų būti saugu įjungti. Ji gali užblokuoti papildomus robotus ir brukalų užklausas, kurie kitaip liktų neaptikti.",
+        "SettingBlockHeadlessTitle": "Blokuoti naršykles be grafinės sąsajos",
+        "SettingBlockSdksAndLibrariesHelp": "Įjunkite šią parinktį tik jei sekate naudodami JavaScript sekimo priemonę arba Matomo Tag Manager. Ji blokuoja HTTP klientų ir ne JavaScript sekimo bibliotekų siunčiamas sekimo užklausas, įskaitant tokius įrankius kaip cURL, Guzzle ir Postman.%3$s%1$sPastaba:%2$s neįjunkite šios parinkties, jei sekimo duomenis siunčiate naudodami Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK arba kitas ne JavaScript sekimo bibliotekas.",
+        "SettingBlockSdksAndLibrariesTitle": "Blokuoti srautą iš SDK ir serverio bibliotekų",
+        "SettingCloudBlockingModeHelp": "Pasirinkite, kaip Matomo turėtų apdoroti sekimo užklausas iš debesijos prieglobos teikėjų. Galite išjungti blokavimą, taikyti numatytąjį Matomo teikėjų sąrašą arba tvarkyti savo sąrašą. Matomo sąrašas gali būti atnaujinamas laikui bėgant, kai teikėjai pridedami ar keičiasi.",
+        "SettingCloudBlockingModeOptionCustomList": "Naudoti pasirinktinį organizacijų sąrašą",
+        "SettingCloudBlockingModeOptionDefaultList": "Naudoti numatytąjį Matomo teikėjų sąrašą (rekomenduojama)",
+        "SettingCloudBlockingModeOptionOff": "Neblokuoti debesijos prieglobos teikėjų",
+        "SettingCloudBlockingModeTitle": "Blokuoti sekimo užklausas iš debesijos prieglobos teikėjų",
+        "SettingCustomOrganisationBlockListHelp": "Blokuoti sekimo užklausas, kai lankytojo IP adresas priklauso nurodytai organizacijai, pavyzdžiui, prieglobos ar debesijos teikėjui. Kiekvieną organizaciją įveskite atskiroje eilutėje. Naudokite tikslius pavadinimus, kad išvengtumėte netyčinių atitikčių. Bus atpažinta kiekviena organizacija, kurios pavadinime yra jūsų įvesta reikšmė. Matomo naudoja šį sąrašą vietoj numatytojo teikėjų sąrašo.",
+        "SettingDefaultOrganisationBlockListHelp": "Tai dabartinis numatytasis Matomo prižiūrimas organizacijų sąrašas. Jis gali būti atnaujinamas laikui bėgant, kai teikėjai pridedami ar keičiasi.",
+        "SettingDefaultOrganisationBlockListTitle": "Numatytasis blokuojamų organizacijų sąrašas",
+        "SettingExcludedCountriesDescription": "Nesekti lankytojų iš šių šalių. Lankytojai už jūsų tikslinės teritorijos ribų greičiausiai yra robotai ar brukalų siuntėjai. Šią parinktį taip pat galite naudoti, kad išvengtumėte kitose jurisdikcijose galiojančių privatumo įstatymų taikymo.",
+        "SettingExcludedCountriesTitle": "Neįtraukti šalių",
+        "SettingIncludedCountriesDescription": "Taip neįtraukiamos visos kitos šalys. Daugiau informacijos rasite šalių neįtraukimo nustatyme.",
+        "SettingIncludedCountriesTitle": "Sekti lankytojus tik iš šių šalių",
+        "SettingIpAllowListHelp": "Nurodykite IP adresus arba CIDR intervalus, kuriems leidžiama siųsti sekimo užklausas. Kiekvieną reikšmę įveskite atskiroje eilutėje.",
+        "SettingIpAllowListTitle": "Leidžiamų IP adresų sąrašas",
+        "SettingIpBlockListHelp": "Nurodykite IP adresus arba CIDR intervalus, kuriems neleidžiama siųsti sekimo užklausų. Kiekvieną reikšmę įveskite atskiroje eilutėje. Matomo gali automatiškai blokuoti ir papildomus IP adresus, kurie nebus rodomi šiame sąraše, pavyzdžiui, kasdien gaunamus debesijos teikėjų IP adresų intervalus, kai įjungta parinktis „Blokuoti srauto užklausas iš debesijos teikėjų IP adresų intervalų“, arba laikinai blokuojamus IP adresus dėl viršyto didžiausio veiksmų skaičiaus.",
+        "SettingIpBlockListTitle": "Blokuojamų IP adresų sąrašas",
+        "SettingMaxActionsCipDescription": "IP adresas, nustatytas sekimo parametru cip, blokuojamas tik tada, kai užklausos token_auth turi supernaudotojo prieigą.",
+        "SettingMaxActionsDescription": "Numatytoji reikšmė „0“ registruoja visus veiksmus. Daugumoje svetainių jų paprastai būna ne daugiau kaip 100–300. Didesnį aktyvumą galima laikyti sekimo brukalais, roboto veikla arba ataka. Matomo nustoja registruoti tolesnius veiksmus ir iki 24 valandų blokuoja jų IP adresus, kad sumažintų serverio apkrovą ir išlaikytų duomenų tikslumą.",
+        "SettingMaxActionsTitle": "Didžiausias per apsilankymą registruojamų veiksmų skaičius",
+        "SettingNotificationEmailDescription": "Šiuo el. pašto adresu bus pranešama kaskart užblokavus IP adresą dėl per didelio veiksmų skaičiaus. Ateityje gali būti pridėta daugiau pranešimų priežasčių.",
+        "SettingNotificationEmailTitle": "Pranešimų el. pašto adresas",
+        "SettingOrganisationBlockListPlaceholder": "Debesijos prieglobos teikėjas A%1$sDebesijos prieglobos teikėjas B",
+        "SettingOrganisationBlockListTitle": "Blokuojamų organizacijų sąrašas",
+        "SettingsIntroduction": "Brukalų ir robotų srautas gali padidinti sekimo užklausų skaičių ir į ataskaitas įtraukti nepageidaujamų duomenų. Sukonfigūruokite šiuos nustatymus, kad sumažintumėte šį srautą, kol jis nepaveikė analizės."
+    }
+}

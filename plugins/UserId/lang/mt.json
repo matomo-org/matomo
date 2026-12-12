@@ -1,1 +1,18 @@
-{}
+{
+    "UserId": {
+        "PluginDescription": "Juri rapporti tal-utenti",
+        "ThereIsNoDataForThisReportHelp": "%1$sAqra l-gwida għall-utent biex titgħallem kif tiġġenera data għal dan ir-rapport.%2$s",
+        "UserId": "ID tal-Utent",
+        "UserIdDisabledSettingImpact": "Il-valuri tal-ID tal-Utent ma jinġabrux. Ir-rapporti, is-segmenti u l-analiżi bejn iż-żjarat ibbażati fuq l-ID tal-Utent mhumiex disponibbli.",
+        "UserIdDisabledSettingImpactConsentAware": "Għall-viżitaturi li ma tawx il-kunsens tagħhom, il-valuri tal-ID tal-Utent ma jinġabrux, u r-rapporti tal-ID tal-Utent, is-segmenti u l-analiżi bejn iż-żjarat mhumiex disponibbli għalihom.",
+        "UserIdDisabledSettingRequirementNote": "Il-ġbir tal-ID tal-Utent waqt it-traċċar irid ikun diżattivat.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Il-ġbir tal-ID tal-Utent waqt it-traċċar irid ikun diżattivat għall-viżitaturi li ma tawx il-kunsens tagħhom.",
+        "UserIdDisabledSettingTitle": "Traċċar tal-ID tal-Utent Diżattivat",
+        "UserIdDisabledSettingWhatItDoes": "It-traċċar tal-ID tal-Utent huwa diżattivat. L-implimentazzjonijiet tat-traċċar ma għandhomx jibagħtu IDs tal-Utenti permezz ta' setUserId jew metodi ekwivalenti.<br><br>Dan jipprevjeni li l-viżitaturi jiġu identifikati direttament u assoċjati bejn żjarat jew apparati differenti.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "It-traċċar tal-ID tal-Utent huwa diżattivat għall-viżitaturi li ma tawx il-kunsens tagħhom. L-implimentazzjonijiet tat-traċċar ma għandhomx jibagħtu IDs tal-Utenti għalihom permezz ta' setUserId jew metodi ekwivalenti.<br><br>Dan jipprevjeni li dawk il-viżitaturi jiġu identifikati direttament u assoċjati bejn żjarat jew apparati differenti. Meta viżitatur ikun ta l-kunsens tiegħu, l-ID tal-Utent tiegħu jinġabar kif intbagħat.",
+        "UserIdSegmentHelp": "kwalunkwe sekwenza unika mhux vojta li tidentifika lill-utent (bħal indirizz email jew isem tal-utent).",
+        "UserReportDocumentation": "Juri ż-żjarat u metriċi ġenerali oħra għal kull ID tal-Utent individwali.",
+        "UserReportTitle": "IDs tal-Utenti",
+        "VisitorsUserSubcategoryHelp": "Ir-rapport tal-ID tal-utent juri ż-żjarat assoċjati mal-utenti kollha tiegħek li huma rreġistrati u li daħlu fil-kont. Ifhem l-użu tas-sit web mill-utenti speċifiċi tiegħu u skopri min huma l-utenti l-aktar u l-inqas attivi tiegħek."
+    }
+}

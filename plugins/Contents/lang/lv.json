@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Satura seanss",
+        "ContentInteraction": "Mijiedarbība ar saturu",
+        "ContentInteractionSegmentHelp": "Mijiedarbības veids ar saturu. Piemēram, \"click\" vai \"submit\".",
+        "ContentInteractions": "Mijiedarbības ar saturu",
+        "ContentName": "Satura nosaukums",
+        "ContentNameReportDocumentation": "Šajā ziņojumā redzami to satura vienumu nosaukumi, kurus apmeklētāji skatījuši un ar kuriem mijiedarbojušies.",
+        "ContentNameSegmentHelp": "Satura bloka nosaukums, piemēram, \"Izpārdošanas reklāma\"",
+        "ContentNames": "Satura nosaukumi",
+        "ContentPiece": "Satura vienums",
+        "ContentPieceReportDocumentation": "Šajā ziņojumā redzami satura vienumi, kurus apmeklētāji skatījuši un ar kuriem mijiedarbojušies.",
+        "ContentPieceSegmentHelp": "Faktiskais saturs. Piemēram, \"ad.jpg\" vai \"Mana teksta reklāma\"",
+        "ContentPieces": "Satura vienumi",
+        "ContentTarget": "Satura mērķis",
+        "ContentTargetSegmentHelp": "Piemēram, galvenās lapas URL: \"http://landingpage.example.com\"",
+        "ContentTargets": "Satura mērķi",
+        "Contents": "Saturs",
+        "ContentsSubcategoryHelp1": "Satura uzskaite palīdz noteikt konkrētu satura vienumu popularitāti jebkurā vietnes vai lietotnes lapā. Šajā sadaļā tiek ziņots par dažādu vietnes satura vienumu saņemtajiem seansiem un mijiedarbībām.",
+        "ContentsSubcategoryHelp2": "Uzziniet vairāk satura uzskaites ceļvedī.",
+        "Impressions": "Seansi",
+        "ImpressionsMetricDocumentation": "Reižu skaits, kad satura bloks, piemēram, reklāmkarogs vai reklāma, tika parādīts lapā.",
+        "InteractionRate": "Mijiedarbības rādītājs",
+        "InteractionRateMetricDocumentation": "Satura seansu un mijiedarbību attiecība.",
+        "InteractionsMetricDocumentation": "Reižu skaits, kad notikusi mijiedarbība ar satura bloku (piemēram, klikšķis uz reklāmkaroga vai reklāmas).",
+        "PluginDescription": "Satura un reklāmkarogu uzskaite ļauj mērīt jebkura lapu satura (reklāmkaroga, attēla vai cita vienuma) rezultātus: skatījumus, klikšķus un vidējo klikšķu skaitu (CTR)."
+    }
+}

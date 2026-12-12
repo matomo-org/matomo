@@ -1,1 +1,21 @@
-{}
+{
+    "DBStats": {
+        "DBSize": "Daqs tad-DB",
+        "DataSize": "Daqs tad-data",
+        "DatabaseUsage": "Użu tad-database",
+        "EstimatedSize": "Daqs stmat",
+        "IndexSize": "Daqs tal-indiċi",
+        "LearnMore": "Biex titgħallem aktar dwar kif Matomo jipproċessa d-data u kif tagħmel lil Matomo jaħdem tajjeb ma' siti web b'traffiku medju u għoli, ara din id-dokumentazzjoni: %s.",
+        "MainDescription": "Matomo jaħżen id-data kollha tal-analitika tal-web tiegħek f'database MySQL. Bħalissa, it-tabelli ta' Matomo jokkupaw %s ta' spazju.",
+        "MetricDataByYear": "Tabelli tal-Metriċi skont is-Sena",
+        "MetricTables": "Tabelli tal-Metriċi",
+        "OtherTables": "Tabelli Oħra",
+        "PluginDescription": "Jipprovdi rapporti dettaljati dwar l-użu tad-database MySQL. Disponibbli għas-Superutenti taħt Dijanjostika.",
+        "ReportDataByYear": "Tabelli tar-Rapporti skont is-Sena",
+        "ReportTables": "Tabelli tar-Rapporti",
+        "RowCount": "Numru ta' ringieli",
+        "Table": "Tabella",
+        "TotalSize": "Daqs totali",
+        "TrackerTables": "Tabelli tat-Traċċatur"
+    }
+}

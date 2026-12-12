@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Rekomenduojame leisti rašyti į %1$s įvykdžius šią komandą: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Neleidžiama rašyti į Matomo JavaScript sekimo priemonės failą %s, todėl kiti įskiepiai negali išplėsti JavaScript sekimo priemonės. Ateityje net kai kurios pagrindinės funkcijos gali veikti netinkamai.",
+        "DiagnosticPiwikJsWritable": "Galima rašyti į JavaScript sekimo priemonės failą (%s)",
+        "PluginDescription": "Leidžia bet kuriam įskiepiui išplėsti Matomo JavaScript sekimo failą (matomo.js) ir pridėti naujų funkcijų bei svetainės matavimo galimybių."
+    }
+}

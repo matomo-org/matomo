@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Puteți defini domenii sau subdomenii precum http://example.com sau http://stats.example.com. Sau, pentru a permite solicitări între domenii pentru toate domeniile, adăugați pur și simplu un *",
         "CustomLogoFeedbackInfo": "Daca customizezi logo-ul Matomo, ai putea fi interesat sa ascunzi linkul %1$s in meniul de sus. Pentru a face asta, poti dezactiva pluginul Feedback pe pagina %2$sManage Plugins%3$s.",
         "CustomLogoHelpText": "Poţi personaliza logoul Matomo care va fi afişat în interfaţa de utilizator şi în rapoartele email.",
+        "CustomLogoUploadHelp": "Încărcați o imagine JPG, PNG sau GIF cu o înălțime minimă de %1$s pixeli. Logo-ul dumneavoastră este afișat atât pe fundaluri luminoase, cât și pe fundaluri întunecate (în funcție de tema utilizatorului), așa că evitați culorile foarte deschise sau foarte închise. Se recomandă un fundal transparent.",
         "DeclineInvite": "Refuzare invitație",
         "DeleteAllFailures": "Ștergere toate erorile",
         "DevelopmentProcess": "Deși procesul nostru de dezvoltare include mii de teste automate, beta-testerii au un rol esențial în atingerea obiectivului \"No bug policy\" în Matomo.",

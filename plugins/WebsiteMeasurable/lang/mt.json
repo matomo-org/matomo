@@ -1,1 +1,8 @@
-{}
+{
+    "WebsiteMeasurable": {
+        "Website": "Sit web",
+        "WebsiteDescription": "Sit web jikkonsisti minn paġni web, normalment servuti minn dominju wieħed fuq il-web.",
+        "WebsiteLongDescription": "Ittraċċa l-interazzjonijiet tal-viżitaturi bħal vedute tal-paġni, klikks, tniżżilat u avvenimenti fuq sit web pubbliku. Entità li titkejjel waħda tista' tinkludi diversi dominji u sottodominji, jew tista' toħloq entitajiet li jitkejlu separati għal kull wieħed.",
+        "Websites": "Siti web"
+    }
+}

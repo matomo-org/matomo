@@ -1,15 +1,25 @@
 {
     "VisitorInterest": {
-        "BetweenXYMinutes": "%1$s-%2$s min.",
-        "BetweenXYSeconds": "%1$s-%2$ssek.",
+        "BetweenXYMinutes": "%1$s–%2$s min.",
+        "BetweenXYSeconds": "%1$s–%2$s sek.",
         "ColumnPagesPerVisit": "Puslapių per apsilankymą",
+        "ColumnPercentageVisitsDocumentation": "Bendro apsilankymų skaičiaus procentinė dalis, kai lankytojai iki tol jau buvo apsilankę tiek kartų.",
         "ColumnVisitDuration": "Apsilankymo trukmė",
         "Engagement": "Įsipareigojimai",
         "NPages": "%s puslapiai",
         "OnePage": "1 puslapis",
+        "PluginDescription": "Lankytojų susidomėjimas: peržiūrėtų puslapių skaičius, svetainėje praleistas laikas, dienos nuo paskutinio apsilankymo ir kita.",
+        "VisitNum": "Apsilankymo numeris",
+        "VisitsByDaysSinceLast": "Apsilankymai pagal dienų nuo paskutinio apsilankymo skaičių",
         "VisitsPerDuration": "Apsilankymai pagal apsilankymų trukmę",
         "VisitsPerNbOfPages": "Apsilankymai pagal puslapių kiekį",
         "WidgetLengths": "Apsilankymų trukmė",
-        "WidgetPages": "Puslapių per apsilankymą"
+        "WidgetLengthsDocumentation": "Kiek apsilankymų truko tam tikrą laiką. Iš pradžių ataskaita rodoma kaip žymų debesis, kuriame dažnesnės trukmės pateikiamos didesniu šriftu.",
+        "WidgetPages": "Puslapių per apsilankymą",
+        "WidgetPagesDocumentation": "Kiek apsilankymų apėmė tam tikrą puslapių peržiūrų skaičių. Iš pradžių ataskaita rodoma kaip žymų debesis, kuriame dažnesni puslapių skaičiai pateikiami didesniu šriftu.",
+        "WidgetVisitsByDaysSinceLast": "Apsilankymai pagal dienų nuo paskutinio apsilankymo skaičių",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Kiek apsilankymų atliko grįžtantys lankytojai, kurių paskutinis apsilankymas buvo prieš tam tikrą dienų skaičių.",
+        "WidgetVisitsByNumDocumentation": "Lankytojų, pasiekusių N-ąjį apsilankymą, skaičius. Tai bendras lankytojų, kurie jūsų svetainėje apsilankė nurodytą skaičių kartų ar daugiau, skaičius.",
+        "visitsByVisitCount": "Apsilankymai pagal apsilankymo numerį"
     }
 }
