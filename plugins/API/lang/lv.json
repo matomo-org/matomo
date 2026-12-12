@@ -1,5 +1,18 @@
 {
     "API": {
-        "UserAuthentication": "Lietotāja autentifikācija"
+        "ChangeTokenHint": "Ja vēlaties mainīt šo žetonu, dodieties uz savu %1$spersonīgo iestatījumu lapu%2$s.",
+        "EvolutionMetricName": "%s izmaiņas",
+        "GenerateVisits": "Ja jums nav šodienas datu, varat tos ģenerēt ar spraudni %1$s, Matomo administrēšanas sadaļā atverot 'Izstrāde → Apmeklētāju ģenerators'.",
+        "Glossary": "Terminu vārdnīca",
+        "KeepTokenSecret": "Šis token_auth ir tikpat slepens kā jūsu lietotājvārds un parole; %1$sneizpaudiet to%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Iepazīstieties ar bieži lietotiem terminiem, lai pilnvērtīgi izmantotu Matomo analītiku.",
+        "LoadedAPIs": "Ielādētas %s API",
+        "MainMetricsReportDocumentation": "Šis ziņojums sniedz pārskatu par svarīgākajiem rādītājiem visās kategorijās un spraudņos.",
+        "MoreInformation": "Papildinformācija par Matomo API ir pieejama sadaļās %1$sIevads Matomo API%2$s un %3$sMatomo API uzziņa%4$s.",
+        "PluginDescription": "Visi Matomo dati ir pieejami, izmantojot vienkāršas API. Šis spraudnis ir tīmekļa pakalpojuma ieejas punkts, kuru varat izsaukt, lai iegūtu tīmekļa analītikas datus XML, JSON, PHP, CSV un citos formātos.",
+        "ReportingApiReference": "Ziņošanas API uzziņa",
+        "TopLinkTooltip": "Piekļūstiet tīmekļa analītikas datiem programmatiski, izmantojot vienkāršu API JSON, XML un citos formātos.",
+        "UserAuthentication": "Lietotāja autentifikācija",
+        "UsingTokenAuth": "Ja vēlaties %1$spieprasīt datus skriptā, crontab u. tml.%2$s, API izsaukumiem, kuru URL nepieciešama autentifikācija, jāpievieno URL parametrs '%3$s'."
     }
 }
