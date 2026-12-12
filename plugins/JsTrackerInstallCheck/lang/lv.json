@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Uzskaites koda pārbaude neizdevās. Pārliecinieties, ka kods ir pareizi instalēts. %1$sUzzināt vairāk%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Uzskaites koda pārbaude neizdevās. Pārliecinieties, ka esat instalējis spraudni \"%1$s\" un izpildījis visas darbības. %2$sUzzināt vairāk%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Uzskaites kods ir veiksmīgi instalēts! Šis skats pazudīs, tiklīdz jūsu vietnei tiks uzskaitīti dati.",
+        "OptionalTestInstallationDescription": "Neobligāti: lai pārbaudītu, vai uzskaites kods var nosūtīt pieprasījumus uz jūsu Matomo instanci, ievadiet precīzu uzskaitāmo URL un noklikšķiniet uz \"Pārbaudīt instalāciju\". Tiks atvērta jauna cilne, kurai vajadzētu aizvērties 10 sekunžu laikā.",
+        "PluginDescription": "Pārbaudiet, vai uzskaites kods ir instalēts jūsu vietnē un vai tas var nosūtīt uzskaites pieprasījumus atpakaļ uz jūsu Matomo instanci",
+        "TestInstallationBtnText": "Pārbaudīt instalāciju"
+    }
+}
