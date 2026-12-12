@@ -1522,6 +1522,69 @@ class ApiTest extends IntegrationTestCase
         $this->assertReportsEqual($expectedEmails, $additionalEmails);
     }
 
+    public function testAddReportSavesEachSelectedReportOnceInSelectionOrder()
+    {
+        $data = self::getDailyPDFReportData($this->idSite);
+        $data['reports'] = ['UserCountry_getCountry', 'UserCountry_getContinent', 'UserCountry_getCountry'];
+
+        $idReport = self::addReport($data);
+
+        $reports = APIScheduledReports::getInstance()->getReports($idSite = false, $period = false, $idReport);
+        $this->assertSame(['UserCountry_getCountry', 'UserCountry_getContinent'], reset($reports)['reports']);
+    }
+
+    public function testUpdateReportSavesEachSelectedReportOnceInSelectionOrder()
+    {
+        $idReport = self::addReport(self::getDailyPDFReportData($this->idSite));
+
+        $data = self::getMonthlyEmailReportData($this->idSite);
+        $data['reports'] = ['UserCountry_getContinent', 'UserCountry_getCountry', 'UserCountry_getContinent'];
+        self::updateReport($idReport, $data);
+
+        $reports = APIScheduledReports::getInstance()->getReports($idSite = false, $period = false, $idReport);
+        $this->assertSame(['UserCountry_getContinent', 'UserCountry_getCountry'], reset($reports)['reports']);
+    }
+
+    public function testGenerateReportWithCustomOrderIncludesEachStoredReportOnce()
+    {
+        $idReport = APIScheduledReports::getInstance()->addReport(
+            $this->idSite,
+            'Custom order',
+            Schedule::PERIOD_DAY,
+            0,
+            ScheduledReports::EMAIL_TYPE,
+            ReportRenderer::HTML_FORMAT,
+            ['UserCountry_getCountry', 'UserCountry_getContinent'],
+            [
+                ScheduledReports::DISPLAY_FORMAT_PARAMETER => ScheduledReports::DISPLAY_FORMAT_TABLES_ONLY,
+                ScheduledReports::ENFORCE_ORDER_PARAMETER => true,
+            ]
+        );
+
+        // a stored list that names a report twice
+        Db::query(
+            'UPDATE ' . Common::prefixTable('report') . ' SET reports = ? WHERE idreport = ?',
+            [json_encode(['UserCountry_getContinent', 'UserCountry_getCountry', 'UserCountry_getContinent']), $idReport]
+        );
+        APIScheduledReports::$cache = [];
+
+        $processedReportIds = [];
+        Piwik::addAction(APIScheduledReports::PROCESS_REPORTS_EVENT, function (&$processedReports) use (&$processedReportIds) {
+            $processedReportIds = array_column(array_column($processedReports, 'metadata'), 'uniqueId');
+        });
+
+        $result = APIScheduledReports::getInstance()->generateReport(
+            $idReport,
+            Date::factory('now')->toString(),
+            $language = false,
+            $outputType = APIScheduledReports::OUTPUT_RETURN
+        );
+
+        $this->assertSame(['UserCountry_getContinent', 'UserCountry_getCountry'], $processedReportIds);
+        $this->assertSame(1, substr_count($result, 'id="UserCountry_getContinent"'));
+        $this->assertSame(1, substr_count($result, 'id="UserCountry_getCountry"'));
+    }
+
     private function assertReportsEqual($report, $data)
     {
         foreach ($data as $key => $value) {
