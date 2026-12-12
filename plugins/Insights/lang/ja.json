@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "インサイトには選択したセグメントのみが表示されます。比較対象のセグメントは無視されます。",
         "ControlComparedToDescription": "比較する実績値は",
         "ControlFilterByDescription": "すべて、変動のみ、新規のみ、削除のみを表示",
         "DatePeriodCombinationNotSupported": "この日付と期間の組み合わせに対するインサイトは作成できません。",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "基準に一致する列がありません",
         "OverviewWidgetTitle": "インサイトの概要",
         "PluginDescription": "トラフィックについてのインサイトを提供します。 インサイトはダッシュボードウィジェットとしてもレポートの新しいアイコンとしても利用可能で、データの中で最も重要な傾向を見ることができます。",
+        "SelectedComparisonIgnored": "インサイトでは日付セレクターで選択した比較を使用できないため、代わりに %s と比較します。",
         "TitleConsideredInsightsChanges": "列が少なくとも %1$s 訪問 ( 合計訪問数 %3$s の %2$s%% ) 増加または減少しました。",
         "TitleConsideredInsightsGrowth": "次の列は %2$s に比べて少なくとも %1$s%% の成長があります。",
         "TitleConsideredMoversAndShakersChanges": "%1$s%% ビジット以上の増加または %2$s%% 未満の縮小の場合は変動、%3$s%% ( %4$s ) ビジット以上増加した場合のみ新規とみなし、 %5$s%% ( %6$s ) ビジット未満の縮小の場合、列を削除しました。",
