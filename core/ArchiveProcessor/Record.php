@@ -31,7 +31,7 @@ class Record
     private ?string $plugin = null;
 
     /**
-     * @var string|int
+     * @var string|int|null
      */
     private $columnToSortByBeforeTruncation;
 
@@ -131,7 +131,7 @@ class Record
     }
 
     /**
-     * @return int|string
+     * @return int|string|null
      */
     public function getColumnToSortByBeforeTruncation()
     {
