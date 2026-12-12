@@ -58,7 +58,7 @@ class PluginUmdAssetFetcher extends UIAssetFetcher
         $this->loadIndividually = $loadIndividually;
         $this->chunkCount = $chunkCount;
 
-        if (!$this->loadIndividually && (!is_int($chunkCount) || $chunkCount <= 0)) {
+        if (!$this->loadIndividually && $chunkCount <= 0) {
             throw new \Exception("Invalid chunk count: $chunkCount");
         }
     }

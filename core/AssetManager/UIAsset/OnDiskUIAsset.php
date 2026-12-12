@@ -43,7 +43,6 @@ class OnDiskUIAsset extends UIAsset
 
         if (
             !empty($relativeRootDir)
-            && is_string($relativeRootDir)
             && !Common::stringEndsWith($relativeRootDir, '/')
         ) {
             $relativeRootDir .= '/';
@@ -59,10 +58,7 @@ class OnDiskUIAsset extends UIAsset
 
     public function getRelativeLocation()
     {
-        if (isset($this->relativeRootDir)) {
-            return $this->relativeRootDir . $this->relativeLocation;
-        }
-        return $this->relativeLocation;
+        return $this->relativeRootDir . $this->relativeLocation;
     }
 
     public function getBaseDirectory()
