@@ -173,6 +173,8 @@
         "RecommendLastScanned": "Ostatnie skanowanie: %s",
         "RecommendManualDownloadName": "Pobrano plik",
         "RecommendManualDownloadSetup": "Cel pobrania pliku: Matomo automatycznie śledzi pobrania. Dopasuj wzorzec, na przykład %s.",
+        "RecommendManualDurationName": "Pozostaje 3 minuty lub dłużej",
+        "RecommendManualDurationSetup": "Cel oparty na czasie trwania wizyty: jako warunek osiągnięcia celu wybierz „Pozostaje przez określony czas” z wartością „większe niż” 3 minuty. Zmiany w witrynie nie są potrzebne.",
         "RecommendManualFormName": "Przesłano formularz",
         "RecommendManualFormSetup": "Cel zdarzenia: wyślij zdarzenie śledzące z serwisu po przesłaniu formularza, na przykład formularza kontaktowego, rejestracji lub zapisu do newslettera.",
         "RecommendManualHowTo": "Jak to skonfigurować",
