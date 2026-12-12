@@ -1014,30 +1014,6 @@ parameters:
 			path: core/Segment.php
 
 		-
-			message: '#^Instanceof between Piwik\\Date and Piwik\\Date will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 2
-			path: core/Segment.php
-
-		-
-			message: '#^Property Piwik\\Segment\:\:\$endDate \(Piwik\\Date\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/Segment.php
-
-		-
-			message: '#^Property Piwik\\Segment\:\:\$startDate \(Piwik\\Date\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/Segment.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: core/Segment.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
