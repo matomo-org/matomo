@@ -50,7 +50,7 @@
         "ServerBasedVariablesConfiguration": "GeoIP2 サーバーモジュールで使用されるサーバー変数の設定",
         "ServerVariableFor": "%s のサーバー変数",
         "SetupAutomaticUpdatesOfGeoIP": "位置情報データベースの自動更新をセットアップする",
-        "ShowCustomServerVariablesConfig": "Geoip2サーバーモジュール（Nginx,Apacheなど）を使いサーバーの設定を調整します",
+        "ShowCustomServerVariablesConfig": "Geoip2 サーバーモジュール（Nginx、Apache…）を使用しており、サーバー変数を設定したい",
         "ThisUrlIsNotAValidGeoIPDB": "ダウンロードしたファイルは有効な位置情報データベースではありません。 URL を再確認するか、ファイルを手動でダウンロードしてください。",
         "UnsupportedArchiveType": "サポートされていないアーカイブタイプ %1$s が見つかりました。",
         "UpdaterHasNotBeenRun": "アップデーターは実行されませんでした。",
