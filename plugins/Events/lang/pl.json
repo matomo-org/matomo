@@ -4,6 +4,7 @@
         "AvgValue": "Średnia wartość",
         "AvgValueDocumentation": "Średnia wszystkich wartości w tym przypadku",
         "Category": "Kategoria",
+        "ColumnNbUniqVisitorsDocumentation": "Liczba unikalnych odwiedzających, którzy wywołali zdarzenie w Twoim serwisie. Każdy odwiedzający jest liczony tylko raz, nawet jeśli wielokrotnie odwiedza serwis lub wywołuje w nim wiele zdarzeń.",
         "ColumnNbVisitsDocumentation": "Całkowita liczba odwiedzin, w których przynajmniej jedno zdarzenie zostało wywołane.",
         "Event": "Zdarzenie",
         "EventAction": "Akcja zdarzenia",
