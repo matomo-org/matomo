@@ -88,7 +88,7 @@ class CnilPolicy extends CompliancePolicy
 
     public static function getTitle(): string
     {
-        return Piwik::translate('General_ComplianceCNILTitle');
+        return Piwik::translate('General_ComplianceCNILPolicyTitle');
     }
 
     public static function getUnknownSettings(): array
