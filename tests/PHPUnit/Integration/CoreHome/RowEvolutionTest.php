@@ -44,6 +44,7 @@ class RowEvolutionTest extends IntegrationTestCase
     public function tearDown(): void
     {
         unset($_GET['idSite'], $_GET['date'], $_GET['period'], $_GET['apiMethod'], $_GET['label']);
+        unset($_GET['compareSegments'], $_GET['comparePeriods'], $_GET['compareDates']);
         Fixture::resetTranslations();
         parent::tearDown();
     }
@@ -283,6 +284,30 @@ class RowEvolutionTest extends IntegrationTestCase
         yield 'missing label' => [['label' => ''], 'Expected label to be an array'];
         yield 'empty label' => [['label' => ['']], 'Parameter label not set.'];
         yield 'invalid date' => [['date' => 'garbage'], 'Expected date to be an instance of \\Piwik\\Date'];
+        yield 'more compared segments than the limit' => [
+            [
+                'compareSegments' => [
+                    'browserCode==ff',
+                    'browserCode==ch',
+                    'deviceType==smartphone',
+                    'deviceType==tablet',
+                    'visitorType==new',
+                    'visitorType==returning',
+                ],
+            ],
+            'General_MaximumNumberOfSegmentsComparedIs',
+        ];
+        yield 'more compared periods than the limit' => [
+            [
+                'comparePeriods' => ['day', 'day', 'day', 'day', 'day', 'day'],
+                'compareDates' => ['2014-01-02', '2014-01-03', '2014-01-04', '2014-01-05', '2014-01-06', '2014-01-07'],
+            ],
+            'General_MaximumNumberOfPeriodsComparedIs',
+        ];
+        yield 'compared periods without dates' => [
+            ['comparePeriods' => ['week'], 'compareDates' => []],
+            'General_CompareDatesParamMustMatchComparePeriods',
+        ];
     }
 
     public function provideContainerConfig()
