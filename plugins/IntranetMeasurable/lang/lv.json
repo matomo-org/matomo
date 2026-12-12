@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Iekštīkla vietne",
+        "IntranetDescription": "Iekštīkla mērāmais objekts ir līdzīgs vietnei, taču tiek mitināts iekšējā tīklā.",
+        "IntranetLongDescription": "Uzskaitiet iekšējās vietnes, kas pieejamas tikai jūsu organizācijas tīklā. Matomo izmanto pirmās puses sīkdatnes, lai precīzāk identificētu unikālos apmeklētājus iekštīkla vidē.",
+        "Intranets": "Iekštīkla vietnes"
+    }
+}
