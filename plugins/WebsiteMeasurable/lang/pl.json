@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Portal",
         "WebsiteDescription": "Portal składa się ze stron internetowych przeważnie serwowanych w ramach pojedynczej domeny w sieci.",
+        "WebsiteLongDescription": "Śledź interakcje odwiedzających, takie jak odsłony, kliknięcia, pobrania i zdarzenia, w publicznie dostępnym serwisie. Jedna wartość mierzalna może obejmować wiele domen i subdomen. Możesz też utworzyć osobne wartości mierzalne dla każdej z nich.",
         "Websites": "Portale"
     }
 }
