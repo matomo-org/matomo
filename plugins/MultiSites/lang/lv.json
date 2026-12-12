@@ -1,6 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "MI tērzēšanas robotu pieprasījumi",
+        "AiChatbotsSegmentationTooltip": "Šim rādītājam segmentēšana nav pieejama, jo MI tērzēšanas robotu pieprasījumi (piemēram, no ChatGPT) nav saistīti ar parastiem apmeklējumiem vai apmeklētājiem.",
+        "AllWebsitesDashboardDocumentation": "Šis ziņojums sniedz informatīvu pārskatu par katru jūsu vietni, ietverot vispārīgākos apmeklētāju rādītājus.",
+        "AllWebsitesDashboardErrorMessage": "Dati pašlaik nav pieejami. Iemesls var būt īslaicīga servera problēma vai pārāk liels datu apjoms ziņojumā. Mēģiniet vēlāk vēlreiz. Ja problēma saglabājas, sazinieties ar Matomo administratoru, lai saņemtu palīdzību.",
         "AllWebsitesDashboardTitle": "Visas vietnes",
-        "Evolution": "Dinamika"
+        "Evolution": "Dinamika",
+        "EvolutionComparisonDay": "%1$s %2$s šajā dienā salīdzinājumā ar %3$s %2$s iepriekšējā perioda daļā (%4$s). Izmaiņas: %5$s",
+        "EvolutionComparisonIncomplete": "Pašlaik atlasītais periods ir pagājis par %1$s.",
+        "EvolutionComparisonMonth": "%1$s %2$s šajā mēnesī salīdzinājumā ar %3$s %2$s iepriekšējā perioda daļā (%4$s). Izmaiņas: %5$s",
+        "EvolutionComparisonProportional": "Kad iepriekšējais periods arī bija pagājis par %1$s, aptuvenais rādītājs būtu %2$s %3$s\n(no kopējiem %4$s %3$s iepriekšējā periodā).",
+        "EvolutionComparisonWeek": "%1$s %2$s šajā nedēļā salīdzinājumā ar %3$s %2$s iepriekšējā perioda daļā (%4$s). Izmaiņas: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s šajā gadā salīdzinājumā ar %3$s %2$s iepriekšējā perioda daļā (%4$s). Izmaiņas: %5$s",
+        "EvolutionFromPreviousDay": "Salīdzinājumā ar iepriekšējo dienu",
+        "EvolutionFromPreviousMonth": "Salīdzinājumā ar iepriekšējo mēnesi",
+        "EvolutionFromPreviousPeriod": "Salīdzinājumā ar iepriekšējo periodu",
+        "EvolutionFromPreviousWeek": "Salīdzinājumā ar iepriekšējo nedēļu",
+        "EvolutionFromPreviousYear": "Salīdzinājumā ar iepriekšējo gadu",
+        "HitsIncludingAiTooltip": "Ieskaitot visus cilvēku pieprasījumus un MI tērzēšanas robotu pieprasījumus",
+        "LoadingWebsites": "Ielādē vietnes",
+        "MetricDocumentationAiChatbotsRequests": "Šai vietnei reģistrēto MI tērzēšanas robotu pieprasījumu kopskaits.",
+        "MetricDocumentationEvolution": "Šī rādītāja procentuālās izmaiņas attiecībā pret iepriekšējo periodu šai vietnei. Pozitīva vērtība norāda uz pieaugumu, bet negatīva vērtība liecina par samazinājumu.",
+        "MetricDocumentationHits": "Šai vietnei reģistrēto darbību kopskaits, ieskaitot lapu skatījumus, lejupielādes un ārējās saites.",
+        "MetricDocumentationHitsIncludingAi": "Šai vietnei reģistrēto darbību kopskaits, ieskaitot lapu skatījumus, lejupielādes, ārējās saites un MI tērzēšanas robotu pieprasījumus.",
+        "MetricDocumentationPageviews": "Šajā vietnē skatīto lapu kopskaits. Tas ietver arī vienas un tās pašas lapas atkārtotus skatījumus, ko veicis viens apmeklētājs.",
+        "MetricDocumentationRevenue": "Šai vietnei uzskaitītie kopējie ienākumi. Šis rādītājs ir pieejams, ja iespējota e-komercijas uzskaite, un atspoguļo pirkumus vai ar mērķiem saistītus ienākumus.",
+        "MetricDocumentationVisits": "Šai vietnei reģistrēto apmeklējumu kopskaits. Apmeklējums sākas, kad lietotājs piekļūst vietnei, un beidzas pēc neaktivitātes perioda vai sesijas termiņa beigām.",
+        "MetricDocumentationWebsite": "Informācijas panelī rādīto uzskaitāmo vietņu saraksts. Katra rinda atbilst atsevišķai vietnei un tās analītikas datiem.",
+        "PluginDescription": "Skatiet un salīdziniet visas savas vietnes un lietotnes noderīgajā informācijas panelī 'Visas vietnes'.",
+        "SegmentationNotSupported": "Segmentēšana netiek atbalstīta",
+        "SingleWebsitesDashboardDocumentation": "Šis ziņojums sniedz informatīvu pārskatu par konkrētu vietni, ietverot vispārīgākos apmeklētāju rādītājus.",
+        "TopLinkTooltip": "Salīdziniet visu savu vietņu tīmekļa analītikas statistiku."
     }
 }
