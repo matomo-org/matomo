@@ -200,8 +200,14 @@ class ActionTest extends IntegrationTestCase
             ['https://www.example.com/path5?twclid=1234', 'https://www.example.com/path5'],
             ['https://www.example.com/path6?wbraid=1234', 'https://www.example.com/path6'],
             ['https://www.example.com/path7?gbraid=1234', 'https://www.example.com/path7'],
+            ['https://www.example.com/path8?ttclid=1234', 'https://www.example.com/path8'],
+            ['https://www.example.com/path9?rdt_cid=1234', 'https://www.example.com/path9'],
+            ['https://www.example.com/path10?epik=dj0yJnU9MTIzNA', 'https://www.example.com/path10'],
+            ['https://www.example.com/path11?sccid=1234', 'https://www.example.com/path11'],
+            ['https://www.example.com/path12?ScCid=1234', 'https://www.example.com/path12'],
             ['https://www.example.com?random=1234', 'https://www.example.com?random=1234'],
             ['https://www.example.com?random=1234&yclid=qwerty', 'https://www.example.com?random=1234'],
+            ['https://www.example.com?random=1234&ttclid=qwerty', 'https://www.example.com?random=1234'],
         ];
     }
 
