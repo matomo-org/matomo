@@ -46,6 +46,7 @@ class Controller extends \Piwik\Plugin\Controller
         'conversion_rate'   => 'General_ColumnConversionRate',
         'revenue'           => 'General_TotalRevenue',
         'items'             => 'General_PurchasedProducts',
+        'nb_visits_converted' => 'General_ColumnVisitsWithConversions',
     );
 
     private Translator $translator;
