@@ -22,6 +22,7 @@ use Piwik\Plugins\Marketplace\API;
 use Piwik\Plugins\Marketplace\Api\Client;
 use Piwik\Plugins\Marketplace\Emails\RequestTrialNotificationEmail;
 use Piwik\Plugins\Marketplace\LicenseKey;
+use Piwik\Plugins\Marketplace\PluginTrial\Decision;
 use Piwik\Plugins\Marketplace\PluginTrial\RequestHistory;
 use Piwik\Plugins\Marketplace\PluginTrial\Storage;
 use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
@@ -970,6 +971,48 @@ class ApiTest extends IntegrationTestCase
         self::assertSame(['Barometer'], array_column($pending, 'pluginName'));
         // the observer runs once the approval is stored
         self::assertSame(['approved'], $this->getStoredDecisions());
+    }
+
+    public function testGetPendingPluginRequestsListsAnActivatedPluginWhoseApprovalWasNotSaved(): void
+    {
+        $this->returnPluginInfos();
+        $this->setUser();
+        $this->api->requestInstall('Barometer');
+        StaticContainer::get(RequestHistory::class)->add('Marketplace', 'aUser', time());
+
+        StaticContainer::getContainer()->set(RequestHistory::class, new class extends RequestHistory {
+            public function addDecision(string $pluginName, string $decision, ?string $decidedBy, ?string $note, int $decisionTime): ?Decision
+            {
+                throw new Exception('database unavailable');
+            }
+        });
+
+        $this->setSuperUser();
+        $pending = StaticContainer::getContainer()->make(API::class)->getPendingPluginRequests();
+
+        self::assertSame(['Barometer', 'Marketplace'], $this->sortedRows(array_column($pending, 'pluginName')));
+        self::assertSame([], $this->getStoredDecisions());
+    }
+
+    public function testGetPendingPluginRequestsListsAnActivatedPluginWhenItsPendingStateCannotBeRead(): void
+    {
+        $this->returnPluginInfos();
+        $this->setUser();
+        $this->api->requestInstall('Barometer');
+        StaticContainer::get(RequestHistory::class)->add('Marketplace', 'aUser', time());
+
+        // fails both the approval and the check of whether it was saved
+        StaticContainer::getContainer()->set(RequestHistory::class, new class extends RequestHistory {
+            public function hasPendingRequests(string $pluginName): bool
+            {
+                throw new Exception('database unavailable');
+            }
+        });
+
+        $this->setSuperUser();
+        $pending = StaticContainer::getContainer()->make(API::class)->getPendingPluginRequests();
+
+        self::assertSame(['Barometer', 'Marketplace'], $this->sortedRows(array_column($pending, 'pluginName')));
     }
 
     public function testGetPendingPluginRequestsAsksAnUnreachableMarketplaceOnce(): void

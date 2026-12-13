@@ -336,11 +336,7 @@ class API extends \Piwik\Plugin\API
         $activated = [];
         foreach ($this->requestHistory->getPendingRequests() as $request) {
             $pluginName = $request['plugin_name'];
-
-            // activation approves a plugin's requests, but they stay pending when that failed or the update had not read them yet
-            if ($activated[$pluginName] ??= $this->pluginManager->isPluginActivated($pluginName)) {
-                continue;
-            }
+            $activated[$pluginName] ??= $this->pluginManager->isPluginActivated($pluginName);
 
             // newest first, so the first request seen of a plugin is its latest
             $plugins[$pluginName] ??= [
@@ -357,16 +353,24 @@ class API extends \Piwik\Plugin\API
             ];
         }
 
+        // activation approves a plugin's requests, but they stay pending when that failed or the update had not read them yet
         foreach (array_keys(array_filter($activated)) as $pluginName) {
             try {
                 $this->pluginTrialService->cancelRequest($pluginName);
             } catch (\Throwable $e) {
-                // must not hide the other plugins' requests; an approval that was not saved stays pending and is retried on the next listing
+                // must not hide the other plugins' requests
                 $this->logger->warning(
                     'Could not approve, or finish announcing the approval of, the requests for plugin {plugin}: {exception}',
                     ['plugin' => $pluginName, 'exception' => $e]
                 );
+
+                // an approval that was not saved stays listed, and is retried on the next listing
+                if ($this->mayStillBePending($pluginName)) {
+                    continue;
+                }
             }
+
+            unset($plugins[$pluginName]);
         }
 
         $pluginInfos = $this->marketplaceClient->getInfoOfPlugins(array_keys($plugins), true);
@@ -397,6 +401,16 @@ class API extends \Piwik\Plugin\API
         usort($pending, fn (array $a, array $b) => strcmp($b['lastRequestedAt'], $a['lastRequestedAt']));
 
         return $pending;
+    }
+
+    private function mayStillBePending(string $pluginName): bool
+    {
+        try {
+            return $this->requestHistory->hasPendingRequests($pluginName);
+        } catch (\Throwable $e) {
+            // keep listing what cannot be confirmed as approved, rather than failing the whole listing
+            return true;
+        }
     }
 
     /**
