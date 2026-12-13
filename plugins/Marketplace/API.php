@@ -10,7 +10,6 @@
 namespace Piwik\Plugins\Marketplace;
 
 use Exception;
-use Piwik\Container\StaticContainer;
 use Piwik\Exception\ThingNotFoundException;
 use Piwik\Log\LoggerInterface;
 use Piwik\Http\BadRequestException;
@@ -60,6 +59,8 @@ class API extends \Piwik\Plugin\API
 
     private MarketplacePlugins $marketplacePlugins;
 
+    private LoggerInterface $logger;
+
     public function __construct(
         Service $service,
         Client $client,
@@ -68,7 +69,8 @@ class API extends \Piwik\Plugin\API
         Environment $environment,
         PluginTrialService $pluginTrialService,
         RequestHistory $requestHistory,
-        MarketplacePlugins $marketplacePlugins
+        MarketplacePlugins $marketplacePlugins,
+        LoggerInterface $logger
     ) {
         $this->marketplaceService = $service;
         $this->marketplaceClient  = $client;
@@ -78,6 +80,7 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService = $pluginTrialService;
         $this->requestHistory = $requestHistory;
         $this->marketplacePlugins = $marketplacePlugins;
+        $this->logger = $logger;
     }
 
     /**
@@ -358,9 +361,9 @@ class API extends \Piwik\Plugin\API
             try {
                 $this->pluginTrialService->cancelRequest($pluginName);
             } catch (\Throwable $e) {
-                // must not hide the other plugins' requests; an approval that did not complete is retried on the next listing
-                StaticContainer::get(LoggerInterface::class)->warning(
-                    'Approving the requests for plugin {plugin} failed: {exception}',
+                // must not hide the other plugins' requests; an approval that was not saved stays pending and is retried on the next listing
+                $this->logger->warning(
+                    'Could not approve, or finish announcing the approval of, the requests for plugin {plugin}: {exception}',
                     ['plugin' => $pluginName, 'exception' => $e]
                 );
             }
