@@ -9,9 +9,12 @@
 
 namespace Piwik\Plugins\CoreHome\tests\Integration;
 
+use Piwik\Plugins\UsersManager\Model as UsersModel;
 use Piwik\Tests\Fixtures\CreateChanges;
+use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Changes\Model as ChangesModel;
+use Piwik\Changes\UserChanges;
 
 /**
  * @group CoreHome
@@ -51,6 +54,51 @@ class ChangesTest extends IntegrationTestCase
         $r = $changes[1];
         unset($r['created_time']);
         $this->assertEquals($json, json_encode($r, true));
+    }
+
+    public function testUserChangesShouldReturnAllChangesIfUserHasNeverMarkedChangesAsRead()
+    {
+        $userChanges = $this->getUserChangesWithLastViewed(null);
+        self::assertSame([4, 3, 2], array_column($userChanges->getChanges(), 'idchange'));
+    }
+
+    public function testUserChangesShouldOnlyReturnUnreadChangesIfUserHasMarkedOlderChangesAsRead()
+    {
+        $userChanges = $this->getUserChangesWithLastViewed(3);
+        self::assertSame([4], array_column($userChanges->getChanges(), 'idchange'));
+    }
+
+    public function testUserChangesShouldReturnAllChangesIfUserHasAlreadyReadAllChanges()
+    {
+        $userChanges = $this->getUserChangesWithLastViewed(4);
+        self::assertSame([4, 3, 2], array_column($userChanges->getChanges(), 'idchange'));
+    }
+
+    public function testUserChangesShouldUpdateChangesShownTimeWhenGettingChanges()
+    {
+        $userChanges = $this->getUserChangesWithLastViewed(3);
+        $usersModel = new UsersModel();
+        $usersModel->updateUserFields(Fixture::ADMIN_USER_LOGIN, ['ts_changes_shown' => null]);
+
+        $userChanges->getChanges();
+
+        $user = $usersModel->getUser(Fixture::ADMIN_USER_LOGIN);
+        self::assertNotEmpty($user['ts_changes_shown']);
+    }
+
+    public function provideContainerConfig()
+    {
+        return [
+            'test.vars.loadChanges' => true,
+        ];
+    }
+
+    private function getUserChangesWithLastViewed(?int $idchangeLastViewed): UserChanges
+    {
+        $usersModel = new UsersModel();
+        $usersModel->updateUserFields(Fixture::ADMIN_USER_LOGIN, ['idchange_last_viewed' => $idchangeLastViewed]);
+
+        return new UserChanges($usersModel->getUser(Fixture::ADMIN_USER_LOGIN));
     }
 }
 
