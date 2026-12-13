@@ -1402,6 +1402,10 @@
         resize: function () {
             var ratio, w, h,
                 map = this.map;
+            // viewAB only exists once the SVG has loaded; loadMap's callback resizes then
+            if (!map || !map.viewAB) {
+                return;
+            }
 
             // Adaptive: the widget takes each loaded map's own aspect ratio, so
             // every map fills the box with no letterboxing/white space (the widget
