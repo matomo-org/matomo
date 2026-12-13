@@ -99,7 +99,7 @@ describe('ReportExportPopover', function () {
 
   });
 
-  it('should default to TSV with flat selected on open, then keep user subtable selection when switching formats', async function () {
+  it('should default to TSV matching the unflattened report on open, then keep user subtable selection when switching formats', async function () {
     await page.goto(url);
     await page.waitForNetworkIdle();
     await page.waitForSelector('#widgetActionsgetPageUrls', { visible: true });
@@ -118,10 +118,10 @@ describe('ReportExportPopover', function () {
     await page.waitForFunction(() => (
       document.querySelector('#reportExport input[name="format"][value="TSV"]')?.checked === true
     ));
-    // Intended default on open: TSV + flat (when flat export is available).
-    await expectOptionChecked('option_flat', true);
+    // The Pages report is shown unflattened, so the export opens unflattened too.
+    await expectOptionChecked('option_flat', false);
     await expectOptionChecked('option_expanded', false);
-    await expectExportLinkContains('flat=1');
+    await expectExportLinkNotContains('flat=1');
     await expectExportLinkNotContains('expanded=1');
 
     await clickFormat('JSON');
@@ -129,17 +129,16 @@ describe('ReportExportPopover', function () {
       document.querySelector('#reportExport input[name="format"][value="JSON"]')?.checked === true
     ));
     await expectOptionChecked('option_flat', false);
-    await expectOptionChecked('option_expanded', true);
+    await expectOptionChecked('option_expanded', false);
     await expectExportLinkNotContains('flat=1');
-    await expectExportLinkContains('expanded=1');
+    await expectExportLinkNotContains('expanded=1');
 
-    // CSV/TSV do not support expanded. In default mode, CSV/TSV keep flat checked.
     await clickFormat('CSV');
     await page.waitForFunction(() => (
       document.querySelector('#reportExport input[name="format"][value="CSV"]')?.checked === true
     ));
-    await expectOptionChecked('option_flat', true);
-    await expectExportLinkContains('flat=1');
+    await expectOptionChecked('option_flat', false);
+    await expectExportLinkNotContains('flat=1');
     await expectExportLinkNotContains('expanded=1');
 
     await clickFormat('JSON');
@@ -147,17 +146,16 @@ describe('ReportExportPopover', function () {
       document.querySelector('#reportExport input[name="format"][value="JSON"]')?.checked === true
     ));
     await expectOptionChecked('option_flat', false);
+    await expectOptionChecked('option_expanded', false);
+
+    // Switch to expanded preference and verify it is remembered across format switches.
+    await clickOption('option_expanded');
+    await expectOptionChecked('option_flat', false);
     await expectOptionChecked('option_expanded', true);
     await expectExportLinkNotContains('flat=1');
     await expectExportLinkContains('expanded=1');
 
-    // Clear both options and make sure this preference is remembered across format switches.
-    await clickOption('option_expanded');
-    await expectOptionChecked('option_flat', false);
-    await expectOptionChecked('option_expanded', false);
-    await expectExportLinkNotContains('flat=1');
-    await expectExportLinkNotContains('expanded=1');
-
+    // CSV/TSV do not support expanded.
     await clickFormat('TSV');
     await page.waitForFunction(() => (
       document.querySelector('#reportExport input[name="format"][value="TSV"]')?.checked === true
@@ -171,9 +169,8 @@ describe('ReportExportPopover', function () {
       document.querySelector('#reportExport input[name="format"][value="JSON"]')?.checked === true
     ));
     await expectOptionChecked('option_flat', false);
-    await expectOptionChecked('option_expanded', false);
-    await expectExportLinkNotContains('flat=1');
-    await expectExportLinkNotContains('expanded=1');
+    await expectOptionChecked('option_expanded', true);
+    await expectExportLinkContains('expanded=1');
 
     // Switch to flat preference and verify it is remembered across format switches.
     await clickOption('option_flat');
@@ -302,6 +299,10 @@ describe('ReportExportPopover', function () {
     expect(await isOptionVisible('option_flat')).to.equal(true);
     expect(await isOptionVisible('option_show_dimensions')).to.equal(false);
     expect(await isOptionExpandSubtableVisible()).to.equal(false);
+    // The report is shown unflattened, so the export opens unflattened but can still be made flat.
+    await expectOptionChecked('option_flat', false);
+    await expectExportLinkNotContains('flat=1');
+    await clickOption('option_flat');
     await expectExportLinkContains('flat=1');
     await expectExportLinkNotContains('expanded=1');
 
@@ -358,6 +359,9 @@ describe('ReportExportPopover', function () {
 
     expect(await isOptionVisible('option_flat')).to.equal(true);
     expect(await isOptionExpandSubtableVisible()).to.equal(false);
+    await expectOptionChecked('option_flat', false);
+    await expectExportLinkNotContains('flat=1');
+    await clickOption('option_flat');
     await expectExportLinkContains('flat=1');
     await expectExportLinkNotContains('expanded=1');
   });
