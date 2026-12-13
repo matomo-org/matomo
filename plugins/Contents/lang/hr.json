@@ -1,1 +1,20 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Prikaz sadržaja",
+        "ContentInteraction": "Interakcija sa sadržajem",
+        "ContentInteractions": "Interakcije sa sadržajem",
+        "ContentName": "Naziv sadržaja",
+        "ContentNameReportDocumentation": "Ovaj izvještaj prikazuje nazive sadržaja koji su posjetitelji pregledavali i s kojima su stupali u interakciju.",
+        "ContentNames": "Nazivi sadržaja",
+        "ContentPiece": "Element sadržaja",
+        "ContentPieceReportDocumentation": "Ovaj izvještaj prikazuje elemente sadržaja koje su posjetitelji pregledavali i s kojima su stupali u interakciju.",
+        "ContentPieces": "Elementi sadržaja",
+        "ContentTarget": "Cilj sadržaja",
+        "ContentTargets": "Ciljevi sadržaja",
+        "Contents": "Sadržaj",
+        "Impressions": "Prikazi",
+        "InteractionRate": "Stopa interakcije",
+        "InteractionsMetricDocumentation": "Broj interakcija s blokom sadržaja (primjerice, klik na banner ili oglas).",
+        "PluginDescription": "Praćenje sadržaja i bannera omogućuje mjerenje uspješnosti (prikaza, klikova, stope klikanja) bilo kojeg sadržaja na vašim stranicama (oglasnog bannera, slike ili drugog elementa)."
+    }
+}
