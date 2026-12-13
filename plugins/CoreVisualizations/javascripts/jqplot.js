@@ -936,8 +936,16 @@ function applyFooterLegendRowLimit($dataTable)
             var forecastExceedsData = maxForecastValue > maxDataValue;
             var maxCrossDataSets = forecastExceedsData ? maxForecastValue : maxDataValue;
 
+            // values below 1 (e.g. a layout shift score of 0.1) would be flattened by whole-number ticks
+            var maxAbsoluteValue = Math.max(maxCrossDataSets, -minDataValue);
+            var useDecimalTicks = maxAbsoluteValue > 0 && maxAbsoluteValue < 1;
+
             // add a little padding, then round to the nearest multiple of ten
             var padAndRound = function (value) {
+                if (useDecimalTicks) {
+                    return value * 1.03;
+                }
+
                 value += Math.max(1, Math.round(value * .03));
                 if (value > 15) {
                     value = value + 10 - value % 10;
@@ -947,7 +955,8 @@ function applyFooterLegendRowLimit($dataTable)
 
             maxCrossDataSets = padAndRound(maxCrossDataSets);
 
-            if (maxCrossDataSets == 0) {
+            // with decimal ticks, a zero maximum means every value is negative: the ticks below zero cover them
+            if (maxCrossDataSets == 0 && !useDecimalTicks) {
                 maxCrossDataSets = 1;
             }
 
@@ -966,13 +975,25 @@ function applyFooterLegendRowLimit($dataTable)
             // calculate y-values for ticks
             var ticks = [];
             var numberOfTicks = 2;
-            var tickDistance = Math.ceil(maxCrossDataSets / numberOfTicks);
+            var getTickDistance = function (value) {
+                if (!useDecimalTicks || value <= 0) {
+                    return Math.ceil(value / numberOfTicks);
+                }
+
+                // smallest 1, 2 or 5 x 10^n step that fits, at least 0.01 as tick labels show two decimals
+                var step = value / numberOfTicks;
+                var magnitude = Math.pow(10, Math.floor(Math.log10(step)));
+                var normalizedStep = step / magnitude;
+                var niceStep = normalizedStep <= 1 ? 1 : (normalizedStep <= 2 ? 2 : (normalizedStep <= 5 ? 5 : 10));
+                return Math.max(0.01, parseFloat((niceStep * magnitude).toFixed(10)));
+            };
+            var tickDistance = getTickDistance(maxCrossDataSets);
             var ticksAboveZero = numberOfTicks;
             var ticksBelowZero = 0;
             if (minDataValue < 0) {
                 // without ticks below zero, a negative value is drawn off the graph
                 var minCrossDataSets = padAndRound(-minDataValue);
-                tickDistance = Math.max(tickDistance, Math.ceil(minCrossDataSets / numberOfTicks));
+                tickDistance = Math.max(tickDistance, getTickDistance(minCrossDataSets));
                 // the padding gives an all-negative axis a positive maximum, so skip the tick it would add
                 ticksAboveZero = Math.max(maxDataValue, maxForecastValue) <= 0
                     ? 0
@@ -980,7 +1001,9 @@ function applyFooterLegendRowLimit($dataTable)
                 ticksBelowZero = Math.ceil(minCrossDataSets / tickDistance);
             }
             for (var i = 0; i <= ticksBelowZero + ticksAboveZero; i++) {
-                ticks.push((i - ticksBelowZero) * tickDistance);
+                var tick = (i - ticksBelowZero) * tickDistance;
+                // avoid float artefacts such as 0.30000000000000004 in decimal ticks
+                ticks.push(useDecimalTicks ? parseFloat(tick.toFixed(10)) : tick);
             }
             // a step sized for large negative values can overshoot 100% at the top
             ticks[ticks.length - 1] = Math.min(ticks[ticks.length - 1], maxTick);
