@@ -63,8 +63,6 @@ class ConsentAwareAnalyticsSettingTest extends IntegrationTestCase
         $this->idSite = Fixture::createWebsite('2024-01-01 00:00:00', 0, 'Consent aware');
         $this->otherIdSite = Fixture::createWebsite('2024-01-01 00:00:00', 0, 'Other');
         $this->api = API::getInstance();
-
-        Config::getInstance()->FeatureFlags = ['HybridTracking_feature' => 'enabled'];
     }
 
     public function testASiteMeasuresItWhenItIsOnForTheSiteOrForTheInstance(): void
