@@ -10,6 +10,7 @@ vi.mock('CoreHome', () => ({
     fetch: vi.fn(),
     post: vi.fn(),
   },
+  translate: (key: string) => key,
 }));
 
 import { AjaxHelper } from 'CoreHome';
@@ -316,6 +317,70 @@ describe('PrivacyManager/GranularCompliance.store', () => {
     expect(store.canTurnOffWholePolicy.value).toBe(false);
     expect(store.state.saving).toBe(false);
     expect(store.state.saveSuccess).toBe(false);
+    expect(store.state.saveError).toBe('PrivacyManager_ComplianceWholePolicyChanged');
+  });
+
+  it('does not turn the policy off once another website is selected', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    let answerRefetch: (value: PolicySettingsPayload) => void = () => undefined;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => { answerRefetch = resolve; }));
+    fetchMock.mockResolvedValueOnce(payload([setting()], {}));
+
+    store.turnOffWholePolicy('pw');
+    store.setIdSite('2');
+    answerRefetch(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.idSite).toBe('2');
+    expect(store.state.wholePolicyActive).toBeNull();
+    expect(store.state.saveError).toBeNull();
+  });
+
+  it('does not turn the policy off when its state cannot be fetched again', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.saveError).toBe('offline');
+    expect(store.state.saving).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not turn the policy off while the config file sets it', async () => {
+    const store = await createLoadedStore(
+      [setting({ enforced: true })],
+      { configControlled: true, wholePolicyActive: 'site' },
+    );
+
+    store.turnOffWholePolicy('pw');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(postMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps unsaved toggles once the policy is turned off', async () => {
+    const other = 'PrivacyManager.ReportRetention';
+    const settings = [setting({ enforced: true }), setting({ id: other, enforced: false })];
+    const store = await createLoadedStore(settings, { wholePolicyActive: 'site' });
+    store.toggleSetting(other);
+    fetchMock.mockResolvedValueOnce(payload(settings, { wholePolicyActive: 'site' }));
+    postMock.mockResolvedValueOnce(false);
+    fetchMock.mockResolvedValueOnce(payload([
+      setting({ enforced: false }),
+      setting({ id: other, enforced: false }),
+    ]));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(store.state.saveSuccess).toBe(true);
+    expect(store.state.localEnforced[other]).toBe(true);
+    expect(store.dirtySettingIds.value).toEqual([other]);
   });
 
   it('records the error and fetches the settings again when turning the policy off fails', async () => {

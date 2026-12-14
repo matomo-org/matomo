@@ -175,4 +175,33 @@ describe('PrivacyManager/GranularComplianceOverview', () => {
       .toContain('PrivacyManager_ComplianceWholePolicyActiveAllWebsitesFromWebsite|CNIL');
     expect(wrapper.find('.granularComplianceWholePolicyTurnOff').exists()).toBe(false);
   });
+
+  it('turns the whole policy off once the password is confirmed', async () => {
+    // jsdom has no scrollIntoView, which bringing the outcome into view calls
+    Element.prototype.scrollIntoView = vi.fn();
+    const postMock = AjaxHelper.post as ReturnType<typeof vi.fn>;
+    postMock.mockReset();
+    postMock.mockResolvedValue(true);
+    const wrapper = await mountOverviewWith('1', 'site', setting(RAW_DATA_RETENTION, true));
+    const dialog = wrapper.findAllComponents({ name: 'PasswordConfirmationStub' })
+      .find((stub) => stub.text().includes('PrivacyManager_ComplianceWholePolicyTurnOffConfirm'));
+
+    // outside the notice, whose link styles would apply to the dialog's buttons
+    expect(wrapper.find('.granularComplianceWholePolicy').text())
+      .not.toContain('PrivacyManager_ComplianceWholePolicyTurnOffConfirm');
+    expect(dialog!.attributes('model-value')).toBe('false');
+
+    await wrapper.find('.granularComplianceWholePolicyTurnOff').trigger('click');
+    expect(dialog!.attributes('model-value')).toBe('true');
+
+    dialog!.vm.$emit('confirmed', 'pw');
+    await flushPromises();
+
+    expect(postMock).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'PrivacyManager.setComplianceStatus', idSite: '1', enforce: 0 }),
+      { passwordConfirmation: 'pw' },
+      expect.anything(),
+    );
+    expect(dialog!.attributes('model-value')).toBe('false');
+  });
 });
