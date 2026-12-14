@@ -11,11 +11,12 @@ namespace Piwik\Plugins\Feedback\Survey;
 
 use Piwik\Archive;
 use Piwik\Archive\ArchiveState;
+use Piwik\Common;
 use Piwik\DataTable;
 use Piwik\Date;
+use Piwik\Db;
 use Piwik\Log\LoggerInterface;
 use Piwik\Period\Range;
-use Piwik\Plugins\SitesManager\Model as SitesModel;
 
 /**
  * Evaluates the stored campaigns' metric rules against the archives already stored, and keeps
@@ -62,6 +63,11 @@ class MetricEvaluator
      */
     private array $totals = [];
 
+    /**
+     * @var int[]|null loaded by the first rule read in an evaluation
+     */
+    private ?array $idSites = null;
+
     public function __construct(CampaignStore $store, MetricResults $results, Cohort $cohort, LoggerInterface $logger)
     {
         $this->store = $store;
@@ -77,6 +83,7 @@ class MetricEvaluator
     public function evaluate(): void
     {
         $this->totals = [];
+        $this->idSites = null;
 
         try {
             $refreshedAt = $this->store->getRefreshedAt();
@@ -143,7 +150,7 @@ class MetricEvaluator
      */
     protected function readTotal(MetricRule $rule): ?float
     {
-        $idSites = $this->getAllSiteIds();
+        $idSites = $this->idSites ??= $this->getAllSiteIds();
         if ([] === $idSites) {
             return null;
         }
@@ -238,9 +245,9 @@ class MetricEvaluator
      */
     protected function getAllSiteIds(): array
     {
-        $model = new SitesModel();
+        $rows = Db::fetchAll('SELECT idsite FROM ' . Common::prefixTable('site') . ' WHERE type <> ?', ['rollup']);
 
-        return array_map('intval', array_column($model->getSitesFromIds($model->getSitesId(), false, ['rollup']), 'idsite'));
+        return array_map('intval', array_column($rows, 'idsite'));
     }
 
     /**

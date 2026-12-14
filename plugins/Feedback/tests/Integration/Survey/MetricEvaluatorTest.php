@@ -138,7 +138,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
 
     public function testARollUpIsNotCountedOnTopOfItsWebsites(): void
     {
-        // website 2's visits would be counted twice if a roll-up of it were added in
+        // a roll-up's archive already adds up its websites, so its own visits must be left out
         Db::query('UPDATE ' . Common::prefixTable('site') . " SET type = 'rollup' WHERE idsite = 2");
         try {
             $this->evaluate([
