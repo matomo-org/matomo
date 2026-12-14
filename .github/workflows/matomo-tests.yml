@@ -30,8 +30,6 @@ on:
     secrets:
       ARTIFACTS_PASS:
         required: false
-      TESTOMATIO_INTEGRATION:
-        required: false
   schedule:
     # Run every 2 hours from Saturday 00:00 (Germany) until Sunday 16:00 (Germany)
     # Germany assumed CET (UTC+1):
@@ -100,8 +98,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
   PHP-extra:
     name: PHP (${{ matrix.type }}, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
@@ -132,8 +128,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
   PHP-integration-core:
     name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
@@ -175,8 +169,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
   PHP-integration-plugins:
     name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
@@ -218,8 +210,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
   PHP-system-plugins:
     name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
@@ -264,8 +254,6 @@ jobs:
           # is produced by the PHP-system-plugins-collect job from these
           # GHA-native intermediate artifacts instead.
           upload-artifacts: false
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
       - name: Upload bucket processed-files for aggregation
         if: ${{ always() && matrix.environment.php == '8.1' }}
         uses: actions/upload-artifact@v7
@@ -421,7 +409,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
   UI-core:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -459,7 +446,6 @@ jobs:
           redis-service: true
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
   ci-required:
     name: All required tests passed
     if: ${{ always() }}
