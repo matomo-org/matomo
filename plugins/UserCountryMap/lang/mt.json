@@ -1,1 +1,28 @@
-{}
+{
+    "UserCountryMap": {
+        "AndNOthers": "u %s oħrajn",
+        "Cities": "Bliet",
+        "Countries": "Pajjiżi",
+        "DaysAgo": "%s jiem ilu",
+        "GoalConversions": "%s konverżjonijiet tal-għanijiet",
+        "HoursAgo": "%s sigħat ilu",
+        "MinutesAgo": "%s minuti ilu",
+        "NoVisit": "L-ebda żjara",
+        "NoVisitsInfo": "Ma tintwera l-ebda żjara, għax l-ebda żjara f'dan il-perjodu m'għandha informazzjoni korretta ta' ġeolokalizzazzjoni (latitudni u lonġitudni).",
+        "NoVisitsInfo2": "Solvi din il-problema billi tuża fornitur tal-ġeolokalizzazzjoni GeoIP b'database tal-ibliet GeoIP. (Għalkemm mhux probabbli) xorta jista' jkun impossibbli li xi indirizzi IP jiġu ġeolokalizzati.",
+        "None": "Xejn",
+        "PluginDescription": "Jipprovdi l-widgets \"Mappa tal-Viżitaturi\" u \"Mappa f'Ħin Reali\". Jeħtieġ il-plugin \"UserCountry\".",
+        "RealTimeMap": "Mappa f'Ħin Reali",
+        "RealTimeMapHelp": "Turi l-pożizzjoni tal-viżitaturi tas-sit web fl-aħħar 30 minuta, u tteptep għal dawk ġodda. Iż-żjarat riċenti jintwerew bħala bżieżaq kbar oranġjo, u dawk eqdem bħala bżieżaq iżgħar griżi. Tiġi aġġornata kull ħames sekondi.",
+        "Regions": "Reġjuni",
+        "Searches": "%s tfittxijiet",
+        "SecondsAgo": "%s sekondi ilu",
+        "ShowingVisits": "Żjarat ġeolokalizzati tal-aħħar",
+        "Unlocated": "<b>%1$s</b> %2$s taż-żjarat minn %3$s ma setgħux jiġu ġeolokalizzati.",
+        "VisitorMap": "Mappa tal-Viżitaturi",
+        "WithUnknownCity": "%s minn bliet mhux magħrufa",
+        "WithUnknownRegion": "%s minn reġjuni mhux magħrufa",
+        "WorldWide": "Madwar id-dinja",
+        "map": "mappa"
+    }
+}

@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "Ma setgħetx tinstab kolonna \"%1$s\" f'dan ir-rapport. Ipprova kwalunkwe waħda minn %2$s.",
+        "PluginDescription": "Iġġenera immaġnijiet statiċi PNG sbieħ ta' graffs għal kwalunkwe wieħed mir-rapporti tad-data tiegħek."
+    }
+}

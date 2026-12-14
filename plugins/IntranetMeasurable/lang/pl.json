@@ -2,6 +2,7 @@
     "IntranetMeasurable": {
         "Intranet": "Strona intranetowa",
         "IntranetDescription": "Strony intranetowe działają tak samo jak strony internetowe, ale są hostowane w sieci wewnętrznej.",
+        "IntranetLongDescription": "Śledź serwisy wewnętrzne dostępne wyłącznie w sieci Twojej organizacji. Matomo używa własnych plików cookie, aby dokładniej identyfikować unikalnych odwiedzających w środowiskach intranetowych.",
         "Intranets": "Strony intranetowa"
     }
 }

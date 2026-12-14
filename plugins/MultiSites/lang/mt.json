@@ -1,1 +1,35 @@
-{}
+{
+    "MultiSites": {
+        "AiChatbotsRequests": "Talbiet minn Chatbots tal-IA",
+        "AiChatbotsSegmentationTooltip": "Is-segmentazzjoni mhix disponibbli għal din il-metrika għax it-talbiet tal-chatbots tal-IA (bħal dawk minn ChatGPT) mhumiex marbuta ma' żjarat jew viżitaturi regolari.",
+        "AllWebsitesDashboardDocumentation": "Dan ir-rapport jagħtik ħarsa ġenerali informattiva għal kull wieħed mis-siti web tiegħek, li fiha l-aktar metriċi ġenerali dwar il-viżitaturi tiegħek.",
+        "AllWebsitesDashboardErrorMessage": "Id-data bħalissa mhix disponibbli. Dan jista' jkun minħabba problema temporanja fis-server jew għax ir-rapport fih wisq data. Jekk jogħġbok erġa' pprova aktar tard. Jekk il-problema tkompli, jekk jogħġbok ikkuntattja lill-amministratur ta' Matomo tiegħek għall-assistenza.",
+        "AllWebsitesDashboardTitle": "Is-Siti Web Kollha",
+        "Evolution": "Evoluzzjoni",
+        "EvolutionComparisonDay": "%1$s %2$s f'dan il-jum meta mqabbla ma' %3$s %2$s fil-perjodu parzjali preċedenti (%4$s) Evoluzzjoni: %5$s",
+        "EvolutionComparisonIncomplete": "Il-perjodu ta' żmien magħżul bħalissa huwa %1$s komplut.",
+        "EvolutionComparisonMonth": "%1$s %2$s f'dan ix-xahar meta mqabbla ma' %3$s %2$s fil-perjodu parzjali preċedenti (%4$s) Evoluzzjoni: %5$s",
+        "EvolutionComparisonProportional": "Kieku l-perjodu preċedenti kien ukoll %1$s komplut, kien ikun hemm madwar %2$s %3$s\n(minn total ta' %4$s %3$s fil-perjodu preċedenti).",
+        "EvolutionComparisonWeek": "%1$s %2$s f'din il-ġimgħa meta mqabbla ma' %3$s %2$s fil-perjodu parzjali preċedenti (%4$s) Evoluzzjoni: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s f'din is-sena meta mqabbla ma' %3$s %2$s fil-perjodu parzjali preċedenti (%4$s) Evoluzzjoni: %5$s",
+        "EvolutionFromPreviousDay": "Mill-jum preċedenti",
+        "EvolutionFromPreviousMonth": "Mix-xahar preċedenti",
+        "EvolutionFromPreviousPeriod": "Mill-perjodu preċedenti",
+        "EvolutionFromPreviousWeek": "Mill-ġimgħa preċedenti",
+        "EvolutionFromPreviousYear": "Mis-sena preċedenti",
+        "HitsIncludingAiTooltip": "Inklużi l-hits Umani kollha u t-talbiet minn Chatbots tal-IA",
+        "LoadingWebsites": "Qed jitgħabbew is-siti web",
+        "MetricDocumentationAiChatbotsRequests": "In-numru totali ta' talbiet minn chatbots tal-IA rreġistrati għal dan is-sit web.",
+        "MetricDocumentationEvolution": "Il-bidla perċentwali għal din il-metrika meta mqabbla mal-perjodu preċedenti għal dan is-sit web. Valur pożittiv jindika tkabbir, filwaqt li valur negattiv jindika tnaqqis.",
+        "MetricDocumentationHits": "In-numru totali ta' azzjonijiet irreġistrati għal dan is-sit web, inklużi vedute tal-paġni, tniżżiliet u links esterni.",
+        "MetricDocumentationHitsIncludingAi": "In-numru totali ta' azzjonijiet irreġistrati għal dan is-sit web, inklużi vedute tal-paġni, tniżżiliet, links esterni u talbiet minn chatbots tal-IA.",
+        "MetricDocumentationPageviews": "In-numru totali ta' paġni li ntwerew fuq dan is-sit web. Dan jinkludi diversi vedute tal-istess paġna minn viżitatur wieħed.",
+        "MetricDocumentationRevenue": "Id-dħul totali traċċat għal dan is-sit web. Din il-metrika hija disponibbli jekk it-traċċar tal-Ecommerce ikun attivat, u tirrifletti x-xiri jew id-dħul ibbażat fuq l-għanijiet.",
+        "MetricDocumentationVisits": "In-numru totali ta' żjarat irreġistrati għal dan is-sit web. Żjara tibda meta utent jaċċessa s-sit u tispiċċa wara perjodu ta' inattività jew meta s-sessjoni tiskadi.",
+        "MetricDocumentationWebsite": "Il-lista tas-siti web traċċati murija fid-dashbord. Kull ringiela tirrappreżenta sit web separat bid-data analitika korrispondenti tiegħu.",
+        "PluginDescription": "Ara u qabbel is-siti web u l-apps kollha tiegħek f'dan id-dashbord utli 'Is-Siti Web Kollha'.",
+        "SegmentationNotSupported": "Is-segmentazzjoni mhix appoġġata",
+        "SingleWebsitesDashboardDocumentation": "Dan ir-rapport jagħtik ħarsa ġenerali informattiva għal sit web speċifiku, li fiha l-aktar metriċi ġenerali dwar il-viżitaturi tiegħek.",
+        "TopLinkTooltip": "Qabbel l-istatistika tal-Analitika tal-Web għas-Siti Web kollha tiegħek."
+    }
+}

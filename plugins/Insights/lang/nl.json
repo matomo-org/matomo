@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Inzichten tonen alleen het geselecteerde segment. De vergeleken segmenten worden genegeerd.",
         "ControlComparedToDescription": "Groei vergeleken met de",
         "ControlFilterByDescription": "Toon alles, enkel verschuivingen, enkel nieuw of enkel verdwenen",
         "DatePeriodCombinationNotSupported": "Het is niet mogelijk om inzichten te genereren voor deze datum en periode combinatie.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Er komen geen rijen overeen met de criteria",
         "OverviewWidgetTitle": "Inzichten Overzicht",
         "PluginDescription": "Biedt inzichten over uw trafiek. De inzichten zijn beschikbaar als dashboard widgets en tevens als nieuw icoon in rapporten, zodat je de meest belangrijke trends in uw data kan zien.",
+        "SelectedComparisonIgnored": "Inzichten kunnen de vergelijking die in de datumselector is geselecteerd niet gebruiken, dus vergelijken ze in plaats daarvan met %s.",
         "TitleConsideredInsightsChanges": "De rijen wijzigden met tenminste %1$s bezoeken (%2$s%% van %3$s totaal aantal bezoeken).",
         "TitleConsideredInsightsGrowth": "De volgende rijen hadden een groei van tenminste %1$s%% vergeleken met %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Aanzien als verschoven alleen als ze groeiden met meer dan %1$s%% bezoeken of verminderden met %2$s%% bezoeken, nieuwe entries enkel indien ze groeiden met meer dan %3$s%% bezoeken (%4$s), en rijen werden verwijdert indien ze daalden met minder dan %5$s%% van de bezoeken (%6$s).",

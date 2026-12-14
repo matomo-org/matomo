@@ -2,6 +2,8 @@
     "UserLanguage": {
         "BrowserLanguage": "Naršyklės kalba",
         "LanguageCode": "Kalbos kodas",
-        "PluginDescription": "Praneša apie jūsų lankytojų naršyklių naudojamą kalbą."
+        "PluginDescription": "Pateikia pagrindinę lankytojų naudojamą naršyklės kalbą.",
+        "getLanguageCodeDocumentation": "Rodo tikslų lankytojų naršyklėse nustatytą kalbos kodą (pavyzdžiui, „vokiečių – Austrija (de-at)“).",
+        "getLanguageDocumentation": "Rodo lankytojų naršyklėse naudojamą kalbą (pavyzdžiui, „prancūzų“)."
     }
 }

@@ -5,8 +5,17 @@
         "Configurations": "Konfigūracijos",
         "PluginDescription": "Praneša apie jūsų lankytojų ekrano raiškas.",
         "Resolutions": "Ekranų raiškos",
+        "ScreenResolutionDetectionDisabled": "Ekrano raiškos aptikimas išjungtas",
+        "ScreenResolutionDetectionDisabledImpact": "Ekrano raiškos informacija nerenkama, o ekrano raiškos ataskaitos skiltyje <strong>Lankytojai &gt; Įrenginiai</strong> nepasiekiamos.",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "Lankytojų, kurie nedavė sutikimo, ekrano raiškos informacija nerenkama ir ekrano raiškos ataskaitose skiltyje <strong>Lankytojai &gt; Įrenginiai</strong> rodoma kaip nežinoma.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Ekrano raiškos aptikimas ir ekrano raiškos ataskaita turi būti išjungti.",
+        "ScreenResolutionDetectionDisabledRequirementNoteConsentAware": "Ekrano raiškos aptikimas turi būti išjungtas lankytojams, kurie nedavė sutikimo.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Ekrano raiškos aptikimas išjungtas.<br><br>Taip sumažinama rizika identifikuoti lankytojus pagal jų ekrano konfigūraciją.",
+        "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "Ekrano raiškos aptikimas išjungtas lankytojams, kurie nedavė sutikimo.<br><br>Taip sumažinama rizika identifikuoti šiuos lankytojus pagal jų ekrano konfigūraciją. Lankytojui davus sutikimą, jo ekrano raiška aptinkama ir saugoma.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Ekrano raiškos ataskaita išjungta pagal atitikties politiką.",
         "WidgetGlobalVisitors": "Lankytojų konfigūracija",
         "WidgetGlobalVisitorsDocumentation": "Ši ataskaita rodo visas dažniausias jūsų lankytojų naudotas konfigūracijas. Konfigūracija - tai operacinės sistemos, naršyklės tipo ir ekrano raiškos kombinacija.",
-        "WidgetResolutions": "Ekrano raiška"
+        "WidgetResolutions": "Ekrano raiška",
+        "WidgetResolutionsDocumentation": "Šioje ataskaitoje rodoma lankytojų ekrano raiška peržiūrint jūsų svetainę."
     }
 }

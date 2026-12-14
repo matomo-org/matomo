@@ -1,7 +1,22 @@
 {
     "Overlay": {
+        "Clicks": "Broj klikova: %s",
+        "ClicksFromXLinks": "Broj klikova: %1$s, s jedne od ukupno %2$s poveznica",
         "Domain": "Domena",
+        "ErrorNoSiteUrls": "UPOZORENJE: za ovo web-mjesto u Matomu nisu definirani URL-ovi. Zbog toga preklopni prikaz i druge značajke mogu prestati raditi ili se neobično ponašati. Da biste to ispravili, dodajte URL u postavkama ovog web-mjesta u odjeljku Administracija Matoma.",
+        "ErrorNotLoading": "Sesiju preklopnog prikaza stranice još nije bilo moguće pokrenuti.",
+        "ErrorNotLoadingDetails": "Stranica učitana s desne strane možda nema Matomov kod za praćenje. U tom slučaju pokušajte pokrenuti preklopni prikaz za drugu stranicu iz izvještaja o stranicama.",
+        "ErrorNotLoadingDetailsSSL": "Budući da Matomo upotrebljavate putem https-a, najvjerojatniji je uzrok to što vaše web-mjesto ne podržava SSL. Pokušajte upotrebljavati Matomo putem http-a.",
+        "ErrorNotLoadingLink": "Kliknite ovdje za više savjeta za rješavanje problema",
         "Link": "Poveznica",
-        "Location": "Lokacija"
+        "Location": "Lokacija",
+        "NoData": "Nema podataka za ovu stranicu u odabranom razdoblju.",
+        "OneClick": "1 klik",
+        "OpenFullScreen": "Prikaži preko cijelog zaslona (bez bočne trake)",
+        "Overlay": "Preklopni prikaz stranice",
+        "PluginDescription": "Prikažite analitičke podatke kao preklopni sloj na stvarnom web-mjestu. Pogledajte koliko su puta korisnici kliknuli na svaku poveznicu. Napomena: dodatak Transitions mora biti omogućen.",
+        "RedirectUrlError": "Pokušavate otvoriti preklopni prikaz stranice za URL \"%1$s\". %2$s Nijedna domena u postavkama Matoma ne odgovara poveznici.",
+        "RedirectUrlErrorAdmin": "Domenu možete dodati kao dodatni URL %1$su postavkama%2$s.",
+        "RedirectUrlErrorUser": "Zatražite od administratora da doda domenu kao dodatni URL."
     }
 }
