@@ -28,6 +28,9 @@ class ComplianceSettingsProvider
     public const SECTION_SETTINGS = 'settings';
     public const SECTION_EXTERNAL = 'external';
 
+    public const WHOLE_POLICY_ALL_WEBSITES = 'all';
+    public const WHOLE_POLICY_WEBSITE = 'site';
+
     /**
      * @param class-string<CompliancePolicy> $policyClass
      * @return array<string, mixed>
@@ -69,8 +72,37 @@ class ComplianceSettingsProvider
             'description' => $policyClass::getGranularDescription(),
             'configControlled' => PolicyManager::isPolicyConfigControlled($policyClass),
             'policyEnforced' => $toggleableCount > 0 && $allToggleablesEnforced,
+            'wholePolicyActive' => $this->getWholePolicyActiveScope($policyClass, $idSite),
             'settings' => $settings,
         ];
+    }
+
+    /**
+     * Where the policy is enforced as a whole, by its own on/off state rather than setting by
+     * setting, as the compliance overview of earlier versions did. The settings without an
+     * enforcement state of their own, and the settings managed outside this page, follow it.
+     *
+     * @param class-string<CompliancePolicy> $policyClass
+     * @return string|null {@link WHOLE_POLICY_ALL_WEBSITES} when it is on for every website,
+     *                     {@link WHOLE_POLICY_WEBSITE} when it is on for the given website only,
+     *                     null when it is off, or when it is set in the config file, which
+     *                     `configControlled` reports instead.
+     */
+    private function getWholePolicyActiveScope(string $policyClass, ?int $idSite): ?string
+    {
+        if (PolicyManager::isPolicyConfigControlled($policyClass)) {
+            return null;
+        }
+
+        if ($policyClass::isActive(null)) {
+            return self::WHOLE_POLICY_ALL_WEBSITES;
+        }
+
+        if (null !== $idSite && $policyClass::isActive($idSite)) {
+            return self::WHOLE_POLICY_WEBSITE;
+        }
+
+        return null;
     }
 
     /**

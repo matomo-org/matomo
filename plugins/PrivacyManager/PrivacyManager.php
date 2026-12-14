@@ -771,6 +771,10 @@ class PrivacyManager extends Plugin
         $translationKeys[] = 'PrivacyManager_ComplianceStatusManual';
         $translationKeys[] = 'PrivacyManager_ComplianceSettingsSaved';
         $translationKeys[] = 'PrivacyManager_ComplianceManagedOutsideTitle';
+        $translationKeys[] = 'PrivacyManager_ComplianceWholePolicyActiveAllWebsites';
+        $translationKeys[] = 'PrivacyManager_ComplianceWholePolicyActiveWebsite';
+        $translationKeys[] = 'PrivacyManager_ComplianceWholePolicyActiveAllWebsitesFromWebsite';
+        $translationKeys[] = 'PrivacyManager_ComplianceWholePolicyTurnOff';
         $translationKeys[] = 'General_ErrorTryAgain';
         $translationKeys[] = 'General_ExceptionContactSupportGeneric';
         $translationKeys[] = 'PrivacyManager_ComplianceCNILTitle';
