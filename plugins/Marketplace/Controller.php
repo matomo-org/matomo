@@ -164,7 +164,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     }
 
     /**
-     * Lists the plugins the current user requested, and what became of each request. A super user gets the pending
+     * Lists the plugins the current user requested, and what became of each request. A superuser gets the pending
      * requests of all users to decide on, and the decisions made so far.
      */
     public function manageRequests(): string
@@ -215,7 +215,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     }
 
     /**
-     * Returns every decision on plugin requests, to refresh the History tab of a super user's Manage Requests page
+     * Returns every decision on plugin requests, to refresh the History tab of a superuser's Manage Requests page
      */
     #[JsonResponse]
     public function getPluginRequestHistory(): string
@@ -821,7 +821,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
         if ($pluginName !== '') {
             if (!in_array($pluginName, $pendingPluginNames, true)) {
-                // eg another super user decided on them in the meantime
+                // eg another superuser decided on them in the meantime
                 $this->notifyAboutFailedInstallOrUpdate(
                     $pluginName,
                     [],
@@ -902,7 +902,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 $this->pluginInstaller->installOrUpdatePluginFromMarketplace($pluginName);
             }
 
-            // another super user may have declined them while the plugin was looked up or downloaded
+            // another superuser may have declined them while the plugin was looked up or downloaded
             if (!$this->getPluginTrialService()->hasPendingRequests($pluginName)) {
                 $namesPlugin = true;
                 throw new Exception(Piwik::translate('Marketplace_NoPendingRequestsForPlugin', $displayName));

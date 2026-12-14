@@ -372,7 +372,7 @@ class Client
                 $plugin = $this->getPluginInfo($name);
             } catch (PhpException $e) {
                 if ($e->getCode() !== Service\Exception::API_ERROR) {
-                    // users who are not super users reach this through Manage Requests, and are not shown it
+                    // users who are not superusers reach this through Manage Requests, and are not shown it
                     $this->logger->error($e->getMessage(), ['ignoreInScreenWriter' => true]);
                     $fetchMissing = false;
                     continue;

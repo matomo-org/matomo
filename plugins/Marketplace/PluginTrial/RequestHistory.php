@@ -81,7 +81,7 @@ class RequestHistory
      * row lock, so two decisions for the same plugin wait for each other and the second finds nothing left to decide.
      *
      * @param string $decision one of the DECISION_* constants
-     * @param string|null $decidedBy the deciding super user, or null for a decision Matomo made itself
+     * @param string|null $decidedBy the deciding superuser, or null for a decision Matomo made itself
      * @return Decision|null null when no request was pending or the 6.2.0-b1 update has not yet run
      */
     public function addDecision(string $pluginName, string $decision, ?string $decidedBy, ?string $note, int $decisionTime): ?Decision

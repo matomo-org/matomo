@@ -37,7 +37,7 @@ final class Service
     }
 
     /**
-     * Creates a trial or install request (and sends a mail to all super users)
+     * Creates a trial or install request (and sends a mail to all superusers)
      *
      * @param string $requestType one of the RequestHistory::REQUEST_TYPE_* constants
      */
@@ -56,7 +56,7 @@ final class Service
     }
 
     /**
-     * Approves or declines all of a plugin's pending requests as the current super user
+     * Approves or declines all of a plugin's pending requests as the current superuser
      *
      * @param string $decision one of the RequestHistory::DECISION_* constants
      * @return int the number of requests decided
@@ -74,17 +74,17 @@ final class Service
     }
 
     /**
-     * Activates a requested plugin, and approves its pending requests as the current super user once it is active, so
+     * Activates a requested plugin, and approves its pending requests as the current superuser once it is active, so
      * requests stay pending when activating fails
      *
      * @return int|null the number of requesters emailed about the approval, or null when the requests had already been
-     *                  decided on, eg by another super user or a repeated install request
+     *                  decided on, eg by another superuser or a repeated install request
      */
     public function activateAndApprove(string $pluginName): ?int
     {
         Piwik::checkUserHasSuperUserAccess();
 
-        // activating approves the requests on its own, with no super user named, see cancelRequest()
+        // activating approves the requests on its own, with no superuser named, see cancelRequest()
         $this->pluginBeingApproved = $pluginName;
         try {
             Manager::getInstance()->activatePlugin($pluginName);
@@ -152,7 +152,7 @@ final class Service
     }
 
     /**
-     * Creates the notifications of plugin requests for super users, and of decisions for the users who requested
+     * Creates the notifications of plugin requests for superusers, and of decisions for the users who requested
      *
      * @throws Exception
      */
@@ -173,7 +173,7 @@ final class Service
             DecisionNotifications::removeFromSession();
         }
         if ($session !== null && (!$this->isEnabled() || !Piwik::hasUserSuperUserAccess())) {
-            // also persistent, so they would outlive the user's super user access or the feature being turned off
+            // also persistent, so they would outlive the user's superuser access or the feature being turned off
             self::removeNoticesFromSession();
         }
 
@@ -279,7 +279,7 @@ final class Service
         }
 
         if (!Piwik::hasUserSuperUserAccess()) {
-            return; // only super users can see and dismiss the other notifications
+            return; // only superusers can see and dismiss the other notifications
         }
 
         if (RequestsNotification::isOwnId($notificationId)) {

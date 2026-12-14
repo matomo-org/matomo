@@ -1,7 +1,7 @@
 /*!
  * Matomo - free/libre analytics platform
  *
- * A super user decides on the plugin requests of two users on Manage Requests.
+ * A superuser decides on the plugin requests of two users on Manage Requests.
  *
  * @link https://matomo.org
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
@@ -86,7 +86,7 @@ describe('Marketplace_ManageRequestsSuperUser', function () {
     testEnvironment.save();
   });
 
-  it('should list Manage Requests under Plugins for super users', async function () {
+  it('should list Manage Requests under Plugins for superusers', async function () {
     await page.goto('?module=UsersManager&action=userSettings&idSite=1&period=day&date=yesterday');
     await page.waitForSelector('#secondNavBar .menuTab');
 

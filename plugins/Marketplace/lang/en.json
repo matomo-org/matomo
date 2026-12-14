@@ -173,6 +173,7 @@
         "RequestMessagePlaceholder": "Add a message for the superusers…",
         "SendRequest": "Send request",
         "PluginRequestSent": "Request sent. We'll let you know when a superuser responds, and you can follow the status on %1$sManage Requests%2$s.",
+        "SuperUserCannotRequestTrial": "Superusers can start trials themselves, so they can't request them.",
         "SuperUserCannotRequestInstall": "Superusers can install plugins themselves, so they can't request them.",
         "PluginInstallsDisabledCannotRequest": "Plugins can't be installed on this Matomo, so they can't be requested.",
         "OnlyFreePluginsCanBeRequestedForInstall": "Only free plugins can be requested for install, and %s is not free.",

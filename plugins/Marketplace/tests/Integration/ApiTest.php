@@ -264,7 +264,7 @@ class ApiTest extends IntegrationTestCase
     public function testRequestTrialRequiresRegularUserAccessIfSuperUser()
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot request trial as a super user');
+        $this->expectExceptionMessage('Marketplace_SuperUserCannotRequestTrial');
         $this->expectExceptionCode(400);
 
         $this->api->requestTrial('testPlugin');
@@ -522,7 +522,7 @@ class ApiTest extends IntegrationTestCase
     }
 
     /**
-     * The Super User is shown such a plugin as "Cannot install", so could not approve the request
+     * The superuser is shown such a plugin as "Cannot install", so could not approve the request
      *
      * @dataProvider dataPluginInfosNoSuperUserCanInstall
      */
@@ -538,7 +538,7 @@ class ApiTest extends IntegrationTestCase
 
         try {
             $this->api->requestInstall('Barometer');
-            self::fail('A plugin no Super User could install was requested');
+            self::fail('A plugin no superuser could install was requested');
         } catch (Exception $e) {
             self::assertSame('Marketplace_RequestedPluginCannotBeInstalled', $e->getMessage());
             self::assertSame(400, $e->getCode());
@@ -578,7 +578,7 @@ class ApiTest extends IntegrationTestCase
     }
 
     /**
-     * The Super User is shown "Cannot install" without auto update, so could not approve the request
+     * The superuser is shown "Cannot install" without auto update, so could not approve the request
      *
      * @dataProvider dataConfigsWithoutAutoUpdate
      */
@@ -590,7 +590,7 @@ class ApiTest extends IntegrationTestCase
 
         try {
             $this->api->requestInstall('Barometer');
-            self::fail('A plugin was requested where no Super User could install it');
+            self::fail('A plugin was requested where no superuser could install it');
         } catch (Exception $e) {
             self::assertSame('Marketplace_RequestedPluginCannotBeInstalled', $e->getMessage());
             self::assertSame(400, $e->getCode());

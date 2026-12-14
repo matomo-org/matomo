@@ -175,9 +175,9 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Asks the super users to start a trial of a paid plugin.
+     * Asks the superusers to start a trial of a paid plugin.
      *
-     * @param string $message an optional note for the super users, at most 1000 characters once trimmed
+     * @param string $message an optional note for the superusers, at most 1000 characters once trimmed
      * @unsanitized
      * @internal
      */
@@ -187,13 +187,13 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
-            throw new BadRequestException('Cannot request trial as a super user');
+            throw new BadRequestException(Piwik::translate('Marketplace_SuperUserCannotRequestTrial'));
         }
 
         $message = $this->checkNote($message);
         $pluginInfo = $this->getRequestablePluginInfo($pluginName);
 
-        // a request no super user could approve, as only a paid plugin has a trial to start
+        // a request no superuser could approve, as only a paid plugin has a trial to start
         if (!empty($pluginInfo['isFree'])) {
             throw new BadRequestException(Piwik::translate('Marketplace_FreePluginHasNoTrial'));
         }
@@ -216,9 +216,9 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Asks the super users to install a free plugin.
+     * Asks the superusers to install a free plugin.
      *
-     * @param string $message an optional note for the super users, at most 1000 characters once trimmed
+     * @param string $message an optional note for the superusers, at most 1000 characters once trimmed
      * @unsanitized
      * @internal
      */
@@ -236,7 +236,7 @@ class API extends \Piwik\Plugin\API
         }
 
         $message = $this->checkNote($message);
-        // with what the Super User's Install button needs, so the plugin is asked about once
+        // with what the superuser's Install button needs, so the plugin is asked about once
         $pluginInfo = $this->getRequestablePluginInfo($pluginName, true);
 
         if (empty($pluginInfo['isFree'])) {
@@ -247,7 +247,7 @@ class API extends \Piwik\Plugin\API
             throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginAlreadyInstalled', $pluginInfo['name']));
         }
 
-        // a Super User is shown such a plugin as "Cannot install", so could not approve the request
+        // a superuser is shown such a plugin as "Cannot install", so could not approve the request
         if (!MarketplacePlugins::canBeInstalledFromMarketplace($pluginInfo)) {
             throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginCannotBeInstalled', $pluginInfo['name']));
         }
@@ -290,7 +290,7 @@ class API extends \Piwik\Plugin\API
      * @return list<array{pluginName: string, displayName: string, requestType: string, requestedAt: string,
      *                    message: string|null, status: string, decisionNote: string|null}>
      *         requestedAt in UTC as `Y-m-d H:i:s`; status `pending`, `approved` or `declined`; decisionNote is the
-     *         Super User's note, only for a declined request
+     *         superuser's note, only for a declined request
      */
     public function getMyPluginRequests(): array
     {
@@ -467,7 +467,7 @@ class API extends \Piwik\Plugin\API
         $this->checkValidPluginName($pluginName);
 
         // requests Matomo did not approve on activation, eg as Matomo before 6.1 still served it, are approved now,
-        // which the super user deciding on them is told rather than that there were none. Over HTTP the Request.dispatch
+        // which the superuser deciding on them is told rather than that there were none. Over HTTP the Request.dispatch
         // handler usually approved them before this runs, so any request of the plugin counts, not only a pending one.
         if ($this->pluginManager->isPluginActivated($pluginName)) {
             $this->pluginTrialService->cancelRequest($pluginName);

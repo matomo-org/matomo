@@ -370,8 +370,8 @@ class Plugins
     }
 
     /**
-     * Returns whether a Super User could install the plugin from the Marketplace on this Matomo, as its Install button
-     * shows, so users are not offered to request a plugin the Super User is shown as "Cannot install"
+     * Returns whether a superuser could install the plugin from the Marketplace on this Matomo, as its Install button
+     * shows, so users are not offered to request a plugin the superuser is shown as "Cannot install"
      *
      * @param array<string, mixed> $plugin as enriched by {@link getPluginInfo()} or {@link searchPlugins()}
      */
@@ -384,7 +384,7 @@ class Plugins
     }
 
     /**
-     * Returns whether a Super User can install and activate a requested free plugin from Manage Requests: its
+     * Returns whether a superuser can install and activate a requested free plugin from Manage Requests: its
      * requirements are met, and it is either on disk already or can be downloaded from the Marketplace
      *
      * @param array<string, mixed> $plugin the Marketplace's entry for the plugin, as listed or enriched

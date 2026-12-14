@@ -87,7 +87,7 @@ export interface PluginCard {
   isMissingLicense: boolean;
   isEligibleForFreeTrial: boolean;
   canTrialBeRequested: boolean;
-  // the next three are only sent to users who are not super users, while plugin requests are active
+  // the next three are only sent to users who are not superusers, while plugin requests are active
   canInstallBeRequested?: boolean;
   requestType?: 'trial' | 'install' | null; // of the current user's request
   requestStatus?: 'pending' | 'approved' | 'declined' | null;
