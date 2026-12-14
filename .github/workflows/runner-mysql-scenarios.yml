@@ -1,0 +1,31 @@
+name: Runner MySQL scenarios
+on:
+  push:
+    branches: [throwaway-runner-mysql-5x]
+permissions:
+  contents: read
+jobs:
+  scenario:
+    name: forced failure falls back
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          persist-credentials: false
+          submodules: true
+          path: matomo
+      - name: running tests
+        uses: matomo-org/github-action-tests@throwaway-runner-mysql-forced-fail
+        with:
+          test-type: 'UnitTests'
+          mysql-engine: 'Mysql'
+          mysql-version: '8.0'
+          php-version: '8.2'
+      - name: Check which database ran
+        if: always()
+        run: |
+          mysql -h127.0.0.1 -uroot -e "SELECT @@version, @@datadir; SHOW DATABASES LIKE 'matomo_tests'"
+          containers=$(docker ps --format '{{.Names}}' | grep -E '^(mysql|mariadb)$' || true)
+          echo "database containers: ${containers:-none}"
+          [ -n "$containers" ]
