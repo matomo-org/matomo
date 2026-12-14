@@ -39,6 +39,11 @@ class CampaignSelector
     private MetricResults $metricResults;
     private Cohort $cohort;
 
+    /**
+     * @var array<string, bool>|null loaded once per selection, by the first campaign with metric rules
+     */
+    private ?array $selectionMetricResults = null;
+
     public function __construct(CampaignStore $store, MetricResults $metricResults, Cohort $cohort)
     {
         $this->store = $store;
@@ -61,6 +66,7 @@ class CampaignSelector
         // the store leaves them out too, checked again so that selection never depends on how it does
         $today = gmdate('Y-m-d', Date::getNowTimestamp());
 
+        $this->selectionMetricResults = null;
         $eligible = [];
         foreach ($this->store->getCampaigns() as $campaign) {
             if ($campaign['endDate'] >= $today && $this->isEligible($campaign, $idSite)) {
@@ -184,7 +190,9 @@ class CampaignSelector
         }
 
         // evaluated after the list was stored, see MetricEvaluator: never read here
-        return true === $this->metricResults->getResult((string) $campaign['id']);
+        $this->selectionMetricResults ??= $this->metricResults->getResults();
+
+        return true === ($this->selectionMetricResults[$campaign['id']] ?? null);
     }
 
     /**

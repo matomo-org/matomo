@@ -37,9 +37,20 @@ class MetricResults
      */
     public function getResult(string $campaignId): ?bool
     {
+        return $this->getResults()[$campaignId] ?? null;
+    }
+
+    /**
+     * The results for the stored campaign list, keyed by campaign ID; empty when they were not
+     * evaluated for it.
+     *
+     * @return array<string, bool>
+     */
+    public function getResults(): array
+    {
         $refreshedAt = $this->store->getRefreshedAt();
         if (null === $refreshedAt) {
-            return null;
+            return [];
         }
 
         $value = $this->loadOption();
@@ -49,12 +60,10 @@ class MetricResults
             || ($stored['refreshedAt'] ?? null) !== $refreshedAt
             || !is_array($stored['results'] ?? null)
         ) {
-            return null;
+            return [];
         }
 
-        $result = $stored['results'][$campaignId] ?? null;
-
-        return is_bool($result) ? $result : null;
+        return array_filter($stored['results'], 'is_bool');
     }
 
     /**

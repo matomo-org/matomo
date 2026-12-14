@@ -17,9 +17,12 @@ use Piwik\Plugins\Feedback\Survey\MetricResults;
 class InMemoryMetricResults extends MetricResults
 {
     public ?string $option = null;
+    public int $loads = 0;
 
     protected function loadOption(): ?string
     {
+        $this->loads++;
+
         return $this->option;
     }
 

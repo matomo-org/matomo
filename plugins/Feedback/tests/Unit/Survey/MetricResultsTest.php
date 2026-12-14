@@ -59,6 +59,15 @@ class MetricResultsTest extends TestCase
         $this->assertFalse($this->results->getResult('b'));
         $this->assertTrue($this->results->getResult('123'));
         $this->assertNull($this->results->getResult('c'));
+        $this->assertSame(['a' => true, 'b' => false, 123 => true], $this->results->getResults());
+    }
+
+    public function testEntriesThatAreNotBooleansAreLeftOut(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->option = '{"refreshedAt": ' . self::NOW . ', "results": {"a": true, "b": 1, "c": "true", "d": null, "e": false}}';
+
+        $this->assertSame(['a' => true, 'e' => false], $this->results->getResults());
     }
 
     public function testResultsOfAnEarlierListAreNotServed(): void
@@ -81,6 +90,7 @@ class MetricResultsTest extends TestCase
         $this->results->option = $option;
 
         $this->assertNull($this->results->getResult('a'));
+        $this->assertSame([], $this->results->getResults());
     }
 
     public function getInvalidOptions(): iterable

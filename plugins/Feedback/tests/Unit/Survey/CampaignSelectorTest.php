@@ -282,6 +282,25 @@ class CampaignSelectorTest extends TestCase
         $this->assertSelected([], self::ID_SITE);
     }
 
+    public function testMetricResultsAreReadOncePerSelection(): void
+    {
+        $rule = ['metric' => 'nb_visits', 'period' => 'day', 'date' => 'previous7', 'min' => 1];
+        $this->storeCampaigns([
+            $this->campaign('a', ['metrics' => [$rule]]),
+            $this->campaign('b', ['metrics' => [$rule]]),
+            $this->campaign('c', ['metrics' => [$rule]]),
+            $this->campaign('d'),
+        ]);
+        $this->metricResults->save(['a' => true, 'b' => false, 'c' => true], $this->store->getRefreshedAt());
+
+        $this->assertSelected(['a', 'c', 'd'], self::ID_SITE);
+        $this->assertSame(1, $this->metricResults->loads);
+
+        $this->metricResults->save(['a' => false, 'b' => true, 'c' => true], $this->store->getRefreshedAt());
+        $this->assertSelected(['b', 'c', 'd'], self::ID_SITE);
+        $this->assertSame(2, $this->metricResults->loads);
+    }
+
     public function testCampaignsOutsideTheCohortAreLeftOut(): void
     {
         $in = $this->findCampaignIdWithBucket(true);
