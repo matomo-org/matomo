@@ -237,40 +237,66 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
 
   // Turns off the policy as a whole for the current scope. The settings that follow it, and the
   // settings managed outside this page, stop being enforced, and the page is fetched again.
+  // The state shown may be older than the server's: when the policy got turned on or off as a
+  // whole since, nothing is turned off and the current state is shown instead, as turning it off
+  // for one website would also turn it off for all websites if it is now on for all of them.
   function turnOffWholePolicy(password: string) {
     if (state.configControlled || !canTurnOffWholePolicy.value) {
       return;
     }
 
     const requestedIdSite = state.idSite;
+    const shownWholePolicyActive = state.wholePolicyActive;
+    let refreshed = false;
 
     state.saving = true;
     state.saveError = null;
     state.saveSuccess = false;
-    AjaxHelper.post<boolean>(
+    AjaxHelper.fetch<PolicySettingsPayload>(
       {
         idSite: requestedIdSite,
-        complianceType: policy,
-        enforce: 0,
-        method: 'PrivacyManager.setComplianceStatus',
-      },
-      {
-        passwordConfirmation: password,
+        compliancePolicy: policy,
+        method: 'PrivacyManager.getCompliancePolicySettings',
       },
       {
         createErrorNotification: false,
       },
-    ).then(() => {
-      if (state.idSite === requestedIdSite) {
-        state.saveSuccess = true;
+    ).then((payload) => {
+      if (state.idSite !== requestedIdSite) {
+        return null;
       }
+
+      if ((payload.wholePolicyActive ?? null) !== shownWholePolicyActive) {
+        applyPayload(payload, true);
+        refreshed = true;
+        return null;
+      }
+
+      return AjaxHelper.post<boolean>(
+        {
+          idSite: requestedIdSite,
+          complianceType: policy,
+          enforce: 0,
+          method: 'PrivacyManager.setComplianceStatus',
+        },
+        {
+          passwordConfirmation: password,
+        },
+        {
+          createErrorNotification: false,
+        },
+      ).then(() => {
+        if (state.idSite === requestedIdSite) {
+          state.saveSuccess = true;
+        }
+      });
     }).catch((error) => {
       if (state.idSite === requestedIdSite) {
         state.saveError = error.message || error;
       }
     }).finally(() => {
       state.saving = false;
-      if (state.idSite === requestedIdSite) {
+      if (state.idSite === requestedIdSite && !refreshed) {
         fetchSettings(true);
       }
     });

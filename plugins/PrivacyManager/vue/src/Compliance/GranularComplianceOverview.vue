@@ -55,7 +55,10 @@
             :passwordFieldId="'passwordWholePolicy' + complianceType"
             @confirmed="turnOffWholePolicyConfirmed"
             @aborted="showWholePolicyPasswordConfirmation = false"
-          />
+          >
+            <h2>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}</h2>
+            <p>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOffConfirm') }}</p>
+          </PasswordConfirmation>
         </div>
         <div class="granularComplianceEnforceAll" v-if="canSave">
           <div class="granularComplianceEnforceAllText">
