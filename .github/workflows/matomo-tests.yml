@@ -91,6 +91,8 @@ jobs:
       - &fetch-submodules
         name: Fetch submodules
         working-directory: matomo
+        env:
+          GIT_LFS_SKIP_SMUDGE: 1
         run: git -c protocol.version=2 submodule update --init --force --depth=1 --jobs=8
       - name: running tests
         uses: matomo-org/github-action-tests@main
