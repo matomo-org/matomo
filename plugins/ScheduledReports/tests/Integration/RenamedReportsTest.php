@@ -18,6 +18,7 @@ use Piwik\Plugins\Goals\API as GoalsApi;
 use Piwik\Plugins\MobileMessaging\MobileMessaging;
 use Piwik\Plugins\ScheduledReports\API as APIScheduledReports;
 use Piwik\Plugins\ScheduledReports\ScheduledReports;
+use Piwik\Plugins\SitesManager\API as SitesManagerApi;
 use Piwik\ReportRenderer;
 use Piwik\Scheduler\Schedule\Schedule;
 use Piwik\Tests\Framework\Fixture;
@@ -119,7 +120,7 @@ class RenamedReportsTest extends IntegrationTestCase
         );
     }
 
-    public function testUpdatingAReportThatStillReferencesADeletedGoalDropsTheDeletedGoal(): void
+    public function testUpdatingAReportThatStillReferencesADeletedGoalKeepsTheStoredId(): void
     {
         $deletedGoalReport = 'Goals_get_idGoal--' . $this->idGoal;
         $idReport = $this->addReport(['VisitsSummary_get', $deletedGoalReport]);
@@ -128,7 +129,20 @@ class RenamedReportsTest extends IntegrationTestCase
 
         $this->updateReport($idReport, ['VisitsSummary_get', $deletedGoalReport, 'Goals_get']);
 
-        self::assertSame(['VisitsSummary_get', 'Goals_get'], $this->getStoredReportsFromDb($idReport));
+        self::assertSame(['VisitsSummary_get', $deletedGoalReport, 'Goals_get'], $this->getStoredReportsFromDb($idReport));
+    }
+
+    public function testUpdatingAReportWhileEcommerceIsOffKeepsTheStoredEcommerceReport(): void
+    {
+        $idSiteWithEcommerce = Fixture::createWebsite('2015-01-01 00:00:00', $ecommerce = 1);
+        $idReport = $this->addReport(['VisitsSummary_get', 'Goals_getItemsSku'], $idSiteWithEcommerce);
+
+        SitesManagerApi::getInstance()->updateSite($idSiteWithEcommerce, null, null, $ecommerce = 0);
+        APIScheduledReports::$cache = [];
+
+        $this->updateReport($idReport, ['VisitsSummary_get', 'Goals_getItemsSku'], $idSiteWithEcommerce);
+
+        self::assertSame(['VisitsSummary_get', 'Goals_getItemsSku'], $this->getStoredReportsFromDb($idReport));
     }
 
     public function testUpdatingAReportWithANewlyAddedUnknownIdIsStillRejected(): void
@@ -141,19 +155,6 @@ class RenamedReportsTest extends IntegrationTestCase
         $this->updateReport($idReport, ['VisitsSummary_get', 'Goals_get_idGoal--999']);
     }
 
-    public function testUpdatingAReportThatOnlyReferencesADeletedGoalRequiresAnotherReport(): void
-    {
-        $deletedGoalReport = 'Goals_get_idGoal--' . $this->idGoal;
-        $idReport = $this->addReport([$deletedGoalReport]);
-
-        $this->deleteGoal();
-
-        self::expectException(\Exception::class);
-        self::expectExceptionMessage('ScheduledReports_ReportMissingReports');
-
-        $this->updateReport($idReport, [$deletedGoalReport]);
-    }
-
     private function deleteGoal(): void
     {
         GoalsApi::getInstance()->deleteGoal($this->idSite, $this->idGoal);
@@ -163,11 +164,11 @@ class RenamedReportsTest extends IntegrationTestCase
     /**
      * @param list<string> $reports
      */
-    private function updateReport(int $idReport, array $reports): void
+    private function updateReport(int $idReport, array $reports, ?int $idSite = null): void
     {
         APIScheduledReports::getInstance()->updateReport(
             $idReport,
-            $this->idSite,
+            $idSite ?? $this->idSite,
             'Test report',
             Schedule::PERIOD_DAY,
             0,

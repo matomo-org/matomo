@@ -213,8 +213,8 @@ class API extends \Piwik\Plugin\API
      * @param string $reportType The transport medium identifier, such as `'email'`.
      * @param string $reportFormat The output format identifier, such as `'pdf'` or `'html'`.
      * @param list<string> $reports The report unique IDs to include, e.g. `['VisitsSummary_get', 'Actions_get']`.
-     *                             IDs already stored for this report that are no longer available (e.g. the report
-     *                             of a deleted goal) are removed instead of rejected.
+     *                             IDs already stored for this report that are not available right now (e.g. the
+     *                             report of a deleted goal or of a deactivated plugin) are kept instead of rejected.
      * @param array<string, mixed> $parameters Transport-specific parameters, e.g. `['emailMe' => true,
      *                                         'additionalEmails' => ['user@example.com']]` for email reports.
      * @param int|false $idSegment The saved segment ID to apply, or `false` for no segment filter.
@@ -261,7 +261,7 @@ class API extends \Piwik\Plugin\API
         // report parameters validations
         $parameters = self::validateReportParameters($reportType, $parameters);
 
-        // validation of requested reports; stored reports that are no longer available (e.g. deleted goals) are dropped
+        // validation of requested reports; stored reports that are not available right now (e.g. deleted goals) are kept
         $reports = self::validateRequestedReports($idSite, $reportType, $reports, $report['reports']);
 
         $this->getModel()->updateReport($idReport, [
@@ -1075,8 +1075,9 @@ class API extends \Piwik\Plugin\API
      * @param int|string $idSite
      * @param list<string> $requestedReports
      * @param list<string> $previouslyStoredReports Report IDs already stored for the report being updated. Those that are
-     *                                              no longer available (e.g. the goal was deleted) are dropped instead of
-     *                                              rejected, so the report can still be saved.
+     *                                              not available right now (e.g. the goal was deleted or the plugin is
+     *                                              deactivated) are kept instead of rejected, so the report can still be
+     *                                              saved. Sending skips them, and they are sent again once available.
      */
     private static function validateRequestedReports($idSite, string $reportType, array $requestedReports, array $previouslyStoredReports = []): string
     {
@@ -1093,26 +1094,17 @@ class API extends \Piwik\Plugin\API
             $availableReportIds[] = $reportMetadata['uniqueId'];
         }
 
-        $validReports = [];
         foreach ($requestedReports as $report) {
             [$resolvedReport] = ProcessedReport::getRenamedReportUniqueIds([$report], $availableReportIds);
 
-            if (!in_array($resolvedReport, $availableReportIds)) {
-                if (in_array($report, $previouslyStoredReports, true)) {
-                    continue;
-                }
-
+            // a stored report that is not available right now is kept: sending skips it, and it is sent again once
+            // its goal, plugin or setting is back
+            if (!in_array($resolvedReport, $availableReportIds) && !in_array($report, $previouslyStoredReports, true)) {
                 throw new Exception("Report $report is unknown or not available for report type '$reportType'.");
             }
-
-            $validReports[] = $report;
         }
 
-        if (empty($validReports) && !empty($requestedReports)) {
-            throw new Exception(Piwik::translate('ScheduledReports_ReportMissingReports', ['', '']));
-        }
-
-        return (string)json_encode(ProcessedReport::getRenamedReportUniqueIds($validReports, $availableReportIds));
+        return (string)json_encode(ProcessedReport::getRenamedReportUniqueIds($requestedReports, $availableReportIds));
     }
 
     /**
