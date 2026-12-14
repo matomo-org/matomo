@@ -143,7 +143,7 @@ class MetricEvaluatorTest extends TestCase
         $this->assertSame([], $this->reads);
     }
 
-    public function testAFailureStoresNothingAndIsLogged(): void
+    public function testAFailureLeavesNoResultForTheListAndIsLogged(): void
     {
         $store = new class (new CampaignParser()) extends CampaignStore {
             public function getRefreshedAt(): ?int
@@ -157,13 +157,15 @@ class MetricEvaluatorTest extends TestCase
             }
         };
         $results = new InMemoryMetricResults($store);
+        // results of an earlier list refreshed within the same second
+        $results->save(['a' => true], 1806494400);
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('warning');
 
         $evaluator = new MetricEvaluator($store, $results, new TestCohort(), $logger);
         $evaluator->evaluate();
 
-        $this->assertNull($results->option);
+        $this->assertSame([], $results->getResults());
     }
 
     public function testResultsAreBoundToTheEvaluatedList(): void

@@ -106,16 +106,17 @@ final class MetricRule
     }
 
     /**
-     * `today`, `yesterday`, `YYYY-MM-DD`, `lastN` or `previousN` with N from 1 to MAX_PERIODS, or
-     * `YYYY-MM-DD,YYYY-MM-DD` spanning at most MAX_PERIODS days.
+     * `yesterday`, `YYYY-MM-DD`, `previousN` with N from 1 to MAX_PERIODS, or `YYYY-MM-DD,YYYY-MM-DD`
+     * spanning at most MAX_PERIODS days. `today` and `lastN` are not supported: they cover a period
+     * that has not ended, whose archive is never complete.
      */
     private static function isSupportedDate(string $date): bool
     {
-        if ($date === 'today' || $date === 'yesterday') {
+        if ($date === 'yesterday') {
             return true;
         }
 
-        if (preg_match('/^(?:last|previous)(\d{1,3})$/', $date, $matches)) {
+        if (preg_match('/^previous(\d{1,3})$/', $date, $matches)) {
             return (int) $matches[1] >= 1 && (int) $matches[1] <= self::MAX_PERIODS;
         }
 

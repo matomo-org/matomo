@@ -161,12 +161,38 @@ class MetricEvaluatorTest extends IntegrationTestCase
             'a' => [$this->rule('nb_visits', 'day', '2026-11-10', 0)],
             'b' => [$this->rule('nb_visits', 'week', '2026-11-10', 0)],
             'c' => [$this->rule('nb_conversions', 'day', 'previous30', 0)],
-            'd' => [$this->rule('nb_visits', 'year', 'today', 0)],
+            'd' => [$this->rule('nb_visits', 'year', Date::factory('today')->toString(), 0)],
         ]);
 
         $this->assertSame($before, $this->countArchiveRows());
         $this->assertSame(0, $this->outboundRequests);
         $this->assertResults(['a' => false, 'b' => false, 'c' => false, 'd' => false]);
+    }
+
+    /**
+     * @dataProvider getRelativeDates
+     */
+    public function testRelativeDatesEndOnTheLastDayEndedInEveryTimezone(string $now, string $date, int $min, bool $expected): void
+    {
+        Date::$now = Date::factory($now)->getTimestamp();
+
+        try {
+            $this->evaluate(['a' => [$this->rule('nb_visits', 'day', $date, $min)]]);
+        } finally {
+            Date::$now = null;
+        }
+
+        $this->assertResults(['a' => $expected]);
+    }
+
+    public function getRelativeDates(): iterable
+    {
+        // at 03:00 UTC on Nov 4 it is still Nov 3 at UTC-12, so yesterday is Nov 2 (3 visits), not Nov 3 (2)
+        yield 'yesterday early in the UTC day' => ['2026-11-04 03:00:00', 'yesterday', 3, true];
+        yield 'yesterday once UTC-12 has moved on' => ['2026-11-04 13:00:00', 'yesterday', 3, false];
+        yield 'yesterday once UTC-12 has moved on, at its total' => ['2026-11-04 13:00:00', 'yesterday', 2, true];
+        // Nov 2 and 3, rather than Nov 3 and 4, which has no archive
+        yield 'previousN early in the UTC day' => ['2026-11-05 03:00:00', 'previous2', 5, true];
     }
 
     public function testAnInvalidatedArchiveNeverMatches(): void
@@ -194,7 +220,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
             [$today]
         ));
 
-        $this->evaluate(['today' => [$this->rule('nb_visits', 'day', 'today', 0)]]);
+        $this->evaluate(['today' => [$this->rule('nb_visits', 'day', $today, 0)]]);
 
         $this->assertResults(['today' => false]);
     }

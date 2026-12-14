@@ -49,10 +49,8 @@ class MetricRuleTest extends TestCase
 
     public function getValidDates(): iterable
     {
-        yield ['today'];
         yield ['yesterday'];
         yield ['2026-11-30'];
-        yield ['last1'];
         yield ['previous7'];
         yield ['previous365'];
         yield ['2026-01-01,2026-12-31'];
@@ -95,9 +93,11 @@ class MetricRuleTest extends TestCase
         yield 'date not a string' => [['date' => 20261130] + $valid];
         yield 'malformed date' => [['date' => '30/11/2026'] + $valid];
         yield 'impossible date' => [['date' => '2026-02-30'] + $valid];
-        yield 'last0' => [['date' => 'last0'] + $valid];
+        yield 'previous0' => [['date' => 'previous0'] + $valid];
+        yield 'today has not ended' => [['date' => 'today'] + $valid];
+        yield 'lastN ends today' => [['date' => 'last7'] + $valid];
         yield 'too many periods' => [['date' => 'previous366'] + $valid];
-        yield 'huge period count' => [['date' => 'last100000000'] + $valid];
+        yield 'huge period count' => [['date' => 'previous100000000'] + $valid];
         yield 'reversed range' => [['date' => '2026-12-31,2026-01-01'] + $valid];
         yield 'range too long' => [['date' => '2025-01-01,2026-12-31'] + $valid];
         yield 'three dates' => [['date' => '2026-01-01,2026-01-02,2026-01-03'] + $valid];

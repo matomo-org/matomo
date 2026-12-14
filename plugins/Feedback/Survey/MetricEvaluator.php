@@ -12,7 +12,9 @@ namespace Piwik\Plugins\Feedback\Survey;
 use Piwik\Archive;
 use Piwik\Archive\ArchiveState;
 use Piwik\DataTable;
+use Piwik\Date;
 use Piwik\Log\LoggerInterface;
+use Piwik\Period\Range;
 use Piwik\Plugins\SitesManager\Model as SitesModel;
 
 /**
@@ -37,6 +39,12 @@ class MetricEvaluator
      * Websites read in one archive query, to bound the query and the memory one read takes.
      */
     private const SITES_PER_QUERY = 500;
+
+    /**
+     * Tables (websites × periods) one archive query loads at most, so a rule covering many
+     * periods reads fewer websites at a time.
+     */
+    private const TABLES_PER_QUERY = 5000;
 
     /**
      * More rules than this in one campaign cannot be evaluated, so a campaign list cannot make
@@ -75,6 +83,10 @@ class MetricEvaluator
             if (null === $refreshedAt) {
                 return;
             }
+
+            // two refreshes within one second share a refreshedAt: results of the earlier list must not
+            // outlive a failed evaluation of the later one
+            $this->results->save([], $refreshedAt);
 
             $results = [];
             foreach ($this->store->getCampaigns() as $campaign) {
@@ -141,8 +153,11 @@ class MetricEvaluator
         $periods = [];
 
         try {
-            foreach (array_chunk($idSites, self::SITES_PER_QUERY) as $chunk) {
-                $archive = Archive::build($chunk, $rule->getPeriod(), $rule->getDate());
+            [$dates, $periodCount] = $this->resolveDates($rule);
+            $sitesPerQuery = max(1, min(self::SITES_PER_QUERY, intdiv(self::TABLES_PER_QUERY, $periodCount)));
+
+            foreach (array_chunk($idSites, $sitesPerQuery) as $chunk) {
+                $archive = Archive::build($chunk, $rule->getPeriod(), $dates);
                 if (!$archive instanceof Archive) {
                     // a query from a replaced archive query factory cannot be kept from archiving
                     return null;
@@ -180,6 +195,33 @@ class MetricEvaluator
         }
 
         return $total;
+    }
+
+    /**
+     * Matomo resolves relative dates in the timezone of the websites queried, UTC for several,
+     * while an archive is complete only once its period has ended in its own website's timezone.
+     * So relative dates are resolved once, against the current date at UTC-12, by when every
+     * period they cover has ended for every website.
+     *
+     * @return array{0: string, 1: int} `YYYY-MM-DD` or `YYYY-MM-DD,YYYY-MM-DD`, and how many periods that covers
+     */
+    private function resolveDates(MetricRule $rule): array
+    {
+        $date = $rule->getDate();
+        $today = Date::factory(Date::factory('now', 'UTC-12')->toString());
+
+        if ('yesterday' === $date) {
+            $date = $today->subDay(1)->toString();
+        } elseif (str_starts_with($date, 'previous')) {
+            $range = new Range($rule->getPeriod(), $date, 'UTC', $today);
+            $date = $range->getDateStart()->toString() . ',' . $range->getDateEnd()->toString();
+        }
+
+        if (!str_contains($date, ',')) {
+            return [$date, 1];
+        }
+
+        return [$date, count((new Range($rule->getPeriod(), $date))->getSubperiods())];
     }
 
     /**
