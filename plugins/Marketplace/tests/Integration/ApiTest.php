@@ -264,7 +264,7 @@ class ApiTest extends IntegrationTestCase
     public function testRequestTrialRequiresRegularUserAccessIfSuperUser()
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot request trial as a super user');
+        $this->expectExceptionMessage('Marketplace_SuperUserCannotRequestTrial');
         $this->expectExceptionCode(400);
 
         $this->api->requestTrial('testPlugin');

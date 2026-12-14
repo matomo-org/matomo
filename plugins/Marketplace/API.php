@@ -187,7 +187,7 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService->checkIsEnabled();
 
         if (Piwik::hasUserSuperUserAccess()) {
-            throw new BadRequestException('Cannot request trial as a super user');
+            throw new BadRequestException(Piwik::translate('Marketplace_SuperUserCannotRequestTrial'));
         }
 
         $message = $this->checkNote($message);
