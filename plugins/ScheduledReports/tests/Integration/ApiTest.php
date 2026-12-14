@@ -538,6 +538,25 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame([$idReportSuperUser, $idReportViewUser], $superUserReportIds);
     }
 
+    public function testGetReportsDoesNotReuseAnotherLoginsCachedResultWhenLoginAndPeriodContainDots()
+    {
+        $this->setSuperUserLogin();
+        APIUsersManager::getInstance()->addUser('dotted', 'password', 'dotted@example.org');
+        APIUsersManager::getInstance()->addUser('dotted.1', 'password', 'dotted1@example.org');
+
+        FakeAccess::clearAccess(false, [], [2], 'dotted.1');
+        $data = self::getDailyPDFReportData(2);
+        self::addReport($data);
+
+        // the static cache is intentionally not reset between these calls
+        $this->assertCount(1, APIScheduledReports::getInstance()->getReports(2, Schedule::PERIOD_DAY));
+
+        // a different login whose parameters, joined with dots, spell the same text must not get the result above
+        FakeAccess::clearAccess(false, [], [$this->idSite], 'dotted');
+        $this->expectException(Exception::class);
+        APIScheduledReports::getInstance()->getReports($this->idSite, '2.' . Schedule::PERIOD_DAY);
+    }
+
     public function testAddReportRejectsNonNumericSegmentId()
     {
         // a non-numeric segment id must be rejected, not silently coerced to "no segment"
