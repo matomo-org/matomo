@@ -462,6 +462,25 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame([$idReportSegmentOne, $idReportSegmentTwo, $idReportNoSegment], $allReportIds);
     }
 
+    public function testGetReportsDoesNotReuseCachedResultForAnInvalidSegmentValue()
+    {
+        $idSegment = APISegmentEditor::getInstance()->add('segment one', 'visitServerHour>=0', $this->idSite);
+
+        $idReportSegment = $this->addReportWithSegment('report with segment', $idSegment);
+        $idReportNoSegment = $this->addReportWithSegment('report without segment', false);
+
+        // the static cache is intentionally not reset between these calls
+        $api = APIScheduledReports::getInstance();
+        $this->assertSame([], $api->getReports($this->idSite, false, false, false, 'abc'));
+        $this->assertSame([], $api->getReports($this->idSite, false, false, false, $idSegment . '.5'));
+
+        $this->assertSame([$idReportSegment], $this->getReportIds($api->getReports($this->idSite, false, false, false, $idSegment)));
+
+        $allReportIds = $this->getReportIds($api->getReports($this->idSite));
+        sort($allReportIds);
+        $this->assertSame([$idReportSegment, $idReportNoSegment], $allReportIds);
+    }
+
     public function testSegmentDeactivationIsNotBlockedByReportsOfAnotherSegmentLoadedEarlier()
     {
         $idSegmentUsed = APISegmentEditor::getInstance()->add('used segment', 'visitServerHour>=0', $this->idSite);
