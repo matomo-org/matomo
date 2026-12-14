@@ -31,8 +31,8 @@ export interface PolicySettingsPayload {
   description: string;
   configControlled: boolean;
   policyEnforced: boolean;
-  // 'all' or 'site' while the policy is still on as a whole, as the earlier compliance
-  // overview set it
+  // 'all' or 'site' while the policy is on as a whole for that scope, null otherwise or
+  // when the config file sets the policy
   wholePolicyActive: 'all' | 'site' | null;
   settings: PolicySetting[];
 }
