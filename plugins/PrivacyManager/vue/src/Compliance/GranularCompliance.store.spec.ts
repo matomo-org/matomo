@@ -49,6 +49,10 @@ function payload(settings: PolicySetting[], overrides: Partial<PolicySettingsPay
   };
 }
 
+function flushPromises() {
+  return new Promise((resolve) => { setTimeout(resolve, 0); });
+}
+
 async function createLoadedStore(
   settings: PolicySetting[],
   overrides: Partial<PolicySettingsPayload> = {},
@@ -277,12 +281,12 @@ describe('PrivacyManager/GranularCompliance.store', () => {
 
   it('turns the whole policy off for the website and fetches the settings again', async () => {
     const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
     postMock.mockResolvedValueOnce(false);
     fetchMock.mockResolvedValueOnce(payload([setting({ enforced: false })]));
 
     store.turnOffWholePolicy('pw');
-    await new Promise(process.nextTick);
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(postMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -294,9 +298,40 @@ describe('PrivacyManager/GranularCompliance.store', () => {
       { passwordConfirmation: 'pw' },
       expect.anything(),
     );
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(store.state.wholePolicyActive).toBeNull();
     expect(store.state.saveSuccess).toBe(true);
+  });
+
+  it('does not turn the policy off for a website once it is on for all websites', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    // turned on for all websites after the page was loaded, e.g. through the HTTP API
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'all' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.wholePolicyActive).toBe('all');
+    expect(store.canTurnOffWholePolicy.value).toBe(false);
+    expect(store.state.saving).toBe(false);
+    expect(store.state.saveSuccess).toBe(false);
+  });
+
+  it('records the error and fetches the settings again when turning the policy off fails', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+    postMock.mockRejectedValueOnce(new Error('nope'));
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(store.state.saveError).toBe('nope');
+    expect(store.state.saveSuccess).toBe(false);
+    expect(store.state.saving).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(store.state.wholePolicyActive).toBe('site');
   });
 
   it('does not turn anything off when no policy is on as a whole', async () => {
