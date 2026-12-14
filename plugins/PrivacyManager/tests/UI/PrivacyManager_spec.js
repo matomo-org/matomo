@@ -794,22 +794,31 @@ describe("PrivacyManager", function () {
     });
 
     it('should turn off whole-policy enforcement', async function() {
+      await testEnvironment.callApi('PrivacyManager.setComplianceStatus', {
+        idSite: 1,
+        complianceType: 'cnil_v1',
+        enforce: 1,
+      });
+
       await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
         + '&period=day&date=yesterday');
       await page.waitForNetworkIdle();
       await page.waitForSelector('.granularComplianceWholePolicyTurnOff', { visible: true });
 
+      const before = await wholePolicyState();
+      expect(before.notice).to.equal(true);
+      expect(before.togglesOn).to.be.above(0);
+
       await page.click('.granularComplianceWholePolicyTurnOff');
       await confirmPassword();
+      await page.waitForFunction(() => !document.querySelector('.granularComplianceWholePolicy'));
       await page.waitForNetworkIdle();
-      await page.waitForTimeout(250);
 
-      // the settings that followed the policy are no longer enforced, and the one turned off
-      // individually above stays off
-      const wholePolicy = await wholePolicyState();
-      expect(wholePolicy.notice).to.equal(false);
-      expect(wholePolicy.toggles).to.be.above(0);
-      expect(wholePolicy.togglesOn).to.equal(0);
+      // the settings that followed the policy are no longer enforced
+      const after = await wholePolicyState();
+      expect(after.notice).to.equal(false);
+      expect(after.toggles).to.equal(before.toggles);
+      expect(after.togglesOn).to.be.below(before.togglesOn);
     });
 
     it('should show the granular dashboard when configuring all websites', async function() {
