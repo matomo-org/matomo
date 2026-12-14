@@ -557,6 +557,31 @@ class ApiTest extends IntegrationTestCase
         APIScheduledReports::getInstance()->getReports($this->idSite, '2.' . Schedule::PERIOD_DAY);
     }
 
+    public function testGetReportsDoesNotReuseCachedResultForArgumentsTheQueryTreatsDifferently()
+    {
+        $this->setSuperUserLogin();
+        APIUsersManager::getInstance()->addUser('viewUser', 'password', 'viewuser@example.org');
+        APIUsersManager::getInstance()->setUserAccess('viewUser', 'view', $this->idSite);
+
+        $idReportSuperUser = $this->addReportWithSegment('super user report', false);
+        $this->setViewUser('viewUser');
+        $idReportViewUser = $this->addReportWithSegment('view user report', false);
+        $this->setSuperUserLogin();
+
+        // the static cache is intentionally not reset between these calls; HTTP API parameters arrive as strings
+        $api = APIScheduledReports::getInstance();
+
+        $allReportIds = $this->getReportIds($api->getReports($this->idSite));
+        sort($allReportIds);
+        $this->assertSame([$idReportSuperUser, $idReportViewUser], $allReportIds);
+
+        $this->assertSame([$idReportSuperUser], $this->getReportIds($api->getReports($this->idSite, false, false, 'true')));
+        $this->assertSame([], $api->getReports('abc'));
+
+        $this->expectException(Exception::class);
+        $api->getReports($this->idSite, false, 'abc');
+    }
+
     public function testAddReportRejectsNonNumericSegmentId()
     {
         // a non-numeric segment id must be rejected, not silently coerced to "no segment"

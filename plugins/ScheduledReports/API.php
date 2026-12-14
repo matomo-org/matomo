@@ -435,14 +435,14 @@ class API extends \Piwik\Plugin\API
     {
         Piwik::checkUserHasSomeViewAccess();
 
-        // serialized so that no combination of login, period and segment values can produce another call's key
+        // built from the arguments as the query below uses them, so calls that would query differently never share a key
         $cacheKey = serialize([
             Access::getInstance()->getCacheScopeKey(),
-            (int)$idSite,
-            (string)$period,
-            (int)$idReport,
-            (int)$ifSuperUserReturnOnlySuperUserReports,
-            empty($idSegment) ? '' : (string)$idSegment,
+            $idSite,
+            $period,
+            $idReport,
+            (bool)$ifSuperUserReturnOnlySuperUserReports,
+            $idSegment,
         ]);
         if (isset(self::$cache[$cacheKey])) {
             return self::$cache[$cacheKey];
