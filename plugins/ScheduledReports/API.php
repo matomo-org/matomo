@@ -214,7 +214,8 @@ class API extends \Piwik\Plugin\API
      * @param string $reportFormat The output format identifier, such as `'pdf'` or `'html'`.
      * @param list<string> $reports The report unique IDs to include, e.g. `['VisitsSummary_get', 'Actions_get']`.
      *                             IDs already stored for this report that are not available right now (e.g. the
-     *                             report of a deleted goal or of a deactivated plugin) are kept instead of rejected.
+     *                             report of a deleted goal or of a deactivated plugin) are kept instead of rejected,
+     *                             unless the report type changes.
      * @param array<string, mixed> $parameters Transport-specific parameters, e.g. `['emailMe' => true,
      *                                         'additionalEmails' => ['user@example.com']]` for email reports.
      * @param int|false $idSegment The saved segment ID to apply, or `false` for no segment filter.
@@ -262,7 +263,8 @@ class API extends \Piwik\Plugin\API
         $parameters = self::validateReportParameters($reportType, $parameters);
 
         // validation of requested reports; stored reports that are not available right now (e.g. deleted goals) are kept
-        $reports = self::validateRequestedReports($idSite, $reportType, $reports, $report['reports']);
+        $storedReports = $report['type'] === $reportType ? $report['reports'] : [];
+        $reports = self::validateRequestedReports($idSite, $reportType, $reports, $storedReports);
 
         $this->getModel()->updateReport($idReport, [
             'description' => $description,

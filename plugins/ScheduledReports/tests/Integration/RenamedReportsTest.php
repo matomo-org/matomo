@@ -155,6 +155,26 @@ class RenamedReportsTest extends IntegrationTestCase
         $this->updateReport($idReport, ['VisitsSummary_get', 'Goals_get_idGoal--999']);
     }
 
+    public function testUpdatingAReportToAnotherTypeStillRejectsStoredIdsThatTypeDoesNotSupport(): void
+    {
+        $idReport = $this->addReport(['VisitsSummary_get']);
+
+        self::expectException(\Exception::class);
+        self::expectExceptionMessage("Report VisitsSummary_get is unknown or not available for report type 'mobile'.");
+
+        APIScheduledReports::getInstance()->updateReport(
+            $idReport,
+            $this->idSite,
+            'Test report',
+            Schedule::PERIOD_DAY,
+            0,
+            MobileMessaging::MOBILE_TYPE,
+            MobileMessaging::SMS_FORMAT,
+            ['VisitsSummary_get'],
+            [MobileMessaging::PHONE_NUMBERS_PARAMETER => []]
+        );
+    }
+
     private function deleteGoal(): void
     {
         GoalsApi::getInstance()->deleteGoal($this->idSite, $this->idGoal);
