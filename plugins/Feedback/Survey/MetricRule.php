@@ -9,8 +9,6 @@
 
 namespace Piwik\Plugins\Feedback\Survey;
 
-use Piwik\Date;
-
 /**
  * One entry of a campaign's `metrics`, checked: `{"metric": "nb_visits", "period": "day",
  * "date": "previous7", "min": 1000}` matches when the metric, summed over every website and every
@@ -137,10 +135,21 @@ final class MetricRule
             return true;
         }
 
-        $days = (Date::factory($dates[1])->getTimestamp() - Date::factory($dates[0])->getTimestamp()) / 86400;
+        // not Date::factory(), which throws for dates before 1991-08-06 and so would fail the whole list
+        $days = (gmmktime(0, 0, 0, ...self::monthDayYear($dates[1])) - gmmktime(0, 0, 0, ...self::monthDayYear($dates[0]))) / 86400;
 
         // a span of days bounds the number of periods of any of the supported period types
         return $days >= 0 && $days < self::MAX_PERIODS;
+    }
+
+    /**
+     * @return array{int, int, int}
+     */
+    private static function monthDayYear(string $day): array
+    {
+        [$year, $month, $dayOfMonth] = array_map('intval', explode('-', $day));
+
+        return [$month, $dayOfMonth, $year];
     }
 
     public function getRecordName(): string

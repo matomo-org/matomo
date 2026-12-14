@@ -54,6 +54,7 @@ class MetricRuleTest extends TestCase
         yield ['previous7'];
         yield ['previous365'];
         yield ['2026-01-01,2026-12-31'];
+        yield 'before the earliest date Matomo accepts' => ['1990-01-01,1990-01-02'];
         yield ['2026-12-01,2026-12-01'];
     }
 

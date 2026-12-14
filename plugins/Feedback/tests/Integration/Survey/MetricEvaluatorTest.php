@@ -153,6 +153,17 @@ class MetricEvaluatorTest extends IntegrationTestCase
         ]);
     }
 
+    public function testADateMatomoRejectsFailsOnlyItsOwnCampaign(): void
+    {
+        $this->evaluate([
+            'before-1991-day' => [$this->rule('nb_visits', 'day', '1990-01-01', 0)],
+            'before-1991-range' => [$this->rule('nb_visits', 'day', '1990-01-01,1990-01-02', 0)],
+            'visits-at-min' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 5)],
+        ]);
+
+        $this->assertResults(['before-1991-day' => false, 'before-1991-range' => false, 'visits-at-min' => true]);
+    }
+
     public function testEvaluatingNeverArchivesNorSendsRequests(): void
     {
         $before = $this->countArchiveRows();

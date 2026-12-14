@@ -32,8 +32,8 @@ class MetricResults
     }
 
     /**
-     * The results for the stored campaign list, keyed by campaign ID (an integer key for a numeric ID, as PHP arrays store it); empty when they were not
-     * evaluated for it.
+     * The results for the stored campaign list, keyed by campaign ID (an integer key for a numeric
+     * ID, as PHP arrays store it); empty when they were not evaluated for it.
      *
      * @return array<int|string, bool>
      */

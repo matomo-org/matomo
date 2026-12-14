@@ -47,7 +47,7 @@ class MetricEvaluator
     private const TABLES_PER_QUERY = 5000;
 
     /**
-     * More rules than this in one campaign cannot be evaluated, so a campaign list cannot make
+     * More rules than this in one campaign cannot be evaluated, so a single campaign cannot make
      * the evaluation read an unbounded number of totals.
      */
     private const MAX_RULES_PER_CAMPAIGN = 10;
