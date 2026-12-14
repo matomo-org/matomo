@@ -40,7 +40,7 @@ class CampaignSelector
     private Cohort $cohort;
 
     /**
-     * @var array<string, bool>|null loaded once per selection, by the first campaign with metric rules
+     * @var array<int|string, bool>|null loaded once per selection, by the first campaign with metric rules
      */
     private ?array $selectionMetricResults = null;
 

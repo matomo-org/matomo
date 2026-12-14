@@ -231,7 +231,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
 
         StaticContainer::get(MetricEvaluator::class)->evaluate();
 
-        $this->assertNull($this->results->getResult('none'));
+        $this->assertNull($this->results->getResults()['none'] ?? null);
     }
 
     public function testTheRefreshEventEvaluatesTheStoredList(): void
@@ -240,11 +240,11 @@ class MetricEvaluatorTest extends IntegrationTestCase
             'campaigns' => [$this->campaign('a', [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 5)])],
             'invitationIntervalMonths' => 12,
         ]);
-        $this->assertNull($this->results->getResult('a'));
+        $this->assertNull($this->results->getResults()['a'] ?? null);
 
         Piwik::postEvent('Feedback.surveyCampaignsRefreshed');
 
-        $this->assertTrue($this->results->getResult('a'));
+        $this->assertTrue($this->results->getResults()['a'] ?? null);
     }
 
     /**
@@ -268,7 +268,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
     {
         $actual = [];
         foreach (array_keys($expected) as $id) {
-            $actual[$id] = $this->results->getResult($id);
+            $actual[$id] = $this->results->getResults()[$id] ?? null;
         }
 
         $this->assertSame($expected, $actual);

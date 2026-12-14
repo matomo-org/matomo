@@ -152,6 +152,8 @@ class MetricEvaluator
         $periodsWithArchive = [];
         $periods = [];
 
+        $lastTableId = DataTable\Manager::getInstance()->getMostRecentTableId();
+
         try {
             [$dates, $periodCount] = $this->resolveDates($rule);
             $sitesPerQuery = max(1, min(self::SITES_PER_QUERY, intdiv(self::TABLES_PER_QUERY, $periodCount)));
@@ -182,12 +184,16 @@ class MetricEvaluator
                     $total += is_numeric($value) ? (float) $value : 0.0;
                     $periodsWithArchive[$period] = true;
                 }
+
+                DataTable\Manager::getInstance()->deleteAll($lastTableId);
             }
         } catch (\Exception $e) {
             // eg a date Matomo does not accept, or a record of a deactivated plugin
             $this->logger->debug('Could not read a survey campaign metric: {message}', ['message' => $e->getMessage()]);
 
             return null;
+        } finally {
+            DataTable\Manager::getInstance()->deleteAll($lastTableId);
         }
 
         if ([] === $periods || count($periodsWithArchive) !== count($periods)) {

@@ -96,6 +96,7 @@ class MetricRuleTest extends TestCase
         yield 'previous0' => [['date' => 'previous0'] + $valid];
         yield 'today has not ended' => [['date' => 'today'] + $valid];
         yield 'lastN ends today' => [['date' => 'last7'] + $valid];
+        yield 'the week of yesterday has not ended' => [['period' => 'week', 'date' => 'yesterday'] + $valid];
         yield 'too many periods' => [['date' => 'previous366'] + $valid];
         yield 'huge period count' => [['date' => 'previous100000000'] + $valid];
         yield 'reversed range' => [['date' => '2026-12-31,2026-01-01'] + $valid];

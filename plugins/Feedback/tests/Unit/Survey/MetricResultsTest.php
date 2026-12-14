@@ -47,7 +47,7 @@ class MetricResultsTest extends TestCase
     {
         $this->results->save(['a' => true], self::NOW);
 
-        $this->assertNull($this->results->getResult('a'));
+        $this->assertNull($this->results->getResults()['a'] ?? null);
     }
 
     public function testResultsForTheStoredListAreReturned(): void
@@ -55,10 +55,10 @@ class MetricResultsTest extends TestCase
         $this->store->saveEmpty();
         $this->results->save(['a' => true, 'b' => false, '123' => true], self::NOW);
 
-        $this->assertTrue($this->results->getResult('a'));
-        $this->assertFalse($this->results->getResult('b'));
-        $this->assertTrue($this->results->getResult('123'));
-        $this->assertNull($this->results->getResult('c'));
+        $this->assertTrue($this->results->getResults()['a'] ?? null);
+        $this->assertFalse($this->results->getResults()['b'] ?? null);
+        $this->assertTrue($this->results->getResults()['123'] ?? null);
+        $this->assertNull($this->results->getResults()['c'] ?? null);
         $this->assertSame(['a' => true, 'b' => false, 123 => true], $this->results->getResults());
     }
 
@@ -78,7 +78,7 @@ class MetricResultsTest extends TestCase
         Date::$now = self::NOW + 86400;
         $this->store->saveEmpty();
 
-        $this->assertNull($this->results->getResult('a'));
+        $this->assertNull($this->results->getResults()['a'] ?? null);
     }
 
     /**
@@ -89,7 +89,7 @@ class MetricResultsTest extends TestCase
         $this->store->saveEmpty();
         $this->results->option = $option;
 
-        $this->assertNull($this->results->getResult('a'));
+        $this->assertNull($this->results->getResults()['a'] ?? null);
         $this->assertSame([], $this->results->getResults());
     }
 

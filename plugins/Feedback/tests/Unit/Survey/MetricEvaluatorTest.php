@@ -216,7 +216,7 @@ class MetricEvaluatorTest extends TestCase
     private function assertResults(array $expected): void
     {
         foreach ($expected as $id => $result) {
-            $this->assertSame($result, $this->results->getResult($id), $id);
+            $this->assertSame($result, $this->results->getResults()[$id] ?? null, $id);
         }
     }
 

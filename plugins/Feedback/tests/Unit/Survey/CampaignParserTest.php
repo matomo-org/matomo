@@ -45,7 +45,7 @@ class CampaignParserTest extends TestCase
             'userTypes' => ['admin', 'superuser'],
             'instanceTypes' => ['onpremise'],
             'plugins' => ['active' => [], 'inactive' => [], 'noPremiumPlugins' => true],
-            'metrics' => [['metric' => 'nb_actions', 'period' => 'day', 'date' => 'last7', 'min' => 100000]],
+            'metrics' => [['metric' => 'nb_actions', 'period' => 'day', 'date' => 'previous7', 'min' => 100000]],
             'percentage' => 30,
         ], $parsed['campaigns'][1]);
     }

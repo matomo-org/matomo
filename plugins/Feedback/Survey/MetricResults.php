@@ -32,19 +32,10 @@ class MetricResults
     }
 
     /**
-     * Whether the campaign's metric rules matched, or null when they were not evaluated for the
-     * stored campaign list.
-     */
-    public function getResult(string $campaignId): ?bool
-    {
-        return $this->getResults()[$campaignId] ?? null;
-    }
-
-    /**
-     * The results for the stored campaign list, keyed by campaign ID; empty when they were not
+     * The results for the stored campaign list, keyed by campaign ID (an integer key for a numeric ID, as PHP arrays store it); empty when they were not
      * evaluated for it.
      *
-     * @return array<string, bool>
+     * @return array<int|string, bool>
      */
     public function getResults(): array
     {
@@ -67,7 +58,7 @@ class MetricResults
     }
 
     /**
-     * @param array<string, bool> $results by campaign ID
+     * @param array<int|string, bool> $results by campaign ID
      * @param int $refreshedAt {@link CampaignStore::getRefreshedAt()} of the list they were evaluated for
      */
     public function save(array $results, int $refreshedAt): void

@@ -95,6 +95,7 @@ final class MetricRule
             || !in_array($period, self::PERIODS, true)
             || !is_string($date)
             || !self::isSupportedDate($date)
+            || ('yesterday' === $date && 'day' !== $period)
             || !(is_int($min) || is_float($min))
             || !is_finite((float) $min)
             || $min < 0
@@ -108,7 +109,8 @@ final class MetricRule
     /**
      * `yesterday`, `YYYY-MM-DD`, `previousN` with N from 1 to MAX_PERIODS, or `YYYY-MM-DD,YYYY-MM-DD`
      * spanning at most MAX_PERIODS days. `today` and `lastN` are not supported: they cover a period
-     * that has not ended, whose archive is never complete.
+     * that has not ended, whose archive is never complete, and so does `yesterday` for any period but
+     * `day`.
      */
     private static function isSupportedDate(string $date): bool
     {
