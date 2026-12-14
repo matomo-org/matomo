@@ -11,6 +11,7 @@ namespace Piwik\Plugins\Marketplace;
 
 use Exception;
 use Piwik\Exception\ThingNotFoundException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
 use Piwik\Plugins\Marketplace\Plugins as MarketplacePlugins;
@@ -58,6 +59,8 @@ class API extends \Piwik\Plugin\API
 
     private MarketplacePlugins $marketplacePlugins;
 
+    private LoggerInterface $logger;
+
     public function __construct(
         Service $service,
         Client $client,
@@ -66,7 +69,8 @@ class API extends \Piwik\Plugin\API
         Environment $environment,
         PluginTrialService $pluginTrialService,
         RequestHistory $requestHistory,
-        MarketplacePlugins $marketplacePlugins
+        MarketplacePlugins $marketplacePlugins,
+        LoggerInterface $logger
     ) {
         $this->marketplaceService = $service;
         $this->marketplaceClient  = $client;
@@ -76,6 +80,7 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService = $pluginTrialService;
         $this->requestHistory = $requestHistory;
         $this->marketplacePlugins = $marketplacePlugins;
+        $this->logger = $logger;
     }
 
     /**
@@ -308,7 +313,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Returns the pending plugin requests, one entry per plugin with the most recently requested first.
+     * Returns the pending plugin requests, one entry per plugin with the most recently requested first. Requests of a
+     * plugin that is already active are approved instead of listed.
      *
      * @internal
      * @return list<array{pluginName: string, displayName: string, isFree: bool|null, priceFrom: array<string, mixed>|null,
@@ -327,8 +333,10 @@ class API extends \Piwik\Plugin\API
         $this->pluginTrialService->checkIsEnabled();
 
         $plugins = [];
+        $activated = [];
         foreach ($this->requestHistory->getPendingRequests() as $request) {
             $pluginName = $request['plugin_name'];
+            $activated[$pluginName] ??= $this->pluginManager->isPluginActivated($pluginName);
 
             // newest first, so the first request seen of a plugin is its latest
             $plugins[$pluginName] ??= [
@@ -343,6 +351,26 @@ class API extends \Piwik\Plugin\API
                 'requestedAt' => $request['ts_requested'],
                 'message' => $request['message'],
             ];
+        }
+
+        // activation approves a plugin's requests, but they stay pending when that failed or the update had not read them yet
+        foreach (array_keys(array_filter($activated)) as $pluginName) {
+            try {
+                $this->pluginTrialService->cancelRequest($pluginName);
+            } catch (\Throwable $e) {
+                // must not hide the other plugins' requests
+                $this->logger->warning(
+                    'Could not approve, or finish announcing the approval of, the requests for plugin {plugin}: {exception}',
+                    ['plugin' => $pluginName, 'exception' => $e]
+                );
+
+                // an approval that was not saved stays listed, and is retried on the next listing
+                if ($this->mayStillBePending($pluginName)) {
+                    continue;
+                }
+            }
+
+            unset($plugins[$pluginName]);
         }
 
         $pluginInfos = $this->marketplaceClient->getInfoOfPlugins(array_keys($plugins), true);
@@ -373,6 +401,16 @@ class API extends \Piwik\Plugin\API
         usort($pending, fn (array $a, array $b) => strcmp($b['lastRequestedAt'], $a['lastRequestedAt']));
 
         return $pending;
+    }
+
+    private function mayStillBePending(string $pluginName): bool
+    {
+        try {
+            return $this->requestHistory->hasPendingRequests($pluginName);
+        } catch (\Throwable $e) {
+            // keep listing what cannot be confirmed as approved, rather than failing the whole listing
+            return true;
+        }
     }
 
     /**
