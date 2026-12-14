@@ -89,7 +89,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
 
 ### Other changes
-* The `GranularPrivacyCompliance` and `HybridTracking` feature flags are now always on, and a `[FeatureFlags]` config value no longer turns them off.
+* The `GranularPrivacyCompliance` and `HybridTracking` feature flags are now always on, and a `[FeatureFlags]` config value no longer turns them off. Tag Manager containers regenerated after the update always define the Matomo Configuration variable's `requireConsentForRestrictedData` option, so a value saved as `true` while the flag was on, then left out while it was off, is published again.
 * The chart parameters built by `Piwik\Plugins\CoreVisualizations\JqplotDataGenerator\Chart::setAxisXLabels()` now hold the x-axis `ticks` as plain text instead of HTML-encoded, so a label like `My "quoted" video` shows as written on bar chart axes and in pie chart legends. `labels` stay HTML-encoded. Plugin JavaScript that inserts `axes.xaxis.ticks` values into HTML, for example in a tooltip, must now escape them, e.g. with `piwikHelper.htmlEntities()`.
 * Action names stored in `log_action.name` are now truncated to 4096 characters if they exceed the column limit.
 * Error log records written during tracking requests no longer include the request's query string as context, as it holds visitor data.
