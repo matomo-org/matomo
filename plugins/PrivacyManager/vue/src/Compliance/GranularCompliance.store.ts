@@ -12,7 +12,7 @@ import {
   reactive,
   readonly,
 } from 'vue';
-import { AjaxHelper } from 'CoreHome';
+import { AjaxHelper, translate } from 'CoreHome';
 
 export interface PolicySetting {
   id: string;
@@ -235,11 +235,8 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
     });
   }
 
-  // Turns off the policy as a whole for the current scope. The settings that follow it, and the
-  // settings managed outside this page, stop being enforced, and the page is fetched again.
-  // The state shown may be older than the server's: when the policy got turned on or off as a
-  // whole since, nothing is turned off and the current state is shown instead, as turning it off
-  // for one website would also turn it off for all websites if it is now on for all of them.
+  // The state shown may be stale: turning the policy off for one website also turns it off for
+  // all websites if it got turned on for all of them since, so it is checked again first.
   function turnOffWholePolicy(password: string) {
     if (state.configControlled || !canTurnOffWholePolicy.value) {
       return;
@@ -269,6 +266,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
       if ((payload.wholePolicyActive ?? null) !== shownWholePolicyActive) {
         applyPayload(payload, true);
         refreshed = true;
+        state.saveError = translate('PrivacyManager_ComplianceWholePolicyChanged');
         return null;
       }
 

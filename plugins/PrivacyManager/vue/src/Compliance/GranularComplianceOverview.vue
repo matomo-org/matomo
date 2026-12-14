@@ -49,16 +49,6 @@
           >
             {{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}
           </button>
-          <PasswordConfirmation
-            v-if="canTurnOffWholePolicy"
-            :model-value="showWholePolicyPasswordConfirmation"
-            :passwordFieldId="'passwordWholePolicy' + complianceType"
-            @confirmed="turnOffWholePolicyConfirmed"
-            @aborted="showWholePolicyPasswordConfirmation = false"
-          >
-            <h2>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}</h2>
-            <p>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOffConfirm') }}</p>
-          </PasswordConfirmation>
         </div>
         <div class="granularComplianceEnforceAll" v-if="canSave">
           <div class="granularComplianceEnforceAllText">
@@ -113,6 +103,21 @@
         </template>
       </template>
     </template>
+    <!-- outside the notice, whose link styles would apply to its buttons, and outside the
+         loading block, so a reload does not unmount it while it is open -->
+    <PasswordConfirmation
+      v-if="canSave"
+      :model-value="showWholePolicyPasswordConfirmation"
+      :passwordFieldId="'passwordWholePolicy' + complianceType"
+      @confirmed="turnOffWholePolicyConfirmed"
+      @aborted="showWholePolicyPasswordConfirmation = false"
+    >
+      <h2>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}</h2>
+      <p>{{ translate(
+        'PrivacyManager_ComplianceWholePolicyTurnOffConfirm',
+        translate('PrivacyManager_ComplianceEnforceAllSettings'),
+      ) }}</p>
+    </PasswordConfirmation>
   </ContentBlock>
 </template>
 

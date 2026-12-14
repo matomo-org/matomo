@@ -941,7 +941,8 @@ class API extends \Piwik\Plugin\API
      * @param string $compliancePolicy Compliance policy id to inspect, e.g. `cnil_v1`.
      * @return array<string, mixed> Policy details, config control flag, derived whole-policy
      *                              enforcement state, whether the policy is still on as a whole
-     *                              (`wholePolicyActive`: `all`, `site` or null) and the list of settings.
+     *                              (`wholePolicyActive`: `all`, `site`, or null when it is not, or
+     *                              when the config file sets it) and the list of settings.
      * @internal
      *
      */
