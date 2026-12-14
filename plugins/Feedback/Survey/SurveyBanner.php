@@ -28,8 +28,8 @@ class SurveyBanner
     public const COOLDOWN_SECONDS = 14 * 86400;
 
     /**
-     * Keeps the per-user list bounded. With at most one new campaign per invitation interval,
-     * the IDs dropped first belong to campaigns that ended long ago.
+     * Keeps the per-user list bounded: beyond it, IDs of campaigns that are no longer stored are
+     * dropped, oldest first.
      */
     public const MAX_DISMISSED_IDS = 50;
 
@@ -125,17 +125,42 @@ class SurveyBanner
     {
         $invitation = $this->getInvitation();
         $isInvitation = null !== $invitation && $invitation['id'] === $campaignId;
-        if (!$isInvitation && !in_array($campaignId, array_column($this->store->getCampaigns(), 'id'), true)) {
+        $storedIds = array_column($this->store->getCampaigns(), 'id');
+        if (!$isInvitation && !in_array($campaignId, $storedIds, true)) {
             throw new BadRequestException(Piwik::translate('Feedback_UnknownSurveyCampaign'));
         }
 
         $dismissed = $this->getDismissedCampaignIds();
         if (!in_array($campaignId, $dismissed, true)) {
             $dismissed[] = $campaignId;
-            $this->saveSetting(self::SETTING_DISMISSED_IDS, array_slice($dismissed, -self::MAX_DISMISSED_IDS));
+            $this->saveSetting(self::SETTING_DISMISSED_IDS, $this->pruneDismissedIds($dismissed, $storedIds));
         }
 
         $this->saveSetting(self::SETTING_DISMISSED_AT, Date::getNowTimestamp());
+    }
+
+    /**
+     * Drops the oldest IDs beyond the cap, but only of campaigns no longer stored: a stored
+     * campaign that was dismissed must never come back.
+     *
+     * @param list<string> $dismissed oldest first
+     * @param array<mixed> $storedIds
+     * @return list<string>
+     */
+    private function pruneDismissedIds(array $dismissed, array $storedIds): array
+    {
+        $excess = count($dismissed) - self::MAX_DISMISSED_IDS;
+        foreach ($dismissed as $index => $id) {
+            if ($excess <= 0) {
+                break;
+            }
+            if (!in_array($id, $storedIds, true)) {
+                unset($dismissed[$index]);
+                $excess--;
+            }
+        }
+
+        return array_values($dismissed);
     }
 
     /**

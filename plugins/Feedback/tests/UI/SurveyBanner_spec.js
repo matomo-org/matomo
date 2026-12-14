@@ -90,6 +90,16 @@ describe('SurveyBanner', function () {
     expect(await page.$(feedbackQuestionBanner)).to.equal(null);
   });
 
+  it('should keep the banner visible on a small screen', async function () {
+    const viewport = page.webpage.viewport();
+    await page.webpage.setViewport({ ...viewport, width: 800 });
+    try {
+      expect(await page.waitForSelector(surveyBanner, { visible: true })).to.not.equal(null);
+    } finally {
+      await page.webpage.setViewport(viewport);
+    }
+  });
+
   it('should reach the call to action and the dismiss button with Tab', async function () {
     await page.focus(`${surveyBanner} .surveyBanner__cta`);
     expect(await page.evaluate(() => document.activeElement.classList.contains('surveyBanner__cta'))).to.equal(true);

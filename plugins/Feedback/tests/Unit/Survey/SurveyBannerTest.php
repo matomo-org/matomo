@@ -305,6 +305,18 @@ class SurveyBannerTest extends TestCase
         $this->assertSame('a', end($stored));
     }
 
+    public function testCapNeverDropsAStoredCampaign(): void
+    {
+        $old = array_map(fn(int $i) => 'old-' . $i, range(1, SurveyBanner::MAX_DISMISSED_IDS - 1));
+        $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'] = array_merge(['b'], $old);
+
+        $this->banner->dismiss('a');
+
+        $stored = $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'];
+        $this->assertCount(SurveyBanner::MAX_DISMISSED_IDS, $stored);
+        $this->assertSame(['b', 'old-2'], array_slice($stored, 0, 2));
+    }
+
     public function testBannerViewDataDefaultsCtaText(): void
     {
         foreach (['', '   ', null, 5] as $ctaText) {

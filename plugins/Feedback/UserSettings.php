@@ -27,7 +27,7 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
         $this->title = Piwik::translate('Feedback_SurveyInvitationsSettingsTitle');
 
         // no invitation can be shown in either case, see CampaignStore and CampaignSelector
-        if (!SettingsPiwik::isInternetEnabled() || Manager::getInstance()->isPluginActivated('WhiteLabel')) {
+        if (!SettingsPiwik::isInternetEnabled() || $this->isWhiteLabelActivated()) {
             return;
         }
 
@@ -41,5 +41,10 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
                 $field->inlineHelp = Piwik::translate('Feedback_ShowSurveyInvitationsHelp');
             }
         );
+    }
+
+    protected function isWhiteLabelActivated(): bool
+    {
+        return Manager::getInstance()->isPluginActivated('WhiteLabel');
     }
 }

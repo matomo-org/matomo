@@ -205,6 +205,20 @@ class SurveyBannerTest extends IntegrationTestCase
         $this->assertNull((new UserSettings())->showSurveyInvitations);
     }
 
+    public function testTheSettingIsNotOfferedWhenWhiteLabelIsActivated(): void
+    {
+        $settings = new class extends UserSettings {
+            protected $pluginName = 'Feedback';
+
+            protected function isWhiteLabelActivated(): bool
+            {
+                return true;
+            }
+        };
+
+        $this->assertNull($settings->showSurveyInvitations);
+    }
+
     public function testDismissRejectsAnUnknownCampaign(): void
     {
         $this->expectException(BadRequestException::class);
