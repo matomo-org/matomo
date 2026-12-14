@@ -219,19 +219,19 @@ class Feedback extends \Piwik\Plugin
 
         /**
          * Asks whether a survey invitation is shown to the current user on this page, or was
-         * dismissed by them recently. Other banners and popups that ask for the user's attention,
-         * such as the feedback question or an NPS survey, stay hidden while it is true.
+         * dismissed by them in the last 14 days. A plugin that asks for the user's attention with
+         * its own banner or popup, such as an NPS survey, posts this event with `false` and stays
+         * hidden while the value comes back true. Feedback does so before its feedback question.
          *
-         * A plugin that shows its own survey invitation sets the value to true while it is shown.
-         * No listener sets it back to false.
+         * A plugin that shows its own survey invitation can listen and set the value to true
+         * while it is shown. No listener sets it back to false.
          *
          * **Example**
          *
-         *     public function isSurveyBannerActive(&$isActive)
-         *     {
-         *         if ($this->isMySurveyShown()) {
-         *             $isActive = true;
-         *         }
+         *     $isActive = false;
+         *     Piwik::postEvent('Feedback.isSurveyBannerActive', [&$isActive]);
+         *     if (!$isActive) {
+         *         // show the banner
          *     }
          *
          * @param bool &$isSurveyBannerActive Set to true while a survey invitation is active;

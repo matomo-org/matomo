@@ -18,14 +18,20 @@ use Piwik\Settings\Storage\UserScopedSettingsAccessManager;
  * Decides which survey invitation, if any, the current user sees, and keeps what they did with it.
  *
  * The state lives in the user's own Feedback settings, next to the "Show me Matomo survey
- * invitations" preference, and is read with one query per request. Deciding never writes: only
- * {@link recordShown()} and {@link dismiss()} do.
+ * invitations" preference, and is read with one query per request. Only {@link recordShown()} and
+ * {@link dismiss()} change it.
  *
  * @internal
  */
 class SurveyBanner
 {
     public const COOLDOWN_SECONDS = 14 * 86400;
+
+    /**
+     * Keeps the per-user list bounded. With at most one new campaign per invitation interval,
+     * the IDs dropped first belong to campaigns that ended long ago.
+     */
+    public const MAX_DISMISSED_IDS = 50;
 
     /**
      * The {@link \Piwik\Plugins\Feedback\UserSettings} preference, read here from the same row set.
@@ -114,8 +120,6 @@ class SurveyBanner
     /**
      * Dismisses a campaign for the current user, for good, and starts the cooldown. Taking the
      * survey dismisses it too: Matomo cannot tell whether the survey was completed.
-     *
-     * @throws BadRequestException when the campaign is not one the user can have been shown
      */
     public function dismiss(string $campaignId): void
     {
@@ -128,7 +132,7 @@ class SurveyBanner
         $dismissed = $this->getDismissedCampaignIds();
         if (!in_array($campaignId, $dismissed, true)) {
             $dismissed[] = $campaignId;
-            $this->saveSetting(self::SETTING_DISMISSED_IDS, $dismissed);
+            $this->saveSetting(self::SETTING_DISMISSED_IDS, array_slice($dismissed, -self::MAX_DISMISSED_IDS));
         }
 
         $this->saveSetting(self::SETTING_DISMISSED_AT, Date::getNowTimestamp());

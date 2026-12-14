@@ -85,7 +85,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Plugins reading `nb_uniq_visitors` or `nb_users` from the `VisitsSummary` archive of an estimated period get the estimate. The archive's `uniques_estimated` record is `1` when the value was estimated.
 
 ### New PHP events
-* New event `Feedback.isSurveyBannerActive` that lets plugins hide their own banners while a survey invitation is shown, or for 14 days after one was dismissed.
+* New event `Feedback.isSurveyBannerActive`, which plugins can post to find out whether a survey invitation is shown or was dismissed in the last 14 days, and keep their own banners hidden meanwhile.
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
 
 ### Other changes

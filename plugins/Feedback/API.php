@@ -139,8 +139,7 @@ class API extends \Piwik\Plugin\API
 
     /**
      * Dismisses a survey invitation for the current user. The campaign is not shown to them
-     * again, and no other invitation or feedback banner is shown to them for 14 days. Following
-     * the invitation's link dismisses it in the same way.
+     * again, and no other invitation or feedback banner is shown to them for 14 days.
      *
      * @param string $campaignId The ID of the survey campaign shown in the invitation.
      * @return bool Always true.

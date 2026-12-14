@@ -196,6 +196,15 @@ class SurveyBannerTest extends IntegrationTestCase
         $this->assertTrue((new UserSettings())->showSurveyInvitations->getValue());
     }
 
+    public function testTheSettingIsNotOfferedWhenInternetFeaturesAreDisabled(): void
+    {
+        $general = Config::getInstance()->General;
+        $general['enable_internet_features'] = 0;
+        Config::getInstance()->General = $general;
+
+        $this->assertNull((new UserSettings())->showSurveyInvitations);
+    }
+
     public function testDismissRejectsAnUnknownCampaign(): void
     {
         $this->expectException(BadRequestException::class);
