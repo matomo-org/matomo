@@ -95,7 +95,7 @@ jobs:
           GIT_LFS_SKIP_SMUDGE: 1
         run: git -c protocol.version=2 submodule update --init --force --depth=1 --jobs=8
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'UnitTests'
@@ -128,7 +128,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: ${{ matrix.type }}
@@ -169,7 +169,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsCore'
@@ -222,7 +222,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsPlugins'
@@ -275,7 +275,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'SystemTestsPlugins'
@@ -362,7 +362,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'JS'
@@ -381,7 +381,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'Client'
@@ -411,16 +411,14 @@ jobs:
             ! -path '*/node_modules/*' ! -path '*/vendor/*' \
             | awk -F/ '{print $2}' | sort -u)
 
-          matrix=$(printf '%s\n' "$plugins" \
-            | jq -Rsc --slurpfile timings .github/scripts/ui-plugin-timings.json \
-              'split("\n") | map(select(length>0) | {plugin: ., seconds: ($timings[0][.] // 300)})
-              | sort_by(-.seconds) | map({plugin}) | {include: .}')
+          matrix=$(printf '%s\n' "$plugins" | php .github/scripts/ui-plugin-shards.php .github/scripts/ui-plugin-timings.json)
 
           {
             echo "plugin_matrix=$matrix"
             echo "plugin_count=$(printf '%s\n' "$plugins" | grep -c . || echo 0)"
           } >> "$GITHUB_OUTPUT"
   UI-plugins:
+    name: UI-plugins (${{ matrix.name }})
     needs: generate-plugin-ui-matrices
     if: ${{ needs.generate-plugin-ui-matrices.outputs.plugin_count != '0' }}
     runs-on: ubuntu-24.04
@@ -438,33 +436,63 @@ jobs:
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
-      - name: Limit LFS fetch to this plugin's screenshots
+      - name: Limit LFS fetch to these plugins' screenshots
         working-directory: matomo
         env:
-          PLUGIN: ${{ matrix.plugin }}
+          PLUGINS: ${{ matrix.plugins }}
         run: |
+          include=$(for p in $PLUGINS; do printf 'plugins/%s/tests/UI/expected-screenshots/*,' "$p"; done)
+          include=${include%,}
           # Persisted so github-action-tests' own `git lfs pull --exclude=` stays scoped too
-          git config lfs.fetchinclude "plugins/$PLUGIN/tests/UI/expected-screenshots/*"
-          git lfs pull --include "plugins/$PLUGIN/tests/UI/expected-screenshots/*" --exclude=
+          git config lfs.fetchinclude "$include"
+          git lfs pull --include "$include" --exclude=
 
           # Submodule plugins store expected screenshots in their own repo's LFS.
-          if [ -e "plugins/$PLUGIN/.git" ]; then
-            git -C "plugins/$PLUGIN" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
-          fi
+          for p in $PLUGINS; do
+            if [ -e "plugins/$p/.git" ]; then
+              git -C "plugins/$p" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
+            fi
+          done
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
-          ui-test-options: '--plugin=${{ matrix.plugin }}'
+          ui-test-options: '--plugin=${{ matrix.first }} ${{ matrix.specs }}'
           test-type: 'UI'
           php-version: '8.1'
           mysql-engine: 'Mysql'
           mysql-version: '8.0'
           node-version: '24'
-          redis-service: ${{ matrix.plugin == 'QueuedTracking' }}
+          redis-service: ${{ matrix.redis }}
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
+      - name: Run the other plugins of this job
+        if: ${{ !cancelled() && matrix.others != '' }}
+        working-directory: matomo
+        env:
+          OTHERS: ${{ matrix.others }}
+        run: |
+          failed=''
+          for p in $OTHERS; do
+            echo "::group::UI tests of $p"
+            # Fresh database per plugin, like a job of its own
+            mysql -h127.0.0.1 -uroot -e 'DROP DATABASE IF EXISTS matomo_tests; CREATE DATABASE matomo_tests'
+            ./console tests:run-ui --store-in-ui-tests-repo --persist-fixture-data --assume-artifacts --core --extra-options="--plugin=$p" || failed="$failed $p"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::UI tests failed for:$failed"
+            exit 1
+          fi
+      - name: Upload processed screenshots of the other plugins
+        if: ${{ failure() && matrix.others != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-processed-${{ strategy.job-index }}
+          path: matomo/plugins/*/tests/UI/processed-ui-screenshots
+          retention-days: 7
+          if-no-files-found: ignore
   UI-core:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -489,7 +517,7 @@ jobs:
           git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
           git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@skip-system-chrome-upgrade
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: >-
