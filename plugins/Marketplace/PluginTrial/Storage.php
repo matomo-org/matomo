@@ -103,7 +103,7 @@ class Storage
             $request = [
                 'requestTime' => $requestTime,
                 'displayName' => $pluginDisplayName,
-                // the request that made the plugin pending decides how super users are told about it
+                // the request that made the plugin pending decides how superusers are told about it
                 'requestType' => $requestType,
                 'dismissed' => [],
                 'requestedBy' => $login,
@@ -186,7 +186,7 @@ class Storage
     }
 
     /**
-     * Ends the plugin's pending requests with the current super user's decision. The history's row locks make a second
+     * Ends the plugin's pending requests with the current superuser's decision. The history's row locks make a second
      * decision for the same plugin wait until this one is committed, and then find no request left.
      *
      * @param string $decision one of the RequestHistory::DECISION_* constants

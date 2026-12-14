@@ -163,7 +163,7 @@
   </template>
 
   <template v-else-if="arePluginRequestsActive">
-    <!-- not a plugin without a licence, which the Super User is shown as such: an ended trial is still installed -->
+    <!-- not a plugin without a licence, which the superuser is shown as such: an ended trial is still installed -->
     <CTAStatus
       v-if="plugin.isInstalled && !plugin.isMissingLicense"
       tone="success"
@@ -280,7 +280,7 @@ export default defineComponent({
       type: Boolean,
       required: true,
     },
-    /** Users who are not super users request trials and installs, and follow them on a page. */
+    /** Users who are not superusers request trials and installs, and follow them on a page. */
     arePluginRequestsActive: {
       type: Boolean,
       default: false,

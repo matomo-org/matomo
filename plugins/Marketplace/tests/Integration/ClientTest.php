@@ -90,7 +90,7 @@ class ClientTest extends IntegrationTestCase
         });
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('error');
-        // logged, not shown to a Super User as a notification
+        // logged, not shown to a superuser as a notification
         $logger->expects(self::once())->method('warning')
             ->with(self::anything(), self::callback(static fn (array $context) => $context['ignoreInScreenWriter'] === true));
         $client = ClientBuilder::build($this->service, new Lazy(new ArrayCache()), $logger);

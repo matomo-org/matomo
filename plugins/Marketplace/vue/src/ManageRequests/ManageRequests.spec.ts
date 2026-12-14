@@ -68,7 +68,7 @@ describe('Marketplace/ManageRequests', () => {
     ]);
   });
 
-  it('shows the super user\'s note of a declined request', () => {
+  it('shows the superuser\'s note of a declined request', () => {
     const wrapper = mountPage([
       makeRequest({ status: 'declined', decisionNote: 'Maybe next year' }),
     ]);

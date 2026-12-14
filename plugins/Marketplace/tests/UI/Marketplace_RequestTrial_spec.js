@@ -72,7 +72,7 @@ describe('Marketplace_RequestTrial', function () {
     expect(notification).to.contain('Request sent.');
   });
 
-  it('should show the plugin request notification to the super user in reporting view', async function () {
+  it('should show the plugin request notification to the superuser in reporting view', async function () {
     testEnvironment.idSitesViewAccess = []; // super user
     delete testEnvironment.fakeIdentity;
     testEnvironment.save();
@@ -85,7 +85,7 @@ describe('Marketplace_RequestTrial', function () {
     expect(notificationText).to.match(/A user has requested a plugin: Paid Plugin 1\./);
   });
 
-  it('should show the plugin request notification to the super user in admin view', async function () {
+  it('should show the plugin request notification to the superuser in admin view', async function () {
     testEnvironment.idSitesViewAccess = []; // super user
     testEnvironment.save();
 
@@ -97,7 +97,7 @@ describe('Marketplace_RequestTrial', function () {
     expect(notificationText).to.match(/A user has requested a plugin: Paid Plugin 1\./);
   });
 
-  it('should dismiss the plugin request notification when super user clicks on x', async function () {
+  it('should dismiss the plugin request notification when superuser clicks on x', async function () {
     testEnvironment.idSitesViewAccess = []; // super user
     testEnvironment.save();
 
@@ -114,7 +114,7 @@ describe('Marketplace_RequestTrial', function () {
     expect(await page.$('.notification-info')).to.be.null;
   });
 
-  it('should not show the plugin request notification to a user who was not a super user when it was made', async function () {
+  it('should not show the plugin request notification to a user who was not a superuser when it was made', async function () {
     testEnvironment.idSitesViewAccess = []; // super user
     testEnvironment.fakeIdentity = 'anotherSuperUser';
     testEnvironment.save();

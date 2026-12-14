@@ -20,13 +20,13 @@ use Piwik\SettingsPiwik;
 use Piwik\View;
 
 /**
- * Tells a requester that a Super User, or Matomo itself, approved or declined their plugin request
+ * Tells a requester that a superuser, or Matomo itself, approved or declined their plugin request
  */
 class PluginRequestDecidedEmail extends Mail
 {
     /**
      * @param string $decision one of the RequestHistory::DECISION_* constants
-     * @param string|null $note the Super User's note, only shown for a declined request
+     * @param string|null $note the superuser's note, only shown for a declined request
      */
     public function __construct(
         private string $login,

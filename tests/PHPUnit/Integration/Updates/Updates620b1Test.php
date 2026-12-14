@@ -141,7 +141,7 @@ class Updates620b1Test extends IntegrationTestCase
         Option::clearCachedOption($baselineOption);
         self::assertSame((string) $approvalId, Option::get($baselineOption));
 
-        // decisions page views record before the baseline is, a super user's and a plugin activation's: the re-run
+        // decisions page views record before the baseline is, a superuser's and a plugin activation's: the re-run
         // stands in for that interleaving
         Db::query(
             'INSERT INTO ' . Common::prefixTable('plugin_request_decision')

@@ -14,7 +14,7 @@ use Piwik\Piwik;
 use Piwik\Plugins\Marketplace\SiteAwareLinks;
 
 /**
- * The one notice that tells a super user about every plugin with pending requests they have not dismissed
+ * The one notice that tells a superuser about every plugin with pending requests they have not dismissed
  */
 final class RequestsNotification
 {

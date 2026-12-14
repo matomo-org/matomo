@@ -50,7 +50,7 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
             }
         );
 
-        // only super users are sent plugin request emails, and only other users request plugins
+        // only superusers are sent plugin request emails, and only other users request plugins
         if (Piwik::hasUserSuperUserAccess()) {
             $this->notifyOnPluginRequestDecision->setIsWritableByCurrentUser(false);
         } else {

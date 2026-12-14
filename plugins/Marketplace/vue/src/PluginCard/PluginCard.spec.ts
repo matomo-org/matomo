@@ -350,7 +350,7 @@ describe('Marketplace/PluginCard', () => {
         expect(viewRequestLink(wrapper).exists()).toBe(false);
       });
 
-      it('shows no one installed a plugin whose licence is missing, as the Super User is shown', () => {
+      it('shows no one installed a plugin whose licence is missing, as the superuser is shown', () => {
         const wrapper = mountCard({ ...premium, isInstalled: true, isMissingLicense: true }, asUser);
 
         expect(actions(wrapper).text()).not.toContain('General_Installed');

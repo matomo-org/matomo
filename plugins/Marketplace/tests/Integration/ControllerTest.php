@@ -726,7 +726,7 @@ class ControllerTest extends IntegrationTestCase
         try {
             // called directly: the front controller answers the exception with the login page
             StaticContainer::get(Controller::class)->installRequestedPlugins();
-            self::fail('A user without super user access reached the action');
+            self::fail('A user without superuser access reached the action');
         } catch (NoAccessException $e) {
             self::assertFalse(PluginManager::getInstance()->isPluginActivated('TreemapVisualization'));
         }

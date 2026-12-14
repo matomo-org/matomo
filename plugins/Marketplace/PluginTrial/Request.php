@@ -38,7 +38,7 @@ class Request
     }
 
     /**
-     * Creates a trial or install request, and sends a mail to all super users unless the plugin already had one pending
+     * Creates a trial or install request, and sends a mail to all superusers unless the plugin already had one pending
      *
      * @param string $requestType one of the RequestHistory::REQUEST_TYPE_* constants
      */
@@ -114,12 +114,12 @@ class Request
     }
 
     /**
-     * Approves or declines all of the plugin's pending requests as the current super user
+     * Approves or declines all of the plugin's pending requests as the current superuser
      *
      * @param string $decision one of the RequestHistory::DECISION_* constants
-     * @param bool $requirePending false returns 0 when another super user has already decided on them, instead of failing
+     * @param bool $requirePending false returns 0 when another superuser has already decided on them, instead of failing
      * @return int the number of requests decided
-     * @throws Exception when another super user has already decided on them
+     * @throws Exception when another superuser has already decided on them
      */
     public function decide(string $decision, ?string $note = null, bool $requirePending = true): int
     {
@@ -153,7 +153,7 @@ class Request
 
         /**
          * Triggered after a plugin's pending requests were approved or declined, so an audit trail can record it. A
-         * plugin activated by any means approves its pending requests, with no super user logged in when activated
+         * plugin activated by any means approves its pending requests, with no superuser logged in when activated
          * from the command line.
          *
          * **Example**

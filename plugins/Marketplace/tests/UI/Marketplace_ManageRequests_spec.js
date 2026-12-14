@@ -1,7 +1,7 @@
 /*!
  * Matomo - free/libre analytics platform
  *
- * A user who is not a super user requests a trial with a message and follows it on Manage Requests.
+ * A user who is not a superuser requests a trial with a message and follows it on Manage Requests.
  *
  * @link https://matomo.org
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later

@@ -29,8 +29,8 @@ use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
 /**
- * What users who are not super users see of their plugin requests: the state of each plugin card, the Manage Requests
- * page and its menu item. Also the Manage Requests page of super users, with the requests to decide on and the decisions.
+ * What users who are not superusers see of their plugin requests: the state of each plugin card, the Manage Requests
+ * page and its menu item. Also the Manage Requests page of superusers, with the requests to decide on and the decisions.
  *
  * @group Marketplace
  * @group PluginTrial
@@ -110,13 +110,13 @@ class ManageRequestsTest extends IntegrationTestCase
     public function dataConfigsWherePluginsCannotBeInstalled(): iterable
     {
         yield 'plugins admin disabled' => ['enable_plugins_admin', 0];
-        // the Super User is shown "Cannot install" without auto update
+        // the superuser is shown "Cannot install" without auto update
         yield 'auto update disabled' => ['enable_auto_update', 0];
         yield 'multi server environment' => ['multi_server_environment', 1];
     }
 
     /**
-     * The Super User is shown such a plugin as "Cannot install", so could not approve the request
+     * The superuser is shown such a plugin as "Cannot install", so could not approve the request
      */
     public function testInstallsAreNotRequestableForAPluginWhoseRequirementsAreMissing(): void
     {
@@ -147,7 +147,7 @@ class ManageRequestsTest extends IntegrationTestCase
 
     public function dataUsersWithoutRequestState(): iterable
     {
-        yield 'super user' => [true, true];
+        yield 'superuser' => [true, true];
         yield 'requests off' => [false, false];
     }
 
@@ -194,7 +194,7 @@ class ManageRequestsTest extends IntegrationTestCase
     public function dataMenuCategories(): iterable
     {
         yield 'user, under Personal' => [false, 'UsersManager_MenuPersonal', 'General_Plugins'];
-        yield 'super user, under Plugins' => [true, 'General_Plugins', 'UsersManager_MenuPersonal'];
+        yield 'superuser, under Plugins' => [true, 'General_Plugins', 'UsersManager_MenuPersonal'];
     }
 
     /**
@@ -211,7 +211,7 @@ class ManageRequestsTest extends IntegrationTestCase
     public function dataIsSuperUser(): iterable
     {
         yield 'user' => [false];
-        yield 'super user' => [true];
+        yield 'superuser' => [true];
     }
 
     public function testManageRequestsListsThePendingRequestsAndDecisionsForSuperUsers(): void

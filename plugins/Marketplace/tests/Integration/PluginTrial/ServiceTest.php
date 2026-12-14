@@ -980,7 +980,7 @@ class ServiceTest extends IntegrationTestCase
         $this->recordDecisionBaseline();
         $this->setSessionEnabled(true);
         UsersManagerAPI::getInstance()->addUser('alice', 'secret-password-1', 'alice@example.com');
-        // a request is only shown to the super users it was made under
+        // a request is only shown to the superusers it was made under
         (new UsersModel())->setSuperUserAccess('alice', true);
         $this->requestAs('bob', 'PremiumPlugin');
 
