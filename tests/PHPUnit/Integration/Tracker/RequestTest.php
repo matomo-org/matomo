@@ -440,6 +440,21 @@ class RequestTest extends IntegrationTestCase
         }
     }
 
+    public function testIsAuthenticatedShouldUseTheTokenOfTheRequestParamsForARestoredQueuedRequest()
+    {
+        $token = $this->createAdminUserForSite(2);
+
+        $requestSet = new RequestSet();
+        $requestSet->restoreState(array(
+            'requests'  => array(array('idsite' => '2', 'token_auth' => $token)),
+            'env'       => array('server' => $_SERVER, 'cookie' => array()),
+            'tokenAuth' => '',
+            'time'      => time(),
+        ));
+        $this->assertSame('', $requestSet->getRequests()[0]->getTokenAuth());
+        $this->assertTrue($requestSet->getRequests()[0]->isAuthenticated());
+    }
+
     public function testIsAuthenticatedShouldAlwaysWorkForSuperUser()
     {
         Fixture::createSuperUser(false);

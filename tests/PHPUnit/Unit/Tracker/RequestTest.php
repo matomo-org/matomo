@@ -127,7 +127,7 @@ class RequestTest extends UnitTestCase
     public function testGetTokenAuthShouldReturnDefaultValueIfNoneSet()
     {
         $request = $this->buildRequest(array('idsite' => 1));
-        $this->assertEquals('', $request->getTokenAuth());
+        $this->assertNull($request->getTokenAuth());
     }
 
     public function testGetTokenAuthShouldReturnSetTokenAuth()
