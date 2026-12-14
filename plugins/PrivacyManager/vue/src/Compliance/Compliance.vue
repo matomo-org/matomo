@@ -54,10 +54,12 @@
       <GranularComplianceOverview
         v-for="type in complianceTypes"
         :key="type.id"
+        ref="granularOverviews"
         :id-site="siteId"
         :compliance-type="type.id"
         :title="type.title"
         :reload-count="policiesReloadCount"
+        @unsaved-changes="unsavedPolicies[type.id] = $event"
       />
     </template>
     <template v-else>
@@ -72,6 +74,33 @@
       />
     </template>
   </template>
+
+  <MatomoModal
+    :model-value="showUnsavedChangesPrompt"
+    classes="complianceUnsavedChangesPrompt"
+    :aria-label="translate('PrivacyManager_ComplianceUnsavedChangesTitle')"
+    @update:model-value="cancelSwitch()"
+  >
+    <h2>{{ translate('PrivacyManager_ComplianceUnsavedChangesTitle') }}</h2>
+    <p>{{ translate('PrivacyManager_ComplianceUnsavedChangesDescription', appliedScopeName) }}</p>
+    <template #footer>
+      <button
+        type="button"
+        class="btn complianceUnsavedChangesSave"
+        @click="saveBeforeSwitch()"
+      >{{ translate('General_Save') }}</button>
+      <button
+        type="button"
+        class="btn-flat complianceUnsavedChangesDiscard"
+        @click="discardAndSwitch()"
+      >{{ translate('PrivacyManager_ComplianceUnsavedChangesDiscard') }}</button>
+      <button
+        type="button"
+        class="btn-flat complianceUnsavedChangesCancel"
+        @click="cancelSwitch()"
+      >{{ translate('General_Cancel') }}</button>
+    </template>
+  </MatomoModal>
 </template>
 
 <script lang="ts">
@@ -80,10 +109,12 @@ import {
   defineComponent,
   ref,
   onMounted,
+  watch,
 } from 'vue';
 import {
   EnrichedHeadline,
   Matomo,
+  MatomoModal,
   MatomoUrl,
   SiteSelector,
   SiteRef,
@@ -115,7 +146,26 @@ export default defineComponent({
     Field,
     GranularComplianceOverview,
     HybridTracking,
+    MatomoModal,
     SiteSelector,
+  },
+  methods: {
+    // keeps the toggles of the website or scope they were made for and asks to save them there
+    saveBeforeSwitch() {
+      const unsavedPolicyId = Object.keys(this.unsavedPolicies)
+        .find((policyId) => this.unsavedPolicies[policyId]);
+      const overviews = (this.$refs.granularOverviews || []) as Array<{
+        complianceType: string,
+        openSaveConfirmation: () => void,
+      }>;
+
+      this.cancelSwitch();
+      // once this prompt has closed, so the password prompt keeps the focus
+      this.$nextTick(() => {
+        overviews.find((overview) => overview.complianceType === unsavedPolicyId)
+          ?.openSaveConfirmation();
+      });
+    },
   },
   setup() {
     // every website is configured unless `complianceScope` explicitly asks for the
@@ -151,12 +201,61 @@ export default defineComponent({
 
     // empty while a single website is being configured but none has been picked yet,
     // which keeps the compliance overviews hidden until the scope is unambiguous
-    const siteId = computed(() => {
+    const selectedSiteId = computed(() => {
       if (!isSingleWebsiteScope.value) {
         return SCOPE_ALL_WEBSITES;
       }
 
       return site.value?.id != null ? `${site.value.id}` : '';
+    });
+
+    // the website or scope the overviews show, which only follows the selection once the
+    // toggles not saved yet have been saved or discarded, so they cannot reach another website
+    const siteId = ref(selectedSiteId.value);
+    const appliedScope = ref(scope.value);
+    const appliedSite = ref(site.value);
+    const unsavedPolicies = ref<Record<string, boolean>>({});
+    const showUnsavedChangesPrompt = ref(false);
+
+    const applySelection = () => {
+      siteId.value = selectedSiteId.value;
+      appliedScope.value = scope.value;
+      appliedSite.value = site.value;
+      unsavedPolicies.value = {};
+    };
+
+    watch(selectedSiteId, (newSiteId) => {
+      if (newSiteId === siteId.value) {
+        appliedScope.value = scope.value;
+        appliedSite.value = site.value;
+        return;
+      }
+
+      if (Object.values(unsavedPolicies.value).some((unsaved) => unsaved)) {
+        showUnsavedChangesPrompt.value = true;
+        return;
+      }
+
+      applySelection();
+    });
+
+    const cancelSwitch = () => {
+      showUnsavedChangesPrompt.value = false;
+      scope.value = appliedScope.value;
+      site.value = appliedSite.value;
+    };
+
+    const discardAndSwitch = () => {
+      showUnsavedChangesPrompt.value = false;
+      applySelection();
+    };
+
+    const appliedScopeName = computed(() => {
+      if (appliedScope.value !== SCOPE_SINGLE_WEBSITE) {
+        return translate('General_MultiSitesSummary');
+      }
+
+      return appliedSite.value?.name || '';
     });
 
     const scopeNotice = computed(() => {
@@ -193,6 +292,11 @@ export default defineComponent({
       scopeNotice,
       site,
       siteId,
+      unsavedPolicies,
+      showUnsavedChangesPrompt,
+      cancelSwitch,
+      discardAndSwitch,
+      appliedScopeName,
       complianceTypes,
       policiesReloadCount,
       reloadPolicies,
