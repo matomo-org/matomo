@@ -42,19 +42,24 @@ function setting(id: string, enforced: boolean) {
   };
 }
 
-async function mountOverview(...settings: ReturnType<typeof setting>[]) {
+async function mountOverviewWith(
+  idSite: string,
+  wholePolicyActive: 'all' | 'site' | null,
+  ...settings: ReturnType<typeof setting>[]
+) {
   (AjaxHelper.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
     policy: 'cnil_v1',
     title: 'CNIL',
     description: '',
     configControlled: false,
     policyEnforced: false,
+    wholePolicyActive,
     settings,
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wrapper = mount(GranularComplianceOverview as any, {
-    props: { idSite: '1', complianceType: 'cnil_v1', title: 'CNIL' },
+    props: { idSite, complianceType: 'cnil_v1', title: 'CNIL' },
     global: {
       // the table renders one row per setting and is covered by its own spec
       stubs: { GranularComplianceTable: true },
@@ -70,7 +75,11 @@ async function mountOverview(...settings: ReturnType<typeof setting>[]) {
   return wrapper;
 }
 
-function requiresTypedDeletion(wrapper: Awaited<ReturnType<typeof mountOverview>>) {
+async function mountOverview(...settings: ReturnType<typeof setting>[]) {
+  return mountOverviewWith('1', null, ...settings);
+}
+
+function requiresTypedDeletion(wrapper: Awaited<ReturnType<typeof mountOverviewWith>>) {
   return wrapper.findComponent({ name: 'PasswordConfirmationStub' })
     .props('requireDeleteConfirmation');
 }
@@ -136,5 +145,34 @@ describe('PrivacyManager/GranularComplianceOverview', () => {
       expect.objectContaining({ idSite: '1', method: 'PrivacyManager.getCompliancePolicySettings' }),
       expect.anything(),
     );
+  });
+  it('shows no whole-policy notice while the policy is not on as a whole', async () => {
+    const wrapper = await mountOverview(setting(RAW_DATA_RETENTION, false));
+
+    expect(wrapper.find('.granularComplianceWholePolicy').exists()).toBe(false);
+  });
+
+  it('offers to turn off a policy on as a whole for this website', async () => {
+    const wrapper = await mountOverviewWith('1', 'site', setting(RAW_DATA_RETENTION, true));
+
+    expect(wrapper.find('.granularComplianceWholePolicy').text())
+      .toContain('PrivacyManager_ComplianceWholePolicyActiveWebsite|CNIL');
+    expect(wrapper.find('.granularComplianceWholePolicyTurnOff').exists()).toBe(true);
+  });
+
+  it('offers to turn off a policy on for all websites while configuring all websites', async () => {
+    const wrapper = await mountOverviewWith('all', 'all', setting(RAW_DATA_RETENTION, true));
+
+    expect(wrapper.find('.granularComplianceWholePolicy').text())
+      .toContain('PrivacyManager_ComplianceWholePolicyActiveAllWebsites|CNIL');
+    expect(wrapper.find('.granularComplianceWholePolicyTurnOff').exists()).toBe(true);
+  });
+
+  it('points a website to All Websites to turn off a policy on for all websites', async () => {
+    const wrapper = await mountOverviewWith('1', 'all', setting(RAW_DATA_RETENTION, true));
+
+    expect(wrapper.find('.granularComplianceWholePolicy').text())
+      .toContain('PrivacyManager_ComplianceWholePolicyActiveAllWebsitesFromWebsite|CNIL');
+    expect(wrapper.find('.granularComplianceWholePolicyTurnOff').exists()).toBe(false);
   });
 });

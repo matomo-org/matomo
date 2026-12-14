@@ -138,6 +138,22 @@ describe("PrivacyManager", function () {
         ).map((cell) => cell.innerText.trim()));
     }
 
+    async function wholePolicyState()
+    {
+        return await page.evaluate(() => {
+            const toggles = Array.from(
+                document.querySelectorAll('table.granularCompliance .toggleColumn input[type=checkbox]')
+            );
+
+            return {
+                notice: !!document.querySelector('.granularComplianceWholePolicy'),
+                canTurnOff: !!document.querySelector('.granularComplianceWholePolicyTurnOff'),
+                toggles: toggles.length,
+                togglesOn: toggles.filter((toggle) => toggle.checked).length,
+            };
+        });
+    }
+
     async function complianceScopeState()
     {
         return await page.evaluate(() => {
@@ -152,9 +168,7 @@ describe("PrivacyManager", function () {
                 selectedSite: selector ? selector.innerText.trim() : null,
                 notice: notice ? notice.innerText.trim() : null,
                 overrideNote: overrideNote ? overrideNote.innerText.trim() : null,
-                // true for either compliance dashboard, so the scope assertions below do not
-          // depend on the GranularPrivacyCompliance feature flag
-          hasDashboard: !!document.querySelector('.compliance table.dataTable'),
+                hasDashboard: !!document.querySelector('.compliance table.dataTable'),
             };
         });
     }
@@ -705,11 +719,7 @@ describe("PrivacyManager", function () {
     });
 
     it('should show the granular dashboard as read only when policy is enabled via config', async function() {
-      // self-contained: set the feature flags and the policy here instead of relying on the previous test
-      testEnvironment.overrideConfig('FeatureFlags', {
-        GranularPrivacyCompliance_feature: 'enabled',
-        HybridTracking_feature: 'enabled',
-      });
+      // self-contained: set the policy here instead of relying on the previous test
       testEnvironment.overrideConfig('CnilPolicy', {
         cnil_v1_policy_enabled: '1',
       });
@@ -729,6 +739,13 @@ describe("PrivacyManager", function () {
     });
 
     it('should show the granular dashboard with per setting toggles', async function() {
+      // as Matomo 6.0 left it for a website enforced with the checkbox of the earlier overview
+      await testEnvironment.callApi('PrivacyManager.setComplianceStatus', {
+        idSite: 1,
+        complianceType: 'cnil_v1',
+        enforce: 1,
+      });
+
       await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
         + '&period=day&date=yesterday');
       await page.waitForNetworkIdle();
@@ -741,6 +758,13 @@ describe("PrivacyManager", function () {
       expect(state.notice).to.equal('You are currently configuring settings for Site 1 only.');
 
       expect(await complianceSettingNames()).to.deep.equal(expectedComplianceOrder);
+
+      // every setting follows the policy enforced as a whole, which the page offers to turn off
+      const wholePolicy = await wholePolicyState();
+      expect(wholePolicy.notice).to.equal(true);
+      expect(wholePolicy.canTurnOff).to.equal(true);
+      expect(wholePolicy.toggles).to.be.above(0);
+      expect(wholePolicy.togglesOn).to.equal(wholePolicy.toggles);
 
       expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_granular');
     });
@@ -767,6 +791,25 @@ describe("PrivacyManager", function () {
       await page.waitForTimeout(150);
 
       expect(await page.screenshotSelector('.compliance')).to.matchImage('compliance_granular_enforce_all_pending');
+    });
+
+    it('should turn off whole-policy enforcement', async function() {
+      await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
+        + '&period=day&date=yesterday');
+      await page.waitForNetworkIdle();
+      await page.waitForSelector('.granularComplianceWholePolicyTurnOff', { visible: true });
+
+      await page.click('.granularComplianceWholePolicyTurnOff');
+      await confirmPassword();
+      await page.waitForNetworkIdle();
+      await page.waitForTimeout(250);
+
+      // the settings that followed the policy are no longer enforced, and the one turned off
+      // individually above stays off
+      const wholePolicy = await wholePolicyState();
+      expect(wholePolicy.notice).to.equal(false);
+      expect(wholePolicy.toggles).to.be.above(0);
+      expect(wholePolicy.togglesOn).to.equal(0);
     });
 
     it('should show the granular dashboard when configuring all websites', async function() {
@@ -920,9 +963,14 @@ describe("PrivacyManager", function () {
         for (const idSite of ['all', 1, 2]) {
           await testEnvironment.callApi('PrivacyManager.setConsentAwareAnalytics', { idSite, enabled: 0 });
         }
+        // nor the policy enforced as a whole, if turning it off failed
+        await testEnvironment.callApi('PrivacyManager.setComplianceStatus', {
+          idSite: 1,
+          complianceType: 'cnil_v1',
+          enforce: 0,
+        });
       } finally {
         // leave no config overrides or pending page state behind for later tests
-        delete testEnvironment.configOverride.FeatureFlags;
         delete testEnvironment.configOverride.CnilPolicy;
         testEnvironment.save();
       }

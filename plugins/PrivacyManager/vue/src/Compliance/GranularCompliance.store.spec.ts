@@ -43,15 +43,20 @@ function payload(settings: PolicySetting[], overrides: Partial<PolicySettingsPay
     description: 'desc',
     configControlled: false,
     policyEnforced: false,
+    wholePolicyActive: null,
     settings,
     ...overrides,
   };
 }
 
-async function createLoadedStore(settings: PolicySetting[], overrides: Partial<PolicySettingsPayload> = {}) {
+async function createLoadedStore(
+  settings: PolicySetting[],
+  overrides: Partial<PolicySettingsPayload> = {},
+  idSite = '1',
+) {
   fetchMock.mockResolvedValueOnce(payload(settings, overrides));
   const store = createGranularComplianceStore('cnil_v1');
-  store.setIdSite('1');
+  store.setIdSite(idSite);
   await new Promise(process.nextTick);
   return store;
 }
@@ -250,5 +255,55 @@ describe('PrivacyManager/GranularCompliance.store', () => {
 
     expect(store.state.fetchError).toBe('offline');
     expect(store.state.loading).toBe(false);
+  });
+  it('offers to turn off a policy on as a whole for the website it was turned on for', async () => {
+    const store = await createLoadedStore([setting()], { wholePolicyActive: 'site' });
+
+    expect(store.state.wholePolicyActive).toBe('site');
+    expect(store.canTurnOffWholePolicy.value).toBe(true);
+  });
+
+  it('offers to turn off a policy on for all websites only while configuring all websites', async () => {
+    const fromWebsite = await createLoadedStore([setting()], { wholePolicyActive: 'all' });
+    expect(fromWebsite.canTurnOffWholePolicy.value).toBe(false);
+
+    // turning it off for one website would turn it off for all of them
+    fromWebsite.turnOffWholePolicy('pw');
+    expect(postMock).not.toHaveBeenCalled();
+
+    const fromAllWebsites = await createLoadedStore([setting()], { wholePolicyActive: 'all' }, 'all');
+    expect(fromAllWebsites.canTurnOffWholePolicy.value).toBe(true);
+  });
+
+  it('turns the whole policy off for the website and fetches the settings again', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    postMock.mockResolvedValueOnce(false);
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: false })]));
+
+    store.turnOffWholePolicy('pw');
+    await new Promise(process.nextTick);
+    await new Promise(process.nextTick);
+
+    expect(postMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PrivacyManager.setComplianceStatus',
+        idSite: '1',
+        complianceType: 'cnil_v1',
+        enforce: 0,
+      }),
+      { passwordConfirmation: 'pw' },
+      expect.anything(),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(store.state.wholePolicyActive).toBeNull();
+    expect(store.state.saveSuccess).toBe(true);
+  });
+
+  it('does not turn anything off when no policy is on as a whole', async () => {
+    const store = await createLoadedStore([setting()]);
+
+    store.turnOffWholePolicy('pw');
+
+    expect(postMock).not.toHaveBeenCalled();
   });
 });

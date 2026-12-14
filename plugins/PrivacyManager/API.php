@@ -940,7 +940,8 @@ class API extends \Piwik\Plugin\API
      * @param int|string $idSite Site ID to inspect, or `all` for the instance-wide view.
      * @param string $compliancePolicy Compliance policy id to inspect, e.g. `cnil_v1`.
      * @return array<string, mixed> Policy details, config control flag, derived whole-policy
-     *                              enforcement state and the list of settings.
+     *                              enforcement state, whether the policy is still on as a whole
+     *                              (`wholePolicyActive`: `all`, `site` or null) and the list of settings.
      * @internal
      *
      */
@@ -1336,7 +1337,8 @@ class API extends \Piwik\Plugin\API
      * @param string|null $passwordConfirmation Current user password confirmation when required.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
      * @deprecated since Matomo 6.0, use {@link setCompliancePolicySettings()} or
-     *             {@link enforceCompliancePolicySettings()} instead.
+     *             {@link enforceCompliancePolicySettings()} instead. The compliance page still
+     *             uses it to turn off a policy that is enforced as a whole.
      * @internal
      *
      */
