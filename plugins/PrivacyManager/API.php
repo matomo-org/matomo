@@ -1232,7 +1232,12 @@ class API extends \Piwik\Plugin\API
 
         /**
          * Triggered after a request changed the enforcement state of one or more settings of a
-         * compliance policy, for example through the privacy compliance page.
+         * compliance policy, through {@link setCompliancePolicySettings()} or
+         * {@link enforceCompliancePolicySettings()}, for example on the privacy compliance page.
+         *
+         * Turning off a policy enforced as a whole, which the page does through
+         * {@link setComplianceStatus()}, does not trigger it: listen to
+         * `CompliancePolicy.setActiveStatus` for that change.
          *
          * The event is only triggered when something actually changed, and deliberately carries
          * nothing but the resulting compliance state: no request parameters, and therefore no
@@ -1337,8 +1342,9 @@ class API extends \Piwik\Plugin\API
      * @param string|null $passwordConfirmation Current user password confirmation when required.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
      * @deprecated since Matomo 6.0, use {@link setCompliancePolicySettings()} or
-     *             {@link enforceCompliancePolicySettings()} instead. The compliance page still
-     *             uses it to turn off a policy that is enforced as a whole.
+     *             {@link enforceCompliancePolicySettings()} to enforce settings instead. There is
+     *             no replacement yet for turning off a policy enforced as a whole, which the
+     *             compliance page still does with this method.
      * @internal
      *
      */
