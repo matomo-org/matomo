@@ -292,6 +292,16 @@ class SurveyBannerTest extends TestCase
         $this->assertSame(['a'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
     }
 
+    public function testDismissKeepsADismissalWrittenByAnotherRequest(): void
+    {
+        $this->banner->dismiss('a');
+        $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'] = ['a', 'other-tab'];
+
+        $this->banner->dismiss('b');
+
+        $this->assertSame(['a', 'other-tab', 'b'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
+    }
+
     public function testDismissedIdsAreCappedKeepingTheMostRecent(): void
     {
         $old = array_map(fn(int $i) => 'old-' . $i, range(1, SurveyBanner::MAX_DISMISSED_IDS));

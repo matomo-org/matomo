@@ -9,6 +9,8 @@
 
 namespace Piwik\Plugins\Feedback\Survey;
 
+use Piwik\Concurrency\Lock;
+use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Http\BadRequestException;
 use Piwik\Piwik;
@@ -130,13 +132,18 @@ class SurveyBanner
             throw new BadRequestException(Piwik::translate('Feedback_UnknownSurveyCampaign'));
         }
 
-        $dismissed = $this->getDismissedCampaignIds();
-        if (!in_array($campaignId, $dismissed, true)) {
-            $dismissed[] = $campaignId;
-            $this->saveSetting(self::SETTING_DISMISSED_IDS, $this->pruneDismissedIds($dismissed, $storedIds));
-        }
+        $this->runExclusivelyForUser(function () use ($campaignId, $storedIds): void {
+            // another request of this user may have dismissed a campaign since the settings were read
+            $this->settings = null;
 
-        $this->saveSetting(self::SETTING_DISMISSED_AT, Date::getNowTimestamp());
+            $dismissed = $this->getDismissedCampaignIds();
+            if (!in_array($campaignId, $dismissed, true)) {
+                $dismissed[] = $campaignId;
+                $this->saveSetting(self::SETTING_DISMISSED_IDS, $this->pruneDismissedIds($dismissed, $storedIds));
+            }
+
+            $this->saveSetting(self::SETTING_DISMISSED_AT, Date::getNowTimestamp());
+        });
     }
 
     /**
@@ -302,5 +309,12 @@ class SurveyBanner
     protected function getCurrentLogin(): string
     {
         return Piwik::getCurrentUserLogin();
+    }
+
+    protected function runExclusivelyForUser(callable $callback): void
+    {
+        // not PluginSettingsTable's namespace: each saveSetting() takes that lock itself
+        $lock = StaticContainer::getContainer()->make(Lock::class, ['namespace' => 'FeedbackSurveyDismissal']);
+        $lock->execute($this->getCurrentLogin(), $callback);
     }
 }

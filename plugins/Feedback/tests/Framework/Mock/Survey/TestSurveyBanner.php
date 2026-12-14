@@ -26,4 +26,9 @@ class TestSurveyBanner extends SurveyBanner
     {
         return $this->login;
     }
+
+    protected function runExclusivelyForUser(callable $callback): void
+    {
+        $callback();
+    }
 }
