@@ -427,7 +427,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: &ui-max-parallel ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
+      max-parallel: &ui-max-parallel 30
       matrix: ${{ fromJson(needs.generate-plugin-ui-matrices.outputs.plugin_matrix) }}
     steps:
       - uses: actions/checkout@v7
