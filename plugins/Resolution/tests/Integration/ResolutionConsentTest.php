@@ -13,7 +13,6 @@ namespace Piwik\Plugins\Resolution\tests\Integration;
 
 use Piwik\API\Request;
 use Piwik\Common;
-use Piwik\Config;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
@@ -776,23 +775,16 @@ class ResolutionConsentTest extends IntegrationTestCase
      */
     public function testTheCompliancePageDescribesConsentOnlyForASiteThatHasOptedIn(): void
     {
-        $featureFlags = Config::getInstance()->FeatureFlags;
-        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'enabled'];
+        foreach ([$this->idSite => 'ConsentAware', $this->idSiteOther => ''] as $idSite => $suffix) {
+            $policy = Request::processRequest('PrivacyManager.getCompliancePolicySettings', [
+                'idSite' => $idSite,
+                'compliancePolicy' => 'cnil_v1',
+            ]);
 
-        try {
-            foreach ([$this->idSite => 'ConsentAware', $this->idSiteOther => ''] as $idSite => $suffix) {
-                $policy = Request::processRequest('PrivacyManager.getCompliancePolicySettings', [
-                    'idSite' => $idSite,
-                    'compliancePolicy' => 'cnil_v1',
-                ]);
+            $setting = array_column($policy['settings'], null, 'id')[ScreenResolutionDetectionDisabled::getPolicySettingId()];
 
-                $setting = array_column($policy['settings'], null, 'id')[ScreenResolutionDetectionDisabled::getPolicySettingId()];
-
-                $this->assertSame('Resolution_ScreenResolutionDetectionDisabledWhatItDoes' . $suffix, $this->translationKey($setting['whatItDoes']));
-                $this->assertSame('Resolution_ScreenResolutionDetectionDisabledImpact' . $suffix, $this->translationKey($setting['impact']));
-            }
-        } finally {
-            Config::getInstance()->FeatureFlags = $featureFlags;
+            $this->assertSame('Resolution_ScreenResolutionDetectionDisabledWhatItDoes' . $suffix, $this->translationKey($setting['whatItDoes']));
+            $this->assertSame('Resolution_ScreenResolutionDetectionDisabledImpact' . $suffix, $this->translationKey($setting['impact']));
         }
     }
 

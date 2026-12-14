@@ -13,7 +13,6 @@ namespace Piwik\Plugins\DevicesDetection\tests\Integration;
 
 use Piwik\API\Request;
 use Piwik\Common;
-use Piwik\Config;
 use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\Db;
@@ -787,14 +786,7 @@ class DeviceConsentTest extends IntegrationTestCase
      */
     public function testTheCompliancePageDescribesConsentOnlyForASiteThatHasOptedIn(): void
     {
-        $featureFlags = Config::getInstance()->FeatureFlags;
-        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'enabled'];
-
-        try {
-            $this->assertComplianceWording();
-        } finally {
-            Config::getInstance()->FeatureFlags = $featureFlags;
-        }
+        $this->assertComplianceWording();
     }
 
     private function assertComplianceWording(): void
