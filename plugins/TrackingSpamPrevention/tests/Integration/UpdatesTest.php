@@ -109,6 +109,19 @@ class UpdatesTest extends IntegrationTestCase
         $this->assertArrayNotHasKey(Configuration::KEY_GEOIP_MATCH_PROVIDERS, Config::getInstance()->TrackingSpamPrevention);
     }
 
+    public function testUpdate520DefaultListWithoutLaterAdditionsDoesNotStoreSettingButRemovesKey()
+    {
+        Config::getInstance()->TrackingSpamPrevention = [
+            Configuration::KEY_GEOIP_MATCH_PROVIDERS => $this->getDefaultListWithoutLaterAdditions(),
+        ];
+
+        $this->runUpdate520();
+
+        // nothing stored, so the later additions apply as well
+        $this->assertSame(Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, $this->makeSettings()->organisationBlockList->getValue());
+        $this->assertArrayNotHasKey(Configuration::KEY_GEOIP_MATCH_PROVIDERS, Config::getInstance()->TrackingSpamPrevention);
+    }
+
     public function testUpdate520EmptiedListStoresEmptyListToKeepBlockingDisabled()
     {
         Config::getInstance()->TrackingSpamPrevention = [
@@ -224,6 +237,21 @@ class UpdatesTest extends IntegrationTestCase
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $this->makeSettings()->getCloudBlockingMode());
     }
 
+    public function testUpdate600b2BlockCloudsOnWithDefaultListWithoutLaterAdditionsUsesTheDefaultList()
+    {
+        // what saving the settings form stored on 5.x before the later additions
+        $this->storeBlockClouds(true);
+        $settings = $this->makeSettings();
+        $settings->organisationBlockList->setValue($this->getDefaultListWithoutLaterAdditions());
+        $settings->save();
+
+        $this->runUpdate600b2();
+
+        $settings = $this->makeSettings();
+        $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $settings->getCloudBlockingMode());
+        $this->assertSame(Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, $settings->getBlockedOrganisations());
+    }
+
     public function testUpdate600b2BlockCloudsOnWithCustomListUsesTheCustomList()
     {
         $this->storeBlockClouds(true);
@@ -326,6 +354,14 @@ class UpdatesTest extends IntegrationTestCase
         $this->assertArrayHasKey('block_clouds', $stored);
         $this->assertArrayHasKey('cloud_blocking_mode', $stored);
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $stored['cloud_blocking_mode']);
+    }
+
+    private function getDefaultListWithoutLaterAdditions(): array
+    {
+        return array_values(array_diff(
+            Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS,
+            Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS_ADDED_AFTER_5_2_0
+        ));
     }
 
     private function givenNothingStored(): void

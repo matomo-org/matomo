@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Goals\tests\Integration;
 use Piwik\Access;
 use Piwik\API\Request;
 use Piwik\FrontController;
+use Piwik\Piwik;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -73,6 +74,31 @@ class ControllerTest extends IntegrationTestCase
         $this->assertStringContainsString("{intersectSegment: 'visitConvertedGoalId==" . $this->idGoal . "'})", $html);
         $this->assertStringContainsString("SegmentedVisitorLog.show('Goals.getMetrics', 'pageTitle\\u003D\\u003Da\\u0027\\u0022\\u003Cb', {", $html);
         $this->assertStringNotContainsString("a'\"<b", $html);
+    }
+
+    public function testEcommerceOrdersEvolutionGraphLabelsVisitsConvertedSeries()
+    {
+        $_GET = [
+            'module' => 'Goals',
+            'action' => 'getEvolutionGraph',
+            'idSite' => (string) $this->idSite,
+            'period' => 'day',
+            'date' => '2024-01-02',
+            'idGoal' => 'ecommerceOrder',
+            'columns' => 'nb_conversions,nb_visits_converted',
+            'viewDataTable' => 'graphEvolution',
+        ];
+
+        $html = Access::doAsSuperUser(function () {
+            return FrontController::getInstance()->fetchDispatch('Goals', 'getEvolutionGraph');
+        });
+
+        $this->assertMatchesRegularExpression('/data-data="([^"]*)"/', $html);
+        preg_match('/data-data="([^"]*)"/', $html, $matches);
+        $data = json_decode(html_entity_decode($matches[1], ENT_QUOTES), true);
+        $labels = array_column($data['params']['series'], 'label');
+
+        $this->assertSame([Piwik::translate('General_EcommerceOrders'), Piwik::translate('General_ColumnVisitsWithConversions')], $labels);
     }
 
     private function renderGoalConversionsOverview(array $params)

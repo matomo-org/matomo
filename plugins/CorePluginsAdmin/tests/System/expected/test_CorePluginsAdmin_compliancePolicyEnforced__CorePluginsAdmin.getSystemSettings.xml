@@ -730,6 +730,7 @@
 					<row>hangzhou alibaba advertising</row>
 					<row>sharktech</row>
 					<row>dmit cloud services</row>
+					<row>beijing baidu netcom</row>
 				</value>
 				<defaultValue>
 					<row>alicloud</row>
@@ -809,6 +810,7 @@
 					<row>hangzhou alibaba advertising</row>
 					<row>sharktech</row>
 					<row>dmit cloud services</row>
+					<row>beijing baidu netcom</row>
 				</defaultValue>
 				<type>array</type>
 				<uiControl>textarea</uiControl>
@@ -903,6 +905,7 @@
 					<row>hangzhou alibaba advertising</row>
 					<row>sharktech</row>
 					<row>dmit cloud services</row>
+					<row>beijing baidu netcom</row>
 				</value>
 				<defaultValue>
 					<row>alicloud</row>
@@ -982,6 +985,7 @@
 					<row>hangzhou alibaba advertising</row>
 					<row>sharktech</row>
 					<row>dmit cloud services</row>
+					<row>beijing baidu netcom</row>
 				</defaultValue>
 				<type>array</type>
 				<uiControl>textarea</uiControl>
