@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * Matomo - free/libre analytics platform
+ *
+ * @link    https://matomo.org
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+ */
+
+namespace Piwik\Plugins\Feedback\tests\Unit\Survey;
+
+use PHPUnit\Framework\TestCase;
+use Piwik\Date;
+use Piwik\Plugins\Feedback\Survey\CampaignParser;
+use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryCampaignStore;
+use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryMetricResults;
+
+/**
+ * @group Feedback
+ * @group Survey
+ */
+class MetricResultsTest extends TestCase
+{
+    // 2027-03-31 12:00:00 UTC
+    private const NOW = 1806494400;
+
+    private InMemoryCampaignStore $store;
+    private InMemoryMetricResults $results;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        Date::$now = self::NOW;
+        $this->store = new InMemoryCampaignStore(new CampaignParser());
+        $this->results = new InMemoryMetricResults($this->store);
+    }
+
+    public function tearDown(): void
+    {
+        Date::$now = null;
+
+        parent::tearDown();
+    }
+
+    public function testNothingIsKnownBeforeTheListIsStored(): void
+    {
+        $this->results->save(['a' => true], self::NOW);
+
+        $this->assertNull($this->results->getResult('a'));
+    }
+
+    public function testResultsForTheStoredListAreReturned(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->save(['a' => true, 'b' => false, '123' => true], self::NOW);
+
+        $this->assertTrue($this->results->getResult('a'));
+        $this->assertFalse($this->results->getResult('b'));
+        $this->assertTrue($this->results->getResult('123'));
+        $this->assertNull($this->results->getResult('c'));
+    }
+
+    public function testResultsOfAnEarlierListAreNotServed(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->save(['a' => true], self::NOW);
+
+        Date::$now = self::NOW + 86400;
+        $this->store->saveEmpty();
+
+        $this->assertNull($this->results->getResult('a'));
+    }
+
+    /**
+     * @dataProvider getInvalidOptions
+     */
+    public function testAnInvalidOptionReadsAsUnknown(string $option): void
+    {
+        $this->store->saveEmpty();
+        $this->results->option = $option;
+
+        $this->assertNull($this->results->getResult('a'));
+    }
+
+    public function getInvalidOptions(): iterable
+    {
+        yield 'not JSON' => ['{'];
+        yield 'no refreshedAt' => ['{"results": {"a": true}}'];
+        yield 'refreshedAt as string' => ['{"refreshedAt": "' . self::NOW . '", "results": {"a": true}}'];
+        yield 'no results' => ['{"refreshedAt": ' . self::NOW . '}'];
+        yield 'result not a boolean' => ['{"refreshedAt": ' . self::NOW . ', "results": {"a": 1}}'];
+    }
+}

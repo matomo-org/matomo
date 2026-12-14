@@ -13,6 +13,8 @@ use Piwik\Date;
 use Piwik\View;
 use Piwik\Piwik;
 use Piwik\Common;
+use Piwik\Container\StaticContainer;
+use Piwik\Plugins\Feedback\Survey\MetricEvaluator;
 use Piwik\Plugins\Feedback\FeedbackReminder;
 
 class Feedback extends \Piwik\Plugin
@@ -29,7 +31,13 @@ class Feedback extends \Piwik\Plugin
             'AssetManager.getJavaScriptFiles'        => 'getJsFiles',
             'Translate.getClientSideTranslationKeys' => 'getClientSideTranslationKeys',
             'Controller.CoreHome.index.end'          => 'renderViewsAndAddToPage',
+            'Feedback.surveyCampaignsRefreshed'      => 'evaluateSurveyCampaignMetrics',
         );
+    }
+
+    public function evaluateSurveyCampaignMetrics(): void
+    {
+        StaticContainer::get(MetricEvaluator::class)->evaluate();
     }
 
     public function getStylesheetFiles(&$stylesheets)
