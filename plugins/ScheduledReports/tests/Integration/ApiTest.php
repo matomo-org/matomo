@@ -554,6 +554,7 @@ class ApiTest extends IntegrationTestCase
         // a different login whose parameters, joined with dots, spell the same text must not get the result above
         FakeAccess::clearAccess(false, [], [$this->idSite], 'dotted');
         $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Period schedule must be one of the following');
         APIScheduledReports::getInstance()->getReports($this->idSite, '2.' . Schedule::PERIOD_DAY);
     }
 
@@ -579,6 +580,7 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame([], $api->getReports('abc'));
 
         $this->expectException(Exception::class);
+        $this->expectExceptionMessage("Requested report couldn't be found.");
         $api->getReports($this->idSite, false, 'abc');
     }
 
