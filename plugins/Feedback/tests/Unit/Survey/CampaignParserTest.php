@@ -50,6 +50,18 @@ class CampaignParserTest extends TestCase
         ], $parsed['campaigns'][1]);
     }
 
+    public function testParseKeepsOnlyTheFirstCampaignWithAnId(): void
+    {
+        $parsed = $this->parser->parse((string) json_encode(['campaigns' => [
+            self::campaign(['id' => 'a', 'surveyUrl' => 'https://example.com/1']),
+            self::campaign(['id' => 'b', 'surveyUrl' => 'https://example.com/2']),
+            self::campaign(['id' => 'a', 'surveyUrl' => 'https://example.com/3']),
+        ]]));
+
+        $this->assertSame(['a', 'b'], array_column($parsed['campaigns'], 'id'));
+        $this->assertSame('https://example.com/1', $parsed['campaigns'][0]['surveyUrl']);
+    }
+
     public function testParseIgnoresUnknownFields(): void
     {
         $parsed = $this->parser->parse((string) json_encode([

@@ -126,6 +126,32 @@ class MetricEvaluatorTest extends IntegrationTestCase
         ]);
     }
 
+    public function testTotalsAreTheSameWhenReadOneWebsiteAtATime(): void
+    {
+        $this->evaluate([
+            'visits-at-min' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 5)],
+            'visits-above-total' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 6)],
+        ], OneWebsitePerQueryMetricEvaluator::class);
+
+        $this->assertResults(['visits-at-min' => true, 'visits-above-total' => false]);
+    }
+
+    public function testARollUpIsNotCountedOnTopOfItsWebsites(): void
+    {
+        // website 2's visits would be counted twice if a roll-up of it were added in
+        Db::query('UPDATE ' . Common::prefixTable('site') . " SET type = 'rollup' WHERE idsite = 2");
+        try {
+            $this->evaluate([
+                'without-the-roll-up' => [$this->rule('nb_visits', 'week', '2026-11-02', 3)],
+                'with-the-roll-up' => [$this->rule('nb_visits', 'week', '2026-11-02', 4)],
+            ]);
+        } finally {
+            Db::query('UPDATE ' . Common::prefixTable('site') . " SET type = 'website' WHERE idsite = 2");
+        }
+
+        $this->assertResults(['without-the-roll-up' => true, 'with-the-roll-up' => false]);
+    }
+
     public function testAWebsiteWithoutVisitsInAPeriodAddsNothing(): void
     {
         // website 2 has no archive for 2026-11-02, website 1 none for 2026-11-03
@@ -261,7 +287,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
     /**
      * @param array<string, list<array<string, mixed>>> $rulesByCampaign
      */
-    private function evaluate(array $rulesByCampaign): void
+    private function evaluate(array $rulesByCampaign, string $evaluatorClass = MetricEvaluator::class): void
     {
         $campaigns = [];
         foreach ($rulesByCampaign as $id => $rules) {
@@ -269,7 +295,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
         }
         $this->store->save(['campaigns' => $campaigns, 'invitationIntervalMonths' => 12]);
 
-        StaticContainer::get(MetricEvaluator::class)->evaluate();
+        StaticContainer::get($evaluatorClass)->evaluate();
     }
 
     /**
@@ -348,4 +374,9 @@ class MetricEvaluatorTest extends IntegrationTestCase
             Fixture::checkResponse($tracker->doTrackPageView('Page ' . $pageView));
         }
     }
+}
+
+class OneWebsitePerQueryMetricEvaluator extends MetricEvaluator
+{
+    protected const SITES_PER_QUERY = 1;
 }

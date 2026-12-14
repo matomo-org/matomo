@@ -57,13 +57,14 @@ class CampaignParser
         $campaigns = [];
 
         foreach ($data['campaigns'] as $campaign) {
-            if ($this->isValidCampaign($campaign)) {
-                $campaigns[] = array_intersect_key($campaign, array_flip(self::CAMPAIGN_FIELDS));
+            // the first campaign with an ID wins: cohorts and metric results are kept by ID
+            if ($this->isValidCampaign($campaign) && !isset($campaigns[$campaign['id']])) {
+                $campaigns[$campaign['id']] = array_intersect_key($campaign, array_flip(self::CAMPAIGN_FIELDS));
             }
         }
 
         return [
-            'campaigns' => $campaigns,
+            'campaigns' => array_values($campaigns),
             'invitationIntervalMonths' => $this->parseInvitationIntervalMonths($data['invitationIntervalMonths'] ?? null),
         ];
     }

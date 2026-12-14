@@ -38,7 +38,7 @@ class MetricEvaluator
     /**
      * Websites read in one archive query, to bound the query and the memory one read takes.
      */
-    private const SITES_PER_QUERY = 500;
+    protected const SITES_PER_QUERY = 500;
 
     /**
      * Tables (websites × periods) one archive query loads at most, so a rule covering many
@@ -156,7 +156,7 @@ class MetricEvaluator
 
         try {
             [$dates, $periodCount] = $this->resolveDates($rule);
-            $sitesPerQuery = max(1, min(self::SITES_PER_QUERY, intdiv(self::TABLES_PER_QUERY, $periodCount)));
+            $sitesPerQuery = max(1, min(static::SITES_PER_QUERY, intdiv(self::TABLES_PER_QUERY, $periodCount)));
 
             foreach (array_chunk($idSites, $sitesPerQuery) as $chunk) {
                 $archive = Archive::build($chunk, $rule->getPeriod(), $dates);
@@ -231,13 +231,16 @@ class MetricEvaluator
     }
 
     /**
-     * Separated so a unit test can evaluate without a database.
+     * Separated so a unit test can evaluate without a database. Roll-ups are left out: their
+     * archives already add up their child websites.
      *
      * @return int[]
      */
     protected function getAllSiteIds(): array
     {
-        return array_map('intval', (new SitesModel())->getSitesId());
+        $model = new SitesModel();
+
+        return array_map('intval', array_column($model->getSitesFromIds($model->getSitesId(), false, ['rollup']), 'idsite'));
     }
 
     /**
