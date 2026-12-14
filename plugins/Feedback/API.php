@@ -17,6 +17,7 @@ use Piwik\DataTable\Renderer\Json;
 use Piwik\Date;
 use Piwik\Mail;
 use Piwik\Piwik;
+use Piwik\Plugins\Feedback\Survey\SurveyBanner;
 use Piwik\SettingsServer;
 use Piwik\Url;
 use Piwik\Version;
@@ -134,6 +135,24 @@ class API extends \Piwik\Plugin\API
 
         Json::sendHeaderJSON();
         return json_encode(['Next reminder date: ' . $nextReminder]) ?: '';
+    }
+
+    /**
+     * Dismisses a survey invitation for the current user. The campaign is not shown to them
+     * again, and no other invitation or feedback banner is shown to them for 14 days. Following
+     * the invitation's link dismisses it in the same way.
+     *
+     * @param string $campaignId The ID of the survey campaign shown in the invitation.
+     * @return bool Always true.
+     * @throws \Piwik\Http\BadRequestException If the campaign is unknown.
+     */
+    public function dismissSurveyCampaign(string $campaignId): bool
+    {
+        Piwik::checkUserIsNotAnonymous();
+
+        StaticContainer::get(SurveyBanner::class)->dismiss($campaignId);
+
+        return true;
     }
 
     private function sendMail(string $subject, string $body): void

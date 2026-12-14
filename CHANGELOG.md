@@ -63,6 +63,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
 
 ### HTTP API
+* New API method `Feedback.dismissSurveyCampaign` dismisses a survey invitation for the current user.
 * The `parts` parameter of `Transitions.getTransitionsForAction` accepts the new value `followingActionsWithoutLoops`: the following actions without page reloads, as in the full report.
 * `prettyDate` of `API.getProcessedReport` now names the period the report's rows were archived for:
   * For a relative date such as `today`, `yesterday`, `lastN` or `previousN` with the period `day`, `week`, `month` or `year` on a single site whose day differs from UTC's, it names the site's days instead of UTC's, and so do the date line and file name of the scheduled reports generated from it.
@@ -84,6 +85,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * Plugins reading `nb_uniq_visitors` or `nb_users` from the `VisitsSummary` archive of an estimated period get the estimate. The archive's `uniques_estimated` record is `1` when the value was estimated.
 
 ### New PHP events
+* New event `Feedback.isSurveyBannerActive` that lets plugins hide their own banners while a survey invitation is shown, or for 14 days after one was dismissed.
 * New event `Metrics.formatEvolutionValue` that lets plugins format their metric values in the row evolution popover.
 
 ### Other changes

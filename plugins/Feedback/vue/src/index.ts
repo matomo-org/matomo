@@ -8,3 +8,4 @@
 export { default as ReviewLinks } from './ReviewLinks/ReviewLinks.vue';
 export { default as RateFeature } from './RateFeature/RateFeature.vue';
 export { default as FeedbackQuestion } from './FeedbackQuestion/FeedbackQuestion.vue';
+export { default as SurveyBanner } from './SurveyBanner/SurveyBanner.vue';

@@ -96,6 +96,12 @@
         "MatomoVideoTraining": "Matomo Video Training",
         "MatomoVideoTrainingDescription": "Learn the fundamentals of web analytics and how to use Matomo.",
         "MtmVideoTraining": "Matomo Tag Manager Video Training",
-        "MtmVideoTrainingDescription": "Get started or uncover more ways to master the power of Matomo Tag Manager."
+        "MtmVideoTrainingDescription": "Get started or uncover more ways to master the power of Matomo Tag Manager.",
+        "GoToSurvey": "Go to Survey",
+        "DismissSurveyInvitation": "Dismiss survey invitation",
+        "SurveyInvitationsSettingsTitle": "Survey invitations",
+        "ShowSurveyInvitations": "Show me Matomo survey invitations",
+        "ShowSurveyInvitationsHelp": "Matomo occasionally invites you to take a short survey about your experience. Turn this off to stop seeing these invitations on any device.",
+        "UnknownSurveyCampaign": "This survey invitation is no longer available."
     }
 }

@@ -1,0 +1,277 @@
+<?php
+
+/**
+ * Matomo - free/libre analytics platform
+ *
+ * @link    https://matomo.org
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+ */
+
+namespace Piwik\Plugins\Feedback\Survey;
+
+use Piwik\Date;
+use Piwik\Http\BadRequestException;
+use Piwik\Piwik;
+use Piwik\Settings\Storage\UserScopedSettingsAccessManager;
+
+/**
+ * Decides which survey invitation, if any, the current user sees, and keeps what they did with it.
+ *
+ * The state lives in the user's own Feedback settings, next to the "Show me Matomo survey
+ * invitations" preference, and is read with one query per request. Deciding never writes: only
+ * {@link recordShown()} and {@link dismiss()} do.
+ *
+ * @internal
+ */
+class SurveyBanner
+{
+    public const COOLDOWN_SECONDS = 14 * 86400;
+
+    /**
+     * The {@link \Piwik\Plugins\Feedback\UserSettings} preference, read here from the same row set.
+     */
+    public const SETTING_SHOW_INVITATIONS = 'showSurveyInvitations';
+
+    private const PLUGIN_NAME = 'Feedback';
+
+    /**
+     * `{"id": string, "at": int}`: the campaign that started the current invitation interval.
+     */
+    private const SETTING_INVITED = 'surveyInvitation';
+    private const SETTING_DISMISSED_AT = 'surveyDismissedAt';
+    private const SETTING_DISMISSED_IDS = 'surveyDismissedCampaignIds';
+
+    private CampaignSelector $selector;
+    private CampaignStore $store;
+    private UserScopedSettingsAccessManager $userSettings;
+
+    /**
+     * @var array<string, mixed>|null the current user's Feedback settings, loaded on first use
+     */
+    private ?array $settings = null;
+
+    private ?string $settingsLogin = null;
+
+    /**
+     * @var array<string, array<string, mixed>|null> by login and website
+     */
+    private array $decisions = [];
+
+    public function __construct(CampaignSelector $selector, CampaignStore $store, UserScopedSettingsAccessManager $userSettings)
+    {
+        $this->selector = $selector;
+        $this->store = $store;
+        $this->userSettings = $userSettings;
+    }
+
+    /**
+     * The campaign to show the current user on this page, or null.
+     *
+     * @return array<string, mixed>|null a campaign as {@link CampaignSelector::getEligibleCampaigns()} returns it
+     */
+    public function getCampaignToShow(?int $idSite): ?array
+    {
+        if ($this->isUserAnonymous()) {
+            return null;
+        }
+
+        $key = $this->getCurrentLogin() . '#' . $idSite;
+        if (!array_key_exists($key, $this->decisions)) {
+            $this->decisions[$key] = $this->decide($idSite);
+        }
+
+        return $this->decisions[$key];
+    }
+
+    /**
+     * Whether the current user sees a survey banner on this page or is in the cooldown after
+     * dismissing one, which is when other invitations and banners keep out of the way.
+     */
+    public function isActive(?int $idSite): bool
+    {
+        if ($this->isUserAnonymous()) {
+            return false;
+        }
+
+        return $this->isInCooldown() || null !== $this->getCampaignToShow($idSite);
+    }
+
+    /**
+     * Starts the invitation interval with this campaign, unless it already started it.
+     *
+     * @param array<string, mixed> $campaign
+     */
+    public function recordShown(array $campaign): void
+    {
+        $invitation = $this->getInvitation();
+        if (null !== $invitation && $invitation['id'] === $campaign['id']) {
+            return;
+        }
+
+        $this->saveSetting(self::SETTING_INVITED, ['id' => $campaign['id'], 'at' => Date::getNowTimestamp()]);
+    }
+
+    /**
+     * Dismisses a campaign for the current user, for good, and starts the cooldown. Taking the
+     * survey dismisses it too: Matomo cannot tell whether the survey was completed.
+     *
+     * @throws BadRequestException when the campaign is not one the user can have been shown
+     */
+    public function dismiss(string $campaignId): void
+    {
+        $invitation = $this->getInvitation();
+        $isInvitation = null !== $invitation && $invitation['id'] === $campaignId;
+        if (!$isInvitation && !in_array($campaignId, array_column($this->store->getCampaigns(), 'id'), true)) {
+            throw new BadRequestException(Piwik::translate('Feedback_UnknownSurveyCampaign'));
+        }
+
+        $dismissed = $this->getDismissedCampaignIds();
+        if (!in_array($campaignId, $dismissed, true)) {
+            $dismissed[] = $campaignId;
+            $this->saveSetting(self::SETTING_DISMISSED_IDS, $dismissed);
+        }
+
+        $this->saveSetting(self::SETTING_DISMISSED_AT, Date::getNowTimestamp());
+    }
+
+    /**
+     * What the banner displays, as plain text: the template and component escape it.
+     *
+     * @param array<string, mixed> $campaign
+     * @return array{campaignId: string, bannerText: string, ctaText: string, surveyUrl: string}
+     */
+    public function getBannerViewData(array $campaign): array
+    {
+        $ctaText = is_string($campaign['ctaText'] ?? null) ? trim($campaign['ctaText']) : '';
+
+        return [
+            'campaignId' => $campaign['id'],
+            'bannerText' => trim((string) $campaign['bannerText']),
+            'ctaText' => '' === $ctaText ? Piwik::translate('Feedback_GoToSurvey') : $ctaText,
+            'surveyUrl' => $campaign['surveyUrl'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function decide(?int $idSite): ?array
+    {
+        // read before the user's settings, so that without a campaign there is nothing more to read
+        $campaigns = array_values(array_filter($this->selector->getEligibleCampaigns($idSite), [$this, 'hasBannerText']));
+        if ([] === $campaigns || !$this->isInvitationsEnabled() || $this->isInCooldown()) {
+            return null;
+        }
+
+        $dismissed = $this->getDismissedCampaignIds();
+        $campaigns = array_values(array_filter($campaigns, function (array $campaign) use ($dismissed) {
+            return !in_array($campaign['id'], $dismissed, true);
+        }));
+
+        $invitation = $this->getInvitation();
+        if (null === $invitation) {
+            return $campaigns[0] ?? null;
+        }
+
+        // the campaign that started the interval stays until it is dismissed or no longer eligible
+        foreach ($campaigns as $campaign) {
+            if ($campaign['id'] === $invitation['id']) {
+                return $campaign;
+            }
+        }
+
+        $intervalEnd = Date::factory($invitation['at'])->addMonth($this->store->getInvitationIntervalMonths())->getTimestamp();
+
+        return Date::getNowTimestamp() >= $intervalEnd ? ($campaigns[0] ?? null) : null;
+    }
+
+    /**
+     * @param array<string, mixed> $campaign
+     */
+    private function hasBannerText(array $campaign): bool
+    {
+        return is_string($campaign['bannerText'] ?? null) && '' !== trim($campaign['bannerText']);
+    }
+
+    private function isInvitationsEnabled(): bool
+    {
+        $value = $this->getSettings()[self::SETTING_SHOW_INVITATIONS] ?? true;
+
+        // stored as 0 or 1 by the settings API
+        return (bool) filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function isInCooldown(): bool
+    {
+        $dismissedAt = $this->getSettings()[self::SETTING_DISMISSED_AT] ?? null;
+        if (!is_numeric($dismissedAt)) {
+            return false;
+        }
+
+        return Date::getNowTimestamp() < (int) $dismissedAt + self::COOLDOWN_SECONDS;
+    }
+
+    /**
+     * @return array{id: string, at: int}|null
+     */
+    private function getInvitation(): ?array
+    {
+        $invitation = $this->getSettings()[self::SETTING_INVITED] ?? null;
+        if (!is_array($invitation) || !is_string($invitation['id'] ?? null) || !is_numeric($invitation['at'] ?? null)) {
+            return null;
+        }
+
+        return ['id' => $invitation['id'], 'at' => (int) $invitation['at']];
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getDismissedCampaignIds(): array
+    {
+        $ids = $this->getSettings()[self::SETTING_DISMISSED_IDS] ?? [];
+
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getSettings(): array
+    {
+        $login = $this->getCurrentLogin();
+        if (null === $this->settings || $this->settingsLogin !== $login) {
+            $this->settings = $this->userSettings->getAll(self::PLUGIN_NAME, $login);
+            $this->settingsLogin = $login;
+            $this->decisions = [];
+        }
+
+        return $this->settings;
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private function saveSetting(string $name, $value): void
+    {
+        $settings = $this->getSettings();
+        $this->userSettings->set(self::PLUGIN_NAME, $this->getCurrentLogin(), $name, $value);
+
+        $settings[$name] = $value;
+        $this->settings = $settings;
+        $this->decisions = [];
+    }
+
+    /**
+     * The methods below are separated so that a unit test can describe the user.
+     */
+    protected function isUserAnonymous(): bool
+    {
+        return Piwik::isUserIsAnonymous();
+    }
+
+    protected function getCurrentLogin(): string
+    {
+        return Piwik::getCurrentUserLogin();
+    }
+}
