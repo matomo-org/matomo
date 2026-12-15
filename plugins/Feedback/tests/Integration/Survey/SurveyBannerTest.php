@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Feedback\tests\Integration\Survey;
 
+use Piwik\API\Request;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
@@ -184,11 +185,51 @@ class SurveyBannerTest extends IntegrationTestCase
 
         $this->saveShowInvitations(false);
 
-        $stored = $access->getAll('Feedback', 'alice');
-        $this->assertSame('2026-06-01', $stored['nextFeedbackReminder']);
+        $this->assertSame('2026-06-01', $access->getAll('Feedback', 'alice')['nextFeedbackReminder']);
+        $stored = $access->getAll('FeedbackSurvey', 'alice');
         $this->assertSame(['id' => 'a', 'at' => self::NOW], $stored['surveyInvitation']);
         $this->assertSame(['a'], $stored['surveyDismissedCampaignIds']);
         $this->assertEquals(self::NOW, $stored['surveyDismissedAt']);
+    }
+
+    public function testADismissalDuringAPersonalSettingsSaveIsKept(): void
+    {
+        $settings = new UserSettings();
+        $this->assertTrue($settings->showSurveyInvitations->getValue());
+        $this->api()->dismissSurveyCampaign('a');
+
+        $settings->showSurveyInvitations->setValue(true);
+        $settings->save();
+
+        $this->newRequest();
+        $this->assertNull($this->banner()->getCampaignToShow(1));
+        $this->assertTrue($this->banner()->isActive(1));
+    }
+
+    /**
+     * @dataProvider getEncodedCampaignIds
+     */
+    public function testACampaignIdWithHtmlCharactersCanBeDismissedThroughTheHttpApi(string $id): void
+    {
+        $this->saveCampaigns([$this->campaign($id, ['surveyUrl' => 'https://example-survey-tool.com/s/1'])]);
+        $this->newRequest();
+        $this->assertCampaignShown($id);
+
+        Request::processRequest('Feedback.dismissSurveyCampaign', ['campaignId' => $id, 'format' => 'original']);
+
+        $this->newRequest();
+        $this->assertNull($this->banner()->getCampaignToShow(1));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public function getEncodedCampaignIds(): array
+    {
+        return [
+            'ampersand' => ['a&b'],
+            'angle brackets and quotes' => ['<a href="x">\'b\'</a>'],
+        ];
     }
 
     public function testTheSettingIsOnByDefault(): void
@@ -299,7 +340,7 @@ class SurveyBannerTest extends IntegrationTestCase
     {
         $this->feedback()->renderSurveyBanner();
 
-        $stored = StaticContainer::get(UserScopedSettingsAccessManager::class)->getAll('Feedback', 'alice');
+        $stored = StaticContainer::get(UserScopedSettingsAccessManager::class)->getAll('FeedbackSurvey', 'alice');
         $this->assertSame(['id' => 'a', 'at' => self::NOW], $stored['surveyInvitation']);
         $this->assertSame(0, $this->outboundRequests);
     }

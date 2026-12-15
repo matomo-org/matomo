@@ -36,11 +36,17 @@ class SurveyBanner
     public const MAX_DISMISSED_IDS = 50;
 
     /**
-     * The {@link \Piwik\Plugins\Feedback\UserSettings} preference, read here from the same row set.
+     * The {@link \Piwik\Plugins\Feedback\UserSettings} preference, stored with the Feedback plugin's settings.
      */
     public const SETTING_SHOW_INVITATIONS = 'showSurveyInvitations';
 
     private const PLUGIN_NAME = 'Feedback';
+
+    /**
+     * Kept apart from the Feedback plugin's settings, which a personal-settings save rewrites from
+     * the copy it loaded at the start of its request.
+     */
+    private const STATE_STORE = 'FeedbackSurvey';
 
     /**
      * `{"id": string, "at": int}`: the campaign that started the current invitation interval.
@@ -54,9 +60,9 @@ class SurveyBanner
     private UserScopedSettingsAccessManager $userSettings;
 
     /**
-     * @var array<string, mixed>|null the current user's Feedback settings, loaded on first use
+     * @var array<string, array<string, mixed>> the current user's values by store, loaded on first use
      */
-    private ?array $settings = null;
+    private array $loaded = [];
 
     private ?string $settingsLogin = null;
 
@@ -133,8 +139,8 @@ class SurveyBanner
         }
 
         $this->runExclusivelyForUser(function () use ($campaignId, $storedIds): void {
-            // another request of this user may have dismissed a campaign since the settings were read
-            $this->settings = null;
+            // another request of this user may have dismissed a campaign since the state was read
+            unset($this->loaded[self::STATE_STORE]);
 
             $dismissed = $this->getDismissedCampaignIds();
             if (!in_array($campaignId, $dismissed, true)) {
@@ -231,7 +237,7 @@ class SurveyBanner
 
     private function isInvitationsEnabled(): bool
     {
-        $value = $this->getSettings()[self::SETTING_SHOW_INVITATIONS] ?? true;
+        $value = $this->getStored(self::PLUGIN_NAME)[self::SETTING_SHOW_INVITATIONS] ?? true;
 
         // stored as 0 or 1 by the settings API
         return (bool) filter_var($value, FILTER_VALIDATE_BOOLEAN);
@@ -239,7 +245,7 @@ class SurveyBanner
 
     private function isInCooldown(): bool
     {
-        $dismissedAt = $this->getSettings()[self::SETTING_DISMISSED_AT] ?? null;
+        $dismissedAt = $this->getStored(self::STATE_STORE)[self::SETTING_DISMISSED_AT] ?? null;
         if (!is_numeric($dismissedAt)) {
             return false;
         }
@@ -252,7 +258,7 @@ class SurveyBanner
      */
     private function getInvitation(): ?array
     {
-        $invitation = $this->getSettings()[self::SETTING_INVITED] ?? null;
+        $invitation = $this->getStored(self::STATE_STORE)[self::SETTING_INVITED] ?? null;
         if (!is_array($invitation) || !is_string($invitation['id'] ?? null) || !is_numeric($invitation['at'] ?? null)) {
             return null;
         }
@@ -265,7 +271,7 @@ class SurveyBanner
      */
     private function getDismissedCampaignIds(): array
     {
-        $ids = $this->getSettings()[self::SETTING_DISMISSED_IDS] ?? [];
+        $ids = $this->getStored(self::STATE_STORE)[self::SETTING_DISMISSED_IDS] ?? [];
 
         return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
     }
@@ -273,16 +279,20 @@ class SurveyBanner
     /**
      * @return array<string, mixed>
      */
-    private function getSettings(): array
+    private function getStored(string $store): array
     {
         $login = $this->getCurrentLogin();
-        if (null === $this->settings || $this->settingsLogin !== $login) {
-            $this->settings = $this->userSettings->getAll(self::PLUGIN_NAME, $login);
+        if ($this->settingsLogin !== $login) {
+            $this->loaded = [];
             $this->settingsLogin = $login;
             $this->decisions = [];
         }
 
-        return $this->settings;
+        if (!isset($this->loaded[$store])) {
+            $this->loaded[$store] = $this->userSettings->getAll($store, $login);
+        }
+
+        return $this->loaded[$store];
     }
 
     /**
@@ -290,11 +300,11 @@ class SurveyBanner
      */
     private function saveSetting(string $name, $value): void
     {
-        $settings = $this->getSettings();
-        $this->userSettings->set(self::PLUGIN_NAME, $this->getCurrentLogin(), $name, $value);
+        $state = $this->getStored(self::STATE_STORE);
+        $this->userSettings->set(self::STATE_STORE, $this->getCurrentLogin(), $name, $value);
 
-        $settings[$name] = $value;
-        $this->settings = $settings;
+        $state[$name] = $value;
+        $this->loaded[self::STATE_STORE] = $state;
         $this->decisions = [];
     }
 

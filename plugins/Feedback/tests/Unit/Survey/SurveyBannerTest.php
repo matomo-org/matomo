@@ -90,7 +90,7 @@ class SurveyBannerTest extends TestCase
         $this->assertSame(0, $this->userSettings->getAllCalls);
     }
 
-    public function testReadsUserSettingsOncePerRequest(): void
+    public function testReadsEachStoreOncePerRequest(): void
     {
         $this->eligible = [$this->campaign('a')];
 
@@ -99,7 +99,7 @@ class SurveyBannerTest extends TestCase
         $this->banner->getCampaignToShow(2);
         $this->banner->isActive(null);
 
-        $this->assertSame(1, $this->userSettings->getAllCalls);
+        $this->assertSame(2, $this->userSettings->getAllCalls);
     }
 
     public function testDecidingDoesNotWrite(): void
@@ -157,7 +157,7 @@ class SurveyBannerTest extends TestCase
         Date::$now = self::NOW + self::DAY;
         $this->banner->recordShown($this->campaign('a'));
 
-        $this->assertSame(['id' => 'a', 'at' => self::NOW], $this->userSettings->values['Feedback/alice']['surveyInvitation']);
+        $this->assertSame(['id' => 'a', 'at' => self::NOW], $this->userSettings->values['FeedbackSurvey/alice']['surveyInvitation']);
         $this->assertSame(1, $this->userSettings->setCalls);
     }
 
@@ -170,8 +170,8 @@ class SurveyBannerTest extends TestCase
 
         $this->assertNull($this->banner->getCampaignToShow(1));
         $this->assertTrue($this->banner->isActive(1));
-        $this->assertSame(['a'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
-        $this->assertSame(self::NOW, $this->userSettings->values['Feedback/alice']['surveyDismissedAt']);
+        $this->assertSame(['a'], $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds']);
+        $this->assertSame(self::NOW, $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedAt']);
     }
 
     public function testCooldownLastsExactlyFourteenDays(): void
@@ -281,7 +281,7 @@ class SurveyBannerTest extends TestCase
 
         $this->banner->dismiss('gone');
 
-        $this->assertSame(['gone'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
+        $this->assertSame(['gone'], $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds']);
     }
 
     public function testDismissTwiceKeepsOneId(): void
@@ -289,27 +289,27 @@ class SurveyBannerTest extends TestCase
         $this->banner->dismiss('a');
         $this->banner->dismiss('a');
 
-        $this->assertSame(['a'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
+        $this->assertSame(['a'], $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds']);
     }
 
     public function testDismissKeepsADismissalWrittenByAnotherRequest(): void
     {
         $this->banner->dismiss('a');
-        $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'] = ['a', 'other-tab'];
+        $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds'] = ['a', 'other-tab'];
 
         $this->banner->dismiss('b');
 
-        $this->assertSame(['a', 'other-tab', 'b'], $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds']);
+        $this->assertSame(['a', 'other-tab', 'b'], $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds']);
     }
 
     public function testDismissedIdsAreCappedKeepingTheMostRecent(): void
     {
         $old = array_map(fn(int $i) => 'old-' . $i, range(1, SurveyBanner::MAX_DISMISSED_IDS));
-        $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'] = $old;
+        $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds'] = $old;
 
         $this->banner->dismiss('a');
 
-        $stored = $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'];
+        $stored = $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds'];
         $this->assertCount(SurveyBanner::MAX_DISMISSED_IDS, $stored);
         $this->assertSame('old-2', $stored[0]);
         $this->assertSame('a', end($stored));
@@ -318,11 +318,11 @@ class SurveyBannerTest extends TestCase
     public function testCapNeverDropsAStoredCampaign(): void
     {
         $old = array_map(fn(int $i) => 'old-' . $i, range(1, SurveyBanner::MAX_DISMISSED_IDS - 1));
-        $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'] = array_merge(['b'], $old);
+        $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds'] = array_merge(['b'], $old);
 
         $this->banner->dismiss('a');
 
-        $stored = $this->userSettings->values['Feedback/alice']['surveyDismissedCampaignIds'];
+        $stored = $this->userSettings->values['FeedbackSurvey/alice']['surveyDismissedCampaignIds'];
         $this->assertCount(SurveyBanner::MAX_DISMISSED_IDS, $stored);
         $this->assertSame(['b', 'old-2'], array_slice($stored, 0, 2));
     }
@@ -385,7 +385,8 @@ class SurveyBannerTest extends TestCase
      */
     private function setUserValue(string $name, $value): void
     {
-        $this->userSettings->values['Feedback/alice'][$name] = $value;
+        $store = SurveyBanner::SETTING_SHOW_INVITATIONS === $name ? 'Feedback' : 'FeedbackSurvey';
+        $this->userSettings->values[$store . '/alice'][$name] = $value;
         $this->banner = $this->makeBanner();
     }
 

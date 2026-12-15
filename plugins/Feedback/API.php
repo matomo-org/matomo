@@ -149,7 +149,8 @@ class API extends \Piwik\Plugin\API
     {
         Piwik::checkUserIsNotAnonymous();
 
-        StaticContainer::get(SurveyBanner::class)->dismiss($campaignId);
+        // compared with the stored ID, which is not HTML-encoded
+        StaticContainer::get(SurveyBanner::class)->dismiss(Common::unsanitizeInputValue($campaignId));
 
         return true;
     }
