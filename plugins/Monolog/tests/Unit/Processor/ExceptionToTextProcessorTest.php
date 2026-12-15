@@ -102,10 +102,14 @@ class ExceptionToTextProcessorTest extends \PHPUnit\Framework\TestCase
         Config::getInstance()->database['password'] = 'myTestDbPass';
 
         try {
-            $result = $processor([
-                'message' => 'Failed for myTestDbUser: {exception}',
-                'context' => ['exception' => new \Exception('Value myTestDbPass given')],
-            ]);
+            $result = $processor(new LogRecord(
+                new DateTimeImmutable(),
+                'logger',
+                Level::Error,
+                'Failed for myTestDbUser: {exception}',
+                ['exception' => new \Exception('Value myTestDbPass given')],
+                []
+            ));
         } finally {
             Config::getInstance()->database = $database;
         }
@@ -120,12 +124,16 @@ class ExceptionToTextProcessorTest extends \PHPUnit\Framework\TestCase
         $processor = new ExceptionToTextProcessor();
         Log::$debugBacktraceForTests = '';
 
-        $result = $processor([
-            'message' => 'Uncaught exception: {exception}',
-            'context' => [
+        $result = $processor(new LogRecord(
+            new DateTimeImmutable(),
+            'logger',
+            Level::Error,
+            'Uncaught exception: {exception}',
+            [
                 'exception' => new \PDOException("SQLSTATE[HY000] [1045] Access denied for user 'some'@'localhost' (using password: YES)"),
             ],
-        ]);
+            []
+        ));
 
         $this->assertStringContainsString("Access denied for user 'dbuser'@'localhost'", $result['message']);
         $this->assertStringNotContainsString("'some'", $result['message']);
@@ -137,10 +145,14 @@ class ExceptionToTextProcessorTest extends \PHPUnit\Framework\TestCase
         Log::$debugBacktraceForTests = '';
 
         $message = "SQLSTATE[42000]: Syntax error or access violation: 1226 User 'some' has exceeded the 'max_questions' resource (current value: 5)";
-        $result = $processor([
-            'message' => 'Uncaught exception: {exception}',
-            'context' => ['exception' => new \Zend_Db_Statement_Exception($message, 42000)],
-        ]);
+        $result = $processor(new LogRecord(
+            new DateTimeImmutable(),
+            'logger',
+            Level::Error,
+            'Uncaught exception: {exception}',
+            ['exception' => new \Zend_Db_Statement_Exception($message, 42000)],
+            []
+        ));
 
         $this->assertStringContainsString(Piwik::translate('General_ExceptionDatabaseResourceLimit'), $result['message']);
         $this->assertStringNotContainsString("'some'", $result['message']);
@@ -155,12 +167,16 @@ class ExceptionToTextProcessorTest extends \PHPUnit\Framework\TestCase
         Config::getInstance()->database['password'] = 'myTestDbPass';
 
         try {
-            $result = $processor([
-                'message' => '{exception}',
-                'context' => [
+            $result = $processor(new LogRecord(
+                new DateTimeImmutable(),
+                'logger',
+                Level::Error,
+                '{exception}',
+                [
                     'exception' => new \Exception('Value myTestDbPass given', 0, new \Exception('caused by myTestDbPass')),
                 ],
-            ]);
+                []
+            ));
         } finally {
             Config::getInstance()->database = $database;
         }
