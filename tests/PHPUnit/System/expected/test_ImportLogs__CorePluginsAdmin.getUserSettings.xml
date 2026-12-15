@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <result>
 	<row>
+		<pluginName>Feedback</pluginName>
+		<title>Survey invitations</title>
+		<settings>
+			<row>
+				<name>showSurveyInvitations</name>
+				<title>Show me Matomo survey invitations</title>
+				<value>1</value>
+				<defaultValue>1</defaultValue>
+				<type>boolean</type>
+				<uiControl>checkbox</uiControl>
+				<uiControlAttributes>
+				</uiControlAttributes>
+				<availableValues />
+				<description />
+				<inlineHelp>Matomo occasionally invites you to take a short survey about your experience. Turn this off to stop seeing these invitations on any device.</inlineHelp>
+				<introduction />
+				<condition />
+				<fullWidth>0</fullWidth>
+			</row>
+		</settings>
+	</row>
+	<row>
 		<pluginName>Marketplace</pluginName>
 		<title>Plugin Requests</title>
 		<settings>

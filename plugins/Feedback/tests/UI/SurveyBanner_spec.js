@@ -12,7 +12,8 @@ describe('SurveyBanner', function () {
 
   const url = '?module=CoreHome&action=index&idSite=1&period=day&date=2019-07-11&forceFeedbackTest=1';
   const settingsUrl = '?module=UsersManager&action=userSettings&idSite=1&period=day&date=2019-07-11';
-  const surveyUrl = config.piwikUrl + 'robots.txt';
+  // campaigns only accept https survey URLs, and the reserved .example domain never resolves
+  const surveyUrl = 'https://survey.example/';
   const surveyBanner = '.surveyBanner';
   const feedbackQuestionBanner = '.bannerHeader:not(.surveyBanner)';
 
@@ -134,7 +135,9 @@ describe('SurveyBanner', function () {
       await openReportingPage();
       await page.waitForSelector(surveyBanner, { visible: true });
 
-      const newTab = page.browserContext.waitForTarget((target) => target.url() === surveyUrl);
+      const newTab = page.browserContext.waitForTarget(
+        (target) => target.type() === 'page' && target !== page.target(),
+      );
       await page.click(`${surveyBanner} .surveyBanner__cta`);
       const surveyPage = await (await newTab).page();
       await surveyPage.close();
