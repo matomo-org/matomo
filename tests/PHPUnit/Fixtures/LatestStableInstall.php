@@ -99,9 +99,7 @@ class LatestStableInstall extends Fixture
                     throw $e;
                 }
 
-                if (file_exists($archiveFile)) {
-                    unlink($archiveFile);
-                }
+                Filesystem::unlinkRecursive($installSubdirectory, false);
                 sleep(5);
             }
         }
