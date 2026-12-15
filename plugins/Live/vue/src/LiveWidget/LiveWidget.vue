@@ -13,7 +13,7 @@
     <div v-if="isInitialLoading" class="live-widget-loading">
       <MatomoLoader />
     </div>
-    <div ref="root"></div>
+    <div ref="root" :class="{ 'live-widget-aggregated-only': aggregatedOnly }" />
 
     <div v-if="!aggregatedOnly" class="visitsLiveFooter">
       <a
