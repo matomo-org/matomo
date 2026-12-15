@@ -229,6 +229,7 @@ class SurveyBannerTest extends IntegrationTestCase
         return [
             'ampersand' => ['a&b'],
             'angle brackets and quotes' => ['<a href="x">\'b\'</a>'],
+            'an HTML entity' => ['x&amp;y'],
         ];
     }
 

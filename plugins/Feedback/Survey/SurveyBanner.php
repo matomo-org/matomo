@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Feedback\Survey;
 
+use Piwik\Common;
 use Piwik\Concurrency\Lock;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
@@ -123,6 +124,33 @@ class SurveyBanner
         }
 
         $this->saveSetting(self::SETTING_INVITED, ['id' => $campaign['id'], 'at' => Date::getNowTimestamp()]);
+    }
+
+    /**
+     * The stored or invited campaign ID that an API parameter refers to. Matomo decodes entities in
+     * a parameter before HTML-encoding it, so an ID that itself contains an entity cannot be decoded
+     * back; it is matched by its encoded form instead.
+     */
+    public function resolveRequestedCampaignId(string $requestValue): string
+    {
+        $unsanitized = Common::unsanitizeInputValue($requestValue);
+        $candidates = array_column($this->store->getCampaigns(), 'id');
+        $invitation = $this->getInvitation();
+        if (null !== $invitation) {
+            $candidates[] = $invitation['id'];
+        }
+
+        if (in_array($unsanitized, $candidates, true)) {
+            return $unsanitized;
+        }
+
+        foreach ($candidates as $id) {
+            if (is_string($id) && Common::sanitizeInputValue($id) === $requestValue) {
+                return $id;
+            }
+        }
+
+        return $unsanitized;
     }
 
     /**
