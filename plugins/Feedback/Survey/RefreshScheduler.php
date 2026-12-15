@@ -130,9 +130,11 @@ class RefreshScheduler
      */
     public function getRefreshHour(): int
     {
-        $hour = $this->fetchRefreshHour();
+        $stored = $this->fetchRefreshHour();
+        // a plain (int) cast would turn a corrupt value into 0, a valid hour
+        $hour = null !== $stored && ctype_digit($stored) ? (int) $stored : null;
 
-        if (null === $hour || $hour < 0 || $hour > 23) {
+        if (null === $hour || $hour > 23) {
             $hour = $this->getRandomHour();
             $this->saveRefreshHour($hour);
         }
@@ -148,11 +150,11 @@ class RefreshScheduler
         return random_int(0, 23);
     }
 
-    protected function fetchRefreshHour(): ?int
+    protected function fetchRefreshHour(): ?string
     {
         $value = Option::get(self::HOUR_OPTION);
 
-        return false === $value ? null : (int) $value;
+        return false === $value ? null : (string) $value;
     }
 
     protected function saveRefreshHour(int $hour): void
