@@ -67,7 +67,7 @@ class RefreshSchedulerTest extends TestCase
         $cliPhp = $this->createMock(CliPhp::class);
         $cliPhp->method('findPhpBinary')->willReturn('/usr/bin/php');
         $this->scheduler = new TestRefreshScheduler($this->store, $this->refresher, $cliPhp, new NullLogger());
-        $this->scheduler->refreshHour = 5;
+        $this->scheduler->refreshHour = '5';
         $this->scheduler->onSpawn = function () {
             $this->spawnedRefreshes++;
             $this->store->saveEmpty();
@@ -93,12 +93,33 @@ class RefreshSchedulerTest extends TestCase
         $this->assertSame(1, $this->scheduler->randomHourRequests);
     }
 
-    public function testAnInvalidStoredHourIsChosenAgain(): void
+    /**
+     * @dataProvider getInvalidStoredHours
+     */
+    public function testAnInvalidStoredHourIsChosenAgain(string $stored): void
     {
-        $this->scheduler->refreshHour = 24;
+        $this->scheduler->refreshHour = $stored;
         $this->scheduler->randomHour = 8;
 
         $this->assertSame(8, $this->scheduler->getRefreshHour());
+        $this->assertSame('8', $this->scheduler->refreshHour);
+    }
+
+    public static function getInvalidStoredHours(): iterable
+    {
+        yield 'above 23' => ['24'];
+        yield 'negative' => ['-1'];
+        yield 'not a number' => ['abc'];
+        yield 'empty' => [''];
+        yield 'a fraction' => ['5.5'];
+    }
+
+    public function testAStoredMidnightIsKept(): void
+    {
+        $this->scheduler->refreshHour = '0';
+
+        $this->assertSame(0, $this->scheduler->getRefreshHour());
+        $this->assertSame(0, $this->scheduler->randomHourRequests);
     }
 
     public function testTheRefreshIsSpawnedAtOnceWithoutWaiting(): void

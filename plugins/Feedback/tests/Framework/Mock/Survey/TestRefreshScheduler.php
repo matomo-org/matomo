@@ -17,7 +17,7 @@ use Piwik\Plugins\Feedback\Survey\RefreshScheduler;
  */
 class TestRefreshScheduler extends RefreshScheduler
 {
-    public ?int $refreshHour = null;
+    public ?string $refreshHour = null;
 
     public int $randomHour = 0;
 
@@ -44,14 +44,14 @@ class TestRefreshScheduler extends RefreshScheduler
         return $this->randomHour;
     }
 
-    protected function fetchRefreshHour(): ?int
+    protected function fetchRefreshHour(): ?string
     {
         return $this->refreshHour;
     }
 
     protected function saveRefreshHour(int $hour): void
     {
-        $this->refreshHour = $hour;
+        $this->refreshHour = (string) $hour;
     }
 
     protected function canSpawn(): bool
