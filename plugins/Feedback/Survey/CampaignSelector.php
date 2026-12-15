@@ -18,7 +18,8 @@ use Piwik\Plugin\Manager as PluginManager;
  * Chooses the stored survey campaigns the current user may be invited to on this page load.
  *
  * Every targeting field a campaign sets must match. A field that is missing, null or empty sets no
- * condition; one of an unexpected type, or with an entry of an unexpected type, never matches.
+ * condition; one of an unexpected type, with an entry of an unexpected type or with a key this
+ * version does not know, never matches.
  * Selection reads only what this installation already has: the stored campaign list, the current
  * user's access, the activated plugins and the stored metric results. It never contacts the
  * Marketplace or reads archives.
@@ -87,7 +88,7 @@ class CampaignSelector
     private function isEligible(array $campaign, ?int $idSite): bool
     {
         // cheapest first: the cohort hashes, and the role may load the user's access
-        return $this->matchesInstanceTypes($campaign['instanceTypes'] ?? null)
+        return $this->matchesInstanceType($campaign)
             && $this->matchesPlugins($campaign['plugins'] ?? null)
             && $this->matchesMetrics($campaign)
             && $this->cohort->includes($campaign)
@@ -126,6 +127,16 @@ class CampaignSelector
     }
 
     /**
+     * Whether the campaign targets this kind of installation, which no user or page changes.
+     *
+     * @param array<string, mixed> $campaign
+     */
+    public function matchesInstanceType(array $campaign): bool
+    {
+        return $this->matchesInstanceTypes($campaign['instanceTypes'] ?? null);
+    }
+
+    /**
      * @param mixed $instanceTypes
      */
     private function matchesInstanceTypes($instanceTypes): bool
@@ -153,7 +164,11 @@ class CampaignSelector
             return true;
         }
 
-        if (!is_array($plugins) || array_is_list($plugins)) {
+        if (
+            !is_array($plugins)
+            || array_is_list($plugins)
+            || array_diff(array_keys($plugins), ['active', 'inactive', 'noPremiumPlugins']) !== []
+        ) {
             return false;
         }
 

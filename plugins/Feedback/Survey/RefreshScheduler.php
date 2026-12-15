@@ -44,14 +44,26 @@ class RefreshScheduler
 
     private CampaignRefresher $refresher;
 
+    private MetricResults $metricResults;
+
+    private MetricEvaluator $metricEvaluator;
+
     private CliPhp $cliPhp;
 
     private LoggerInterface $logger;
 
-    public function __construct(CampaignStore $store, CampaignRefresher $refresher, CliPhp $cliPhp, LoggerInterface $logger)
-    {
+    public function __construct(
+        CampaignStore $store,
+        CampaignRefresher $refresher,
+        MetricResults $metricResults,
+        MetricEvaluator $metricEvaluator,
+        CliPhp $cliPhp,
+        LoggerInterface $logger
+    ) {
         $this->store = $store;
         $this->refresher = $refresher;
+        $this->metricResults = $metricResults;
+        $this->metricEvaluator = $metricEvaluator;
         $this->cliPhp = $cliPhp;
         $this->logger = $logger;
     }
@@ -61,7 +73,8 @@ class RefreshScheduler
      * that hour, starts the refresh in the background, or refreshes in this run where nothing can
      * be started. In any other hour, when that hour's refresh did not happen since it last began,
      * because nothing drove the scheduler then or the spawned process did not complete, this run
-     * refreshes itself.
+     * refreshes itself. When no refresh is due, it runs again an evaluation of the metric rules
+     * that did not finish, a limited number of times ({@link MetricResults::needsEvaluation()}).
      */
     public function check(): void
     {
@@ -93,6 +106,12 @@ class RefreshScheduler
         // due by the start of the hour, not by age: after a catch-up later in the day, an age
         // threshold would skip the next own hour and every refresh would become a catch-up
         if ($hoursSinceOwnHour > 0 || (null !== $refreshedAt && $refreshedAt >= $ownHourStart)) {
+            // the list was stored, but its metric rules' evaluation may not have finished, eg in a
+            // spawned process killed meanwhile, which the list's refreshedAt does not show
+            if ($this->metricResults->needsEvaluation()) {
+                $this->metricEvaluator->evaluate(true);
+            }
+
             return;
         }
 

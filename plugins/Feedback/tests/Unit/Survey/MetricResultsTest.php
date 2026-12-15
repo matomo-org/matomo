@@ -101,4 +101,77 @@ class MetricResultsTest extends TestCase
         yield 'no results' => ['{"refreshedAt": ' . self::NOW . '}'];
         yield 'result not a boolean' => ['{"refreshedAt": ' . self::NOW . ', "results": {"a": 1}}'];
     }
+
+    public function testNoEvaluationIsNeededBeforeTheListIsStored(): void
+    {
+        $this->assertFalse($this->results->needsEvaluation());
+    }
+
+    public function testAListWithoutResultsNeedsEvaluation(): void
+    {
+        $this->store->saveEmpty();
+        $this->assertTrue($this->results->needsEvaluation());
+
+        $this->results->save([], self::NOW - 60);
+        $this->assertTrue($this->results->needsEvaluation());
+
+        $this->results->save([], self::NOW);
+        $this->assertFalse($this->results->needsEvaluation());
+    }
+
+    public function testAnUnfinishedEvaluationWithMalformedRetryStateIsEvaluatedAgain(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->option = (string) json_encode(['refreshedAt' => self::NOW, 'results' => null, 'startedAt' => 'x', 'attempts' => null]);
+        $this->assertTrue($this->results->needsEvaluation());
+
+        $this->results->start(self::NOW);
+        $this->assertFalse($this->results->needsEvaluation());
+    }
+
+    public function testResultsWithAnEntryThisClassDidNotWriteAreEvaluatedAgain(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->option = (string) json_encode(['refreshedAt' => self::NOW, 'results' => ['a' => true, 'b' => 'yes']]);
+
+        $this->assertTrue($this->results->needsEvaluation());
+    }
+
+    public function testAnEvaluationStartedPartwayIntoAnHourIsRetriedByTheNextHourlyRun(): void
+    {
+        $this->store->saveEmpty();
+        Date::$now = self::NOW + 20;
+        $this->results->start(self::NOW);
+
+        Date::$now = self::NOW + 3600 + 5;
+        $this->assertTrue($this->results->needsEvaluation());
+    }
+
+    public function testAStartedEvaluationHasNoResultsAndIsRetriedAfterTheDelayAtMostMaxAttemptsTimes(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->save(['a' => true], self::NOW);
+
+        for ($attempt = 1; $attempt <= InMemoryMetricResults::MAX_ATTEMPTS; $attempt++) {
+            $this->results->start(self::NOW);
+            $this->assertSame([], $this->results->getResults());
+            $this->assertFalse($this->results->needsEvaluation());
+
+            Date::$now += InMemoryMetricResults::RETRY_AFTER_SECONDS - 1;
+            $this->assertFalse($this->results->needsEvaluation());
+
+            Date::$now += 1;
+            $this->assertSame($attempt < InMemoryMetricResults::MAX_ATTEMPTS, $this->results->needsEvaluation());
+        }
+    }
+
+    public function testAttemptsAreCountedPerList(): void
+    {
+        $this->store->saveEmpty();
+        $this->results->start(self::NOW - 60);
+        $this->results->start(self::NOW - 60);
+        $this->results->start(self::NOW);
+
+        $this->assertSame(1, json_decode((string) $this->results->option, true)['attempts']);
+    }
 }

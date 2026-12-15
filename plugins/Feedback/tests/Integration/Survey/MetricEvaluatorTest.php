@@ -11,6 +11,8 @@ namespace Piwik\Plugins\Feedback\tests\Integration\Survey;
 
 use Piwik\Archive\ArchiveInvalidator;
 use Piwik\Common;
+use Piwik\Concurrency\Lock;
+use Piwik\Concurrency\LockBackend;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\CronArchive;
@@ -18,11 +20,16 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\Piwik;
+use Piwik\Log\LoggerInterface;
+use Piwik\Plugin\Manager as PluginManager;
 use Piwik\Plugins\Feedback\Survey\CampaignStore;
 use Piwik\Plugins\Feedback\Survey\MetricEvaluator;
 use Piwik\Plugins\Feedback\Survey\MetricResults;
+use Piwik\Plugins\Feedback\Survey\MetricRule;
+use Piwik\Option;
 use Piwik\API\Request;
 use Piwik\Tests\Framework\Fixture;
+use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Tracker\Cache;
 
@@ -30,8 +37,9 @@ use Piwik\Tracker\Cache;
  * Evaluates metric rules against data that was tracked and archived for real.
  *
  * Website 1 has 3 visits of 2 page views each on 2026-11-02, website 2 has 2 visits of one page
- * view on 2026-11-03. Both days, and the periods containing them, are archived. Website 1 also
- * has one visit on 2026-11-10 that was tracked after archiving, so it has logs but no archive.
+ * view on 2026-11-03, and website 1 one visit on 2025-06-01. These days, and the periods containing
+ * them, are archived. Website 1 also has one visit on 2026-11-10 that was tracked after archiving,
+ * so it has logs but no archive.
  *
  * @group Feedback
  * @group Survey
@@ -68,6 +76,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
         for ($visit = 0; $visit < 2; $visit++) {
             self::trackVisit($idSite2, '2026-11-03 1' . $visit . ':00:00', 1);
         }
+        self::trackVisit($idSite1, '2025-06-01 10:00:00', 1);
 
         (new CronArchive())->main();
 
@@ -91,6 +100,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
 
         $this->store = StaticContainer::get(CampaignStore::class);
         $this->results = StaticContainer::get(MetricResults::class);
+        FakeAccess::clearAccess(true);
     }
 
     public function tearDown(): void
@@ -98,6 +108,13 @@ class MetricEvaluatorTest extends IntegrationTestCase
         Config::getInstance()->General = $this->originalGeneral;
 
         parent::tearDown();
+    }
+
+    public function provideContainerConfig()
+    {
+        return [
+            'Piwik\Access' => new FakeAccess(),
+        ];
     }
 
     public function testTotalsAddUpEveryWebsiteAndPeriod(): void
@@ -124,6 +141,167 @@ class MetricEvaluatorTest extends IntegrationTestCase
             'visits-month' => true,
             'both' => false,
         ]);
+    }
+
+    /**
+     * @dataProvider getUsersWithoutAccessToEveryWebsite
+     */
+    public function testTotalsCoverEveryWebsiteWhateverTheUsersAccess(string $login, array $idSitesView): void
+    {
+        FakeAccess::clearAccess(false, [], $idSitesView, $login);
+
+        $this->evaluate(['both-websites' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 5)]]);
+
+        $this->assertResults(['both-websites' => true]);
+        $this->assertFalse(Piwik::hasUserSuperUserAccess());
+        $this->assertSame($login, Piwik::getCurrentUserLogin());
+    }
+
+    public function getUsersWithoutAccessToEveryWebsite(): iterable
+    {
+        yield 'anonymous' => ['anonymous', []];
+        yield 'viewer of one website' => ['viewer', [1]];
+    }
+
+    public function testADatabaseErrorLeavesTheEvaluationUnfinished(): void
+    {
+        FakeAccess::clearAccess(false, [], [1], 'viewer');
+        Piwik::addAction('Archive.noArchivedData', function () {
+            throw new \Zend_Db_Statement_Exception('Lock wait timeout exceeded');
+        });
+
+        // a day without visits has no archive
+        $this->evaluate(['a' => [$this->rule('nb_visits', 'day', '2026-11-10', 0)]]);
+
+        $this->assertFalse(Piwik::hasUserSuperUserAccess());
+        $this->assertSame('viewer', Piwik::getCurrentUserLogin());
+        $this->assertResults(['a' => null]);
+        Date::$now = Date::getNowTimestamp() + MetricResults::RETRY_AFTER_SECONDS;
+        try {
+            $this->assertTrue($this->results->needsEvaluation());
+        } finally {
+            Date::$now = null;
+        }
+    }
+
+    public function testAnEvaluationThatLosesItsLockStopsReadingAndSavesNothing(): void
+    {
+        $backend = StaticContainer::get(LockBackend::class);
+        $otherProcess = new Lock($backend, 'FeedbackSurveyMetricEvaluation');
+        $queries = 0;
+        Piwik::addAction('Archive.noArchivedData', function () use ($backend, $otherProcess, &$queries) {
+            if (1 === ++$queries) {
+                $backend->deleteIfKeyHasValue('FeedbackSurveyMetricEvaluation', $backend->get('FeedbackSurveyMetricEvaluation'));
+                $otherProcess->acquireLock('', 60);
+            }
+        });
+
+        try {
+            // a day without visits has no archive, so the query for each website reports it
+            $this->evaluate([
+                'a' => [$this->rule('nb_visits', 'day', '2026-11-10', 0)],
+                'b' => [$this->rule('nb_visits', 'day', '2026-11-11', 0)],
+            ], OneWebsitePerQueryMetricEvaluator::class);
+
+            $this->assertSame(1, $queries);
+            $this->assertResults(['a' => null, 'b' => null]);
+            $this->assertTrue($otherProcess->isLocked());
+        } finally {
+            $otherProcess->unlock();
+        }
+    }
+
+    public function testAnEvaluationOutOfTimeReadsNoFurtherTotalAndFinishes(): void
+    {
+        Date::$now = Date::getNowTimestamp();
+        $queries = 0;
+        Piwik::addAction('Archive.noArchivedData', function () use (&$queries) {
+            $queries++;
+            // the whole time budget
+            Date::$now += 300;
+        });
+
+        try {
+            // a day without visits has no archive, so the query for each website reports it
+            $this->evaluate([
+                'a' => [$this->rule('nb_visits', 'day', '2026-11-10', 0)],
+                'b' => [$this->rule('nb_visits', 'day', '2026-11-11', 0)],
+            ], OneWebsitePerQueryMetricEvaluator::class);
+
+            $this->assertSame(1, $queries);
+            $this->assertResults(['a' => false, 'b' => false]);
+            $this->assertFalse($this->results->needsEvaluation());
+        } finally {
+            Date::$now = null;
+        }
+    }
+
+    public function testATotalWhoseLastQueryOutlastsTheTimeBudgetIsKept(): void
+    {
+        Date::$now = Date::getNowTimestamp();
+        $queries = 0;
+        // website 2, read last, has no archive of 2026-11-02
+        Piwik::addAction('Archive.noArchivedData', function () use (&$queries) {
+            $queries++;
+            Date::$now += 300;
+        });
+
+        try {
+            $this->evaluate(['a' => [$this->rule('nb_visits', 'day', '2026-11-02', 3)]], OneWebsitePerQueryMetricEvaluator::class);
+
+            $this->assertSame(1, $queries);
+            $this->assertResults(['a' => true]);
+        } finally {
+            Date::$now = null;
+        }
+    }
+
+    public function testARuleOnADeactivatedPluginFailsOnlyItsOwnCampaign(): void
+    {
+        $pluginsToLoad = new \ReflectionProperty(PluginManager::class, 'pluginsToLoad');
+        $pluginsToLoad->setAccessible(true);
+        $activated = $pluginsToLoad->getValue(PluginManager::getInstance());
+        $pluginsToLoad->setValue(PluginManager::getInstance(), array_values(array_diff($activated, ['Goals'])));
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('info')->with($this->anything(), $this->callback(function (array $context): bool {
+            return 1 === $context['count'] && 'reading it failed' === $context['reasons'];
+        }));
+
+        try {
+            $this->evaluate([
+                'conversions' => [$this->rule('nb_conversions', 'day', '2026-11-02', 0)],
+                'visits' => [$this->rule('nb_visits', 'day', '2026-11-02', 3)],
+            ], MetricEvaluator::class, $logger);
+        } finally {
+            $pluginsToLoad->setValue(PluginManager::getInstance(), $activated);
+        }
+
+        $this->assertResults(['conversions' => false, 'visits' => true]);
+    }
+
+    public function testAnHourlyEvaluationFinishedMeanwhileElsewhereIsNotRepeated(): void
+    {
+        $this->evaluate(['a' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 5)]]);
+        $refreshedAt = (int) $this->store->getRefreshedAt();
+        $this->results->start($refreshedAt);
+        Date::$now = Date::getNowTimestamp() + MetricResults::RETRY_AFTER_SECONDS;
+
+        try {
+            $this->assertTrue($this->results->needsEvaluation());
+            // another process finishes behind this one's option cache, with results this one would not get
+            Db::query('UPDATE `' . Common::prefixTable('option') . '` SET option_value = ? WHERE option_name = ?', [
+                json_encode(['refreshedAt' => $refreshedAt, 'results' => ['a' => false]]),
+                'Feedback.surveyCampaignMetricResults',
+            ]);
+
+            StaticContainer::get(MetricEvaluator::class)->evaluate(true);
+
+            $this->results->clearCache();
+            $this->assertResults(['a' => false]);
+        } finally {
+            Date::$now = null;
+        }
     }
 
     public function testTotalsAreTheSameWhenReadOneWebsiteAtATime(): void
@@ -164,19 +342,30 @@ class MetricEvaluatorTest extends IntegrationTestCase
         $this->assertResults(['first-day' => true, 'second-day' => true, 'second-day-above' => false]);
     }
 
-    public function testAPeriodWithoutAnyArchiveNeverMatches(): void
+    public function testARuleWithoutAnyArchivedPeriodNeverMatches(): void
     {
         $this->evaluate([
             'day-without-archive' => [$this->rule('nb_visits', 'day', '2026-11-10', 0)],
-            'range-with-a-day-without-archive' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-04', 0)],
+            'range-without-archive' => [$this->rule('nb_visits', 'day', '2026-11-10,2026-11-12', 0)],
             'before-any-data' => [$this->rule('nb_visits', 'day', '2026-10-01', 0)],
         ]);
 
         $this->assertResults([
             'day-without-archive' => false,
-            'range-with-a-day-without-archive' => false,
+            'range-without-archive' => false,
             'before-any-data' => false,
         ]);
+    }
+
+    public function testAPeriodWithoutAnyArchiveAddsNothing(): void
+    {
+        // no website has visits on 2026-11-04, so Matomo stores no archive for it
+        $this->evaluate([
+            'range-with-a-day-without-archive' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-04', 5)],
+            'range-above' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-04', 6)],
+        ]);
+
+        $this->assertResults(['range-with-a-day-without-archive' => true, 'range-above' => false]);
     }
 
     public function testADateMatomoRejectsFailsOnlyItsOwnCampaign(): void
@@ -209,12 +398,12 @@ class MetricEvaluatorTest extends IntegrationTestCase
     /**
      * @dataProvider getRelativeDates
      */
-    public function testRelativeDatesEndOnTheLastDayEndedInEveryTimezone(string $now, string $date, int $min, bool $expected): void
+    public function testRelativeDatesEndOnTheLastPeriodEndedInEveryTimezone(string $now, string $period, string $date, int $min, bool $expected): void
     {
         Date::$now = Date::factory($now)->getTimestamp();
 
         try {
-            $this->evaluate(['a' => [$this->rule('nb_visits', 'day', $date, $min)]]);
+            $this->evaluate(['a' => [$this->rule('nb_visits', $period, $date, $min)]]);
         } finally {
             Date::$now = null;
         }
@@ -225,11 +414,20 @@ class MetricEvaluatorTest extends IntegrationTestCase
     public function getRelativeDates(): iterable
     {
         // at 03:00 UTC on Nov 4 it is still Nov 3 at UTC-12, so yesterday is Nov 2 (3 visits), not Nov 3 (2)
-        yield 'yesterday early in the UTC day' => ['2026-11-04 03:00:00', 'yesterday', 3, true];
-        yield 'yesterday once UTC-12 has moved on' => ['2026-11-04 13:00:00', 'yesterday', 3, false];
-        yield 'yesterday once UTC-12 has moved on, at its total' => ['2026-11-04 13:00:00', 'yesterday', 2, true];
+        yield 'yesterday early in the UTC day' => ['2026-11-04 03:00:00', 'day', 'yesterday', 3, true];
+        yield 'yesterday once UTC-12 has moved on' => ['2026-11-04 13:00:00', 'day', 'yesterday', 3, false];
+        yield 'yesterday once UTC-12 has moved on, at its total' => ['2026-11-04 13:00:00', 'day', 'yesterday', 2, true];
         // Nov 2 and 3, rather than Nov 3 and 4, which has no archive
-        yield 'previousN early in the UTC day' => ['2026-11-05 03:00:00', 'previous2', 5, true];
+        yield 'previousN early in the UTC day' => ['2026-11-05 03:00:00', 'day', 'previous2', 5, true];
+        // Monday Nov 9 has not begun at UTC-12, so the last week ended is Oct 26 to Nov 1
+        yield 'previous week early on a UTC Monday' => ['2026-11-09 03:00:00', 'week', 'previous1', 5, false];
+        yield 'previous week once UTC-12 has reached Monday' => ['2026-11-09 13:00:00', 'week', 'previous1', 5, true];
+        yield 'previous month early on the first UTC day' => ['2026-12-01 03:00:00', 'month', 'previous1', 5, false];
+        yield 'previous month once UTC-12 has reached the first' => ['2026-12-01 13:00:00', 'month', 'previous1', 5, true];
+        // November and December 2026, across the year boundary
+        yield 'previousN months into a new year' => ['2027-01-01 13:00:00', 'month', 'previous2', 5, true];
+        yield 'previous year early on the first UTC day' => ['2026-01-01 03:00:00', 'year', 'previous1', 1, false];
+        yield 'previous year once UTC-12 has reached the first' => ['2026-01-01 13:00:00', 'year', 'previous1', 1, true];
     }
 
     public function testAnInvalidatedArchiveNeverMatches(): void
@@ -244,7 +442,30 @@ class MetricEvaluatorTest extends IntegrationTestCase
         $this->assertResults(['invalidated' => false, 'other-day' => true]);
     }
 
+    public function testAnInvalidatedArchiveOfOneWebsiteLeavesTheOtherWebsitesCounted(): void
+    {
+        StaticContainer::get(ArchiveInvalidator::class)->markArchivesAsInvalidated([2], [Date::factory('2026-11-03')], 'day');
+
+        $this->evaluate([
+            'website-1-only' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 3)],
+            'both-websites' => [$this->rule('nb_visits', 'day', '2026-11-02,2026-11-03', 4)],
+        ]);
+
+        $this->assertResults(['website-1-only' => true, 'both-websites' => false]);
+    }
+
     public function testAnArchiveOfAPeriodNotYetEndedNeverMatches(): void
+    {
+        // frozen, so a UTC midnight passing mid-test cannot move "today" between the steps
+        Date::$now = Date::getNowTimestamp();
+        try {
+            $this->assertArchiveOfTodayNeverMatches();
+        } finally {
+            Date::$now = null;
+        }
+    }
+
+    private function assertArchiveOfTodayNeverMatches(): void
     {
         $today = Date::factory('today')->toString();
         self::trackVisit(1, $today . ' 00:00:01', 3);
@@ -271,6 +492,18 @@ class MetricEvaluatorTest extends IntegrationTestCase
         $this->assertNull($this->results->getResults()['none'] ?? null);
     }
 
+    public function testAListStoredByAnotherProcessDuringTheEvaluationKeepsItsOwnResults(): void
+    {
+        $this->evaluate(['a' => [$this->rule('nb_visits', 'day', '2026-11-02', 1)]], ListStoredMeanwhileMetricEvaluator::class);
+
+        $this->store->clearCache();
+        $this->assertSame(Date::getNowTimestamp() + 60, $this->store->getRefreshedAt());
+        Option::clearCachedOption('Feedback.surveyCampaignMetricResults');
+        $stored = json_decode((string) Option::get('Feedback.surveyCampaignMetricResults'), true);
+        $this->assertSame(Date::getNowTimestamp(), $stored['refreshedAt']);
+        $this->assertNull($stored['results']);
+    }
+
     public function testTheRefreshEventEvaluatesTheStoredList(): void
     {
         $this->store->save([
@@ -287,7 +520,7 @@ class MetricEvaluatorTest extends IntegrationTestCase
     /**
      * @param array<string, list<array<string, mixed>>> $rulesByCampaign
      */
-    private function evaluate(array $rulesByCampaign, string $evaluatorClass = MetricEvaluator::class): void
+    private function evaluate(array $rulesByCampaign, string $evaluatorClass = MetricEvaluator::class, ?LoggerInterface $logger = null): void
     {
         $campaigns = [];
         foreach ($rulesByCampaign as $id => $rules) {
@@ -295,7 +528,10 @@ class MetricEvaluatorTest extends IntegrationTestCase
         }
         $this->store->save(['campaigns' => $campaigns, 'invitationIntervalMonths' => 12]);
 
-        StaticContainer::get($evaluatorClass)->evaluate();
+        $evaluator = null === $logger
+            ? StaticContainer::get($evaluatorClass)
+            : StaticContainer::getContainer()->make($evaluatorClass, ['logger' => $logger]);
+        $evaluator->evaluate();
     }
 
     /**
@@ -379,4 +615,18 @@ class MetricEvaluatorTest extends IntegrationTestCase
 class OneWebsitePerQueryMetricEvaluator extends MetricEvaluator
 {
     protected const SITES_PER_QUERY = 1;
+}
+
+/**
+ * Stores a newer list behind the option cache while reading, as a refresh in another process would.
+ */
+class ListStoredMeanwhileMetricEvaluator extends MetricEvaluator
+{
+    protected function readTotal(MetricRule $rule): ?float
+    {
+        $list = json_encode(['refreshedAt' => Date::getNowTimestamp() + 60, 'invitationIntervalMonths' => 12, 'campaigns' => []]);
+        Db::query('UPDATE `' . Common::prefixTable('option') . '` SET option_value = ? WHERE option_name = ?', [$list, 'Feedback.surveyCampaigns']);
+
+        return parent::readTotal($rule);
+    }
 }

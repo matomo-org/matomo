@@ -16,7 +16,10 @@ use Piwik\Date;
 use Piwik\Plugins\Feedback\Survey\CampaignParser;
 use Piwik\Log\NullLogger;
 use Piwik\Plugins\Feedback\Survey\CampaignRefresher;
+use Piwik\Plugins\Feedback\Survey\MetricEvaluator;
+use Piwik\Plugins\Feedback\Survey\MetricResults;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryCampaignStore;
+use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\InMemoryMetricResults;
 use Piwik\Plugins\Feedback\tests\Framework\Mock\Survey\TestRefreshScheduler;
 
 /**
@@ -51,6 +54,20 @@ class RefreshSchedulerTest extends TestCase
      */
     private int $spawnedRefreshes = 0;
 
+    private InMemoryMetricResults $results;
+
+    /**
+     * @var MetricEvaluator&MockObject
+     */
+    private $evaluator;
+
+    /**
+     * Metric evaluations run by the scheduler itself, not by a refresh.
+     */
+    private int $evaluations = 0;
+
+    private bool $evaluationsFinish = true;
+
     public function setUp(): void
     {
         parent::setUp();
@@ -64,9 +81,18 @@ class RefreshSchedulerTest extends TestCase
 
             return true;
         });
+        $this->results = new InMemoryMetricResults($this->store);
+        $this->evaluator = $this->createMock(MetricEvaluator::class);
+        $this->evaluator->method('evaluate')->with(true)->willReturnCallback(function () {
+            $this->evaluations++;
+            $this->results->start((int) $this->store->getRefreshedAt());
+            if ($this->evaluationsFinish) {
+                $this->results->save([], (int) $this->store->getRefreshedAt());
+            }
+        });
         $cliPhp = $this->createMock(CliPhp::class);
         $cliPhp->method('findPhpBinary')->willReturn('/usr/bin/php');
-        $this->scheduler = new TestRefreshScheduler($this->store, $this->refresher, $cliPhp, new NullLogger());
+        $this->scheduler = new TestRefreshScheduler($this->store, $this->refresher, $this->results, $this->evaluator, $cliPhp, new NullLogger());
         $this->scheduler->refreshHour = 5;
         $this->scheduler->onSpawn = function () {
             $this->spawnedRefreshes++;
@@ -303,5 +329,77 @@ class RefreshSchedulerTest extends TestCase
         Date::$now = self::FIVE_AM + self::DAY;
         $this->scheduler->check();
         $this->assertSame(2, $this->spawnedRefreshes);
+    }
+
+    public function testAFinishedEvaluationIsNotRunAgain(): void
+    {
+        $this->scheduler->onSpawn = function () {
+            $this->spawnedRefreshes++;
+            $this->store->saveEmpty();
+            $this->results->save([], (int) $this->store->getRefreshedAt());
+        };
+
+        for ($hour = 0; $hour < 24; $hour++) {
+            Date::$now = self::FIVE_AM + $hour * self::HOUR;
+            $this->scheduler->check();
+        }
+
+        $this->assertSame(1, $this->spawnedRefreshes);
+        $this->assertSame(0, $this->evaluations);
+    }
+
+    public function testAnEvaluationKilledWithItsSpawnedRefreshRunsAgainOnceAnHourHasPassed(): void
+    {
+        $this->scheduler->onSpawn = function () {
+            $this->spawnedRefreshes++;
+            $this->store->saveEmpty();
+            $this->results->start((int) $this->store->getRefreshedAt());
+        };
+
+        $this->scheduler->check();
+
+        // it may still be running
+        Date::$now = self::FIVE_AM + 30 * 60;
+        $this->scheduler->check();
+        $this->assertSame(0, $this->evaluations);
+
+        Date::$now = self::FIVE_AM + self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->evaluations);
+        $this->assertFalse($this->results->needsEvaluation());
+
+        Date::$now = self::FIVE_AM + 2 * self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->evaluations);
+        $this->assertSame(0, $this->refreshes);
+    }
+
+    public function testAnEvaluationThatNeverFinishesIsStartedAtMostMaxAttemptsTimes(): void
+    {
+        $this->evaluationsFinish = false;
+        $this->scheduler->onSpawn = function () {
+            $this->spawnedRefreshes++;
+            $this->store->saveEmpty();
+            $this->results->start((int) $this->store->getRefreshedAt());
+        };
+
+        for ($hour = 0; $hour < 24; $hour++) {
+            Date::$now = self::FIVE_AM + $hour * self::HOUR;
+            $this->scheduler->check();
+        }
+
+        // the spawned refresh started the first
+        $this->assertSame(MetricResults::MAX_ATTEMPTS - 1, $this->evaluations);
+    }
+
+    public function testAListWhoseEvaluationNeverStartedIsEvaluatedInTheNextRun(): void
+    {
+        // killed between storing the list and evaluating it
+        $this->scheduler->check();
+        $this->assertSame(0, $this->evaluations);
+
+        Date::$now = self::FIVE_AM + self::HOUR;
+        $this->scheduler->check();
+        $this->assertSame(1, $this->evaluations);
     }
 }
