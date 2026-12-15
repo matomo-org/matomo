@@ -23,6 +23,9 @@ import {
 import { loadSavedSorts, saveSort } from './sortPreference';
 
 export interface SortableColumn<T> {
+  /**
+   * A key with characters other than A-Z, a-z, 0-9, _ and - can be sorted, but its sort is not saved.
+   */
   key: string;
   sortValue?(row: T): SortValue;
 }
@@ -48,7 +51,9 @@ function readSortStateFromHash(hashParam: string): SortState|null {
     return null;
   }
 
-  const [column, order] = raw.split('.');
+  const separator = raw.lastIndexOf('.');
+  const column = raw.slice(0, Math.max(separator, 0));
+  const order = raw.slice(separator + 1);
   if (!column || (order !== 'asc' && order !== 'desc')) {
     return null;
   }
@@ -107,7 +112,6 @@ export default function useSortableTable<T>(
       const next = nextSortState(sortState.value, column);
       writeSortStateToHash(options.hashParam, next);
       if (options.persistKey) {
-        savedSort.value = next;
         saveSort(options.persistKey, next);
       }
     },

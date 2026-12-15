@@ -216,6 +216,35 @@ describe('CoreHome/ManageTable', () => {
     expect(mocks.post).not.toHaveBeenCalled();
   });
 
+  it('reads a sort in the hash for a column key with a dot', async () => {
+    const dotColumns = [
+      { key: 'id', label: 'Id', sortable: true, thClass: 'index' },
+      { key: 'owner.login', label: 'Owner', sortable: true, thClass: 'owner', sortValue: (row: Report) => row.owner },
+    ];
+    const wrapper = await createWrapper({ columns: dotColumns }, { reportsSort: 'owner.login.desc' });
+    await flushPromises();
+
+    expect(rowIds(wrapper)).toEqual(['report1', 'report3', 'report2']);
+    expect(ariaSorts(wrapper)).toEqual(['none', 'descending']);
+  });
+
+  it('shows the previous order again when the browser goes back after a sort', async () => {
+    mocks.fetch.mockResolvedValue({ value: 'Example.manage=name.desc' });
+    const wrapper = await createWrapper();
+    await flushPromises();
+
+    await wrapper.findAll('thead th')[0].find('button').trigger('click');
+    await flushPromises();
+    expect(ariaSorts(wrapper)).toEqual(['ascending', 'none', 'none', undefined]);
+
+    const { default: MatomoUrl } = await import('../MatomoUrl/MatomoUrl') as unknown as MatomoUrlModule;
+    MatomoUrl.hashParsed.value = {};
+    await flushPromises();
+
+    expect(rowIds(wrapper)).toEqual(['report3', 'report1', 'report2']);
+    expect(ariaSorts(wrapper)).toEqual(['none', 'descending', 'none', undefined]);
+  });
+
   it('uses the default sort for a malformed value or an unknown column', async () => {
     mocks.fetch.mockResolvedValue({ value: 'Example.manage=actions.desc;broken' });
     const wrapper = await createWrapper({}, { reportsSort: 'unknown.desc' });

@@ -55,6 +55,17 @@ function canSave(): boolean {
 }
 
 let savedSortsPromise: Promise<SavedSorts>|null = null;
+let saveQueue: Promise<void> = Promise.resolve();
+
+function fetchSavedSorts(): Promise<SavedSorts> {
+  return AjaxHelper.fetch<{ value?: unknown }>(
+    {
+      method: 'UsersManager.getUserPreference',
+      preferenceName: SORT_PREFERENCE_NAME,
+    },
+    { createErrorNotification: false },
+  ).then((response) => parseSavedSorts(response?.value));
+}
 
 export function loadSavedSorts(): Promise<SavedSorts> {
   if (!canSave()) {
@@ -62,29 +73,23 @@ export function loadSavedSorts(): Promise<SavedSorts> {
   }
 
   if (!savedSortsPromise) {
-    savedSortsPromise = AjaxHelper.fetch<{ value?: unknown }>(
-      {
-        method: 'UsersManager.getUserPreference',
-        preferenceName: SORT_PREFERENCE_NAME,
-      },
-      { createErrorNotification: false },
-    ).then((response) => parseSavedSorts(response?.value)).catch(() => ({}));
+    savedSortsPromise = fetchSavedSorts().catch(() => ({}));
   }
 
   return savedSortsPromise;
 }
 
-export function saveSort(tableKey: string, state: SortState): void {
+export function saveSort(tableKey: string, state: SortState): Promise<void> {
   if (!canSave() || !isValidTableKey(tableKey)) {
-    return;
+    return Promise.resolve();
   }
 
-  savedSortsPromise = loadSavedSorts().then((sorts) => {
+  saveQueue = saveQueue.then(() => fetchSavedSorts()).then((sorts) => {
     const updated: SavedSorts = { ...sorts };
     delete updated[tableKey];
     updated[tableKey] = state;
 
-    AjaxHelper.post(
+    return AjaxHelper.post(
       { method: 'UsersManager.setUserPreference' },
       {
         userLogin: Matomo.userLogin,
@@ -92,8 +97,10 @@ export function saveSort(tableKey: string, state: SortState): void {
         preferenceValue: serializeSavedSorts(updated),
       },
       { createErrorNotification: false },
-    ).catch(() => undefined);
+    ).then(() => {
+      savedSortsPromise = Promise.resolve(updated);
+    });
+  }).catch(() => undefined);
 
-    return updated;
-  });
+  return saveQueue;
 }
