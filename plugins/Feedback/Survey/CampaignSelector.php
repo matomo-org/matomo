@@ -189,6 +189,11 @@ class CampaignSelector
             return true;
         }
 
+        // the results are totals over every website, so only a superuser may be selected by them
+        if (!$this->hasSuperUserAccess()) {
+            return false;
+        }
+
         // evaluated after the list was stored, see MetricEvaluator: never read here
         $this->selectionMetricResults ??= $this->metricResults->getResults();
 

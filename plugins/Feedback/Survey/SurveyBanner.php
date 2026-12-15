@@ -99,7 +99,7 @@ class SurveyBanner
     }
 
     /**
-     * Whether the current user sees a survey banner on this page or is in the cooldown after
+     * Whether a survey banner is eligible for the current user or they are in the cooldown after
      * dismissing one, which is when other invitations and banners keep out of the way.
      */
     public function isActive(?int $idSite): bool

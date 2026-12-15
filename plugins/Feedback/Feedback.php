@@ -218,8 +218,9 @@ class Feedback extends \Piwik\Plugin
         $isSurveyBannerActive = false;
 
         /**
-         * Asks whether a survey invitation is shown to the current user on this page, or was
-         * dismissed by them in the last 14 days. A plugin that asks for the user's attention with
+         * Asks whether a survey invitation is eligible for the current user, or was dismissed by
+         * them in the last 14 days. True does not mean the invitation is on the current page:
+         * Feedback renders it only on the main reporting page. A plugin that asks for the user's attention with
          * its own banner or popup, such as an NPS survey, posts this event with `false` and stays
          * hidden while the value comes back true. Feedback does so before its feedback question.
          *
@@ -244,11 +245,8 @@ class Feedback extends \Piwik\Plugin
 
     private function getIdSiteFromRequest(): ?int
     {
-        try {
-            $idSite = Request::fromRequest()->getIntegerParameter('idSite', 0);
-        } catch (\InvalidArgumentException $e) {
-            return null;
-        }
+        // a malformed idSite falls back to no site too, where only campaigns without userTypes match
+        $idSite = Request::fromRequest()->getIntegerParameter('idSite', 0);
 
         return $idSite > 0 ? $idSite : null;
     }

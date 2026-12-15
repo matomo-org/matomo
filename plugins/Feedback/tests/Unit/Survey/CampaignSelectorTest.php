@@ -250,6 +250,7 @@ class CampaignSelectorTest extends TestCase
      */
     public function testMetricsUseTheStoredResult($metrics, ?bool $stored, bool $expected): void
     {
+        $this->selector->superUser = true;
         $this->storeCampaigns([$this->campaign('a', ['metrics' => $metrics])]);
         if (null !== $stored) {
             $this->metricResults->save(['a' => $stored], $this->store->getRefreshedAt());
@@ -270,8 +271,28 @@ class CampaignSelectorTest extends TestCase
         yield 'malformed and not evaluated' => ['nb_visits', null, false];
     }
 
+    public function testMetricsSelectOnlySuperusers(): void
+    {
+        $rule = ['metric' => 'nb_visits', 'period' => 'day', 'date' => 'previous7', 'min' => 1];
+        $this->storeCampaigns([
+            $this->campaign('metrics-for-everyone', ['metrics' => [$rule]]),
+            $this->campaign('metrics-for-admins', ['metrics' => [$rule], 'userTypes' => ['admin', 'superuser']]),
+            $this->campaign('no-metrics-for-admins', ['userTypes' => ['admin']]),
+        ]);
+        $this->metricResults->save(
+            ['metrics-for-everyone' => true, 'metrics-for-admins' => true],
+            $this->store->getRefreshedAt()
+        );
+
+        $this->assertSelected(['no-metrics-for-admins'], self::ID_SITE);
+
+        $this->selector->superUser = true;
+        $this->assertSelected(['metrics-for-admins', 'metrics-for-everyone'], self::ID_SITE);
+    }
+
     public function testMetricResultsOfAnEarlierListAreNotUsed(): void
     {
+        $this->selector->superUser = true;
         $rule = ['metric' => 'nb_visits', 'period' => 'day', 'date' => 'previous7', 'min' => 1];
         $this->storeCampaigns([$this->campaign('a', ['metrics' => [$rule]])]);
         $this->metricResults->save(['a' => true], $this->store->getRefreshedAt());
@@ -284,6 +305,7 @@ class CampaignSelectorTest extends TestCase
 
     public function testMetricResultsAreReadOncePerSelection(): void
     {
+        $this->selector->superUser = true;
         $rule = ['metric' => 'nb_visits', 'period' => 'day', 'date' => 'previous7', 'min' => 1];
         $this->storeCampaigns([
             $this->campaign('a', ['metrics' => [$rule]]),
