@@ -116,6 +116,82 @@ class APITest extends IntegrationTestCase
         $this->api->getDashboards('peter', false);
     }
 
+    public function testGetDashboardsListsVisibleWidgetsInColumnOrder()
+    {
+        $layout = '{"config":{"layout":"33-33-33"},"columns":['
+            . '[{"uniqueId":"widgetVisitsSummaryget","parameters":{"module":"VisitsSummary","action":"get"}}],'
+            . '[],'
+            . '[{"uniqueId":"widgetLivewidget","isHidden":true,"parameters":{"module":"Live","action":"widget"}},'
+            . '{"uniqueId":"widgetActionsgetPageUrls","parameters":{"module":"Actions","action":"getPageUrls"}}]]}';
+        $this->model->createNewDashboardForUser('eva', 'any name', $layout);
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$identity = 'eva';
+
+        $result = $this->api->getDashboards('eva', false);
+
+        $this->assertSame([
+            ['module' => 'VisitsSummary', 'action' => 'get'],
+            ['module' => 'Actions', 'action' => 'getPageUrls'],
+        ], $result[0]['widgets']);
+    }
+
+    public function testGetDashboardsReadsColumnsKeyedByPosition()
+    {
+        $layout = '{"config":{"layout":"50-50"},"columns":{'
+            . '"0":[{"uniqueId":"widgetLivewidget","parameters":{"module":"Live","action":"widget"}}],'
+            . '"1":[{"uniqueId":"widgetVisitsSummaryget","parameters":{"module":"VisitsSummary","action":"get"}}]}}';
+        $this->model->createNewDashboardForUser('eva', 'any name', $layout);
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$identity = 'eva';
+
+        $result = $this->api->getDashboards('eva', false);
+
+        $this->assertSame([
+            ['module' => 'Live', 'action' => 'widget'],
+            ['module' => 'VisitsSummary', 'action' => 'get'],
+        ], $result[0]['widgets']);
+    }
+
+    /**
+     * @dataProvider getLayoutsWithoutWidgets
+     */
+    public function testGetDashboardsReturnsNoWidgetsForLayoutWithoutWidgets(string $layout)
+    {
+        $this->model->createNewDashboardForUser('eva', 'any name', $layout);
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$identity = 'eva';
+
+        $result = $this->api->getDashboards('eva', false);
+
+        $this->assertSame([['name' => 'any name', 'id' => 1, 'widgets' => []]], $result);
+    }
+
+    public function getLayoutsWithoutWidgets(): iterable
+    {
+        yield 'empty layout' => ['{}'];
+        yield 'empty columns' => ['{"config":{"layout":"33-33-33"},"columns":[[],[],[]]}'];
+        yield 'layout without columns' => ['{"config":{"layout":"33-33-33"}}'];
+    }
+
+    public function testDashboardMenuListsEveryDashboardOfTheUser()
+    {
+        $this->model->createNewDashboardForUser('eva', 'first', '{"config":{"layout":"50-50"},"columns":{"0":[],"1":[]}}');
+        $this->model->createNewDashboardForUser('eva', 'second', '{}');
+
+        FakeAccess::$superUser = false;
+        FakeAccess::$identity = 'eva';
+
+        $subcategories = [];
+        (new Dashboard())->addSubcategories($subcategories);
+
+        $this->assertSame(['first', 'second'], array_map(function ($subcategory) {
+            return $subcategory->getName();
+        }, $subcategories));
+    }
+
     public function testCreateNewDashboardForOtherUserDoesNotWorkForNonSuperUser()
     {
         $this->expectException(\Exception::class);
