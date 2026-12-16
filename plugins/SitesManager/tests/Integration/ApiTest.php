@@ -15,6 +15,7 @@ use Piwik\Access\Role\Write;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
+use Piwik\Http\BadRequestException;
 use Piwik\Option;
 use Piwik\Piwik;
 use Piwik\Plugin;
@@ -986,6 +987,49 @@ class ApiTest extends IntegrationTestCase
 
         $site = API::getInstance()->getSiteFromId($idsite);
         $this->assertSame('Updated description', $site['description']);
+    }
+
+    public function testAddSiteStoresStartDateUpToLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2038-01-18');
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2038-01-18 00:00:00', $site['ts_created']);
+    }
+
+    public function testAddSiteFailsWhenStartDateIsLaterThanLatestSupportedDate()
+    {
+        $this->expectException(BadRequestException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('SitesManager_ExceptionInvalidStartDate');
+
+        API::getInstance()->addSite('site1', 'http://main.url', startDate: '2038-01-19');
+    }
+
+    public function testUpdateSiteStoresStartDateUpToLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2020-01-01');
+
+        API::getInstance()->updateSite($idsite, startDate: '2038-01-18');
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2038-01-18 00:00:00', $site['ts_created']);
+    }
+
+    public function testUpdateSiteKeepsStartDateWhenNewStartDateIsLaterThanLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2020-01-01');
+
+        try {
+            API::getInstance()->updateSite($idsite, startDate: '2038-01-19');
+            $this->fail('Expected exception not thrown');
+        } catch (BadRequestException $e) {
+            $this->assertSame(400, $e->getCode());
+            $this->assertStringContainsString('SitesManager_ExceptionInvalidStartDate', $e->getMessage());
+        }
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2020-01-01 00:00:00', $site['ts_created']);
     }
 
     private function addSiteWithDescription(string $description): int
