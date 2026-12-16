@@ -80,12 +80,12 @@ class Segment
     protected $idSites = null;
 
     /**
-     * @var Date
+     * @var Date|null
      */
     protected $startDate = null;
 
     /**
-     * @var Date
+     * @var Date|null
      */
     protected $endDate = null;
 
@@ -289,13 +289,16 @@ class Segment
         // check that user is allowed to view this segment
         // and apply a filter to the value to match if necessary (to map DB fields format)
 
-        $cleanedExpressions = array_map(function (array $orExpressions) {
+        $segment->setSubExpressionsAfterCleanup($this->getCleanedExpressions($expressions));
+    }
+
+    private function getCleanedExpressions(array $expressions): array
+    {
+        return array_map(function (array $orExpressions) {
             return array_map(function (array $operand) {
                 return $this->getCleanedExpression($operand);
             }, $orExpressions);
         }, $expressions);
-
-        $segment->setSubExpressionsAfterCleanup($cleanedExpressions);
     }
 
     private function getExpressionsWithUnionsResolved(array $expressions): array
@@ -359,6 +362,20 @@ class Segment
         }
 
         return $requiresSubQuery;
+    }
+
+    /**
+     * Builds the segment for an `idvisit NOT IN` subquery from already parsed operands.
+     */
+    private function createSubquerySegment(array $expressions): Segment
+    {
+        $segment = clone $this;
+        $segment->startDate = null;
+        $segment->endDate = null;
+        $expressions = $segment->getExpressionsWithUnionsResolved($expressions);
+        $segment->segmentExpression = SegmentExpression::fromParsedSubExpressions($segment->getCleanedExpressions($expressions));
+
+        return $segment;
     }
 
     private function getInvertedOperatorForSubQuery($operator)
@@ -458,7 +475,7 @@ class Segment
         }
 
         if ($matchType == SegmentExpression::MATCH_IDVISIT_NOT_IN) {
-            $segmentObj = new Segment($value, $this->idSites, $this->startDate, $this->endDate);
+            $segmentObj = $this->createSubquerySegment($value);
 
             $select = 'log_visit.idvisit';
             $from = 'log_visit';
@@ -794,7 +811,7 @@ class Segment
         }
 
         $mappedExpressions = [];
-        $idvisitNotInExpressions = [];
+        $idvisitNotInOperands = [];
 
         foreach ($expressions as $childExpressionsOrOperand) {
             // if this is an AND chain w/ more than one sub-expression being OR-ed together, we can't do anything about the NOT IN subqueries there
@@ -819,32 +836,33 @@ class Segment
 
             // if the segment is pageTitle!=def, then NOT IN sql will have to be idvisit NOT IN (... WHERE pageTitle == def),
             // so we must invert the operator before we create a MATCH_IDVISIT_NOT_IN operand below
-            $operator = $this->getInvertedOperatorForSubQuery($matchType);
-            $idvisitNotInExpressions[] = $name . $operator . $this->escapeSegmentValue($value);
+            $idvisitNotInOperands[] = [
+                SegmentExpression::INDEX_OPERAND_NAME => $name,
+                SegmentExpression::INDEX_OPERAND_OPERATOR => $this->getInvertedOperatorForSubQuery($matchType),
+                // escaped delimiters are matched unescaped, as in segment strings
+                SegmentExpression::INDEX_OPERAND_VALUE => str_replace(
+                    ['\\' . SegmentExpression::AND_DELIMITER, '\\' . SegmentExpression::OR_DELIMITER],
+                    [SegmentExpression::AND_DELIMITER, SegmentExpression::OR_DELIMITER],
+                    $value
+                ),
+            ];
         }
 
-        if (!empty($idvisitNotInExpressions)) {
+        if (!empty($idvisitNotInOperands)) {
+            // an AND chain is excluded by one subquery OR-ing the inverted conditions, an OR chain by one AND-ing them
             $newOperand = [
                 SegmentExpression::INDEX_OPERAND_NAME => null,
                 SegmentExpression::INDEX_OPERAND_OPERATOR => SegmentExpression::MATCH_IDVISIT_NOT_IN,
-                SegmentExpression::INDEX_OPERAND_VALUE => implode($isAndChain ? SegmentExpression::OR_DELIMITER : SegmentExpression::AND_DELIMITER, $idvisitNotInExpressions),
+                SegmentExpression::INDEX_OPERAND_VALUE => $isAndChain
+                    ? [$idvisitNotInOperands]
+                    : array_map(function (array $operand) {
+                        return [$operand];
+                    }, $idvisitNotInOperands),
             ];
 
             $mappedExpressions[] = $isAndChain ? [$newOperand] : $newOperand;
         }
 
         return $mappedExpressions;
-    }
-
-
-    /**
-     * Escapes segment expression delimiters in a segment value with a backslash if not already done.
-     */
-    private function escapeSegmentValue(string $value): string
-    {
-        $delimiterPattern = SegmentExpression::AND_DELIMITER . SegmentExpression::OR_DELIMITER;
-        $pattern = '/((?<!\\\)[' . preg_quote($delimiterPattern) . '])/';
-
-        return preg_replace($pattern, '\\\$1', $value);
     }
 }

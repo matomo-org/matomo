@@ -991,21 +991,6 @@ parameters:
 			path: core/Segment.php
 
 		-
-			message: "#^Property Piwik\\\\Segment\\:\\:\\$endDate \\(Piwik\\\\Date\\) in empty\\(\\) is not falsy\\.$#"
-			count: 1
-			path: core/Segment.php
-
-		-
-			message: "#^Property Piwik\\\\Segment\\:\\:\\$startDate \\(Piwik\\\\Date\\) in empty\\(\\) is not falsy\\.$#"
-			count: 1
-			path: core/Segment.php
-
-		-
-			message: "#^Result of && is always false\\.$#"
-			count: 2
-			path: core/Segment.php
-
-		-
 			message: "#^Offset 1 on array\\{array\\<int, string\\>, array\\<int, non\\-falsy\\-string\\>\\} in isset\\(\\) always exists and is not nullable\\.$#"
 			count: 1
 			path: core/Segment/SegmentExpression.php
