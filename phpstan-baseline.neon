@@ -36,42 +36,6 @@ parameters:
 
 
 		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: core/ArchiveProcessor/Loader.php
-
-		-
-			message: '#^Parameter \#1 \$archiveOnlyReport of method Piwik\\ArchiveProcessor\\Parameters\:\:setArchiveOnlyReport\(\) expects array\<string\>\|string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/ArchiveProcessor/Loader.php
-
-		-
-			message: '#^Call to function is_array\(\) with non\-falsy\-string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/ArchiveProcessor/Parameters.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: core/ArchiveProcessor/Parameters.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: core/ArchiveProcessor/PluginsArchiver.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 2
-			path: core/ArchiveProcessor/RecordBuilder.php
-
-		-
 			message: '#^Instanceof between Piwik\\ArchiveProcessor\\Record and Piwik\\ArchiveProcessor\\Record will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
