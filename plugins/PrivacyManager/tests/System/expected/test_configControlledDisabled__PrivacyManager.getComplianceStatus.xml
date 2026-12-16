@@ -75,8 +75,8 @@
 		</row>
 		<row>
 			<name>Raw Data Retention Configured</name>
-			<value>compliant</value>
-			<notes>Retention period is set to 180 days.</notes>
+			<value>non_compliant</value>
+			<notes>Regular deletion of old raw data is turned off, so raw data is kept indefinitely.</notes>
 		</row>
 		<row>
 			<name>Third-Party Cookies Disabled</name>

@@ -33,7 +33,11 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { AjaxHelper } from 'CoreHome';
 import ComplianceOverview from './ComplianceOverview.vue';
 
-async function mountOverview(complianceModeEnforced: boolean) {
+async function mountOverview(
+  complianceModeEnforced: boolean,
+  idSite = '1',
+  rawDataRetentionDays: number|null = 180,
+) {
   (AjaxHelper.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
     complianceModeEnforced,
     complianceConfigControlled: false,
@@ -43,7 +47,8 @@ async function mountOverview(complianceModeEnforced: boolean) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wrapper = mount(ComplianceOverview as any, {
     props: {
-      idSite: '1',
+      idSite,
+      rawDataRetentionDays,
       complianceType: 'cnil_v1',
       title: 'CNIL',
       description: 'CNIL description',
@@ -107,6 +112,28 @@ describe('PrivacyManager/ComplianceOverview', () => {
     const dialog = wrapper.findComponent({ name: 'PasswordConfirmationStub' });
     expect(dialog.find('h2').text())
       .toBe('PrivacyManager_ComplianceEnforceRetentionConfirmTitle');
+    expect(dialog.find('p').text())
+      .toBe('PrivacyManager_ComplianceEnforceRetentionConfirmBody');
+  });
+
+  // the deletion of old raw data is instance wide, so only an all websites save turns it on
+  it('names the days raw data is deleted after when compliance is switched on for all websites', async () => {
+    const wrapper = await mountOverview(false, 'all', 180);
+
+    await setCheckbox(wrapper, true);
+
+    expect(requiresTypedDeletion(wrapper)).toBe(true);
+    const dialog = wrapper.findComponent({ name: 'PasswordConfirmationStub' });
+    expect(dialog.find('p').text())
+      .toBe('PrivacyManager_ComplianceEnforceRetentionAndDeletionConfirmBody|180');
+  });
+
+  it('does not say the deletion is turned on when the save leaves it alone', async () => {
+    const wrapper = await mountOverview(false, 'all', null);
+
+    await setCheckbox(wrapper, true);
+
+    const dialog = wrapper.findComponent({ name: 'PasswordConfirmationStub' });
     expect(dialog.find('p').text())
       .toBe('PrivacyManager_ComplianceEnforceRetentionConfirmBody');
   });
