@@ -173,6 +173,8 @@
         "RecommendLastScanned": "Última análise: %s",
         "RecommendManualDownloadName": "Transferiu um ficheiro",
         "RecommendManualDownloadSetup": "Objetivo de transferência de ficheiros: o Matomo acompanha as transferências automaticamente. Utilize um padrão como %s para a correspondência.",
+        "RecommendManualDurationName": "Permaneceu 3 minutos ou mais",
+        "RecommendManualDurationSetup": "Objetivo de duração da visita: escolha 'Duração da visita' como acionador com 'maior que' 3 minutos. Não são necessárias alterações ao seu website.",
         "RecommendManualFormName": "Enviou um formulário",
         "RecommendManualFormSetup": "Objetivo de evento: envie um evento de acompanhamento a partir do seu site quando for enviado um formulário, por exemplo, um formulário de contacto, de registo ou de newsletter.",
         "RecommendManualHowTo": "Como configurar",
