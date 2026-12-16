@@ -373,6 +373,9 @@ class SurveyBannerTest extends IntegrationTestCase
         yield 'attribute breakout' => ['" onmouseover="alert(1)'];
         yield 'single quotes' => ["' onmouseover='alert(1)"];
         yield 'formula prefix' => ['=HYPERLINK("https://example.com")'];
+        yield 'plus prefix' => ['+1 for the new reports'];
+        yield 'minus prefix' => ['-10% fewer clicks?'];
+        yield 'at prefix' => ['@SUM(1+1)'];
         yield 'twig syntax' => ['{{ 7*7 }}'];
         yield 'multibyte' => ['Wie zufrieden sind Sie? 満足度 😀'];
         yield 'very long' => [str_repeat('Long text ', 500) . 'end'];
