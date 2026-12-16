@@ -40,10 +40,10 @@ class CampaignStore
 
     /**
      * The enabled campaigns, as associative arrays with the Marketplace's field names. Campaigns
-     * past their endDate (UTC) are left out.
+     * past their endDate (UTC), and campaigns with a field this version does not know, are left out.
      *
-     * Only `enabled` (true), `id` (non-empty string), `endDate` (YYYY-MM-DD), `percentage` (0 to
-     * 100) and `surveyUrl` (https:// with a host) are checked. The other fields, such as
+     * Of the known fields, only `enabled` (true), `id` (non-empty string), `endDate` (YYYY-MM-DD),
+     * `percentage` (0 to 100) and `surveyUrl` (https:// with a host) are checked. The others, such as
      * `bannerText`, `ctaText`, `priority`, `userTypes`, `instanceTypes`, `plugins` and `metrics`,
      * are as the Marketplace sent them and may be missing or of any type: check them before use,
      * and escape them like any other external text.
@@ -89,6 +89,15 @@ class CampaignStore
         $stored = $this->load();
 
         return $stored['refreshedAt'] ?? null;
+    }
+
+    /**
+     * Makes the next read see a list another process stored meanwhile: options are cached for the
+     * whole request.
+     */
+    public function clearCache(): void
+    {
+        Option::clearCachedOption(self::OPTION_NAME);
     }
 
     /**
@@ -154,7 +163,7 @@ class CampaignStore
         Option::set(self::OPTION_NAME, $value);
     }
 
-    protected function isInternetEnabled(): bool
+    public function isInternetEnabled(): bool
     {
         return SettingsPiwik::isInternetEnabled();
     }

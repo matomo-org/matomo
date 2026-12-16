@@ -50,6 +50,12 @@ final class MetricRule
      */
     public const MAX_PERIODS = 365;
 
+    /**
+     * The most `previousN` periods Matomo reads, where it is fewer than MAX_PERIODS: a larger N
+     * would silently cover fewer periods (see Range::getMaxN()).
+     */
+    private const MAX_PREVIOUS_PERIODS = ['month' => 120, 'year' => 10];
+
     private const KEYS = ['metric', 'period', 'date', 'min'];
 
     private string $recordName;
@@ -92,7 +98,7 @@ final class MetricRule
             || !isset(self::METRICS[$metric])
             || !in_array($period, self::PERIODS, true)
             || !is_string($date)
-            || !self::isSupportedDate($date)
+            || !self::isSupportedDate($date, $period)
             || ('yesterday' === $date && 'day' !== $period)
             || !(is_int($min) || is_float($min))
             || !is_finite((float) $min)
@@ -105,19 +111,21 @@ final class MetricRule
     }
 
     /**
-     * `yesterday`, `YYYY-MM-DD`, `previousN` with N from 1 to MAX_PERIODS, or `YYYY-MM-DD,YYYY-MM-DD`
-     * spanning at most MAX_PERIODS days. `today` and `lastN` are not supported: they cover a period
-     * that has not ended, whose archive is never complete, and so does `yesterday` for any period but
-     * `day`.
+     * `yesterday`, `YYYY-MM-DD`, `previousN` with N from 1 to MAX_PERIODS (to 120 for `month` and 10
+     * for `year`), or `YYYY-MM-DD,YYYY-MM-DD` spanning at most MAX_PERIODS days. `today` and `lastN`
+     * are not supported: they cover a period that has not ended, whose archive is never complete,
+     * and so does `yesterday` for any period but `day`. An explicit date in a period that has not ended
+     * is accepted, and its rule does not match until the period has ended.
      */
-    private static function isSupportedDate(string $date): bool
+    private static function isSupportedDate(string $date, string $period): bool
     {
         if ($date === 'yesterday') {
             return true;
         }
 
-        if (preg_match('/^previous(\d{1,3})$/', $date, $matches)) {
-            return (int) $matches[1] >= 1 && (int) $matches[1] <= self::MAX_PERIODS;
+        // D: without it, $ also matches before a trailing newline
+        if (preg_match('/^previous(\d{1,3})$/D', $date, $matches)) {
+            return (int) $matches[1] >= 1 && (int) $matches[1] <= (self::MAX_PREVIOUS_PERIODS[$period] ?? self::MAX_PERIODS);
         }
 
         $dates = explode(',', $date);
@@ -126,7 +134,7 @@ final class MetricRule
         }
 
         foreach ($dates as $day) {
-            if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $matches) || !checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
+            if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $day, $matches) || !checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
                 return false;
             }
         }

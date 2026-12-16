@@ -13,9 +13,10 @@ namespace Piwik\Plugins\Feedback\Survey;
  * Turns the Marketplace's survey campaigns response into the list this installation keeps.
  *
  * A response that is not the expected JSON object is rejected as a whole. Within a valid response
- * every campaign is checked on its own: one that is disabled or has an invalid id, endDate,
- * percentage or surveyUrl is dropped and the others are kept. Fields the contract does not
- * name are ignored, so a newer Marketplace can add some without being stored here unchecked.
+ * every campaign is checked on its own: one that is disabled, has an invalid id, endDate,
+ * percentage or surveyUrl, or has a field the contract does not name is dropped and the others are
+ * kept. An unknown field may be a condition this version cannot check, so such a campaign is never
+ * shown rather than shown to installations it may not target.
  *
  * @internal
  */
@@ -59,7 +60,7 @@ class CampaignParser
         foreach ($data['campaigns'] as $campaign) {
             // the first campaign with an ID wins: cohorts and metric results are kept by ID
             if ($this->isValidCampaign($campaign) && !isset($campaigns[$campaign['id']])) {
-                $campaigns[$campaign['id']] = array_intersect_key($campaign, array_flip(self::CAMPAIGN_FIELDS));
+                $campaigns[$campaign['id']] = $campaign;
             }
         }
 
@@ -76,6 +77,7 @@ class CampaignParser
     {
         return is_array($campaign)
             && !array_is_list($campaign)
+            && array_diff(array_keys($campaign), self::CAMPAIGN_FIELDS) === []
             && ($campaign['enabled'] ?? null) === true
             && self::isValidId($campaign['id'] ?? null)
             && self::isValidDate($campaign['endDate'] ?? null)

@@ -242,6 +242,8 @@ class CampaignSelectorTest extends TestCase
         yield 'active not a list' => [['active' => 'Goals'] + $none, ['Goals'], false, false];
         yield 'inactive with a non-string' => [['inactive' => [1]] + $none, [], false, false];
         yield 'noPremiumPlugins not a boolean' => [['noPremiumPlugins' => 1] + $none, [], false, false];
+        yield 'an unknown key' => [['minVersion' => '6.0.0'] + $none, [], false, false];
+        yield 'only an unknown key' => [['minVersion' => '6.0.0'], [], false, false];
     }
 
     /**

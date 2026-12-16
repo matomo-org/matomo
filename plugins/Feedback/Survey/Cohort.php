@@ -17,7 +17,7 @@ use Piwik\Plugins\Marketplace\Environment;
  *
  * The bucket comes from the installation's Marketplace unique ID and the campaign ID only, so it is
  * the same for every user and page load of an installation, and raising a campaign's percentage
- * only adds installations to it. The ID and the bucket never leave the installation.
+ * only adds installations to it. This feature never sends the ID or the bucket anywhere.
  *
  * @internal
  */

@@ -42,9 +42,9 @@ class MetricRuleTest extends TestCase
     /**
      * @dataProvider getValidDates
      */
-    public function testSupportedDates(string $date): void
+    public function testSupportedDates(string $date, string $period = 'day'): void
     {
-        $this->assertNotNull(MetricRule::fromArray(['metric' => 'nb_visits', 'period' => 'day', 'date' => $date, 'min' => 1]));
+        $this->assertNotNull(MetricRule::fromArray(['metric' => 'nb_visits', 'period' => $period, 'date' => $date, 'min' => 1]));
     }
 
     public function getValidDates(): iterable
@@ -53,6 +53,9 @@ class MetricRuleTest extends TestCase
         yield ['2026-11-30'];
         yield ['previous7'];
         yield ['previous365'];
+        yield ['previous365', 'week'];
+        yield ['previous120', 'month'];
+        yield ['previous10', 'year'];
         yield ['2026-01-01,2026-12-31'];
         yield 'before the earliest date Matomo accepts' => ['1990-01-01,1990-01-02'];
         yield ['2026-12-01,2026-12-01'];
@@ -100,6 +103,11 @@ class MetricRuleTest extends TestCase
         yield 'the week of yesterday has not ended' => [['period' => 'week', 'date' => 'yesterday'] + $valid];
         yield 'too many periods' => [['date' => 'previous366'] + $valid];
         yield 'huge period count' => [['date' => 'previous100000000'] + $valid];
+        yield 'more months than Matomo reads' => [['period' => 'month', 'date' => 'previous121'] + $valid];
+        yield 'more years than Matomo reads' => [['period' => 'year', 'date' => 'previous11'] + $valid];
+        yield 'previousN with a trailing newline' => [['date' => "previous7\n"] + $valid];
+        yield 'date with a trailing newline' => [['date' => "2026-11-30\n"] + $valid];
+        yield 'range with a trailing newline' => [['date' => "2026-11-01,2026-11-30\n"] + $valid];
         yield 'reversed range' => [['date' => '2026-12-31,2026-01-01'] + $valid];
         yield 'range too long' => [['date' => '2025-01-01,2026-12-31'] + $valid];
         yield 'three dates' => [['date' => '2026-01-01,2026-01-02,2026-01-03'] + $valid];

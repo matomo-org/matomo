@@ -25,12 +25,16 @@ class InMemoryCampaignStore extends CampaignStore
         return $this->option;
     }
 
+    public function clearCache(): void
+    {
+    }
+
     protected function saveOption(string $value): void
     {
         $this->option = $value;
     }
 
-    protected function isInternetEnabled(): bool
+    public function isInternetEnabled(): bool
     {
         return $this->internetEnabled;
     }
