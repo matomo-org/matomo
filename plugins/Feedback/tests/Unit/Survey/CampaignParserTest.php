@@ -45,17 +45,29 @@ class CampaignParserTest extends TestCase
             'userTypes' => ['admin', 'superuser'],
             'instanceTypes' => ['onpremise'],
             'plugins' => ['active' => [], 'inactive' => [], 'noPremiumPlugins' => true],
-            'metrics' => [['metric' => 'nb_actions', 'period' => 'day', 'date' => 'last7', 'min' => 100000]],
+            'metrics' => [['metric' => 'nb_actions', 'period' => 'day', 'date' => 'previous7', 'min' => 100000]],
             'percentage' => 30,
         ], $parsed['campaigns'][1]);
     }
 
-    public function testParseIgnoresUnknownFields(): void
+    public function testParseKeepsOnlyTheFirstCampaignWithAnId(): void
+    {
+        $parsed = $this->parser->parse((string) json_encode(['campaigns' => [
+            self::campaign(['id' => 'a', 'surveyUrl' => 'https://example.com/1']),
+            self::campaign(['id' => 'b', 'surveyUrl' => 'https://example.com/2']),
+            self::campaign(['id' => 'a', 'surveyUrl' => 'https://example.com/3']),
+        ]]));
+
+        $this->assertSame(['a', 'b'], array_column($parsed['campaigns'], 'id'));
+        $this->assertSame('https://example.com/1', $parsed['campaigns'][0]['surveyUrl']);
+    }
+
+    public function testParseIgnoresUnknownResponseFields(): void
     {
         $parsed = $this->parser->parse((string) json_encode([
             'invitationIntervalMonths' => 6,
             'somethingNew' => true,
-            'campaigns' => [self::campaign(['futureField' => 'x'])],
+            'campaigns' => [self::campaign()],
         ]));
 
         $this->assertSame(6, $parsed['invitationIntervalMonths']);
@@ -147,6 +159,7 @@ class CampaignParserTest extends TestCase
         yield 'surveyUrl javascript' => [array_merge($campaign, ['surveyUrl' => 'javascript:alert(1)//https://'])];
         yield 'surveyUrl without host' => [array_merge($campaign, ['surveyUrl' => 'https://'])];
         yield 'surveyUrl protocol relative' => [array_merge($campaign, ['surveyUrl' => '//example-survey-tool.com/s/abc'])];
+        yield 'an unknown field' => [array_merge($campaign, ['futureField' => 'x'])];
         yield 'not an object' => ['campaign'];
         yield 'a list' => [['a', 'b']];
     }
