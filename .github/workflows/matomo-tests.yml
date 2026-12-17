@@ -93,7 +93,7 @@ jobs:
         working-directory: matomo
         run: git -c protocol.version=2 submodule update --init --force --depth=1 --jobs=8
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'UnitTests'
@@ -126,7 +126,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: ${{ matrix.type }}
@@ -167,7 +167,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsCore'
@@ -220,7 +220,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsPlugins'
@@ -273,7 +273,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'SystemTestsPlugins'
@@ -360,7 +360,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'JS'
@@ -379,7 +379,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'Client'
@@ -450,7 +450,7 @@ jobs:
             git -C "plugins/$PLUGIN" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
           fi
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: '--plugin=${{ matrix.plugin }}'
@@ -487,7 +487,7 @@ jobs:
           git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
           git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: >-
