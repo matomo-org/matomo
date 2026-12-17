@@ -416,11 +416,6 @@ class FrontController extends Singleton
             \Piwik\Plugin\Manager::getInstance()->installLoadedPlugins();
         }
 
-        // ensure the current Piwik URL is known for later use
-        if (method_exists('Piwik\SettingsPiwik', 'getPiwikUrl')) {
-            SettingsPiwik::getPiwikUrl();
-        }
-
         $loggedIn = false;
 
         //move this up unsupported Browser do not create session
@@ -471,6 +466,12 @@ class FrontController extends Singleton
         ) {
             Request::reloadAuthUsingTokenAuth();
             Request::checkTokenAuthIsNotLimited($module, $action);
+        }
+
+        // ensure the current Matomo URL is known for later use; called after authentication because only a
+        // superuser request may store it
+        if (method_exists('Piwik\SettingsPiwik', 'getPiwikUrl')) {
+            SettingsPiwik::getPiwikUrl();
         }
 
         SettingsServer::raiseMemoryLimitIfNecessary();
