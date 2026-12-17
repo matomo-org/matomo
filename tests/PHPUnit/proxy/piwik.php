@@ -17,6 +17,11 @@ use Piwik\Tracker;
 
 require realpath(dirname(__FILE__)) . "/includes.php";
 
+if (!file_exists('/tmp/id440-stalled')) {
+    touch('/tmp/id440-stalled');
+    sleep(6);
+}
+
 // Wrapping the request inside ob_start() calls to ensure that the Test
 // calling us waits for the full request to process before unblocking
 ob_start();
