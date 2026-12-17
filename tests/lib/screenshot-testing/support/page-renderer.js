@@ -380,12 +380,10 @@ PAGE_METHODS_TO_PROXY.forEach(function (methodName) {
         }
 
         if (methodName === 'goto' || methodName === 'reload') {
-            // goto(url, options), but reload(options)
-            const optionsIndex = methodName === 'goto' ? 1 : 0;
-            if (typeof args[optionsIndex] === 'object') {
-                args[optionsIndex].timeout = 0;
+            if (typeof args[1] === 'object') {
+                args[1].timeout = 0;
             } else {
-                args[optionsIndex] = {
+                args[1] = {
                     timeout: 0,
                 };
             }
