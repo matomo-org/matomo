@@ -62,6 +62,15 @@ class CampaignParserTest extends TestCase
         $this->assertSame('https://example.com/1', $parsed['campaigns'][0]['surveyUrl']);
     }
 
+    public function testParseKeepsACampaignWithAnUnknownFieldWithoutIt(): void
+    {
+        $parsed = $this->parser->parse((string) json_encode([
+            'campaigns' => [self::campaign(['futureField' => 'x'])],
+        ]));
+
+        $this->assertSame([self::campaign()], $parsed['campaigns']);
+    }
+
     public function testParseIgnoresUnknownResponseFields(): void
     {
         $parsed = $this->parser->parse((string) json_encode([
@@ -159,7 +168,6 @@ class CampaignParserTest extends TestCase
         yield 'surveyUrl javascript' => [array_merge($campaign, ['surveyUrl' => 'javascript:alert(1)//https://'])];
         yield 'surveyUrl without host' => [array_merge($campaign, ['surveyUrl' => 'https://'])];
         yield 'surveyUrl protocol relative' => [array_merge($campaign, ['surveyUrl' => '//example-survey-tool.com/s/abc'])];
-        yield 'an unknown field' => [array_merge($campaign, ['futureField' => 'x'])];
         yield 'not an object' => ['campaign'];
         yield 'a list' => [['a', 'b']];
     }

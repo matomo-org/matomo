@@ -115,7 +115,8 @@ final class MetricRule
      * for `year`), or `YYYY-MM-DD,YYYY-MM-DD` spanning at most MAX_PERIODS days. `today` and `lastN`
      * are not supported: they cover a period that has not ended, whose archive is never complete,
      * and so does `yesterday` for any period but `day`. An explicit date in a period that has not ended
-     * is accepted, and its rule does not match until the period has ended.
+     * is accepted: a single period's rule does not match until it has ended, and a range counts only
+     * its periods that have ended.
      */
     private static function isSupportedDate(string $date, string $period): bool
     {
