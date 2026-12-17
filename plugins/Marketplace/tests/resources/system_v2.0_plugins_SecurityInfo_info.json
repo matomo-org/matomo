@@ -43,6 +43,9 @@
     },
     "specialOffer": "",
     "category": "security",
+    "categories": [
+        "security"
+    ],
     "versions": [
         {
             "name": "5.0.4",

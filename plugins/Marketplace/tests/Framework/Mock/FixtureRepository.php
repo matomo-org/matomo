@@ -45,6 +45,7 @@ class FixtureRepository
         'release_channel',
         'num_users',
         'num_websites',
+        'uid',
     ];
 
     /** Major Matomo version the test environment normally runs against; piwik=5.x is treated as noise so we don't need per-minor fixtures. */

@@ -78,6 +78,16 @@ class FixtureRepositoryTest extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testBuildCanonicalKeyDropsUidAsNoise(): void
+    {
+        $url = 'https://plugins.matomo.org/api/2.0/plugins?keywords=login&piwik=5.1.0&uid=5f9671cdfe904f1c5f9671cdfe904f1c';
+
+        $this->assertSame(
+            '/api/2.0/plugins?keywords=login',
+            $this->repository->buildCanonicalKey($url, null)
+        );
+    }
+
     public function testBuildCanonicalKeyDropsNumUsersAsNoise(): void
     {
         $url = 'https://plugins.matomo.org/api/2.0/plugins?purchase_type=paid&num_users=201&piwik=5.1.0';
