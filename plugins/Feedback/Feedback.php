@@ -15,6 +15,8 @@ use Piwik\Piwik;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Plugins\Feedback\Survey\MetricEvaluator;
+use Piwik\Plugins\Feedback\Survey\SurveyBanner;
+use Piwik\Request;
 use Piwik\Plugins\Feedback\FeedbackReminder;
 
 class Feedback extends \Piwik\Plugin
@@ -32,6 +34,7 @@ class Feedback extends \Piwik\Plugin
             'Translate.getClientSideTranslationKeys' => 'getClientSideTranslationKeys',
             'Controller.CoreHome.index.end'          => 'renderViewsAndAddToPage',
             'Feedback.surveyCampaignsRefreshed'      => 'evaluateSurveyCampaignMetrics',
+            'Feedback.isSurveyBannerActive'          => 'markSurveyBannerActive',
         );
     }
 
@@ -40,12 +43,23 @@ class Feedback extends \Piwik\Plugin
         StaticContainer::get(MetricEvaluator::class)->evaluate();
     }
 
+    /**
+     * @param bool $isActive
+     */
+    public function markSurveyBannerActive(&$isActive): void
+    {
+        if (StaticContainer::get(SurveyBanner::class)->isActive($this->getIdSiteFromRequest())) {
+            $isActive = true;
+        }
+    }
+
     public function getStylesheetFiles(&$stylesheets)
     {
         $stylesheets[] = "plugins/Feedback/stylesheets/feedback.less";
         $stylesheets[] = "plugins/Feedback/vue/src/RateFeature/RateFeature.less";
         $stylesheets[] = "plugins/Feedback/vue/src/ReviewLinks/ReviewLinks.less";
         $stylesheets[] = "plugins/Feedback/vue/src/FeedbackQuestion/FeedbackQuestion.less";
+        $stylesheets[] = "plugins/Feedback/vue/src/SurveyBanner/SurveyBanner.less";
     }
 
     public function getJsFiles(&$jsFiles)
@@ -100,18 +114,44 @@ class Feedback extends \Piwik\Plugin
         $translationKeys[] = 'Feedback_ThankYourForFeedback';
         $translationKeys[] = 'Feedback_ThankYou';
         $translationKeys[] = 'Feedback_MessageBodyValidationError';
+        $translationKeys[] = 'Feedback_DismissSurveyInvitation';
     }
 
     public function renderViewsAndAddToPage(&$pageHtml)
     {
-        //only show on superuser
-        if (!Piwik::hasUserSuperUserAccess()) {
+        $banners = $this->renderSurveyBanner();
+
+        // the feedback question is only asked of superusers
+        if (Piwik::hasUserSuperUserAccess()) {
+            $banners .= $this->renderFeedbackQuestion();
+        }
+
+        if ('' === $banners) {
             return $pageHtml;
         }
-        $feedbackQuestionBanner = $this->renderFeedbackQuestion();
 
         $matches = preg_split('/(<body.*?>)/i', $pageHtml, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
-        $pageHtml = $matches[0] . $matches[1] . $feedbackQuestionBanner . $matches[2];
+        $pageHtml = $matches[0] . $matches[1] . $banners . $matches[2];
+    }
+
+    public function renderSurveyBanner(): string
+    {
+        if ($this->isDisabledInTestMode()) {
+            return '';
+        }
+
+        $surveyBanner = StaticContainer::get(SurveyBanner::class);
+        $campaign = $surveyBanner->getCampaignToShow($this->getIdSiteFromRequest());
+        if (null === $campaign) {
+            return '';
+        }
+
+        $surveyBanner->recordShown($campaign);
+
+        $view = new View('@Feedback/surveyBanner');
+        $view->surveyBanner = $surveyBanner->getBannerViewData($campaign);
+
+        return $view->render();
     }
 
 
@@ -142,6 +182,10 @@ class Feedback extends \Piwik\Plugin
             return false;
         }
 
+        if ($this->isSurveyBannerActive()) {
+            return false;
+        }
+
         $feedbackReminder = new FeedbackReminder();
         $nextReminderDate = $feedbackReminder->getUserOption();
         $now = Date::now()->getTimestamp();
@@ -167,6 +211,44 @@ class Feedback extends \Piwik\Plugin
             return false;
         }
         return true;
+    }
+
+    private function isSurveyBannerActive(): bool
+    {
+        $isSurveyBannerActive = false;
+
+        /**
+         * Asks whether a survey invitation is eligible for the current user, or was dismissed by
+         * them in the last 14 days. True does not mean the invitation is on the current page:
+         * Feedback renders it only on the main reporting page. A plugin that asks for the user's attention with
+         * its own banner or popup, such as an NPS survey, posts this event with `false` and stays
+         * hidden while the value comes back true. Feedback does so before its feedback question.
+         *
+         * A plugin that shows its own survey invitation can listen and set the value to true
+         * while it is shown. No listener sets it back to false.
+         *
+         * **Example**
+         *
+         *     $isActive = false;
+         *     Piwik::postEvent('Feedback.isSurveyBannerActive', [&$isActive]);
+         *     if (!$isActive) {
+         *         // show the banner
+         *     }
+         *
+         * @param bool &$isSurveyBannerActive Set to true while a survey invitation is active;
+         *                                    otherwise left unchanged.
+         */
+        Piwik::postEvent('Feedback.isSurveyBannerActive', [&$isSurveyBannerActive]);
+
+        return $isSurveyBannerActive;
+    }
+
+    private function getIdSiteFromRequest(): ?int
+    {
+        // a malformed idSite falls back to no site too, where only campaigns without userTypes match
+        $idSite = Request::fromRequest()->getIntegerParameter('idSite', 0);
+
+        return $idSite > 0 ? $idSite : null;
     }
 
     // needs to be protected not private for testing purpose

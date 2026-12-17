@@ -1,0 +1,29 @@
+// layout comes from FeedbackQuestion.less's .bannerHeader
+.surveyBanner {
+  // .bannerHeader hides the feedback question on small screens, but not an invitation
+  &.bannerHeader {
+    @media screen and (max-width: 810px) {
+      display: block;
+      padding: 8px 0;
+    }
+  }
+
+  .surveyBanner__text {
+    overflow-wrap: anywhere;
+  }
+
+  .surveyBanner__dismiss {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .surveyBanner__cta:focus-visible,
+  .surveyBanner__dismiss:focus-visible {
+    outline: 2px solid @theme-color-focus-ring;
+    outline-offset: 2px;
+  }
+}
