@@ -43,6 +43,12 @@ import { defineComponent } from 'vue';
 import WidgetLoader from '../WidgetLoader/WidgetLoader.vue';
 import { Widget } from '../Widget/types';
 import { sortOrderables } from '../Orderable';
+import MatomoUrl from '../MatomoUrl/MatomoUrl';
+
+// Remembers the selected dimension per page while the user stays in the reporting UI, so the
+// container shows the same dimension again when it is re-created (e.g. after a date or segment
+// change).
+const selectedWidgetIds = new Map<string, string>();
 
 export interface WidgetByDimensionContainerState {
   selectedWidget: Widget|null;
@@ -67,9 +73,22 @@ export default defineComponent({
     };
   },
   created() {
-    [this.selectedWidget] = this.widgetsSorted;
+    const storedId = selectedWidgetIds.get(this.selectionKey);
+    const storedWidget = storedId
+      ? this.widgetsSorted.find((widget) => widget.uniqueId === storedId)
+      : undefined;
+
+    this.selectedWidget = storedWidget || this.widgetsSorted[0] || null;
   },
   computed: {
+    selectionKey(): string {
+      const { category, subcategory } = MatomoUrl.hashParsed.value;
+      return JSON.stringify([
+        category,
+        subcategory,
+        this.widgetsSorted.map((widget) => widget.uniqueId),
+      ]);
+    },
     widgetsSorted(): Widget[] {
       return sortOrderables(this.widgets as Widget[]);
     },
@@ -96,6 +115,10 @@ export default defineComponent({
     selectWidget(widget: Widget) {
       // we copy to force rerender if selecting same widget
       this.selectedWidget = { ...widget };
+
+      if (widget.uniqueId) {
+        selectedWidgetIds.set(this.selectionKey, widget.uniqueId);
+      }
     },
   },
 });
