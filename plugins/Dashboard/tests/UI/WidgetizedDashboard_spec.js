@@ -32,6 +32,7 @@ describe("WidgetizedDashboard", function () {
 
     var clickDashboardMenuItem = async function (item) {
         await page.waitForSelector('.dashboard-manager .title', { visible: true });
+        await page.waitForFunction(() => $('.modal-overlay').length === 0);
         await page.click('.dashboard-manager .title');
         await page.waitForSelector('button[data-action="' + item + '"]', { visible: true });
         await page.click('button[data-action="' + item + '"]');
