@@ -20,6 +20,7 @@ describe("TrackingCodeGenerator", function () {
 
   it('should load the Tracking Code admin page correctly', async function () {
     await page.goto("?" + generalParams + "&module=CoreAdminHome&action=trackingCodeGenerator");
+    await page.waitForFunction(() => $('#image-tracking-text pre').text().trim() !== '');
 
     // replace container id in tagmanager code, as it changes when updating omnifixture
     await page.evaluate(function () {
