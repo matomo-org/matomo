@@ -43,8 +43,8 @@ exports.chai = 'chai-1.9.0';
 if (process.env.TESTOMATIO && process.env.SHOULD_SEND_TO_TESTOMATIO === 'true') {
   exports.reporter = 'mocha-multi-reporters';
   exports.reporterOptions = {
-    reporterEnabled: 'spec, @testomatio/reporter/lib/adapter/mocha.js',
-    testomatioReporterLibAdapterMochaJsReporterOptions: {
+    reporterEnabled: 'spec, @testomatio/reporter/mocha',
+    testomatioReporterMochaReporterOptions: {
       apiKey: process.env.TESTOMATIO
     }
   };
