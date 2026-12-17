@@ -246,6 +246,37 @@ class CliMultiTest extends SystemTestCase
         $this->assertDebugLogContainsRequestDetails($urls, 'asyncCliSymfony');
     }
 
+    public function testShouldStopSymfonyProcessStartedWhileSigtermIsHandled(): void
+    {
+        if (!extension_loaded('pcntl')) {
+            $this->markTestSkipped('signal test cannot run without ext-pcntl');
+        }
+
+        $logger = new class extends TestLogger {
+            /** @var callable */
+            public $onRunningCommand;
+
+            public function log($level, $message, array $context = []): void
+            {
+                parent::log($level, $message, $context);
+
+                if (str_starts_with((string) $message, 'Running command: ')) {
+                    ($this->onRunningCommand)();
+                }
+            }
+        };
+
+        $cliMulti = new CliMulti($logger);
+        $cliMulti->supportsAsyncSymfony = true;
+        $logger->onRunningCommand = static function () use ($cliMulti): void {
+            $cliMulti->handleSignal(\SIGTERM);
+        };
+
+        $cliMulti->request($this->buildUrls('getAnswerToLife'));
+
+        self::assertTrue($logger->hasDebugThatContains('Aborting command'));
+    }
+
     public function testCleanupNotRemovedFilesShouldOnlyRemoveFilesIfTheyAreOlderThanOneWeek()
     {
         $timeOneWeekAgo = strtotime('-1 week');

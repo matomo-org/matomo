@@ -503,7 +503,7 @@ class Model
 
         $where = $whereIdSites . "AND " . $where;
         if ($this->shouldQuerySleepInTests()) {
-            $where = ' SLEEP(1)';
+            $where = ' SLEEP(5)';
         }
 
         $segment = new Segment($segment, $idSite, $startDate, $endDate = null);
@@ -588,7 +588,7 @@ class Model
         $groupBy = "log_visit.idvisitor";
 
         if ($this->shouldQuerySleepInTests()) {
-            $where = ' SLEEP(1)';
+            $where = ' SLEEP(5)';
             $visitLastActionTimeCondition = 'SLEEP(1)';
         }
 
