@@ -135,9 +135,27 @@ class ArchiveSelector
             ) {
                 $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
             } else {
-                $existingRecords = self::getModel()->getRecordsContainedInArchives($dateStart, $result['partial'], $requestedReport);
+                if ($params->getPeriod()->getLabel() === 'range') {
+                    $records = self::getModel()->getArchiveRecords($dateStart, $result['partial'], $params->getArchiveOnlyReportAsArray());
+                    $archiveTimestamps = array_column(array_reverse($results), 'ts_archived', 'idarchive');
+                    $latestTimestamps = [];
+                    foreach ($records as $record) {
+                        $name = $record['name'];
+                        $timestamp = $archiveTimestamps[$record['idarchive']];
+                        $latestTimestamps[$name] = max($latestTimestamps[$name] ?? $timestamp, $timestamp);
+                    }
+
+                    $existingRecords = array_keys($latestTimestamps);
+                    if ($latestTimestamps) {
+                        // The oldest of the latest copies determines whether the requested reports are fresh.
+                        $tsArchived = min($latestTimestamps);
+                    }
+                } else {
+                    $existingRecords = self::getModel()->getRecordsContainedInArchives($dateStart, $result['partial'], $requestedReport);
+                }
+
                 if (!empty($existingRecords)) {
-                    $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
+                    $result['idarchive'] = $result['partial'];
                 }
             }
         }

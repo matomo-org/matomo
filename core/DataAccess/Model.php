@@ -1334,6 +1334,38 @@ class Model
         return $timedOutJobs;
     }
 
+    /**
+     * @param int[] $archiveIds
+     * @param string[] $recordNames
+     * @return list<array{idarchive: int|string, name: string}>
+     */
+    public function getArchiveRecords(Date $archiveStartDate, array $archiveIds, array $recordNames): array
+    {
+        if (!$archiveIds || !$recordNames) {
+            return [];
+        }
+
+        $ids = implode(',', array_map('intval', $archiveIds));
+        $placeholders = Common::getSqlStringFieldsArray($recordNames);
+        $tables = [
+            ArchiveTableCreator::getNumericTable($archiveStartDate, false),
+            ArchiveTableCreator::getBlobTable($archiveStartDate, false),
+        ];
+
+        $queries = [];
+        $bind = [];
+        foreach ($tables as $table) {
+            if ($table === null) {
+                continue;
+            }
+
+            $queries[] = "SELECT idarchive, name FROM `$table` WHERE idarchive IN ($ids) AND name IN ($placeholders)";
+            $bind = array_merge($bind, $recordNames);
+        }
+
+        return $queries ? Db::fetchAll(implode(' UNION ALL ', $queries), $bind) : [];
+    }
+
     public function getRecordsContainedInArchives(Date $archiveStartDate, array $idArchives, $requestedRecords): array
     {
         $idArchives = array_map('intval', $idArchives);
