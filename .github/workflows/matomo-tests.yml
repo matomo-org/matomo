@@ -89,7 +89,7 @@ jobs:
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'UnitTests'
@@ -121,7 +121,7 @@ jobs:
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: ${{ matrix.type }}
@@ -161,7 +161,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsCore'
@@ -204,7 +204,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsPlugins'
@@ -247,7 +247,7 @@ jobs:
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'SystemTestsPlugins'
@@ -324,7 +324,7 @@ jobs:
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'JS'
@@ -342,7 +342,7 @@ jobs:
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'Client'
@@ -409,7 +409,7 @@ jobs:
             git -C "plugins/$PLUGIN" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
           fi
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: '--plugin=${{ matrix.plugin }}'
@@ -445,7 +445,7 @@ jobs:
           git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
           git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@id-440-server-timeout-diagnostics
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: >-
