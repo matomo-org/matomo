@@ -40,7 +40,7 @@ class CampaignStore
 
     /**
      * The enabled campaigns, as associative arrays with the Marketplace's field names. Campaigns
-     * past their endDate (UTC), and campaigns with a field this version does not know, are left out.
+     * past their endDate (UTC) are left out, and so are fields this version does not know.
      *
      * Of the known fields, only `enabled` (true), `id` (non-empty string), `endDate` (YYYY-MM-DD),
      * `percentage` (0 to 100) and `surveyUrl` (https:// with a host) are checked. The others, such as
