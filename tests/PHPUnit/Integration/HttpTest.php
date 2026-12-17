@@ -48,18 +48,21 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     {
         parent::setUpBeforeClass();
 
-        self::$certificate = new CertificateFiles();
+        self::$certificate = new CertificateFiles('', 'IP:127.0.0.1');
         self::$selfSignedServer = proc_open(
             [PHP_BINARY, PIWIK_INCLUDE_PATH . '/tests/resources/selfSignedTlsServer.php', self::$certificate->writeCombinedFile()],
             [['pipe', 'r'], ['pipe', 'w']],
             self::$selfSignedServerPipes
         );
-        self::$selfSignedUrl = 'https://127.0.0.1:' . (int) fgets(self::$selfSignedServerPipes[1]) . '/';
+        $port = (int) fgets(self::$selfSignedServerPipes[1]);
+        self::assertGreaterThan(0, $port, 'Self-signed TLS server did not start');
+        self::$selfSignedUrl = 'https://127.0.0.1:' . $port . '/';
     }
 
     public static function tearDownAfterClass(): void
     {
-        proc_terminate(self::$selfSignedServer);
+        array_map('fclose', self::$selfSignedServerPipes);
+        proc_close(self::$selfSignedServer);
         self::$certificate->delete();
 
         parent::tearDownAfterClass();
@@ -386,7 +389,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     public function testFopenHttpsFailsWithInvalidCertificate()
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessageMatches('/failed to open stream/i');
+        $this->expectExceptionMessageMatches('/failed to open stream: operation failed/i');
 
         Http::sendHttpRequestBy('fopen', self::$selfSignedUrl, 10);
     }
