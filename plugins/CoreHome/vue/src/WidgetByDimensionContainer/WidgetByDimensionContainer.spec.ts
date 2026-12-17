@@ -5,10 +5,10 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import WidgetByDimensionContainer from './WidgetByDimensionContainer.vue';
 import MatomoUrl from '../MatomoUrl/MatomoUrl';
-import Matomo from '../Matomo/Matomo';
 
 function makeWidget(uniqueId: string, name: string, order: number) {
   return {
@@ -89,9 +89,9 @@ describe('CoreHome/WidgetByDimensionContainer', () => {
     await first.findAll('.reportDimension')[1].trigger('click');
     first.unmount();
 
-    // the other page has no dimension container, only the page change event
+    // the other page has no dimension container
     setHash('General_Visitors', 'General_Overview');
-    Matomo.postEvent('matomoPageChange', {});
+    await nextTick();
 
     setHash('Goals_Goals', 'leaveAndReturn');
     const second = mountContainer();

@@ -39,12 +39,11 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, watch } from 'vue';
 import WidgetLoader from '../WidgetLoader/WidgetLoader.vue';
 import { Widget } from '../Widget/types';
 import { sortOrderables } from '../Orderable';
 import MatomoUrl from '../MatomoUrl/MatomoUrl';
-import Matomo from '../Matomo/Matomo';
 
 // Remembers the selected dimension while the user stays on the same reporting page, so the
 // container shows the same dimension again when it is re-created (e.g. after a date or segment
@@ -64,8 +63,8 @@ function getSelectedWidgetIds(): Map<string, string>|null {
   return category && subcategory ? selectedWidgetIds : null;
 }
 
-// the page may have no dimension container, so check for a page change whenever a page is rendered
-Matomo.on('matomoPageChange', () => {
+// the page the user goes to may have no dimension container, so check on every URL change
+watch(() => MatomoUrl.hashParsed.value, () => {
   getSelectedWidgetIds();
 });
 
