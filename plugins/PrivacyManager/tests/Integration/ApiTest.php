@@ -25,6 +25,7 @@ use Piwik\Plugins\PrivacyManager\Settings\IpAddressMaskLength;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
+use Piwik\Tracker\Config\ThirdPartyCookies;
 
 /**
  * @group PrivacyManager
@@ -193,19 +194,18 @@ class ApiTest extends IntegrationTestCase
         }
     }
 
-    public function testGetCompliancePolicySettingsThrowsWhenFeatureIsNotEnabled(): void
+    public function testGetCompliancePolicySettingsWorksWhenFeatureIsDisabledInTheConfig(): void
     {
+        // the feature is forced on, so a config value disabling it is ignored
         $this->disableGranularComplianceFeature();
 
-        $this->expectExceptionMessage('Granular compliance configuration is not enabled');
+        $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
 
-        $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
+        $this->assertSame('cnil_v1', $payload['policy']);
     }
 
     public function testGetCompliancePolicySettingsThrowsForInvalidPolicy(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectExceptionMessage('Invalid compliance policy');
 
         $this->api->getCompliancePolicySettings($this->siteId, 'egg');
@@ -213,8 +213,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testGetCompliancePolicySettingsThrowsWithoutSuperUserAccess(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $fakeAccess = StaticContainer::getContainer()->get(Access::class);
         $fakeAccess->setSuperUserAccess(false);
 
@@ -225,8 +223,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testGetCompliancePolicySettingsReturnsAllSettingsWithDefaultState(): void
     {
-        $this->enableGranularComplianceFeature();
-
         // IP anonymisation is enabled by default, disable it to get a deterministic non-compliant setting
         $this->api->setAnonymizeIpSettings(false, 2, true);
 
@@ -274,8 +270,6 @@ class ApiTest extends IntegrationTestCase
         $this->api->setAnonymizeIpSettings(false, 2, true);
         $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
 
-        $this->enableGranularComplianceFeature();
-
         $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
         $this->assertTrue($payload['policyEnforced']);
 
@@ -294,8 +288,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testGetCompliancePolicySettingsStatusIsCompliantWhenUnderlyingSettingSatisfiesRequirement(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->api->setAnonymizeIpSettings(true, 2, true);
 
         $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
@@ -308,8 +300,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testGetCompliancePolicySettingsExternalStatusReflectsRawConfigDespiteEnforcement(): void
     {
-        $this->enableGranularComplianceFeature();
-
         // raw non-compliant config for an externally managed setting + enforced policy
         Config::getInstance()->Tracker = array_merge(
             Config::getInstance()->Tracker ?: [],
@@ -324,19 +314,67 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame('non_compliant', $thirdPartyCookies['status']);
     }
 
-    public function testSetCompliancePolicySettingsThrowsWhenFeatureIsNotEnabled(): void
+    public function testGetCompliancePolicySettingsReportsWhereThePolicyIsOnAsAWhole(): void
     {
-        $this->disableGranularComplianceFeature();
+        $otherSiteId = Fixture::createWebsite('2014-01-01 01:02:03');
 
-        $this->expectExceptionMessage('Granular compliance configuration is not enabled');
+        $this->assertNull($this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')['wholePolicyActive']);
+        $this->assertNull($this->api->getCompliancePolicySettings('all', 'cnil_v1')['wholePolicyActive']);
 
-        $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['PrivacyManager.IPAnonymisation' => 1]);
+        // turned on for one website with the checkbox of the earlier compliance overview
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+
+        $this->assertSame('site', $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')['wholePolicyActive']);
+        $this->assertNull($this->api->getCompliancePolicySettings($otherSiteId, 'cnil_v1')['wholePolicyActive']);
+        $this->assertNull($this->api->getCompliancePolicySettings('all', 'cnil_v1')['wholePolicyActive']);
+
+        // turned on for all websites
+        $this->api->setComplianceStatus('all', 'cnil_v1', true);
+
+        $this->assertSame('all', $this->api->getCompliancePolicySettings($otherSiteId, 'cnil_v1')['wholePolicyActive']);
+        $this->assertSame('all', $this->api->getCompliancePolicySettings('all', 'cnil_v1')['wholePolicyActive']);
+    }
+
+    public function testGetCompliancePolicySettingsReportsNoWholePolicyWhenTheConfigSetsIt(): void
+    {
+        // the dashboard is read only then, and shows it through configControlled
+        Config::getInstance()->CnilPolicy = ['cnil_v1_policy_enabled' => 1];
+
+        $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
+
+        $this->assertTrue($payload['configControlled']);
+        $this->assertNull($payload['wholePolicyActive']);
+    }
+
+    public function testThirdPartyCookiesStayForcedOffUntilTheWholePolicyIsTurnedOff(): void
+    {
+        Config::getInstance()->Tracker = array_merge(
+            Config::getInstance()->Tracker ?: [],
+            ['use_third_party_id_cookie' => 1]
+        );
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+        $this->assertFalse(ThirdPartyCookies::getInstance($this->siteId)->getValue());
+
+        // turning every toggle off does not reach the settings managed outside the dashboard
+        $toggles = [];
+        foreach ($this->getSettingsById($this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')) as $id => $setting) {
+            if ($setting['toggleable']) {
+                $toggles[$id] = 0;
+            }
+        }
+        $payload = $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', $toggles);
+
+        $this->assertSame('site', $payload['wholePolicyActive']);
+        $this->assertFalse(ThirdPartyCookies::getInstance($this->siteId)->getValue());
+
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false);
+
+        $this->assertNull($this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')['wholePolicyActive']);
+        $this->assertTrue(ThirdPartyCookies::getInstance($this->siteId)->getValue());
     }
 
     public function testSetCompliancePolicySettingsThrowsForUnknownSettingId(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectExceptionMessage('The setting "PrivacyManager.Egg" is unknown or cannot be toggled');
 
         $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['PrivacyManager.Egg' => 1]);
@@ -344,8 +382,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsThrowsForExternallyManagedSetting(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectExceptionMessage('The setting "Core.ThirdPartyCookies" is unknown or cannot be toggled');
 
         $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['Core.ThirdPartyCookies' => 1]);
@@ -353,7 +389,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsThrowsWhenPolicyIsConfigControlled(): void
     {
-        $this->enableGranularComplianceFeature();
         Config::getInstance()->CnilPolicy = ['cnil_v1_policy_enabled' => 1];
 
         $this->expectExceptionMessage('The compliance policy is controlled by the config file and cannot be changed');
@@ -363,8 +398,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsRequiresPasswordWhenUsingSessionToken(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('UsersManager_ConfirmWithReAuthentication');
 
@@ -383,8 +416,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsEnforcesAndReleasesIndividualSettings(): void
     {
-        $this->enableGranularComplianceFeature();
-
         // make the underlying setting non-compliant so enforcement is observable
         $this->api->setAnonymizeIpSettings(false, 2, true);
 
@@ -419,8 +450,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testEnforceCompliancePolicySettingsEnforcesAllToggleableSettings(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $payload = $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
 
         $this->assertTrue($payload['policyEnforced']);
@@ -438,8 +467,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsCanDisableSingleSettingAfterPolicyWasEnforced(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
 
         $payload = $this->api->setCompliancePolicySettings(
@@ -460,8 +487,6 @@ class ApiTest extends IntegrationTestCase
         // enforce via the deprecated whole-policy API first
         $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
 
-        $this->enableGranularComplianceFeature();
-
         $payload = $this->api->setCompliancePolicySettings(
             $this->siteId,
             'cnil_v1',
@@ -475,8 +500,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsThrowsForUnknownSite(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectException(\Piwik\Exception\UnexpectedWebsiteFoundException::class);
 
         $this->api->setCompliancePolicySettings(99999, 'cnil_v1', ['PrivacyManager.IPAnonymisation' => 1]);
@@ -484,8 +507,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsThrowsForGarbageEnforcementValue(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->expectExceptionMessage('Invalid enforcement value for the setting "PrivacyManager.IPAnonymisation"');
 
         $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['PrivacyManager.IPAnonymisation' => 'banana']);
@@ -493,8 +514,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsAnnouncesOnlyTheSettingsItChanged(): void
     {
-        $this->enableGranularComplianceFeature();
-
         // make the underlying setting non-compliant so enforcement is observable
         $this->api->setAnonymizeIpSettings(false, 2, true);
 
@@ -530,8 +549,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testEnforceCompliancePolicySettingsAnnouncesASingleUpdateCoveringEverySetting(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $updates = $this->captureCompliancePolicySettingsUpdated();
 
         $payload = $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
@@ -553,8 +570,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsAnnouncesTheInstanceWideScopeAsNullIdSite(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $updates = $this->captureCompliancePolicySettingsUpdated();
 
         $this->api->setCompliancePolicySettings(
@@ -569,8 +584,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsAnnouncesNothingWhenTheRequestRepeatsTheCurrentState(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $this->api->setCompliancePolicySettings(
             $this->siteId,
             'cnil_v1',
@@ -590,8 +603,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsWritesNothingWhenOneSettingCannotBeChanged(): void
     {
-        $this->enableGranularComplianceFeature();
-
         // pin one setting's instance wide enforcement state in the config, so it cannot be written
         Config::getInstance()->PrivacyManager = [
             'DataRoundingEnabled' . PolicyEnforcementState::SETTING_NAME_SUFFIX => 1,
@@ -623,8 +634,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsSucceedsWhenAListenerFails(): void
     {
-        $this->enableGranularComplianceFeature();
-
         Piwik::addAction('PrivacyManager.compliancePolicySettingsUpdated', static function (): void {
             throw new Exception('the audit trail is having a bad day');
         });
@@ -644,8 +653,6 @@ class ApiTest extends IntegrationTestCase
 
     public function testSetCompliancePolicySettingsAnnouncesNothingWhenTheRequestFails(): void
     {
-        $this->enableGranularComplianceFeature();
-
         $updates = $this->captureCompliancePolicySettingsUpdated();
 
         try {
@@ -672,8 +679,6 @@ class ApiTest extends IntegrationTestCase
      */
     public function testGetCompliancePolicySettingsDescribesIpAnonymisationByTheSitesConsentAwareness(bool $optedIn, string $keySuffix): void
     {
-        $this->enableGranularComplianceFeature();
-
         if ($optedIn) {
             $measurable = ConsentAwareAnalytics::getMeasurableSetting($this->siteId);
             $measurable->setValue(true);
@@ -726,11 +731,6 @@ class ApiTest extends IntegrationTestCase
         }
 
         return $changes;
-    }
-
-    private function enableGranularComplianceFeature(): void
-    {
-        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'enabled'];
     }
 
     private function disableGranularComplianceFeature(): void

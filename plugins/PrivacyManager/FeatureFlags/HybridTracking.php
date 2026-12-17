@@ -12,11 +12,17 @@ declare(strict_types=1);
 namespace Piwik\Plugins\PrivacyManager\FeatureFlags;
 
 use Piwik\Plugins\FeatureFlags\FeatureFlagInterface;
+use Piwik\Plugins\FeatureFlags\ForcedFeatureFlagStateInterface;
 
-class HybridTracking implements FeatureFlagInterface
+class HybridTracking implements FeatureFlagInterface, ForcedFeatureFlagStateInterface
 {
     public function getName(): string
     {
         return 'HybridTracking';
+    }
+
+    public function getForcedFeatureFlagState(): bool
+    {
+        return true;
     }
 }

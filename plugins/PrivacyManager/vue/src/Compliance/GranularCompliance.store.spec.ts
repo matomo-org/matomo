@@ -10,6 +10,7 @@ vi.mock('CoreHome', () => ({
     fetch: vi.fn(),
     post: vi.fn(),
   },
+  translate: (key: string) => key,
 }));
 
 import { AjaxHelper } from 'CoreHome';
@@ -43,15 +44,24 @@ function payload(settings: PolicySetting[], overrides: Partial<PolicySettingsPay
     description: 'desc',
     configControlled: false,
     policyEnforced: false,
+    wholePolicyActive: null,
     settings,
     ...overrides,
   };
 }
 
-async function createLoadedStore(settings: PolicySetting[], overrides: Partial<PolicySettingsPayload> = {}) {
+function flushPromises() {
+  return new Promise((resolve) => { setTimeout(resolve, 0); });
+}
+
+async function createLoadedStore(
+  settings: PolicySetting[],
+  overrides: Partial<PolicySettingsPayload> = {},
+  idSite = '1',
+) {
   fetchMock.mockResolvedValueOnce(payload(settings, overrides));
   const store = createGranularComplianceStore('cnil_v1');
-  store.setIdSite('1');
+  store.setIdSite(idSite);
   await new Promise(process.nextTick);
   return store;
 }
@@ -250,5 +260,150 @@ describe('PrivacyManager/GranularCompliance.store', () => {
 
     expect(store.state.fetchError).toBe('offline');
     expect(store.state.loading).toBe(false);
+  });
+  it('offers to turn off a policy on as a whole for the website it was turned on for', async () => {
+    const store = await createLoadedStore([setting()], { wholePolicyActive: 'site' });
+
+    expect(store.state.wholePolicyActive).toBe('site');
+    expect(store.canTurnOffWholePolicy.value).toBe(true);
+  });
+
+  it('offers to turn off a policy on for all websites only while configuring all websites', async () => {
+    const fromWebsite = await createLoadedStore([setting()], { wholePolicyActive: 'all' });
+    expect(fromWebsite.canTurnOffWholePolicy.value).toBe(false);
+
+    // turning it off for one website would turn it off for all of them
+    fromWebsite.turnOffWholePolicy('pw');
+    expect(postMock).not.toHaveBeenCalled();
+
+    const fromAllWebsites = await createLoadedStore([setting()], { wholePolicyActive: 'all' }, 'all');
+    expect(fromAllWebsites.canTurnOffWholePolicy.value).toBe(true);
+  });
+
+  it('turns the whole policy off for the website and fetches the settings again', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+    postMock.mockResolvedValueOnce(false);
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: false })]));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(postMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PrivacyManager.setComplianceStatus',
+        idSite: '1',
+        complianceType: 'cnil_v1',
+        enforce: 0,
+      }),
+      { passwordConfirmation: 'pw' },
+      expect.anything(),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(store.state.wholePolicyActive).toBeNull();
+    expect(store.state.saveSuccess).toBe(true);
+  });
+
+  it('does not turn the policy off for a website once it is on for all websites', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    // turned on for all websites after the page was loaded, e.g. through the HTTP API
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'all' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.wholePolicyActive).toBe('all');
+    expect(store.canTurnOffWholePolicy.value).toBe(false);
+    expect(store.state.saving).toBe(false);
+    expect(store.state.saveSuccess).toBe(false);
+    expect(store.state.saveError).toBe('PrivacyManager_ComplianceWholePolicyChanged');
+  });
+
+  it('does not turn the policy off once another website is selected', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    let answerRefetch: (value: PolicySettingsPayload) => void = () => undefined;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => { answerRefetch = resolve; }));
+    fetchMock.mockResolvedValueOnce(payload([setting()], {}));
+
+    store.turnOffWholePolicy('pw');
+    store.setIdSite('2');
+    answerRefetch(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.idSite).toBe('2');
+    expect(store.state.wholePolicyActive).toBeNull();
+    expect(store.state.saveError).toBeNull();
+  });
+
+  it('does not turn the policy off when its state cannot be fetched again', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.state.saveError).toBe('offline');
+    expect(store.state.saving).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not turn the policy off while the config file sets it', async () => {
+    const store = await createLoadedStore(
+      [setting({ enforced: true })],
+      { configControlled: true, wholePolicyActive: 'site' },
+    );
+
+    store.turnOffWholePolicy('pw');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(postMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps unsaved toggles once the policy is turned off', async () => {
+    const other = 'PrivacyManager.ReportRetention';
+    const settings = [setting({ enforced: true }), setting({ id: other, enforced: false })];
+    const store = await createLoadedStore(settings, { wholePolicyActive: 'site' });
+    store.toggleSetting(other);
+    fetchMock.mockResolvedValueOnce(payload(settings, { wholePolicyActive: 'site' }));
+    postMock.mockResolvedValueOnce(false);
+    fetchMock.mockResolvedValueOnce(payload([
+      setting({ enforced: false }),
+      setting({ id: other, enforced: false }),
+    ]));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(store.state.saveSuccess).toBe(true);
+    expect(store.state.localEnforced[other]).toBe(true);
+    expect(store.dirtySettingIds.value).toEqual([other]);
+  });
+
+  it('records the error and fetches the settings again when turning the policy off fails', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+    postMock.mockRejectedValueOnce(new Error('nope'));
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'site' }));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+
+    expect(store.state.saveError).toBe('nope');
+    expect(store.state.saveSuccess).toBe(false);
+    expect(store.state.saving).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(store.state.wholePolicyActive).toBe('site');
+  });
+
+  it('does not turn anything off when no policy is on as a whole', async () => {
+    const store = await createLoadedStore([setting()]);
+
+    store.turnOffWholePolicy('pw');
+
+    expect(postMock).not.toHaveBeenCalled();
   });
 });

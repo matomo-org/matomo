@@ -35,6 +35,21 @@
           {{ translate('General_ExceptionContactSupportGeneric', ['','']) }}
       </div>
       <template v-else>
+        <div
+          class="notification system notification-warning granularComplianceWholePolicy"
+          v-if="state.wholePolicyActive && canSave"
+        >
+          <p>{{ wholePolicyNotice }}</p>
+          <button
+            type="button"
+            class="btn granularComplianceWholePolicyTurnOff"
+            v-if="canTurnOffWholePolicy"
+            :disabled="state.saving || state.loading"
+            @click="showWholePolicyPasswordConfirmation = true"
+          >
+            {{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}
+          </button>
+        </div>
         <div class="granularComplianceEnforceAll" v-if="canSave">
           <div class="granularComplianceEnforceAllText">
             <h3>{{ translate('PrivacyManager_ComplianceEnforceAllTitle') }}</h3>
@@ -88,6 +103,21 @@
         </template>
       </template>
     </template>
+    <!-- outside the notice, whose link styles would apply to its buttons, and outside the
+         loading block, so a reload does not unmount it while it is open -->
+    <PasswordConfirmation
+      v-if="canSave"
+      :model-value="showWholePolicyPasswordConfirmation"
+      :passwordFieldId="'passwordWholePolicy' + complianceType"
+      @confirmed="turnOffWholePolicyConfirmed"
+      @aborted="showWholePolicyPasswordConfirmation = false"
+    >
+      <h2>{{ translate('PrivacyManager_ComplianceWholePolicyTurnOff') }}</h2>
+      <p>{{ translate(
+        'PrivacyManager_ComplianceWholePolicyTurnOffConfirm',
+        translate('PrivacyManager_ComplianceEnforceAllSettings'),
+      ) }}</p>
+    </PasswordConfirmation>
   </ContentBlock>
 </template>
 
@@ -99,7 +129,7 @@ import {
   ref,
   watch,
 } from 'vue';
-import { ActivityIndicator, ContentBlock } from 'CoreHome';
+import { ActivityIndicator, ContentBlock, translate } from 'CoreHome';
 import { PasswordConfirmation, SaveButton } from 'CorePluginsAdmin';
 import { createGranularComplianceStore } from './GranularCompliance.store';
 import GranularComplianceTable from './GranularComplianceTable.vue';
@@ -143,6 +173,10 @@ export default defineComponent({
     resetSave() {
       this.showPasswordConfirmation = false;
     },
+    turnOffWholePolicyConfirmed(password: string) {
+      this.turnOffWholePolicy(password);
+      this.showWholePolicyPasswordConfirmation = false;
+    },
   },
   setup(props) {
     const store = createGranularComplianceStore(props.complianceType);
@@ -167,6 +201,15 @@ export default defineComponent({
     );
     const hasUnsavedChanges = computed(() => store.dirtySettingIds.value.length > 0);
     const canSave = computed(() => !store.state.configControlled);
+    const wholePolicyNotice = computed(() => {
+      if (store.state.wholePolicyActive === 'site') {
+        return translate('PrivacyManager_ComplianceWholePolicyActiveWebsite', props.title);
+      }
+      if (store.canTurnOffWholePolicy.value) {
+        return translate('PrivacyManager_ComplianceWholePolicyActiveAllWebsites', props.title);
+      }
+      return translate('PrivacyManager_ComplianceWholePolicyActiveAllWebsitesFromWebsite', props.title);
+    });
     // raw data retention caps how long raw data may be kept. Whether that cap purges
     // anything is gated separately on delete_logs_enable. save() posts changed settings
     // only, so ask for the acknowledgement when this save turns enforcement on
@@ -196,12 +239,16 @@ export default defineComponent({
       toggleSetting: store.toggleSetting,
       enforceAll: store.enforceAll,
       save: store.save,
+      turnOffWholePolicy: store.turnOffWholePolicy,
+      canTurnOffWholePolicy: store.canTurnOffWholePolicy,
+      wholePolicyNotice,
       toggleableSettings,
       externalSettings,
       hasUnsavedChanges,
       canSave,
       rawDataRetentionBeingEnabled,
       showPasswordConfirmation: ref(false),
+      showWholePolicyPasswordConfirmation: ref(false),
     };
   },
 });

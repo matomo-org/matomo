@@ -13,7 +13,6 @@ namespace Piwik\Plugins\SitesManager\tests\Integration;
 
 use Piwik\API\Request;
 use Piwik\Common;
-use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
 use Piwik\Db;
@@ -700,17 +699,11 @@ class PiiParametersConsentTest extends IntegrationTestCase
      */
     public function testCompliancePolicySettingsDescribeTheFilterByTheSitesOptIn(bool $optIn, string $keySuffix): void
     {
-        Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'enabled'];
-
         if ($optIn) {
             $this->enableConsentAwareAnalytics();
         }
 
-        try {
-            $payload = PrivacyManagerApi::getInstance()->getCompliancePolicySettings($this->idSite, 'cnil_v1');
-        } finally {
-            Config::getInstance()->FeatureFlags = null;
-        }
+        $payload = PrivacyManagerApi::getInstance()->getCompliancePolicySettings($this->idSite, 'cnil_v1');
 
         $settings = array_column($payload['settings'], null, 'id');
         $setting = $settings[FilterPIIParameters::getPolicySettingId()];
