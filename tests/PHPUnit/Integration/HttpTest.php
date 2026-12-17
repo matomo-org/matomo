@@ -321,7 +321,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
                 if (!preg_match('/certificate/', $message)) {
                     continue;
                 }
-                $this->assertMatchesRegularExpression('/curl_exec: .*certificate.* /', $message);
+                $this->assertRegExp('/curl_exec: .*certificate.* /', $message);
                 return;
             }
             $this->fail('Request to self-signed.badssl.com succeeded despite an invalid certificate');
