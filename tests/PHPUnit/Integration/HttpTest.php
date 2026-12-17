@@ -311,11 +311,22 @@ class HttpTest extends \PHPUnit\Framework\TestCase
      */
     public function testCurlHttpsFailsWithInvalidCertificate()
     {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessageMatches('/curl_exec: .*certificate.* /');
-
-        // use a domain from https://badssl.com/
-        Http::sendHttpRequestBy('curl', 'https://self-signed.badssl.com/', 10);
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            try {
+                // use a domain from https://badssl.com/
+                Http::sendHttpRequestBy('curl', 'https://self-signed.badssl.com/', 10);
+            } catch (\Exception $e) {
+                $message = $e->getMessage();
+                // anything but a certificate error means the outside host did not answer properly, retry once
+                if (!preg_match('/certificate/', $message)) {
+                    continue;
+                }
+                $this->assertRegExp('/curl_exec: .*certificate.* /', $message);
+                return;
+            }
+            $this->fail('Request to self-signed.badssl.com succeeded despite an invalid certificate');
+        }
+        $this->markTestSkipped('self-signed.badssl.com unreachable');
     }
 
     public function testFopenHttpsFailsWithInvalidCertificate()
