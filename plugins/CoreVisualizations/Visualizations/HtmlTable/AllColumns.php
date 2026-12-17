@@ -30,8 +30,7 @@ class AllColumns extends HtmlTable
     {
         $this->config->show_extra_columns  = true;
 
-        // the processed metrics (eg, actions per visit) are added by this visualization, so the export has
-        // to request them as well to match the displayed table (1 = rows without visits are removed, as here)
+        // Request the same processed metrics for exports as the visualization adds to the table.
         $this->config->export_parameters_to_modify['filter_add_columns_when_show_all_columns'] = 1;
 
         parent::beforeRender();
