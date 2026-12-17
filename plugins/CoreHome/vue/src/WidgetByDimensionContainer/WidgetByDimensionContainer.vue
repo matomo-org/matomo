@@ -44,11 +44,29 @@ import WidgetLoader from '../WidgetLoader/WidgetLoader.vue';
 import { Widget } from '../Widget/types';
 import { sortOrderables } from '../Orderable';
 import MatomoUrl from '../MatomoUrl/MatomoUrl';
+import Matomo from '../Matomo/Matomo';
 
-// Remembers the selected dimension per page while the user stays in the reporting UI, so the
-// container shows the same dimension again when it is re-created (e.g. after a date or segment
-// change).
+// Remembers the selected dimension while the user stays on the same page, so the container shows
+// the same dimension again when it is re-created (e.g. after a date or segment change). Like the
+// search filters persistence, it is reset when the user goes to another page.
 const selectedWidgetIds = new Map<string, string>();
+let selectedWidgetIdsPage = '';
+
+function getSelectedWidgetIds(): Map<string, string> {
+  const { category, subcategory } = MatomoUrl.hashParsed.value;
+  const page = JSON.stringify([category, subcategory]);
+  if (page !== selectedWidgetIdsPage) {
+    selectedWidgetIds.clear();
+    selectedWidgetIdsPage = page;
+  }
+
+  return selectedWidgetIds;
+}
+
+// the page may have no dimension container, so check for a page change whenever a page is rendered
+Matomo.on('matomoPageChange', () => {
+  getSelectedWidgetIds();
+});
 
 export interface WidgetByDimensionContainerState {
   selectedWidget: Widget|null;
@@ -73,7 +91,7 @@ export default defineComponent({
     };
   },
   created() {
-    const storedId = selectedWidgetIds.get(this.selectionKey);
+    const storedId = getSelectedWidgetIds().get(this.selectionKey);
     const storedWidget = storedId
       ? this.widgetsSorted.find((widget) => widget.uniqueId === storedId)
       : undefined;
@@ -82,12 +100,7 @@ export default defineComponent({
   },
   computed: {
     selectionKey(): string {
-      const { category, subcategory } = MatomoUrl.hashParsed.value;
-      return JSON.stringify([
-        category,
-        subcategory,
-        this.widgetsSorted.map((widget) => widget.uniqueId),
-      ]);
+      return JSON.stringify(this.widgetsSorted.map((widget) => widget.uniqueId));
     },
     widgetsSorted(): Widget[] {
       return sortOrderables(this.widgets as Widget[]);
@@ -117,7 +130,7 @@ export default defineComponent({
       this.selectedWidget = { ...widget };
 
       if (widget.uniqueId) {
-        selectedWidgetIds.set(this.selectionKey, widget.uniqueId);
+        getSelectedWidgetIds().set(this.selectionKey, widget.uniqueId);
       }
     },
   },

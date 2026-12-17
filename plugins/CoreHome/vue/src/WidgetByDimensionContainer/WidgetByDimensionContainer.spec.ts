@@ -8,6 +8,7 @@
 import { mount } from '@vue/test-utils';
 import WidgetByDimensionContainer from './WidgetByDimensionContainer.vue';
 import MatomoUrl from '../MatomoUrl/MatomoUrl';
+import Matomo from '../Matomo/Matomo';
 
 function makeWidget(uniqueId: string, name: string, order: number) {
   return {
@@ -76,6 +77,23 @@ describe('CoreHome/WidgetByDimensionContainer', () => {
     first.unmount();
 
     setHash('Goals_Goals', 'otherSubcategoryB');
+    const second = mountContainer();
+
+    expect(activeDimension(second)).toBe('Channel Type');
+    second.unmount();
+  });
+
+  it('selects the first dimension again after the user went to another page and came back', async () => {
+    setHash('Goals_Goals', 'leaveAndReturn');
+    const first = mountContainer();
+    await first.findAll('.reportDimension')[1].trigger('click');
+    first.unmount();
+
+    // the other page has no dimension container, only the page change event
+    setHash('General_Visitors', 'General_Overview');
+    Matomo.postEvent('matomoPageChange', {});
+
+    setHash('Goals_Goals', 'leaveAndReturn');
     const second = mountContainer();
 
     expect(activeDimension(second)).toBe('Channel Type');
