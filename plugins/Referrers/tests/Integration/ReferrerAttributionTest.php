@@ -23,6 +23,8 @@ use Piwik\Tests\Framework\TestingEnvironmentVariables;
  */
 class ReferrerAttributionTest extends IntegrationTestCase
 {
+    private static $idSite;
+
     public static $directEntryReferrer = [
         'siteUrl' => '',
         'referrerUrl' => '',
@@ -148,13 +150,11 @@ class ReferrerAttributionTest extends IntegrationTestCase
         $env->overrideConfig('Tracker', 'create_new_visit_when_campaign_changes', (int) $createNewVisitWhenCampaignChanges);
         $env->save();
 
-        $idSite = Fixture::createWebsite('2020-01-01 02:00:00', true, 'test', 'https://matomo.org/');
-
         if ($addSecondReferrerAsSiteUrl) {
-            SitesManagerAPI::getInstance()->addSiteAliasUrls($idSite, $secondReferrer['siteUrl']);
+            SitesManagerAPI::getInstance()->addSiteAliasUrls(self::$idSite, $secondReferrer['siteUrl']);
         }
 
-        $tracker = Fixture::getTracker($idSite, '2020-01-01 05:00:00');
+        $tracker = Fixture::getTracker(self::$idSite, '2020-01-01 05:00:00');
 
         $referrerAttributionCookieValues = $initialReferrerAttributionCookieValues
             ? $initialReferrerAttributionCookieValues['attributionCookieValues']
@@ -259,8 +259,7 @@ class ReferrerAttributionTest extends IntegrationTestCase
 
     public function testConversionCampaignCookieUsingAIAssistantHostnameStillOverridesNonAIAssistantVisitReferrer(): void
     {
-        $idSite = Fixture::createWebsite('2020-01-01 02:00:00', true, 'test', 'https://matomo.org/');
-        $tracker = Fixture::getTracker($idSite, '2020-01-01 05:00:00');
+        $tracker = Fixture::getTracker(self::$idSite, '2020-01-01 05:00:00');
 
         $tracker->setUrl('https://matomo.org/');
         Fixture::checkResponse($tracker->doTrackPageView('Home'));
@@ -281,8 +280,7 @@ class ReferrerAttributionTest extends IntegrationTestCase
 
     public function testConversionCampaignCookieUsingAIAssistantHostnameStillOverridesWebsiteVisitReferrer(): void
     {
-        $idSite = Fixture::createWebsite('2020-01-01 02:00:00', true, 'test', 'https://matomo.org/');
-        $tracker = Fixture::getTracker($idSite, '2020-01-01 05:00:00');
+        $tracker = Fixture::getTracker(self::$idSite, '2020-01-01 05:00:00');
 
         $tracker->setUrlReferrer('https://de.wikipedia.org/wiki/Matomo');
         $tracker->setUrl('https://matomo.org/');
@@ -304,8 +302,7 @@ class ReferrerAttributionTest extends IntegrationTestCase
 
     public function testConversionCampaignCookieStillOverridesAIAssistantVisitReferrer(): void
     {
-        $idSite = Fixture::createWebsite('2020-01-01 02:00:00', true, 'test', 'https://matomo.org/');
-        $tracker = Fixture::getTracker($idSite, '2020-01-01 05:00:00');
+        $tracker = Fixture::getTracker(self::$idSite, '2020-01-01 05:00:00');
 
         $tracker->setUrl('https://matomo.org/?utm_source=chatgpt.com');
         Fixture::checkResponse($tracker->doTrackPageView('Home'));
@@ -477,6 +474,11 @@ class ReferrerAttributionTest extends IntegrationTestCase
     private function getConversionReferrers()
     {
         return Db::fetchAll('SELECT idvisit, referer_type, referer_name, referer_keyword FROM ' . Common::prefixTable('log_conversion'));
+    }
+
+    protected static function beforeTableDataCached()
+    {
+        self::$idSite = Fixture::createWebsite('2020-01-01 02:00:00', true, 'test', 'https://matomo.org/');
     }
 
     protected static function configureFixture($fixture)
