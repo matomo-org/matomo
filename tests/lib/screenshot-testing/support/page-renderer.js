@@ -126,6 +126,7 @@ var PageRenderer = function (baseUrl, browser, originalUserAgent) {
     this.baseUrl = baseUrl;
     this.lifeCycleEventEmitter = new EventEmitter();
     this.pendingRequests = new Map();
+    this.pendingCalls = new Set();
 
     if (this.baseUrl.substring(-1) !== '/') {
         this.baseUrl = this.baseUrl + '/';
@@ -667,11 +668,11 @@ PageRenderer.prototype._setupWebpageEvents = function () {
     });
 };
 
-PageRenderer.prototype.getPageLogsString = function(indent) {
+PageRenderer.prototype.getPageLogsString = function(indent, logs = this.pageLogs.slice(0, 5)) {
     var result = "";
-    if (this.pageLogs.length) {
+    if (logs.length) {
         result = "\n\n" + indent + "Rendering logs:\n";
-        this.pageLogs.slice(0, 5).forEach(function (message) {
+        logs.forEach(function (message) {
             result += indent + "  " + message.replace(/\n/g, "\n" + indent + "  ") + "\n";
         });
         result = result.substring(0, result.length - 1);
@@ -686,5 +687,32 @@ PageRenderer.prototype.getWholeCurrentUrl = function () {
 PageRenderer.prototype.allowClipboard = async function () {
     await this.browserContext.overridePermissions(await this.getWholeCurrentUrl(), ['clipboard-read', 'clipboard-write']);
 };
+
+PageRenderer.prototype.getHangInfo = function (indent) {
+    const now = Date.now();
+    const list = (title, items) => indent + title + ':' + (items.length ? '' : ' none') + items.map(([what, startedAt]) => {
+        return '\n' + indent + '  ' + what.replace(/\s+/g, ' ').substring(0, 300) + ' for ' + Math.round((now - startedAt) / 1000) + ' s';
+    }).join('');
+    const calls = Array.from(this.pendingCalls, ([methodName, args, startedAt]) => [methodName + '(' + String(args.length ? args[0] : '') + ')', startedAt]);
+    const requests = Array.from(this.pendingRequests, ([request, startedAt]) => [request.url(), startedAt]);
+
+    return list('Pending page calls', calls) + '\n' + list('Pending requests', requests)
+        + this.getPageLogsString(indent, this.pageLogs.slice(-10));
+};
+
+Object.keys(PageRenderer.prototype).forEach(function (methodName) {
+    const method = PageRenderer.prototype[methodName];
+
+    PageRenderer.prototype[methodName] = function (...args) {
+        const result = method.apply(this, args);
+        if (!(result instanceof Promise)) {
+            return result;
+        }
+
+        const call = [methodName, args, Date.now()];
+        this.pendingCalls.add(call);
+        return result.finally(() => this.pendingCalls.delete(call));
+    };
+});
 
 exports.PageRenderer = PageRenderer;
