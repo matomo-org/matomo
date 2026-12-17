@@ -46,13 +46,14 @@ import { sortOrderables } from '../Orderable';
 import MatomoUrl from '../MatomoUrl/MatomoUrl';
 import Matomo from '../Matomo/Matomo';
 
-// Remembers the selected dimension while the user stays on the same page, so the container shows
-// the same dimension again when it is re-created (e.g. after a date or segment change). Like the
-// search filters persistence, it is reset when the user goes to another page.
+// Remembers the selected dimension while the user stays on the same reporting page, so the
+// container shows the same dimension again when it is re-created (e.g. after a date or segment
+// change). Like the search filters persistence, it is reset when the user goes to another page.
 const selectedWidgetIds = new Map<string, string>();
 let selectedWidgetIdsPage = '';
 
-function getSelectedWidgetIds(): Map<string, string> {
+// returns null outside a reporting page (e.g. widgetized), where nothing is remembered
+function getSelectedWidgetIds(): Map<string, string>|null {
   const { category, subcategory } = MatomoUrl.hashParsed.value;
   const page = JSON.stringify([category, subcategory]);
   if (page !== selectedWidgetIdsPage) {
@@ -60,7 +61,7 @@ function getSelectedWidgetIds(): Map<string, string> {
     selectedWidgetIdsPage = page;
   }
 
-  return selectedWidgetIds;
+  return category && subcategory ? selectedWidgetIds : null;
 }
 
 // the page may have no dimension container, so check for a page change whenever a page is rendered
@@ -91,7 +92,7 @@ export default defineComponent({
     };
   },
   created() {
-    const storedId = getSelectedWidgetIds().get(this.selectionKey);
+    const storedId = getSelectedWidgetIds()?.get(this.selectionKey);
     const storedWidget = storedId
       ? this.widgetsSorted.find((widget) => widget.uniqueId === storedId)
       : undefined;
@@ -130,7 +131,7 @@ export default defineComponent({
       this.selectedWidget = { ...widget };
 
       if (widget.uniqueId) {
-        getSelectedWidgetIds().set(this.selectionKey, widget.uniqueId);
+        getSelectedWidgetIds()?.set(this.selectionKey, widget.uniqueId);
       }
     },
   },

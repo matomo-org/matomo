@@ -100,6 +100,18 @@ describe('CoreHome/WidgetByDimensionContainer', () => {
     second.unmount();
   });
 
+  it('does not remember the dimension outside a reporting page (e.g. widgetized)', async () => {
+    MatomoUrl.url.value = new URL('http://localhost/index.php?module=Widgetize&action=iframe');
+    const first = mountContainer();
+    await first.findAll('.reportDimension')[1].trigger('click');
+    first.unmount();
+
+    const second = mountContainer();
+
+    expect(activeDimension(second)).toBe('Channel Type');
+    second.unmount();
+  });
+
   it('falls back to the first dimension when the stored dimension is no longer shown', async () => {
     setHash('Goals_Goals', 'removedWidget');
     const first = mountContainer();
