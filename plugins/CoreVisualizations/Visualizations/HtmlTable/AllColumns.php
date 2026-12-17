@@ -30,8 +30,12 @@ class AllColumns extends HtmlTable
     {
         $this->config->show_extra_columns  = true;
 
-        // Request the same processed metrics for exports as the visualization adds to the table.
-        $this->config->export_parameters_to_modify['filter_add_columns_when_show_all_columns'] = 1;
+        // Request the same processed metrics for exports as the visualization adds to the table, unless
+        // the report replaced the displayed columns with its own (eg, Events).
+        $processedMetrics = ['nb_actions_per_visit', 'avg_time_on_site', 'bounce_rate', 'conversion_rate'];
+        if (array_intersect($processedMetrics, $this->config->columns_to_display)) {
+            $this->config->export_parameters_to_modify['filter_add_columns_when_show_all_columns'] = 1;
+        }
 
         parent::beforeRender();
     }

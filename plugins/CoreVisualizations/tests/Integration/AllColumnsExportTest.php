@@ -92,18 +92,33 @@ class AllColumnsExportTest extends IntegrationTestCase
         $this->assertArrayNotHasKey('filter_add_columns_when_show_all_columns', $view->config->export_parameters_to_modify);
     }
 
-    private function buildRenderedView(string $viewDataTableId)
+    public function testTableWithAllColumnsDoesNotRequestTheProcessedMetricsWhenTheReportDisplaysOtherColumns(): void
+    {
+        // the event reports replace the displayed columns of the table with all columns with their own metrics
+        $view = $this->buildRenderedView(AllColumns::ID, 'Events.getCategory');
+
+        $this->assertNotContains('nb_actions_per_visit', $view->config->columns_to_display);
+        $this->assertArrayNotHasKey('filter_add_columns_when_show_all_columns', $view->config->export_parameters_to_modify);
+    }
+
+    private function buildRenderedView(string $viewDataTableId, string $apiMethod = 'Referrers.getReferrerType')
     {
         $view = ViewDataTableFactory::build(
             $viewDataTableId,
-            'Referrers.getReferrerType',
-            $controllerAction = 'Referrers.getReferrerType',
+            $apiMethod,
+            $controllerAction = $apiMethod,
             $forceDefault = true
         );
 
-        // the report data itself is irrelevant for the export parameters, but the render hooks expect a loaded table
-        $view->setDataTable(new DataTable());
+        // the report data itself is irrelevant for the export parameters, but the render hooks expect a loaded
+        // table, and the displayed columns are final only once the visualization and report filters have run
+        $table = new DataTable();
+        $view->setDataTable($table);
         $view->beforeLoadDataTable();
+        $view->beforeGenericFiltersAreAppliedToLoadedDataTable();
+        foreach ($view->config->getPresentationFilters() as [$filter, $parameters]) {
+            $table->filter($filter, $parameters);
+        }
         $view->beforeRender();
 
         return $view;
