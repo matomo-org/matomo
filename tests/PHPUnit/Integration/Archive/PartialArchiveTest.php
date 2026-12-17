@@ -184,6 +184,47 @@ class PartialArchiveTest extends IntegrationTestCase
         $this->assertEquals($maxIdArchive, $this->getMaxIdArchive('2020_04'));
     }
 
+    public function testStaleRangeReportIsArchivedAgainWhenANewerPartialHoldsOtherReports()
+    {
+        $_GET['trigger'] = 'archivephp';
+        GoalsApi::getInstance()->get(1, 'day', '2020-04-07', false, $this->idGoal);
+        unset($_GET['trigger']);
+
+        Rules::setBrowserTriggerArchiving(false);
+
+        $data = GoalsApi::getInstance()->getDaysToConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
+        $this->assertEquals(['label' => '0-0', Metrics::INDEX_NB_CONVERSIONS => 1], $data->getFirstRow()->getColumns());
+
+        // the report's range archive is now older than the range time to live
+        $staleTsArchived = Date::now()->subDay(1)->getDatetime();
+        foreach (['archive_numeric_2020_04', 'archive_blob_2020_04'] as $table) {
+            Db::query('UPDATE ' . Common::prefixTable($table) . ' SET ts_archived = ? WHERE period = ?', [$staleTsArchived, Range::PERIOD_ID]);
+        }
+
+        self::trackAnotherVisit();
+        $_GET['trigger'] = 'archivephp';
+        GoalsApi::getInstance()->get(1, 'day', '2020-04-08', false, $this->idGoal);
+        unset($_GET['trigger']);
+        Cache::flushAll();
+
+        // a newer partial archive of the same range that holds a different report
+        GoalsApi::getInstance()->getVisitsUntilConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
+        $maxIdArchive = $this->getMaxIdArchive('2020_04');
+
+        $data = GoalsApi::getInstance()->getDaysToConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
+        $this->assertEquals(['label' => '0-0', Metrics::INDEX_NB_CONVERSIONS => 2], $data->getFirstRow()->getColumns());
+
+        [$idArchives] = $this->getArchiveInfo('2020_04', Range::PERIOD_ID, false, $maxIdArchive);
+        $this->assertCount(1, $idArchives);
+        $this->assertEquals(['Goal_1_days_until_conv'], $this->getArchiveNames('2020_04', $idArchives[0]));
+
+        // the archived report is fresh now, so it is reused
+        $maxIdArchive = $this->getMaxIdArchive('2020_04');
+        $data = GoalsApi::getInstance()->getDaysToConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
+        $this->assertEquals(['label' => '0-0', Metrics::INDEX_NB_CONVERSIONS => 2], $data->getFirstRow()->getColumns());
+        $this->assertEquals($maxIdArchive, $this->getMaxIdArchive('2020_04'));
+    }
+
     private static function createWebsite()
     {
         Fixture::createWebsite('2018-05-05 09:00:00');

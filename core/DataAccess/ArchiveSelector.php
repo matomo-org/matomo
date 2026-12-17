@@ -58,7 +58,8 @@ class ArchiveSelector
      *               - the latest visits converted value for the latest archive, regardless of whether the archive is invalidated or not
      *               - whether there is an archive that exists or not. if this is true and the latest archive is false, it means
      *                 the archive found was not usable (for example, it was invalidated and we are not looking for invalidated archives)
-     *               - the ts_archived for the latest usable archive
+     *               - the ts_archived for the latest usable archive. For a range backed only by partial archives,
+     *                 the oldest of the latest copies of the requested records that are still fresh enough
      *               - the doneFlag value for the latest archive
      *               - existing records contained in partial archives, if applicable
      */
@@ -135,8 +136,8 @@ class ArchiveSelector
             ) {
                 $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
             } else {
+                $records = self::getModel()->getArchiveRecords($dateStart, $result['partial'], $params->getArchiveOnlyReportAsArray());
                 if ($params->getPeriod()->getLabel() === 'range') {
-                    $records = self::getModel()->getArchiveRecords($dateStart, $result['partial'], $params->getArchiveOnlyReportAsArray());
                     $archiveTimestamps = array_column(array_reverse($results), 'ts_archived', 'idarchive');
                     $latestTimestamps = [];
                     foreach ($records as $record) {
@@ -145,17 +146,27 @@ class ArchiveSelector
                         $latestTimestamps[$name] = max($latestTimestamps[$name] ?? $timestamp, $timestamp);
                     }
 
-                    $existingRecords = array_keys($latestTimestamps);
-                    if ($latestTimestamps) {
+                    $freshTimestamps = $latestTimestamps;
+                    if (!empty($minDatetimeArchiveProcessedUTC)) {
+                        // A record whose latest copy is too old is left out, so only it is archived again.
+                        $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
+                        $freshTimestamps = array_filter(
+                            $latestTimestamps,
+                            fn (string $timestamp) => !Date::factory($timestamp)->isEarlier($minDatetime)
+                        );
+                    }
+
+                    $existingRecords = array_keys($freshTimestamps);
+                    if ($freshTimestamps || $latestTimestamps) {
                         // The oldest of the latest copies determines whether the requested reports are fresh.
-                        $tsArchived = min($latestTimestamps);
+                        $tsArchived = min($freshTimestamps ?: $latestTimestamps);
                     }
                 } else {
-                    $existingRecords = self::getModel()->getRecordsContainedInArchives($dateStart, $result['partial'], $requestedReport);
+                    $existingRecords = array_values(array_unique(array_column($records, 'name')));
                 }
 
                 if (!empty($existingRecords)) {
-                    $result['idarchive'] = $result['partial'];
+                    $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
                 }
             }
         }
