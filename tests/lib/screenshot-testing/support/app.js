@@ -251,7 +251,14 @@ Application.prototype.loadTestModules = function () {
                 message = indent + message.replace(/\n/g, "\n" + indent);
             }
 
-            const url = await page.getWholeCurrentUrl();
+            const answered = (promise, what) => {
+                let timer;
+                return Promise.race([promise, new Promise((resolve, reject) => {
+                    timer = setTimeout(() => reject(new Error('The page did not answer ' + what + ' within 30 s')), 30000);
+                })]).finally(() => clearTimeout(timer));
+            };
+
+            const url = await answered(page.getWholeCurrentUrl(), 'the current URL');
             message += "\n" + indent + indent + "Url to reproduce: " + url + "\n";
 
             if (message.indexOf('Generated screenshot') === -1) {
@@ -269,7 +276,7 @@ Application.prototype.loadTestModules = function () {
 
                 message += indent + indent + "Screenshot of failure: " + failurePath + "\n";
 
-                const screenshot = await page.screenshot({ fullPage: true });
+                const screenshot = await answered(page.screenshot({ fullPage: true }), 'the failure screenshot');
                 fs.writeFileSync(failurePath, screenshot);
             } else {
                 delete this.currentTest.err.stack;
@@ -323,6 +330,12 @@ Application.prototype.doRunTests = function (mocha) {
 
     this.runner.on('test', function () {
         page._reset();
+    });
+
+    this.runner.on('fail', function (runnable, err) {
+        if ((err && err.code === 'ERR_MOCHA_TIMEOUT') || page.pendingCalls.size) {
+            console.log(page.getHangInfo('     '));
+        }
     });
 
     this.runner.on('end', function () {
