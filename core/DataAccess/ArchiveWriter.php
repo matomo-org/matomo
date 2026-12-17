@@ -19,6 +19,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Db\BatchInsert;
 use Piwik\Log\LoggerInterface;
+use Piwik\Plugins\CoreAdminHome\Tasks\ArchivesToPurgeDistributedList;
 use Piwik\SettingsServer;
 
 /**
@@ -228,10 +229,25 @@ class ArchiveWriter
             !$this->parameters->isPartialArchive()
             // sanity check, just in case nothing was inserted (the archive status should always be inserted)
             && !empty($this->earliestNow)
-            // Other browser requests may still be reading the previous archive by ID. Leave it to the scheduled purge.
-            && (SettingsServer::isArchivePhpTriggered() || !Rules::isBrowserTriggerEnabled())
         ) {
-            $this->getModel()->deleteOlderArchives($this->parameters, $this->doneFlag, $this->earliestNow, $idArchive);
+            if (SettingsServer::isArchivePhpTriggered() || !Rules::isBrowserTriggerEnabled()) {
+                $this->getModel()->deleteOlderArchives($this->parameters, $this->doneFlag, $this->earliestNow, $idArchive);
+            } else {
+                // Other browser requests may still be reading the previous archive by ID.
+                $this->scheduleArchivePurge();
+            }
+        }
+    }
+
+    private function scheduleArchivePurge(): void
+    {
+        // Weeks and years can start in a table outside the daily purge's default months.
+        $month = ArchiveTableCreator::getTableMonthFromDate($this->dateStart);
+        $queue = new ArchivesToPurgeDistributedList();
+        $months = $queue->getAll();
+        if (!in_array($month, $months, true)) {
+            $months[] = $month;
+            $queue->setAll($months);
         }
     }
 
