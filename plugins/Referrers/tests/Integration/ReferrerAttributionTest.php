@@ -379,6 +379,14 @@ class ReferrerAttributionTest extends IntegrationTestCase
                                         continue;
                                     }
 
+                                    if (
+                                        (false === $createNewVisitWhenCampaignChanges && Common::REFERRER_TYPE_CAMPAIGN !== $secondReferrer['referrerType'])
+                                        || (false === $createNewVisitWhenWebsiteReferrerChanges && Common::REFERRER_TYPE_WEBSITE !== $secondReferrer['referrerType'])
+                                    ) {
+                                        // skip tests, a create_new_visit_when_* setting only has an effect for its own referrer type
+                                        continue;
+                                    }
+
                                     $initialReferrerAttributionCookieValues = $referrerAttributionCookieValuesAfterReturn = null;
 
                                     if (true === $useReferrerAttributionCookie) {
