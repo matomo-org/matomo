@@ -10,9 +10,14 @@
 namespace Piwik\Tests\Integration\DataAccess;
 
 use Piwik\Access;
+use Piwik\Archive\ArchiveInvalidator;
+use Piwik\Archive\ArchivePurger;
 use Piwik\ArchiveProcessor\Parameters;
+use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\Container\StaticContainer;
+use Piwik\DataAccess\ArchiveSelector;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\DataAccess\ArchiveWriter;
 use Piwik\DataAccess\Model;
@@ -20,6 +25,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Period\Day;
 use Piwik\Period\Factory as PeriodFactory;
+use Piwik\Plugins\CoreAdminHome\Tasks;
 use Piwik\Segment;
 use Piwik\Sequence;
 use Piwik\Site;
@@ -51,7 +57,78 @@ class ArchiveWriterTest extends IntegrationTestCase
         $this->idSite = Fixture::createWebsite('2019-08-29');
     }
 
-    public function testFinalizeArchiveRemovesOldArchivesIfNotPartial()
+    public function testBrowserArchivingKeepsSelectedSegmentArchiveReadableUntilPurge(): void
+    {
+        Rules::setBrowserTriggerArchiving(true);
+        $date = '2019-08-29';
+        Date::$now = strtotime("$date 12:00:00");
+        $segment = 'visitorType==returning';
+        $writer = $this->buildWriter('day', $date, false, $segment);
+        $selectedId = $writer->initNewArchive();
+        $writer->insertRecord('nb_visits', 3);
+        $writer->finalizeArchive();
+
+        // Select just before the 15-minute freshness cutoff, then replace the archive during the read.
+        Date::$now += 895;
+        $params = new Parameters(new Site($this->idSite), new Day(Date::factory($date)), new Segment($segment, []));
+        $selection = ArchiveSelector::getArchiveIdAndVisits($params, Date::$now - 900);
+        $this->assertEquals([$selectedId], $selection['idArchives']);
+
+        $read = static function ($id) use ($date): array {
+            $rows = ArchiveSelector::getArchiveData(["$date,$date" => [$id]], ['nb_visits'], 'numeric', null);
+            return array_column($rows, 'value');
+        };
+        foreach ([4, 5] as $visits) {
+            Date::$now += 10;
+            StaticContainer::get(ArchiveInvalidator::class)->markArchivesAsInvalidated([$this->idSite], [Date::factory($date)], false, null);
+            $replacement = $this->buildWriter('day', $date, false, $segment);
+            $newId = $replacement->initNewArchive();
+            $replacement->insertRecord('nb_visits', $visits);
+            $replacement->finalizeArchive();
+            $this->assertEquals([3], $read($selectedId));
+        }
+
+        (new ArchivePurger())->purgeInvalidatedArchivesFrom(Date::factory($date));
+        $this->assertSame([], $read($selectedId));
+        $this->assertEquals([5], $read($newId));
+    }
+
+    /**
+     * @dataProvider getBrowserArchivePeriods
+     */
+    public function testDailyPurgeKeepsOnlyLatestBrowserArchive(string $today, string $period, string $date): void
+    {
+        Rules::setBrowserTriggerArchiving(true);
+        Date::$now = strtotime("$today 00:00:00");
+        $start = PeriodFactory::makePeriodFromQueryParams('UTC', $period, $date)->getDateStart()->toString();
+        foreach ([1, 2, 3] as $visits) {
+            $writer = $this->buildWriter($period, $date);
+            $writer->initNewArchive();
+            $writer->insertRecord('nb_visits', $visits);
+            $writer->finalizeArchive();
+            Date::$now += 900;
+        }
+
+        $this->assertCount(3, array_unique(array_column($this->getAllColsOfAllNumericRows($start), 'idarchive')));
+        StaticContainer::get(Tasks::class)->purgeInvalidatedArchives();
+        $rows = $this->getAllColsOfAllNumericRows($start);
+        $this->assertCount(1, array_unique(array_column($rows, 'idarchive')));
+        $this->assertEquals(3, array_column($rows, 'value', 'name')['nb_visits']);
+    }
+
+    public static function getBrowserArchivePeriods(): array
+    {
+        return [
+            'today' => ['2026-09-04', 'day', '2026-09-04'],
+            'current month' => ['2026-09-04', 'month', '2026-09-04'],
+            'current year' => ['2026-09-04', 'year', '2026-09-04'],
+            'week on first of month' => ['2026-09-01', 'week', '2026-09-01'],
+            'week starting last month' => ['2026-09-04', 'week', '2026-09-04'],
+            'previous year' => ['2027-01-01', 'year', '2026-12-31'],
+        ];
+    }
+
+    public function testScheduledArchivingRemovesOldArchivesIfNotPartial()
     {
         Date::$now = strtotime('2020-04-05 03:00:00');
 
@@ -71,7 +148,12 @@ class ArchiveWriterTest extends IntegrationTestCase
 
         $this->assertEquals($initialArchiveData, $this->getAllColsOfAllNumericRows($date));
 
-        $writer->finalizeArchive();
+        $_GET['trigger'] = 'archivephp';
+        try {
+            $writer->finalizeArchive();
+        } finally {
+            unset($_GET['trigger']);
+        }
 
         $expected = [
             ['idarchive' => 3, 'idsite' => 1, 'date1' => '2019-08-29', 'date2' => '2019-08-29', 'period' => 1, 'name' => 'done', 'value' => 1, 'ts_archived' => '2020-04-05 03:00:00'],
@@ -347,8 +429,7 @@ class ArchiveWriterTest extends IntegrationTestCase
             . ' AND date1="' . $date
             . '" AND date2="' . $date
             . '" AND period=' . $periodId;
-        $result = Db::get()->query($sql);
-        return $result->fetch();
+        return Db::fetchRow($sql);
     }
 
     private function insertArchiveData($archiveRows)
