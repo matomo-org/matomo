@@ -110,9 +110,12 @@ describe("Overlay", function () {
 
             it("should change date range when period changed" + descAppendix, async function () {
                 await page.waitForSelector('#overlayDateRangeSelect');
-                await page.webpage.evaluate(function () {
-                    $('#overlayDateRangeSelect').val('day;yesterday').trigger('change');
-                });
+                await Promise.all([
+                    page.waitForNavigation(),
+                    page.webpage.evaluate(function () {
+                        $('#overlayDateRangeSelect').val('day;yesterday').trigger('change');
+                    }),
+                ]);
 
                 await page.waitForSelector('.overlayMainMetrics,.overlayNoData');
                 await page.waitForNetworkIdle();
