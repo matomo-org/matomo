@@ -143,7 +143,7 @@ class SubscriptionModelTest extends IntegrationTestCase
 
     private function assertSubscriptionEmails($subscriptions, $emails)
     {
-        $this->assertEquals(count($subscriptions), count($emails));
+        $this->assertCount(count($subscriptions), $emails);
 
         foreach ($subscriptions as $subscription) {
             $this->assertContainsEquals($subscription['email'], $emails);
