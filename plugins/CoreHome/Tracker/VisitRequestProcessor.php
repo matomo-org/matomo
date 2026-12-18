@@ -340,7 +340,6 @@ class VisitRequestProcessor extends RequestProcessor
      * Returns the last action time for the last recorded visit of this visitor, or if the visitor is new,
      * the current request's timestamp.
      *
-     * @param $lastKnownVisit
      * @return false|int|mixed
      */
     private function getLastKnownActionTime(VisitProperties $visitProperties, $lastKnownVisit)

@@ -18,7 +18,6 @@ class VisitorFactory
      * Returns Visitor object.
      * This method can be overwritten to use a different Visitor object
      *
-     * @param array $visitorRawData
      * @throws \Exception
      * @return \Piwik\Plugins\Live\VisitorInterface
      * @ignore

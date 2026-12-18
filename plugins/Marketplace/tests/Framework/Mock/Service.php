@@ -29,7 +29,6 @@ class Service extends \Piwik\Plugins\Marketplace\Api\Service
 
     /**
      * Will cause the service to throw an exception when any data is fetched
-     * @param $exception
      */
     public function throwException($exception)
     {

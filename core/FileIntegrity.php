@@ -367,8 +367,6 @@ class FileIntegrity
      * If a plugin folder is not tracked in the manifest then we don't try to report any files in this folder
      * Could be a third party plugin or any plugin from the Marketplace
      *
-     * @param $file
-     * @param $pluginsInManifest
      * @return bool
      */
     protected static function isFileFromPluginNotInManifest($file, $pluginsInManifest)
@@ -507,7 +505,6 @@ class FileIntegrity
     }
 
     /**
-     * @param $directoriesFoundButNotExpected
      * @return array
      */
     protected static function getParentDirectoriesFromListOfDirectories($directoriesFoundButNotExpected)
@@ -529,8 +526,6 @@ class FileIntegrity
     /**
      * When the parent directory of $directory is found within $directories, return it.
      *
-     * @param $directory
-     * @param $directories
      * @return string|null
      */
     protected static function getDirectoryParentFromList($directory, $directories)

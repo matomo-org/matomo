@@ -666,7 +666,6 @@ class Controller extends Plugin\ControllerAdmin
     }
 
     /**
-     * @param $redirectAfter
      * @throws Exception
      */
     protected function doDeactivatePlugin($redirectAfter)

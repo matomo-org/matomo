@@ -114,10 +114,6 @@ class TwoSitesTwoVisitorsDifferentDays extends Fixture
         $this->trackVisitsSite2($idSite2, $dateTime);
     }
 
-    /**
-     * @param $idSite
-     * @param $dateTime
-     */
     private function trackVisitsSite1($idSite, $dateTime)
     {
         // -
@@ -188,10 +184,6 @@ class TwoSitesTwoVisitorsDifferentDays extends Fixture
         }
     }
 
-    /**
-     * @param $idSite2
-     * @param $dateTime
-     */
     private function trackVisitsSite2($idSite2, $dateTime)
     {
         // -

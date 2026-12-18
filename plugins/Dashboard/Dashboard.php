@@ -376,7 +376,6 @@ class Dashboard extends \Piwik\Plugin
      * '33-33-33' is three columns of a third each, the same fallback the dashboard JavaScript
      * applies. {@see Controller::getAvailableLayouts()} holds the widths a user can choose from.
      *
-     * @param array $columns
      * @return object
      */
     private function layoutObjectFromColumns(array $columns)

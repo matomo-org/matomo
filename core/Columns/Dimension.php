@@ -389,7 +389,6 @@ abstract class Dimension
 
     /**
      * Sets (overwrites) the SQL segment
-     * @param $segment
      * @api since Piwik 3.2.0
      */
     public function setSqlSegment($segment)
@@ -399,7 +398,6 @@ abstract class Dimension
 
     /**
      * Sets (overwrites the dimension type)
-     * @param $type
      * @api since Piwik 3.2.0
      */
     public function setType($type)
@@ -531,7 +529,6 @@ abstract class Dimension
 
     /**
      * Check whether a dimension has overwritten a specific method.
-     * @param $method
      * @return bool
      * @ignore
      */

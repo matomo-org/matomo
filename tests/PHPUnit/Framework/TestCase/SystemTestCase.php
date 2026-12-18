@@ -487,7 +487,6 @@ abstract class SystemTestCase extends TestCase
     }
 
     /**
-     * @param $requestUrl
      * @return string
      * @throws Exception
      */

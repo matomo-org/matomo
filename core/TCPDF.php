@@ -38,7 +38,6 @@ class TCPDF extends \TCPDF
 
     /**
      * @see TCPDF::Error()
-     * @param $msg
      * @throws Exception
      */
     public function Error($msg)

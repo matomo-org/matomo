@@ -151,7 +151,6 @@ class ReplaceColumnNames extends BaseFilter
     }
 
     /**
-     * @param $columnValue
      * @return array
      */
     protected function flattenGoalColumns($columnValue)

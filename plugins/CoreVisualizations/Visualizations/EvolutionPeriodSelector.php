@@ -87,8 +87,6 @@ class EvolutionPeriodSelector
      *
      * For best performance and for better detecting trends we try to select the highest period if all the periods given
      * allow it.
-     *
-     * @param $comparisonPeriods
      */
     public function getHighestPeriodInCommon(Period $originalPeriod, $comparisonPeriods): string
     {

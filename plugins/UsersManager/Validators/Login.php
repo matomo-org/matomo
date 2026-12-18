@@ -55,7 +55,6 @@ class Login extends BaseValidator
 
     /**
      * check if login already exist in database
-     * @param $login
      * @throws \Exception
      */
     private function isUnique($login)

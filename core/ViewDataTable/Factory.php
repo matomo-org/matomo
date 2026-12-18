@@ -170,7 +170,6 @@ class Factory
 
     /**
      * Return the report object for the given apiAction
-     * @param $apiAction
      * @return null|Report
      */
     private static function getReport($apiAction)

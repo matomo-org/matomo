@@ -395,7 +395,6 @@ class Model
      *
      * @param int $idSite
      * @param int $idVisit
-     * @param $valuesToUpdate
      *
      * @return bool
      * @throws Db\DbException
@@ -427,9 +426,6 @@ class Model
 
     /**
      * Update an existing action in the database
-     *
-     * @param $idLinkVa
-     * @param $valuesToUpdate
      *
      * @return bool|void
      * @throws Db\DbException

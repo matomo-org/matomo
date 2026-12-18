@@ -60,7 +60,6 @@ class PageUrl
      *
      * @static
      * @param string $originalUrl
-     * @param $idSite
      * @param array $additionalParametersToExclude
      * @param bool $hasConsent whether the URL comes from a request with the visitor's tracking consent,
      *                         see getQueryParametersToExclude()
@@ -125,7 +124,6 @@ class PageUrl
     /**
      * Returns the array of parameters names that must be excluded from the Query String in all tracked URLs
      * @static
-     * @param $idSite
      * @param bool $hasConsent pass true only for a tracking request that has the visitor's consent on a
      *                         site measuring consent-aware analytics (Request::hasConsent()). Consent
      *                         lifts the parameters a compliance policy excludes, never the ones the
@@ -227,7 +225,6 @@ class PageUrl
      * Will cleanup the hostname (some browsers do not strtolower the hostname),
      * and deal with the hash tag on incoming URLs based on website setting.
      *
-     * @param $parsedUrl
      * @param $idSite int|bool  The site ID of the current visit. This parameter is
      *                          only used by the tracker to see if we should remove
      *                          the URL fragment for this site.
@@ -406,8 +403,6 @@ class PageUrl
     /**
      * Returns if the given host is also configured as https in page urls of given site
      *
-     * @param $idSite
-     * @param $host
      * @return false|mixed
      * @throws \Exception
      */

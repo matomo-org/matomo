@@ -153,7 +153,6 @@ class Visitor implements VisitorInterface
     /**
      * The &flat=1 feature is used by API.getSuggestedValuesForSegment
      *
-     * @param $visitorDetailsArray
      * @return array
      */
     public static function flattenVisitorDetailsArray($visitorDetailsArray)

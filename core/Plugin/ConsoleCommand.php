@@ -301,7 +301,6 @@ class ConsoleCommand extends SymfonyCommand implements SignalableCommandInterfac
     /**
      * Adds a required argument to the command
      *
-     * @param        $default
      * @param bool   $acceptArrays Defines if the option accepts multiple values (array)
      * @return ConsoleCommand
      */

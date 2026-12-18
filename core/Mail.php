@@ -109,8 +109,6 @@ class Mail
 
     /**
      * Sets the HTML part of the mail
-     *
-     * @param $html
      */
     public function setBodyHtml($html)
     {
@@ -120,8 +118,6 @@ class Mail
     /**
      * Sets the text part of the mail.
      * If bodyHtml is set, this will be used as alternative text part
-     *
-     * @param $txt
      */
     public function setBodyText($txt)
     {
@@ -150,8 +146,6 @@ class Mail
 
     /**
      * Sets the subject of the mail
-     *
-     * @param $subject
      */
     public function setSubject($subject)
     {
@@ -371,7 +365,6 @@ class Mail
     /**
      * Replaces characters known to appear incorrectly in some email clients
      *
-     * @param $string
      * @return mixed
      */
     public function sanitiseString($string)

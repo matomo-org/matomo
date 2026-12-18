@@ -151,7 +151,6 @@ class SettingsTest extends IntegrationTestCase
     }
 
     /**
-     * @param $isSameFingerprintAcrossWebsites
      * @return Settings
      */
     protected function makeSettings($isSameFingerprintAcrossWebsites = false)

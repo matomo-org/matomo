@@ -132,9 +132,6 @@ class Sms extends ReportRenderer
     /**
      * Get report attachments, ex. graph images
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array
      */
     public function getAttachments($report, $processedReports, $prettyDate)

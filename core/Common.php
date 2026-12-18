@@ -411,7 +411,6 @@ class Common
     /**
      * Sanitize a single input value
      *
-     * @param $value
      * @return string
      */
     private static function sanitizeString($value)
@@ -1349,7 +1348,6 @@ class Common
     /**
      * Flatten variously nested arrays into a single flat list of values
      *
-     * @param array $array
      * @return array
      */
     public static function flattenArray(array $array): array

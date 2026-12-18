@@ -130,7 +130,6 @@ class Manager
     }
 
     /**
-     * @param $id
      * @throws \Exception In case id is empty or if id contains non word characters
      */
     private static function checkId($id): void

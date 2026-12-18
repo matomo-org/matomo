@@ -187,9 +187,6 @@ class Model
      * Return the most recent date time of any visit for the given idSite
      * If period / date are provided the method return the most recent date time within that period
      *
-     * @param $idSite
-     * @param $period
-     * @param $date
      * @throws Exception
      */
     public function getMostRecentVisitsDateTime($idSite, $period = null, $date = null): string
@@ -234,12 +231,6 @@ class Model
     /**
      * @param \Piwik\Tracker\Db|\Piwik\Db\AdapterInterface|\Piwik\Db $readerDb
      * @param Exception $e
-     * @param $segment
-     * @param $dateStart
-     * @param $dateEnd
-     * @param $minTimestamp
-     * @param $limit
-     * @param $parameters
      *
      * @throws MaxExecutionTimeExceededException
      */
@@ -415,9 +406,6 @@ class Model
     }
 
     /**
-     * @param $idSite
-     * @param $lastMinutes
-     * @param $segment
      * @return int
      * @throws Exception
      */
@@ -434,9 +422,6 @@ class Model
     }
 
     /**
-     * @param $idSite
-     * @param $lastMinutes
-     * @param $segment
      * @return int
      * @throws Exception
      */
@@ -453,9 +438,6 @@ class Model
     }
 
     /**
-     * @param $idSite
-     * @param $lastMinutes
-     * @param $segment
      * @return int
      * @throws Exception
      */
@@ -472,9 +454,6 @@ class Model
     }
 
     /**
-     * @param $idSite
-     * @param $lastMinutes
-     * @param $segment
      * @return int
      * @throws Exception
      */
@@ -548,7 +527,6 @@ class Model
     }
 
     /**
-     * @param $idSite
      * @param string $table
      * @return array
      */
@@ -645,15 +623,10 @@ class Model
     }
 
     /**
-     * @param $idSite
      * @param Date $startDate
      * @param Date $endDate
-     * @param $segment
      * @param int $offset
      * @param int $limit
-     * @param $visitorId
-     * @param $minTimestamp
-     * @param $filterSortOrder
      * @param string|false $intersectSegment Extra segment intersected at the visit level; see queryLogVisits().
      * @return array
      * @throws Exception
@@ -762,7 +735,6 @@ class Model
     }
 
     /**
-     * @param $idSite
      * @return Site
      */
     protected function makeSite($idSite)
@@ -772,9 +744,6 @@ class Model
 
     /**
      * for tests only
-     * @param $idSite
-     * @param $period
-     * @param $date
      * @return array{0: Date|null, 1: Date|null}
      * @throws Exception
      * @internal
@@ -841,8 +810,6 @@ class Model
      * @param array $bindIdSites
      * @param Date|null $startDate
      * @param Date|null $endDate
-     * @param $visitorId
-     * @param $minTimestamp
      * @return array
      * @throws Exception
      */

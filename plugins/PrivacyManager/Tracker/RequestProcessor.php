@@ -196,7 +196,6 @@ class RequestProcessor extends Tracker\RequestProcessor
     /**
      * pseudo anonymization as we need to make sure to always generate the same UserId for the same original UserID
      *
-     * @param $userId
      * @return string
      */
     public static function anonymizeUserId($userId)

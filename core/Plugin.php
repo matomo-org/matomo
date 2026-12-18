@@ -659,7 +659,6 @@ if (!class_exists('Piwik\Plugin')) {
         }
 
         /**
-         * @param $components
          * @return bool true if all files were included, false if any file cannot be read
          */
         private function includeComponents($components)
@@ -676,7 +675,6 @@ if (!class_exists('Piwik\Plugin')) {
         }
 
         /**
-         * @param $piwikVersion
          * @return Dependency
          */
         private function makeDependency($piwikVersion)

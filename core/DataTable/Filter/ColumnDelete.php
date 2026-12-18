@@ -155,9 +155,6 @@ class ColumnDelete extends BaseFilter
         return $table;
     }
 
-    /**
-     * @param $table
-     */
     protected function removeColumnsFromTable(&$table)
     {
         if (!$this->isArrayAccess($table)) {
@@ -197,7 +194,6 @@ class ColumnDelete extends BaseFilter
     }
 
     /**
-     * @param $table
      * @return bool
      */
     protected function isArrayAccess(&$table)

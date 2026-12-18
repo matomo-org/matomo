@@ -772,7 +772,6 @@ class ApiTest extends IntegrationTestCase
     }
 
     /**
-     * @param $segments
      * @return array
      */
     protected function getNamesFromSegments($segments)

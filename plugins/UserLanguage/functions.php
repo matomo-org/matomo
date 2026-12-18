@@ -14,8 +14,6 @@ use Piwik\Piwik;
 /**
  * Returns the given language code to translated language name
  *
- * @param $label
- *
  * @return string
  */
 function languageTranslate($label)
@@ -43,7 +41,6 @@ function languageTranslate($label)
 }
 
 /**
- * @param $label
  * @return string
  */
 function languageTranslateWithCode($label)
@@ -70,7 +67,6 @@ function languageTranslateWithCode($label)
 }
 
 /**
- * @param $lang
  * @return mixed
  */
 function groupByLangCallback($lang)

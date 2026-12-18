@@ -292,8 +292,6 @@ class Cache
      *
      * Use this method if your code will create many cache clears in a short amount of time (eg, if you
      * are invalidating a lot of archives at once).
-     *
-     * @param $callback
      */
     public static function withDelegatedCacheClears($callback)
     {

@@ -59,8 +59,6 @@ class TableLogAction
     }
 
     /**
-     * @param $matchType
-     * @param $actionType
      * @return string
      * @throws \Exception
      */
@@ -220,7 +218,6 @@ class TableLogAction
     }
 
     /**
-     * @param $segmentName
      * @return int
      * @throws \Exception
      */
@@ -269,8 +266,6 @@ class TableLogAction
      * URLs (Download URL, Outlink URL) are stored raw (unsanitized)
      * while other action types are stored Sanitized
      *
-     * @param $actionType
-     * @param $actionString
      * @return string
      */
     private static function normaliseActionString($actionType, $actionString)
@@ -285,7 +280,6 @@ class TableLogAction
     }
 
     /**
-     * @param $actionType
      * @return bool
      */
     private static function isActionTypeStoredUnsanitized($actionType)

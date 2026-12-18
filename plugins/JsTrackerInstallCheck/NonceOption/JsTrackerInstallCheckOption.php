@@ -154,8 +154,6 @@ class JsTrackerInstallCheckOption
 
     /**
      * Update the string JSON stored in the option table to track installation checks.
-     *
-     * @param array $nonceMap
      */
     protected function setNonceOption(int $idSite, array $nonceMap): void
     {
@@ -179,9 +177,6 @@ class JsTrackerInstallCheckOption
         return true;
     }
 
-    /**
-     * @param array $nonceMap
-     */
     protected function searchNonceMapForUrl(array $nonceMap, string $url): string
     {
         foreach ($nonceMap as $nonce => $checkData) {

@@ -220,8 +220,6 @@ class WidgetsList
      *
      * Returns the unique id of an widget with the given parameters
      *
-     * @param $controllerName
-     * @param $controllerAction
      * @param array $customParameters
      * @return string
      */

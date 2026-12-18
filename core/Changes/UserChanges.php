@@ -21,9 +21,6 @@ class UserChanges
     private $user;
     private $changesModel;
 
-    /**
-     * @param array $user
-     */
     public function __construct(array $user)
     {
         $this->user = $user;

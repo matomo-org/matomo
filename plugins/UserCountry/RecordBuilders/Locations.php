@@ -112,8 +112,6 @@ class Locations extends RecordBuilder
 
     /**
      * Makes sure the region and city of a query row are unique.
-     *
-     * @param array $row
      */
     private function makeRegionCityLabelsUnique(array &$row): void
     {

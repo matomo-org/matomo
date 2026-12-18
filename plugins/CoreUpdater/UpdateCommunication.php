@@ -89,9 +89,6 @@ class UpdateCommunication
 
     /**
      * Send an email notification to all super users.
-     *
-     * @param $subject
-     * @param $message
      */
     protected function sendEmailNotification($subject, $message)
     {

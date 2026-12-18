@@ -28,8 +28,6 @@ abstract class TokenEmailNotification extends TokenNotification
 
     /**
      * @param array{login: string, tokenId: string, tokenName: string, tokenDate: string} $tokens
-     * @param array $recipients
-     * @param array $emailData
      */
     public function __construct(
         array $tokens,

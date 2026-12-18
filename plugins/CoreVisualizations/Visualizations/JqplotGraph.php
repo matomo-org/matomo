@@ -35,7 +35,6 @@ abstract class JqplotGraph extends Graph
     }
 
     /**
-     * @param $properties
      * @return JqplotDataGenerator
      */
     abstract protected function makeDataGenerator($properties);

@@ -500,7 +500,6 @@ abstract class Action
      * Records in the DB the association between the visit and this action.
      *
      * @param int $idReferrerActionUrl is the ID of the last action done by the current visit.
-     * @param $idReferrerActionName
      */
     public function record(Visitor $visitor, $idReferrerActionUrl, $idReferrerActionName)
     {

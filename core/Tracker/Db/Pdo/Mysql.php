@@ -392,7 +392,6 @@ class Mysql extends Db
 
     /**
      * Commit Transaction
-     * @param $xid
      */
     public function commit($xid)
     {
@@ -437,7 +436,6 @@ class Mysql extends Db
 
     /**
      * Rollback Transaction
-     * @param $xid
      */
     public function rollBack($xid)
     {

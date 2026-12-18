@@ -232,7 +232,6 @@ class Request
      * If no default is provided and the requested parameter either can't be found or is not of type array an
      * exception will be thrown
      *
-     * @param array|null $default
      * @return array
      * @throws InvalidArgumentException
      */

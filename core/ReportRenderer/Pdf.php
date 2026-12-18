@@ -1355,9 +1355,6 @@ class Pdf extends ReportRenderer
     /**
      * PDF reports embed graphs directly, so there are never any separate attachments.
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array  Always empty.
      */
     public function getAttachments($report, $processedReports, $prettyDate): array

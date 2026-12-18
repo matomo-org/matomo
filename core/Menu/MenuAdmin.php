@@ -80,7 +80,6 @@ class MenuAdmin extends MenuAbstract
 
     /**
      * See {@link add()}. Adds a new menu item to the plugins section of the admin menu.
-     * @param array $url
      * @param bool|string $tooltip
      * @api
      * @since 5.0.0

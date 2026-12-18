@@ -587,8 +587,6 @@ abstract class ViewDataTable implements ViewInterface
 
     /**
      * Display a meaningful error message when any invalid parameter is being set.
-     *
-     * @param $overrideParams
      */
     public function throwWhenSettingNonOverridableParameter($overrideParams)
     {
@@ -602,7 +600,6 @@ abstract class ViewDataTable implements ViewInterface
     }
 
     /**
-     * @param $overrideParams
      * @return array
      */
     public function getNonOverridableParams($overrideParams)

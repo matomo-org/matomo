@@ -297,7 +297,6 @@ class DataComparisonFilter
     }
 
     /**
-     * @param $paramsToModify
      * @return DataTable
      */
     private function requestReport($method, $paramsToModify)
@@ -583,7 +582,6 @@ class DataComparisonFilter
      * Returns the period and segment indices for a given comparison index.
      *
      * @param DataTable|null $table
-     * @param $comparisonRowIndex
      * @param null $segmentCount
      * @return array
      */

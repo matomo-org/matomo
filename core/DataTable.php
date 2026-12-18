@@ -2312,7 +2312,6 @@ class DataTable implements DataTableInterface, \IteratorAggregate, \ArrayAccess
 
     /**
      * @param string|int|null $label
-     * @param array $columns
      * @param array<string, string>|null $aggregationOps
      * @throws Exception
      */

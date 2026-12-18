@@ -1230,7 +1230,6 @@ class Model
      *  - if there is another running invalidation, that had been started after the current one was invalidated
      * Otherwise the invalidation will be reset
      *
-     * @param array $idinvalidations
      * @throws \Zend_Db_Statement_Exception
      */
     public function releaseInProgressInvalidations(array $idinvalidations): int

@@ -185,8 +185,6 @@ class Cloud extends Visualization
     /**
      * Get the class range using a percentage
      *
-     * @param $percent
-     *
      * @return int class
      */
     protected function getClassFromPercent($percent)
@@ -201,7 +199,6 @@ class Cloud extends Visualization
     }
 
     /**
-     * @param $word
      * @return string
      */
     private function truncateWordIfNeeded($word)

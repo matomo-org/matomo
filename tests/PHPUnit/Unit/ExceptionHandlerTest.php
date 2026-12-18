@@ -27,10 +27,6 @@ class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
      * @dataProvider getSensitiveValuesData
      * @runInSeparateProcess This is necessary because SettingsPiwik holds the salt as a static value which means that
      * it won't be pulled from the config after the first time it's checked.
-     * @param $configToken
-     * @param $configSalt
-     * @param $configDbUser
-     * @param $configDbPass
      * @return void
      * @throws \Exception
      */
