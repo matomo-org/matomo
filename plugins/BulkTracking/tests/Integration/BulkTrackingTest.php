@@ -91,7 +91,7 @@ class BulkTrackingTest extends BulkTrackingTestCase
         $handler = null;
         $this->bulk->setHandlerIfBulkRequest($handler);
 
-        $this->assertTrue($handler instanceof Handler);
+        $this->assertInstanceOf(Handler::class, $handler);
     }
 
     public function testSetHandlerIfBulkRequestShouldNotSetAHandlerIfOneIsAlreadySetEvenIfItIsABulkRequest()
@@ -123,14 +123,14 @@ class BulkTrackingTest extends BulkTrackingTestCase
 
         $handler = DefaultHandler\Factory::make();
 
-        $this->assertTrue($handler instanceof Handler);
+        $this->assertInstanceOf(Handler::class, $handler);
     }
 
     public function testRegisterEventsShouldListenToNewTrackerEventAndNotCreateBulkHandlerIfNotBulkRequest()
     {
         $handler = DefaultHandler\Factory::make();
 
-        $this->assertTrue($handler instanceof DefaultHandler);
+        $this->assertInstanceOf(DefaultHandler::class, $handler);
     }
 
     public function testRegisterEventsShouldListenToInitRequestSetEventAndInitIfBulkRequest()

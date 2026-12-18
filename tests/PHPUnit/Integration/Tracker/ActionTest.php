@@ -86,7 +86,7 @@ class ActionTest extends IntegrationTestCase
         $request = new Request(array('idsite' => $idSite));
 
         $action =  Action::factory($request);
-        $this->assertTrue($action instanceof ActionPageview);
+        $this->assertInstanceOf(ActionPageview::class, $action);
     }
 
     public function getTestUrls()
