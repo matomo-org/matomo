@@ -194,9 +194,6 @@ class Record
         return $this;
     }
 
-    /**
-     * @return array|null
-     */
     public function getColumnToRenameAfterAggregation(): ?array
     {
         return $this->columnToRenameAfterAggregation;
@@ -208,9 +205,6 @@ class Record
         return $this;
     }
 
-    /**
-     * @return array|null
-     */
     public function getBlobColumnAggregationOps(): ?array
     {
         return $this->blobColumnAggregationOps;

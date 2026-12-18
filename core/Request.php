@@ -232,7 +232,6 @@ class Request
      * If no default is provided and the requested parameter either can't be found or is not of type array an
      * exception will be thrown
      *
-     * @return array
      * @throws InvalidArgumentException
      */
     public function getArrayParameter(string $name, ?array $default = null): array
@@ -320,8 +319,6 @@ class Request
 
     /**
      * Returns an array containing all parameters of the request object
-     *
-     * @return array
      */
     public function getParameters(): array
     {

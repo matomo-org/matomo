@@ -1233,7 +1233,6 @@ class Pdf extends ReportRenderer
 
     /**
      * Will adjust table headers based on their column name and make them be closer to the table
-     * @return array
      */
     private function buildHeaderColumnData(): array
     {

@@ -527,8 +527,6 @@ JS;
 
     /**
      * Get translations used by the opt-out popup
-     *
-     * @return array
      */
     private function getTranslations(?string $language = null): array
     {
