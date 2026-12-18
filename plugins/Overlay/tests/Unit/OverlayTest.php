@@ -18,8 +18,8 @@ class OverlayTest extends \PHPUnit\Framework\TestCase
      */
     public function testIsOverlayRequestWithValidReferredRequests($module, $action, $method)
     {
-        $this->assertSame(true, Overlay::isOverlayRequest($module, $action, $method, 'https://demo.matomo.cloud/index.php?module=Overlay&period=month&date=today&idSite=1'));
-        $this->assertSame(false, Overlay::isOverlayRequest($module, $action, $method, 'https://demo.matomo.cloud'));
+        $this->assertTrue(Overlay::isOverlayRequest($module, $action, $method, 'https://demo.matomo.cloud/index.php?module=Overlay&period=month&date=today&idSite=1'));
+        $this->assertFalse(Overlay::isOverlayRequest($module, $action, $method, 'https://demo.matomo.cloud'));
     }
 
     public function getOverlayRequestTestData()
@@ -93,7 +93,7 @@ class OverlayTest extends \PHPUnit\Framework\TestCase
      */
     public function testIsOverlayRequestWithiNValidReferredRequests($module, $action, $method, $referer)
     {
-        $this->assertSame(false, Overlay::isOverlayRequest($module, $action, $method, $referer));
+        $this->assertFalse(Overlay::isOverlayRequest($module, $action, $method, $referer));
     }
 
     public function getInvalidOverlayRequestTestData()
