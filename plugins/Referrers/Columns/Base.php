@@ -840,11 +840,6 @@ abstract class Base extends VisitDimension
         return mb_strtolower($held) === mb_strtolower((string) $value);
     }
 
-    /**
-     * @param $type
-     * @param $name
-     * @param $keyword
-     */
     protected function setCampaignValuesToLowercase($type, &$name, &$keyword)
     {
         if ($type === Common::REFERRER_TYPE_CAMPAIGN) {

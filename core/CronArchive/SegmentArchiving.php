@@ -173,8 +173,6 @@ class SegmentArchiving
     /**
      * Retrieve the created and last edited time as date objects from the supplied segment array
      *
-     * @param array $storedSegment
-     *
      * @return array<Date|null>
      */
     private function getCreatedTimeOfSegment(array $storedSegment): array

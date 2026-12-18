@@ -175,7 +175,6 @@ class Model
     }
 
     /**
-     * @param array $phoneNumbers
      * @phpstan-param PhoneNumbers $phoneNumbers
      */
     private function savePhoneNumbers(string $login, array $phoneNumbers): void

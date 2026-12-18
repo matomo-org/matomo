@@ -176,7 +176,6 @@ class DataArray
     }
 
     /**
-     * @param $idGoal
      * @return array
      */
     protected static function makeEmptyGoalRow($idGoal)
@@ -206,10 +205,6 @@ class DataArray
         );
     }
 
-    /**
-     * @param $newRowToAdd
-     * @param $oldRowToUpdate
-     */
     protected function doSumGoalsMetrics($newRowToAdd, &$oldRowToUpdate)
     {
         $oldRowToUpdate[Metrics::INDEX_GOAL_NB_CONVERSIONS] += $newRowToAdd[Metrics::INDEX_GOAL_NB_CONVERSIONS];
@@ -300,8 +295,6 @@ class DataArray
     /**
      * Generic function that will sum all columns of the given row, at the specified label's row.
      *
-     * @param $label
-     * @param $row
      * @throws Exception if the data row contains non numeric values
      */
     public function sumMetrics($label, $row)
@@ -384,7 +377,6 @@ class DataArray
     /**
      * Returns true if the row looks like an Action metrics row
      *
-     * @param $row
      * @return bool
      */
     public static function isRowActions($row)

@@ -84,9 +84,6 @@ class DuplicateRequestResponse
         return $this->additionalData ?? [];
     }
 
-    /**
-     * @param array $additionalData
-     */
     public function setAdditionalData(array $additionalData): void
     {
         $this->additionalData = $additionalData;

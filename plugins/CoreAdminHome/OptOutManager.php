@@ -150,7 +150,6 @@ class OptOutManager
     }
 
     /**
-     * @param array $items
      * @param bool|true $override
      */
     public function addQueryParameters(array $items, $override = true)
@@ -160,9 +159,6 @@ class OptOutManager
         }
     }
 
-    /**
-     * @param $key
-     */
     public function removeQueryParameter($key)
     {
         unset($this->queryParameters[$key]);

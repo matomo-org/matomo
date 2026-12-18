@@ -385,7 +385,6 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
 
     /**
      * @dataProvider getRemoveInvalidationsFromDistributedListDifferentIdSiteValues
-     * @param $idSites
      * @return void
      */
     public function testRemoveInvalidationsFromDistributedListDifferentIdSiteValues($idSites, $expectedArray)

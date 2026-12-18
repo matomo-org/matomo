@@ -210,9 +210,6 @@ class OneVisitorOneWebsiteSeveralDaysDateRangeArchivingTest extends SystemTestCa
         }
     }
 
-    /**
-     * @param $table
-     */
     protected function printDebugWhenTestFails($table)
     {
         $data = Db::get()->fetchAll("SELECT * FROM " . Common::prefixTable($table) . " WHERE period = " . Piwik::$idPeriods['range'] . " ORDER BY idarchive ASC");

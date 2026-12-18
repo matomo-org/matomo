@@ -231,9 +231,6 @@ class SiteContentDetector
 
     /**
      * Checks that all required detections are in the cache array
-     *
-     * @param array $detectContent
-     * @param array $cache
      */
     private function checkCacheHasRequiredProperties(array $detectContent, array $cache): bool
     {

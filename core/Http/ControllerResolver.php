@@ -34,7 +34,6 @@ class ControllerResolver
     /**
      * @param string $module
      * @param string|null $action
-     * @param array $parameters
      * @throws ThingNotFoundException Controller not found.
      * @return callable The controller is a PHP callable.
      */

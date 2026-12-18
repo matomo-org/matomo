@@ -216,7 +216,6 @@ class ArchivePurger
 
     /**
      * Purge all numeric and blob archives with the given IDs from the database.
-     * @param array $idArchivesToDelete
      * @param string $reason
      */
     protected function purge(array $idArchivesToDelete, Date $dateStart, $reason): int

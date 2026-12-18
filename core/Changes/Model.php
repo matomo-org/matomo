@@ -90,8 +90,6 @@ class Model
 
     /**
      * Add a change item to the database table
-     *
-     * @param array  $change
      */
     public function addChange(string $pluginName, array $change): void
     {

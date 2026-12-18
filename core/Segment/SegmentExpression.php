@@ -157,7 +157,6 @@ class SegmentExpression
 
     /**
      * Set the given expression
-     * @param $parsedSubExpressions
      */
     public function setSubExpressionsAfterCleanup($parsedSubExpressions)
     {

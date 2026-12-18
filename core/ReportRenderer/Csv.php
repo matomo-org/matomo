@@ -154,7 +154,6 @@ class Csv extends ReportRenderer
     }
 
     /**
-     * @param $uniqueId
      * @return string
      */
     protected function getApiMethodNameFromUniqueId($uniqueId)
@@ -165,9 +164,6 @@ class Csv extends ReportRenderer
     /**
      * Get report attachments, ex. graph images
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array
      */
     public function getAttachments($report, $processedReports, $prettyDate)

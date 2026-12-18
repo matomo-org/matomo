@@ -520,7 +520,6 @@ class LogQueryBuilder
     }
 
     /**
-     * @param $sql
      * @param $limit LIMIT clause eg. "10, 50" (offset 10, limit 50)
      * @return string
      */
@@ -546,8 +545,6 @@ class LogQueryBuilder
     }
 
     /**
-     * @param $where
-     * @param $segmentWhere
      * @return string
      */
     protected function getWhereMatchBoth($where, $segmentWhere)

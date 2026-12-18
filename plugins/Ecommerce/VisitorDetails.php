@@ -140,8 +140,6 @@ class VisitorDetails extends VisitorDetailsAbstract
     }
 
     /**
-     * @param $idSite
-     * @param $idVisitor
      * @return array
      * @throws \Exception
      */
@@ -222,7 +220,6 @@ class VisitorDetails extends VisitorDetailsAbstract
     }
 
     /**
-     * @param $idVisits
      * @return array
      * @throws \Exception
      */
@@ -267,8 +264,6 @@ class VisitorDetails extends VisitorDetailsAbstract
     }
 
     /**
-     * @param $idVisit
-     * @param $idOrder
      * @return array
      * @throws \Exception
      */

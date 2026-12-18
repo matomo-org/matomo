@@ -160,8 +160,6 @@ class PluginInstaller
     }
 
     /**
-     * @param $pluginZipFile
-     * @param $pathExtracted
      * @throws \Exception
      */
     private function extractPluginFiles($pluginZipFile, $pathExtracted)
@@ -258,7 +256,6 @@ class PluginInstaller
     }
 
     /**
-     * @param $pluginDir
      * @return string|false
      */
     private function getNameOfFirstSubfolder($pluginDir)
@@ -309,17 +306,11 @@ class PluginInstaller
         Filesystem::copyRecursive($tmpPluginFolder, $pluginsDir);
     }
 
-    /**
-     * @param $pathExtracted
-     */
     private function removeFolderIfExists($pathExtracted)
     {
         Filesystem::unlinkRecursive($pathExtracted, true);
     }
 
-    /**
-     * @param $targetTmpFile
-     */
     private function removeFileIfExists($targetTmpFile)
     {
         Filesystem::deleteFileIfExists($targetTmpFile);

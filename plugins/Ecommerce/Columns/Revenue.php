@@ -62,9 +62,6 @@ class Revenue extends BaseConversion
 
     /**
      * revenue sql filter
-     * @param $valueToMatch
-     * @param $sqlField
-     * @param $matchType
      * @return array
      */
     private function getRevenueQuery($valueToMatch, $sqlField, $matchType, $idGoal)

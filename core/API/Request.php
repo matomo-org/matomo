@@ -166,8 +166,6 @@ class Request
      * For backward compatibility: Piwik API still works if module=Referers,
      * we rewrite to correct renamed plugin: Referrers
      *
-     * @param $module
-     * @param $action
      * @return array [$module, $action]
      * @ignore
      */
@@ -622,7 +620,6 @@ class Request
     /**
      * @internal
      * @ignore
-     * @param $request
      * @return bool
      * @throws Exception
      */

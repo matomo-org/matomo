@@ -281,7 +281,6 @@ class MonthlyTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $currentTime
      * @return Monthly
      */
     private function getMonthlyMock($currentTime)

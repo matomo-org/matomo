@@ -221,7 +221,6 @@ class SomeVisitsCustomVariablesCampaignsNotHeuristics extends Fixture
 
     /**
      * Test setting/getting the first party cookie via the PHP Tracking Client
-     * @param $t
      */
     private function testFirstPartyCookies(MatomoTracker $t)
     {

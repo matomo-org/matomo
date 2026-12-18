@@ -383,7 +383,6 @@ class WidgetReportMapper
     }
 
     /**
-     * @param array $mapping
      * @return array
      */
     private function getEventsWidgetMapping(EventsByDimension $widgetConfig, array $mapping): array

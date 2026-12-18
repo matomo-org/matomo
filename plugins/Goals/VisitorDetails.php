@@ -55,7 +55,6 @@ class VisitorDetails extends VisitorDetailsAbstract
     }
 
     /**
-     * @param $idVisits
      * @return array
      * @throws \Exception
      */

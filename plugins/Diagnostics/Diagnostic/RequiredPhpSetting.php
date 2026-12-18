@@ -46,8 +46,6 @@ class RequiredPhpSetting implements \JsonSerializable
     }
 
     /**
-     * @param $errorResult
-     *
      * @return $this
      */
     public function setErrorResult($errorResult)

@@ -21,7 +21,6 @@ class DeviceDetectorFactory
      * Returns an instance of DeviceDetector for the given user agent. Uses template method pattern
      * and calls getDeviceDetectionInfo() when it doesn't find a matching instance in the cache.
      * @param string $userAgent
-     * @param array $clientHints
      * @return DeviceDetector
      */
     public function makeInstance($userAgent, array $clientHints = [])
@@ -59,7 +58,6 @@ class DeviceDetectorFactory
      * Creates a new DeviceDetector for the user agent. Called by makeInstance() when no matching instance
      * was found in the cache.
      * @param string $userAgent
-     * @param array $clientHints
      * @return DeviceDetector
      */
     protected function getDeviceDetectionInfo($userAgent, array $clientHints = [])

@@ -413,7 +413,6 @@ abstract class Period
     /**
      * Explodes the given format into two pieces. One that can be user for start date and the other for end date
      *
-     * @param $format
      * @return array
      */
     protected function explodeFormat($format)

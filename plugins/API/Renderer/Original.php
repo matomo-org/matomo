@@ -29,7 +29,6 @@ class Original extends ApiRenderer
     }
 
     /**
-     * @param $message
      * @param \Exception|\Throwable $exception
      * @throws \Exception|\Throwable
      * @return string
