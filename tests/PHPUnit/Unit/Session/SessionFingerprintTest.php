@@ -208,7 +208,7 @@ class SessionFingerprintTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    private function setStoredSessionInfo($expiration)
+    private function setStoredSessionInfo($expiration): void
     {
         $sessionInfo = [
             'ts' => self::TEST_TIME_VALUE,

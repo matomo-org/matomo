@@ -36,14 +36,14 @@ class SomeVisitsCustomVariablesCampaignsNotHeuristics extends Fixture
     {
     }
 
-    private function setPiwikEnvironmentOverrides()
+    private function setPiwikEnvironmentOverrides(): void
     {
         $env = new TestingEnvironmentVariables();
         $env->overrideConfig('Tracker', 'create_new_visit_when_website_referrer_changes', 1);
         $env->save();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
@@ -58,7 +58,7 @@ class SomeVisitsCustomVariablesCampaignsNotHeuristics extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;
@@ -223,7 +223,7 @@ class SomeVisitsCustomVariablesCampaignsNotHeuristics extends Fixture
      * Test setting/getting the first party cookie via the PHP Tracking Client
      * @param $t
      */
-    private function testFirstPartyCookies(MatomoTracker $t)
+    private function testFirstPartyCookies(MatomoTracker $t): void
     {
         $domainHash = $this->getFirstPartyCookieDomainHash();
         $idCookieName = '_pk_id_1_' . $domainHash;

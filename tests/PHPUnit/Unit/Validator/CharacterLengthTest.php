@@ -50,7 +50,7 @@ class CharacterLengthTest extends \PHPUnit\Framework\TestCase
         $this->validate('mytestfoobar', 5, 8);
     }
 
-    private function validate($value, $min = null, $max = null)
+    private function validate($value, $min = null, $max = null): void
     {
         $validator = new CharacterLength($min, $max);
         $validator->validate($value);

@@ -213,13 +213,13 @@ class FilterInsightTest extends BaseUnitTest
         $this->assertColumnValues($values);
     }
 
-    private function applyInsight($considerMovers, $considerNew, $considerDisappeared)
+    private function applyInsight($considerMovers, $considerNew, $considerDisappeared): void
     {
         $filter = new Insight($this->table, $this->currentTable, $this->pastTable, 'nb_visits', $considerMovers, $considerNew, $considerDisappeared);
         $filter->filter($this->table);
     }
 
-    private function applyInsightConsiderAll()
+    private function applyInsightConsiderAll(): void
     {
         $this->applyInsight($considerMovers = true, $considerNew = true, $considerDisappeared = true);
     }

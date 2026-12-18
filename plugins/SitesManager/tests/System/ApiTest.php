@@ -100,7 +100,7 @@ class ApiTest extends SystemTestCase
         ]);
     }
 
-    private function setInstallVersion($installVersion)
+    private function setInstallVersion($installVersion): void
     {
         Option::set(Mysql::OPTION_NAME_MATOMO_INSTALL_VERSION, $installVersion);
     }

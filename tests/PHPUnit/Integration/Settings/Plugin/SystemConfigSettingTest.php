@@ -153,7 +153,7 @@ class SystemConfigSettingTest extends IntegrationTestCase
         $this->assertSame('test', $plugin3->getValue());
     }
 
-    private function setConfigValues($values)
+    private function setConfigValues($values): void
     {
         Config::getInstance()->{$this->section} = $values;
     }

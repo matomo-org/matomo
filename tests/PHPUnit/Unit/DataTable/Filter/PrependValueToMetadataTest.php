@@ -36,7 +36,7 @@ class PrependValueToMetadataTest extends \PHPUnit\Framework\TestCase
         $this->addRowWithMetadata(array('test' => '4', 'other' => ''));
     }
 
-    private function addRowWithMetadata($metadata)
+    private function addRowWithMetadata($metadata): void
     {
         $row = new Row(array(Row::COLUMNS => array('label' => 'val1')));
         foreach ($metadata as $name => $value) {

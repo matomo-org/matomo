@@ -394,7 +394,7 @@ class VisitorGeolocatorTest extends IntegrationTestCase
         return $this->logInserter->insertVisit(array_merge($defaultProperties, $visit));
     }
 
-    private function insertTwoConversions($visit)
+    private function insertTwoConversions($visit): void
     {
         $conversionProperties = array(
             'idsite' => $visit['idsite'],

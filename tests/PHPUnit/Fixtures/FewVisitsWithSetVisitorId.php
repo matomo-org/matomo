@@ -41,7 +41,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // tests run in UTC, the Tracker in UTC
         if (!self::siteCreated($this->idSite)) {
@@ -52,7 +52,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         }
     }
 
-    private function trackVisitsSetVisitorId()
+    private function trackVisitsSetVisitorId(): void
     {
         // total = 2 visitors, 3 page views
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
@@ -78,7 +78,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         self::checkResponse($t->doTrackPageView('incredible title!'));
     }
 
-    private function trackVisitsSetUserId()
+    private function trackVisitsSetUserId(): void
     {
         $userId = self::USER_ID_EXAMPLE_COM;
         // total = 2 visitors, 3 page views
@@ -169,7 +169,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         $t->doTrackEcommerceCartUpdate(10000000000 + 500 /* add some for shipping PRISM */);
     }
 
-    private function trackVisitsOneWeekLaterSetUserId()
+    private function trackVisitsOneWeekLaterSetUserId(): void
     {
         $oneWeekLater = Date::factory($this->dateTime)->addDay(8);
 
@@ -191,7 +191,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         $t->setForceVisitDateTime($oneWeekLater->addHour(0.8)->getDatetime());
     }
 
-    private function settingInvalidVisitorIdShouldThrow(MatomoTracker $t)
+    private function settingInvalidVisitorIdShouldThrow(MatomoTracker $t): void
     {
         try {
             $t->setVisitorId('test');
@@ -213,7 +213,7 @@ class FewVisitsWithSetVisitorId extends Fixture
         }
     }
 
-    private function settingInvalidUserIdShouldThrow(MatomoTracker $t)
+    private function settingInvalidUserIdShouldThrow(MatomoTracker $t): void
     {
         try {
             $t->setUserId('');

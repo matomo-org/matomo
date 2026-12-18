@@ -51,7 +51,7 @@ class LatestStableInstall extends Fixture
         $this->removeLatestStableInstall();
     }
 
-    private function removeLatestStableInstall()
+    private function removeLatestStableInstall(): void
     {
         $installSubdirectory = $this->getInstallSubdirectoryPath();
         Filesystem::mkdir($installSubdirectory);
@@ -196,7 +196,7 @@ PHP;
         return $tokenAuth;
     }
 
-    private function placeAndActivateIncompatibleExamplePlugin()
+    private function placeAndActivateIncompatibleExamplePlugin(): void
     {
         $source = PIWIK_DOCUMENT_ROOT . '/plugins/ExampleTracker/';
         $target = $this->getInstallSubdirectoryPath() . '/plugins/ExampleTracker/';
@@ -218,7 +218,7 @@ PHP;
         passthru($this->getInstallSubdirectoryPath() . '/console plugin:list');
     }
 
-    private function verifyInstall($tokenAuth)
+    private function verifyInstall($tokenAuth): void
     {
         $url = Fixture::getRootUrl() . '/' . $this->subdirToInstall
             . '/index.php?module=API&method=API.get&idSite=1&date=yesterday&period=day&format=json&token_auth=' . $tokenAuth;
@@ -250,7 +250,7 @@ PHP;
         return $dbConfig;
     }
 
-    private function generateMatomoPackageFromGit()
+    private function generateMatomoPackageFromGit(): void
     {
         $matomoBuildPath = PIWIK_INCLUDE_PATH . '/matomo-build.zip';
         if (file_exists($matomoBuildPath)) {

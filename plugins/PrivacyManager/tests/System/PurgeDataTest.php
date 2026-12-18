@@ -163,7 +163,7 @@ class PurgeDataTest extends SystemTestCase
         $this->assertHasNoDownload('year');
     }
 
-    private function assertNumVisits($expectedNumVisits, $period)
+    private function assertNumVisits($expectedNumVisits, $period): void
     {
         $api   = new Request([
             'method' => 'VisitsSummary.getVisits',
@@ -176,14 +176,14 @@ class PurgeDataTest extends SystemTestCase
         $this->assertEquals($expectedNumVisits, $table->getFirstRow()->getColumn('nb_visits'));
     }
 
-    private function assertHasOneDownload($period)
+    private function assertHasOneDownload($period): void
     {
         $api   = new Request($this->getDownloadApiRequestParams($period));
         $table = $api->process();
         $this->assertEquals(1, $table->getRowsCount(), $period . ' should have one download but has not');
     }
 
-    private function assertHasNoDownload($period)
+    private function assertHasNoDownload($period): void
     {
         $api   = new Request($this->getDownloadApiRequestParams($period));
         $table = $api->process();
@@ -201,7 +201,7 @@ class PurgeDataTest extends SystemTestCase
         ];
     }
 
-    private function purgeData($deleteReportsOlderThan, $reportPeriodsToKeep, $keepBasicMetrics, $keepSegmentReports = false)
+    private function purgeData($deleteReportsOlderThan, $reportPeriodsToKeep, $keepBasicMetrics, $keepSegmentReports = false): void
     {
         $metricsToKeep           = PrivacyManager::getAllMetricsToKeep();
         $maxRowsToDeletePerQuery = 100000;

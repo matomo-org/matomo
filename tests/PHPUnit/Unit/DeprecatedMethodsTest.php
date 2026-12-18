@@ -98,7 +98,7 @@ class DeprecatedMethodsTest extends \PHPUnit\Framework\TestCase
     }
 
 
-    private function assertDeprecatedMethodIsRemovedBeforeDate($className, $method, $removalDate)
+    private function assertDeprecatedMethodIsRemovedBeforeDate($className, $method, $removalDate): void
     {
         $now         = Date::now();
         $removalDate = Date::factory($removalDate);
@@ -121,7 +121,7 @@ class DeprecatedMethodsTest extends \PHPUnit\Framework\TestCase
     }
 
 
-    private function assertDeprecatedClassIsRemoved($className, $removalDate)
+    private function assertDeprecatedClassIsRemoved($className, $removalDate): void
     {
         $now         = Date::now();
         $removalDate = Date::factory($removalDate);
@@ -138,32 +138,32 @@ class DeprecatedMethodsTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($classExists, $errorMessage);
     }
 
-    private function assertDeprecatedMethodIsRemovedInPiwik3b1($className, $method)
+    private function assertDeprecatedMethodIsRemovedInPiwik3b1($className, $method): void
     {
         $this->assertDeprecatedMethodIsRemovedInPiwikVersion('3.0.0-b1', $className, $method);
     }
 
-    private function assertDeprecatedMethodIsRemovedInPiwik3($className, $method)
+    private function assertDeprecatedMethodIsRemovedInPiwik3($className, $method): void
     {
         $this->assertDeprecatedMethodIsRemovedInPiwikVersion('3.0.0-b2', $className, $method);
     }
 
-    private function assertDeprecatedMethodIsRemovedInMatomo4($className, $method)
+    private function assertDeprecatedMethodIsRemovedInMatomo4($className, $method): void
     {
         $this->assertDeprecatedMethodIsRemovedInPiwikVersion('4.0.0-b1', $className, $method);
     }
 
-    private function assertDeprecatedMethodIsRemovedInMatomo6($className, $method)
+    private function assertDeprecatedMethodIsRemovedInMatomo6($className, $method): void
     {
         $this->assertDeprecatedMethodIsRemovedInPiwikVersion('6.0.0-b1', $className, $method);
     }
 
-    private function assertDeprecatedMethodIsRemovedInMatomo7($className, $method)
+    private function assertDeprecatedMethodIsRemovedInMatomo7($className, $method): void
     {
         $this->assertDeprecatedMethodIsRemovedInPiwikVersion('7.0.0-b1', $className, $method);
     }
 
-    private function assertDeprecatedMethodIsRemovedInPiwikVersion($piwikVersion, $className, $method)
+    private function assertDeprecatedMethodIsRemovedInPiwikVersion($piwikVersion, $className, $method): void
     {
         $version = Version::VERSION;
 

@@ -37,7 +37,7 @@ class SomeVisitsWithNonUnicodePageTitles extends Fixture
      * One site using default search parameters,
      * One site with disabled site search
      */
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         API::getInstance()->setGlobalSearchParameters($searchKeywordParameters = 'gkwd', $searchCategoryParameters = 'gcat');
 
@@ -46,7 +46,7 @@ class SomeVisitsWithNonUnicodePageTitles extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $idSite1 = $this->idSite1;
         $dateTime = $this->dateTime;

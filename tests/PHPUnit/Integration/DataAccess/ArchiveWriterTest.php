@@ -425,27 +425,27 @@ class ArchiveWriterTest extends IntegrationTestCase
         return $writer;
     }
 
-    private function assertNumericArchiveExists($periodId, $date, $name, $expected)
+    private function assertNumericArchiveExists($periodId, $date, $name, $expected): void
     {
         $row = $this->getRowFromArchive($periodId, $date, $name);
         $this->assertNotEmpty($row);
         $this->assertEquals($expected, $row['value']);
     }
 
-    private function assertBlobArchiveExists($periodId, $date, $name, $expected)
+    private function assertBlobArchiveExists($periodId, $date, $name, $expected): void
     {
         $row = $this->getRowFromArchive($periodId, $date, $name, false);
         $this->assertNotEmpty($row);
         $this->assertEquals($expected, $row['value']);
     }
 
-    private function assertNumericArchiveNotExists($periodId, $date, $name)
+    private function assertNumericArchiveNotExists($periodId, $date, $name): void
     {
         $row = $this->getRowFromArchive($periodId, $date, $name);
         $this->assertEmpty($row);
     }
 
-    private function assertBlobArchiveNotExists($periodId, $date, $name)
+    private function assertBlobArchiveNotExists($periodId, $date, $name): void
     {
         $row = $this->getRowFromArchive($periodId, $date, $name, false);
         $this->assertEmpty($row);
@@ -473,7 +473,7 @@ class ArchiveWriterTest extends IntegrationTestCase
         return Db::fetchRow($sql);
     }
 
-    private function insertArchiveData($archiveRows)
+    private function insertArchiveData($archiveRows): void
     {
         if (!empty($archiveRows)) {
             $idarchives = array_column($archiveRows, 'idarchive');

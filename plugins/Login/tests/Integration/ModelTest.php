@@ -130,7 +130,7 @@ class ModelTest extends IntegrationTestCase
         $this->assertEquals('2020-02-03 05:00:00', Date::factory(Option::get($optionName))->getDatetime());
     }
 
-    private function insertAttempt($params)
+    private function insertAttempt($params): void
     {
         $sql = "INSERT INTO " . Common::prefixTable(BruteForceDetection::TABLE_NAME) . " (ip_address, attempted_at, login) VALUES (?, ?, ?)";
         Db::query($sql, [

@@ -94,7 +94,7 @@ class ArchiveWriterTest extends \PHPUnit\Framework\TestCase
         return 'a:1:{i:0;a:3:{i:0;a:0:{}i:1;a:0:{}i:3;N;}}' . $appendix;
     }
 
-    private function assertInsertBlobRecordInsertedRecordsInBulk($expectedBlobs, $blobs)
+    private function assertInsertBlobRecordInsertedRecordsInBulk($expectedBlobs, $blobs): void
     {
         $writer = $this->getMockBuilder('Piwik\DataAccess\ArchiveWriter')
             ->disableOriginalConstructor()
@@ -114,7 +114,7 @@ class ArchiveWriterTest extends \PHPUnit\Framework\TestCase
         $writer->insertBlobRecord($this->recordName, $blobs);
     }
 
-    private function assertInsertBlobRecordInsertedASingleRecord($expectedBlob, $blob)
+    private function assertInsertBlobRecordInsertedASingleRecord($expectedBlob, $blob): void
     {
         $writer = $this->getMockBuilder('Piwik\DataAccess\ArchiveWriter')
             ->disableOriginalConstructor()

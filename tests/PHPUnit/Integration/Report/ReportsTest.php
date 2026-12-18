@@ -42,17 +42,17 @@ class ReportTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    private function loadExampleReportPlugin()
+    private function loadExampleReportPlugin(): void
     {
         PluginManager::getInstance()->loadPlugins(array('ExampleReport'));
     }
 
-    private function loadMorePlugins()
+    private function loadMorePlugins(): void
     {
         PluginManager::getInstance()->loadPlugins(array('Actions', 'DevicesDetection', 'CoreVisualizations', 'API', 'Morpheus'));
     }
 
-    private function unloadAllPlugins()
+    private function unloadAllPlugins(): void
     {
         PluginManager::getInstance()->unloadPlugins();
     }

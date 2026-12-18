@@ -377,7 +377,7 @@ class ApiTest extends SystemTestCase
         return $request->process();
     }
 
-    private function assertRows($expectedLabels, DataTable $dataTable)
+    private function assertRows($expectedLabels, DataTable $dataTable): void
     {
         $this->assertEquals($expectedLabels, $dataTable->getColumn('label'));
         $this->assertEquals(count($expectedLabels), $dataTable->getRowsCount());

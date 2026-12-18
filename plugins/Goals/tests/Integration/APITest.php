@@ -513,13 +513,13 @@ class APITest extends IntegrationTestCase
         yield 'array' => [[1, 2]];
     }
 
-    private function assertHasGoals()
+    private function assertHasGoals(): void
     {
         $goals = $this->getGoals();
         $this->assertNotEmpty($goals);
     }
 
-    private function assertHasNoGoals()
+    private function assertHasNoGoals(): void
     {
         $goals = $this->getGoals();
         $this->assertEmpty($goals);
@@ -536,7 +536,7 @@ class APITest extends IntegrationTestCase
         $revenue = 0,
         $allowMultiple = 0,
         $eventAsRevenue = 0
-    ) {
+    ): void {
         $expected = array($idGoal => array(
             'idsite' => $this->idSite,
             'idgoal' => $idGoal,

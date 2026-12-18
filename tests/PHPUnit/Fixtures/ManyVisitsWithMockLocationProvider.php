@@ -71,14 +71,14 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         ManyVisitsWithGeoIP::unsetLocationProvider();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime, 1);
         }
     }
 
-    private function trackVisitsForNegativeOneRowAndSummary()
+    private function trackVisitsForNegativeOneRowAndSummary(): void
     {
         $t = self::getTracker($this->idSite, '2015-02-03 00:00:00');
         $t->enableBulkTracking();
@@ -96,7 +96,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         Fixture::checkBulkTrackingResponse($t->doBulkTrack());
     }
 
-    private function trackVisits($random = 0)
+    private function trackVisits($random = 0): void
     {
         $linuxFirefoxA = "Mozilla/5.0 (X11; Linux i686; rv:6.0) Gecko/20100101 Firefox/6.0";
         $win7FirefoxA = "Mozilla/5.0 (Windows; U; Windows NT 6.1; fr; rv:1.9.1.6) Gecko/20100101 Firefox/6.0";
@@ -187,7 +187,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         $resolutions,
         $referrers = null,
         $customVars = null
-    ) {
+    ): void {
         for ($i = $random; $i != $random + 5; ++$i, ++$visitorCounter) {
             $visitDate = Date::factory($this->dateTime);
 
@@ -239,7 +239,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         }
     }
 
-    private function trackOrders()
+    private function trackOrders(): void
     {
         $t = self::getTracker($this->idSite, $this->nextDay, $defaultInit = true, $useLocal = true);
 
@@ -254,7 +254,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         }
     }
 
-    private function trackAction(\MatomoTracker $t, $actionType, $visitorCounter, $actionNum)
+    private function trackAction(\MatomoTracker $t, $actionType, $visitorCounter, $actionNum): void
     {
         if ($actionType == 'pageview') {
             self::checkResponse($t->doTrackPageView(
@@ -284,7 +284,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         }
     }
 
-    private function setMockLocationProvider()
+    private function setMockLocationProvider(): void
     {
         LocationProvider::$providers = [];
         LocationProvider::$providers[] = new MockLocationProvider();
@@ -300,7 +300,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         ];
     }
 
-    private function trackVisitsForInsightsOverview()
+    private function trackVisitsForInsightsOverview(): void
     {
         $t = Fixture::getTracker($this->idSite, '2015-03-03 06:00:00');
         $t->enableBulkTracking();
@@ -317,7 +317,7 @@ class ManyVisitsWithMockLocationProvider extends Fixture
         Fixture::checkBulkTrackingResponse($t->doBulkTrack());
     }
 
-    private function trackVisitsForDeterministicCustomDimensions()
+    private function trackVisitsForDeterministicCustomDimensions(): void
     {
         $t = Fixture::getTracker($this->idSite, '2015-03-03 06:00:00');
         $t->enableBulkTracking();

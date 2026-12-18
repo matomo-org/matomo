@@ -139,7 +139,7 @@ class LocationProviderTest extends \PHPUnit\Framework\TestCase
         $this->assertNotEmpty($result);
     }
 
-    private function setIspEnabled($enabled)
+    private function setIspEnabled($enabled): void
     {
         StaticContainer::getContainer()->set('geopip2.ispEnabled', $enabled);
     }

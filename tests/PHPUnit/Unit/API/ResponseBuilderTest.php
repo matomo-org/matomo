@@ -321,7 +321,7 @@ class ResponseBuilderTest extends \PHPUnit\Framework\TestCase
         $this->assertLimitedResponseEquals($expected, $input, $limit, $offset = 0);
     }
 
-    private function assertLimitedResponseEquals($expectedResponse, $input, $limit, $offset = 0)
+    private function assertLimitedResponseEquals($expectedResponse, $input, $limit, $offset = 0): void
     {
         $params = array('serialize' => 0);
 

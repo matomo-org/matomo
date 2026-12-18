@@ -234,7 +234,7 @@ class SessionAuthTest extends IntegrationTestCase
         return (int) $res;
     }
 
-    private function initializeSession($userLogin, $isRemembered = false)
+    private function initializeSession($userLogin, $isRemembered = false): void
     {
         $sessionFingerprint = new SessionFingerprint();
         $sessionFingerprint->initialize($userLogin, Fixture::getTokenAuth(), $isRemembered);
@@ -247,7 +247,7 @@ class SessionAuthTest extends IntegrationTestCase
         $fixture->createSuperUser = true;
     }
 
-    private function destroySession()
+    private function destroySession(): void
     {
         unset($_SESSION[SessionFingerprint::SESSION_INFO_SESSION_VAR_NAME]);
         unset($_SESSION[SessionFingerprint::USER_NAME_SESSION_VAR_NAME]);

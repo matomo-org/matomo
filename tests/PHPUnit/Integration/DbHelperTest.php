@@ -81,7 +81,7 @@ class DbHelperTest extends IntegrationTestCase
         $this->assertTrue(DbHelper::wasMatomoInstalledBeforeVersion('2.2.0'));
     }
 
-    private function setInstallVersion($version)
+    private function setInstallVersion($version): void
     {
         Option::set(Db\Schema\Mysql::OPTION_NAME_MATOMO_INSTALL_VERSION, $version);
     }
@@ -140,14 +140,14 @@ class DbHelperTest extends IntegrationTestCase
         self::assertSame('', DbHelper::getDefaultCollationForCharset("utf8mb4'"));
     }
 
-    private function assertDbExists($dbName)
+    private function assertDbExists($dbName): void
     {
         $dbs = Db::fetchAll("SHOW DATABASES");
         $dbs = array_column($dbs, 'Database');
         self::assertTrue(in_array($this->cleanName($dbName), $dbs));
     }
 
-    private function assertDbNotExists($dbName)
+    private function assertDbNotExists($dbName): void
     {
         $dbs = Db::fetchAll("SHOW DATABASES");
         $dbs = array_column($dbs, 'Database');

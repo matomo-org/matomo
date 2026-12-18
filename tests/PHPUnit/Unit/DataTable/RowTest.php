@@ -438,13 +438,13 @@ class RowTest extends \PHPUnit\Framework\TestCase
         $row1->sumRow($row2);
     }
 
-    private function assertColumnSavesValue($expectedValue, $columnName, $valueToSet)
+    private function assertColumnSavesValue($expectedValue, $columnName, $valueToSet): void
     {
         $this->row->setColumn($columnName, $valueToSet);
         $this->assertSame($expectedValue, $this->row->getColumn($columnName));
     }
 
-    private function assertMetadataSavesValue($expectedValue, $metadataName, $valueToSet)
+    private function assertMetadataSavesValue($expectedValue, $metadataName, $valueToSet): void
     {
         $this->row->setMetadata($metadataName, $valueToSet);
         $this->assertSame($expectedValue, $this->row->getMetadata($metadataName));

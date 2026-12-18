@@ -51,7 +51,7 @@ class FewVisitsAnonymizedFixture extends Fixture
         return new Config($idSite);
     }
 
-    private function setUpWebsite()
+    private function setUpWebsite(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $idSite = self::createWebsite($this->dateTime, $ecommerce = 1);

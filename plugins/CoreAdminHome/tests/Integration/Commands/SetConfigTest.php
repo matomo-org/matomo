@@ -206,7 +206,7 @@ class SetConfigTest extends ConsoleCommandTestCase
         return new Config($settings);
     }
 
-    private static function removeTestConfigFile()
+    private static function removeTestConfigFile(): void
     {
         $configPath = self::getTestConfigFilePath();
         if (file_exists($configPath)) {

@@ -181,7 +181,7 @@ class ConfigDeleteTest extends ConsoleCommandTestCase
         return $config;
     }
 
-    private static function removeTestConfigFile()
+    private static function removeTestConfigFile(): void
     {
         $configPath = self::getTestConfigFilePath();
         if (file_exists($configPath)) {

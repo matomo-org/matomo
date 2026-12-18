@@ -34,7 +34,7 @@ class SomeVisitsManyPageviewsWithTransitions extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite(
@@ -47,7 +47,7 @@ class SomeVisitsManyPageviewsWithTransitions extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $tracker = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
         $tracker->enableBulkTracking();
@@ -151,7 +151,7 @@ class SomeVisitsManyPageviewsWithTransitions extends Fixture
         $pageViewType = 'normal',
         $searchKeyword = null,
         $searchCategory = null
-    ) {
+    ): void {
         if ($dateTime === null) {
             $dateTime = $this->dateTime;
         }

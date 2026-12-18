@@ -69,7 +69,7 @@ class NumberRangeTest extends \PHPUnit\Framework\TestCase
         $this->validate('foo');
     }
 
-    private function validate($value, $min = null, $max = null)
+    private function validate($value, $min = null, $max = null): void
     {
         $validator = new NumberRange($min, $max);
         $validator->validate($value);

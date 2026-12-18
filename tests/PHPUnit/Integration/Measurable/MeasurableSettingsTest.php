@@ -82,7 +82,7 @@ class MeasurableSettingsTest extends IntegrationTestCase
         return $settings;
     }
 
-    private function assertStoredSettingsValue($expectedValue, $settingName)
+    private function assertStoredSettingsValue($expectedValue, $settingName): void
     {
         $settings = $this->createSettings();
         $value    = $settings->getSetting($settingName)->getValue();
