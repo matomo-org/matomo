@@ -1698,7 +1698,6 @@ class CronArchive
      */
     private function makeCliMulti()
     {
-        /** @var CliMulti $cliMulti */
         $cliMulti = new CliMulti($this->logger);
         $cliMulti->setUrlToPiwik($this->urlToPiwik);
         $cliMulti->setPhpCliConfigurationOptions($this->phpCliConfigurationOptions);
