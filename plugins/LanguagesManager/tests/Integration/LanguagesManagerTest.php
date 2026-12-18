@@ -201,7 +201,7 @@ class LanguagesManagerTest extends \PHPUnit\Framework\TestCase
             $name = $translations['Intl']['EnglishLanguageName'];
 
             if ($language != 'en') {
-                $this->assertFalse($name == 'English', "for $language");
+                $this->assertNotEquals('English', $name, "for $language");
             }
 
             $languageCode = substr($language, 0, 2);
@@ -212,7 +212,7 @@ class LanguagesManagerTest extends \PHPUnit\Framework\TestCase
                 if (is_array($names)) {
                     $this->assertContainsEquals($name, $names, "$language: failed because $name not a known language name");
                 } else {
-                    $this->assertTrue($name == $names, "$language: failed because $name == $names");
+                    $this->assertEquals($names, $name, "$language: failed because $name == $names");
                 }
             } else {
                 if (is_array($names)) {
@@ -235,9 +235,9 @@ class LanguagesManagerTest extends \PHPUnit\Framework\TestCase
         $languageDataProvider = StaticContainer::get('Piwik\Intl\Data\Provider\LanguageDataProvider');
 
         $languages = $languageDataProvider->getLanguageList();
-        $this->assertTrue(count($languages) > 0);
+        $this->assertGreaterThan(0, count($languages));
         foreach ($languages as $langCode => $langs) {
-            $this->assertTrue(strlen($langCode) == 2, "$langCode length = 2");
+            $this->assertEquals(2, strlen($langCode), "$langCode length = 2");
             $this->assertTrue(is_array($langs) && count($langs) >= 1, "$langCode array(names) >= 1");
         }
     }

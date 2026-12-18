@@ -1649,16 +1649,16 @@ class ApiTest extends IntegrationTestCase
         API::getInstance()->addSite("site3", ["http://piwik.com", "http://piwik.org"]);
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://piwik.org');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://www.piwik.org');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://piwik.net');
-        $this->assertTrue(count($idsites) == 2);
+        $this->assertEquals(2, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://piwik.com');
-        $this->assertTrue(count($idsites) == 3);
+        $this->assertEquals(3, count($idsites));
     }
 
     public function testGetSitesIdFromSiteUrlMatchesBothHttpAndHttpsUrlsAsSuperUser()
@@ -1686,28 +1686,28 @@ class ApiTest extends IntegrationTestCase
     private function assertGetSitesIdFromSiteUrlMatchesBothHttpAndHttpsUrls()
     {
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://piwik.org');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('piwik.org');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('https://www.piwik.org');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('https://example.com');
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl("fb://special-url");
-        $this->assertTrue(count($idsites) == 1);
+        $this->assertEquals(1, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('https://random-example.com');
-        $this->assertTrue(count($idsites) == 0);
+        $this->assertEquals(0, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('not-found.piwik.org');
-        $this->assertTrue(count($idsites) == 0);
+        $this->assertEquals(0, count($idsites));
 
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('piwik.org/not-found/');
-        $this->assertTrue(count($idsites) == 0);
+        $this->assertEquals(0, count($idsites));
     }
 
     public function testGetSitesIdFromSiteUrlAsUser()

@@ -261,17 +261,17 @@ class CookieTest extends \PHPUnit\Framework\TestCase
         //assert + 30 years
         $checkTime = $this->cookie->formatExpireTime("+ 30 years");
         $years = $this->diffInYears($checkTime);
-        $this->assertTrue($years >= 29);
+        $this->assertGreaterThanOrEqual(29, $years);
 
         // assert Empty
         $checkTime = $this->cookie->formatExpireTime();
         $years = $this->diffInYears($checkTime);
-        $this->assertTrue($years >= 1);
+        $this->assertGreaterThanOrEqual(1, $years);
 
         // assert timestamp
         $checkTime = $this->cookie->formatExpireTime(time() + (86400 * 365 * 3));
         $years = $this->diffInYears($checkTime);
-        $this->assertTrue($years >= 2);
+        $this->assertGreaterThanOrEqual(2, $years);
     }
 
     private function diffInYears($checkTime)

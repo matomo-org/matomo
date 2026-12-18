@@ -157,14 +157,14 @@ class ArchiveProcessingTest extends IntegrationTestCase
 
         // min finished timestamp considered when looking at archive timestamp
         $timeout = Rules::getTodayArchiveTimeToLive();
-        $this->assertTrue($timeout >= 10);
+        $this->assertGreaterThanOrEqual(10, $timeout);
     }
 
     private function compareTimestamps($expected, $processed)
     {
 //        $messageIfFails = Date::factory($expected)->getDatetime() . " != " . Date::factory($processed)->getDatetime();
         $messageIfFails = "Expected [$expected] but got [$processed]";
-        $this->assertTrue(abs($expected - $processed) <= 4, $messageIfFails);
+        $this->assertLessThanOrEqual(4, abs($expected - $processed), $messageIfFails);
     }
 
     /**

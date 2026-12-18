@@ -51,7 +51,7 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
         $searchEngines = array();
         foreach (SearchEngine::getInstance()->getDefinitions() as $host => $info) {
             if (isset($info['backlink']) && $info['backlink'] !== false) {
-                $this->assertTrue(strrpos($info['backlink'], "{k}") !== false, $host . " search URL is not defined correctly, must contain the macro {k}");
+                $this->assertStringContainsString("{k}", $info['backlink'], $host . " search URL is not defined correctly, must contain the macro {k}");
             }
 
             if (!array_key_exists($info['name'], $searchEngines)) {
@@ -64,12 +64,12 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
                 $this->assertTrue(is_array($info['charsets']) || is_string($info['charsets']), $host . ' charsets must be either a string or an array');
 
                 if (is_string($info['charsets'])) {
-                    $this->assertTrue(trim($info['charsets']) !== '', $host . ' charsets cannot be an empty string');
+                    $this->assertNotSame('', trim($info['charsets']), $host . ' charsets cannot be an empty string');
                     $this->assertStringNotContainsString(' ', $info['charsets'], $host . ' charsets cannot contain spaces');
                 }
 
                 if (is_array($info['charsets'])) {
-                    $this->assertTrue(count($info['charsets']) > 0, $host . ' charsets cannot be an empty array');
+                    $this->assertGreaterThan(0, count($info['charsets']), $host . ' charsets cannot be an empty array');
                     $this->assertStringNotContainsString('""', serialize($info['charsets']), $host . ' charsets in array cannot be empty stringss');
                     $this->assertStringNotContainsString(' ', serialize($info['charsets']), $host . ' charsets in array cannot contain spaces');
                 }
