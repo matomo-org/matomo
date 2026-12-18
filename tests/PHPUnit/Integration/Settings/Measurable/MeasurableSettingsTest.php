@@ -36,7 +36,7 @@ class MeasurableSettingsTest extends BaseSettingsTestCase
 
     public function testWeAreWorkingWithMeasurableSettings()
     {
-        $this->assertTrue($this->settings instanceof MeasurableSettings);
+        $this->assertInstanceOf(MeasurableSettings::class, $this->settings);
     }
 
     public function testConstructorGetPluginNameCanDetectPluginNameAutomatically()
@@ -51,6 +51,6 @@ class MeasurableSettingsTest extends BaseSettingsTestCase
     {
         $setting = $this->makeSetting('myName');
 
-        $this->assertTrue($setting instanceof MeasurableSetting);
+        $this->assertInstanceOf(MeasurableSetting::class, $setting);
     }
 }

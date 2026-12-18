@@ -137,7 +137,7 @@ class FactoryTest extends UnitTestCase
     public function testMakePeriodFromQueryParams()
     {
         $factory = Period\Factory::makePeriodFromQueryParams('UTC', 'range', '2019-01-01,2019-01-01');
-        $this->assertTrue($factory instanceof Day);
+        $this->assertInstanceOf(Day::class, $factory);
         $this->assertEquals('2019-01-01', $factory->toString());
     }
 

@@ -64,8 +64,8 @@ class TrackerUpdaterTest extends IntegrationTestCase
         $updater = $this->makeUpdater();
         $fromFile = $updater->getFromFile();
         $toFile = $updater->getToFile();
-        $this->assertTrue($fromFile instanceof File);
-        $this->assertTrue($toFile instanceof File);
+        $this->assertInstanceOf(File::class, $fromFile);
+        $this->assertInstanceOf(File::class, $toFile);
 
         $this->assertSame(basename(TrackerUpdater::ORIGINAL_PIWIK_JS), $fromFile->getName());
         $this->assertSame(basename(TrackerUpdater::TARGET_MATOMO_JS), $toFile->getName());

@@ -23,7 +23,7 @@ class SystemSettingsTest extends BaseSettingsTestCase
 
     public function testWeAreWorkingWithSystemSettings()
     {
-        $this->assertTrue($this->settings instanceof SystemSettings);
+        $this->assertInstanceOf(SystemSettings::class, $this->settings);
     }
 
     public function testConstructorGetPluginNameCanDetectPluginNameAutomatically()
@@ -37,6 +37,6 @@ class SystemSettingsTest extends BaseSettingsTestCase
     {
         $setting = $this->makeSetting('myName');
 
-        $this->assertTrue($setting instanceof SystemSetting);
+        $this->assertInstanceOf(SystemSetting::class, $setting);
     }
 }

@@ -65,7 +65,7 @@ class TrackerTest extends BulkTrackingTestCase
     public function testMainShouldUseBulkHandler()
     {
         $handler = $this->getHandler();
-        $this->assertTrue($handler instanceof Handler);
+        $this->assertInstanceOf(Handler::class, $handler);
     }
 
     public function testMainShouldReturnBulkTrackingResponse()

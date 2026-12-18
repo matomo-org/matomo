@@ -29,7 +29,7 @@ class UserSettingsTest extends BaseSettingsTestCase
 
     public function testWeAreWorkingWithUserSettings()
     {
-        $this->assertTrue($this->settings instanceof UserSettings);
+        $this->assertInstanceOf(UserSettings::class, $this->settings);
     }
 
     public function testConstructorGetPluginNameCanDetectPluginNameAutomatically()
@@ -43,6 +43,6 @@ class UserSettingsTest extends BaseSettingsTestCase
     {
         $setting = $this->makeSetting('myName');
 
-        $this->assertTrue($setting instanceof UserSetting);
+        $this->assertInstanceOf(UserSetting::class, $setting);
     }
 }

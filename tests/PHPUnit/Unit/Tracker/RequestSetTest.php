@@ -105,10 +105,10 @@ class RequestSetTest extends UnitTestCase
         $this->assertEquals($this->buildRequest(2), $setRequests[2]);
         $this->assertEquals($this->buildRequest(6), $setRequests[4]);
 
-        $this->assertTrue($setRequests[1] instanceof Request);
+        $this->assertInstanceOf(Request::class, $setRequests[1]);
         $this->assertEquals(array('idsite' => 9), $setRequests[1]->getParams());
 
-        $this->assertTrue($setRequests[3] instanceof Request);
+        $this->assertInstanceOf(Request::class, $setRequests[3]);
         $this->assertEquals(array('idsite' => 3), $setRequests[3]->getParams());
 
         $this->assertCount(5, $setRequests);

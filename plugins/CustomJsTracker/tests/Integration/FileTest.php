@@ -115,7 +115,7 @@ class FileTest extends IntegrationTestCase
     {
         $file = new CustomTestFile('foo/baz.png');
         $file2 = $file->setFile('foo/bar.png');
-        $this->assertTrue($file2 instanceof CustomTestFile);
+        $this->assertInstanceOf(CustomTestFile::class, $file2);
     }
 
     public function testGetPath()

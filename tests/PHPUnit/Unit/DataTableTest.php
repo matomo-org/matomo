@@ -16,6 +16,7 @@ use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\RankingQuery;
 use Piwik\Timer;
+use Piwik\DataTable\Row\DataTableSummaryRow;
 
 /**
  * @group DataTableTest
@@ -441,8 +442,8 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
 
         $table = DataTable::fromSerializedArray($table);
         $row1  = $table->getFirstRow();
-        self::assertTrue($row1 instanceof \Piwik\DataTable\Row);
-        self::assertFalse($row1 instanceof \Piwik\DataTable\Row\DataTableSummaryRow); // we convert summary rows to Row instances
+        self::assertInstanceOf(Row::class, $row1);
+        self::assertNotInstanceOf(DataTableSummaryRow::class, $row1); // we convert summary rows to Row instances
 
         self::assertEquals($label, $row1->getColumn('label'));
         self::assertEquals($column2, $row1->getColumn(2));
