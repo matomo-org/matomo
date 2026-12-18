@@ -122,7 +122,7 @@ class SparklinesConfigTest extends \PHPUnit\Framework\TestCase
         ), $this->config->getSortedSparklines());
     }
 
-    private function addFewSparklines()
+    private function addFewSparklines(): void
     {
         $this->config->addSparklineMetric('nb_visits');
         $this->config->addSparklineMetric('nb_unique_visitors', 99);

@@ -39,7 +39,7 @@ class VisitOverSeveralDaysImportedLogs extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $this->logFromLogFileReverseVisitOrder();
     }
@@ -48,7 +48,7 @@ class VisitOverSeveralDaysImportedLogs extends Fixture
      * Logs a couple visits for the site we created w/ all log importer options
      * enabled. Visits are for Aug 11 of 2012.
      */
-    private function logFromLogFileReverseVisitOrder()
+    private function logFromLogFileReverseVisitOrder(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_visits_in_reverse_chronological_order.log';
 

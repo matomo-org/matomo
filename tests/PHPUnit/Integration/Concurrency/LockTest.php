@@ -240,7 +240,7 @@ class LockTest extends IntegrationTestCase
         $this->assertNotEquals($expireTime, $newExpireTime);
     }
 
-    private function assertNumberOfLocksEquals($numExpectedLocks)
+    private function assertNumberOfLocksEquals($numExpectedLocks): void
     {
         $this->assertSame($numExpectedLocks, $this->lock->getNumberOfAcquiredLocks());
     }
@@ -250,7 +250,7 @@ class LockTest extends IntegrationTestCase
         return new Lock($mysql, 'TestLock');
     }
 
-    private function expireAllLocks()
+    private function expireAllLocks(): void
     {
         Db::query("UPDATE `" . Common::prefixTable('locks') . "` SET expiry_time = UNIX_TIMESTAMP() - 10");
     }

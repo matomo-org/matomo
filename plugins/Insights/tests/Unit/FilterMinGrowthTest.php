@@ -82,7 +82,7 @@ class FilterMinGrowthTest extends BaseUnitTest
         $this->assertOrder(array());
     }
 
-    private function applyMinGrowthFilter($minGrowthPercentPositive, $minGrowthPercentNegative)
+    private function applyMinGrowthFilter($minGrowthPercentPositive, $minGrowthPercentNegative): void
     {
         $filter = new MinGrowth($this->table, 'growth', $minGrowthPercentPositive, $minGrowthPercentNegative);
         $filter->filter($this->table);

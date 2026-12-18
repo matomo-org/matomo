@@ -38,7 +38,7 @@ class SimulateAutoIncrementIntegerOverflowTest extends SystemTestCase
         $this->checkAutoIncrementIdsAreMoreThanFourBillion();
     }
 
-    private function checkAutoIncrementIdsAreMoreThanFourBillion()
+    private function checkAutoIncrementIdsAreMoreThanFourBillion(): void
     {
         $fieldsThatShouldNotOverflow = array(
             'log_visit' => 'idvisit',

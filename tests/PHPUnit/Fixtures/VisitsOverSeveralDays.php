@@ -55,7 +55,7 @@ class VisitsOverSeveralDays extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTimes[0], $ecommerce = 0, $siteName = 'Site AAAAAA');
@@ -66,7 +66,7 @@ class VisitsOverSeveralDays extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTimes = $this->dateTimes;
 

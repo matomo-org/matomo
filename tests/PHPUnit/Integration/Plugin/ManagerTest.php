@@ -231,7 +231,7 @@ class ManagerTest extends IntegrationTestCase
         return PiwikCache::getEagerCache();
     }
 
-    private function assertOnlyTrackerPluginsAreLoaded($expectedPluginNamesLoaded)
+    private function assertOnlyTrackerPluginsAreLoaded($expectedPluginNamesLoaded): void
     {
         // should currently load between 10 and 35 plugins
         $this->assertLessThan(35, count($this->manager->getLoadedPlugins()));

@@ -72,7 +72,7 @@ class LogHelper
         return $this->getVisit($idVisit, $allColumns = true);
     }
 
-    private function insertInto($table, $row)
+    private function insertInto($table, $row): void
     {
         $columns = implode(', ', array_keys($row));
         $columnsPlaceholders = Common::getSqlStringFieldsArray($row);

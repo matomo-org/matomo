@@ -169,12 +169,12 @@ class TimetableTest extends \PHPUnit\Framework\TestCase
         self::resetPiwikOption();
     }
 
-    private static function stubPiwikOption($timetable)
+    private static function stubPiwikOption($timetable): void
     {
         Option::setSingletonInstance(new PiwikOption($timetable));
     }
 
-    private static function resetPiwikOption()
+    private static function resetPiwikOption(): void
     {
         Option::setSingletonInstance(null);
     }

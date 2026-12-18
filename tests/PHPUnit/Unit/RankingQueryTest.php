@@ -446,7 +446,7 @@ class RankingQueryTest extends \PHPUnit\Framework\TestCase
         string $innerQuerySql,
         string $expected,
         bool $withRollup = false
-    ) {
+    ): void {
         $query = $rankingQuery->generateRankingQuery($innerQuerySql, $withRollup);
 
         $queryNoWhitespace = preg_replace("/\s+/", "", $query);

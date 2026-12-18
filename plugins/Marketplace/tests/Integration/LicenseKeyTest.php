@@ -89,31 +89,31 @@ class LicenseKeyTest extends IntegrationTestCase
         $this->assertNotHasPersistedLicenseKey();
     }
 
-    private function assertHasPersistedLicenseKey()
+    private function assertHasPersistedLicenseKey(): void
     {
         // we create a new instance so it's actually persisted and not hold in an object instance
         $this->assertTrue($this->buildLicenseKey()->has());
     }
 
-    private function assertNotHasPersistedLicenseKey()
+    private function assertNotHasPersistedLicenseKey(): void
     {
         // we create a new instance so it's actually persisted and not hold in an object instance
         $this->assertFalse($this->buildLicenseKey()->has());
     }
 
-    private function assertPersistedLicenseKeyEquals($expectedKey)
+    private function assertPersistedLicenseKeyEquals($expectedKey): void
     {
         // we create a new instance so it's actually persisted and not hold in an object instance
         $this->assertSame($expectedKey, $this->buildLicenseKey()->get());
     }
 
-    private function assertPersistedLicenseKeyNotEquals($expectedKey)
+    private function assertPersistedLicenseKeyNotEquals($expectedKey): void
     {
         // we create a new instance so it's actually persisted and not hold in an object instance
         $this->assertNotSame($expectedKey, $this->buildLicenseKey()->get());
     }
 
-    private function setExampleLicenseKey()
+    private function setExampleLicenseKey(): void
     {
         $this->licenseKey->set('foo');
         $this->assertTrue($this->licenseKey->has());

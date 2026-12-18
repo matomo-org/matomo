@@ -384,19 +384,19 @@ class UpdatesTest extends IntegrationTestCase
         return StaticContainer::get(StorageFactory::class)->getPluginStorage('TrackingSpamPrevention', '');
     }
 
-    private function runUpdate600b2()
+    private function runUpdate600b2(): void
     {
         $update = new Updates_6_0_0_b2();
         $update->doUpdate(new Updater());
     }
 
-    private function runUpdate()
+    private function runUpdate(): void
     {
         $update = new Updates_5_1_0();
         $update->doUpdate(new Updater());
     }
 
-    private function runUpdate520()
+    private function runUpdate520(): void
     {
         $update = new Updates_5_2_0();
         $update->doUpdate(new Updater());

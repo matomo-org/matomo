@@ -152,7 +152,7 @@ class ApiCounterTest extends SystemTestCase
         $this->assertEquals(array(array('visits' => 24)), $counters);
     }
 
-    private function trackSomeVisits()
+    private function trackSomeVisits(): void
     {
         $nowTimestamp = self::$testNow;
 
@@ -210,19 +210,19 @@ class ApiCounterTest extends SystemTestCase
         ));
     }
 
-    private function createSite()
+    private function createSite(): void
     {
         Fixture::createWebsite('2013-01-23 01:23:45');
         GoalsApi::getInstance()->addGoal(1, 'MyName', 'manually', '', 'contains');
         GoalsApi::getInstance()->addGoal(1, 'MyGoal', 'manually', '', 'contains');
     }
 
-    private function setSuperUser()
+    private function setSuperUser(): void
     {
         FakeAccess::$superUser = true;
     }
 
-    private function setAnonymous()
+    private function setAnonymous(): void
     {
         FakeAccess::clearAccess();
     }

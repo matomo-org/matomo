@@ -168,7 +168,7 @@ class CategoryTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($this->category->hasSubcategory('mySomething'));
     }
 
-    private function addSubcategories($subcategories)
+    private function addSubcategories($subcategories): void
     {
         foreach ($subcategories as $id => $name) {
             $this->category->addSubcategory($this->createSubcategory($id, $name));

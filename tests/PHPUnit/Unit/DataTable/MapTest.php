@@ -165,7 +165,7 @@ class MapTest extends \PHPUnit\Framework\TestCase
         $this->mergeChildrenCheckRow($result->getRowFromId(3), 'subDataTable2', 2);
     }
 
-    private function mergeChildrenCheckRow(Row $row, $expectedLabel, $expectedColumnValue)
+    private function mergeChildrenCheckRow(Row $row, $expectedLabel, $expectedColumnValue): void
     {
         $this->assertEquals($expectedLabel, $row->getColumn('label'));
         $this->assertEquals($expectedColumnValue, $row->getColumn('col1'));

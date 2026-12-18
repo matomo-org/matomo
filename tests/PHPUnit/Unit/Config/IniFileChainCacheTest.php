@@ -56,7 +56,7 @@ class IniFileChainCacheTest extends IniFileChainTest
         $this->setTrustedHosts();
     }
 
-    private function setTrustedHosts()
+    private function setTrustedHosts(): void
     {
         Config::setSetting('General', 'trusted_hosts', [$this->testHost, 'foonot.exists']);
     }

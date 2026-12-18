@@ -160,7 +160,7 @@ class ArchiveProcessingTest extends IntegrationTestCase
         $this->assertTrue($timeout >= 10);
     }
 
-    private function compareTimestamps($expected, $processed)
+    private function compareTimestamps($expected, $processed): void
     {
 //        $messageIfFails = Date::factory($expected)->getDatetime() . " != " . Date::factory($processed)->getDatetime();
         $messageIfFails = "Expected [$expected] but got [$processed]";

@@ -29,7 +29,7 @@ class OverwriteUserIdFixture extends Fixture
         $this->trackVisits();
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $testEnv = $this->getTestEnvironment();
         $testEnv->overrideConfig('Tracker', 'enable_userid_overwrites_visitorid', 0);

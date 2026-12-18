@@ -88,17 +88,17 @@ class CacheTest extends IntegrationTestCase
         $this->assertValueIsActuallyInCache();
     }
 
-    private function assertValueIsActuallyInCache()
+    private function assertValueIsActuallyInCache(): void
     {
         $this->assertSame($this->backend->load(), $this->getCache()->fetch($this->getCacheKey()));
     }
 
-    private function assertValueCached()
+    private function assertValueCached(): void
     {
         $this->assertTrue($this->getCache()->contains($this->getCacheKey()));
     }
 
-    private function assertNotValueCached()
+    private function assertNotValueCached(): void
     {
         $this->assertFalse($this->getCache()->contains($this->getCacheKey()));
     }

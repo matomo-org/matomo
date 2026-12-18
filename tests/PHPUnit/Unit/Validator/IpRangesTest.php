@@ -40,7 +40,7 @@ class IpRangesTest extends \PHPUnit\Framework\TestCase
         $this->validate(array('127.0.0.1', 'foo'));
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new IpRanges();
         $validator->validate($value);

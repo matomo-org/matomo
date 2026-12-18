@@ -37,7 +37,7 @@ class TwoSitesEcommerceOrderWithItems extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $this->idSite = self::createWebsite($this->dateTime, $ecommerce = 1, 'A very long name for a very tiny test site, that also reaches the 90 character limit fully');

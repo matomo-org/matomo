@@ -87,7 +87,7 @@ class FilterLimitTest extends BaseUnitTest
         $this->assertOrder(array('pos1', 'pos2', 'neg1', 'pos3', 'neg2', 'pos4', 'pos5'));
     }
 
-    private function applyLimit($limitIncrease, $limitDecrease)
+    private function applyLimit($limitIncrease, $limitDecrease): void
     {
         $filter = new Limit($this->table, 'growth', $limitIncrease, $limitDecrease);
         $filter->filter($this->table);

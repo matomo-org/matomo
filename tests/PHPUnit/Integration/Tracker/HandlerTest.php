@@ -292,7 +292,7 @@ class HandlerTest extends IntegrationTestCase
         return new \Exception('MyMessage', 292);
     }
 
-    private function executeOnException(Exception $exception)
+    private function executeOnException(Exception $exception): void
     {
         try {
             $this->handler->onException($this->tracker, $this->requestSet, $exception);

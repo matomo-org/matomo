@@ -96,7 +96,7 @@ class ManyUsers extends Fixture
         // empty
     }
 
-    private function setUpWebsite()
+    private function setUpWebsite(): void
     {
         for ($i = 0; $i < self::SITE_COUNT; $i++) {
             $siteName = $this->baseSites[$i % count($this->baseSites)];

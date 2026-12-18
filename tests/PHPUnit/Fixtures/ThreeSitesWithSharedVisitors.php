@@ -33,7 +33,7 @@ class ThreeSitesWithSharedVisitors extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($this->idSite)) {
             self::createWebsite($this->dateTime);
@@ -48,7 +48,7 @@ class ThreeSitesWithSharedVisitors extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;

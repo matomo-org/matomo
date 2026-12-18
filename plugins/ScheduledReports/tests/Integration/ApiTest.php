@@ -1663,7 +1663,7 @@ class ApiTest extends IntegrationTestCase
         $this->assertReportsEqual($expectedEmails, $additionalEmails);
     }
 
-    private function assertReportsEqual($report, $data)
+    private function assertReportsEqual($report, $data): void
     {
         foreach ($data as $key => $value) {
             if ($key == 'description') {
@@ -1782,7 +1782,7 @@ class ApiTest extends IntegrationTestCase
         return $idReport;
     }
 
-    private static function setSuperUser()
+    private static function setSuperUser(): void
     {
         FakeAccess::$superUser = true;
     }
@@ -1794,7 +1794,7 @@ class ApiTest extends IntegrationTestCase
         );
     }
 
-    private function setAnonymous()
+    private function setAnonymous(): void
     {
         FakeAccess::clearAccess();
         FakeAccess::$identity = 'anonymous';

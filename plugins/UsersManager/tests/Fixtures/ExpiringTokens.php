@@ -74,7 +74,7 @@ class ExpiringTokens extends Fixture
         $this->setUpUsersAndTokens();
     }
 
-    private function setUpUsersAndTokens()
+    private function setUpUsersAndTokens(): void
     {
         $api = API::getInstance();
         $api->addUser('user1', 'password1', 'user1@example.com');

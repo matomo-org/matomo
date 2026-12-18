@@ -477,7 +477,7 @@ class ApiTest extends SystemTestCase
         }
     }
 
-    private function assertMd5($string)
+    private function assertMd5($string): void
     {
         $this->assertSame(32, strlen($string));
         $this->assertTrue(ctype_xdigit($string));

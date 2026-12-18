@@ -329,7 +329,7 @@ class Collection
         return false;
     }
 
-    private function setExplicitApiToCallAndNotCall($apiToCall)
+    private function setExplicitApiToCallAndNotCall($apiToCall): void
     {
         if ($apiToCall == 'all') {
             $this->apiToCall = array();

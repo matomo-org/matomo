@@ -33,14 +33,14 @@ class TwoVisitsNoKeywordWithBot extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         // tests run in UTC, the Tracker in UTC
         $dateTime = $this->dateTime;

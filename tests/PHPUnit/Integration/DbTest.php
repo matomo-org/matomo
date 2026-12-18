@@ -190,7 +190,7 @@ class DbTest extends IntegrationTestCase
         );
     }
 
-    private function assertColumnNames($tableName, $expectedColumnNames)
+    private function assertColumnNames($tableName, $expectedColumnNames): void
     {
         $tableMetadataAccess = new TableMetadata();
         $colmuns = $tableMetadataAccess->getColumns(Common::prefixTable($tableName));

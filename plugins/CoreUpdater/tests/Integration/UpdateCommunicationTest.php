@@ -113,7 +113,7 @@ class UpdateCommunicationTest extends IntegrationTestCase
         $this->assertEmailForVersion('33.0.0-b1', $message);
     }
 
-    private function assertEmailForVersion($version, $expectedMessage)
+    private function assertEmailForVersion($version, $expectedMessage): void
     {
         $this->setLatestVersion($version);
 
@@ -129,7 +129,7 @@ class UpdateCommunicationTest extends IntegrationTestCase
         $mock->sendNotificationIfUpdateAvailable();
     }
 
-    private function setLastSentVersion($value)
+    private function setLastSentVersion($value): void
     {
         Option::set('last_update_communication_sent_core', $value);
     }
@@ -139,13 +139,13 @@ class UpdateCommunicationTest extends IntegrationTestCase
         return Option::get('last_update_communication_sent_core');
     }
 
-    private function setLatestVersion($value)
+    private function setLatestVersion($value): void
     {
         $this->preventVersionIsOverwrittenByActualVersionCheck();
         Option::set(UpdateCheck::LATEST_VERSION, $value);
     }
 
-    private function preventVersionIsOverwrittenByActualVersionCheck()
+    private function preventVersionIsOverwrittenByActualVersionCheck(): void
     {
         Config::getInstance()->General['enable_auto_update'] = false;
     }

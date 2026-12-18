@@ -1946,7 +1946,7 @@ class AccessTest extends IntegrationTestCase
         return [(int) $idSite, (int) $otherIdSite];
     }
 
-    private function switchUser($user)
+    private function switchUser($user): void
     {
         $mock = $this->createPiwikAuthMockInstance();
         $mock->expects($this->once())

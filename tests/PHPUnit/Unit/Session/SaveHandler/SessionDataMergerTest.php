@@ -481,7 +481,7 @@ class SessionDataMergerTest extends TestCase
         $this->assertNull($this->merger->merge($readable, $readable, 'thirddata'));
     }
 
-    private function addRecursiveData(array &$session, $value)
+    private function addRecursiveData(array &$session, $value): void
     {
         $session['plugin.recursive'] = ['value' => $value];
         $session['plugin.recursive']['self'] = &$session['plugin.recursive'];

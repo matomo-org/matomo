@@ -213,7 +213,7 @@ class ModelTest extends IntegrationTestCase
         $this->assertEquals($expectedItemsInDb, $itemsInDb);
     }
 
-    private function assertLogActionTableContainsTestAction($idaction)
+    private function assertLogActionTableContainsTestAction($idaction): void
     {
         $expectedRows = array(
             array(
@@ -226,7 +226,7 @@ class ModelTest extends IntegrationTestCase
         $this->assertEquals($expectedRows, Db::fetchAll("SELECT idaction, name, type, url_prefix FROM " . Common::prefixTable('log_action')));
     }
 
-    private function insertSingleDuplicateAction()
+    private function insertSingleDuplicateAction(): void
     {
         $logActionTable = Common::prefixTable('log_action');
         Db::query(
@@ -236,7 +236,7 @@ class ModelTest extends IntegrationTestCase
         );
     }
 
-    private function insertManyActions()
+    private function insertManyActions(): void
     {
         $logActionTable = Common::prefixTable('log_action');
         Db::query(
@@ -250,7 +250,7 @@ class ModelTest extends IntegrationTestCase
         );
     }
 
-    private function insertManyActionsWithDuplicates()
+    private function insertManyActionsWithDuplicates(): void
     {
         $logActionTable = Common::prefixTable('log_action');
         Db::query(

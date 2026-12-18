@@ -385,7 +385,7 @@ class UnprocessedSegmentsTest extends IntegrationTestCase
         return $view->notifications;
     }
 
-    private function clearLogData()
+    private function clearLogData(): void
     {
         Db::query('TRUNCATE ' . Common::prefixTable('log_visit'));
         Db::query('TRUNCATE ' . Common::prefixTable('log_link_visit_action'));

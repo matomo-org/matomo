@@ -854,23 +854,23 @@ class APITest extends IntegrationTestCase
         yield 'other module' => [['module' => 'CoreHome', 'action' => 'index', 'method' => 'API.get'], null];
     }
 
-    private function assertResponseIsPermissionError($response)
+    private function assertResponseIsPermissionError($response): void
     {
         $this->assertSame('error', $response['result']);
         $this->assertStringStartsWith('General_YouMustBeLoggedIn', $response['message']);
     }
 
-    private function assertResponseIsSuccess($response)
+    private function assertResponseIsSuccess($response): void
     {
         $this->assertArrayNotHasKey('result', $response);
     }
 
-    private function assertResponseIsError($response)
+    private function assertResponseIsError($response): void
     {
         $this->assertSame('error', $response['result']);
     }
 
-    private function assertResponseIsSuperUserPermissionError($response)
+    private function assertResponseIsSuperUserPermissionError($response): void
     {
         $this->assertSame('error', $response['result']);
 
@@ -937,7 +937,7 @@ class APITest extends IntegrationTestCase
         );
     }
 
-    private function makeSureTestRunsInContextOfAnonymousUser()
+    private function makeSureTestRunsInContextOfAnonymousUser(): void
     {
         Piwik::postEvent('Request.initAuthenticationObject');
 

@@ -499,14 +499,14 @@ class DataSubjectsTest extends IntegrationTestCase
         $this->assertArchivesHaveBeenInvalidated($visitDate, $idSite);
     }
 
-    private function assertArchivesHaveNotBeenInvalidated(Date $visitDate, $idSite)
+    private function assertArchivesHaveNotBeenInvalidated(Date $visitDate, $idSite): void
     {
         $key = 'report_to_invalidate_' . $idSite . '_' . $visitDate->toString('Y-m-d');
         $value = Option::getLike('%' . $key . '%');
         $this->assertEmpty($value);
     }
 
-    private function assertArchivesHaveBeenInvalidated(Date $visitDate, $idSite)
+    private function assertArchivesHaveBeenInvalidated(Date $visitDate, $idSite): void
     {
         $key = 'report_to_invalidate_' . $idSite . '_' . $visitDate->toString('Y-m-d');
         $value = Option::getLike('%' . $key . '%');
@@ -606,12 +606,12 @@ class DataSubjectsTest extends IntegrationTestCase
         return Db::fetchOne("SELECT COUNT(*) FROM `" . Common::prefixTable($table) . "` WHERE idsite = ?", [$idSite]);
     }
 
-    private function removeArchiveInvalidationOptions()
+    private function removeArchiveInvalidationOptions(): void
     {
         Option::deleteLike('%report_to_invalidate_%');
     }
 
-    private function setWebsiteTimezone($idSite, $timezone)
+    private function setWebsiteTimezone($idSite, $timezone): void
     {
         $sql = 'UPDATE ' . Common::prefixTable('site') . ' SET timezone = ? WHERE idsite = ?';
         $bind = array($timezone, $idSite);

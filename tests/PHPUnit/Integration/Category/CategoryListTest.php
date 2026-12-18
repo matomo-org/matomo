@@ -114,7 +114,7 @@ class CategoryListTest extends IntegrationTestCase
         $this->assertSame('General_AnyThingNotExist', $list->getCategory('General_AnyThingNotExist')->getId());
     }
 
-    private function assertSubcategoriesInCategoryEquals($expectedSubcategories, $categoryId, CategoryList $list)
+    private function assertSubcategoriesInCategoryEquals($expectedSubcategories, $categoryId, CategoryList $list): void
     {
         $this->assertSame($expectedSubcategories, $list->getCategory($categoryId)->getSubcategories());
     }

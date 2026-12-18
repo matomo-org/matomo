@@ -559,7 +559,7 @@ class RawArchiveDataWithTempAndInvalidated extends Fixture
         $this->insertArchiveRows($archiveDate, $dummyArchiveData);
     }
 
-    private function insertOutdatedArchives(Date $archiveDate)
+    private function insertOutdatedArchives(Date $archiveDate): void
     {
         $dummyArchiveData = $this->setDatesOnArchiveData($archiveDate, self::$dummyArchiveData);
         $this->insertArchiveRows($archiveDate, $dummyArchiveData);
@@ -571,13 +571,13 @@ class RawArchiveDataWithTempAndInvalidated extends Fixture
         $this->insertArchiveRows($archiveDate, $dummyErrorInProgress);
     }
 
-    private function insertArchivesWithoutDoneFlag(Date $archiveDate)
+    private function insertArchivesWithoutDoneFlag(Date $archiveDate): void
     {
         $dummyArchiveData = $this->setDatesOnArchiveData($archiveDate, self::$dummyArchiveDataNoDoneFlag);
         $this->insertArchiveRows($archiveDate, $dummyArchiveData);
     }
 
-    private function insertArchiveRows(Date $archiveDate, array $dummyArchiveData)
+    private function insertArchiveRows(Date $archiveDate, array $dummyArchiveData): void
     {
         $numericTable = ArchiveTableCreator::getNumericTable($archiveDate, true);
         foreach ($dummyArchiveData as $row) {
@@ -607,7 +607,7 @@ class RawArchiveDataWithTempAndInvalidated extends Fixture
         }
     }
 
-    private function insertTestArchiveRow($table, $row)
+    private function insertTestArchiveRow($table, $row): void
     {
         $insertSqlTemplate = "INSERT INTO `%s` (idarchive, idsite, name, value, date1, date2, period, ts_archived) VALUES ('%s')";
 

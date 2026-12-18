@@ -244,22 +244,22 @@ class ArchivePurgerTest extends IntegrationTestCase
         $this->assertEquals(0, $deletedRowCount);
     }
 
-    private function configureCustomRangePurging()
+    private function configureCustomRangePurging(): void
     {
         Config::getInstance()->General['purge_date_range_archives_after_X_days'] = 3;
     }
 
-    private function enableBrowserTriggeredArchiving()
+    private function enableBrowserTriggeredArchiving(): void
     {
         Config::getInstance()->General['enable_browser_archiving_triggering'] = 1;
     }
 
-    private function disableBrowserTriggeredArchiving()
+    private function disableBrowserTriggeredArchiving(): void
     {
         Config::getInstance()->General['enable_browser_archiving_triggering'] = 0;
     }
 
-    private function checkNoDuplicateArchives()
+    private function checkNoDuplicateArchives(): void
     {
         $duplicateRows = Db::fetchAll("SELECT idsite, date1, date2, period, name, COUNT(*) AS count FROM "
             . ArchiveTableCreator::getNumericTable(Date::factory($this->february), true)

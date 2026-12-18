@@ -315,7 +315,7 @@ class BruteForceDetectionTest extends IntegrationTestCase
         $this->assertFalse($this->detection->isUserLoginBlocked('anotheruser'));
     }
 
-    private function addFailedLoginInPast($ipAddress, $minutes, $login = null)
+    private function addFailedLoginInPast($ipAddress, $minutes, $login = null): void
     {
         $now = $this->detection->getNow();
         $this->detection->setNow($now->subPeriod($minutes, 'minute'));
@@ -323,7 +323,7 @@ class BruteForceDetectionTest extends IntegrationTestCase
         $this->detection->setNow($now);
     }
 
-    private function addFailedAttemptsWithLogin()
+    private function addFailedAttemptsWithLogin(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->addFailedLoginInPast('10.99.99.' . $i, $i * 5, 'theuser');

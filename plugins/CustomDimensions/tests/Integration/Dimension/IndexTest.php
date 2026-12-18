@@ -90,7 +90,7 @@ class IndexTest extends IntegrationTestCase
         $this->index->getNextIndex($idSite, CustomDimensions::SCOPE_ACTION);
     }
 
-    private function createIndex($idSite, $scope, $index)
+    private function createIndex($idSite, $scope, $index): void
     {
         $configuration = new Configuration();
         $configuration->configureNewDimension($idSite, 'MyName', $scope, $index, false, array(), $caseSensitive = true);

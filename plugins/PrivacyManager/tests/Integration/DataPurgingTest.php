@@ -877,7 +877,7 @@ class DataPurgingTest extends IntegrationTestCase
         $this->assertEquals(self::FEB_METRIC_ARCHIVE_COUNT + 1, $this->getTableCount($archiveTables['blob'][1])); // February
     }
 
-    private function checkLogDataPurged()
+    private function checkLogDataPurged(): void
     {
         // 3 days removed by purge, so 3 visits, 6 conversions, 6 visit actions, 3 e-commerce orders
         // & 6 actions removed

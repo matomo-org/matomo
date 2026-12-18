@@ -97,7 +97,7 @@ class GeoIp2Test extends \PHPUnit\Framework\TestCase
         }
     }
 
-    private function createEmptyISPFile()
+    private function createEmptyISPFile(): void
     {
         $geoIpDir = PIWIK_INCLUDE_PATH . '/tests/lib/geoip-files';
 
@@ -105,7 +105,7 @@ class GeoIp2Test extends \PHPUnit\Framework\TestCase
         fclose($fd);
     }
 
-    private function checkBrokenGeoIPState()
+    private function checkBrokenGeoIPState(): void
     {
         $geoIpDir = PIWIK_INCLUDE_PATH . '/tests/lib/geoip-files';
 

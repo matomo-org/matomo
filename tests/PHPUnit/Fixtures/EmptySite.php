@@ -44,7 +44,7 @@ class EmptySite extends Fixture
         ];
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite('2021-01-01');

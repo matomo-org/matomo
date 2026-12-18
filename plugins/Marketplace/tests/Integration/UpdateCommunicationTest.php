@@ -168,7 +168,7 @@ Happy analysing!
         $mock->sendNotificationIfUpdatesAvailable();
     }
 
-    private function setLastSentVersion($pluginName, $version)
+    private function setLastSentVersion($pluginName, $version): void
     {
         Option::set('last_update_communication_sent_plugin_' . $pluginName, $version);
     }

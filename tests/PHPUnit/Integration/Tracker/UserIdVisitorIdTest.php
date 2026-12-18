@@ -42,31 +42,31 @@ class UserIdVisitorIdTest extends IntegrationTestCase
         $this->trackerEventTsIterator = Date::factory(self::FIRST_VISIT_TIME)->getTimestamp();
     }
 
-    private function trackPageview(\MatomoTracker $tracker, $url)
+    private function trackPageview(\MatomoTracker $tracker, $url): void
     {
         $tracker->setForceVisitDateTime($this->trackerEventTsIterator++);
         $response = $tracker->doTrackPageView($url);
         Fixture::checkResponse($response);
     }
 
-    private function trackAction(\MatomoTracker $tracker, $action)
+    private function trackAction(\MatomoTracker $tracker, $action): void
     {
         $tracker->setForceVisitDateTime($this->trackerEventTsIterator++);
         $response = $tracker->doTrackAction($action, 'link');
         Fixture::checkResponse($response);
     }
 
-    private function logInUser(\MatomoTracker $tracker)
+    private function logInUser(\MatomoTracker $tracker): void
     {
         $tracker->setUserId('user-1');
     }
 
-    private function logOutUser(\MatomoTracker $tracker)
+    private function logOutUser(\MatomoTracker $tracker): void
     {
         $tracker->setUserId(null);
     }
 
-    private function configureUserIdOverwritesVisitorId(bool $userIdOverwritesVisitorId)
+    private function configureUserIdOverwritesVisitorId(bool $userIdOverwritesVisitorId): void
     {
         Config::getInstance()->Tracker['enable_userid_overwrites_visitorid'] = $userIdOverwritesVisitorId ? 1 : 0;
     }
@@ -749,7 +749,7 @@ class UserIdVisitorIdTest extends IntegrationTestCase
         $this->assertCounts([1, 1], 1);
     }
 
-    private function assertCounts(array $visitsWithActionCount, int $visitorIds, ?int $userIds = null, ?int $configIds = null)
+    private function assertCounts(array $visitsWithActionCount, int $visitorIds, ?int $userIds = null, ?int $configIds = null): void
     {
         $this->assertVisitsWithActionCount($visitsWithActionCount);
         $this->assertVisitorIdsCount($visitorIds);
@@ -761,7 +761,7 @@ class UserIdVisitorIdTest extends IntegrationTestCase
         }
     }
 
-    private function assertVisitsWithActionCount($visitsWithActionCount)
+    private function assertVisitsWithActionCount($visitsWithActionCount): void
     {
         $sql = 'SELECT COUNT(DISTINCT(a.idlink_va)) as actions FROM %1$s v LEFT JOIN %2$s a ON v.idvisit = a.idvisit GROUP BY v.idvisit';
         $visitCount = Db::fetchAll(
@@ -770,13 +770,13 @@ class UserIdVisitorIdTest extends IntegrationTestCase
         $this->assertEquals($visitsWithActionCount, array_column($visitCount, 'actions'));
     }
 
-    private function assertActionCount($expected)
+    private function assertActionCount($expected): void
     {
         $visitCount = Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable('log_link_visit_action'));
         $this->assertEquals($expected, $visitCount);
     }
 
-    private function assertVisitorIdsCount($expected)
+    private function assertVisitorIdsCount($expected): void
     {
         $visitorIdsCount = Db::fetchOne("SELECT COUNT(DISTINCT idvisitor) FROM " . Common::prefixTable('log_visit'));
         $this->assertEquals($expected, $visitorIdsCount);
@@ -786,13 +786,13 @@ class UserIdVisitorIdTest extends IntegrationTestCase
         $this->assertEquals($expected, $visitorIdsCount);
     }
 
-    private function assertUserIdsCount($expected)
+    private function assertUserIdsCount($expected): void
     {
         $visitorIdsCount = Db::fetchOne("SELECT COUNT(DISTINCT user_id) FROM " . Common::prefixTable('log_visit'));
         $this->assertEquals($expected, $visitorIdsCount);
     }
 
-    private function assertConfigIdsCount($expected)
+    private function assertConfigIdsCount($expected): void
     {
         $visitorIdsCount = Db::fetchOne("SELECT COUNT(DISTINCT config_id) FROM " . Common::prefixTable('log_visit'));
         $this->assertEquals($expected, $visitorIdsCount);

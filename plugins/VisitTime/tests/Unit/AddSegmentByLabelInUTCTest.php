@@ -38,7 +38,7 @@ class AddSegmentByLabelInUTCTest extends \PHPUnit\Framework\TestCase
         $this->addRow(array('label' => '20'));
     }
 
-    private function addRow($columns)
+    private function addRow($columns): void
     {
         $this->table->addRow($this->buildRow($columns));
     }
@@ -100,12 +100,12 @@ class AddSegmentByLabelInUTCTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($row->getMetadata('segmentValue'));
     }
 
-    private function assertSegmentValuesInUTCplus1()
+    private function assertSegmentValuesInUTCplus1(): void
     {
         $this->assertSegmentValues(array('23', '0', '1', '11', '12', '13', '19'));
     }
 
-    private function assertSegmentValues($expectedSegmentValues)
+    private function assertSegmentValues($expectedSegmentValues): void
     {
         $segmentValues = $this->table->getRowsMetadata('segmentValue');
         $this->assertSame($expectedSegmentValues, $segmentValues);

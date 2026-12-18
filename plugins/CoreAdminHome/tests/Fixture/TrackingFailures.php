@@ -28,7 +28,7 @@ class TrackingFailures extends Fixture
         $this->trackData();
     }
 
-    private function trackData()
+    private function trackData(): void
     {
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
         self::checkResponse($t->doTrackPageView('Valid Site'));

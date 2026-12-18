@@ -29,7 +29,7 @@ class ThreeVisitsWithCustomEvents extends Fixture
         $this->trackVisits();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // tests run in UTC, the Tracker in UTC
         if (!self::siteCreated($idSite = 1)) {
@@ -219,14 +219,14 @@ class ThreeVisitsWithCustomEvents extends Fixture
         self::checkResponse($vis->doTrackEvent('Movie', 'Purchase'));
     }
 
-    private function setMusicEventCustomVar(MatomoTracker $vis)
+    private function setMusicEventCustomVar(MatomoTracker $vis): void
     {
         $vis->setCustomVariable($id = 1, $name = 'Page Scope Custom var', $value = 'should not appear in events report', $scope = 'page');
         $vis->setCustomVariable($id = 1, $name = 'album', $value = 'En attendant les caravanes...', $scope = 'event');
         $vis->setCustomVariable($id = 1, $name = 'genre', $value = 'World music', $scope = 'event');
     }
 
-    private function setMovieEventCustomVar(MatomoTracker $vis)
+    private function setMovieEventCustomVar(MatomoTracker $vis): void
     {
         $vis->setCustomVariable($id = 1, $name = 'country', $value = '日本', $scope = 'event');
         $vis->setCustomVariable($id = 2, $name = 'genre', $value = 'Greatest animated films', $scope = 'event');

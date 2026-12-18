@@ -46,7 +46,7 @@ class OmniFixture extends Fixture
      */
     public $fixtures = array();
 
-    private function requireAllFixtures()
+    private function requireAllFixtures(): void
     {
         $fixturesToLoad = array(
             '/tests/PHPUnit/Fixtures/*.php',
@@ -172,7 +172,7 @@ class OmniFixture extends Fixture
         }
     }
 
-    private function setUpFixture(Fixture $fixture)
+    private function setUpFixture(Fixture $fixture): void
     {
         echo "Setting up " . get_class($fixture) . "...\n";
         $fixture->setUp();
@@ -182,7 +182,7 @@ class OmniFixture extends Fixture
         Cache::flushAll();
     }
 
-    private function restoreSitesProperties($initialSitesProperties)
+    private function restoreSitesProperties($initialSitesProperties): void
     {
         foreach ($initialSitesProperties as $idSite => $properties) {
             Request::processRequest('SitesManager.updateSite', array(

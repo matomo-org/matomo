@@ -104,7 +104,7 @@ class CappedValuesTest extends IntegrationTestCase
         );
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $tracker = Fixture::getTracker(1, '2024-01-16 16:03:04');
         $tracker->setUrl('http://example.org/test');
