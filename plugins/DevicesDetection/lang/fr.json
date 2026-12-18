@@ -11,7 +11,7 @@
         "Browsers": "Navigateurs",
         "Camera": "Appareil photo",
         "CarBrowser": "Navigateur de voiture",
-        "ClientHints": "Client Hints",
+        "ClientHints": "Indice client",
         "ClientHintsNotSupported": "Votre navigateur ne prend pas en charge les Client Hints.",
         "ClientType": "Type de client",
         "ClientTypes": "Types de client",
