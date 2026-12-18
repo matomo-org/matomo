@@ -113,7 +113,7 @@ class DataTableFactoryTest extends IntegrationTestCase
         $this->assertRowCountEquals(2, $map);
 
         foreach ($map->getDataTables() as $label => $table) {
-            $this->assertTrue(in_array($label, array($this->date1, $this->date2)));
+            $this->assertContainsEquals($label, array($this->date1, $this->date2));
             $this->assertTableIsDataTableSimpleInstance($table);
             $this->assertRowCountEquals(1, $table);
             $this->assertRowEquals($this->defaultRow, $this->site1, $table->getFirstRow());
@@ -230,7 +230,7 @@ class DataTableFactoryTest extends IntegrationTestCase
         $this->assertSame('date', $map->getKeyName());
 
         foreach ($map->getDataTables() as $label => $table) {
-            $this->assertTrue(in_array($label, array($this->date1, $this->date2)));
+            $this->assertContainsEquals($label, array($this->date1, $this->date2));
             $this->assertTableIsDataTableInstance($table);
             $this->assertRowCountEquals(2, $table);
             $this->assertTableMetadataEquals($label, $table);
@@ -268,7 +268,7 @@ class DataTableFactoryTest extends IntegrationTestCase
         $this->assertRowCountEquals(2, $map);
 
         foreach ($map->getDataTables() as $label => $table) {
-            $this->assertTrue(in_array($label, array($this->date1, $this->date2)));
+            $this->assertContainsEquals($label, array($this->date1, $this->date2));
             $this->assertTableIsDataTableInstance($table);
             $this->assertRowCountEquals(2, $table);
             $this->assertTableMetadataEquals($label, $table);

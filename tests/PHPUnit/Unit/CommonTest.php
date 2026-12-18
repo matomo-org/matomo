@@ -316,16 +316,16 @@ class CommonTest extends TestCase
         switch ($type) {
             case 'int':
             case 'integer':
-                $this->assertTrue(is_int($return));
+                $this->assertIsInt($return);
                 break;
             case 'float':
-                $this->assertTrue(is_float($return));
+                $this->assertIsFloat($return);
                 break;
             case 'string':
-                $this->assertTrue(is_string($return));
+                $this->assertIsString($return);
                 break;
             case 'array':
-                $this->assertTrue(is_array($return));
+                $this->assertIsArray($return);
                 break;
         }
     }

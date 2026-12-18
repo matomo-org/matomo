@@ -210,13 +210,13 @@ class LanguagesManagerTest extends \PHPUnit\Framework\TestCase
 
             if (isset($languagesReference[$language])) {
                 if (is_array($names)) {
-                    $this->assertTrue(in_array($name, $names), "$language: failed because $name not a known language name");
+                    $this->assertContainsEquals($name, $names, "$language: failed because $name not a known language name");
                 } else {
                     $this->assertTrue($name == $names, "$language: failed because $name == $names");
                 }
             } else {
                 if (is_array($names)) {
-                    $this->assertTrue(str_contains($name, $names[0]));
+                    $this->assertStringContainsString($names[0], $name);
                 } else {
                     $this->fail("$language: expected an array of language names");
                 }

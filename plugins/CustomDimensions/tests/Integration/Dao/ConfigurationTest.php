@@ -253,7 +253,7 @@ class ConfigurationTest extends IntegrationTestCase
 
         foreach ($dimensions as $dimension) {
             $this->assertSame('1', $dimension['idsite']);
-            $this->assertTrue(is_bool($dimension['active']));
+            $this->assertIsBool($dimension['active']);
         }
         $dimensions = $this->config->getCustomDimensionsForSite($idSite = 2);
 
@@ -279,7 +279,7 @@ class ConfigurationTest extends IntegrationTestCase
         foreach ($dimensions as $dimension) {
             $this->assertSame('visit', $dimension['scope']);
             $this->assertSame('1', $dimension['index']);
-            $this->assertTrue(is_bool($dimension['active']));
+            $this->assertIsBool($dimension['active']);
         }
 
         $dimensions = $this->config->getCustomDimensionsHavingIndex($scope = 'action', $index = 2);
@@ -289,7 +289,7 @@ class ConfigurationTest extends IntegrationTestCase
         foreach ($dimensions as $dimension) {
             $this->assertSame('action', $dimension['scope']);
             $this->assertSame('2', $dimension['index']);
-            $this->assertTrue(is_bool($dimension['active']));
+            $this->assertIsBool($dimension['active']);
         }
 
         // nothing matches

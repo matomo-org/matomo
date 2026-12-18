@@ -45,8 +45,8 @@ class ModelTest extends IntegrationTestCase
 
         $validDates = $this->getValidNowDates();
 
-        $this->assertTrue(in_array($dateStart->getDatetime(), $validDates));
-        $this->assertTrue(in_array($dateEnd->getDatetime(), $validDates));
+        $this->assertContainsEquals($dateStart->getDatetime(), $validDates);
+        $this->assertContainsEquals($dateEnd->getDatetime(), $validDates);
         $this->assertNotEquals($dateStart->getDatetime(), $dateEnd->getDatetime());
     }
 
@@ -58,7 +58,7 @@ class ModelTest extends IntegrationTestCase
         $validDates = $this->getValidNowDates();
 
         $this->assertEquals(date('Y') . '-01-01 00:00:00', $dateStart->getDatetime());
-        $this->assertTrue(in_array($dateEnd->getDatetime(), $validDates));
+        $this->assertContainsEquals($dateEnd->getDatetime(), $validDates);
         $this->assertNotEquals($dateStart->getDatetime(), $dateEnd->getDatetime());
     }
 

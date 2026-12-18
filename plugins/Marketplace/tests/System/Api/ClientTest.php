@@ -101,7 +101,7 @@ class ClientTest extends SystemTestCase
         }
         $this->assertSame('SecurityInfo', $plugin['name']);
         $this->assertSame('matomo-org', $plugin['owner']);
-        $this->assertTrue(is_array($plugin['keywords']));
+        $this->assertIsArray($plugin['keywords']);
         $this->assertNotEmpty($plugin['authors']);
         $this->assertGreaterThan(1000, $plugin['numDownloads']);
         $this->assertTrue($plugin['isFree']);

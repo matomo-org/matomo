@@ -70,7 +70,7 @@ class ServiceTest extends SystemTestCase
         $service = $this->buildService();
         $response = $service->fetch('plugins', array());
 
-        $this->assertTrue(is_array($response));
+        $this->assertIsArray($response);
         $this->assertArrayHasKey('plugins', $response);
         $this->assertGreaterThanOrEqual(30, count($response['plugins']));
         foreach ($response['plugins'] as $plugin) {
@@ -86,7 +86,7 @@ class ServiceTest extends SystemTestCase
 
         $this->assertLessThan(20, count($response['plugins']));
         foreach ($response['plugins'] as $plugin) {
-            self::assertTrue(in_array($keyword, $plugin['keywords']));
+            self::assertContainsEquals($keyword, $plugin['keywords']);
         }
     }
 
