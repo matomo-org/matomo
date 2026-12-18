@@ -758,10 +758,7 @@ class Loader
                 $params->getSite()
             );
             $minDatetimeArchiveProcessedUTC = Date::factory($minDatetimeArchiveProcessedUTC);
-            if (
-                $minDatetimeArchiveProcessedUTC
-                && Date::factory($tsArchived)->isEarlier($minDatetimeArchiveProcessedUTC)
-            ) {
+            if (Date::factory($tsArchived)->isEarlier($minDatetimeArchiveProcessedUTC)) {
                 return true;
             }
         }

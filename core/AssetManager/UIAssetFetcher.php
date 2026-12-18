@@ -171,7 +171,7 @@ abstract class UIAssetFetcher
     protected function mapBowerComponentFilesForBC(array &$fileLocations)
     {
         foreach ($fileLocations as $index => $location) {
-            if (!isset(self::$bowerComponentFileMappings[$location])) {
+            if (!array_key_exists($location, self::$bowerComponentFileMappings)) {
                 continue;
             }
 

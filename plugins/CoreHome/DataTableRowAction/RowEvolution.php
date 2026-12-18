@@ -236,6 +236,8 @@ class RowEvolution
         $unmodifiedSeriesLabels = [];
         $isComparing = DataComparisonFilter::isCompareParamsPresent();
         if ($isComparing) {
+            DataComparisonFilter::checkCompareParamsAreWithinLimits();
+
             $compareDates = Common::getRequestVar('compareDates', [], 'array');
             $comparePeriods = Common::getRequestVar('comparePeriods', [], 'array');
             $compareSegments = Common::getRequestVar('compareSegments', [], 'array');

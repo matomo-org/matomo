@@ -203,7 +203,7 @@ class PluginsArchiver
                         $timer->getMemoryLeak(),
                         $this->params->getPeriod()->getLabel(),
                         $pluginName,
-                        $this->params->getSegment() ? sprintf("(for segment = '%s')", $this->params->getSegment()->getString()) : ''
+                        sprintf("(for segment = '%s')", $this->params->getSegment()->getString())
                     );
                 } catch (Exception $e) {
                     throw new PluginsArchiverException($e->getMessage() . " - in plugin $pluginName.", $e->getCode(), $e);
