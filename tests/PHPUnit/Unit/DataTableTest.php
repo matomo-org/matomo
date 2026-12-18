@@ -115,13 +115,13 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
 
         // normal row
         $idToDelete = 1;
-        self::assertEquals(2, count($table->getRowFromId($idToDelete)->getColumns()));
+        self::assertCount(2, $table->getRowFromId($idToDelete)->getColumns());
         $table->deleteRow($idToDelete);
         self::assertFalse($table->getRowFromId($idToDelete));
 
         // summary row special case
         $idToDelete = DataTable::ID_SUMMARY_ROW;
-        self::assertEquals(2, count($table->getRowFromId($idToDelete)->getColumns()));
+        self::assertCount(2, $table->getRowFromId($idToDelete)->getColumns());
         $table->deleteRow($idToDelete);
         self::assertFalse($table->getRowFromId($idToDelete));
     }

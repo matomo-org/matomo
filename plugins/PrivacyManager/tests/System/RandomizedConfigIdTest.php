@@ -70,7 +70,7 @@ class RandomizedConfigIdTest extends SystemTestCase
             ' WHERE DATE(server_time) = DATE(?) GROUP BY idvisitor',
             [RandomizedConfigIdVisitsFixture::$dateTimeNormalConfig]
         );
-        $this->assertEquals(1, count($count));
+        $this->assertCount(1, $count);
         $this->assertEquals(3, $count[0]['conversions']);
     }
 
@@ -138,7 +138,7 @@ class RandomizedConfigIdTest extends SystemTestCase
             ' WHERE DATE(server_time) = DATE(?) GROUP BY idvisitor',
             [RandomizedConfigIdVisitsFixture::$dateTimeRandomizedConfig]
         );
-        $this->assertEquals(3, count($count));
+        $this->assertCount(3, $count);
         $this->assertEquals(1, $count[0]['conversions']);
         $this->assertEquals(1, $count[1]['conversions']);
         $this->assertEquals(1, $count[2]['conversions']);

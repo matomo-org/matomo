@@ -322,7 +322,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
 
-        self::assertEquals(1, count($rows));
+        self::assertCount(1, $rows);
         // expected invalidation date from second record, as first one should be removed instead of reset
         self::assertEquals('2025-01-03 02:55:55', $rows[0]['ts_invalidated']);
 
@@ -381,7 +381,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
 
-        self::assertEquals(1, count($rows));
+        self::assertCount(1, $rows);
         // expected invalidation date from second record, as first one should be removed instead of reset
         self::assertEquals('2025-01-03 02:55:55', $rows[0]['ts_invalidated']);
 
@@ -439,7 +439,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
 
-        self::assertEquals(2, count($rows));
+        self::assertCount(2, $rows);
 
         self::assertStringNotContainsString('Found duplicate invalidation', $this->getLogOutput());
     }
@@ -494,7 +494,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
 
-        self::assertEquals(1, count($rows));
+        self::assertCount(1, $rows);
 
         self::assertStringContainsString('Found duplicate invalidation for params (name = done, idsite = 1, date1 = 2025-01-01, date2 = 2025-01-01, period = 1, report = ). Removing invalidation 2 instead of resetting it.', $this->getLogOutput());
     }

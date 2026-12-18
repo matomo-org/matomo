@@ -1129,7 +1129,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
 
         $uniqueArchives = array_map('json_encode', $invalidatedIdArchives);
         $uniqueArchives = array_unique($uniqueArchives);
-        $this->assertEquals(count($invalidatedIdArchives), count($uniqueArchives), "duplicates inserted");
+        $this->assertCount(count($invalidatedIdArchives), $uniqueArchives, "duplicates inserted");
     }
 
     public function getTestDataForMarkArchivesAsInvalidated(): iterable
