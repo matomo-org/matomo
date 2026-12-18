@@ -117,7 +117,7 @@ class ModelTest extends IntegrationTestCase
         $tableNames = $this->getCurrentAvailableTableNames();
 
         foreach ($expectedTables as $expectedTable) {
-            self::assertTrue(!in_array(Common::prefixTable($expectedTable), $tableNames));
+            self::assertFalse(in_array(Common::prefixTable($expectedTable), $tableNames));
         }
     }
 
