@@ -173,7 +173,6 @@ class Model
     /**
      * Return an array of change items for the last 6 months from the changes table
      *
-     * @return array
      * @throws DbException
      */
     public function getChangeItems(): array

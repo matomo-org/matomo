@@ -60,8 +60,6 @@ class FileIntegrity
 
     /**
      * Return just a list of the unexpected files
-     *
-     * @return array
      */
     public static function getUnexpectedFilesList(): array
     {

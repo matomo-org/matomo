@@ -540,8 +540,6 @@ class Plugins
 
     /**
      * Determine if there are any missing requirements/dependencies for the plugin
-     *
-     * @return array
      */
     private function addMissingRequirements($plugin): array
     {

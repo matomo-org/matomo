@@ -244,9 +244,6 @@ class UserRepository
         $email->safeSend();
     }
 
-    /**
-     * @return array
-     */
     public function enrichUser(array $user): array
     {
         if (empty($user)) {
@@ -332,7 +329,6 @@ class UserRepository
     }
 
     /**
-     * @return array
      * @throws \Exception
      */
     public function enrichUsers(array $users): array

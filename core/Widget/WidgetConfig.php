@@ -410,7 +410,6 @@ class WidgetConfig
 
     /**
      * Returns props configured for the client-rendered Vue widget.
-     * @return array
      * @since 5.10.0
      */
     public function getClientSideProps(): array

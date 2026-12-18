@@ -102,7 +102,6 @@ class ArchiveTableDao
     /**
      * Return invalidation queue table data
      *
-     * @return array
      * @throws \Exception
      */
     public function getInvalidationQueueData(bool $prettyTime = false): array
