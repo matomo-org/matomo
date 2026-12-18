@@ -21,8 +21,10 @@ const AJAX_IDLE_THRESHOLD = 750; // same as networkIdle event
 // indefinitely, never emitting requestfinished/requestfailed, which would otherwise hang
 // waitForNetworkIdle forever.
 const STALLED_REQUEST_THRESHOLD = 5000;
-// Page and API requests always finish or fail, a slow one is not stalled.
-const NEVER_STALLED_RESOURCE_TYPES = ['document', 'xhr', 'fetch'];
+// Reports can take longer than five seconds on a busy runner. Still bound the wait
+// in case Chrome never reports completion, even for an XHR or fetch.
+const PAGE_REQUEST_THRESHOLD = 30000;
+const PAGE_REQUEST_TYPES = ['document', 'xhr', 'fetch'];
 const VERBOSE = false;
 const PAGE_METHODS_TO_PROXY = [
     '$',
@@ -420,7 +422,8 @@ PageRenderer.prototype.getActiveRequestCount = function () {
     const now = Date.now();
     let count = 0;
     for (const [request, startedAt] of this.pendingRequests) {
-        if (now - startedAt < STALLED_REQUEST_THRESHOLD || NEVER_STALLED_RESOURCE_TYPES.includes(request.resourceType())) {
+        const threshold = PAGE_REQUEST_TYPES.includes(request.resourceType()) ? PAGE_REQUEST_THRESHOLD : STALLED_REQUEST_THRESHOLD;
+        if (now - startedAt < threshold) {
             count++;
         }
     }
@@ -547,6 +550,19 @@ PageRenderer.prototype._setupWebpageEvents = function () {
             // scaled-down box then makes element screenshots clip the modal. Force any open modal to its
             // final visible state so it is captured correctly regardless of the animation.
             + ' .modal.open { transform: none !important; opacity: 1 !important; }'});
+    });
+
+    // Chrome can abandon requests without reporting requestfailed when a document is
+    // replaced. CDP frameNavigated excludes hash changes, which keep the same document.
+    this.webpage._client().on('Page.frameNavigated', ({ frame }) => {
+        if (!frame.parentId) {
+            for (const request of this.pendingRequests.keys()) {
+                // The new document request starts before the navigation commits.
+                if (request.id !== frame.loaderId) {
+                    this.pendingRequests.delete(request);
+                }
+            }
+        }
     });
 
     this.webpage._client().on('Page.lifecycleEvent', (event) => {
