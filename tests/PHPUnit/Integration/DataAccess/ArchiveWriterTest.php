@@ -26,6 +26,7 @@ use Piwik\Db;
 use Piwik\Period\Day;
 use Piwik\Period\Factory as PeriodFactory;
 use Piwik\Plugins\CoreAdminHome\Tasks;
+use Piwik\Plugins\CoreAdminHome\Tasks\ArchivesToPurgeDistributedList;
 use Piwik\Segment;
 use Piwik\Sequence;
 use Piwik\Site;
@@ -101,6 +102,8 @@ class ArchiveWriterTest extends IntegrationTestCase
         Rules::setBrowserTriggerArchiving(true);
         Date::$now = strtotime("$today 00:00:00");
         $start = PeriodFactory::makePeriodFromQueryParams('UTC', $period, $date)->getDateStart()->toString();
+        $invalidations = new ArchivesToPurgeDistributedList();
+        $months = $invalidations->getAll();
         foreach ([1, 2, 3] as $visits) {
             $writer = $this->buildWriter($period, $date);
             $writer->initNewArchive();
@@ -110,6 +113,9 @@ class ArchiveWriterTest extends IntegrationTestCase
         }
 
         $this->assertCount(3, array_unique(array_column($this->getAllColsOfAllNumericRows($start), 'idarchive')));
+        // An invalidation started before these browser requests and now saves its own month.
+        $months[] = '2025_10';
+        $invalidations->setAll($months);
         StaticContainer::get(Tasks::class)->purgeInvalidatedArchives();
         $rows = $this->getAllColsOfAllNumericRows($start);
         $this->assertCount(1, array_unique(array_column($rows, 'idarchive')));

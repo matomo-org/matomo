@@ -19,7 +19,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Db\BatchInsert;
 use Piwik\Log\LoggerInterface;
-use Piwik\Plugins\CoreAdminHome\Tasks\ArchivesToPurgeDistributedList;
+use Piwik\Option;
 use Piwik\SettingsServer;
 
 /**
@@ -29,6 +29,9 @@ use Piwik\SettingsServer;
  */
 class ArchiveWriter
 {
+    /** @internal */
+    public const BROWSER_ARCHIVE_PURGE_PREFIX = 'BrowserArchivePurge_';
+
     /**
      * Flag stored at the end of the archiving
      *
@@ -241,13 +244,12 @@ class ArchiveWriter
 
     private function scheduleArchivePurge(): void
     {
-        // Weeks and years can start in a table outside the daily purge's default months.
-        $month = ArchiveTableCreator::getTableMonthFromDate($this->dateStart);
-        $queue = new ArchivesToPurgeDistributedList();
-        $months = $queue->getAll();
-        if (!in_array($month, $months, true)) {
-            $months[] = $month;
-            $queue->setAll($months);
+        // Independent months must not overwrite each other when browser requests finish together.
+        $month = $this->dateStart->toString('Y-m');
+        $key = self::BROWSER_ARCHIVE_PURGE_PREFIX . $month;
+        Option::clearCachedOption($key);
+        if (Option::get($key) === false) {
+            Option::set($key, $month);
         }
     }
 
