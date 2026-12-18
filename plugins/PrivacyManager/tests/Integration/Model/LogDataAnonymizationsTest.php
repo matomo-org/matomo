@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\PrivacyManager\tests\Integration\Model;
 
+use Piwik\Date;
 use Piwik\DbHelper;
 use Piwik\Plugins\PrivacyManager\Dao\LogDataAnonymizer;
 use Piwik\Plugins\PrivacyManager\Model\LogDataAnonymizations;
@@ -32,6 +33,7 @@ class LogDataAnonymizationsTest extends IntegrationTestCase
     {
         parent::setUp();
 
+        Date::$now = time();
         $this->tableName = LogDataAnonymizations::getDbTableName();
         $this->dao = new LogDataAnonymizations(new LogDataAnonymizer());
     }
