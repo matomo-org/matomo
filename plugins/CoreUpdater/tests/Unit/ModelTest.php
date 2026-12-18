@@ -47,10 +47,10 @@ class ModelTest extends \PHPUnit\Framework\TestCase
         self::assertTrue(in_array('/plugins/Actions', $plugins));
         self::assertTrue(in_array('/plugins/Annotations', $plugins));
 
-        self::assertTrue(!in_array('/plugins/.', $plugins));
-        self::assertTrue(!in_array('/plugins/..', $plugins));
-        self::assertTrue(!in_array('/plugins', $plugins));
-        self::assertTrue(!in_array('/plugins/', $plugins));
+        self::assertFalse(in_array('/plugins/.', $plugins));
+        self::assertFalse(in_array('/plugins/..', $plugins));
+        self::assertFalse(in_array('/plugins', $plugins));
+        self::assertFalse(in_array('/plugins/', $plugins));
 
         foreach ($plugins as $plugin) {
             $this->assertTrue(is_dir(PIWIK_INCLUDE_PATH . $plugin));
