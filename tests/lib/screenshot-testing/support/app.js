@@ -251,14 +251,13 @@ Application.prototype.loadTestModules = function () {
                 message = indent + message.replace(/\n/g, "\n" + indent);
             }
 
-            const answered = (promise, what) => {
-                let timer;
-                return Promise.race([promise, new Promise((resolve, reject) => {
-                    timer = setTimeout(() => reject(new Error('The page did not answer ' + what + ' within 30 s')), 30000);
-                })]).finally(() => clearTimeout(timer));
-            };
+            // A timed-out test may have left the renderer unresponsive. Give both
+            // diagnostics a single Mocha deadline without extending shorter timeouts.
+            if (err.code === 'ERR_MOCHA_TIMEOUT' && this.timeout() > 30000) {
+                this.timeout(30000);
+            }
 
-            const url = await answered(page.getWholeCurrentUrl(), 'the current URL');
+            const url = await page.getWholeCurrentUrl();
             message += "\n" + indent + indent + "Url to reproduce: " + url + "\n";
 
             if (message.indexOf('Generated screenshot') === -1) {
@@ -276,7 +275,7 @@ Application.prototype.loadTestModules = function () {
 
                 message += indent + indent + "Screenshot of failure: " + failurePath + "\n";
 
-                const screenshot = await answered(page.screenshot({ fullPage: true }), 'the failure screenshot');
+                const screenshot = await page.screenshot({ fullPage: true });
                 fs.writeFileSync(failurePath, screenshot);
             } else {
                 delete this.currentTest.err.stack;
@@ -333,9 +332,16 @@ Application.prototype.doRunTests = function (mocha) {
     });
 
     this.runner.on('fail', function (runnable, err) {
-        if ((err && err.code === 'ERR_MOCHA_TIMEOUT') || page.pendingCalls.size) {
-            console.log(page.getHangInfo('     '));
+        if (err.code !== 'ERR_MOCHA_TIMEOUT') {
+            return;
         }
+
+        // Report what we already know before asking a potentially hung page for anything.
+        const pending = Array.from(page.pendingRequests, ([request, startedAt]) => {
+            const path = request.url().split(/[?#]/, 1)[0];
+            return path + ' (' + Math.round((Date.now() - startedAt) / 1000) + ' s)';
+        });
+        console.log('Pending requests: ' + (pending.join(', ') || 'none') + page.getPageLogsString('     '));
     });
 
     this.runner.on('end', function () {
