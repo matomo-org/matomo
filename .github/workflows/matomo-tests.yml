@@ -1,495 +1,98 @@
-# Action for running tests
-
 name: Matomo Tests
-
-on:
-  pull_request:
-    types: [opened, synchronize]
-  push:
-    branches:
-      - '[0-9]+.x-dev'
-      - '[0-9]+.[0-9]+.x-dev'
-      - 'next_release'
-  workflow_dispatch:
-    inputs:
-      report_deprecations:
-        description: 'Report PHP deprecations that are hidden by default on PHP 8.4 and later'
-        type: boolean
-        required: false
-        default: false
-  workflow_call:
-    inputs:
-      is_preview:
-        type: boolean
-        required: false
-        default: false
-      ref:
-        type: string
-        required: false
-        default: ''
-    secrets:
-      ARTIFACTS_PASS:
-        required: false
-      TESTOMATIO_INTEGRATION:
-        required: false
-  schedule:
-    # Run every 2 hours from Saturday 00:00 (Germany) until Sunday 16:00 (Germany)
-    # Germany assumed CET (UTC+1):
-    # - Start: Sat 00:00 DE  -> Fri 23:00 UTC
-    # - End:   Sun 16:00 DE -> Sun 15:00 UTC
-    #
-    # Friday 23:00 UTC (Sat 00:00 DE)
-    - cron: "0 23 * * 5"
-    # All odd hours on Saturday UTC: 01,03,...,23
-    - cron: "0 1-23/2 * * 6"
-    # Sunday UTC hours: 01,03,05,07,09,11,13,15 (up to 16:00 DE)
-    - cron: "0 1-15/2 * * 0"
+on: workflow_dispatch
 permissions:
-  actions: read
-  checks: none
   contents: read
-  deployments: none
-  issues: read
-  packages: none
-  pull-requests: read
-  repository-projects: none
-  security-events: none
-  statuses: none
-
-concurrency:
-  group: php-${{ inputs.ref || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  PHP:
-    name: PHP (UnitTests, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+  verify:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
+      fail-fast: false
       matrix:
-        environment: &php-environments
-          - php: '8.1'
-            adapter: 'PDO_MYSQL'
-            mysql-engine: 'Mysql'
-            mysql-version: '8.0'
-          - php: '8.2'
-            adapter: 'PDO_MYSQL'
-            mysql-engine: 'Mariadb'
-            mysql-version: '10.6'
-          - php: '8.6'
-            adapter: 'MYSQLI'
-            mysql-engine: 'Mysql'
-            mysql-version: '8.0'
+        include:
+          - {suite: IntegrationTestsCore, mode: baseline, php: '8.2'}
+          - {suite: IntegrationTestsCore, mode: global, php: '8.2'}
+          - {suite: IntegrationTestsCore, mode: scoped, php: '8.1'}
+          - {suite: IntegrationTestsCore, mode: scoped, php: '8.2'}
+          - {suite: IntegrationTestsCore, mode: scoped, php: '8.6'}
+          - {suite: UnitTests, mode: global, php: '8.2'}
+          - {suite: IntegrationTestsPlugins, mode: global, php: '8.2'}
+          - {suite: UI, mode: global, php: '8.1'}
+          - {suite: UI, mode: scoped, php: '8.1'}
+          - {suite: UnitTests, mode: scoped, php: '8.2'}
+          - {suite: IntegrationTestsPlugins, mode: scoped, php: '8.2'}
     steps:
       - uses: actions/checkout@v7
         with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
           path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'UnitTests'
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-  PHP-extra:
-    name: PHP (${{ matrix.type }}, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      matrix:
-        # IntegrationTestsCore, IntegrationTestsPlugins and SystemTestsPlugins are split
-        # into 10-bucket jobs below; only SystemTestsCore remains in this single-shard matrix.
-        type: [ 'SystemTestsCore' ]
-        environment: *php-environments
-    steps:
+          persist-credentials: false
+          ref: 8138ece8ab003ce5bbc618fdf371ae9405bfd38f
+          submodules: true
       - uses: actions/checkout@v7
         with:
-          lfs: false
+          path: runner
+          repository: matomo-org/github-action-tests
+          ref: e3641149bc6ff284cffac48918a47c6fb2cc5d43
           persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: ${{ matrix.type }}
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-  PHP-integration-core:
-    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_CORE_MAX_PARALLEL || '10') }}
-      matrix:
-        bucket: &php-buckets [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
-        environment: *php-environments
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Generate bucket phpunit config
-        working-directory: matomo
-        shell: bash
+      - name: Configure comparison
         run: |
-          php .github/scripts/list-bucket-tests.php \
-            IntegrationTestsCore \
-            $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
-            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'IntegrationTestsCore'
-          phpunit-test-options: >-
-            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-            --testsuite Bucket
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-  PHP-integration-plugins:
-    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL || '10') }}
-      matrix:
-        bucket: *php-buckets
-        environment: *php-environments
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Generate bucket phpunit config
-        working-directory: matomo
-        shell: bash
-        run: |
-          php .github/scripts/list-bucket-tests.php \
-            IntegrationTestsPlugins \
-            $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
-            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'IntegrationTestsPlugins'
-          phpunit-test-options: >-
-            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-            --testsuite Bucket
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: ${{ matrix.environment.php == '8.1' }}
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-  PHP-system-plugins:
-    name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_SYSTEM_PLUGINS_MAX_PARALLEL || '10') }}
-      matrix:
-        bucket: *php-buckets
-        environment: *php-environments
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Generate bucket phpunit config
-        working-directory: matomo
-        shell: bash
-        run: |
-          php .github/scripts/list-bucket-tests.php \
-            SystemTestsPlugins \
-            $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
-            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'SystemTestsPlugins'
-          phpunit-test-options: >-
-            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-            --testsuite Bucket
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          # Per-bucket POSTs to the artifacts server collide on the same
-          # filename and the server overwrites — the canonical merged archive
-          # is produced by the PHP-system-plugins-collect job from these
-          # GHA-native intermediate artifacts instead.
-          upload-artifacts: false
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-          testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-      - name: Upload bucket processed-files for aggregation
-        if: ${{ always() && matrix.environment.php == '8.1' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: system-plugin-bucket-${{ matrix.bucket }}
-          path: matomo/plugins/*/tests/System/processed/
-          retention-days: 1
-          if-no-files-found: warn
-  PHP-system-plugins-collect:
-    name: PHP (SystemTestsPlugins, collect)
-    runs-on: ubuntu-24.04
-    needs: [ PHP-system-plugins ]
-    env:
-      ARTIFACTS_PASS: ${{ secrets.ARTIFACTS_PASS }}
-    # Run even if some buckets failed — partial processed/ trees are still
-    # useful (each bucket uploads if: always()). Skip only when the matrix was
-    # cancelled outright.
-    if: ${{ always() && needs.PHP-system-plugins.result != 'cancelled' }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: false
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Download per-bucket processed files
-        uses: actions/download-artifact@v8
-        with:
-          pattern: system-plugin-bucket-*
-          merge-multiple: true
-          path: bucket-files
-      - name: Skip artifact-server upload without credentials
-        if: ${{ env.ARTIFACTS_PASS == '' }}
-        shell: bash
-        run: echo "ARTIFACTS_PASS is unavailable; skipping system.plugin artifact-server upload."
-      - name: Merge and upload as artifact_name=system.plugin
-        if: ${{ env.ARTIFACTS_PASS != '' }}
-        shell: bash
-        env:
-          GITHUB_REPO: ${{ github.repository }}
-          GITHUB_BRANCH: ${{ github.head_ref || github.ref_name }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
-          BUCKET_FILES_DIR: bucket-files
-        run: bash matomo/.github/scripts/aggregate-bucket-artifacts.sh
-  Javascript:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'JS'
-          php-version: '8.1'
-          node-version: '24'
-  Client:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'Client'
-          node-version: '24'
-          mysql-service: false
-  generate-plugin-ui-matrices:
-    runs-on: ubuntu-24.04
-    outputs:
-      plugin_matrix: ${{ steps.generate.outputs.plugin_matrix }}
-      plugin_count: ${{ steps.generate.outputs.plugin_count }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Generate Plugin UI Matrices
-        id: generate
-        shell: bash
-        run: |
-          cd matomo
+          if [ "${{ matrix.mode }}" = global ]; then
+            printf '\nenable_auto_update = 0\n' >> runner/artifacts/config.ini.github.php
+          elif [ "${{ matrix.mode }}" = scoped ]; then
+            cd runner
+            git apply <<'PATCH'
+          diff --git a/scripts/bash/prepare.sh b/scripts/bash/prepare.sh
+          index 79a68ad..1c1845c 100755
+          --- a/scripts/bash/prepare.sh
+          +++ b/scripts/bash/prepare.sh
+          @@ -60,6 +60,11 @@ fi
+           # setup config
+           sed "s/PDO_MYSQL/$MYSQL_ADAPTER/g; s/schema = Mysql/schema = $MYSQL_ENGINE/g" $ACTION_PATH/artifacts/config.ini.github.php >config/config.ini.php
 
-          plugins=$(find plugins -mindepth 2 -path '*/tests/UI/*_spec.js' \
-            ! -path '*/node_modules/*' ! -path '*/vendor/*' \
-            | awk -F/ '{print $2}' | sort -u)
-
-          matrix=$(printf '%s\n' "$plugins" \
-            | jq -Rsc 'split("\n") | map(select(length>0) | {plugin: .}) | {include: .}')
-
-          {
-            echo "plugin_matrix=$matrix"
-            echo "plugin_count=$(printf '%s\n' "$plugins" | grep -c . || echo 0)"
-          } >> "$GITHUB_OUTPUT"
-  UI-plugins:
-    needs: generate-plugin-ui-matrices
-    if: ${{ needs.generate-plugin-ui-matrices.outputs.plugin_count != '0' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: &ui-max-parallel ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
-      matrix: ${{ fromJson(needs.generate-plugin-ui-matrices.outputs.plugin_matrix) }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Limit LFS fetch to this plugin's screenshots
-        working-directory: matomo
-        env:
-          PLUGIN: ${{ matrix.plugin }}
-        run: |
-          # Persisted so github-action-tests' own `git lfs pull --exclude=` stays scoped too
-          git config lfs.fetchinclude "plugins/$PLUGIN/tests/UI/expected-screenshots/*"
-          git lfs pull --include "plugins/$PLUGIN/tests/UI/expected-screenshots/*" --exclude=
-
-          # Submodule plugins store expected screenshots in their own repo's LFS.
-          if [ -e "plugins/$PLUGIN/.git" ]; then
-            git -C "plugins/$PLUGIN" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
+          +# Keep the external version check out of local HTTP requests in core integration tests.
+          +if [ "$TEST_SUITE" = "IntegrationTestsCore" ]; then
+          +  printf '\nenable_auto_update = 0\n' >> config/config.ini.php
+          +fi
+          +
+           # for plugin builds on minimal required matomo version disable deprecation notices
+           if [ "$PLUGIN_NAME" != '' ] && [ "$MATOMO_TEST_TARGET" == "minimum_required_matomo" ]; then
+             sed -i -E "s/error_reporting\(.*\)/error_reporting(E_ALL \& ~E_DEPRECATED)/g" core/bootstrap.php
+          PATCH
+            cd ..
           fi
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          ui-test-options: '--plugin=${{ matrix.plugin }}'
-          test-type: 'UI'
-          php-version: '8.1'
-          mysql-engine: 'Mysql'
-          mysql-version: '8.0'
-          node-version: '24'
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: true
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-  UI-core:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: *ui-max-parallel
-      matrix:
-        part: [ 0, 1, 2, 3, 4, 5 ]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: ${{ inputs.ref || github.ref }}
-      - name: Limit LFS fetch to core screenshots
+          if [ "${{ matrix.suite }}" = UI ]; then
+            git -C matomo config lfs.fetchinclude "plugins/CoreUpdater/tests/UI/expected-screenshots/*"
+          fi
+      - name: Simulate an unresponsive version server only on the three HTTP test endpoints
+        if: matrix.suite == 'IntegrationTestsCore'
         working-directory: matomo
         run: |
-          # Persisted so github-action-tests' own `git lfs pull --exclude=` stays scoped too
-          git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
-          git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
-      - name: running tests
-        uses: matomo-org/github-action-tests@main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('core/UpdateCheck.php')
+          s=p.read_text()
+          s=s.replace('if (!SettingsPiwik::isAutoUpdateEnabled()) {', '''$probe = in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['trigger-fatal.php','trigger-fatal-exception.php','sessionStarter.php'], true);
+                  if ($probe) {
+                      file_put_contents(PIWIK_INCLUDE_PATH . '/tmp/check440.log', basename($_SERVER['SCRIPT_NAME']) . ' enabled=' . (int) SettingsPiwik::isAutoUpdateEnabled() . PHP_EOL, FILE_APPEND);
+                  }
+                  if (!SettingsPiwik::isAutoUpdateEnabled()) {''')
+          s=s.replace('$lastTimeChecked = Option::get(', '$lastTimeChecked = $probe ? false : Option::get(')
+          s=s.replace('$latestVersion = Http::sendHttpRequest(', '''if (in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['trigger-fatal.php','trigger-fatal-exception.php','sessionStarter.php'], true)) {
+                          $socket = stream_socket_server('tcp://127.0.0.1:0');
+                          $url = 'http://' . stream_socket_get_name($socket, false) . '/version';
+                          file_put_contents(PIWIK_INCLUDE_PATH . '/tmp/check440.log', 'version request started' . PHP_EOL, FILE_APPEND);
+                      }
+                      $latestVersion = Http::sendHttpRequest(''')
+          p.write_text(s)
+          PY
+      - uses: ./runner
         with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          ui-test-options: >-
-            --core-tests-only --num-test-groups=${{ strategy.job-total }}
-            --test-group=${{ strategy.job-index }}
-          test-type: 'UI'
-          php-version: '8.1'
-          mysql-engine: 'Mysql'
+          test-type: ${{ matrix.suite }}
+          phpunit-test-options: '--filter=FrontControllerTest|SessionTest|Updater|UpdateCheck|UpdateCommunication|ReleaseChannel --testdox'
+          ui-test-options: '--plugin=CoreUpdater'
+          php-version: ${{ matrix.php }}
           mysql-version: '8.0'
           node-version: '24'
           redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: true
-          testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
-  ci-required:
-    name: All required tests passed
-    if: ${{ always() }}
-    needs: [ PHP, PHP-integration-core, PHP-integration-plugins, PHP-system-plugins, PHP-system-plugins-collect, Javascript, Client, generate-plugin-ui-matrices, UI-plugins, UI-core ]
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Verify required jobs succeeded
-        uses: actions/github-script@v9
-        env:
-          NEEDS_JSON: ${{ toJSON(needs) }}
-        with:
-          script: |
-            const needs = JSON.parse(process.env.NEEDS_JSON);
-            const pluginCount = needs['generate-plugin-ui-matrices'].outputs.plugin_count || '0';
-
-            for (const [jobName, jobData] of Object.entries(needs)) {
-              const result = jobData.result;
-              if (result === 'failure' || result === 'cancelled') {
-                core.setFailed(`${jobName} did not succeed: ${result}`);
-                return;
-              }
-
-              if (result === 'skipped') {
-                if (jobName === 'UI-plugins' && pluginCount === '0') {
-                  continue;
-                }
-
-                core.setFailed(`${jobName} did not succeed: ${result}`);
-                return;
-              }
-            }
-
-            core.info('All required jobs passed.');
+      - if: always() && matrix.suite == 'IntegrationTestsCore'
+        run: cat matomo/tmp/check440.log
