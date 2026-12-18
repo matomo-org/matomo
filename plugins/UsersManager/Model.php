@@ -359,7 +359,6 @@ class Model
 
     /**
      * @param string $userLogin
-     * @return array
      * @phpstan-return UserRow|array{}
      */
     public function getUser($userLogin): array
@@ -844,7 +843,6 @@ class Model
     /**
      * Get an array of user data using the supplied token
      *
-     * @return array|null
      * @phpstan-return UserRow|null
      */
     public function getUserByTokenAuth(

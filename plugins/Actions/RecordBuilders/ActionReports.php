@@ -1108,8 +1108,6 @@ class ActionReports extends ArchiveProcessor\RecordBuilder
 
     /**
      * Get a list of goal ids for a site
-     *
-     * @return array
      */
     private function getGoalsForSite(string $idSite): array
     {

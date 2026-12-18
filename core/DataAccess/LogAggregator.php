@@ -777,7 +777,6 @@ class LogAggregator
      * @param int                       $timeLimit
      * @param bool                      $rankingQueryGenerate
      *
-     * @return array
      * @throws \Piwik\Exception\DI\DependencyException
      * @throws \Piwik\Exception\DI\NotFoundException
      */
@@ -891,7 +890,6 @@ class LogAggregator
      * with the dimension name or an custom alias if one was provided as array key.
      *
      * @param array $dimensions An array of dimensions, where an alias can be provided as key
-     * @return array
      */
     protected function getSelectDimensions(array $dimensions, string $tableName): array
     {
@@ -924,7 +922,6 @@ class LogAggregator
      * For that either the alias, the field expression or prefixed column name of the provided dimensions will be used.
      *
      * @param array $dimensions An array of dimensions, where an alias can be provided as key
-     * @return array
      */
     protected function getGroupByDimensions(array $dimensions, string $tableName): array
     {

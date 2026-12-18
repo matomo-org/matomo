@@ -284,7 +284,6 @@ class ArchivePurger
      * Only searches the archive linked to the date specified in $dateStart
      *
      * @param Month $month The month period describing which table to search for broken archives
-     * @return array
      */
     private function getBrokenArchiveIds(Month $month): array
     {

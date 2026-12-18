@@ -50,7 +50,6 @@ class ArchivingMetrics extends ConsoleCommand
     /**
      * Get an archiving metrics array from the diagnostics class
      *
-     * @return array
      * @throws \Piwik\Exception\DI\DependencyException
      * @throws \Piwik\Exception\DI\NotFoundException
      */

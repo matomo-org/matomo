@@ -1347,8 +1347,6 @@ class Common
 
     /**
      * Flatten variously nested arrays into a single flat list of values
-     *
-     * @return array
      */
     public static function flattenArray(array $array): array
     {

@@ -35,8 +35,6 @@ class UserNotifierTask extends Task
 
     /**
      * Get a list of providers (class names) that may provide user notifications to be dispatched
-     *
-     * @return array
      */
     private function getUserNotificationProviderClasses(): array
     {

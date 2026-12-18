@@ -48,8 +48,6 @@ class VisitProperties
 
     /**
      * Returns all visit properties by reference.
-     *
-     * @return array
      */
     public function &getProperties(): array
     {
@@ -114,8 +112,6 @@ class VisitProperties
 
     /**
      * Returns all immutable visit properties
-     *
-     * @return array
      */
     public function getImmutableProperties(): array
     {

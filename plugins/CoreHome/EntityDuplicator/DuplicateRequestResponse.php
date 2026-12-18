@@ -76,9 +76,6 @@ class DuplicateRequestResponse
         $this->message = $message;
     }
 
-    /**
-     * @return array
-     */
     public function getAdditionalData(): array
     {
         return $this->additionalData ?? [];
@@ -133,9 +130,6 @@ class DuplicateRequestResponse
         return $responseArray;
     }
 
-    /**
-     * @return array
-     */
     private function getCurrentState(): array
     {
         // Get an array of all the property values
