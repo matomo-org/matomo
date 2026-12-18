@@ -90,7 +90,6 @@ class EntityDuplicatorHelperTest extends TestCase
 
     /**
      * @dataProvider getGetUniqueNameComparedToListData
-     * @param array $names
      * @param string $maxLength String to allow empty string to indicate using the default max length
      * @return void
      */

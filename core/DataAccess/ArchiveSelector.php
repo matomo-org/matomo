@@ -482,7 +482,6 @@ class ArchiveSelector
      * Returns the SQL condition used to find successfully completed archives that
      * this instance is querying for.
      *
-     * @param array $plugins
      * @param bool $includeInvalidated
      * @return string
      */
@@ -592,7 +591,6 @@ class ArchiveSelector
 
     /**
      * provides BC result for getArchiveIdAndVisits
-     * @param array $archiveInfo
      * @return array
      */
     private static function archiveInfoBcResult(array $archiveInfo)

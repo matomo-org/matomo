@@ -257,8 +257,6 @@ class Segment
     }
 
     /**
-     * @param $string
-     * @param $idSites
      * @throws Exception
      */
     protected function initializeSegment($string, $idSites)

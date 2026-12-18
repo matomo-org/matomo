@@ -188,9 +188,6 @@ class Record
         return $this->countOfRecordNameIsForLeafs;
     }
 
-    /**
-     * @param array|null $columnToRenameAfterAggregation
-     */
     public function setColumnToRenameAfterAggregation(?array $columnToRenameAfterAggregation): Record
     {
         $this->columnToRenameAfterAggregation = $columnToRenameAfterAggregation;
@@ -205,9 +202,6 @@ class Record
         return $this->columnToRenameAfterAggregation;
     }
 
-    /**
-     * @param array|null $blobColumnAggregationOps
-     */
     public function setBlobColumnAggregationOps(?array $blobColumnAggregationOps): Record
     {
         $this->blobColumnAggregationOps = $blobColumnAggregationOps;

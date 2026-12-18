@@ -2684,7 +2684,6 @@ SQL;
     }
 
     /**
-     * @param $pageUrlFoundInDb
      * @return string
      * @throws Exception
      */

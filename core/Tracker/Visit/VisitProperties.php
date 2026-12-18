@@ -78,8 +78,6 @@ class VisitProperties
 
     /**
      * Sets all visit properties.
-     *
-     * @param array $properties
      */
     public function setProperties(array $properties): void
     {

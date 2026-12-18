@@ -139,8 +139,6 @@ class Writer
 
     /**
      * Set the translations to write (and cleans them)
-     *
-     * @param $translations
      */
     public function setTranslations($translations)
     {

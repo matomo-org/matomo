@@ -770,9 +770,7 @@ class LogAggregator
     /**
      * Build the sql query used to query dimension data
      *
-     * @param array                     $dimensions
      * @param bool|string               $where
-     * @param array                     $additionalSelects
      * @param bool|array                $metrics
      * @param bool|\Piwik\RankingQuery  $rankingQuery
      * @param bool|string               $orderBy

@@ -342,8 +342,6 @@ abstract class Renderer extends BaseFactory
 
     /**
      * Sets the api method
-     *
-     * @param $method
      */
     public function setApiMethod($method)
     {

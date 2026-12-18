@@ -23,9 +23,6 @@ class Join
 
     /**
      * Join constructor.
-     * @param $table
-     * @param $column
-     * @param $targetColumn
      * @throws Exception
      */
     public function __construct($table, $column, $targetColumn)

@@ -310,7 +310,6 @@ class Evolution extends JqplotDataGenerator
     }
 
     /**
-     * @param array $xLabels
      * @param DataTable[] $dataTables
      * @throws \Exception
      */

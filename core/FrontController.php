@@ -95,7 +95,6 @@ class FrontController extends Singleton
     private array $dispatchStack = [];
 
     /**
-     * @param $lastError
      * @return string
      * @throws AuthenticationFailedException
      * @throws Exception
@@ -650,9 +649,6 @@ class FrontController extends Singleton
     }
 
     /**
-     * @param $module
-     * @param $action
-     * @param $parameters
      * @return mixed
      */
     private function doDispatch($module, $action, $parameters)

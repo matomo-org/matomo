@@ -245,7 +245,6 @@ class UserRepository
     }
 
     /**
-     * @param array $user
      * @return array
      */
     public function enrichUser(array $user): array
@@ -333,7 +332,6 @@ class UserRepository
     }
 
     /**
-     * @param array $users
      * @return array
      * @throws \Exception
      */

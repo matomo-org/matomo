@@ -227,7 +227,6 @@ class SettingsServer
 
     /**
      * @see https://www.php.net/manual/en/faq.using.php#faq.using.shorthandbytes
-     * @param $value
      * @return false|float|int|string
      */
     private static function getMegaBytesFromShorthandByte($value)

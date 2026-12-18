@@ -390,8 +390,6 @@ function getOsLogo($short)
 /**
  * Returns the display name for a browser engine
  *
- * @param $engineName
- *
  * @return string
  */
 function getBrowserEngineName($engineName)

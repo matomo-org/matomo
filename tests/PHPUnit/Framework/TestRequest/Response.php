@@ -301,7 +301,6 @@ class Response
      * one in the response. We don't remove the URL outright, because then we would not be able
      * to detect regressions where the root URL went missing.
      *
-     * @param $apiResponse
      * @return mixed
      * @throws Exception
      */

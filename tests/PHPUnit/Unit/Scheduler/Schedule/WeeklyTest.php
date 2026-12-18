@@ -173,7 +173,6 @@ class WeeklyTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $currentTime
      * @return Weekly
      */
     private function getWeeklyMock($currentTime)

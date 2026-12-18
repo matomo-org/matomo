@@ -31,7 +31,6 @@ class AddSegmentBySegmentValue extends BaseFilter
 
     /**
      * @param DataTable $table
-     * @param $report
      */
     public function __construct($table, $report)
     {

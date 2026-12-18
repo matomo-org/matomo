@@ -223,8 +223,6 @@ class ColumnDimensionTest extends IntegrationTestCase
     }
 
     /**
-     * @param $expectedType
-     * @param $columnType
      * @dataProvider getTypeProvider
      */
     public function testGetTypeShouldGuessTypeBasedOnColumnType($expectedType, $columnType)

@@ -280,7 +280,6 @@ class Plugins
      * for tests only
      * @internal
      * @ignore
-     * @param $plugins
      */
     public function setPluginsHavingUpdateCache($plugins)
     {
@@ -542,7 +541,6 @@ class Plugins
     /**
      * Determine if there are any missing requirements/dependencies for the plugin
      *
-     * @param $plugin
      * @return array
      */
     private function addMissingRequirements($plugin): array
@@ -669,8 +667,6 @@ class Plugins
 
     /**
      * Find the cheapest shop variant, and if none is found specified, return the first variant.
-     *
-     * @param $plugin
      */
     private function addPriceFrom(&$plugin): void
     {
@@ -806,8 +802,6 @@ class Plugins
      * If there's no cover image from the marketplace (e.g. for plugins not yet categorised or not providing a custom
      * cover image), we fall back to one generic image for every plugin, whoever owns it. The Marketplace's own
      * category stand-ins count as no cover image here - see {@link isCategoryCoverImage()}.
-     *
-     * @param $plugin
      */
     private function addPluginCoverImage(&$plugin): void
     {
@@ -835,8 +829,6 @@ class Plugins
 
     /**
      * Add prettified number of downloads to plugin info to shorten large numbers to 1k or 1m format.
-     *
-     * @param $plugin
      */
     private function prettifyNumberOfDownloads(&$plugin): void
     {

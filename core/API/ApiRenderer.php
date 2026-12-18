@@ -77,7 +77,6 @@ abstract class ApiRenderer
     }
 
     /**
-     * @param $message
      * @param Exception|\Throwable $exception
      * @return mixed
      */

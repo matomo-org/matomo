@@ -381,9 +381,6 @@ class CustomLogo
 
     /**
      * Process logo/favicon uploads from the request and store in a given path
-     * @param $uploadFieldName
-     * @param $targetHeight
-     * @param $path
      */
     private function uploadImage($uploadFieldName, $targetHeight, $path): bool
     {

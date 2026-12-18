@@ -609,7 +609,6 @@ class Visualization extends ViewDataTable
     /**
      * Returns prettified and translated text that describes when a report was last updated.
      *
-     * @param $dateText
      * @return string
      * @throws \Exception
      */

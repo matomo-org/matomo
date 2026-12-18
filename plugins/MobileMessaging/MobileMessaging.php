@@ -214,16 +214,7 @@ class MobileMessaging extends \Piwik\Plugin
     }
 
     /**
-     * @param $reportType
-     * @param $report
-     * @param $contents
-     * @param $filename
-     * @param $prettyDate
-     * @param $reportSubject
-     * @param $reportTitle
-     * @param $additionalFiles
      * @param Period|null $period
-     * @param $force
      */
     public function sendReport(
         $reportType,

@@ -66,8 +66,6 @@ abstract class GeneratePluginBase extends ConsoleCommand
      * Creates a lang/en.json within the plugin in case it does not exist yet and adds a translation for the given
      * text.
      *
-     * @param $pluginName
-     * @param $translatedText
      * @param string $translationKey Optional, by default the key will be generated automatically
      * @return string  Either the generated translation key or the original text if a different translation for this
      *                 generated translation key already exists.

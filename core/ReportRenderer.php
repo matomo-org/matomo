@@ -143,9 +143,6 @@ abstract class ReportRenderer extends BaseFactory
     /**
      * Get report attachments, ex. graph images
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array
      */
     abstract public function getAttachments($report, $processedReports, $prettyDate);
@@ -170,7 +167,6 @@ abstract class ReportRenderer extends BaseFactory
      * Return $filename with temp directory and delete file
      *
      * @static
-     * @param  $filename
      * @return string path of file in temp directory
      */
     protected static function getOutputPath($filename)
