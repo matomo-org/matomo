@@ -105,7 +105,7 @@ class TrackerTest extends IntegrationTestCase
 
     public function testLoadTrackerEnvironmentShouldSetGlobalsDebugVarWhichShouldBeDisabledByDefault()
     {
-        $this->assertTrue(!array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
+        $this->assertFalse(array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
 
         Tracker::loadTrackerEnvironment();
 
@@ -114,7 +114,7 @@ class TrackerTest extends IntegrationTestCase
 
     public function testLoadTrackerEnvironmentShouldSetGlobalsDebugVar()
     {
-        $this->assertTrue(!array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
+        $this->assertFalse(array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
 
         $oldConfig = Tracker\TrackerConfig::getConfigValue('debug');
         Tracker\TrackerConfig::setConfigValue('debug', 1);
@@ -129,7 +129,7 @@ class TrackerTest extends IntegrationTestCase
 
     public function testLoadTrackerEnvironmentShouldEnableTrackerMode()
     {
-        $this->assertTrue(!array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
+        $this->assertFalse(array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
 
         $this->assertFalse(SettingsServer::isTrackerApiRequest());
 
@@ -140,7 +140,7 @@ class TrackerTest extends IntegrationTestCase
 
     public function testLoadTrackerEnvironmentShouldNotThrowWhenConfigNotFound()
     {
-        $this->assertTrue(!array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
+        $this->assertFalse(array_key_exists('PIWIK_TRACKER_DEBUG', $GLOBALS));
 
         $this->assertFalse(SettingsServer::isTrackerApiRequest());
 

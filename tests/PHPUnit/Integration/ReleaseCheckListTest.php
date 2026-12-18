@@ -312,7 +312,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
 
     public function testPiwikTrackerDebugIsOff()
     {
-        $this->assertTrue(!isset($GLOBALS['PIWIK_TRACKER_DEBUG']));
+        $this->assertFalse(isset($GLOBALS['PIWIK_TRACKER_DEBUG']));
         $this->assertEquals(0, $this->globalConfig['Tracker']['debug']);
 
         $tracker = new Tracker();
@@ -483,11 +483,11 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
                 // expect CRLF
                 if (preg_match('/\.(bat|ps1)$/', $file)) {
                     $contents = str_replace("\r\n", '', $contents);
-                    $this->assertTrue(!str_contains($contents, "\n"), 'Incorrect line endings in ' . $file);
+                    $this->assertFalse(str_contains($contents, "\n"), 'Incorrect line endings in ' . $file);
                 } else {
                     // expect native
                     // overwrite translations files with incorrect line endings
-                    $this->assertTrue(!str_contains($contents, "\r\n"), 'Incorrect line endings \r\n found in ' . $file);
+                    $this->assertFalse(str_contains($contents, "\r\n"), 'Incorrect line endings \r\n found in ' . $file);
                 }
             }
         }
