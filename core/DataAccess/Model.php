@@ -595,7 +595,10 @@ class Model
         // MySQL fails a CREATE TABLE with a deadlock instead of waiting for a concurrent one while the session holds a
         // GET_LOCK, as browser archiving does, so concurrent creations of the same table are serialized
         $lock = new LoaderLock('createArchiveTable.' . $tableName);
-        $lock->setLock();
+        if (!$lock->setLock()) {
+            throw new \RuntimeException('Could not acquire lock to create archive table ' . $tableName);
+        }
+
         try {
             $db->query($sql);
         } catch (Exception $e) {
