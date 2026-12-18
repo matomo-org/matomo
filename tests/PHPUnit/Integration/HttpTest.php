@@ -422,7 +422,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
          * The RFC for HTTP Range Requests says that these headers can be ignored, so the test
          * depends on a server that will respect it - we are requesting our build download, which does.
          */
-        $this->assertEquals(51, strlen($result));
+        $this->assertSame(51, strlen($result));
     }
 
     /**

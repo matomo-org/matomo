@@ -94,7 +94,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $inProgressInvalidationCountAfterDryRun = $this->getInProgressInvalidationCount();
 
-        self::assertEquals($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
+        self::assertSame($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
 
         $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
         self::assertStringContainsString($expectedOutput, $this->applicationTester->getDisplay(true));
@@ -299,7 +299,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $inProgressInvalidationCountAfterDryRun = $this->getInProgressInvalidationCount();
 
-        self::assertEquals($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
+        self::assertSame($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $expectedOutput = '1 invalidations found:
@@ -317,7 +317,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
             '-vvv' => true,
         ]);
 
-        self::assertEquals(0, $this->getInProgressInvalidationCount());
+        self::assertSame(0, $this->getInProgressInvalidationCount());
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
@@ -357,7 +357,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $inProgressInvalidationCountAfterDryRun = $this->getInProgressInvalidationCount();
 
-        self::assertEquals($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
+        self::assertSame($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $expectedOutput = '1 invalidations found:
@@ -376,7 +376,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
             '-vvv' => true,
         ]);
 
-        self::assertEquals(1, $this->getInProgressInvalidationCount());
+        self::assertSame(1, $this->getInProgressInvalidationCount());
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
@@ -415,7 +415,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $inProgressInvalidationCountAfterDryRun = $this->getInProgressInvalidationCount();
 
-        self::assertEquals($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
+        self::assertSame($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $expectedOutput = '1 invalidations found:
@@ -434,7 +434,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
             '-vvv' => true,
         ]);
 
-        self::assertEquals(1, $this->getInProgressInvalidationCount());
+        self::assertSame(1, $this->getInProgressInvalidationCount());
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));
@@ -470,7 +470,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
 
         $inProgressInvalidationCountAfterDryRun = $this->getInProgressInvalidationCount();
 
-        self::assertEquals($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
+        self::assertSame($inProgressInvalidationCount, $inProgressInvalidationCountAfterDryRun);
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $expectedOutput = '2 invalidations found:
@@ -489,7 +489,7 @@ class ResetInvalidationsTest extends ConsoleCommandTestCase
             '-vvv' => true,
         ]);
 
-        self::assertEquals(0, $this->getInProgressInvalidationCount());
+        self::assertSame(0, $this->getInProgressInvalidationCount());
         self::assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
 
         $rows = Db::fetchAll('SELECT * FROM ' . Common::prefixTable('archive_invalidations'));

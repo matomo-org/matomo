@@ -1422,7 +1422,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $serializedStrings = $table2->getSerialized();
 
         // both the main table and the sub table are serialized
-        self::assertEquals(sizeof($serializedStrings), 2);
+        self::assertCount(2, $serializedStrings);
 
         // the serialized string references the id subtable
         $unserialized = unserialize($serializedStrings[0]);
@@ -1437,7 +1437,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $serializedStrings = $table2->getSerialized();
 
         // - the serialized table does NOT contain the sub table
-        self::assertEquals(sizeof($serializedStrings), 1); // main table only is serialized
+        self::assertCount(1, $serializedStrings); // main table only is serialized
         $unserialized = unserialize($serializedStrings[0]);
 
         // - the serialized string does NOT contain the id subtable (the row was cleaned up as expected)

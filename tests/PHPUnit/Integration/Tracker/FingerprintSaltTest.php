@@ -34,7 +34,7 @@ class FingerprintSaltTest extends IntegrationTestCase
     public function testGenerateSalt()
     {
         $salt = $this->fingerprintSalt->generateSalt();
-        $this->assertEquals(32, strlen($salt));
+        $this->assertSame(32, strlen($salt));
         $this->assertTrue(ctype_alnum($salt));
     }
 

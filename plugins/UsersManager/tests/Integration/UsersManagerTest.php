@@ -325,7 +325,7 @@ class UsersManagerTest extends IntegrationTestCase
         );
 
         // check that password and token are properly set
-        $this->assertEquals(60, strlen($user['password']));
+        $this->assertSame(60, strlen($user['password']));
 
         // check that all fields are the same
         $this->assertEquals($login, $user['login']);
