@@ -30,7 +30,7 @@ class LoaderLockTest extends IntegrationTestCase
     public function testLockerIdMaxLength()
     {
         $lockId = str_pad('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 128, '5');
-        $this->assertEquals(strlen($lockId), 128);
+        $this->assertSame(128, strlen($lockId));
 
         $lock = new LoaderLock($lockId);
         $this->assertSame('0123456789abcdefghijklmnopqrstuvbafb96951317fae753ab8ec1b2dad6e6', $lock->getId());

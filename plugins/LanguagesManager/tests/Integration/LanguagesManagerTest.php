@@ -237,7 +237,7 @@ class LanguagesManagerTest extends \PHPUnit\Framework\TestCase
         $languages = $languageDataProvider->getLanguageList();
         $this->assertGreaterThan(0, count($languages));
         foreach ($languages as $langCode => $langs) {
-            $this->assertEquals(2, strlen($langCode), "$langCode length = 2");
+            $this->assertSame(2, strlen($langCode), "$langCode length = 2");
             $this->assertTrue(is_array($langs) && count($langs) >= 1, "$langCode array(names) >= 1");
         }
     }

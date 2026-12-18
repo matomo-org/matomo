@@ -863,7 +863,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
 
         // the day, day w/ a segment, week, month & year are invalidated
-        $this->assertEquals(1, $countInvalidatedArchives);
+        $this->assertSame(1, $countInvalidatedArchives);
 
         $invalidatedArchiveTableEntries = $this->getInvalidatedArchiveTableEntries();
         $this->assertCount(4, $invalidatedArchiveTableEntries);
@@ -904,7 +904,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
 
         // the day, day w/ a segment, week, month & year are invalidated
-        $this->assertEquals(1, $countInvalidatedArchives);
+        $this->assertSame(1, $countInvalidatedArchives);
 
         $invalidatedArchiveTableEntries = $this->getInvalidatedArchiveTableEntries();
         $this->assertCount(4, $invalidatedArchiveTableEntries);

@@ -65,7 +65,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     {
         $code = $this->runCommand();
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $output = $this->applicationTester->getDisplay();
         $this->assertStringContainsString('Annotations: key rotated, 1 value(s) re-encrypted.', $output);
         $this->assertStringContainsString('Contents: key rotated, 1 value(s) re-encrypted.', $output);
@@ -86,7 +86,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     {
         $code = $this->runCommand(['--plugin' => ['Contents']]);
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $this->assertStringNotContainsString('Annotations', $this->applicationTester->getDisplay());
         $this->assertSame('key-a', Config::getInstance()->Annotations['encryption_key']);
         $this->assertNotSame('key-b', Config::getInstance()->Contents['encryption_key']);
@@ -96,7 +96,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     {
         $code = $this->runCommand(['--plugin' => ['Contents', 'Unknown']]);
 
-        $this->assertNotEquals(0, $code);
+        $this->assertNotSame(0, $code);
         // the console wraps long error messages, sometimes mid-word
         $this->assertStringContainsString(
             'Thesepluginsarenotactivatedordonotstorevaluesencryptedwitharotatablekey:Unknown',
@@ -109,7 +109,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     {
         $code = $this->runCommand(['--dry-run' => true]);
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $this->assertStringContainsString(
             'Annotations: 1 value(s) can be decrypted and would be re-encrypted.',
             $this->applicationTester->getDisplay()
@@ -124,7 +124,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(1, $code);
+        $this->assertSame(1, $code);
         $output = $this->applicationTester->getDisplay();
         $this->assertStringContainsString(
             "Annotations: failed. Could not decrypt the option 'Annotations.token' with the current key.",
@@ -159,7 +159,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(1, $code);
+        $this->assertSame(1, $code);
         $this->assertStringContainsString('Contents: failed. listener failed', $this->applicationTester->getDisplay());
         $newKeyA = Config::getInstance()->Annotations['encryption_key'];
         $this->assertNotSame('key-a', $newKeyA);
@@ -181,7 +181,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(1, $code);
+        $this->assertSame(1, $code);
         $output = $this->applicationTester->getDisplay();
         $this->assertStringContainsString('Stopped without rotating the remaining plugins', $output);
         $this->assertStringNotContainsString('Contents:', $output);
@@ -197,7 +197,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand(['--plugin' => ['Contents']]);
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $file = $this->config->readFile();
         $this->assertSame('key-from-another-run', $file['Annotations']['encryption_key']);
         $this->assertNotSame('key-b', $file['Contents']['encryption_key']);
@@ -209,7 +209,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(1, $code);
+        $this->assertSame(1, $code);
         $output = $this->applicationTester->getDisplay();
         $this->assertStringContainsString('Annotations: failed. The encryption key rotation target of Annotations is not an array.', $output);
         $this->assertStringContainsString('Contents: key rotated, 1 value(s) re-encrypted.', $output);
@@ -221,7 +221,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertNotEquals(0, $code);
+        $this->assertNotSame(0, $code);
         $this->assertStringContainsString(
             'Encryptionkeyrotationtargetsweredeclaredforpluginsthatarenotactivated:MsTeams',
             preg_replace('/\s+/', '', $this->applicationTester->getDisplay())
@@ -237,7 +237,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $this->assertStringContainsString(
             'Annotations: skipped, no encryption key is configured.',
             $this->applicationTester->getDisplay()
@@ -250,7 +250,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand([], true);
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $this->assertSame('key-a', Config::getInstance()->Annotations['encryption_key']);
         $this->assertSame('key-b', Config::getInstance()->Contents['encryption_key']);
     }
@@ -286,7 +286,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand([], true);
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $output = $this->applicationTester->getDisplay();
         $this->assertStringNotContainsString('You are about to rotate', $output);
         $this->assertStringContainsString('Contents: skipped, no encryption key is configured.', $output);
@@ -298,7 +298,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand();
 
-        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        $this->assertSame(0, $code, $this->getCommandDisplayOutputErrorMessage());
         $this->assertStringContainsString(
             'No activated plugin stores values encrypted with a rotatable key.',
             $this->applicationTester->getDisplay()
@@ -311,7 +311,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
 
         $code = $this->runCommand(['--plugin' => ['Contents']]);
 
-        $this->assertNotEquals(0, $code);
+        $this->assertNotSame(0, $code);
         $this->assertStringContainsString(
             'Thesepluginssharetheencryptionkey[Annotations]encryption_key,soitcannotberotated:Annotations,Dashboard',
             preg_replace('/\s+/', '', $this->applicationTester->getDisplay())

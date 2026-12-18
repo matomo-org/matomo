@@ -502,10 +502,10 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $pattern = '/\x5b\x5c{2}.*\x5c{2}[\x22\x27]/';
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/js/piwik.js');
 
-        $this->assertEquals(0, preg_match($pattern, $contents));
+        $this->assertSame(0, preg_match($pattern, $contents));
 
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/piwik.js');
-        $this->assertEquals(0, preg_match($pattern, $contents));
+        $this->assertSame(0, preg_match($pattern, $contents));
     }
 
     public function testPiwikJsMinifiedIsUpToDate()

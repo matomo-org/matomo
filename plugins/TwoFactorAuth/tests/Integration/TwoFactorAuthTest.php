@@ -788,7 +788,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
             'passwordConfirmation' => $this->userPassword,
             'description' => 'twofa test',
         ));
-        $this->assertEquals(32, strlen($token));
+        $this->assertSame(32, strlen($token));
     }
 
     public function testOnCreateAppSpecificTokenAuthFailsWhenNotAuthenticatedEvenWhen2FAenabled()
@@ -904,7 +904,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
             'description' => 'twofa test',
         ));
 
-        $this->assertEquals(32, strlen($token));
+        $this->assertSame(32, strlen($token));
         $this->assertCount(0, $this->bruteForceDetection->getAll());
     }
 
@@ -916,7 +916,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
             'passwordConfirmation' => $this->userPassword,
             'description' => 'twofa test',
         ));
-        $this->assertEquals(32, strlen($token));
+        $this->assertSame(32, strlen($token));
     }
 
     public function testOnCreateAppSpecificTokenAuthReturnsCorrectTokenWhenProvidingCorrectAuthTokenOnAuthentication()
@@ -927,7 +927,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
             'passwordConfirmation' => $this->userPassword,
             'description' => 'twofa test',
         ));
-        $this->assertEquals(32, strlen($token));
+        $this->assertSame(32, strlen($token));
     }
 
     public function testOnSuccessfulSessionRecordsFailedAttemptWhenInvalidAuthCodeDuringLogme()
