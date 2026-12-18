@@ -372,7 +372,7 @@ class DbTableTest extends IntegrationTestCase
         );
     }
 
-    private function setData($id, $data)
+    private function setData($id, $data): void
     {
         $config = Session::getDbTableConfig();
 
@@ -383,7 +383,7 @@ class DbTableTest extends IntegrationTestCase
         );
     }
 
-    private function setModified($id, $modified)
+    private function setModified($id, $modified): void
     {
         $config = Session::getDbTableConfig();
 

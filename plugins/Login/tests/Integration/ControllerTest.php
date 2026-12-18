@@ -72,7 +72,7 @@ class ControllerTest extends IntegrationTestCase
         unset($_GET[SecondFactorVerifier::REQUEST_ID_PARAMETER]);
     }
 
-    private function setupPostStateWithPassword(string $password)
+    private function setupPostStateWithPassword(string $password): void
     {
         $_POST['form_nonce'] = Nonce::getNonce('Login.login');
         $_POST['form_login'] = 'test';
@@ -107,7 +107,7 @@ class ControllerTest extends IntegrationTestCase
         return [$userEmail, $token];
     }
 
-    private function setupPostInvitationSubmitted(string $token, string $userEmail, string $password, ?string $passwordConfirmation = null)
+    private function setupPostInvitationSubmitted(string $token, string $userEmail, string $password, ?string $passwordConfirmation = null): void
     {
         // simulate completing accept invitation form
         $_POST['token'] = $token;

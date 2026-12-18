@@ -27,7 +27,7 @@ class AbandonedCartWithoutConversions extends Fixture
         $this->trackVisits();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $this->idSite = self::createWebsite($this->dateTime, $ecommerce = 1, 'test site');
@@ -47,7 +47,7 @@ class AbandonedCartWithoutConversions extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         // visit without ecommerce
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);

@@ -56,7 +56,7 @@ class WhiteListedValueTest extends \PHPUnit\Framework\TestCase
         new WhitelistedValue('foobar');
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new WhitelistedValue(array('foo', 'bar', 'baz', 'lorem'));
         $validator->validate($value);

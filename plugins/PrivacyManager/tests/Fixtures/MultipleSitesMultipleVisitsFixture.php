@@ -256,7 +256,7 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
         }
     }
 
-    private function trackVisitsForMultipleSites()
+    private function trackVisitsForMultipleSites(): void
     {
         $this->trackVisits($idSite = 1, $numIterationsDifferentDays = 4);
         $this->trackVisits($idSite = 3, $numIterationsDifferentDays = 1);
@@ -285,7 +285,7 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
         }
     }
 
-    private function setSiteVisitorLogsDisabled($idSite)
+    private function setSiteVisitorLogsDisabled($idSite): void
     {
         $settings = new \Piwik\Plugins\Live\MeasurableSettings($idSite);
         $settings->disableVisitorLog->setValue(true);
@@ -365,7 +365,7 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
         }
     }
 
-    private function insertArchiveRow($date, $row)
+    private function insertArchiveRow($date, $row): void
     {
         $table = ArchiveTableCreator::getNumericTable($date, true);
         $sql = "INSERT INTO `%s` (idarchive, idsite, name, value, date1, date2, period, ts_archived) VALUES ('%s')";
@@ -459,12 +459,12 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
         }
     }
 
-    private function doTrack()
+    private function doTrack(): void
     {
         self::checkBulkTrackingResponse($this->tracker->doBulkTrack());
     }
 
-    private function initTracker($userId, $hoursAgo = null)
+    private function initTracker($userId, $hoursAgo = null): void
     {
         if (!empty($hoursAgo)) {
             $time = Date::factory($this->trackingTime)->subHour($hoursAgo)->getDatetime();
@@ -489,7 +489,7 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
         $this->tracker->setCountry(strtolower(self::$countryCode[$userId % $numCountries]));
     }
 
-    private function trackVisit($userId, $referrer, $idGoal = null, $hoursAgo = null)
+    private function trackVisit($userId, $referrer, $idGoal = null, $hoursAgo = null): void
     {
         $this->initTracker($userId, $hoursAgo);
         $this->tracker->setUrlReferrer($referrer ?? false);

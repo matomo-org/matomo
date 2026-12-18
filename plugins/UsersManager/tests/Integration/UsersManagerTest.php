@@ -129,7 +129,7 @@ class UsersManagerTest extends IntegrationTestCase
         return $result;
     }
 
-    private function checkUserHasNotChanged($user, $newPassword, $newEmail = null)
+    private function checkUserHasNotChanged($user, $newPassword, $newEmail = null): void
     {
         if (is_null($newEmail)) {
             $newEmail = $user['email'];
@@ -1395,7 +1395,7 @@ class UsersManagerTest extends IntegrationTestCase
         );
     }
 
-    private function assertUserNotExists($login)
+    private function assertUserNotExists($login): void
     {
         try {
             $this->api->getUser($login);

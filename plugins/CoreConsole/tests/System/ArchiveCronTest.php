@@ -65,7 +65,7 @@ class ArchiveCronTest extends SystemTestCase
         Site::clearCache();
     }
 
-    private static function trackVisitInPast($ip = null)
+    private static function trackVisitInPast($ip = null): void
     {
         $t = Fixture::getTracker(self::$fixture->idSite, '2012-08-09 16:00:00');
         if ($ip) {
@@ -80,7 +80,7 @@ class ArchiveCronTest extends SystemTestCase
         Db::query($sql, [Date::now()->subHour(2)->getDatetime()]);
     }
 
-    private static function addNewSegmentToPast()
+    private static function addNewSegmentToPast(): void
     {
         Config::getInstance()->General['enable_browser_archiving_triggering'] = 0;
         self::$fixture->getTestEnvironment()->overrideConfig('General', 'enable_browser_archiving_triggering', 0);
@@ -119,7 +119,7 @@ class ArchiveCronTest extends SystemTestCase
         Db::exec("UPDATE " . Common::prefixTable('segment') . ' SET ts_created = \'2015-01-02 00:00:00\', ts_last_edit = \'2015-01-02 00:00:00\' WHERE idsegment IN (' . $idSegment . ", " . $idSegment2 . ")");
     }
 
-    private static function trackVisitsForToday()
+    private static function trackVisitsForToday(): void
     {
         $startTime = Date::today()->addHour(12)->getDatetime();
 
@@ -550,14 +550,14 @@ class ArchiveCronTest extends SystemTestCase
         return Db::fetchAll("SELECT idinvalidation, idarchive, idsite, date1, date2, period, name, status FROM " . Common::prefixTable('archive_invalidations'));
     }
 
-    private static function undoForceCurlCliMulti()
+    private static function undoForceCurlCliMulti(): void
     {
         $testVars = new TestingEnvironmentVariables();
         $testVars->forceCliMultiViaCurl = 0;
         $testVars->save();
     }
 
-    private static function forceCurlCliMulti()
+    private static function forceCurlCliMulti(): void
     {
         $testVars = new TestingEnvironmentVariables();
         $testVars->forceCliMultiViaCurl = 1;

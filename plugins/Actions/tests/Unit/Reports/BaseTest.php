@@ -32,7 +32,7 @@ class BaseTest extends \PHPUnit\Framework\TestCase
         });
     }
 
-    private function withActionDelimiters($legacyDelimiter, $titleDelimiter, $urlDelimiter, callable $callback)
+    private function withActionDelimiters($legacyDelimiter, $titleDelimiter, $urlDelimiter, callable $callback): void
     {
         $config = Config::getInstance();
 

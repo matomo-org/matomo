@@ -156,7 +156,7 @@ class RecoveryCodeDaoTest extends IntegrationTestCase
         }
     }
 
-    private function insertManyCodesDifferentLogins()
+    private function insertManyCodesDifferentLogins(): void
     {
         $this->dao->insertRecoveryCode('login1', '123456');
         $this->dao->insertRecoveryCode('login1', '654321');

@@ -96,14 +96,14 @@ class ModelTest extends IntegrationTestCase
         $this->assertTableEntryCount(1);
     }
 
-    private function assertTableEntryCount($count)
+    private function assertTableEntryCount($count): void
     {
         $entryCount = Db::fetchOne('SELECT COUNT(*) FROM ' . Common::prefixTable('user_language'));
 
         $this->assertEquals($count, $entryCount);
     }
 
-    private function assertContainTables($expectedTables)
+    private function assertContainTables($expectedTables): void
     {
         $tableNames = $this->getCurrentAvailableTableNames();
 
@@ -112,7 +112,7 @@ class ModelTest extends IntegrationTestCase
         }
     }
 
-    private function assertNotContainTables($expectedTables)
+    private function assertNotContainTables($expectedTables): void
     {
         $tableNames = $this->getCurrentAvailableTableNames();
 

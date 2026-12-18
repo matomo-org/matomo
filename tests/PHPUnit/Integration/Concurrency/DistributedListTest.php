@@ -137,7 +137,7 @@ class DistributedListTest extends IntegrationTestCase
         $this->assertEquals(serialize($expectedOptionList), $this->getOptionValueForList());
     }
 
-    private function initOptionValue($data = false)
+    private function initOptionValue($data = false): void
     {
         $data = $data ?: self::$defaultOptionValues;
 

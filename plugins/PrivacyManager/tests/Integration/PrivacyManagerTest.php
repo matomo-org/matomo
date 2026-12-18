@@ -213,7 +213,7 @@ class PrivacyManagerTest extends IntegrationTestCase
         );
     }
 
-    private function setUIEnabled($enabled)
+    private function setUIEnabled($enabled): void
     {
         \Piwik\Config::getInstance()->General['enable_delete_old_data_settings_admin'] = $enabled;
     }

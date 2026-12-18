@@ -37,7 +37,7 @@ class MultiDeviceGoalConversions extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime, $ecommerce = 1);
@@ -61,7 +61,7 @@ class MultiDeviceGoalConversions extends Fixture
         }
     }
 
-    private function trackSmartphoneVisits()
+    private function trackSmartphoneVisits(): void
     {
         // first visit (with conversion)
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
@@ -99,7 +99,7 @@ class MultiDeviceGoalConversions extends Fixture
         self::checkResponse($t->doTrackGoal($this->idGoal));
     }
 
-    private function trackTabletVisits()
+    private function trackTabletVisits(): void
     {
         // first visit (with conversion)
         $t = self::getTracker($this->idSite, $this->getAdjustedDateTime(1), $defaultInit = true);
@@ -137,7 +137,7 @@ class MultiDeviceGoalConversions extends Fixture
         self::checkResponse($t->doTrackGoal($this->idGoal));
     }
 
-    private function trackOtherVisits()
+    private function trackOtherVisits(): void
     {
         // unknown device visit (with conversion)
         $t = self::getTracker($this->idSite, $this->getAdjustedDateTime(1), $defaultInit = true);
@@ -209,7 +209,7 @@ class MultiDeviceGoalConversions extends Fixture
         self::checkResponse($t->doTrackPageView('0'));
     }
 
-    private function trackAdditionalSiteVisits()
+    private function trackAdditionalSiteVisits(): void
     {
         $t = self::getTracker($this->idSite2, $this->getAdjustedDateTime(2), $defaultInit = true);
 

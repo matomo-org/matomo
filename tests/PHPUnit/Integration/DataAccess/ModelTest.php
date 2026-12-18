@@ -185,7 +185,7 @@ class ModelTest extends IntegrationTestCase
         $this->assertAllocatedArchiveId(6);
     }
 
-    private function assertAllocatedArchiveId($expectedId)
+    private function assertAllocatedArchiveId($expectedId): void
     {
         $id = $this->model->allocateNewArchiveId($this->tableName);
 
@@ -926,7 +926,7 @@ class ModelTest extends IntegrationTestCase
         self::assertEquals($expectedInvalidations, $result);
     }
 
-    private function insertArchiveData($archivesToInsert)
+    private function insertArchiveData($archivesToInsert): void
     {
         $idarchive = 1;
         $now = Date::now()->getDatetime();
@@ -942,7 +942,7 @@ class ModelTest extends IntegrationTestCase
         }
     }
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $table = Common::prefixTable('archive_invalidations');
         $now = Date::now()->getDatetime();

@@ -188,7 +188,7 @@ class ManySitesImportedLogsWithXssAttempts extends ManySitesImportedLogs
         self::checkResponse($t->doTrackPageView('incredible title!'));
     }
 
-    private function trackVisitWithActionsXss()
+    private function trackVisitWithActionsXss(): void
     {
         $xssTesting = new XssTesting();
 

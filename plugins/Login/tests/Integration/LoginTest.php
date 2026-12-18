@@ -414,7 +414,7 @@ class LoginTest extends IntegrationTestCase
         return $user;
     }
 
-    private function setUpSuperUserAccessViaDb()
+    private function setUpSuperUserAccessViaDb(): void
     {
         $userUpdater = new UserUpdater();
         $userUpdater->setSuperUserAccessWithoutCurrentPassword('user', true);
@@ -428,19 +428,19 @@ class LoginTest extends IntegrationTestCase
         return $this->auth->authenticate();
     }
 
-    private function assertFailedLogin(AuthResult $authResult)
+    private function assertFailedLogin(AuthResult $authResult): void
     {
         $this->assertEquals(AuthResult::FAILURE, $authResult->getCode());
     }
 
-    private function assertSuperUserLogin(AuthResult $authResult, $login = 'superUserLogin', $tokenLength = 32)
+    private function assertSuperUserLogin(AuthResult $authResult, $login = 'superUserLogin', $tokenLength = 32): void
     {
         $this->assertEquals(AuthResult::SUCCESS_SUPERUSER_AUTH_CODE, $authResult->getCode());
         $this->assertEquals($login, $authResult->getIdentity());
         $this->assertEquals($tokenLength, strlen($authResult->getTokenAuth()));
     }
 
-    private function assertUserLogin(AuthResult $authResult, $login = 'user', $tokenLength = 32)
+    private function assertUserLogin(AuthResult $authResult, $login = 'user', $tokenLength = 32): void
     {
         $this->assertEquals(AuthResult::SUCCESS, $authResult->getCode(), 'Authentication failed');
         $this->assertEquals($login, $authResult->getIdentity());

@@ -123,7 +123,7 @@ class CookieTest extends SystemTestCase
         return $matches[0] ?? '';
     }
 
-    private function assertCookieSameSiteMatches($expectedSameSite, $cookieHeader)
+    private function assertCookieSameSiteMatches($expectedSameSite, $cookieHeader): void
     {
         self::assertStringContainsString('SameSite=' . $expectedSameSite, $cookieHeader);
     }

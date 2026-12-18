@@ -40,7 +40,7 @@ class CacheTest extends IntegrationTestCase
         parent::setUp();
     }
 
-    private function setTrustedHosts()
+    private function setTrustedHosts(): void
     {
         Config::setSetting('General', 'trusted_hosts', array($this->testHost, 'foonot.exists'));
     }

@@ -84,7 +84,7 @@ class VisitsSummaryTest extends IntegrationTestCase
         $this->assertUsersRemovedFromProcessedReport($response);
     }
 
-    private function assertUsersNotRemovedFromProcessedReport($response, $exactNumUsers = null, $minNumUsers = 0)
+    private function assertUsersNotRemovedFromProcessedReport($response, $exactNumUsers = null, $minNumUsers = 0): void
     {
         $table = $response['reportData'];
 
@@ -107,7 +107,7 @@ class VisitsSummaryTest extends IntegrationTestCase
         $this->assertNotEmpty($response['columns'][$this->column]);
     }
 
-    private function assertUsersRemovedFromProcessedReport($response)
+    private function assertUsersRemovedFromProcessedReport($response): void
     {
         $table = $response['reportData'];
         $this->assertEquals(array(false), $table->getColumn($this->column));
@@ -132,17 +132,17 @@ class VisitsSummaryTest extends IntegrationTestCase
         ));
     }
 
-    private function trackPageviewsWithUsers()
+    private function trackPageviewsWithUsers(): void
     {
         $this->trackPageviewsWithDifferentUsers(array('user1', null, 'user3'));
     }
 
-    private function trackPageviewsWithoutUsers()
+    private function trackPageviewsWithoutUsers(): void
     {
         $this->trackPageviewsWithDifferentUsers(array(null, null, null));
     }
 
-    private function trackPageviewsWithDifferentUsers($userIds)
+    private function trackPageviewsWithDifferentUsers($userIds): void
     {
         foreach ($userIds as $index => $userId) {
             $tracker = $this->getTracker($index);
@@ -151,7 +151,7 @@ class VisitsSummaryTest extends IntegrationTestCase
         }
     }
 
-    private function trackPageview(\MatomoTracker $tracker, $userId, $url)
+    private function trackPageview(\MatomoTracker $tracker, $userId, $url): void
     {
         $tracker->setUrl('http://www.example.org' . $url);
         $tracker->setUserId($userId);
@@ -172,7 +172,7 @@ class VisitsSummaryTest extends IntegrationTestCase
         return $tracker;
     }
 
-    private function setSuperUser()
+    private function setSuperUser(): void
     {
         FakeAccess::$superUser = true;
     }

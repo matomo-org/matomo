@@ -44,7 +44,7 @@ class PluginNameTest extends IntegrationTestCase
         $pluginName->getPluginName();
     }
 
-    private function setPluginName($name)
+    private function setPluginName($name): void
     {
         $_GET['pluginName'] = $name;
     }

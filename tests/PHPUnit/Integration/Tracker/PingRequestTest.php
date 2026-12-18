@@ -136,19 +136,19 @@ class PingRequestTest extends IntegrationTestCase
         return $tracker;
     }
 
-    private function assertVisitCount($expected)
+    private function assertVisitCount($expected): void
     {
         $visitCount = Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable('log_visit'));
         $this->assertEquals($expected, $visitCount);
     }
 
-    private function assertActionCount($expected)
+    private function assertActionCount($expected): void
     {
         $visitCount = Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable('log_link_visit_action'));
         $this->assertEquals($expected, $visitCount);
     }
 
-    private function assertGoalConversionCount($expected)
+    private function assertGoalConversionCount($expected): void
     {
         $visitCount = Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable('log_conversion'));
         $this->assertEquals($expected, $visitCount);
@@ -169,7 +169,7 @@ class PingRequestTest extends IntegrationTestCase
         return Db::fetchOne("SELECT MAX(visit_total_time) FROM " . Common::prefixTable('log_visit') . " WHERE idvisit = ?", array($idVisit));
     }
 
-    private function assertInitialVisitIsCorrect()
+    private function assertInitialVisitIsCorrect(): void
     {
         $this->assertVisitCount(1);
         $this->assertActionCount(1);
@@ -199,7 +199,7 @@ class PingRequestTest extends IntegrationTestCase
         return $response;
     }
 
-    private function assertInitialVisitIsNotExtended($firstActionTime, $checkPropertiesModified, $expectedTotalTime)
+    private function assertInitialVisitIsNotExtended($firstActionTime, $checkPropertiesModified, $expectedTotalTime): void
     {
         $this->assertVisitCount(1);
         $this->assertActionCount(1);
@@ -221,7 +221,7 @@ class PingRequestTest extends IntegrationTestCase
         }
     }
 
-    private function assertVisitPropertiesAreUnchanged($idVisit)
+    private function assertVisitPropertiesAreUnchanged($idVisit): void
     {
         $browserName = $this->getVisitProperty('config_browser_name', $idVisit);
         $this->assertEquals('CH', $browserName);
@@ -236,7 +236,7 @@ class PingRequestTest extends IntegrationTestCase
         $this->assertEquals(self::TEST_REGION, $region);
     }
 
-    private function assertVisitPropertiesAreChanged($idVisit, $checkUnchangeableDimensions)
+    private function assertVisitPropertiesAreChanged($idVisit, $checkUnchangeableDimensions): void
     {
         // browser name & browser language cannot be changed
         if ($checkUnchangeableDimensions) {
@@ -255,7 +255,7 @@ class PingRequestTest extends IntegrationTestCase
         $this->assertEquals(self::CHANGED_REGION, $region);
     }
 
-    private function assertPingDidNotCreateNewVisit($expectedFirstVisitTime, $checkPropertiesModified)
+    private function assertPingDidNotCreateNewVisit($expectedFirstVisitTime, $checkPropertiesModified): void
     {
         $this->assertVisitCount(1);
         $this->assertActionCount(1);

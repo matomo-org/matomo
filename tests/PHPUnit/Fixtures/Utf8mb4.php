@@ -30,14 +30,14 @@ class Utf8mb4 extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
         $t->setForceVisitDateTime(Date::factory($this->dateTime)->addHour(1)->getDatetime());

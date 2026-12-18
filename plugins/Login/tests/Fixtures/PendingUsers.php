@@ -54,7 +54,7 @@ class PendingUsers extends Fixture
     }
 
 
-    private function setUpWebsite()
+    private function setUpWebsite(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $idSite = self::createWebsite($this->dateTime, $ecommerce = 1);
@@ -62,7 +62,7 @@ class PendingUsers extends Fixture
         }
     }
 
-    private function setUpTermsAndPrivacy()
+    private function setUpTermsAndPrivacy(): void
     {
         $settings = new SystemSettings();
         $settings->termsAndConditionUrl->setValue('matomo.org');

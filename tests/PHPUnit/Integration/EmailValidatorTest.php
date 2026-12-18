@@ -39,7 +39,7 @@ class EmailValidatorTest extends \PHPUnit\Framework\TestCase
         return $tlds;
     }
 
-    private function skipTestIfIdnNotAvailable()
+    private function skipTestIfIdnNotAvailable(): void
     {
         if (!function_exists('idn_to_utf8')) {
             $this->markTestSkipped("Function idn_to_utf8 does not exist, skip test");

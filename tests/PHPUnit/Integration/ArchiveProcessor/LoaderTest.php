@@ -2028,7 +2028,7 @@ class LoaderTest extends IntegrationTestCase
         $t->doTrackPageView('alsdkjf');
     }
 
-    private function insertArchive(Parameters $params, $tsArchived = null, $visits = 10)
+    private function insertArchive(Parameters $params, $tsArchived = null, $visits = 10): void
     {
         $archiveWriter = new ArchiveWriter($params);
         $archiveWriter->initNewArchive();
@@ -2049,7 +2049,7 @@ class LoaderTest extends IntegrationTestCase
         $fixture->createSuperUser = true;
     }
 
-    private function insertArchiveData($archiveRows)
+    private function insertArchiveData($archiveRows): void
     {
         foreach ($archiveRows as $row) {
             if (!empty($row['is_blob_data'])) {
@@ -2085,7 +2085,7 @@ class LoaderTest extends IntegrationTestCase
         return $results;
     }
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $table = Common::prefixTable('archive_invalidations');
         $now = Date::now()->getDatetime();

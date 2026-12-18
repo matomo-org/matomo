@@ -30,7 +30,7 @@ class AllWebsitesTest extends SystemTestCase
         self::createUser();
     }
 
-    private static function createUser()
+    private static function createUser(): void
     {
         if (!UsersManagerAPI::getInstance()->userExists('limitedUser')) {
             // create non super user
