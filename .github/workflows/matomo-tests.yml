@@ -115,7 +115,7 @@ jobs:
       fail-fast: ${{ inputs.is_preview == true }}
       matrix:
         # IntegrationTestsCore, IntegrationTestsPlugins and SystemTestsPlugins are split
-        # into 10-bucket jobs below; only SystemTestsCore remains in this single-shard matrix.
+        # into bucket jobs below; only SystemTestsCore remains in this single-shard matrix.
         type: [ 'SystemTestsCore' ]
         environment: *php-environments
     steps:
@@ -142,14 +142,14 @@ jobs:
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
   PHP-integration-core:
-    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/5, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_CORE_MAX_PARALLEL || '10') }}
       matrix:
         environment: *php-environments
-        bucket: &php-buckets [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
+        bucket: &php-small-buckets [ 1, 2, 3, 4, 5 ]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -166,12 +166,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             IntegrationTestsCore \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            5 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: Check bucket coverage
         if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
         working-directory: matomo
-        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsCore 10
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsCore 5
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -211,7 +211,7 @@ jobs:
       max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL || '10') }}
       matrix:
         environment: *php-environments
-        bucket: *php-buckets
+        bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -266,14 +266,14 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
   PHP-system-plugins:
-    name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/5, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_SYSTEM_PLUGINS_MAX_PARALLEL || '10') }}
       matrix:
         environment: *php-environments
-        bucket: *php-buckets
+        bucket: *php-small-buckets
     steps:
       - uses: actions/checkout@v7
         with:
@@ -290,12 +290,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             SystemTestsPlugins \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            5 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: Check bucket coverage
         if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
         working-directory: matomo
-        run: bash .github/scripts/check-bucket-coverage.sh SystemTestsPlugins 10
+        run: bash .github/scripts/check-bucket-coverage.sh SystemTestsPlugins 5
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
