@@ -168,6 +168,10 @@ jobs:
             $(( ${{ matrix.bucket }} - 1 )) \
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsCore 10
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -186,6 +190,11 @@ jobs:
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Keep test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        # Testomat reporting adds its own --log-junit, so PHPUnit only writes results.xml
+        run: '[ -f tests/PHPUnit/junit-bucket.xml ] || [ ! -f results.xml ] || cp results.xml tests/PHPUnit/junit-bucket.xml'
       - name: Upload test timings
         if: ${{ always() && matrix.environment.php == '8.1' }}
         uses: actions/upload-artifact@v7
@@ -221,6 +230,10 @@ jobs:
             $(( ${{ matrix.bucket }} - 1 )) \
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins 10
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -239,6 +252,11 @@ jobs:
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Keep test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        # Testomat reporting adds its own --log-junit, so PHPUnit only writes results.xml
+        run: '[ -f tests/PHPUnit/junit-bucket.xml ] || [ ! -f results.xml ] || cp results.xml tests/PHPUnit/junit-bucket.xml'
       - name: Upload test timings
         if: ${{ always() && matrix.environment.php == '8.1' }}
         uses: actions/upload-artifact@v7
@@ -274,6 +292,10 @@ jobs:
             $(( ${{ matrix.bucket }} - 1 )) \
             10 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh SystemTestsPlugins 10
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -295,6 +317,11 @@ jobs:
           upload-artifacts: false
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Keep test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        # Testomat reporting adds its own --log-junit, so PHPUnit only writes results.xml
+        run: '[ -f tests/PHPUnit/junit-bucket.xml ] || [ ! -f results.xml ] || cp results.xml tests/PHPUnit/junit-bucket.xml'
       - name: Upload test timings
         if: ${{ always() && matrix.environment.php == '8.1' }}
         uses: actions/upload-artifact@v7
