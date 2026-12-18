@@ -589,8 +589,8 @@ abstract class SystemTestCase extends TestCase
         if (!is_string($response)) {
             $response = json_encode($response);
         }
-        self::assertSame(false, stripos($response, 'error'), "error in $response");
-        self::assertSame(false, stripos($response, 'exception'), "exception in $response");
+        self::assertFalse(stripos($response, 'error'), "error in $response");
+        self::assertFalse(stripos($response, 'exception'), "exception in $response");
     }
 
     protected static function getProcessedAndExpectedDirs()

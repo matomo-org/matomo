@@ -48,7 +48,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testBlockCloudDefault()
     {
-        $this->assertSame(true, $this->settings->block_clouds->getValue());
+        $this->assertTrue($this->settings->block_clouds->getValue());
     }
 
     public function testCloudBlockingModeHasSettingsIntroduction()
@@ -65,19 +65,19 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         $this->settings->block_clouds->setValue(0);// it is on by default
         $this->settings->block_clouds->setValue(1);
-        $this->assertSame(true, $this->settings->block_clouds->getValue());
-        $this->assertSame(false, $this->settings->block_clouds->getOldValue());
+        $this->assertTrue($this->settings->block_clouds->getValue());
+        $this->assertFalse($this->settings->block_clouds->getOldValue());
     }
 
     public function testBlockHeadlessDefault()
     {
-        $this->assertSame(true, $this->settings->blockHeadless->getValue());
+        $this->assertTrue($this->settings->blockHeadless->getValue());
     }
 
     public function testBlockHeadlessDisable()
     {
         $this->settings->blockHeadless->setValue(0);
-        $this->assertSame(false, $this->settings->blockHeadless->getValue());
+        $this->assertFalse($this->settings->blockHeadless->getValue());
     }
 
     public function testNotificationEmailDefault()
@@ -251,7 +251,7 @@ class SystemSettingsTest extends IntegrationTestCase
     public function testDefaultsBlockOnAnInstallThatPostdatesTheSplit()
     {
         $this->withRecordedVersion(Version::VERSION, function (SystemSettings $settings) {
-            $this->assertSame(true, $settings->block_clouds->getValue());
+            $this->assertTrue($settings->block_clouds->getValue());
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $settings->getCloudBlockingMode());
         });
     }
@@ -259,7 +259,7 @@ class SystemSettingsTest extends IntegrationTestCase
     public function testDefaultsFollowTheOldTickboxOnAnInstallThatPredatesTheSplit()
     {
         $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
-            $this->assertSame(false, $settings->block_clouds->getValue());
+            $this->assertFalse($settings->block_clouds->getValue());
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $settings->getCloudBlockingMode());
         });
     }
@@ -268,7 +268,7 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         // the recorded version postdates the split, so only the cached flag can turn the default off
         $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => true], Version::VERSION, function (SystemSettings $settings) {
-            $this->assertSame(false, $settings->block_clouds->getValue());
+            $this->assertFalse($settings->block_clouds->getValue());
         });
     }
 
@@ -276,7 +276,7 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         // the recorded version predates the split, so falling through a cached false would turn the default off
         $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => false], '5.2.0', function (SystemSettings $settings) {
-            $this->assertSame(true, $settings->block_clouds->getValue());
+            $this->assertTrue($settings->block_clouds->getValue());
         });
     }
 
@@ -284,7 +284,7 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         // a cache built before the key existed, or while the plugin was being installed
         $this->inTrackerModeWithCache([], '5.2.0', function (SystemSettings $settings) {
-            $this->assertSame(false, $settings->block_clouds->getValue());
+            $this->assertFalse($settings->block_clouds->getValue());
         });
     }
 

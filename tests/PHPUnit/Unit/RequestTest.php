@@ -310,7 +310,7 @@ class RequestTest extends \PHPUnit\Framework\TestCase
     public function testGetBoolParameterInvalidValueReturnsDefault($requestValue)
     {
         $request = new Request(['parameter' => $requestValue]);
-        self::assertSame(false, $request->getBoolParameter('parameter', false));
+        self::assertFalse($request->getBoolParameter('parameter', false));
     }
 
     /**

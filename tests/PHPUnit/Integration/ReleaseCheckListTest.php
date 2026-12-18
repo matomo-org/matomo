@@ -307,7 +307,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     public function testProfilingDisabledInProduction()
     {
         require_once 'Tracker/Db.php';
-        $this->assertSame(false, \Piwik\Tracker\Db::isProfilingEnabled(), 'SQL profiler should be disabled in production! See Db::$profiling');
+        $this->assertFalse(\Piwik\Tracker\Db::isProfilingEnabled(), 'SQL profiler should be disabled in production! See Db::$profiling');
     }
 
     public function testPiwikTrackerDebugIsOff()

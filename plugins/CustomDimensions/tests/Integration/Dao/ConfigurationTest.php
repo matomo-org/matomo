@@ -145,15 +145,15 @@ class ConfigurationTest extends IntegrationTestCase
 
         $dimension = $this->config->getCustomDimension($idDimension, $idSite);
         $this->assertSame('new name', $dimension['name']);
-        $this->assertSame(false, $dimension['active']);
-        $this->assertSame(true, $dimension['case_sensitive']);
+        $this->assertFalse($dimension['active']);
+        $this->assertTrue($dimension['case_sensitive']);
 
         $this->config->configureExistingDimension($idDimension, $idSite, $name = 'new nam2', $active = true, $extractions = array($extraction1), $caseSensitive = false);
 
         $dimension = $this->config->getCustomDimension($idDimension, $idSite);
         $this->assertSame('new nam2', $dimension['name']);
-        $this->assertSame(true, $dimension['active']);
-        $this->assertSame(false, $dimension['case_sensitive']);
+        $this->assertTrue($dimension['active']);
+        $this->assertFalse($dimension['case_sensitive']);
     }
 
     public function testConfigureExistingDimensionShouldNotUpdateDimensionIfIdSiteDoesNotMatch()
@@ -167,8 +167,8 @@ class ConfigurationTest extends IntegrationTestCase
         // verify it stays unchanged
         $dimension = $this->config->getCustomDimension($idDimension, $idSite = 1);
         $this->assertSame('Test', $dimension['name']);
-        $this->assertSame(true, $dimension['active']);
-        $this->assertSame(true, $dimension['case_sensitive']);
+        $this->assertTrue($dimension['active']);
+        $this->assertTrue($dimension['case_sensitive']);
 
         // verify no dimension for other site was created
         $dimension = $this->config->getCustomDimension($idDimension, $idSite = 2);
