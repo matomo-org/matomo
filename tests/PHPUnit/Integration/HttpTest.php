@@ -110,7 +110,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     {
         $this->assertNotNull(Http::getTransportMethod());
         $result = Http::sendHttpRequestBy($method, Fixture::getRootUrl() . 'matomo.js', 30);
-        $this->assertTrue(str_contains($result, 'Matomo'));
+        $this->assertStringContainsString('Matomo', $result);
     }
 
     public function testFetchApiLatestVersion()
@@ -163,7 +163,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(206, $result['status']);
         $this->assertTrue(isset($result['headers']['Content-Range']));
         $this->assertEquals('bytes 10-20/', substr($result['headers']['Content-Range'], 0, 12));
-        $this->assertTrue(in_array($result['headers']['Content-Type'], array('application/x-javascript', 'application/javascript')));
+        $this->assertContainsEquals($result['headers']['Content-Type'], array('application/x-javascript', 'application/javascript'));
     }
 
     /**
@@ -195,8 +195,8 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(200, $result['status']);
 
         $this->assertTrue(isset($result['headers']['Content-Length']), "Content-Length header not set!");
-        $this->assertTrue(is_numeric($result['headers']['Content-Length']), "Content-Length header not numeric!");
-        $this->assertTrue(in_array($result['headers']['Content-Type'], array('application/zip', 'application/x-zip-compressed')));
+        $this->assertIsNumeric($result['headers']['Content-Length'], "Content-Length header not numeric!");
+        $this->assertContainsEquals($result['headers']['Content-Type'], array('application/zip', 'application/x-zip-compressed'));
     }
 
     /**

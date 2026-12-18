@@ -986,7 +986,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         // make sure the rows subtableId were updated as well.
         foreach ($tables as $index => $serializedRows) {
             $rows = unserialize($serializedRows);
-            self::assertTrue(is_array($rows));
+            self::assertIsArray($rows);
 
             if (0 === $index) {
                 // root table, make sure correct amount of rows are in subtables
@@ -994,7 +994,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
             }
 
             foreach ($rows as $row) {
-                self::assertTrue(is_array($row));
+                self::assertIsArray($row);
 
                 $subtableId = $row[Row::DATATABLE_ASSOCIATED];
 
