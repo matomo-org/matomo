@@ -3,67 +3,43 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  verify:
+  PHP-integration-core:
+    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
     strategy:
-      fail-fast: false
+      fail-fast: ${{ inputs.is_preview == true }}
+      max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_CORE_MAX_PARALLEL || '10') }}
       matrix:
-        include:
-          - {suite: UI, mode: global, php: '8.1'}
-          - {suite: UI, mode: scoped, php: '8.1'}
-          - {suite: UI, mode: oneclick, php: '8.1'}
-          - {suite: IntegrationTestsCore, mode: scoped, php: '8.1'}
-          - {suite: IntegrationTestsCore, mode: scoped, php: '8.2'}
-          - {suite: IntegrationTestsCore, mode: scoped, php: '8.6'}
-          - {suite: UnitTests, mode: scoped, php: '8.2'}
-          - {suite: IntegrationTestsPlugins, mode: scoped, php: '8.2'}
+        bucket: &php-buckets [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
+        environment:
+          - {php: '8.2', adapter: 'PDO_MYSQL', mysql-engine: 'Mariadb', mysql-version: '10.6'}
     steps:
       - uses: actions/checkout@v7
         with:
-          path: matomo
+          lfs: false
           persist-credentials: false
-          ref: 8138ece8ab003ce5bbc618fdf371ae9405bfd38f
           submodules: true
-      - name: Compare applying the same default across all suites
-        if: matrix.mode == 'global'
-        run: sed -i 's/^enable_auto_update = 1$/enable_auto_update = 0/' matomo/config/global.ini.php
-      - if: matrix.suite == 'UI'
-        run: |
-          git -C matomo config lfs.fetchinclude "plugins/CoreUpdater/tests/UI/expected-screenshots/*,tests/UI/expected-screenshots/OneClick*"
-      - name: Simulate an unresponsive version server only on the three HTTP test endpoints
-        if: matrix.suite == 'IntegrationTestsCore'
+          path: matomo
+          ref: 8138ece8ab003ce5bbc618fdf371ae9405bfd38f
+      - name: Generate bucket phpunit config
         working-directory: matomo
+        shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('core/UpdateCheck.php')
-          s=p.read_text()
-          s=s.replace('if (!SettingsPiwik::isAutoUpdateEnabled()) {', '''$probe = in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['trigger-fatal.php','trigger-fatal-exception.php','sessionStarter.php'], true);
-                  if ($probe) {
-                      file_put_contents(PIWIK_INCLUDE_PATH . '/tmp/check440.log', basename($_SERVER['SCRIPT_NAME']) . ' enabled=' . (int) SettingsPiwik::isAutoUpdateEnabled() . PHP_EOL, FILE_APPEND);
-                  }
-                  if (!SettingsPiwik::isAutoUpdateEnabled()) {''')
-          s=s.replace('$lastTimeChecked = Option::get(', '$lastTimeChecked = $probe ? false : Option::get(')
-          s=s.replace('$latestVersion = Http::sendHttpRequest(', '''if (in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['trigger-fatal.php','trigger-fatal-exception.php','sessionStarter.php'], true)) {
-                          $socket = stream_socket_server('tcp://127.0.0.1:0');
-                          $url = 'http://' . stream_socket_get_name($socket, false) . '/version';
-                          file_put_contents(PIWIK_INCLUDE_PATH . '/tmp/check440.log', 'version request started' . PHP_EOL, FILE_APPEND);
-                      }
-                      $latestVersion = Http::sendHttpRequest(''')
-          p.write_text(s)
-          PY
-      - uses: matomo-org/github-action-tests@b9ff5a091333a242dc8c599ce4c05d5f8b1ba677
+          php .github/scripts/list-bucket-tests.php \
+            IntegrationTestsCore \
+            $(( ${{ matrix.bucket }} - 1 )) \
+            10 \
+            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: running tests
+        uses: matomo-org/github-action-tests@b9ff5a091333a242dc8c599ce4c05d5f8b1ba677
         with:
-          test-type: ${{ matrix.suite }}
-          phpunit-test-options: '--filter=FrontControllerTest|SessionTest|Updater|UpdateCheck|UpdateCommunication|ReleaseChannel --testdox'
-          ui-test-options: ${{ matrix.mode == 'oneclick' && 'OneClickUpdate OneClickLastForcedUpdate' || '--plugin=CoreUpdater' }}
-          php-version: ${{ matrix.php }}
-          mysql-version: '8.0'
-          node-version: '24'
+          report-deprecations: ${{ inputs.report_deprecations == true }}
+          test-type: 'IntegrationTestsCore'
+          phpunit-test-options: >-
+            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+            --testsuite Bucket
+          mysql-driver: ${{ matrix.environment.adapter }}
+          mysql-engine: ${{ matrix.environment.mysql-engine }}
+          mysql-version: ${{ matrix.environment.mysql-version }}
+          php-version: ${{ matrix.environment.php }}
           redis-service: true
-      - if: always() && matrix.suite == 'IntegrationTestsCore'
-        run: |
-          cat matomo/tmp/check440.log
-          test "$(grep -c 'enabled=0' matomo/tmp/check440.log)" -eq 3
-          ! grep -q 'version request started' matomo/tmp/check440.log
