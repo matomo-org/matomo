@@ -21,6 +21,8 @@ const AJAX_IDLE_THRESHOLD = 750; // same as networkIdle event
 // indefinitely, never emitting requestfinished/requestfailed, which would otherwise hang
 // waitForNetworkIdle forever.
 const STALLED_REQUEST_THRESHOLD = 5000;
+// Page and API requests always finish or fail, a slow one is not stalled.
+const NEVER_STALLED_RESOURCE_TYPES = ['document', 'xhr', 'fetch'];
 const VERBOSE = false;
 const PAGE_METHODS_TO_PROXY = [
     '$',
@@ -417,8 +419,8 @@ PAGE_METHODS_TO_PROXY.forEach(function (methodName) {
 PageRenderer.prototype.getActiveRequestCount = function () {
     const now = Date.now();
     let count = 0;
-    for (const startedAt of this.pendingRequests.values()) {
-        if (now - startedAt < STALLED_REQUEST_THRESHOLD) {
+    for (const [request, startedAt] of this.pendingRequests) {
+        if (now - startedAt < STALLED_REQUEST_THRESHOLD || NEVER_STALLED_RESOURCE_TYPES.includes(request.resourceType())) {
             count++;
         }
     }
