@@ -64,7 +64,7 @@ abstract class IntegrationTestCase extends SystemTestCase
 
         // Keep local HTTP requests in CI from waiting on the external version service.
         if (self::isCIEnvironment()) {
-            Option::set(UpdateCheck::LAST_TIME_CHECKED, time(), 1);
+            Option::set(UpdateCheck::LAST_TIME_CHECKED, (string) time(), 1);
         }
 
         static::beforeTableDataCached();
