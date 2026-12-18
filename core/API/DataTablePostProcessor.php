@@ -330,6 +330,21 @@ class DataTablePostProcessor
 
         if ($addNormalProcessedMetrics !== null) {
             $dataTable->filter('AddColumnsProcessedMetrics', array($addNormalProcessedMetrics));
+
+            // the filter is not recursive, so the rows of expanded subtables would lack the processed metrics
+            // (getRows() includes the summary row, whose subtable filterSubtables() would skip)
+            if ((new Request($this->request))->getBoolParameter('expanded', false)) {
+                $addToSubtables = function (DataTable $table) use (&$addToSubtables, $addNormalProcessedMetrics) {
+                    foreach ($table->getRows() as $row) {
+                        $subtable = $row->getSubtable();
+                        if ($subtable) {
+                            $subtable->filter('AddColumnsProcessedMetrics', array($addNormalProcessedMetrics));
+                            $addToSubtables($subtable);
+                        }
+                    }
+                };
+                $dataTable->filter($addToSubtables);
+            }
         }
 
         $addGoalProcessedMetrics = null;
