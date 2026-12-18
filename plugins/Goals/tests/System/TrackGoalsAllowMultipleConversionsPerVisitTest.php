@@ -41,11 +41,11 @@ class TrackGoalsAllowMultipleConversionsPerVisitTest extends SystemTestCase
 
         // test delete is working as expected
         $goals = API::getInstance()->getGoals($idSite);
-        $this->assertEquals(5, count($goals));
+        $this->assertCount(5, $goals);
         API::getInstance()->deleteGoal($idSite, self::$fixture->idGoal_OneConversionPerVisit);
         API::getInstance()->deleteGoal($idSite, self::$fixture->idGoal_MultipleConversionPerVisit);
         $goals = API::getInstance()->getGoals($idSite);
-        $this->assertEquals(3, count($goals));
+        $this->assertCount(3, $goals);
     }
 
     public function getApiForTesting()

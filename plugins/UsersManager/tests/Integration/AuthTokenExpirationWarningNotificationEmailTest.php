@@ -69,7 +69,7 @@ class AuthTokenExpirationWarningNotificationEmailTest extends IntegrationTestCas
 
         // for 30 days, there should be 6 per user, <30 days, =30 days and already expired (<0 days)
         $this->clearCaptureAndDispatch();
-        self::assertEquals(2, count($this->capturedNotifications));
+        self::assertCount(2, $this->capturedNotifications);
         self::assertEquals(
             [
                 'user1',
@@ -100,11 +100,11 @@ class AuthTokenExpirationWarningNotificationEmailTest extends IntegrationTestCas
 
         // all notifications sent already, should be zero now
         $this->clearCaptureAndDispatch();
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
 
         // after removing the notification timestamp, we should get the same 12 notifications
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(2, count($this->capturedNotifications));
+        self::assertCount(2, $this->capturedNotifications);
         self::assertEquals(
             [
                 '2025-04-03',
@@ -156,7 +156,7 @@ class AuthTokenExpirationWarningNotificationEmailTest extends IntegrationTestCas
         Config::getInstance()->General['auth_token_expiration_notification_days'] = 1;
 
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     /**
@@ -169,7 +169,7 @@ class AuthTokenExpirationWarningNotificationEmailTest extends IntegrationTestCas
 
         $this->clearCaptureAndDispatch(true);
 
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     public function provideContainerConfig(): array
