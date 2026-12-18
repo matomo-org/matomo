@@ -16,6 +16,7 @@ use Piwik\EventDispatcher;
 use Piwik\Option;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestingEnvironmentVariables;
+use Piwik\UpdateCheck;
 
 /**
  * Tests extending IntegrationTestCase are much slower to run: the setUp will
@@ -60,6 +61,12 @@ abstract class IntegrationTestCase extends SystemTestCase
     {
         static::configureFixture(static::$fixture);
         parent::setUpBeforeClass();
+
+        // Keep local HTTP requests in CI from waiting on the external version service.
+        if (self::isCIEnvironment()) {
+            Option::set(UpdateCheck::LAST_TIME_CHECKED, time(), 1);
+        }
+
         static::beforeTableDataCached();
 
         self::$tableData = self::getDbTablesWithData();
