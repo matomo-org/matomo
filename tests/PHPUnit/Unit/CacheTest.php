@@ -9,6 +9,9 @@
 
 namespace Piwik\Tests\Unit;
 
+use Matomo\Cache\Eager;
+use Matomo\Cache\Lazy;
+use Matomo\Cache\Transient;
 use Piwik\Cache;
 
 /**
@@ -20,7 +23,7 @@ class CacheTest extends \PHPUnit\Framework\TestCase
     {
         $cache = Cache::getLazyCache();
 
-        $this->assertTrue($cache instanceof \Matomo\Cache\Lazy);
+        $this->assertInstanceOf(Lazy::class, $cache);
     }
 
     public function testGetLazyCacheShouldAlwaysReturnTheSameInstance()
@@ -35,7 +38,7 @@ class CacheTest extends \PHPUnit\Framework\TestCase
     {
         $cache = Cache::getEagerCache();
 
-        $this->assertTrue($cache instanceof \Matomo\Cache\Eager);
+        $this->assertInstanceOf(Eager::class, $cache);
     }
 
     public function testGetEagerCacheShouldAlwaysReturnTheSameInstance()
@@ -50,7 +53,7 @@ class CacheTest extends \PHPUnit\Framework\TestCase
     {
         $cache = Cache::getTransientCache();
 
-        $this->assertTrue($cache instanceof \Matomo\Cache\Transient);
+        $this->assertInstanceOf(Transient::class, $cache);
     }
 
     public function testGetTransientCacheShouldAlwaysReturnTheSameInstance()

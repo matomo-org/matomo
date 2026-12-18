@@ -45,7 +45,7 @@ class ReleaseChannelsTest extends IntegrationTestCase
         $this->assertCount(5, $channels);
 
         foreach ($channels as $channel) {
-            $this->assertTrue($channel instanceof ReleaseChannel);
+            $this->assertInstanceOf(ReleaseChannel::class, $channel);
         }
     }
 

@@ -57,7 +57,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->sql();
 
-        $this->assertTrue($migration instanceof Sql);
+        $this->assertInstanceOf(Sql::class, $migration);
     }
 
     public function testSqlForwardsQueryAndErrorCode()
@@ -72,7 +72,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->boundSql();
 
-        $this->assertTrue($migration instanceof BoundSql);
+        $this->assertInstanceOf(BoundSql::class, $migration);
     }
 
     public function testBoundSqlForwardsParameters()
@@ -87,7 +87,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->createTable();
 
-        $this->assertTrue($migration instanceof CreateTable);
+        $this->assertInstanceOf(CreateTable::class, $migration);
     }
 
     public function testCreateTableForwardsParameters()
@@ -115,7 +115,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->factory->dropTable($this->testTable);
 
-        $this->assertTrue($migration instanceof DropTable);
+        $this->assertInstanceOf(DropTable::class, $migration);
     }
 
     public function testDropTableForwardsParameters()
@@ -130,7 +130,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->dropColumn();
 
-        $this->assertTrue($migration instanceof DropColumn);
+        $this->assertInstanceOf(DropColumn::class, $migration);
     }
 
     public function testDropColumnForwardsParameters()
@@ -153,7 +153,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->addColumn(null);
 
-        $this->assertTrue($migration instanceof AddColumn);
+        $this->assertInstanceOf(AddColumn::class, $migration);
     }
 
     public function testAddColumnForwardsParametersNoLastColumn()
@@ -168,7 +168,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->addColumns(null);
 
-        $this->assertTrue($migration instanceof AddColumns);
+        $this->assertInstanceOf(AddColumns::class, $migration);
     }
 
     public function testAddColumnsForwardsParameters()
@@ -205,7 +205,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->changeColumn();
 
-        $this->assertTrue($migration instanceof ChangeColumn);
+        $this->assertInstanceOf(ChangeColumn::class, $migration);
     }
 
     public function testChangeColumnForwardsParameters()
@@ -220,7 +220,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->changeColumnType();
 
-        $this->assertTrue($migration instanceof ChangeColumnType);
+        $this->assertInstanceOf(ChangeColumnType::class, $migration);
     }
 
     public function testChangeColumnTypeForwardsParameters()
@@ -235,7 +235,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->changeColumnTypes();
 
-        $this->assertTrue($migration instanceof ChangeColumnTypes);
+        $this->assertInstanceOf(ChangeColumnTypes::class, $migration);
     }
 
     public function testChangeColumnTypesForwardsParameters()
@@ -250,7 +250,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->addIndex();
 
-        $this->assertTrue($migration instanceof AddIndex);
+        $this->assertInstanceOf(AddIndex::class, $migration);
     }
 
     public function testAddIndexForwardsParametersGeneratesIndexNameAutomatically()
@@ -273,7 +273,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->addUniqueKey();
 
-        $this->assertTrue($migration instanceof AddUniqueKey);
+        $this->assertInstanceOf(AddUniqueKey::class, $migration);
     }
 
     public function testAddUniqueKeyForwardsParametersGeneratesIndexNameAutomatically()
@@ -296,7 +296,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->dropIndex();
 
-        $this->assertTrue($migration instanceof DropIndex);
+        $this->assertInstanceOf(DropIndex::class, $migration);
     }
 
     public function testAddIndexForwardsParameters()
@@ -311,7 +311,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->addPrimaryKey();
 
-        $this->assertTrue($migration instanceof AddPrimaryKey);
+        $this->assertInstanceOf(AddPrimaryKey::class, $migration);
     }
 
     public function testAddPrimaryKeyForwardsParameters()
@@ -326,7 +326,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->insert();
 
-        $this->assertTrue($migration instanceof Insert);
+        $this->assertInstanceOf(Insert::class, $migration);
     }
 
     public function testInsertForwardsParameters()
@@ -340,7 +340,7 @@ class FactoryTest extends IntegrationTestCase
     public function testBatchInsertReturnsBatchInsertInstance()
     {
         $migration = $this->batchInsert();
-        $this->assertTrue($migration instanceof BatchInsert);
+        $this->assertInstanceOf(BatchInsert::class, $migration);
     }
 
     public function testBatchInsertForwardsParameters()
