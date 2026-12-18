@@ -55,7 +55,7 @@ class ModelTest extends \PHPUnit\Framework\TestCase
         foreach ($plugins as $plugin) {
             $this->assertDirectoryExists(PIWIK_INCLUDE_PATH . $plugin);
             $this->assertStringStartsWith('/plugins/', $plugin);
-            $this->assertTrue(12 <= strlen($plugin)); // make sure it does not return something like '/plugins'.
+            $this->assertGreaterThanOrEqual(12, strlen($plugin)); // make sure it does not return something like '/plugins'.
         }
     }
 }

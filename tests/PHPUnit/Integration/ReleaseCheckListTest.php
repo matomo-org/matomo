@@ -307,7 +307,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     public function testProfilingDisabledInProduction()
     {
         require_once 'Tracker/Db.php';
-        $this->assertTrue(\Piwik\Tracker\Db::isProfilingEnabled() === false, 'SQL profiler should be disabled in production! See Db::$profiling');
+        $this->assertSame(false, \Piwik\Tracker\Db::isProfilingEnabled(), 'SQL profiler should be disabled in production! See Db::$profiling');
     }
 
     public function testPiwikTrackerDebugIsOff()
@@ -422,7 +422,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $pluginsBundledWithPiwik = Config::getInstance()->getFromGlobalConfig('Plugins');
         $pluginsBundledWithPiwik = $pluginsBundledWithPiwik['Plugins'];
         $magicPlugins = 42;
-        $this->assertTrue(count($pluginsBundledWithPiwik) > $magicPlugins);
+        $this->assertGreaterThan($magicPlugins, count($pluginsBundledWithPiwik));
 
         $plugins = glob(Manager::getPluginsDirectory() . '*', GLOB_ONLYDIR) ?: [];
         $count = 1;
@@ -444,14 +444,15 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
 
             $enabled = in_array($pluginName, $pluginsBundledWithPiwik);
 
-            $this->assertTrue(
-                $enabled + $disabled === 1,
+            $this->assertSame(
+                1,
+                $enabled + $disabled,
                 "Plugin $pluginName should be either enabled (in global.ini.php) or disabled (in Piwik\\Application\\Kernel\\PluginList).
                 It is currently (enabled=" . (int)$enabled . ", disabled=" . (int)$disabled . ")"
             );
             $count++;
         }
-        $this->assertTrue($count > $magicPlugins);
+        $this->assertGreaterThan($magicPlugins, $count);
     }
 
     public function testEndOfLines()
@@ -501,10 +502,10 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $pattern = '/\x5b\x5c{2}.*\x5c{2}[\x22\x27]/';
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/js/piwik.js');
 
-        $this->assertTrue(preg_match($pattern, $contents) == 0);
+        $this->assertEquals(0, preg_match($pattern, $contents));
 
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/piwik.js');
-        $this->assertTrue(preg_match($pattern, $contents) == 0);
+        $this->assertEquals(0, preg_match($pattern, $contents));
     }
 
     public function testPiwikJsMinifiedIsUpToDate()
