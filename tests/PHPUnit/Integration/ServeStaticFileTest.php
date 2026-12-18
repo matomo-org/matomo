@@ -178,7 +178,7 @@ class ServeStaticFileTest extends \PHPUnit\Framework\TestCase
         $pragma = $this->getPragma($fullResponse);
         $this->assertTrue($pragma == null || $pragma == 'Pragma:');
         $expires = $this->getExpires($fullResponse);
-        $this->assertTrue(strtotime($expires) > time() + 99 * 86400);
+        $this->assertGreaterThan(time() + 99 * 86400, strtotime($expires));
     }
 
     /**

@@ -438,7 +438,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         require_once PIWIK_INCLUDE_PATH . "/core/DataTable/Bridges.php";
 
         $table = $serializedDatatable[$indexToRead];
-        self::assertTrue(strlen($table) > 1000);
+        self::assertGreaterThan(1000, strlen($table));
 
         $table = DataTable::fromSerializedArray($table);
         $row1  = $table->getFirstRow();
@@ -948,7 +948,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $subsubtableAfter->addRowsFromSerializedArray($serialized[$consecutiveSubtableId = 2]);
         self::assertEquals($subsubtable->getRows(), $subsubtableAfter->getRows());
         self::assertEquals($subsubtable->getRows(), DataTable::fromSerializedArray($serialized[$consecutiveSubtableId = 2])->getRows());
-        self::assertTrue($subsubtable->getRowsCount() > 0);
+        self::assertGreaterThan(0, $subsubtable->getRowsCount());
 
         self::assertEquals($table, Manager::getInstance()->getTable($idtable));
         self::assertEquals($subsubtable, Manager::getInstance()->getTable($idsubsubtable));
