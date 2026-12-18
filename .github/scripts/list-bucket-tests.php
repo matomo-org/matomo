@@ -17,7 +17,7 @@
  *                          files as <file> entries
  *
  * Supported suites: IntegrationTestsCore, IntegrationTestsPlugins,
- * SystemTestsPlugins. The script rejects others so a typo in the workflow
+ * SystemTestsCore, SystemTestsPlugins. The script rejects others so a typo in the workflow
  * fails loudly.
  */
 
@@ -26,6 +26,7 @@ declare(strict_types=1);
 const SUPPORTED_SUITES = [
     'IntegrationTestsCore',
     'IntegrationTestsPlugins',
+    'SystemTestsCore',
     'SystemTestsPlugins',
 ];
 
