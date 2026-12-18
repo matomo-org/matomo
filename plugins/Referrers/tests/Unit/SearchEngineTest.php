@@ -57,7 +57,7 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
             if (!array_key_exists($info['name'], $searchEngines)) {
                 $searchEngines[$info['name']] = true;
 
-                $this->assertFalse(str_contains($host, '{}'), $host . " search URL is the master record and should not contain {}");
+                $this->assertStringNotContainsString('{}', $host, $host . " search URL is the master record and should not contain {}");
             }
 
             if (isset($info['charsets']) && $info['charsets'] !== false) {
@@ -65,13 +65,13 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
 
                 if (is_string($info['charsets'])) {
                     $this->assertTrue(trim($info['charsets']) !== '', $host . ' charsets cannot be an empty string');
-                    $this->assertFalse(str_contains($info['charsets'], ' '), $host . ' charsets cannot contain spaces');
+                    $this->assertStringNotContainsString(' ', $info['charsets'], $host . ' charsets cannot contain spaces');
                 }
 
                 if (is_array($info['charsets'])) {
                     $this->assertTrue(count($info['charsets']) > 0, $host . ' charsets cannot be an empty array');
-                    $this->assertFalse(str_contains(serialize($info['charsets']), '""'), $host . ' charsets in array cannot be empty stringss');
-                    $this->assertFalse(str_contains(serialize($info['charsets']), ' '), $host . ' charsets in array cannot contain spaces');
+                    $this->assertStringNotContainsString('""', serialize($info['charsets']), $host . ' charsets in array cannot be empty stringss');
+                    $this->assertStringNotContainsString(' ', serialize($info['charsets']), $host . ' charsets in array cannot contain spaces');
                 }
             }
         }
@@ -141,7 +141,7 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
         if (!array_key_exists($searchEngine['name'], $searchEngines)) {
             $searchEngines[$searchEngine['name']] = $url;
 
-            $this->assertTrue(in_array($name['host'] . '.png', $favicons), $name['host']);
+            $this->assertContainsEquals($name['host'] . '.png', $favicons, $name['host']);
         }
 
         $this->assertTrue(true); // ensure there is an assertion, to prevent warning
@@ -169,7 +169,7 @@ class SearchEngineTest extends \PHPUnit\Framework\TestCase
             }
 
             $host = substr($name, 0, -4);
-            $this->assertTrue(array_key_exists($host, $searchEngines), $host);
+            $this->assertArrayHasKey($host, $searchEngines, $host);
         }
     }
 }

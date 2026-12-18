@@ -219,7 +219,7 @@ class SetConfigTest extends ConsoleCommandTestCase
         $local = Config::getInstance()->getLocalPath();
         touch($local);
         chmod($local, 0444);
-        $this->assertFalse(is_writable($local));
+        $this->assertIsNotWritable($local);
     }
 
     protected function makeLocalConfigWritable()
@@ -227,9 +227,9 @@ class SetConfigTest extends ConsoleCommandTestCase
         $local = Config::getInstance()->getLocalPath();
         @chmod(dirname($local), 0755);
         @chmod($local, 0755);
-        $this->assertTrue(is_writable(dirname($local)));
+        $this->assertIsWritable(dirname($local));
         if (file_exists($local)) {
-            $this->assertTrue(is_writable($local));
+            $this->assertIsWritable($local);
         }
     }
 }

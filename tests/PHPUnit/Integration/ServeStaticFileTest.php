@@ -418,8 +418,8 @@ class ServeStaticFileTest extends \PHPUnit\Framework\TestCase
         clearstatcache();
 
         // check no compressed files created
-        $this->assertFalse(file_exists($this->getCompressedFileLocation() . ".deflate"));
-        $this->assertFalse(file_exists($this->getCompressedFileLocation() . ".gz"));
+        $this->assertFileDoesNotExist($this->getCompressedFileLocation() . ".deflate");
+        $this->assertFileDoesNotExist($this->getCompressedFileLocation() . ".gz");
 
         // check $partialResponse
         $this->assertEquals(PARTIAL_BYTE_END - PARTIAL_BYTE_START, $responseInfo["size_download"]);

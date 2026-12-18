@@ -272,7 +272,7 @@ class RequestSetTest extends UnitTestCase
 
         $this->assertEquals($expectedRequests, $state['requests']);
         $this->assertEquals('mytoken', $state['tokenAuth']);
-        $this->assertTrue(is_numeric($state['time']));
+        $this->assertIsNumeric($state['time']);
         $this->assertEquals(array('server' => $_SERVER, 'cookie' => $_COOKIE), $state['env']);
     }
 

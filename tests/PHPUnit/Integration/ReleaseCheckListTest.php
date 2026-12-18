@@ -174,7 +174,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         // Check the index.php has "backtrace disabled"
         $content = file_get_contents(PIWIK_INCLUDE_PATH . "/index.php");
         $expected = "define('PIWIK_PRINT_ERROR_BACKTRACE', false);";
-        $this->assertTrue(str_contains($content, $expected), 'index.php should contain: ' . $expected);
+        $this->assertStringContainsString($expected, $content, 'index.php should contain: ' . $expected);
     }
 
     private function checkEqual($key, $valueExpected)
@@ -403,8 +403,9 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             $chmod = substr(decoct(fileperms($pathToTest)), -3);
             $valid = array('777', '775', '755');
             $command = "find $pluginsPath -type d -exec chmod 755 {} +";
-            $this->assertTrue(
-                in_array($chmod, $valid),
+            $this->assertContainsEquals(
+                $chmod,
+                $valid,
                 "Some directories within plugins/ are not chmod 755 \n\nGot: $chmod for : $pathToTest \n\n" .
                 "Run this command to set all directories to 755: \n$command\n"
             );
@@ -483,11 +484,11 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
                 // expect CRLF
                 if (preg_match('/\.(bat|ps1)$/', $file)) {
                     $contents = str_replace("\r\n", '', $contents);
-                    $this->assertFalse(str_contains($contents, "\n"), 'Incorrect line endings in ' . $file);
+                    $this->assertStringNotContainsString("\n", $contents, 'Incorrect line endings in ' . $file);
                 } else {
                     // expect native
                     // overwrite translations files with incorrect line endings
-                    $this->assertFalse(str_contains($contents, "\r\n"), 'Incorrect line endings \r\n found in ' . $file);
+                    $this->assertStringNotContainsString("\r\n", $contents, 'Incorrect line endings \r\n found in ' . $file);
                 }
             }
         }
