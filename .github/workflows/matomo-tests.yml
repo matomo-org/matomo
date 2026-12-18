@@ -10,15 +10,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {suite: IntegrationTestsCore, mode: baseline, php: '8.2'}
-          - {suite: IntegrationTestsCore, mode: global, php: '8.2'}
+          - {suite: UI, mode: global, php: '8.1'}
+          - {suite: UI, mode: scoped, php: '8.1'}
+          - {suite: UI, mode: oneclick, php: '8.1'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.1'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.2'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.6'}
-          - {suite: UnitTests, mode: global, php: '8.2'}
-          - {suite: IntegrationTestsPlugins, mode: global, php: '8.2'}
-          - {suite: UI, mode: global, php: '8.1'}
-          - {suite: UI, mode: scoped, php: '8.1'}
           - {suite: UnitTests, mode: scoped, php: '8.2'}
           - {suite: IntegrationTestsPlugins, mode: scoped, php: '8.2'}
     steps:
@@ -28,41 +25,12 @@ jobs:
           persist-credentials: false
           ref: 8138ece8ab003ce5bbc618fdf371ae9405bfd38f
           submodules: true
-      - uses: actions/checkout@v7
-        with:
-          path: runner
-          repository: matomo-org/github-action-tests
-          ref: e3641149bc6ff284cffac48918a47c6fb2cc5d43
-          persist-credentials: false
-      - name: Configure comparison
+      - name: Compare applying the same default across all suites
+        if: matrix.mode == 'global'
+        run: sed -i 's/^enable_auto_update = 1$/enable_auto_update = 0/' matomo/config/global.ini.php
+      - if: matrix.suite == 'UI'
         run: |
-          if [ "${{ matrix.mode }}" = global ]; then
-            printf '\nenable_auto_update = 0\n' >> runner/artifacts/config.ini.github.php
-          elif [ "${{ matrix.mode }}" = scoped ]; then
-            cd runner
-            git apply <<'PATCH'
-          diff --git a/scripts/bash/prepare.sh b/scripts/bash/prepare.sh
-          index 79a68ad..1c1845c 100755
-          --- a/scripts/bash/prepare.sh
-          +++ b/scripts/bash/prepare.sh
-          @@ -60,6 +60,11 @@ fi
-           # setup config
-           sed "s/PDO_MYSQL/$MYSQL_ADAPTER/g; s/schema = Mysql/schema = $MYSQL_ENGINE/g" $ACTION_PATH/artifacts/config.ini.github.php >config/config.ini.php
-
-          +# Keep the external version check out of local HTTP requests in core integration tests.
-          +if [ "$TEST_SUITE" = "IntegrationTestsCore" ]; then
-          +  printf '\nenable_auto_update = 0\n' >> config/config.ini.php
-          +fi
-          +
-           # for plugin builds on minimal required matomo version disable deprecation notices
-           if [ "$PLUGIN_NAME" != '' ] && [ "$MATOMO_TEST_TARGET" == "minimum_required_matomo" ]; then
-             sed -i -E "s/error_reporting\(.*\)/error_reporting(E_ALL \& ~E_DEPRECATED)/g" core/bootstrap.php
-          PATCH
-            cd ..
-          fi
-          if [ "${{ matrix.suite }}" = UI ]; then
-            git -C matomo config lfs.fetchinclude "plugins/CoreUpdater/tests/UI/expected-screenshots/*"
-          fi
+          git -C matomo config lfs.fetchinclude "plugins/CoreUpdater/tests/UI/expected-screenshots/*,tests/UI/expected-screenshots/OneClick*"
       - name: Simulate an unresponsive version server only on the three HTTP test endpoints
         if: matrix.suite == 'IntegrationTestsCore'
         working-directory: matomo
@@ -85,14 +53,17 @@ jobs:
                       $latestVersion = Http::sendHttpRequest(''')
           p.write_text(s)
           PY
-      - uses: ./runner
+      - uses: matomo-org/github-action-tests@b9ff5a091333a242dc8c599ce4c05d5f8b1ba677
         with:
           test-type: ${{ matrix.suite }}
           phpunit-test-options: '--filter=FrontControllerTest|SessionTest|Updater|UpdateCheck|UpdateCommunication|ReleaseChannel --testdox'
-          ui-test-options: '--plugin=CoreUpdater'
+          ui-test-options: ${{ matrix.mode == 'oneclick' && 'OneClickUpdate OneClickLastForcedUpdate' || '--plugin=CoreUpdater' }}
           php-version: ${{ matrix.php }}
           mysql-version: '8.0'
           node-version: '24'
           redis-service: true
       - if: always() && matrix.suite == 'IntegrationTestsCore'
-        run: cat matomo/tmp/check440.log
+        run: |
+          cat matomo/tmp/check440.log
+          test "$(grep -c 'enabled=0' matomo/tmp/check440.log)" -eq 3
+          ! grep -q 'version request started' matomo/tmp/check440.log
