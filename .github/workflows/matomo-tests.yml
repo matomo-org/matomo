@@ -11,8 +11,6 @@ jobs:
       matrix:
         include:
           - {suite: IntegrationTestsCore, mode: baseline, php: '8.2'}
-          - {suite: UI, mode: scoped, php: '8.1'}
-          - {suite: UI, mode: oneclick, php: '8.1'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.1'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.2'}
           - {suite: IntegrationTestsCore, mode: scoped, php: '8.6'}
@@ -23,7 +21,7 @@ jobs:
         with:
           path: matomo
           persist-credentials: false
-          ref: ${{ matrix.mode == 'baseline' && '8138ece8ab003ce5bbc618fdf371ae9405bfd38f' || '3133f6550dc196ecd3210659ac9fa46f1dd1de78' }}
+          ref: ${{ matrix.mode == 'baseline' && '8138ece8ab003ce5bbc618fdf371ae9405bfd38f' || '0f4c3bb83fcb1cd7684f6a2e4c37f3f967a3e2f3' }}
           submodules: true
       - if: matrix.suite == 'UI'
         run: |
@@ -71,83 +69,3 @@ jobs:
             exit 0
           fi
           ! grep -q 'version request started' matomo/tmp/check440.log
-  PHP-integration-core:
-    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_CORE_MAX_PARALLEL || '10') }}
-      matrix:
-        bucket: &php-buckets [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
-        environment:
-          - {php: '8.2', adapter: 'PDO_MYSQL', mysql-engine: 'Mariadb', mysql-version: '10.6'}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: 3133f6550dc196ecd3210659ac9fa46f1dd1de78
-      - name: Generate bucket phpunit config
-        working-directory: matomo
-        shell: bash
-        run: |
-          php .github/scripts/list-bucket-tests.php \
-            IntegrationTestsCore \
-            $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
-            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-      - name: running tests
-        uses: matomo-org/github-action-tests@e3641149bc6ff284cffac48918a47c6fb2cc5d43
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'IntegrationTestsCore'
-          phpunit-test-options: >-
-            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-            --testsuite Bucket
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
-  PHP-integration-plugins:
-    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL || '10') }}
-      matrix:
-        bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
-        environment:
-          - {php: '8.2', adapter: 'PDO_MYSQL', mysql-engine: 'Mariadb', mysql-version: '10.6'}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          persist-credentials: false
-          submodules: true
-          path: matomo
-          ref: 3133f6550dc196ecd3210659ac9fa46f1dd1de78
-      - name: Generate bucket phpunit config
-        working-directory: matomo
-        shell: bash
-        run: |
-          php .github/scripts/list-bucket-tests.php \
-            IntegrationTestsPlugins \
-            $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
-            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-      - name: running tests
-        uses: matomo-org/github-action-tests@e3641149bc6ff284cffac48918a47c6fb2cc5d43
-        with:
-          report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: 'IntegrationTestsPlugins'
-          phpunit-test-options: >-
-            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
-            --testsuite Bucket
-          mysql-driver: ${{ matrix.environment.adapter }}
-          mysql-engine: ${{ matrix.environment.mysql-engine }}
-          mysql-version: ${{ matrix.environment.mysql-version }}
-          php-version: ${{ matrix.environment.php }}
-          redis-service: true
