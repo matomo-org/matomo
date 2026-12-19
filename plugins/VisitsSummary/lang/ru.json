@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "среднее время создания страницы",
         "AverageVisitDuration": "средняя продолжительность посещения",
+        "ColumnNbUniqVisitorsEstimated": "Уникальные посетители (оценка)",
+        "ColumnNbUsersEstimated": "Пользователи (оценка)",
         "GenerateQueries": "%s выполненных запросов",
         "GenerateTime": "%s секунд на создание страницы",
         "MaxNbActions": "максимум действий за одно посещение",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "уникальных внешних переходов",
         "NbUniquePageviewsDescription": "уникальных показов страниц",
         "NbUniqueVisitors": "уникальных посетителей",
+        "NbUniqueVisitorsEstimated": "уникальные посетители (оценка)",
         "NbUsersDescription": "пользователи",
+        "NbUsersEstimatedDescription": "пользователи (оценка)",
         "NbVisitsBounced": "посетителей «отскочило» (покинули сайт после одной страницы)",
         "NbVisitsDescription": "посещений",
         "PluginDescription": "Сообщает общие показатели аналитики: количество посещений и уникальных посетителей, количество действий, показатель отказов и т.д.",
