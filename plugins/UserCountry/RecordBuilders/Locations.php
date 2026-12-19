@@ -29,6 +29,13 @@ class Locations extends RecordBuilder
 
     private $latLongForCities = [];
 
+    /**
+     * Per record, the label of each visits row, keyed by the collation sort key of that label
+     *
+     * @var array<string, array<string, string>>
+     */
+    private $visitLabelsByKey = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -73,63 +80,86 @@ class Locations extends RecordBuilder
             return $records;
         } finally {
             unset($this->latLongForCities);
+            $this->visitLabelsByKey = [];
         }
     }
 
     /**
+     * Runs one query per record, grouped by that record's own label. Distinct counts such as unique
+     * visitors and users can't be summed: a visitor with visits from two cities of a country is one
+     * unique visitor of that country.
+     *
      * @param DataTable[] $records
      */
     protected function aggregateFromVisits(array $records, LogAggregator $logAggregator): void
     {
-        $additionalSelects = array('MAX(log_visit.location_latitude) as location_latitude',
-            'MAX(log_visit.location_longitude) as location_longitude');
-        $query = $logAggregator->queryVisitsByDimension(array_values($this->dimensions), $where = false, $additionalSelects);
-        if ($query === false) {
-            return;
-        }
+        foreach ($this->getLabelExpressions('log_visit') as $recordName => $labelExpression) {
+            $isCityRecord = $recordName === Archiver::CITY_RECORD_NAME;
+            $additionalSelects = [$this->getLabelKeySelect($labelExpression)];
+            if ($isCityRecord) {
+                $additionalSelects[] = 'MAX(log_visit.location_latitude) as location_latitude';
+                $additionalSelects[] = 'MAX(log_visit.location_longitude) as location_longitude';
+            }
 
-        while ($row = $query->fetch()) {
-            $this->makeRegionCityLabelsUnique($row);
-            $this->rememberCityLatLong($row);
+            $query = $logAggregator->queryVisitsByDimension(['label' => $labelExpression], $where = false, $additionalSelects);
 
-            $columns = [
-                Metrics::INDEX_NB_UNIQ_VISITORS => $row[Metrics::INDEX_NB_UNIQ_VISITORS],
-                Metrics::INDEX_NB_VISITS => $row[Metrics::INDEX_NB_VISITS],
-                Metrics::INDEX_NB_ACTIONS => $row[Metrics::INDEX_NB_ACTIONS],
-                Metrics::INDEX_NB_USERS => $row[Metrics::INDEX_NB_USERS],
-                Metrics::INDEX_MAX_ACTIONS => $row[Metrics::INDEX_MAX_ACTIONS],
-                Metrics::INDEX_SUM_VISIT_LENGTH => $row[Metrics::INDEX_SUM_VISIT_LENGTH],
-                Metrics::INDEX_BOUNCE_COUNT => $row[Metrics::INDEX_BOUNCE_COUNT],
-                Metrics::INDEX_NB_VISITS_CONVERTED => $row[Metrics::INDEX_NB_VISITS_CONVERTED],
-            ];
+            while ($row = $query->fetch()) {
+                $this->visitLabelsByKey[$recordName][$row['label_key']] = $row['label'];
 
-            foreach ($records as $recordName => $dataTable) {
-                $dimension = $this->dimensions[$recordName];
-                $dataTable->sumRowWithLabel($row[$dimension], $columns);
+                if ($isCityRecord) {
+                    // rememberCityLatLong() reads the city label from the city field
+                    $row[Archiver::CITY_FIELD] = $row['label'];
+                    $this->rememberCityLatLong($row);
+                }
+
+                $records[$recordName]->sumRowWithLabel($row['label'], [
+                    Metrics::INDEX_NB_UNIQ_VISITORS => $row[Metrics::INDEX_NB_UNIQ_VISITORS],
+                    Metrics::INDEX_NB_VISITS => $row[Metrics::INDEX_NB_VISITS],
+                    Metrics::INDEX_NB_ACTIONS => $row[Metrics::INDEX_NB_ACTIONS],
+                    Metrics::INDEX_NB_USERS => $row[Metrics::INDEX_NB_USERS],
+                    Metrics::INDEX_MAX_ACTIONS => $row[Metrics::INDEX_MAX_ACTIONS],
+                    Metrics::INDEX_SUM_VISIT_LENGTH => $row[Metrics::INDEX_SUM_VISIT_LENGTH],
+                    Metrics::INDEX_BOUNCE_COUNT => $row[Metrics::INDEX_BOUNCE_COUNT],
+                    Metrics::INDEX_NB_VISITS_CONVERTED => $row[Metrics::INDEX_NB_VISITS_CONVERTED],
+                ]);
             }
         }
     }
 
     /**
-     * Makes sure the region and city of a query row are unique.
+     * SQL expressions that build each record's label: the region and city labels include the region and
+     * country they belong to. Visits and conversions use the same expressions, so the database groups
+     * both the same way, also when it treats differently cased or accented values as equal.
+     * Country codes are lowercased and region codes uppercased, as the tracker stores them, so a group
+     * spelled two ways always gets the same label: flags, continents and the region map look codes up
+     * in that case. Trailing spaces are dropped, as collations that pad with spaces ignore them, and a
+     * space inside the joined label would not be ignored.
      *
-     * @param array $row
+     * @return array<string, string>
      */
-    private function makeRegionCityLabelsUnique(array &$row): void
+    private function getLabelExpressions(string $table): array
     {
-        // remove the location separator from the region/city/country we get from the query
-        foreach ($this->dimensions as $column) {
-            $row[$column] = str_replace(Archiver::LOCATION_SEPARATOR, '', $row[$column] ?? '');
-        }
+        $separator = "'" . Archiver::LOCATION_SEPARATOR . "'";
+        $country = "LOWER(RTRIM(REPLACE(IFNULL($table." . Archiver::COUNTRY_FIELD . ", ''), $separator, '')))";
+        $region = "UPPER(RTRIM(REPLACE(IFNULL($table." . Archiver::REGION_FIELD . ", ''), $separator, '')))";
+        $city = "RTRIM(REPLACE(IFNULL($table." . Archiver::CITY_FIELD . ", ''), $separator, ''))";
 
-        // set city first, as containing region might be manipulated afterwards if not empty
-        if (!empty($row[Archiver::CITY_FIELD])) {
-            $row[Archiver::CITY_FIELD] = $row[Archiver::CITY_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::REGION_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::COUNTRY_FIELD];
-        }
+        return [
+            Archiver::COUNTRY_RECORD_NAME => $country,
+            // a region or city of '' (unknown) or '0' keeps its label as is, as before, without the country appended
+            Archiver::REGION_RECORD_NAME => "CASE WHEN $region IN ('', '0') THEN $region ELSE CONCAT($region, $separator, $country) END",
+            Archiver::CITY_RECORD_NAME => "CASE WHEN $city IN ('', '0') THEN $city ELSE CONCAT($city, $separator, $region, $separator, $country) END",
+        ];
+    }
 
-        if (!empty($row[Archiver::REGION_FIELD])) {
-            $row[Archiver::REGION_FIELD] = $row[Archiver::REGION_FIELD] . Archiver::LOCATION_SEPARATOR . $row[Archiver::COUNTRY_FIELD];
-        }
+    /**
+     * Selects the collation sort key of a label. The database returns any one spelling of a group, and the
+     * visits and conversions queries can return different ones (for example 'Zürich' and 'Zurich'), but the
+     * key is the same for every spelling of the group, so conversions can be matched to their visits row.
+     */
+    private function getLabelKeySelect(string $labelExpression): string
+    {
+        return "MIN(WEIGHT_STRING($labelExpression)) AS label_key";
     }
 
     protected function rememberCityLatLong(array $row): void
@@ -149,21 +179,22 @@ class Locations extends RecordBuilder
      */
     protected function aggregateFromConversions(array $records, LogAggregator $logAggregator): void
     {
-        $query = $logAggregator->queryConversionsByDimension(array_values($this->dimensions));
+        foreach ($this->getLabelExpressions('log_conversion') as $recordName => $labelExpression) {
+            $query = $logAggregator->queryConversionsByDimension(
+                ['label' => $labelExpression],
+                $where = false,
+                [$this->getLabelKeySelect($labelExpression)]
+            );
 
-        while ($row = $query->fetch()) {
-            $this->makeRegionCityLabelsUnique($row);
-
-            foreach ($records as $recordName => $table) {
+            while ($row = $query->fetch()) {
                 $idGoal = (int) $row['idgoal'];
-                $columns = [
+                // a location with conversions but no visits keeps its own label
+                $label = $this->visitLabelsByKey[$recordName][$row['label_key']] ?? $row['label'];
+                $records[$recordName]->sumRowWithLabel($label, [
                     Metrics::INDEX_GOALS => [
                         $idGoal => Metrics::makeGoalColumnsRow($idGoal, $row),
                     ],
-                ];
-
-                $dimension = $this->dimensions[$recordName];
-                $table->sumRowWithLabel($row[$dimension], $columns);
+                ]);
             }
         }
 

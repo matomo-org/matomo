@@ -637,9 +637,9 @@
 		<revenue_percent_of_total>0.1%</revenue_percent_of_total>
 		<lat>40.89</lat>
 		<long>-73.95</long>
-		<segment>city==%26lt%3Bscript%26gt%3B_x%2815%29%26lt%3B%2Fscript%26gt%3B;regionCode==%26lt;countryCode==%26lt</segment>
+		<segment>city==%26lt%3Bscript%26gt%3B_x%2815%29%26lt%3B%2Fscript%26gt%3B;regionCode==%26LT;countryCode==%26lt</segment>
 		<city_name>&lt;script&gt;_x(15)&lt;/script&gt;</city_name>
-		<region>&amp;lt</region>
+		<region>&amp;LT</region>
 		<country>&amp;lt</country>
 		<country_name>Unknown</country_name>
 		<region_name>Unknown</region_name>
