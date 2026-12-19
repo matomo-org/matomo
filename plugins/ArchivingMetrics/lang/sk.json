@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Zaznamenáva metriky výkonu archivácie."
+    }
+}
