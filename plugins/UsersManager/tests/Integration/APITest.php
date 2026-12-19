@@ -41,6 +41,7 @@ use Piwik\Plugins\UsersManager\UserUpdater;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
+use Piwik\ViewDataTable\Manager as ViewDataTableManager;
 
 class TestCap1 extends Capability
 {
@@ -624,6 +625,20 @@ class APITest extends IntegrationTestCase
         // anonymous user under the database collation, so it must be treated as anonymous.
         $this->expectExceptionMessage('UsersManager_ExceptionEditAnonymous');
         $this->api->logoutUser('anonymoüs');
+    }
+
+    public function testDeleteUserRemovesSavedViewSettingsWhenLoginCaseDiffers()
+    {
+        $this->model->setSuperUserAccess($this->login, true);
+        $this->api->addUser('CaseUser', 'password', 'caseuser@example.com');
+        $optionName = ViewDataTableManager::getUserOptionNamePrefix('CaseUser') . 'Actions.getPageUrls';
+        Option::set($optionName, '{"filter_limit":"5"}');
+
+        $this->api->deleteUser('caseuser');
+
+        Option::clearCache();
+        $this->assertFalse($this->api->userExists('CaseUser'));
+        $this->assertFalse(Option::get($optionName));
     }
 
     public function testLogoutUserDeleteSessionUserShouldNotThrowErrorIfNoSessionExists()
