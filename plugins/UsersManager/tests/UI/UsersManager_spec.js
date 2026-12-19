@@ -720,6 +720,7 @@ describe("UsersManager", function () {
         await page.waitForNetworkIdle();
         await page.waitForSelector('.pagedUsersList:not(.loading)');
         await page.waitForTimeout(1000); // rendering
+        await page.mouse.move(-10, -10);
 
         expect(await page.screenshotSelector('.usersManager')).to.matchImage('manage_users_back');
     });
