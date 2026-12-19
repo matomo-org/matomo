@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Odporúčame povoliť zápis do %1$s spustením tohto príkazu: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Do sledovacieho súboru JavaScript Matomo %s sa nedá zapisovať, takže ostatné pluginy nemôžu rozšíriť sledovací kód JavaScript. V budúcnosti nemusia podľa očakávania fungovať ani niektoré základné funkcie.",
+        "DiagnosticPiwikJsWritable": "Zapisovateľný sledovací súbor JavaScript (%s)",
+        "PluginDescription": "Umožňuje ľubovoľnému pluginu rozšíriť sledovací súbor JavaScript Matomo (matomo.js) a pridať nové funkcie a možnosti merania webu."
+    }
+}
