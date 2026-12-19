@@ -86,4 +86,48 @@ class SiteContentDetectorTest extends IntegrationTestCase
 
         self::assertCount(1, $refusals, 'expected one WARNING refusal, got: ' . var_export($logger->records, true));
     }
+
+    public function testFailedSiteFetchIsReportedAndResetByTheNextDetection()
+    {
+        $idSite = Fixture::createWebsite('2014-01-01 00:00:00', 0, 'intranet', 'http://10.0.0.1/');
+        $scd = new SiteContentDetector();
+
+        $this->withInternetFeatures(1, function () use ($scd, $idSite) {
+            $scd->detectContent([], $idSite);
+        });
+
+        // the fetch was tried and refused, so there is nothing to detect from
+        self::assertTrue($scd->wasSiteFetchFailed());
+
+        $scd->detectContent([], null, ['data' => '<html lang="en"><body>A site</body></html>', 'headers' => []]);
+
+        self::assertFalse($scd->wasSiteFetchFailed());
+    }
+
+    public function testSkippedSiteFetchIsNotReportedAsFailed()
+    {
+        $idSite = Fixture::createWebsite('2014-01-01 00:00:00', 0, 'intranet', 'http://10.0.0.1/');
+        $scd = new SiteContentDetector();
+
+        $this->withInternetFeatures(0, function () use ($scd, $idSite) {
+            $scd->detectContent([], $idSite);
+        });
+
+        self::assertFalse($scd->wasSiteFetchFailed());
+    }
+
+    private function withInternetFeatures(int $enabled, callable $callback): void
+    {
+        $original = Config::getInstance()->General;
+
+        $general = $original;
+        $general['enable_internet_features'] = $enabled;
+        Config::getInstance()->General = $general;
+
+        try {
+            $callback();
+        } finally {
+            Config::getInstance()->General = $original;
+        }
+    }
 }
