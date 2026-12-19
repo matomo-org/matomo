@@ -25,7 +25,7 @@ class LocationProviderTest extends IntegrationTestCase
         $allProviders = LocationProvider::getAllProviderInfo();
 
         // We currently have 4 Providers shipped with core
-        $this->assertSame(4, count($allProviders));
+        $this->assertCount(4, $allProviders);
         $this->assertEquals(['disabled', 'default', 'geoip2php', 'geoip2server'], array_keys($allProviders));
     }
 
@@ -51,7 +51,7 @@ class LocationProviderTest extends IntegrationTestCase
 
         $allProviders = LocationProvider::getAllProviderInfo();
 
-        $this->assertSame(4, count($allProviders));
+        $this->assertCount(4, $allProviders);
         $this->assertEquals(['default', 'geoip2php', 'mock_provider', 'geoip2server'], array_keys($allProviders));
     }
 }

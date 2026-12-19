@@ -131,7 +131,7 @@ class JoinTablesTest extends \PHPUnit\Framework\TestCase
     public function testGetLogTableShouldReturnInstanceOfLogTableIfTableExists()
     {
         $visit = $this->tables->getLogTable('log_visit');
-        $this->assertFalse($visit instanceof Visit);
+        $this->assertNotInstanceOf(Visit::class, $visit);
     }
 
     public function testGetLogTableShouldReturnNullIfLogTableDoesNotExist()

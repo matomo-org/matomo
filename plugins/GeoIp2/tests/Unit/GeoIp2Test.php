@@ -109,10 +109,10 @@ class GeoIp2Test extends \PHPUnit\Framework\TestCase
     {
         $geoIpDir = PIWIK_INCLUDE_PATH . '/tests/lib/geoip-files';
 
-        $this->assertFalse(file_exists($geoIpDir . '/DBIP-City.mmdb.broken'));
+        $this->assertFileDoesNotExist($geoIpDir . '/DBIP-City.mmdb.broken');
 
-        $this->assertFalse(file_exists($geoIpDir . '/DBIP-ISP.mmdb'));
-        $this->assertTrue(file_exists($geoIpDir . '/DBIP-ISP.mmdb.broken'));
+        $this->assertFileDoesNotExist($geoIpDir . '/DBIP-ISP.mmdb');
+        $this->assertFileExists($geoIpDir . '/DBIP-ISP.mmdb.broken');
     }
 }
 

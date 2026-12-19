@@ -405,7 +405,7 @@ class ControllerTest extends IntegrationTestCase
 
         $installedVersion = (new MetadataLoader('TreemapVisualization'))->load()['version'];
         $successMessage = Piwik::translate('Marketplace_StepPluginSuccessfullyUpdated', ['TreemapVisualization', $installedVersion]);
-        self::assertSame(1, count(array_keys($this->getNotificationMessages(), $successMessage, true)));
+        self::assertCount(1, array_keys($this->getNotificationMessages(), $successMessage, true));
     }
 
     public function testUpdatePluginRedirectsToTheResultPageInsteadOfRenderingIt()

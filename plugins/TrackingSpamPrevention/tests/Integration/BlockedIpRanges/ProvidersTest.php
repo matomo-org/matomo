@@ -27,7 +27,7 @@ class ProvidersTest extends IntegrationTestCase
     {
         $ranges = $this->withRetries(fn() => $provider->getRanges());
         $this->assertNotEmpty($ranges);
-        $this->assertTrue(is_array($ranges));
+        $this->assertIsArray($ranges);
         $this->assertGreaterThan(50, count($ranges));
 
         $invalid = [];

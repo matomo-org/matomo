@@ -214,7 +214,7 @@ class LogTest extends IntegrationTestCase
         }
 
         if ($backend == 'file') {
-            $this->assertTrue(file_exists(self::getLogFileLocation()));
+            $this->assertFileExists(self::getLogFileLocation());
 
             $fileContents = file_get_contents(self::getLogFileLocation());
             $fileContents = $this->removePathsFromBacktrace($fileContents);
@@ -247,7 +247,7 @@ class LogTest extends IntegrationTestCase
     private function checkNoMessagesLogged($backend)
     {
         if ($backend == 'file') {
-            $this->assertFalse(file_exists(self::getLogFileLocation()));
+            $this->assertFileDoesNotExist(self::getLogFileLocation());
         } elseif ($backend == 'database') {
             $this->assertEquals(0, Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable('logger_message')));
         }

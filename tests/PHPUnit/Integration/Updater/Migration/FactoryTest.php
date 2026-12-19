@@ -36,16 +36,16 @@ class FactoryTest extends IntegrationTestCase
 
     public function testDbHoldsDatabaseFactory()
     {
-        $this->assertTrue($this->factory->db instanceof DbFactory);
+        $this->assertInstanceOf(DbFactory::class, $this->factory->db);
     }
 
     public function testPluginHoldsPluginFactory()
     {
-        $this->assertTrue($this->factory->plugin instanceof PluginFactory);
+        $this->assertInstanceOf(PluginFactory::class, $this->factory->plugin);
     }
 
     public function testPluginHoldsConfigFactory()
     {
-        $this->assertTrue($this->factory->config instanceof ConfigFactory);
+        $this->assertInstanceOf(ConfigFactory::class, $this->factory->config);
     }
 }

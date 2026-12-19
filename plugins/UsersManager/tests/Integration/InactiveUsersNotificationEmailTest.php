@@ -96,25 +96,25 @@ class InactiveUsersNotificationEmailTest extends IntegrationTestCase
 
         // for standard 180 days, we have one notification for each of two superusers
         $this->clearCaptureAndDispatch();
-        self::assertEquals(2, count($this->capturedNotifications));
+        self::assertCount(2, $this->capturedNotifications);
 
         // all notifications sent already, should be zero now
         $this->clearCaptureAndDispatch();
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
 
         // after removing the notification timestamp, we should have two notifications again
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(2, count($this->capturedNotifications));
+        self::assertCount(2, $this->capturedNotifications);
         self::assertEquals(['superUserLogin', 'user1'], array_keys($this->capturedNotifications));
 
         // after removing super access from the second user, we should only get one notification
         $this->userModel->setSuperUserAccess('user1', false);
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(1, count($this->capturedNotifications));
+        self::assertCount(1, $this->capturedNotifications);
         self::assertEquals(['superUserLogin'], array_keys($this->capturedNotifications));
 
         $notification = $this->capturedNotifications['superUserLogin'];
-        self::assertEquals(6, count($notification));
+        self::assertCount(6, $notification);
 
         // if there's a token for a user, and it hasn't been used, and the user haven't logged in
         // the token activity is the same as last seen for the user, which is both when they were created
@@ -141,7 +141,7 @@ class InactiveUsersNotificationEmailTest extends IntegrationTestCase
     {
         Date::$now = Date::factory('2023-12-01')->getTimestamp();
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     /**
@@ -152,7 +152,7 @@ class InactiveUsersNotificationEmailTest extends IntegrationTestCase
         $this->disableInactiveUsersNotifications();
         $this->clearCaptureAndDispatch(true);
 
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     public function provideContainerConfig(): array

@@ -538,7 +538,7 @@ class DataPurgingTest extends IntegrationTestCase
             "SELECT idaction FROM " . Common::prefixTable('log_action') . " WHERE name = ?",
             array('whatever.com/_40')
         );
-        $this->assertTrue($this->unusedIdAction > 0);
+        $this->assertGreaterThan(0, $this->unusedIdAction);
 
         // purge data
         $purger->purgeData($this->settings['delete_logs_older_than'], true);

@@ -286,7 +286,7 @@ class ArchiveWriterTest extends IntegrationTestCase
         $rowLowestCompression = $this->getRowFromArchive(Day::PERIOD_ID, $date1, $name, false);
         $rowHighestCompression = $this->getRowFromArchive(Day::PERIOD_ID, $date2, $name, false);
 
-        $this->assertTrue(strlen($rowHighestCompression['value']) < strlen($rowLowestCompression['value']));
+        $this->assertLessThan(strlen($rowLowestCompression['value']), strlen($rowHighestCompression['value']));
     }
 
     private function buildWriter($period, $date, $isPartial = false, $segment = '')

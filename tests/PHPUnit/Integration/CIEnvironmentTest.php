@@ -25,7 +25,7 @@ class CIEnvironmentTest extends IntegrationTestCase
             return;
         }
 
-        $this->assertTrue(in_array($mysqlAdapter, ['PDO_MYSQL', 'PDO\MYSQL', 'MYSQLI']));
+        $this->assertContainsEquals($mysqlAdapter, ['PDO_MYSQL', 'PDO\MYSQL', 'MYSQLI']);
 
         $db = Db::get();
 

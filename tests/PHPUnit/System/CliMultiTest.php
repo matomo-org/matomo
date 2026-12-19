@@ -222,8 +222,8 @@ class CliMultiTest extends SystemTestCase
         $response = $this->cliMulti->request($urls);
 
         $message = "Response was: " . substr(implode("\n\n", $response), 0, 4000);
-        $this->assertTrue(str_contains($response[0], '<meta name="generator" content="Matomo - free/libre analytics platform"/>'), $message);
-        $this->assertTrue(str_contains($response[0], 'vue-entry="Widgetize.ExportWidget"'), $message);
+        $this->assertStringContainsString('<meta name="generator" content="Matomo - free/libre analytics platform"/>', $response[0], $message);
+        $this->assertStringContainsString('vue-entry="Widgetize.ExportWidget"', $response[0], $message);
     }
 
     public function testShouldFallbackIfAsyncIsNotSupported()
