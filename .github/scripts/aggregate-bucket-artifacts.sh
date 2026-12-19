@@ -58,7 +58,7 @@ fi
 
 file_count=${#matches[@]}
 echo "::group::Merging $file_count file(s) into $ARTIFACT_NAME tarball"
-ls | head -20
+printf '%s\n' "${matches[@]:0:20}"
 echo "::endgroup::"
 
 # Same flattening upload_artifacts.sh uses in github-action-tests, just
