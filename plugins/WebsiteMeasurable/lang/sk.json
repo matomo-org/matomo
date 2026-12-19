@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Web stránka",
+        "WebsiteDescription": "Web pozostáva z webových stránok, ktoré sa zvyčajne poskytujú z jednej domény na internete.",
+        "WebsiteLongDescription": "Sledujte interakcie návštevníkov na verejne prístupnom webe, napríklad zobrazenia stránok, kliknutia, stiahnutia a udalosti. Jedna meraná položka môže zahŕňať viacero domén a subdomén alebo môžete pre každú vytvoriť samostatnú meranú položku.",
         "Websites": "Webstránky"
     }
 }
