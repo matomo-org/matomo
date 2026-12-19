@@ -68,15 +68,18 @@ jobs:
       fail-fast: ${{ inputs.is_preview == true }}
       matrix:
         environment: &php-environments
-          - php: '8.6'
+          - &php-86
+            php: '8.6'
             adapter: 'MYSQLI'
             mysql-engine: 'Mysql'
             mysql-version: '8.0'
-          - php: '8.1'
+          - &php-81
+            php: '8.1'
             adapter: 'PDO_MYSQL'
             mysql-engine: 'Mysql'
             mysql-version: '8.0'
-          - php: '8.2'
+          - &php-82
+            php: '8.2'
             adapter: 'PDO_MYSQL'
             mysql-engine: 'Mariadb'
             mysql-version: '10.6'
@@ -228,14 +231,27 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
   PHP-integration-plugins:
-    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/${{ matrix.buckets }}, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL || '10') }}
       matrix:
         environment: *php-environments
-        bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
+        bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
+        # PHP 8.6/MYSQLI runs this suite about 40% slower than 8.1 and 8.2/MariaDB about 20% faster,
+        # so each gets its own bucket count. 30 jobs in all, the suite's max-parallel.
+        exclude:
+          - { environment: *php-81, bucket: 11 }
+          - { environment: *php-81, bucket: 12 }
+          - { environment: *php-82, bucket: 9 }
+          - { environment: *php-82, bucket: 10 }
+          - { environment: *php-82, bucket: 11 }
+          - { environment: *php-82, bucket: 12 }
+        include:
+          - { environment: *php-86, buckets: 12 }
+          - { environment: *php-81, buckets: 10 }
+          - { environment: *php-82, buckets: 8 }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -252,12 +268,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             IntegrationTestsPlugins \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            ${{ matrix.buckets }} \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: Check bucket coverage
         if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
         working-directory: matomo
-        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins 10
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins ${{ matrix.buckets }}
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
