@@ -5,9 +5,17 @@
         "DatabaseUsage": "Využitie databázy",
         "EstimatedSize": "Odhadovaná veľkosť",
         "IndexSize": "Veľkosť indexu",
+        "LearnMore": "Ďalšie informácie o tom, ako Matomo spracúva údaje a ako zabezpečiť jeho dobré fungovanie pri weboch so strednou a vysokou návštevnosťou, nájdete v tejto dokumentácii: %s.",
         "MainDescription": "Matomo ukladá všetky vaše web analýzy do Mysql databázy. Aktuálne Matomo tabuľky používajú %s.",
+        "MetricDataByYear": "Tabuľky metrík podľa roka",
+        "MetricTables": "Tabuľky metrík",
+        "OtherTables": "Ostatné tabuľky",
+        "PluginDescription": "Poskytuje podrobné reporty o využití databázy MySQL. Dostupné pre supersprávcov v časti Diagnostika.",
+        "ReportDataByYear": "Tabuľky reportov podľa roka",
+        "ReportTables": "Tabuľky reportov",
         "RowCount": "Počet riadkov",
         "Table": "Tabuľka",
-        "TotalSize": "Celková veľkosť"
+        "TotalSize": "Celková veľkosť",
+        "TrackerTables": "Tabuľky sledovania"
     }
 }
