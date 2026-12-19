@@ -1,6 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "Požiadavky chatbotov AI",
+        "AiChatbotsSegmentationTooltip": "Pre túto metriku nie je dostupná segmentácia, pretože požiadavky chatbotov AI (napríklad ChatGPT) nie sú prepojené s bežnými návštevami ani návštevníkmi.",
+        "AllWebsitesDashboardDocumentation": "Tento report poskytuje prehľad o každom z vašich webov a obsahuje najvšeobecnejšie metriky o ich návštevníkoch.",
+        "AllWebsitesDashboardErrorMessage": "Údaje sú momentálne nedostupné. Príčinou môže byť dočasný problém servera alebo príliš veľké množstvo údajov v reporte. Skúste to znova neskôr. Ak problém pretrváva, požiadajte o pomoc správcu Matomo.",
         "AllWebsitesDashboardTitle": "Všetky weby",
-        "Evolution": "Vývoj"
+        "Evolution": "Vývoj",
+        "EvolutionComparisonDay": "%1$s %2$s dnes v porovnaní s hodnotou %3$s %2$s v zodpovedajúcej časti predchádzajúceho obdobia (%4$s). Vývoj: %5$s",
+        "EvolutionComparisonIncomplete": "Z aktuálne vybraného obdobia uplynulo %1$s.",
+        "EvolutionComparisonMonth": "%1$s %2$s tento mesiac v porovnaní s hodnotou %3$s %2$s v zodpovedajúcej časti predchádzajúceho obdobia (%4$s). Vývoj: %5$s",
+        "EvolutionComparisonProportional": "Keď aj z predchádzajúceho obdobia uplynulo %1$s, odhadovaná hodnota metriky %3$s by bola %2$s\n(z celkovej hodnoty %4$s metriky %3$s za predchádzajúce obdobie).",
+        "EvolutionComparisonWeek": "%1$s %2$s tento týždeň v porovnaní s hodnotou %3$s %2$s v zodpovedajúcej časti predchádzajúceho obdobia (%4$s). Vývoj: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s tento rok v porovnaní s hodnotou %3$s %2$s v zodpovedajúcej časti predchádzajúceho obdobia (%4$s). Vývoj: %5$s",
+        "EvolutionFromPreviousDay": "Oproti predchádzajúcemu dňu",
+        "EvolutionFromPreviousMonth": "Oproti predchádzajúcemu mesiacu",
+        "EvolutionFromPreviousPeriod": "Oproti predchádzajúcemu obdobiu",
+        "EvolutionFromPreviousWeek": "Oproti predchádzajúcemu týždňu",
+        "EvolutionFromPreviousYear": "Oproti predchádzajúcemu roku",
+        "HitsIncludingAiTooltip": "Vrátane všetkých prístupov ľudí a požiadaviek chatbotov AI",
+        "LoadingWebsites": "Načítavajú sa weby",
+        "MetricDocumentationAiChatbotsRequests": "Celkový počet požiadaviek chatbotov AI zaznamenaných na tomto webe.",
+        "MetricDocumentationEvolution": "Percentuálna zmena tejto metriky na tomto webe oproti predchádzajúcemu obdobiu. Kladná hodnota znamená rast a záporná hodnota pokles.",
+        "MetricDocumentationHits": "Celkový počet zaznamenaných akcií na tomto webe vrátane zobrazení stránok, stiahnutí a odchádzajúcich odkazov.",
+        "MetricDocumentationHitsIncludingAi": "Celkový počet zaznamenaných akcií na tomto webe vrátane zobrazení stránok, stiahnutí, odchádzajúcich odkazov a požiadaviek chatbotov AI.",
+        "MetricDocumentationPageviews": "Celkový počet zobrazení stránok na tomto webe. Zahŕňa aj opakované zobrazenia rovnakej stránky jedným návštevníkom.",
+        "MetricDocumentationRevenue": "Celkové tržby sledované na tomto webe. Táto metrika je dostupná pri zapnutom sledovaní elektronického obchodu a zahŕňa nákupy alebo tržby z cieľov.",
+        "MetricDocumentationVisits": "Celkový počet návštev zaznamenaných pre tento web. Návšteva sa začína, keď používateľ vstúpi na web, a končí sa po období nečinnosti alebo po uplynutí platnosti relácie.",
+        "MetricDocumentationWebsite": "Zoznam sledovaných webov zobrazených na nástenke. Každý riadok predstavuje samostatný web s príslušnými analytickými údajmi.",
+        "PluginDescription": "Zobrazujte a porovnávajte všetky svoje weby a aplikácie na užitočnej nástenke „Všetky webstránky“.",
+        "SegmentationNotSupported": "Segmentácia nie je podporovaná",
+        "SingleWebsitesDashboardDocumentation": "Tento report poskytuje prehľad o konkrétnom webe a obsahuje najvšeobecnejšie metriky o jeho návštevníkoch.",
+        "TopLinkTooltip": "Porovnávajte štatistiky webovej analytiky všetkých svojich webov."
     }
 }
