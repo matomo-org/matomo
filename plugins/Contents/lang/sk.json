@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Zobrazenie obsahu",
+        "ContentInteraction": "Interakcia s obsahom",
+        "ContentInteractionSegmentHelp": "Typ interakcie s obsahom. Napríklad \"click\" alebo \"submit\".",
+        "ContentInteractions": "Interakcie s obsahom",
+        "ContentName": "Názov obsahu",
+        "ContentNameReportDocumentation": "Tento report zobrazuje názvy obsahu, ktorý si návštevníci zobrazili a s ktorým interagovali.",
+        "ContentNameSegmentHelp": "Názov bloku obsahu, napríklad „Reklama na výpredaj“",
+        "ContentNames": "Názvy obsahu",
+        "ContentPiece": "Prvok obsahu",
+        "ContentPieceReportDocumentation": "Tento report zobrazuje prvky obsahu, ktoré si návštevníci zobrazili a s ktorými interagovali.",
+        "ContentPieceSegmentHelp": "Samotný obsah. Napríklad \"ad.jpg\" alebo „Moja textová reklama“",
+        "ContentPieces": "Prvky obsahu",
+        "ContentTarget": "Cieľ obsahu",
+        "ContentTargetSegmentHelp": "Napríklad URL adresa vstupnej stránky: \"http://landingpage.example.com\"",
+        "ContentTargets": "Ciele obsahu",
+        "Contents": "Obsah",
+        "ContentsSubcategoryHelp1": "Sledovanie obsahu pomáha určiť obľúbenosť konkrétnych prvkov obsahu na ľubovoľnej stránke vášho webu alebo aplikácie. Táto sekcia uvádza počet zobrazení a interakcií s rôznymi prvkami obsahu na vašom webe.",
+        "ContentsSubcategoryHelp2": "Viac informácií nájdete v príručke sledovania obsahu.",
+        "Impressions": "Zobrazenia",
+        "ImpressionsMetricDocumentation": "Počet zobrazení bloku obsahu, napríklad bannera alebo reklamy, na stránke.",
+        "InteractionRate": "Miera interakcií",
+        "InteractionRateMetricDocumentation": "Pomer počtu interakcií k počtu zobrazení obsahu.",
+        "InteractionsMetricDocumentation": "Počet interakcií s blokom obsahu (napríklad kliknutí na banner alebo reklamu).",
+        "PluginDescription": "Sledovanie obsahu a bannerov umožňuje merať výkon (zobrazenia, kliknutia, CTR) ľubovoľného prvku obsahu na vašich stránkach (reklamného bannera, obrázka alebo iného prvku)."
+    }
+}
