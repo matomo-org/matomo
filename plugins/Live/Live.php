@@ -229,6 +229,56 @@ class Live extends \Piwik\Plugin
     }
 
     /**
+     * Returns the sites whose visits the visits log and the visitor profile of the given site only list for visitors
+     * who gave consent: the given site if its visits log is limited to them (see
+     * {@link isVisitorLogLimitedToConsentedVisits()}), and the other sites they query, for example the child sites of a
+     * Roll-Up (see {@link Model::getQueriedIdSites()}), whose visits log is shown with only those visits (see
+     * {@link isVisitorLogShownForConsentedVisits()}). The result is kept for the request.
+     *
+     * @return int[]
+     */
+    private static function getIdSitesLimitedToConsentedVisits(int $idSite): array
+    {
+        $cache = Cache::getTransientCache();
+        $cacheId = 'Live.idSitesLimitedToConsentedVisits.' . $idSite;
+        if ($cache->contains($cacheId)) {
+            return $cache->fetch($cacheId);
+        }
+
+        $limitedIdSites = self::isVisitorLogLimitedToConsentedVisits($idSite) ? [$idSite] : [];
+
+        $queriedIdSites = array_unique(array_map('intval', (new Model())->getQueriedIdSites($idSite)));
+        foreach ($queriedIdSites as $queriedIdSite) {
+            if ($queriedIdSite !== $idSite && self::isVisitorLogShownForConsentedVisits($queriedIdSite)) {
+                $limitedIdSites[] = $queriedIdSite;
+            }
+        }
+
+        $cache->save($cacheId, $limitedIdSites);
+
+        return $limitedIdSites;
+    }
+
+    /**
+     * Returns the translation key of the notice telling that the visits log of the given site only lists the visits
+     * of visitors who gave consent on the site itself, or on some of the other sites it covers (see
+     * {@link getIdSitesLimitedToConsentedVisits()}), or null if it lists every visit.
+     */
+    public static function getConsentedVisitsNoticeTranslationKey(int $idSite): ?string
+    {
+        $limitedIdSites = self::getIdSitesLimitedToConsentedVisits($idSite);
+        if (empty($limitedIdSites)) {
+            return null;
+        }
+
+        if (in_array($idSite, $limitedIdSites, true)) {
+            return 'Live_OnlyConsentedVisitsShown';
+        }
+
+        return 'Live_OnlyConsentedVisitsShownForSomeWebsites';
+    }
+
+    /**
      * Returns whether the visits log of the given site is shown with only the visits of visitors who gave consent:
      * it is limited to them (see {@link isVisitorLogLimitedToConsentedVisits()}) and the site measures consent-aware
      * analytics. Without consent-aware analytics no visit holds consent, so the visits log stays hidden, as the
@@ -377,6 +427,7 @@ class Live extends \Piwik\Plugin
         $translationKeys[] = "Live_ClickToViewAllActions";
         $translationKeys[] = "Live_NoMoreVisits";
         $translationKeys[] = 'Live_OnlyConsentedVisitsShown';
+        $translationKeys[] = 'Live_OnlyConsentedVisitsShownForSomeWebsites';
         $translationKeys[] = "Live_ShowMap";
         $translationKeys[] = "Live_HideMap";
         $translationKeys[] = "Live_PageRefreshed";
