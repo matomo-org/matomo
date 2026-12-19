@@ -115,6 +115,8 @@ describe("GoalsPages", function () {
 
     await page.waitForSelector('.ui-dialog');
     await page.waitForNetworkIdle();
+    // the annotation row under the graph changes the dialog height
+    await page.waitForFunction("$('.ui-dialog .evolution-annotations > span').length > 0");
 
     const dialog = await page.$('.ui-dialog');
     expect(await dialog.screenshot()).to.matchImage('overview_row_evolution');
