@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "S’grumbullohen vlera ID Përdoruesish. S’mund të kihen raporte, segmente dhe analizë ndërvizitëshe e ID-ve.",
         "UserIdDisabledSettingImpactConsentAware": "Për vizitorë që s’kanë dhënë miratimin, s’grumbullohen vlera ID Përdoruesish dhe për ta s’mund të kihen raporte, segmente dhe analizë ndërvizitëshe ID-sh Përdoruesish.",
         "UserIdDisabledSettingRequirementNote": "Duhet çaktivizuar grumbullimi i ID-ve të Përdoruesve teksa bëhet ndjekje.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Grumbullimi i ID-ve të Përdoruesve teksa bëhet ndjekje duhet çaktivizuar për vizitorë që s’kanë dhënë pranimin e tyre.",
         "UserIdDisabledSettingTitle": "Ndjekje ID-sh Përdoruesish e çaktivizuar",
         "UserIdDisabledSettingWhatItDoes": "Ndjekja e ID-ve të përdoruesve është çaktivizuar. Sendërtime ndjekjeje s’duhet të dërgojnë ID-ra Përdoruesish duke përdorur setUserId ose metoda të barasvlershme.<br><br>Kjo parandalon identifikimin dhe përshoqërimin e drejtpërdrejtë të vizitorë nëpër vizita apo pajisjeve.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Ndjekja e ID-ve të Përdoruesve është e çaktivizuar për vizitorë që s’kanë dhënë miratimin e tyre. Sendërtime ndjekjeje s’duhet të dërgojnë ID-ra Përdoruesish duke përdorur setUserId ose metoda të barasvlershme.<br><br>Kjo parandalon identifikimin dhe përshoqërimin e drejtpërdrejtë të këtyre vizitorëve nëpër vizita apo pajisjeve. Kur një vizitor ka dhënë miratimin e vet, ID-ja e tij si Përdorues grumbullohet siç qe dërguar.",
