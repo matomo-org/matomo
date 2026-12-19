@@ -251,6 +251,12 @@ Application.prototype.loadTestModules = function () {
                 message = indent + message.replace(/\n/g, "\n" + indent);
             }
 
+            // A timed-out test may have left the renderer unresponsive. Give both
+            // diagnostics a single Mocha deadline without extending shorter timeouts.
+            if (err.code === 'ERR_MOCHA_TIMEOUT' && this.timeout() > 30000) {
+                this.timeout(30000);
+            }
+
             const url = await page.getWholeCurrentUrl();
             message += "\n" + indent + indent + "Url to reproduce: " + url + "\n";
 
@@ -323,6 +329,19 @@ Application.prototype.doRunTests = function (mocha) {
 
     this.runner.on('test', function () {
         page._reset();
+    });
+
+    this.runner.on('fail', function (runnable, err) {
+        if (err.code !== 'ERR_MOCHA_TIMEOUT') {
+            return;
+        }
+
+        // Report what we already know before asking a potentially hung page for anything.
+        const pending = Array.from(page.pendingRequests, ([request, startedAt]) => {
+            const path = request.url().split(/[?#]/, 1)[0];
+            return path + ' (' + Math.round((Date.now() - startedAt) / 1000) + ' s)';
+        });
+        console.log('Pending requests: ' + (pending.join(', ') || 'none') + page.getPageLogsString('     '));
     });
 
     this.runner.on('end', function () {
