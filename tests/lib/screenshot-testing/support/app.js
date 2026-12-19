@@ -170,11 +170,9 @@ Application.prototype.loadTestModules = function () {
         });
     }
 
-    var specificTestsRequested = options.plugin || options.tests.length;
-
-    if (options['num-test-groups'] && options['test-group'] && !specificTestsRequested) {
-        // run only N% of the test suites.
-        // we apply this option only if not a specific plugin or test suite was requested.
+    if (options['num-test-groups'] && options['test-group'] && !options.tests.length) {
+        // run only N% of the test suites, of all or of the requested plugin.
+        // we apply this option only if no specific test suite was requested.
         // Only there for CI to split tests into multiple jobs.
 
         var numberOfGroupsToSplitTestsInto = parseInt(options['num-test-groups']);
