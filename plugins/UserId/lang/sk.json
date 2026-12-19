@@ -6,6 +6,7 @@
         "UserIdDisabledSettingImpact": "Hodnoty ID používateľa sa nezhromažďujú. Reporty ID používateľov, segmenty a analýza naprieč návštevami založená na ID používateľa nie sú dostupné.",
         "UserIdDisabledSettingImpactConsentAware": "Pri návštevníkoch, ktorí neudelili súhlas, sa hodnoty ID používateľa nezhromažďujú a reporty ID používateľov, segmenty ani analýza naprieč návštevami pre nich nie sú dostupné.",
         "UserIdDisabledSettingRequirementNote": "Zhromažďovanie ID používateľa počas sledovania musí byť vypnuté.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Zhromažďovanie ID používateľa počas sledovania musí byť vypnuté pre návštevníkov, ktorí neudelili súhlas.",
         "UserIdDisabledSettingTitle": "Sledovanie ID používateľa je vypnuté",
         "UserIdDisabledSettingWhatItDoes": "Sledovanie ID používateľa je vypnuté. Implementácie sledovania nesmú odosielať ID používateľov pomocou setUserId ani zodpovedajúcich metód.<br><br>Tým sa zabraňuje priamej identifikácii návštevníkov a ich prepájaniu medzi návštevami alebo zariadeniami.",
         "UserIdDisabledSettingWhatItDoesConsentAware": "Sledovanie ID používateľa je vypnuté pre návštevníkov, ktorí neudelili súhlas. Implementácie sledovania nesmú pri týchto návštevníkoch odosielať ID používateľov pomocou setUserId ani zodpovedajúcich metód.<br><br>Tým sa zabraňuje priamej identifikácii týchto návštevníkov a ich prepájaniu medzi návštevami alebo zariadeniami. Ak návštevník udelil súhlas, jeho ID používateľa sa zhromažďuje v odoslanej podobe.",
