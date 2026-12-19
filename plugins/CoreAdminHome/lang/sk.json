@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Môžete určiť domény alebo subdomény, napríklad http://example.com alebo http://stats.example.com. Ak chcete povoliť požiadavky medzi všetkými doménami, jednoducho pridajte *",
         "CustomLogoFeedbackInfo": "Ak prispôsobíte logo Matomo, možno budete chcieť skryť aj odkaz %1$s v hornom menu. Na stránke %2$sSpráva modulov%3$s preto môžete vypnúť plugin Feedback.",
         "CustomLogoHelpText": "Môžete prispôsobiť logo Matomou, ktoré bude zobrazené v užívateľskom rozhraní a emailových reportoch.",
+        "CustomLogoUploadHelp": "Nahrajte súbor JPG, PNG alebo GIF s minimálnou výškou %1$s pixelov. Vaše logo sa zobrazuje na svetlom aj tmavom pozadí (podľa motívu používateľa), preto sa vyhnite veľmi svetlým alebo veľmi tmavým farbám. Odporúča sa priehľadné pozadie.",
         "DeclineInvite": "Odmietnuť pozvánku",
         "DeleteAllFailures": "Odstrániť všetky záznamy zlyhaní",
         "DevelopmentProcess": "Hoci náš vývojový proces zahŕňa tisíce automatizovaných testov, testeri beta verzií zohrávajú kľúčovú úlohu pri dosahovaní cieľa Matomo \"bez chýb\".",
