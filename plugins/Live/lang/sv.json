@@ -9,7 +9,7 @@
         "ConvertedNGoals": "Konverterade %s mål",
         "DisableVisitorProfile": "Inaktivera besökarprofiler",
         "DisableVisitorProfileDescription": "Alla besöksloggrelaterade funktioner kommer att fortsätta fungera.",
-        "DisableVisitsLogAndProfile": "Stäng av besökslogg och besökarprofil",
+        "DisableVisitsLogAndProfile": "Stäng av besökslogg och besökarprofiler",
         "DisableVisitsLogAndProfileDescription2": "Tar även bort funktioner som är beroende av dessa, som e-handelsloggen, den segmenterade besöksloggen eller realtidskartan. Realtidswidgeten visar bara det sammanlagda antalet besök. Kan krävas för att följa lokala integritetslagar/riktlinjer.",
         "DisableVisitsLogAndProfileImpact": "<strong>Besökare &gt; Besökslogg</strong> och vyerna för besöksprofiler är inte tillgängliga.",
         "DisableVisitsLogAndProfileWhatItDoes": "Funktionerna Besökslogg och Besöksprofil är inaktiverade.<br><br>Detta förhindrar att en enskild besökares surfväg och detaljerade beteende på besöksnivå kan rekonstrueras.",
