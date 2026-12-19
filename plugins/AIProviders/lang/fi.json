@@ -17,6 +17,7 @@
         "BedrockUseFipsEndpoint": "Käytä FIPS-päätepistettä",
         "ClickTestConnectionToShowAvailableModels": "Näytä käytettävissä olevat mallit napsauttamalla Testaa yhteys.",
         "ConfigurationIntro": "Määritä tekoälypalveluntarjoajat ja tekoälyn oletuskäyttäytyminen Matomossa.",
+        "CustomEndpointUrlHelp": "Turvallisuussyistä Matomo hylkää tähän syötetyt päätepisteet, jotka ovat yksityisissä, loopback- tai muissa varatuissa osoitteissa. Jos haluat käyttää omassa verkossasi olevaa mallipalvelinta, kuten Ollamaa localhostissa, määritä sen päätepiste sen sijaan arvona custom-providerEndpointUrl tiedoston config/config.ini.php osiossa [AIProviders].",
         "CustomProviderDescription": "Käytä omaa OpenAI-yhteensopivaa päätepistettäsi.",
         "DataProcessingDetails": "Tietojen käsittelyn tiedot",
         "DefaultBadge": "Oletus",
@@ -29,6 +30,7 @@
         "Disconnecting": "Katkaistaan yhteyttä…",
         "EndpointUrl": "API:n perus-URL",
         "EndpointUrlPlaceholder": "Syötä perus-URL-osoitteesi",
+        "ErrorEndpointEgressBlocked": "Matomo ei muodostanut yhteyttä kohteeseen %1$s. Tarkista, että päätepisteen URL on oikein. Tekoälypalveluntarjoajan asetuksissa määritetyn päätepisteen on oltava julkisesti tavoitettavissa ilman välityspalvelinta, ja se edellyttää PHP:n curl-laajennusta. Jos haluat käyttää omassa verkossasi tai välityspalvelimen takana olevaa mallipalvelinta, määritä sen päätepiste sen sijaan arvona \"%2$s\" tiedoston config/config.ini.php osiossa [AIProviders].",
         "ErrorEndpointManaged": "Palvelun %1$s päätepiste on määritetty Matomo-palvelimen asetuksissa arvona \"%2$s\" osiossa [AIProviders]. Sitä ei voi muuttaa tällä sivulla.",
         "ErrorEndpointUrlManagedWithApiKey": "Palvelun %1$s API-avain on määritetty Matomo-palvelimen asetuksissa, joten myös sen päätepisteen URL on määritettävä siellä arvona \"%2$s\" osiossa [AIProviders]. Sitä ei voi muuttaa tällä sivulla.",
         "ErrorInvalidAwsRegion": "Palvelun %s AWS-alue on virheellinen.",
@@ -38,6 +40,7 @@
         "ErrorUnknownCapabilityLevel": "Tuntematon tekoälymallin kyvykkyystaso \"%s\".",
         "ErrorUnknownProvider": "Tuntematon tekoälypalveluntarjoaja \"%s\".",
         "GoogleDefaultModelDescription": "Oletusmalli: gemini-3.1-flash-lite",
+        "InstantCapability": "Nopea",
         "InstantCapabilityDescription": "Nopea ja kustannustehokas yksinkertaisiin tehtäviin.",
         "ManagedConfigurationHelp": "Tämän instanssin tekoälypalveluntarjoajien asetuksia hallitaan keskitetysti, eikä niitä voi muuttaa täällä.",
         "MenuTitle": "Tekoälypalveluntarjoajat",
@@ -56,8 +59,10 @@
         "TestConnection": "Testaa yhteys",
         "TestConnectionSuccess": "Yhteys palveluun %1$s toimii.",
         "TestingConnection": "Testataan…",
+        "ThinkingCapability": "Päättelevä",
         "ThinkingCapabilityDescription": "Parempi päättely monimutkaisiin tehtäviin.",
         "UnexpectedError": "Odottamaton virhe. Tarkista Matomo-palvelimen lokit.",
-        "UnsavedChanges": "Sinulla on tallentamattomia muutoksia"
+        "UnsavedChanges": "Sinulla on tallentamattomia muutoksia",
+        "UsedBy": "Käytössä"
     }
 }
