@@ -39,7 +39,7 @@ use Throwable;
 class Tracker
 {
     /**
-     * @var Db|null
+     * @var TrackerDb|null
      */
     private static $db = null;
 
@@ -363,7 +363,7 @@ class Tracker
         if (
             Common::getRequestVar('forceLargeWindowLookBackForVisitor', false, null, $args) == 1
             // also look for this in bulk requests (see fake_logs_replay.log)
-            || str_contains(json_encode($args, true), '"forceLargeWindowLookBackForVisitor":"1"')
+            || str_contains(json_encode($args), '"forceLargeWindowLookBackForVisitor":"1"')
         ) {
             TrackerConfig::setConfigValue('window_look_back_for_visitor', 2678400);
         }

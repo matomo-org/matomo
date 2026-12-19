@@ -28,7 +28,7 @@ class Handler
     private $response;
 
     /**
-     * @var ScheduledTasksRunner
+     * @var ScheduledTasksRunner|null
      */
     private $tasksRunner;
 

@@ -20,11 +20,11 @@ class Factory
      * Returns the Visit object.
      * This method can be overwritten to use a different Visit object
      *
-     * @throws Exception
-     * @return \Piwik\Tracker\Visit
+     * @return \Piwik\Tracker\VisitInterface
      */
     public static function make()
     {
+        /** @var mixed $visit A Tracker.makeNewVisitObject subscriber can set it by reference. */
         $visit = null;
 
         /**

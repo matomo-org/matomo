@@ -40,7 +40,7 @@ class Cache
 
     /**
      * Public for tests only
-     * @var \Matomo\Cache\Lazy
+     * @var \Matomo\Cache\Lazy|null
      */
     public static $cache;
 
@@ -71,10 +71,6 @@ class Cache
      */
     public static function getCacheWebsiteAttributes($idSite)
     {
-        if ('all' === $idSite) {
-            return [];
-        }
-
         $idSite = (int)$idSite;
         if ($idSite <= 0) {
             return [];
@@ -91,9 +87,12 @@ class Cache
         return self::updateCacheWebsiteAttributes($idSite);
     }
 
-    private static function getCacheKeyWebsiteAttributes($idSite)
+    /**
+     * @param int|string $idSite
+     */
+    private static function getCacheKeyWebsiteAttributes($idSite): string
     {
-        return $idSite;
+        return (string) $idSite;
     }
 
     /**
@@ -110,12 +109,13 @@ class Cache
 
         Tracker::initCorePiwikInTrackerMode();
 
-        $content = [];
         /*
          * Updating cached websites attributes might be triggered by various events, including actions performed by non super users.
          * Therefore we execute below code as super user, to ensure the cache is built without restrictions.
          */
-        Access::doAsSuperUser(function () use (&$content, $idSite) {
+        $content = Access::doAsSuperUser(function () use ($idSite) {
+            $content = [];
+
             /**
              * Triggered to get the attributes of a site entity that might be used by the
              * Tracker.
@@ -138,6 +138,8 @@ class Cache
 
             $logger = StaticContainer::get(LoggerInterface::class);
             $logger->debug("Website $idSite tracker cache was re-created.");
+
+            return $content;
         });
 
         // if nothing is returned from the plugins, we don't save the content
@@ -270,7 +272,7 @@ class Cache
             return;
         }
 
-        self::getCache()->delete((int)$idSite);
+        self::getCache()->delete(self::getCacheKeyWebsiteAttributes((int) $idSite));
     }
 
     /**
