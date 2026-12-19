@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "V tomto reporte sa nepodarilo nájsť stĺpec \"%1$s\". Skúste niektorý z týchto: %2$s.",
+        "PluginDescription": "Generujte pekné statické obrázky grafov vo formáte PNG pre ľubovoľný dátový report."
+    }
+}
