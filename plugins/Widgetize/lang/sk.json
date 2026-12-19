@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Otvoriť v novom okne"
+        "DirectLink": "› Priamy odkaz",
+        "DisplayDashboardInIframe": "Celú nástenku Matomo môžete zobraziť aj vo svojej aplikácii alebo na webe v rámci IFRAME (%1$spozrite si príklad%2$s). Parameter date možno nastaviť na konkrétny kalendárny dátum, \"today\" alebo \"yesterday\". Parameter period možno nastaviť na \"day\", \"week\", \"month\" alebo \"year\". Parameter language možno nastaviť na kód jazyka prekladu, napríklad language=fr. Pre idSite=1 a date=yesterday môžete napríklad napísať:",
+        "DisplayDashboardInIframeAllSites": "Nástenku všetkých webov môžete vložiť aj do rámca IFRAME (%1$spozrite si príklad%2$s)",
+        "EmbedIframe": "› Vložiť iframe",
+        "ErrorTokenAuthFailed": "URL adresu tejto miniaplikácie sa nepodarilo overiť pomocou poskytnutého parametra <code>token_auth</code>. URL adresy miniaplikácií fungujú iba s tokenmi vytvorenými s vypnutou možnosťou „Povoliť iba bezpečné požiadavky“. Vytvorte token použiteľný v URL adrese na %1$sstránke bezpečnosti%2$s alebo udeľte %3$sanonymnému používateľovi prístup na zobrazenie%4$s, aby ste túto miniaplikáciu mohli vložiť bez tokenu.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "URL adresu tejto miniaplikácie sa nepodarilo overiť, pretože používanie parametra <code>token_auth</code> v URL adrese je v tejto inštancii Matomo zakázané politikou servera. Udeľte %1$sanonymnému používateľovi prístup na zobrazenie%2$s alebo načítavajte miniaplikáciu cez serverový proxy server, ktorý odosiela token metódou POST.",
+        "Intro": "S Matomo môžete jedným kliknutím %1$sexportovať reporty webovej analytiky%2$s na svoj blog, web alebo intranetovú nástenku…",
+        "OpenInNewWindow": "Otvoriť v novom okne",
+        "PluginDescription": "Zobrazte ľubovoľný report Matomo na svojom webe alebo v aplikácii pomocou jednoduchého kódu HTML na vloženie.",
+        "Reports": "Reporty na vloženie",
+        "SelectAReport": "Vyberte report a skopírujte do svojej stránky kód na vloženie uvedený pod miniaplikáciou:",
+        "TooHighAccessLevel": "Tento používateľ má prístup supersprávcu. Vkladanie miniaplikácií s overením pomocou tokenu supersprávcu nie je povolené. %1$sĎalšie informácie nájdete v častých otázkach.%2$s",
+        "TopLinkTooltip": "Exportujte reporty Matomo ako miniaplikácie a vložte nástenku do svojej aplikácie ako iframe.",
+        "UrlTokensDisabledByPolicy": "Používanie parametra <code>token_auth</code> v URL adrese je v tejto inštancii Matomo zakázané politikou servera (je zapnuté nastavenie <code>only_allow_secure_auth_tokens</code>). URL adresy miniaplikácií nemožno overiť pomocou parametra tokenu. Ak chcete tieto miniaplikácie publikovať na stránke chránenej heslom, udeľte %1$sanonymnému používateľovi prístup na zobrazenie%2$s alebo načítavajte miniaplikácie cez serverový proxy server, ktorý odosiela token metódou POST.",
+        "ViewAccessRequired": "Tento používateľ má aspoň určité oprávnenia na zápis. Použiť možno iba tokeny používateľov, ktorí majú výhradne prístup na zobrazenie. Ďalšie informácie nájdete na %1$s.",
+        "ViewableAnonymously": "Ak chcete, aby vaše miniaplikácie mohol zobrazovať každý, najprv musíte anonymnému používateľovi nastaviť oprávnenie na zobrazenie v %1$ssekcii Správa používateľov%2$s. <br>Ak miniaplikácie publikujete na stránke chránenej heslom alebo na súkromnej stránke, nemusíte používateľovi 'anonymous' nevyhnutne povoliť zobrazovanie reportov. V takom prípade môžete do URL adresy miniaplikácie pridať tajný parameter <code>token_auth</code>. Svoje autentifikačné tokeny môžete spravovať na %3$sstránke bezpečnosti%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Ako parameter URL možno použiť iba tokeny vytvorené s vypnutou možnosťou „Povoliť iba bezpečné požiadavky“. Tokeny označené ako výhradne zabezpečené sa musia odosielať metódou POST a neoveria URL adresu miniaplikácie."
     }
 }
