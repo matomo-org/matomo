@@ -1,10 +1,10 @@
 {
     "SegmentEditor": {
         "AddANDorORCondition": "Lägg till %s villkor",
-        "AddNewSegment": "Lägg till nytt segment",
+        "AddNewSegment": "Skapa nytt segment",
         "AddThisToMatomo": "Lägg till detta segment i Matomo",
         "AddingSegmentForAllWebsitesDisabled": "Lägga till segment för alla webbplatser har inaktiverats.",
-        "AreYouSureDeleteSegment": "Vill du verkligen radera detta segment?",
+        "AreYouSureDeleteSegment": "Är du säker på att du vill radera segmentet \"%s\"?",
         "AutoArchivePreProcessed": "Segmenterade rapporter processas i förväg (för att det ska gå fortare krävs archive.php data)",
         "AutoArchiveRealTime": "Segmenterade rapporter processas i realtid",
         "ChangingSegmentDefinitionConfirmationNotProcessedOnRequest": "Du håller på att ändra segmentdefinitionen. Dina analysrapporter för det här nya segmentet är inte tillgängliga förrän rapporterna omprocessas. Det kan ta några timmar för rapporteringsdata att bli klart att visas för det här segmentet. Vill du fortsätta ändå?",
