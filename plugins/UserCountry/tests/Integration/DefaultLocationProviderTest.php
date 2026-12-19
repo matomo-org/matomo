@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\UserCountry\tests\Integration;
 
+use Piwik\Config;
 use Piwik\Plugin\Manager;
 use Piwik\Plugins\UserCountry\LocationProvider\DefaultProvider;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -25,8 +26,25 @@ class DefaultLocationProviderTest extends IntegrationTestCase
         Manager::getInstance()->activatePlugin('Provider');
     }
 
+    public function testGetCountryFromLanguageWithoutReverseDnsLookupByDefault()
+    {
+        $locationProvider = $this->getMockBuilder(DefaultProvider::class)->onlyMethods(['getHost'])->getMock();
+        $locationProvider->expects($this->never())->method('getHost');
+
+        $result = $locationProvider->getLocation(
+            [
+                'ip' => '123.123.123.123',
+                'lang' => 'fr',
+            ]
+        );
+
+        self::assertEquals('fr', $result[DefaultProvider::COUNTRY_CODE_KEY]);
+    }
+
     public function testGetCountryFromProvider()
     {
+        Config::getInstance()->Provider = ['skip_reverse_dns_lookup' => 0];
+
         $locationProvider = $this->getMockBuilder(DefaultProvider::class)->onlyMethods(['getHost'])->getMock();
         $locationProvider->expects($this->once())->method('getHost')->willReturn('p573a336f.dip0.t-ipconnect.de');
 
@@ -42,6 +60,8 @@ class DefaultLocationProviderTest extends IntegrationTestCase
 
     public function testGetCountryFromLanguageIfProviderNotAvailable()
     {
+        Config::getInstance()->Provider = ['skip_reverse_dns_lookup' => 0];
+
         $locationProvider = $this->getMockBuilder(DefaultProvider::class)->onlyMethods(['getHost'])->getMock();
         $locationProvider->expects($this->once())->method('getHost')->willReturn('123.123.123.123');
 
