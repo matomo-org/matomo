@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP adresa bola zablokovaná pre príliš veľký počet akcií.",
+        "BlockCloudNoteInternetDisabled": "Keďže je v konfigurácii Matomo vypnutý prístup na internet, táto funkcia nebude fungovať.",
+        "PluginDescription": "Tento plugin ponúka rôzne možnosti, ako zabrániť šíriteľom spamu a botom v skresľovaní údajov, aby ste sa na svoje údaje mohli opäť spoľahnúť.",
+        "SettingBlockCloudIpRangesHelp": "Blokovať požiadavky na sledovanie pomocou udržiavaného zoznamu známych rozsahov IP adries poskytovateľov cloudu. Tým sa rozšíri pokrytie návštevnosti poskytovateľov cloudu, ktorá nemusí byť rozpoznaná pomocou nakonfigurovaného zoznamu názvov organizácií GeoIP. Zoznam rozsahov IP adries poskytovateľov cloudu sa automaticky aktualizuje každých 24 hodín.",
+        "SettingBlockCloudIpRangesTitle": "Blokovať požiadavky z rozsahov IP adries poskytovateľov cloudu",
+        "SettingBlockHeadlessDescription": "Ide o prehliadače bez používateľského rozhrania, ktoré sa používajú najmä na automatizáciu. Ak máte iba bežné weby alebo aplikácie, zapnutie tejto možnosti by malo byť bezpečné. Môže zablokovať ďalšie boty a spamové požiadavky, ktoré by sa inak nezistili.",
+        "SettingBlockHeadlessTitle": "Blokovať prehliadače bez používateľského rozhrania",
+        "SettingBlockSdksAndLibrariesHelp": "Túto možnosť zapnite iba vtedy, ak sa sledovanie vykonáva pomocou sledovacieho kódu JavaScript alebo Matomo Tag Manager. Blokuje požiadavky na sledovanie odosielané klientmi HTTP a sledovacími knižnicami, ktoré nepoužívajú JavaScript, vrátane nástrojov ako cURL, Guzzle a Postman.%3$s%1$sPoznámka:%2$s Túto možnosť nezapínajte, ak odosielate údaje sledovania pomocou Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK alebo iných sledovacích knižníc, ktoré nepoužívajú JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Blokovať návštevnosť zo súprav SDK a serverových knižníc",
+        "SettingCloudBlockingModeHelp": "Vyberte, ako má Matomo spracovať požiadavky na sledovanie od poskytovateľov cloudového hostingu. Blokovanie môžete vypnúť, použiť predvolený zoznam poskytovateľov od Matomo alebo spravovať vlastný zoznam. Zoznam Matomo sa môže časom aktualizovať pri pridávaní alebo zmene poskytovateľov.",
+        "SettingCloudBlockingModeOptionCustomList": "Použiť vlastný zoznam organizácií",
+        "SettingCloudBlockingModeOptionDefaultList": "Použiť predvolený zoznam poskytovateľov od Matomo (odporúčané)",
+        "SettingCloudBlockingModeOptionOff": "Neblokovať poskytovateľov cloudového hostingu",
+        "SettingCloudBlockingModeTitle": "Blokovať požiadavky na sledovanie od poskytovateľov cloudového hostingu",
+        "SettingCustomOrganisationBlockListHelp": "Blokovať požiadavky na sledovanie, ak IP adresa návštevníka patrí zadanej organizácii, napríklad poskytovateľovi hostingu alebo cloudu. Každú organizáciu zadajte na samostatný riadok. Používajte konkrétne názvy, aby ste zabránili nechceným zhodám. Zhoda nastane pri každej organizácii, ktorej názov obsahuje zadanú hodnotu. Matomo používa tento zoznam namiesto svojho predvoleného zoznamu poskytovateľov.",
+        "SettingDefaultOrganisationBlockListHelp": "Toto je aktuálny predvolený zoznam organizácií udržiavaný Matomo. Zoznam sa môže časom aktualizovať pri pridávaní alebo zmene poskytovateľov.",
+        "SettingDefaultOrganisationBlockListTitle": "Predvolený zoznam blokovaných organizácií",
+        "SettingExcludedCountriesDescription": "Nesledovať návštevníkov z týchto krajín. Návštevníci mimo vašej cieľovej oblasti budú pravdepodobne boty alebo šíritelia spamu. Túto možnosť môžete použiť aj na to, aby sa na vás nevzťahovali zákony o ochrane súkromia v iných jurisdikciách.",
+        "SettingExcludedCountriesTitle": "Vylúčiť krajiny",
+        "SettingIncludedCountriesDescription": "Tým sa vylúčia všetky ostatné krajiny. Ďalšie informácie nájdete pri nastavení „Vylúčiť krajiny“.",
+        "SettingIncludedCountriesTitle": "Sledovať iba návštevníkov z týchto krajín",
+        "SettingIpAllowListHelp": "Zadajte IP adresy alebo rozsahy CIDR, z ktorých sa smú odosielať požiadavky na sledovanie. Každú hodnotu zadajte na samostatný riadok.",
+        "SettingIpAllowListTitle": "Zoznam povolených IP adries",
+        "SettingIpBlockListHelp": "Zadajte IP adresy alebo rozsahy CIDR, z ktorých sa majú blokovať požiadavky na sledovanie. Každú hodnotu zadajte na samostatný riadok. Matomo môže automaticky blokovať aj ďalšie IP adresy, ktoré sa v tomto zozname nezobrazujú, napríklad rozsahy IP adries poskytovateľov cloudu načítavané denne pri zapnutej možnosti „Blokovať požiadavky z rozsahov IP adries poskytovateľov cloudu“ alebo IP adresy dočasne zablokované pre prekročenie maximálneho počtu akcií.",
+        "SettingIpBlockListTitle": "Zoznam blokovaných IP adries",
+        "SettingMaxActionsCipDescription": "IP adresa nastavená pomocou parametra sledovania cip sa zablokuje iba vtedy, ak má token_auth danej požiadavky prístup supersprávcu.",
+        "SettingMaxActionsDescription": "Predvolená hodnota \"0\" zaznamenáva všetky akcie. Väčšina webov ich zvyčajne nemá viac než 100 až 300. Ďalšiu aktivitu možno považovať za spam pri sledovaní, bota alebo útok. Matomo prestane zaznamenávať ďalšie akcie a zablokuje príslušné IP adresy až na 24 hodín, aby znížilo zaťaženie servera a zachovalo presnosť údajov.",
+        "SettingMaxActionsTitle": "Maximálny počet zaznamenaných akcií na návštevu",
+        "SettingNotificationEmailDescription": "Na túto e-mailovú adresu sa odošle upozornenie pri každom zablokovaní IP adresy z dôvodu príliš veľkého počtu akcií. V budúcnosti môžu pribudnúť ďalšie dôvody upozornení.",
+        "SettingNotificationEmailTitle": "E-mail na upozornenia",
+        "SettingOrganisationBlockListPlaceholder": "Poskytovateľ cloudového hostingu A%1$sPoskytovateľ cloudového hostingu B",
+        "SettingOrganisationBlockListTitle": "Zoznam blokovaných organizácií",
+        "SettingsIntroduction": "Spamová návštevnosť a návštevnosť botov môžu zvyšovať počet požiadaviek na sledovanie a vnášať do reportov nežiaduce údaje. Nakonfigurujte tieto nastavenia, aby ste túto návštevnosť obmedzili skôr, než ovplyvní vašu analytiku."
+    }
+}
