@@ -1,8 +1,22 @@
 {
     "Overlay": {
         "Clicks": "%s kliknutia",
+        "ClicksFromXLinks": "Počet kliknutí na niektorý z %2$s odkazov: %1$s",
+        "Domain": "Doména",
+        "ErrorNoSiteUrls": "UPOZORNENIE: Tento web nemá v Matomo definované žiadne URL adresy. To môže spôsobiť nefunkčnosť alebo nezvyčajné správanie prekrytia a ďalších funkcií. Problém vyriešite pridaním URL adresy do nastavení tohto webu v sekcii Administrácia v Matomo.",
+        "ErrorNotLoading": "Reláciu prekrytia stránky sa zatiaľ nepodarilo spustiť.",
+        "ErrorNotLoadingDetails": "Stránka načítaná vpravo možno neobsahuje sledovací kód Matomo. V takom prípade skúste spustiť prekrytie pre inú stránku z reportu stránok.",
+        "ErrorNotLoadingDetailsSSL": "Keďže používate Matomo cez https, najpravdepodobnejšou príčinou je, že váš web nepodporuje SSL. Skúste použiť Matomo cez http.",
+        "ErrorNotLoadingLink": "Kliknutím sem zobrazíte ďalšie tipy na riešenie problémov",
+        "Link": "Odkaz",
         "Location": "Miesto",
+        "NoData": "Pre túto stránku nie sú vo vybranom období žiadne údaje.",
+        "OneClick": "1 kliknutie",
         "OpenFullScreen": "Prejsť na celú obrazovku (bez bočnej lišty)",
-        "Overlay": "Prekrytie stránky"
+        "Overlay": "Prekrytie stránky",
+        "PluginDescription": "Zobrazujte analytické údaje ako prekrytie priamo na svojom webe. Pozrite si, koľkokrát používatelia klikli na jednotlivé odkazy. Poznámka: Vyžaduje zapnutý plugin Transitions.",
+        "RedirectUrlError": "Pokúšate sa otvoriť prekrytie stránky pre URL adresu \"%1$s\". %2$s Odkazu nezodpovedá žiadna doména z nastavení Matomo.",
+        "RedirectUrlErrorAdmin": "Doménu môžete pridať ako ďalšiu URL adresu %1$sv nastaveniach%2$s.",
+        "RedirectUrlErrorUser": "Požiadajte správcu, aby doménu pridal ako ďalšiu URL adresu."
     }
 }
