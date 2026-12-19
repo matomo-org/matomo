@@ -45,7 +45,13 @@
           >
             <template v-if="rawDataRetentionBeingEnabled">
               <h2>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmTitle') }}</h2>
-              <p>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmBody') }}</p>
+              <p v-if="isAllWebsites && rawDataRetentionDays">
+                {{ translate(
+                  'PrivacyManager_ComplianceEnforceRetentionAndDeletionConfirmBody',
+                  `${rawDataRetentionDays}`,
+                ) }}
+              </p>
+              <p v-else>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmBody') }}</p>
             </template>
           </PasswordConfirmation>
         </template>
@@ -77,6 +83,12 @@ export default defineComponent({
     title: {
       type: String,
       required: true,
+    },
+    // what enforcing the raw data retention for all websites deletes raw data after, null when
+    // that leaves the deletion settings alone
+    rawDataRetentionDays: {
+      type: Number,
+      default: null,
     },
     description: {
       type: String,
@@ -118,9 +130,11 @@ export default defineComponent({
       { immediate: true },
     );
 
-    // enforcing the policy caps how long raw data may be kept. Whether that cap purges
-    // anything is gated separately on delete_logs_enable, so ask for the acknowledgement
-    // when this save turns enforcement on, and not when it is already on
+    // the deletion of old raw data is instance wide, so only an all websites save turns it on
+    const isAllWebsites = computed(() => props.idSite === 'all');
+    // enforcing the policy caps how long raw data may be kept, and for all websites also turns
+    // on the deletion of old raw data, so ask for the acknowledgement when this save turns
+    // enforcement on, and not when it is already on
     const rawDataRetentionBeingEnabled = computed(
       () => shouldEnforceComplianceMode.value && !store.state.complianceModeEnforced,
     );
@@ -142,6 +156,7 @@ export default defineComponent({
       saveComplianceStatus: store.saveComplianceStatus,
       shouldEnforceComplianceMode,
       rawDataRetentionBeingEnabled,
+      isAllWebsites,
       showPasswordConfirmation: ref(false),
     };
   },

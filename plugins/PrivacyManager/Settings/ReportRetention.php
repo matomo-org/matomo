@@ -3,6 +3,9 @@
 namespace Piwik\Plugins\PrivacyManager\Settings;
 
 use Piwik\Piwik;
+use Piwik\Plugins\PrivacyManager\Controller;
+use Piwik\Plugins\PrivacyManager\PrivacyManager;
+use Piwik\Policy\PolicyEnforcementBypass;
 use Piwik\Settings\Interfaces\ConfigSettingInterface;
 use Piwik\Settings\Interfaces\PolicyComparisonInterface;
 use Piwik\Settings\Interfaces\SettingValueInterface;
@@ -69,6 +72,15 @@ class ReportRetention implements
 
     public static function getWhatItDoes(?int $idSite = null): string
     {
+        if (!self::isRawDataDeletionEnabled()) {
+            // while the deletion settings may only be changed in the config, the UI cannot turn it on
+            $key = Controller::isDataPurgeSettingsEnabled()
+                ? 'PrivacyManager_RetentionPeriodPolicySettingWhatItDoesDeletionOff'
+                : 'PrivacyManager_RetentionPeriodPolicySettingWhatItDoesDeletionOffInConfig';
+
+            return Piwik::translate($key, [self::getPolicyRequirements()[CnilPolicy::class]]);
+        }
+
         return Piwik::translate('PrivacyManager_RetentionPeriodPolicySettingWhatItDoes2', [
             self::getInstance($idSite)->getValue(),
             self::getPolicyRequirements()[CnilPolicy::class],
@@ -77,11 +89,19 @@ class ReportRetention implements
 
     public static function getImpact(?int $idSite = null): string
     {
+        if (!self::isRawDataDeletionEnabled()) {
+            return Piwik::translate('PrivacyManager_RetentionPeriodPolicySettingImpactDeletionOff');
+        }
+
         return Piwik::translate('PrivacyManager_RetentionPeriodPolicySettingImpact', [self::getInstance($idSite)->getValue()]);
     }
 
     public static function getComplianceRequirementNote(?int $idSite = null): string
     {
+        if (!self::isRawDataDeletionEnabled()) {
+            return Piwik::translate('PrivacyManager_RetentionPeriodPolicySettingRequirementNoteDeletionOff');
+        }
+
         $currentValue = self::getInstance($idSite)->getValue();
         return Piwik::translate('PrivacyManager_RetentionPeriodPolicySettingRequirementNote', $currentValue);
     }
@@ -130,9 +150,33 @@ class ReportRetention implements
             return true;
         }
 
+        // a retention period only limits how long raw data is kept once old raw data is actually
+        // deleted, so it is not met while that deletion is turned off
+        if (!self::isRawDataDeletionEnabled()) {
+            return false;
+        }
+
         $currentValue = self::getInstance($idSite)->getValue();
 
         return $currentValue <= $policyValues[$policy];
+    }
+
+    /**
+     * The retention period old raw data is deleted after once the given policy enforces it: the
+     * policy only caps the period, so a shorter one configured in Matomo is kept.
+     */
+    public static function getValueOnceEnforced(string $policy): int
+    {
+        $ownValue = PolicyEnforcementBypass::run(static function (): int {
+            return (int) self::getInstance()->getValue();
+        });
+
+        return (int) self::compareStrictness($ownValue, self::getPolicyRequirements()[$policy]);
+    }
+
+    private static function isRawDataDeletionEnabled(): bool
+    {
+        return !empty(PrivacyManager::getPurgeDataSettings()['delete_logs_enable']);
     }
 
     protected static function compareStrictness($value1, $value2)

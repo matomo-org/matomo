@@ -42,7 +42,11 @@ function setting(id: string, enforced: boolean) {
   };
 }
 
-async function mountOverview(...settings: ReturnType<typeof setting>[]) {
+async function mountOverviewFor(
+  idSite: string,
+  rawDataRetentionDays: number|null,
+  ...settings: ReturnType<typeof setting>[]
+) {
   (AjaxHelper.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
     policy: 'cnil_v1',
     title: 'CNIL',
@@ -54,7 +58,12 @@ async function mountOverview(...settings: ReturnType<typeof setting>[]) {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wrapper = mount(GranularComplianceOverview as any, {
-    props: { idSite: '1', complianceType: 'cnil_v1', title: 'CNIL' },
+    props: {
+      idSite,
+      complianceType: 'cnil_v1',
+      title: 'CNIL',
+      rawDataRetentionDays,
+    },
     global: {
       // the table renders one row per setting and is covered by its own spec
       stubs: { GranularComplianceTable: true },
@@ -68,6 +77,14 @@ async function mountOverview(...settings: ReturnType<typeof setting>[]) {
   await flushPromises();
 
   return wrapper;
+}
+
+function mountOverview(...settings: ReturnType<typeof setting>[]) {
+  return mountOverviewFor('1', 180, ...settings);
+}
+
+function confirmationText(wrapper: Awaited<ReturnType<typeof mountOverviewFor>>) {
+  return wrapper.findComponent({ name: 'PasswordConfirmationStub' }).find('p').text();
 }
 
 function requiresTypedDeletion(wrapper: Awaited<ReturnType<typeof mountOverview>>) {
@@ -97,6 +114,37 @@ describe('PrivacyManager/GranularComplianceOverview', () => {
     await wrapper.vm.$nextTick();
 
     expect(requiresTypedDeletion(wrapper)).toBe(true);
+  });
+
+  // the deletion of old raw data is instance wide, so only an all websites save turns it on
+  it('names the days raw data is deleted after when retention is switched on for all websites', async () => {
+    const wrapper = await mountOverviewFor('all', 180, setting(RAW_DATA_RETENTION, false));
+
+    wrapper.vm.toggleSetting(RAW_DATA_RETENTION);
+    await wrapper.vm.$nextTick();
+
+    expect(requiresTypedDeletion(wrapper)).toBe(true);
+    expect(confirmationText(wrapper))
+      .toBe('PrivacyManager_ComplianceEnforceRetentionAndDeletionConfirmBody|180');
+  });
+
+  it('does not say the deletion is turned on when retention is switched on for one website', async () => {
+    const wrapper = await mountOverview(setting(RAW_DATA_RETENTION, false));
+
+    wrapper.vm.toggleSetting(RAW_DATA_RETENTION);
+    await wrapper.vm.$nextTick();
+
+    expect(confirmationText(wrapper)).toBe('PrivacyManager_ComplianceEnforceRetentionConfirmBody');
+  });
+
+  // e.g. while the deletion settings may only be changed in the config file
+  it('does not say the deletion is turned on when the save leaves it alone', async () => {
+    const wrapper = await mountOverviewFor('all', null, setting(RAW_DATA_RETENTION, false));
+
+    wrapper.vm.toggleSetting(RAW_DATA_RETENTION);
+    await wrapper.vm.$nextTick();
+
+    expect(confirmationText(wrapper)).toBe('PrivacyManager_ComplianceEnforceRetentionConfirmBody');
   });
 
   it('asks for a password alone when another setting is switched on', async () => {
