@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Intranetový web",
+        "IntranetDescription": "Intranetová meraná položka je podobná webu, ale je hosťovaná vo vnútornej sieti.",
+        "IntranetLongDescription": "Sledujte interné weby prístupné iba v sieti vašej organizácie. Matomo používa súbory cookie prvej strany na presnejšiu identifikáciu jedinečných návštevníkov v intranetovom prostredí.",
+        "Intranets": "Intranetové weby"
+    }
+}
