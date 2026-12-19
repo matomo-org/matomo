@@ -2,6 +2,8 @@
     "UserLanguage": {
         "BrowserLanguage": "Jazyk prehliadača",
         "LanguageCode": "Kód jazyka",
-        "PluginDescription": "Informuje o jazyku použitom v prehliadači návštevníka."
+        "PluginDescription": "Zobrazuje hlavný jazyk webového prehliadača používaného návštevníkmi.",
+        "getLanguageCodeDocumentation": "Zobrazuje presný kód jazyka nastaveného v prehliadačoch návštevníkov (napríklad „nemčina – Rakúsko (de-at)“).",
+        "getLanguageDocumentation": "Zobrazuje jazyk používaný v prehliadačoch návštevníkov (napríklad „francúzština“)."
     }
 }
