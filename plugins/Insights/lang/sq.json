@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Prirjet shfaqin vetëm segmentin e përzgjedhur. Segmentet e krahasuar shpërfillen.",
         "ControlComparedToDescription": "Rritja e krahasuar me",
         "ControlFilterByDescription": "Shfaqi krejt, vetëm protagonistët, vetëm të rinjtë ose vetëm të zhdukurit",
         "DatePeriodCombinationNotSupported": "S’është e mundur të prodhohen prirje për këtë ndërthurje date dhe periudhe.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "S’ka rresht me përputhje për kriterin",
         "OverviewWidgetTitle": "Përmbledhje Prirjesh",
         "PluginDescription": "Furnizon Prirje të trafikut tuaj. Prirjet mund të kihen në formë widget-esh pulti, si edhe në formën e një ikone të re në raporte, që t’ju lejojë të shihni tendencat më të rëndësishme në të dhënat tuaja.",
+        "SelectedComparisonIgnored": "Prirjet s’mund të përdorin krahasimin e përzgjedhur te përzgjedhësi i datave, ndaj në vend të tij krahasojnë me %s.",
         "TitleConsideredInsightsChanges": "Rreshtat u shtuan ose pakësuan me të paktën %1$s vizita (%2$s%% nga %3$s vizita gjithsej).",
         "TitleConsideredInsightsGrowth": "Rreshtat vijues kanë një rritje prej të paktën %1$s%% krahasuar me %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Të konsideruar protagonistë vetëm nëse u rritën me më tepër se %1$s%% vizita ose u tkurrën me më pak se %2$s%% vizita, zëra të rinj vetëm nëse u shtuan me më shumë se %3$s%% vizita (%4$s), dhe rreshta të zhdukur, nëse u tkurrën në më pak se %5$s%% vizita (%6$s).",
