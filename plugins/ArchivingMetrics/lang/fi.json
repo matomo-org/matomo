@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Tallentaa arkistoinnin suorituskykyä koskevia mittareita."
+    }
+}
