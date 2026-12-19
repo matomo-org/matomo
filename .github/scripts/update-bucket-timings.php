@@ -1,36 +1,28 @@
 <?php
 
 /**
- * Writes .github/scripts/bucket-timings.json from the JUnit files of a CI run, for list-bucket-tests.php.
+ * Writes .github/scripts/bucket-timings.json from the BucketTimingListener files of a CI run, for list-bucket-tests.php.
  *
- * Download the run's "junit-<suite>-<bucket>" artifacts into one directory (gh run download <run-id>
- * --pattern 'junit-*' --dir <dir>), then run: php .github/scripts/update-bucket-timings.php <dir>
+ * Download the run's "timings-<suite>-<bucket>" artifacts into one directory (gh run download <run-id>
+ * --pattern 'timings-*' --dir <dir>), then run: php .github/scripts/update-bucket-timings.php <dir>
  */
 
 declare(strict_types=1);
 
 if ($argc < 2 || !is_dir($argv[1])) {
-    fwrite(STDERR, "usage: php update-bucket-timings.php <directory with junit-<suite>-<bucket> folders>\n");
+    fwrite(STDERR, "usage: php update-bucket-timings.php <directory with timings-<suite>-<bucket> folders>\n");
     exit(2);
 }
 
 $timings = [];
-foreach (glob(rtrim($argv[1], '/') . '/junit-*-*/junit-bucket.xml') as $file) {
-    if (!preg_match('~junit-(\w+)-\d+/junit-bucket\.xml$~', $file, $match)) {
+foreach (glob(rtrim($argv[1], '/') . '/timings-*-*/bucket-timings.tsv') as $file) {
+    if (!preg_match('~timings-(\w+)-\d+/bucket-timings\.tsv$~', $file, $match)) {
         continue;
     }
     $suite = $match[1];
-    $xml = simplexml_load_file($file);
-    if ($xml === false) {
-        fwrite(STDERR, "skipping unreadable $file\n");
-        continue;
-    }
-    foreach ($xml->xpath('//testcase[@file]') as $testcase) {
-        $path = (string) $testcase['file'];
-        if (!preg_match('~/((?:plugins|tests|core)/.+)$~', $path, $relative)) {
-            continue;
-        }
-        $timings[$suite][$relative[1]] = ($timings[$suite][$relative[1]] ?? 0) + (float) $testcase['time'];
+    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        [$path, $seconds] = explode("\t", $line);
+        $timings[$suite][$path] = ($timings[$suite][$path] ?? 0) + (float) $seconds;
     }
 }
 
