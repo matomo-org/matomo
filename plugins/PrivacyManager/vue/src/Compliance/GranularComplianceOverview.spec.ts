@@ -17,10 +17,17 @@ vi.mock('CoreHome', () => ({
 vi.mock('CorePluginsAdmin', () => ({
   PasswordConfirmation: defineComponent({
     name: 'PasswordConfirmationStub',
-    props: { requireDeleteConfirmation: { type: Boolean, default: false } },
+    props: {
+      modelValue: { type: Boolean, default: false },
+      requireDeleteConfirmation: { type: Boolean, default: false },
+    },
     template: '<div><slot /></div>',
   }),
-  SaveButton: { template: '<div />' },
+  SaveButton: defineComponent({
+    name: 'SaveButtonStub',
+    props: { disabled: { type: Boolean, default: false } },
+    template: '<div />',
+  }),
 }));
 
 import { mount, flushPromises } from '@vue/test-utils';
@@ -136,5 +143,46 @@ describe('PrivacyManager/GranularComplianceOverview', () => {
       expect.objectContaining({ idSite: '1', method: 'PrivacyManager.getCompliancePolicySettings' }),
       expect.anything(),
     );
+  });
+
+  it('tells the page whether toggles are waiting to be saved', async () => {
+    const wrapper = await mountOverview(setting('A.One', false));
+
+    wrapper.vm.toggleSetting('A.One');
+    await wrapper.vm.$nextTick();
+    wrapper.vm.toggleSetting('A.One');
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted('unsavedChanges')).toEqual([[true], [false]]);
+  });
+
+  it('cannot save while the settings load again', async () => {
+    const wrapper = await mountOverview(setting('A.One', false));
+    wrapper.vm.toggleSetting('A.One');
+    await wrapper.vm.$nextTick();
+
+    const saveButtons = () => wrapper.findAllComponents({ name: 'SaveButtonStub' });
+    expect(saveButtons().every((button) => !button.props('disabled'))).toBe(true);
+
+    (AjaxHelper.fetch as ReturnType<typeof vi.fn>).mockReturnValueOnce(new Promise(() => {}));
+    await wrapper.setProps({ reloadCount: 1 });
+
+    expect(saveButtons().length).toBeGreaterThan(0);
+    expect(saveButtons().every((button) => button.props('disabled'))).toBe(true);
+  });
+
+  it('opens the save confirmation when the page asks for it', async () => {
+    const wrapper = await mountOverview(setting('A.One', false));
+    const passwordConfirmation = () => wrapper.findComponent({ name: 'PasswordConfirmationStub' });
+
+    wrapper.vm.openSaveConfirmation();
+    await wrapper.vm.$nextTick();
+    // nothing to save yet
+    expect(passwordConfirmation().props('modelValue')).toBe(false);
+
+    wrapper.vm.toggleSetting('A.One');
+    wrapper.vm.openSaveConfirmation();
+    await wrapper.vm.$nextTick();
+    expect(passwordConfirmation().props('modelValue')).toBe(true);
   });
 });

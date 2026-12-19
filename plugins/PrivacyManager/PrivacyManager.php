@@ -776,6 +776,11 @@ class PrivacyManager extends Plugin
         $translationKeys[] = 'PrivacyManager_ComplianceCNILTitle';
         $translationKeys[] = 'PrivacyManager_ComplianceCNILDescription';
         $translationKeys[] = 'General_MultiSitesSummary';
+        $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesTitle';
+        $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesDescription';
+        $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesDiscard';
+        $translationKeys[] = 'General_Save';
+        $translationKeys[] = 'General_Cancel';
     }
 
     public function setTrackerCacheGeneral(&$cacheContent)
