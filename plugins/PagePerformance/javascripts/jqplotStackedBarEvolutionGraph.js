@@ -186,8 +186,15 @@
                 }
             }
 
+            // totals below 1 (pages loading in less than a second) would be flattened by whole-number ticks
+            var useDecimalTicks = maxCrossDataSets > 0 && maxCrossDataSets < 1;
+
             // add little padding on top
-            maxCrossDataSets += Math.round(maxCrossDataSets * .03);
+            if (useDecimalTicks) {
+                maxCrossDataSets *= 1.03;
+            } else {
+                maxCrossDataSets += Math.round(maxCrossDataSets * .03);
+            }
 
             // round to the nearest multiple of ten
             if (maxCrossDataSets > 15) {
@@ -212,8 +219,17 @@
             var ticks = [];
             var numberOfTicks = 2;
             var tickDistance = Math.ceil(maxCrossDataSets / numberOfTicks);
+            if (useDecimalTicks) {
+                // smallest 1, 2 or 5 x 10^n step that fits, at least 0.01 as tick labels show two decimals
+                var step = maxCrossDataSets / numberOfTicks;
+                var magnitude = Math.pow(10, Math.floor(Math.log10(step)));
+                var normalizedStep = step / magnitude;
+                var niceStep = normalizedStep <= 1 ? 1 : (normalizedStep <= 2 ? 2 : (normalizedStep <= 5 ? 5 : 10));
+                tickDistance = Math.max(0.01, parseFloat((niceStep * magnitude).toFixed(10)));
+            }
             for (var i = 0; i <= numberOfTicks; i++) {
-                ticks.push(i * tickDistance);
+                // avoid float artefacts such as 0.30000000000000004 in decimal ticks
+                ticks.push(useDecimalTicks ? parseFloat((i * tickDistance).toFixed(10)) : i * tickDistance);
             }
             axis.ticks = ticks;
         },
