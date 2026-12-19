@@ -1,5 +1,8 @@
 {
     "MobileAppMeasurable": {
-        "MobileApp": "Mobilná aplikácia"
+        "MobileApp": "Mobilná aplikácia",
+        "MobileAppDescription": "Natívna mobilná aplikácia pre iOS, Android alebo iný mobilný operačný systém.",
+        "MobileAppLongDescription": "Sledujte aktivitu používateľov v natívnych aplikáciách pre iOS a Android. Zhromažďované údaje môžu zahŕňať zobrazenia obrazoviek, udalosti v aplikácii, podrobnosti o zariadení a relácie používateľov. Tento typ meranej položky je určený pre aplikácie používajúce mobilné súpravy SDK Matomo.",
+        "MobileApps": "Mobilné aplikácie"
     }
 }
