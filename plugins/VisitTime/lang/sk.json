@@ -1,12 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Miestny čas: hodina (začiatok návštevy)",
+        "ColumnLocalMinute": "Miestny čas: minúta (začiatok návštevy)",
         "ColumnLocalTime": "Miestny čas",
+        "ColumnServerHour": "Čas servera: hodina",
+        "ColumnSiteHour": "Čas webu: hodina",
+        "ColumnUTCMinute": "Čas UTC: minúta",
+        "ColumnVisitEndSiteHour": "Čas webu: hodina (čas poslednej akcie)",
+        "ColumnVisitEndUTCDate": "Čas UTC: dátum (čas poslednej akcie)",
+        "ColumnVisitEndUTCDayOfMonth": "Čas UTC: deň v mesiaci (čas poslednej akcie)",
+        "ColumnVisitEndUTCDayOfWeek": "Čas UTC: deň v týždni (čas poslednej akcie)",
+        "ColumnVisitEndUTCDayOfYear": "Čas UTC: deň v roku (čas poslednej akcie)",
+        "ColumnVisitEndUTCMinute": "Čas UTC: minúta (čas poslednej akcie)",
+        "ColumnVisitEndUTCMonth": "Čas UTC: mesiac (čas poslednej akcie)",
+        "ColumnVisitEndUTCQuarter": "Čas UTC: štvrťrok (čas poslednej akcie)",
+        "ColumnVisitEndUTCSecond": "Čas UTC: sekunda (čas poslednej akcie)",
+        "ColumnVisitEndUTCWeekOfYear": "Čas UTC: týždeň v roku (čas poslednej akcie)",
+        "ColumnVisitEndUTCYear": "Čas UTC: rok (čas poslednej akcie)",
+        "ColumnVisitStartSiteHour": "Čas webu: hodina (začiatok návštevy)",
+        "ColumnVisitStartUTCMinute": "Čas UTC: minúta (začiatok návštevy)",
         "DayOfWeek": "Deň v týždni",
         "LocalTime": "Návštevníci podľa lokálneho času",
-        "PluginDescription": "Hlási miestny čas a čas servera, kedy si vaši návštevníci prezerajú vašu stránku alebo aplikáciu.",
+        "PluginDescription": "Zobrazuje miestny čas a čas servera, keď si návštevníci prezerajú váš web alebo aplikáciu.",
+        "SiteTime": "Návštevy podľa hodiny v časovom pásme webu",
         "SubmenuTimes": "Časy",
+        "TimesSubcategoryHelp": "Sekcia „Časy“ ukazuje, kedy ľudia navštevujú váš web. Obľúbené miestne časy vám pomáhajú prispôsobiť web ich každodennému životu. Najvyťaženejšie časy servera ukazujú technické nároky.",
         "VisitsByDayOfWeek": "Návštevy podľa dňa v týždni",
         "WidgetByDayOfWeekDocumentation": "Tento graf zobrazuje množstvo návštev, ktoré vaša web stránka prijala v každom dni týždňa.",
-        "WidgetLocalTimeDocumentation": "Tento graf zobrazuje koľko hodín bolo %1$s podľa časového pásma návštevníka %2$s počas návštevy."
+        "WidgetLocalTimeDocumentation": "Tento graf zobrazuje koľko hodín bolo %1$s podľa časového pásma návštevníka %2$s počas návštevy.",
+        "WidgetSiteTimeDocumentation": "Tento graf zobrazuje čas návštev v %1$sčasovom pásme webu%2$s."
     }
 }
