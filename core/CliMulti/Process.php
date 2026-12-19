@@ -233,7 +233,7 @@ class Process
         }
 
         if (self::isSystemNotSupported()) {
-            $reasons[] = 'system returned by `uname -a` is not supported';
+            $reasons[] = 'not supported on Synology';
         }
 
         if (!self::psExistsAndRunsCorrectly()) {
@@ -265,6 +265,15 @@ class Process
 
     private static function isSystemNotSupported()
     {
+        if (@is_file('/etc/synoinfo.conf')) {
+            return true;
+        }
+
+        if (!ini_get('open_basedir')) {
+            return false;
+        }
+
+        // open_basedir can hide the file above, so fall back to Synology's uname
         $uname = @shell_exec('uname -a 2> /dev/null');
 
         if (empty($uname)) {
