@@ -1,12 +1,28 @@
 {
     "UserCountryMap": {
+        "AndNOthers": "a ďalšie položky: %s",
         "Cities": "Mestá",
         "Countries": "Krajiny",
+        "DaysAgo": "Počet dní od návštevy: %s",
+        "GoalConversions": "Počet konverzií cieľov: %s",
+        "HoursAgo": "Počet hodín od návštevy: %s",
+        "MinutesAgo": "Počet minút od návštevy: %s",
         "NoVisit": "Žiadna návšteva",
+        "NoVisitsInfo": "Nezobrazujú sa žiadne návštevy, pretože žiadna návšteva v tomto období nemá správne geolokačné údaje (zemepisnú šírku a dĺžku).",
+        "NoVisitsInfo2": "Tento problém vyriešite použitím poskytovateľa geolokácie GeoIP s databázou miest GeoIP. Aj tak sa pri niektorých IP adresách nemusí dať určiť poloha, hoci je to nepravdepodobné.",
         "None": "Nič",
+        "PluginDescription": "Poskytuje miniaplikácie „Mapa návštevníkov“ a „Mapa v reálnom čase“. Vyžaduje plugin „UserCountry“.",
         "RealTimeMap": "Mapa v reálnom čase",
+        "RealTimeMapHelp": "Zobrazuje polohu návštevníkov webu za posledných 30 minút a pri nových návštevách zabliká. Nedávne návštevy sa zobrazujú ako veľké oranžové kruhy a staršie ako menšie sivé kruhy. Obnovuje sa každých päť sekúnd.",
         "Regions": "Regióny",
+        "Searches": "Počet vyhľadávaní: %s",
+        "SecondsAgo": "Počet sekúnd od návštevy: %s",
+        "ShowingVisits": "Geolokalizované návštevy za posledných",
+        "Unlocated": "Pri <b>%1$s</b> %2$s návštev z oblasti %3$s sa nepodarilo určiť polohu.",
         "VisitorMap": "Mapa návštev",
+        "WithUnknownCity": "%s z neznámych miest",
+        "WithUnknownRegion": "%s z neznámych regiónov",
+        "WorldWide": "Celosvetovo",
         "map": "mapa"
     }
 }
