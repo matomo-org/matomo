@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Mihinkään yksityiseen hakemistoon ei pääse internetistä.",
+        "ArchivingFailuresCheck": "Epäonnistuneet arkistot",
+        "ArchivingFailuresComment": "%1$s arkistoa ei voitu käsitellä, ja ne odottavat uutta yritystä, ja %2$s arkiston käsittelystä luovuttiin, koska yritysten enimmäismäärä täyttyi. Raportteja arkistoille, joiden käsittelystä on luovuttu, ja niitä sisältäville ajanjaksoille ei päivitetä, ennen kuin käsittelyä yritetään uudelleen. Vanhin virhe tapahtui %3$s. Voit tarkastella virheitä ja yrittää käsittelyä uudelleen konsolikomennolla %4$s.",
         "BrowserAndAutoArchivingEnabledComment": "Vaikuttaa siltä, että sekä selainarkistointi että automaattinen arkistointi ovat käytössä. Automaattinen arkistointi käynnistyi viimeksi %3$s sitten. Jos %1$sautomaattinen arkistointi%2$s on käytössä, sinun kannattaa poistaa selainarkistointi käytöstä kohdassa \"Yleiset asetukset\".",
         "BrowserAndAutoArchivingEnabledLabel": "Selainarkistointi ja automaattinen arkistointi käytössä",
         "BrowserTriggeredArchivingEnabled": "Parhaan suorituskyvyn ja nopean Matomon varmistamiseksi on erittäin suositeltavaa määrittää crontab arkistoimaan raporttisi automaattisesti ja poistaa selaimen käynnistämä arkistointi käytöstä Matomon asetuksissa. %1$sLue lisää.%2$s",
