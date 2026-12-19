@@ -11,11 +11,13 @@ namespace Piwik\Plugins\Actions\Tracker;
 
 use Piwik\Common;
 use Piwik\Config;
+use Piwik\Db;
 use Piwik\Tracker;
 use Piwik\Tracker\Action;
 use Piwik\Tracker\Request;
 use Piwik\Tracker\TrackerConfig;
 use Piwik\Tracker\Visit\VisitProperties;
+use Piwik\Updater\Migration\Db as MigrationDb;
 
 /**
  * Writes accurate per-pageview time-spent rows to log_page_view_time.
@@ -28,7 +30,7 @@ use Piwik\Tracker\Visit\VisitProperties;
  *  - Any other hit without a `pv_id`: one UPDATE of the visit's latest row. A ping, ecommerce
  *    or manual goal hit without a `pv_id` writes nothing.
  * An UPDATE that would leave time_spent as it is, e.g. a second hit in the same second or a
- * row already at the cap, is not sent.
+ * row already at the cap, is not sent, unless a heartbeat ping has to mark the row.
  *
  * Attribution is per tab while the browser supplies `pv_id`. Without one, a hit closes the
  * most recent row in the visit instead, which is also the row the legacy path credits. With
@@ -53,6 +55,16 @@ use Piwik\Tracker\Visit\VisitProperties;
  *    hit for that pv_id catches up. QueuedTracking routes a
  *    visitor to a single queue, so this mostly takes concurrent log imports, and core already
  *    reads log_visit the same way when it recognises the visit.
+ *  - Heartbeat rows: once a heartbeat ping (`ping=1&hb=1`, sent when the page loses focus, is
+ *    hidden or unloads) has measured a row, a later pageview no longer raises it, because that
+ *    pageview may come from another tab long after this one closed. Only hits carrying the
+ *    row's own pv_id grow it from then on, including a site search tracked on that page. A
+ *    visitor who comes back to the page and navigates before the tracker sends another
+ *    heartbeat therefore keeps the last value reported, which is shorter than the time the
+ *    tab was open. This includes time spent in an embedded iframe, as focusing one blurs the
+ *    page. The JavaScript tracker limits this by sending one more heartbeat for such a page
+ *    when it unloads or when the next page view is tracked; an older cached tracker or another
+ *    client that does not do so still leaves the last value.
  */
 class PageViewTimeWriter
 {
@@ -60,6 +72,7 @@ class PageViewTimeWriter
     public const CONFIG_KEY = 'record_accurate_page_view_time';
     public const PARAM_PV_TIME = 'pv_time';
     public const DEFAULT_VISIT_STANDARD_LENGTH = 1800;
+    public const CACHE_KEY_HAS_HEARTBEAT_COLUMN = 'actions_page_view_time_has_heartbeat';
 
     /**
      * Read via TrackerConfig so a per-site `[Tracker_N]` section can override it.
@@ -78,6 +91,38 @@ class PageViewTimeWriter
     {
         $value = Config::getInstance()->Tracker['visit_standard_length'] ?? self::DEFAULT_VISIT_STANDARD_LENGTH;
         return (int) $value;
+    }
+
+    /**
+     * Whether core:update has added has_heartbeat yet. Read once per tracker cache rebuild, see
+     * {@see \Piwik\Plugins\Actions\Actions::setTrackerCacheGeneral()}.
+     *
+     * Runs in tracking requests too, so it only uses fetchAll(), which both tracker adapters
+     * implement. A missing table, e.g. before an update from Matomo 5, is reported as no column:
+     * failing here would fail every tracking request, as the cache would never be saved. Other
+     * errors are thrown, so a lost connection is not cached as no column.
+     */
+    public static function hasHeartbeatColumn(): bool
+    {
+        $table = Common::prefixTable(self::TABLE);
+        $db = Db::get();
+        try {
+            return !empty($db->fetchAll("SHOW COLUMNS FROM `$table` LIKE 'has_heartbeat'"));
+        } catch (\Exception $e) {
+            if ($db->isErrNo($e, MigrationDb::ERROR_CODE_TABLE_NOT_EXISTS)) {
+                return false;
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * New code can run before core:update has added the column, e.g. right after a deploy. Until
+     * then heartbeats are written like any other ping. core:update clears the tracker cache.
+     */
+    private function isHeartbeatColumnInstalled(): bool
+    {
+        return !empty(Tracker\Cache::getCacheGeneral()[self::CACHE_KEY_HAS_HEARTBEAT_COLUMN]);
     }
 
     public function write(?Action $action, VisitProperties $visitProperties, Request $request): void
@@ -133,7 +178,7 @@ class PageViewTimeWriter
             );
 
             if (!$request->getMetadata('CoreHome', 'isNewVisit')) {
-                $this->closePreviousPageView($idVisit, $idLinkVa, $serverTimeSql, $cap);
+                $this->closePreviousPageView($idVisit, $idLinkVa, $serverTimeSql, $cap, $pvId);
             }
             return;
         }
@@ -153,13 +198,16 @@ class PageViewTimeWriter
             }
 
             $this->lockVisitInTransaction($idVisit, $request);
-            $this->closePreviousPageView($idVisit, (int) $action->getIdLinkVisitAction(), $serverTimeSql, $cap);
+            $this->closePreviousPageView($idVisit, (int) $action->getIdLinkVisitAction(), $serverTimeSql, $cap, null);
             return;
         }
 
         $this->lockVisitInTransaction($idVisit, $request);
         $clientTimeOnPage = $this->extractClientTimeOnPage($request, $cap);
-        $this->updateTimeSpent($idVisit, $pvId, $serverTimeSql, $cap, $clientTimeOnPage);
+        $isHeartbeat = $request->getParam('ping') === 1
+            && $request->getParam('hb') === 1
+            && $this->isHeartbeatColumnInstalled();
+        $this->updateTimeSpent($idVisit, $pvId, $serverTimeSql, $cap, $clientTimeOnPage, $isHeartbeat);
     }
 
     /**
@@ -182,8 +230,8 @@ class PageViewTimeWriter
      * which wins whenever it exceeds the client's (necessarily smaller) focused-only count. The
      * same happens on any later same-`pv_id` hit sent without `pv_time`. A smaller focused-only
      * value therefore only survives on rows the server never re-measures: the last page of a
-     * visit, single-page visits, and abandoned tabs — exactly the rows where the server-side
-     * calculation was historically least accurate.
+     * visit, single-page visits, abandoned tabs, and rows a heartbeat ping has measured —
+     * exactly the rows where the server-side calculation was historically least accurate.
      *
      * Returns null when the param is missing OR non-positive. Zero is treated as "no client
      * override" (not "the user spent 0s here"): a stored `time_spent = 0` is already reserved
@@ -235,7 +283,8 @@ class PageViewTimeWriter
         int $idVisit,
         int $newIdLinkVa,
         string $serverTimeSql,
-        int $cap
+        int $cap,
+        ?string $pvId
     ): void {
         $table = Common::prefixTable(self::TABLE);
         $db = Tracker::getDatabase();
@@ -259,20 +308,36 @@ class PageViewTimeWriter
         // $cap is interpolated rather than bound: PDO_MYSQL emulated prepares (the tracker
         // default) send bound ints as strings, and LEAST('1800', 25) compares lexically, so
         // the cap would always win. It is a validated int from Tracker config.
+        //
+        // A row its own heartbeat has measured is left as it is: this pageview may come from
+        // another tab, long after that one was closed. A hit with the row's own pv_id is the
+        // exception, e.g. a site search on that page. Without a pv_id the bound null matches nothing.
+        // A row still at 0 is raised as well, e.g. when its heartbeat came in the second of its
+        // pageview: the reports read 0 as not measured and fill it with this gap anyway.
+        // The lookup leaves such a row out of `changes`, so no UPDATE is sent for it. The UPDATE
+        // checks it again, because in a transaction the lookup may not see a heartbeat committed
+        // after the transaction's snapshot. Before core:update has added has_heartbeat, no row
+        // can be marked, so the check is left out.
         $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, TIMESTAMPDIFF(SECOND, server_time, ?)))";
+        $mayRaiseSql = '';
+        $mayRaiseBinds = [];
+        if ($this->isHeartbeatColumnInstalled()) {
+            $mayRaiseSql = ' AND (has_heartbeat = 0 OR time_spent = 0 OR idpageview = ?)';
+            $mayRaiseBinds = [$pvId];
+        }
 
         $row = $db->fetch(
-            "SELECT idpageviewtime, time_spent <> $newTimeSpentSql AS changes
+            "SELECT idpageviewtime, time_spent <> $newTimeSpentSql$mayRaiseSql AS changes
                FROM `$table` FORCE INDEX (index_idvisit_server_time)
               WHERE idvisit = ?
                 AND idlink_va <> ?
                 AND server_time < ?
            ORDER BY server_time DESC, idpageviewtime DESC
               LIMIT 1",
-            [$serverTimeSql, $idVisit, $newIdLinkVa, $serverTimeSql]
+            array_merge([$serverTimeSql], $mayRaiseBinds, [$idVisit, $newIdLinkVa, $serverTimeSql])
         );
 
-        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql]);
+        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, [$serverTimeSql], '', $mayRaiseSql, $mayRaiseBinds);
     }
 
     /**
@@ -283,9 +348,18 @@ class PageViewTimeWriter
      *
      * @param array<string, mixed>|false $row idpageviewtime and the `changes` flag, or false for no row
      * @param array<int, int|string> $newTimeSpentBinds
+     * @param string $extraSetSql more assignments for the UPDATE, starting with a comma
+     * @param string $extraWhereSql more conditions for the UPDATE, starting with AND
+     * @param array<int, string|null> $extraWhereBinds
      */
-    private function setTimeSpentIfItChanges($row, string $newTimeSpentSql, array $newTimeSpentBinds): void
-    {
+    private function setTimeSpentIfItChanges(
+        $row,
+        string $newTimeSpentSql,
+        array $newTimeSpentBinds,
+        string $extraSetSql = '',
+        string $extraWhereSql = '',
+        array $extraWhereBinds = []
+    ): void {
         if (empty($row) || empty($row['changes'])) {
             return;
         }
@@ -293,8 +367,8 @@ class PageViewTimeWriter
         $table = Common::prefixTable(self::TABLE);
 
         Tracker::getDatabase()->query(
-            "UPDATE `$table` SET time_spent = $newTimeSpentSql WHERE idpageviewtime = ?",
-            array_merge($newTimeSpentBinds, [$row['idpageviewtime']])
+            "UPDATE `$table` SET time_spent = $newTimeSpentSql$extraSetSql WHERE idpageviewtime = ?$extraWhereSql",
+            array_merge($newTimeSpentBinds, [$row['idpageviewtime']], $extraWhereBinds)
         );
     }
 
@@ -334,7 +408,8 @@ class PageViewTimeWriter
         string $pvId,
         string $serverTimeSql,
         int $cap,
-        ?int $clientTimeOnPage
+        ?int $clientTimeOnPage,
+        bool $isHeartbeat
     ): void {
         $table = Common::prefixTable(self::TABLE);
         $db = Tracker::getDatabase();
@@ -365,8 +440,18 @@ class PageViewTimeWriter
         // for reads all of the visit's rows.
         $newTimeSpentSql = "LEAST($cap, GREATEST(time_spent, $newTimeSpentExpr))";
 
+        // A heartbeat also marks the row, even when its time stays the same, e.g. a heartbeat in
+        // the same second as an event on that page. The flag is never cleared, so the order of
+        // later hits does not matter.
+        $changesSql = "time_spent <> $newTimeSpentSql";
+        $heartbeatSql = '';
+        if ($isHeartbeat) {
+            $changesSql = "($changesSql OR has_heartbeat = 0)";
+            $heartbeatSql = ', has_heartbeat = 1';
+        }
+
         $row = $db->fetch(
-            "SELECT idpageviewtime, time_spent <> $newTimeSpentSql AS changes
+            "SELECT idpageviewtime, $changesSql AS changes
                FROM `$table` FORCE INDEX (index_idvisit_server_time)
               WHERE idvisit = ? AND idpageview = ?
            ORDER BY server_time DESC, idpageviewtime DESC
@@ -374,6 +459,6 @@ class PageViewTimeWriter
             array_merge($newTimeSpentBinds, [$idVisit, $pvId])
         );
 
-        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, $newTimeSpentBinds);
+        $this->setTimeSpentIfItChanges($row, $newTimeSpentSql, $newTimeSpentBinds, $heartbeatSql);
     }
 }
