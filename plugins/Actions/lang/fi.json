@@ -65,7 +65,7 @@
         "PagesSubcategoryHelp1": "Tämä raportti sisältää tietoja vierailluista sivujen URL-osoitteista.",
         "PagesSubcategoryHelp2": "Taulukko on järjestetty hierarkkisesti, ja URL-osoitteet näytetään kansiorakenteena.",
         "PagesSubcategoryHelp3": "Käytä plus- ja miinus-merkkejä vasemmalla.",
-        "PluginDescription": "Raportoi sivukatselut ja sivujen otsikot. Mahdollistaa sivun sisäisen hakukoneen mittaamisen. Seuraa automaattisesti ulospäin suuntautuvia linkkejä ja latauksia.",
+        "PluginDescription": "Raportoi sivukatseluista ja sivujen otsikoista. Mahdollistaa verkkosivustosi sisäisen hakukoneen mittaamisen. Seuraa automaattisesti ulkoisten linkkien napsautuksia ja tiedostojen latauksia.",
         "RevisitedPages": "Sivut, joita on katsottu useita kertoja",
         "SearchesSegmentHelp": "Valitse kaikki käynnit, joissa käytettiin sivuston sisäistä hakua, käyttämällä: %s",
         "SiteSearchCategories": "Kategoriat (sivuhaku)",
