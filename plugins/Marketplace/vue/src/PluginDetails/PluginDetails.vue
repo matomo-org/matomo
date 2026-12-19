@@ -275,6 +275,7 @@
                 :update-nonce="updateNonce"
                 :plugin="plugin"
                 :in-modal="true"
+                :are-plugin-requests-active="arePluginRequestsActive"
                 :shop-variation-url="selectedShopVariationUrl"
                 @requestTrial="$emit('requestTrial', plugin)"
               />
@@ -551,6 +552,10 @@ export default defineComponent({
     numUsers: {
       type: Number,
       required: true,
+    },
+    arePluginRequestsActive: {
+      type: Boolean,
+      default: false,
     },
   },
   data(): PluginDetailsState {
@@ -850,7 +855,7 @@ export default defineComponent({
       });
     },
     /**
-     * Opens the readme's own links in a new tab, as every other link off this page does.
+     * Opens the readme's own links in a new tab, as every other link out of Matomo on this page does.
      *
      * A readme is written for plugins.matomo.org, so a relative link in it resolves against this
      * Matomo instead and leads nowhere. Only absolute web and mail links, and anchors within the

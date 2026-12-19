@@ -9,8 +9,10 @@
 
 namespace Piwik\Plugins\Marketplace;
 
+use Piwik\Container\StaticContainer;
 use Piwik\Menu\MenuAdmin;
 use Piwik\Piwik;
+use Piwik\Plugins\Marketplace\PluginTrial\Service as PluginTrialService;
 
 class Menu extends \Piwik\Plugin\Menu
 {
@@ -26,6 +28,12 @@ class Menu extends \Piwik\Plugin\Menu
             );
         }
 
+        $isPluginRequestsEnabled = !Piwik::isUserIsAnonymous() && StaticContainer::get(PluginTrialService::class)->isEnabled();
+
+        if ($isPluginRequestsEnabled && !Piwik::hasUserSuperUserAccess()) {
+            $menu->addPersonalItem('Marketplace_ManageRequests', $this->urlForAction('manageRequests', $idSiteParameter), 30);
+        }
+
         if (Piwik::hasUserSuperUserAccess()) {
             $menu->addPluginItem(
                 Piwik::translate('Marketplace_LicenseKey'),
@@ -37,6 +45,9 @@ class Menu extends \Piwik\Plugin\Menu
                 $this->urlForAction('subscriptionOverview', $idSiteParameter),
                 20
             );
+            if ($isPluginRequestsEnabled) {
+                $menu->addPluginItem('Marketplace_ManageRequests', $this->urlForAction('manageRequests', $idSiteParameter), 30);
+            }
         }
     }
 }

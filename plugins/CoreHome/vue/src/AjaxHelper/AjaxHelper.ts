@@ -96,7 +96,7 @@ function hasExplicitSegmentParam(params: QueryParameters): boolean {
     && typeof params.segment !== 'undefined';
 }
 
-class ApiResponseError extends Error {}
+export class ApiResponseError extends Error {}
 
 class ChunkedBulkRequestError extends Error {
   xhr: jqXHR;
