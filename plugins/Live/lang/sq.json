@@ -10,6 +10,9 @@
         "DisableVisitorProfile": "Çaktivizo profile vizitorësh",
         "DisableVisitorProfileDescription": "Krejt veçoritë që lidhen me regjistër vizitash funksionojnë përherë.",
         "DisableVisitsLogAndProfile": "Çaktivizo regjistër Vizitash dhe profile Vizitorësh",
+        "DisableVisitsLogAndProfileDescription2": "Heq gjithashtu veçori që varen prej tyre, bie fjala, regjistrin e e-tregtisë, regjistrin e segmentuar të vizitave, ose hartën aty për aty. Widget-i aty për aty shfaq vetëm numrat e përmbledhur të vizitave. Mund të jetë i domosdoshëm për pajtim me ligjet/udhëzimet vendore mbi privatësinë.",
+        "DisableVisitsLogAndProfileImpact": "Pamjet <strong>Vizitorë &gt; Regjistër Vizitash</strong> dhe Profil Vizitori s’janë të passhme.",
+        "DisableVisitsLogAndProfileWhatItDoes": "Veçoritë Regjistër Vizitash dhe Profil Vizitori janë të çaktivizuara.<br><br>Kjo pengon rindërtimin e shtegut të shfletimit të një vizitori individual dhe të sjelljes së hollësishme në nivel vizite.",
         "ExportThisDatasetToXml": "Eksportoje si XML këtë grup të dhënash",
         "FirstVisit": "Vizita e parë",
         "GoalType": "Lloj",
@@ -29,6 +32,7 @@
         "NoMoreVisits": "Këto janë krejt vizitat për këtë vizitor.",
         "OnClickPause": "%s po xhiron… Klikoni që të ndalet.",
         "OnClickStart": "%s është ndalur. Klikoni që të niset.",
+        "OnlyConsentedVisitsShown": "Shfaqen vetëm vizitat e vizitorëve që kanë dhënë pranimin e tyre, ngaqë rregulla e përputhjes për këtë sajt e çaktivizon regjistrin e vizitave.",
         "PageRefreshed": "Sa herë rresht është parë / rifreskuar kjo faqe.",
         "PluginDescription": "Furnizon regjistër vizitash drejtpërsëdrejti dhe ju lejon të shihni vizitorët drejtpërsëdrejti, te widget-i “real-time” i pultit . Shtojca ju lejon gjithashtu të shihni profil vizitori për cilindo përdorues.",
         "PreviousVisitor": "Vizitori i mëparshëm",
@@ -62,9 +66,11 @@
         "VisitorLogSubcategoryHelp2": "Teksa raporte të tjerë në Matomo tregojnë se si sillen vizitorët, parë si tërësi, regjistri i vizitave furnizon hollësi të imta. Mund të përdorni edhe segmente, për ta ngushtuar punën për lloje specifike vizitash, për të kuptuar më mirë vizitorët tuaj.",
         "VisitorLogSubcategoryHelp3": "Mësoni më tepër, te udhërrëfyesi për regjistër vizitash.",
         "VisitorProfile": "Profil vizitori",
+        "VisitorProfileNotFound": "Ky vizitor s’u gjet dot. Të dhënat e vizitave të tij mund të jenë fshirë.",
         "VisitorsInRealTime": "Vizita aty për aty",
         "VisitorsLastVisit": "Vizituar gjithashtu %s ditë më parë.",
         "VisitsFrom": "%1$s%2$s vizita%3$s nga",
-        "VisitsLog": "Regjistër Vizitash"
+        "VisitsLog": "Regjistër Vizitash",
+        "VisitsLogAndProfileDisabledPolicySettingTitle": "Regjistri i Vizitave dhe Profilet e Vizitorëve u Çaktivizuan"
     }
 }
