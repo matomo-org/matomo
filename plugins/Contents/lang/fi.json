@@ -1,15 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "Sisällön näkymä",
         "ContentInteraction": "Sisällön interaktio",
+        "ContentInteractionSegmentHelp": "Sisältöön kohdistuneen interaktion tyyppi. Esimerkiksi \"click\" tai \"submit\".",
         "ContentInteractions": "Sisällön interaktiot",
         "ContentName": "Sisällön nimi",
+        "ContentNameReportDocumentation": "Tämä raportti näyttää niiden sisältöjen nimet, joita kävijäsi katsoivat ja joiden kanssa he olivat vuorovaikutuksessa.",
+        "ContentNameSegmentHelp": "Sisältölohkon nimi, esimerkiksi \"Ad Sale\"",
         "ContentNames": "Sisällön nimet",
         "ContentPiece": "Sisällön osa",
+        "ContentPieceReportDocumentation": "Tämä raportti näyttää ne sisällön osat, joita kävijäsi katsoivat ja joiden kanssa he olivat vuorovaikutuksessa.",
+        "ContentPieceSegmentHelp": "Varsinainen sisältö. Esimerkiksi \"ad.jpg\" tai \"Oma tekstimainos\"",
         "ContentPieces": "Sisällön osat",
         "ContentTarget": "Sisällön kohde",
+        "ContentTargetSegmentHelp": "Esimerkiksi laskeutumissivun URL-osoite: \"http://landingpage.example.com\"",
         "ContentTargets": "Sisällön kohteet",
         "Contents": "Sisällöt",
+        "ContentsSubcategoryHelp1": "Sisällön seuranta auttaa selvittämään verkkosivustosi tai sovelluksesi minkä tahansa sivun yksittäisten sisältöjen suosion. Tämä osio raportoi, kuinka monta näkymää ja interaktiota sivustosi eri sisällöt saavat.",
+        "ContentsSubcategoryHelp2": "Lue lisää sisällön seurannan oppaasta.",
         "Impressions": "Näkymät",
-        "InteractionRate": "Interaktioiden määrä"
+        "ImpressionsMetricDocumentation": "Kuinka monta kertaa sisältölohko, kuten banneri tai mainos, näytettiin sivulla.",
+        "InteractionRate": "Interaktioiden määrä",
+        "InteractionRateMetricDocumentation": "Sisällön näkymien ja interaktioiden välinen suhde.",
+        "InteractionsMetricDocumentation": "Kuinka monta kertaa sisältölohkon kanssa oltiin vuorovaikutuksessa (esim. bannerin tai mainoksen 'napsautus').",
+        "PluginDescription": "Sisällön ja bannerien seurannan avulla voit mitata minkä tahansa sivuillasi olevan sisällön (bannerimainos, kuva, mikä tahansa kohde) tehokkuutta (katselut, napsautukset, napsautussuhde (CTR))."
     }
 }
