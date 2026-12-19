@@ -61,6 +61,133 @@ class FilteredTotalsTest extends IntegrationTestCase
         $this->assertSame(30, $dataTable->getTotalsRow()->getColumn('nb_visits'));
     }
 
+    /**
+     * @dataProvider getRecursiveSubtableCases
+     */
+    public function testRecursiveSearchTotalsMatchingRowsInsideSubtables(string $parentLabel, bool $nested, int $expectedTotal)
+    {
+        $dataTable = new DataTable();
+        $dataTable->addRowsFromSimpleArray([
+            ['label' => $parentLabel, 'nb_visits' => 100, 'nb_actions' => 100, 'bounce_count' => 0, 'sum_visit_length' => 100],
+            ['label' => 'Poland', 'nb_visits' => 20, 'nb_actions' => 20, 'bounce_count' => 0, 'sum_visit_length' => 20],
+            ['label' => 'Germany', 'nb_visits' => 30, 'nb_actions' => 30, 'bounce_count' => 0, 'sum_visit_length' => 30],
+        ]);
+        $subtable = new DataTable();
+        $subtable->addRowsFromSimpleArray([
+            ['label' => 'Finland', 'nb_visits' => 10, 'nb_actions' => 10, 'bounce_count' => 0, 'sum_visit_length' => 10],
+            ['label' => 'Sweden', 'nb_visits' => 90, 'nb_actions' => 90, 'bounce_count' => 0, 'sum_visit_length' => 90],
+        ]);
+        if ($nested) {
+            $intermediate = new DataTable();
+            $intermediate->addRowsFromSimpleArray([
+                ['label' => 'Region', 'nb_visits' => 100, 'nb_actions' => 100, 'bounce_count' => 0, 'sum_visit_length' => 100],
+            ]);
+            $intermediate->getFirstRow()->setSubtable($subtable);
+            $subtable = $intermediate;
+        }
+        $dataTable->getFirstRow()->setSubtable($subtable);
+
+        $request = $this->makeRequest([
+            'filter_column_recursive' => 'label',
+            'filter_pattern_recursive' => 'land',
+        ]);
+        $dataTable = (new DataTablePostProcessor(self::API_MODULE, self::API_METHOD, $request))->process($dataTable);
+        $this->assertInstanceOf(DataTable::class, $dataTable);
+
+        $this->assertSame(150, $dataTable->getMetadata('totals')['nb_visits']);
+        $this->assertSame($expectedTotal, $dataTable->getTotalsRow()->getColumn('nb_visits'));
+    }
+
+    public function getRecursiveSubtableCases(): array
+    {
+        return [
+            'matching child' => ['Europe', false, 30],
+            'matching parent' => ['Wonderland', false, 120],
+            'nested matching child' => ['Europe', true, 30],
+        ];
+    }
+
+    /**
+     * @dataProvider getMatchingParentDepths
+     */
+    public function testRecursiveFilteredTotalMatchesFlatLeafTotalWhenParentMatches(bool $nested, bool $empty, int $expectedTotal)
+    {
+        $makeDataTable = static function () use ($nested, $empty): DataTable {
+            $dataTable = new DataTable();
+            $dataTable->addRowsFromSimpleArray([
+                ['label' => 'Wonderland', 'nb_visits' => 50, 'nb_actions' => 100, 'bounce_count' => 0, 'sum_visit_length' => 100],
+                ['label' => 'Poland', 'nb_visits' => 20, 'nb_actions' => 20, 'bounce_count' => 0, 'sum_visit_length' => 20],
+                ['label' => 'Germany', 'nb_visits' => 30, 'nb_actions' => 30, 'bounce_count' => 0, 'sum_visit_length' => 30],
+            ]);
+            $leaves = new DataTable();
+            if (!$empty) {
+                $leaves->addRowsFromSimpleArray([
+                    ['label' => 'Alpha', 'nb_visits' => 10, 'nb_actions' => 10, 'bounce_count' => 0, 'sum_visit_length' => 10],
+                    ['label' => 'Beta', 'nb_visits' => 90, 'nb_actions' => 90, 'bounce_count' => 0, 'sum_visit_length' => 90],
+                ]);
+            }
+            if ($nested) {
+                $region = new DataTable();
+                $region->addRowsFromSimpleArray([
+                    ['label' => 'Region', 'nb_visits' => 50, 'nb_actions' => 100, 'bounce_count' => 0, 'sum_visit_length' => 100],
+                ]);
+                $region->getFirstRow()->setSubtable($leaves);
+                $leaves = $region;
+            }
+            $dataTable->getFirstRow()->setSubtable($leaves);
+
+            return $dataTable;
+        };
+        $request = $this->makeRequest([
+            'method' => 'Actions.getPageUrls',
+            'filter_column_recursive' => 'label',
+            'filter_pattern_recursive' => 'land',
+        ]);
+        $flat = (new DataTablePostProcessor('Actions', 'getPageUrls', $request + ['flat' => 1]))->process($makeDataTable());
+        $this->assertInstanceOf(DataTable::class, $flat);
+        $hierarchical = (new DataTablePostProcessor('Actions', 'getPageUrls', $request))->process($makeDataTable());
+        $this->assertInstanceOf(DataTable::class, $hierarchical);
+
+        $this->assertSame($expectedTotal, $flat->getTotalsRow()->getColumn('nb_visits'));
+        $this->assertSame($flat->getTotalsRow()->getColumn('nb_visits'), $hierarchical->getTotalsRow()->getColumn('nb_visits'));
+        $this->assertSame(100, $hierarchical->getMetadata('totals')['nb_visits']);
+        $this->assertSame(2, $hierarchical->getRowsCount());
+        $parent = $hierarchical->getRowFromLabel('Wonderland');
+        $this->assertInstanceOf(DataTable\Row::class, $parent);
+        $subtable = $parent->getSubtable();
+        $this->assertInstanceOf(DataTable::class, $subtable);
+        $this->assertSame(0, $subtable->getRowsCount());
+    }
+
+    public function getMatchingParentDepths(): array
+    {
+        return [
+            'one level' => [false, false, 120],
+            'nested' => [true, false, 120],
+            'empty subtable' => [false, true, 20],
+        ];
+    }
+
+    public function testRecursiveSearchSnapshotIsNotUsedForNextMapTableWhenFilterIsDisabled(): void
+    {
+        $first = $this->makeDataTable();
+        $second = $this->makeDataTable();
+        $second->setMetadata(DataTable::GENERIC_FILTERS_TO_DISABLE_METADATA_NAME, ['PatternRecursive']);
+        $map = new DataTable\Map();
+        $map->addTable($first, 'filtered');
+        $map->addTable($second, 'unfiltered');
+        $request = $this->makeRequest([
+            'filter_column_recursive' => 'label',
+            'filter_pattern_recursive' => 'land',
+        ]);
+
+        $result = (new DataTablePostProcessor(self::API_MODULE, self::API_METHOD, $request))->process($map);
+        $this->assertInstanceOf(DataTable\Map::class, $result);
+        $this->assertSame(30, $result->getTable('filtered')->getTotalsRow()->getColumn('nb_visits'));
+        $this->assertSame(60, $result->getTable('unfiltered')->getTotalsRow()->getColumn('nb_visits'));
+        $this->assertTrue($result->getTable('unfiltered')->getMetadata(DataTable::TOTALS_ROW_IS_FILTERED_METADATA_NAME));
+    }
+
     public function testReportTotalsStayAvailableNextToTheFilteredTotals()
     {
         $dataTable = $this->processReport(['filter_pattern' => 'land']);
