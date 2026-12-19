@@ -2,6 +2,10 @@
     "DevicePlugins": {
         "BrowserWithNoPluginsEnabled": "%1$s bez žiadnych aktivovaných modulov",
         "BrowserWithPluginsEnabled": "%1$s s modulmi %2$s aktivovanými",
-        "WidgetPlugins": "Moduly prehliadača"
+        "ColumnPercentageVisitsDocumentation": "Percento všetkých návštev, pri ktorých bol plugin zistený. Jedna návšteva môže zahŕňať viacero pluginov. Hodnota sa zaokrúhľuje nadol na celé čísla.",
+        "PluginDescription": "Zobrazuje zoznam pluginov podporovaných v prehliadačoch návštevníkov.",
+        "PluginDetectionDoesNotWorkInIE": "Poznámka: Zisťovanie pluginov nefunguje vo verziách Internet Explorera starších ako 11. Tento report vychádza iba z iných prehliadačov a novších verzií IE.",
+        "WidgetPlugins": "Moduly prehliadača",
+        "WidgetPluginsDocumentation": "Tento report zobrazuje, ktoré pluginy prehliadača mali návštevníci zapnuté. Táto informácia môže byť dôležitá pri výbere vhodného spôsobu poskytovania obsahu."
     }
 }
