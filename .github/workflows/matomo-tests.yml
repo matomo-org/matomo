@@ -478,16 +478,20 @@ jobs:
             ! -path '*/node_modules/*' ! -path '*/vendor/*' \
             | awk -F/ '{print $2}' | sort -u)
 
+          # plugins timed at 10 min or more run in 2 jobs, so they do not set the wall time
           matrix=$(printf '%s\n' "$plugins" \
             | jq -Rsc --slurpfile timings .github/scripts/ui-plugin-timings.json \
               'split("\n") | map(select(length>0) | {plugin: ., seconds: ($timings[0][.] // 300)})
-              | sort_by(-.seconds) | map({plugin}) | {include: .}')
+              | map(.groups = (if .seconds >= 600 then 2 else 1 end))
+              | map(. as $p | range(0; $p.groups) | {plugin: $p.plugin, group: ., part: (. + 1), groups: $p.groups, seconds: ($p.seconds / $p.groups)})
+              | sort_by(-.seconds) | map(del(.seconds)) | {include: .}')
 
           {
             echo "plugin_matrix=$matrix"
             echo "plugin_count=$(printf '%s\n' "$plugins" | grep -c . || echo 0)"
           } >> "$GITHUB_OUTPUT"
   UI-plugins:
+    name: UI-plugins (${{ matrix.plugin }}${{ matrix.groups > 1 && format(', {0}/{1}', matrix.part, matrix.groups) || '' }})
     needs: generate-plugin-ui-matrices
     if: ${{ needs.generate-plugin-ui-matrices.outputs.plugin_count != '0' }}
     runs-on: ubuntu-24.04
@@ -523,7 +527,7 @@ jobs:
         uses: matomo-org/github-action-tests@main
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
-          ui-test-options: '--plugin=${{ matrix.plugin }}'
+          ui-test-options: --plugin=${{ matrix.plugin }} --num-test-groups=${{ matrix.groups }} --test-group=${{ matrix.group }}
           test-type: 'UI'
           php-version: '8.1'
           mysql-engine: 'Mysql'
