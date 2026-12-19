@@ -36,7 +36,7 @@ class IntranetSitesWithVisits extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($this->idSite)) {
             Fixture::createWebsite(

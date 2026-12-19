@@ -61,7 +61,7 @@ class BackwardsCompatibility1XTest extends SystemTestCase
     /**
      * add two visits from same visitor on dec. 29
      */
-    private static function trackTwoVisitsOnSameDay()
+    private static function trackTwoVisitsOnSameDay(): void
     {
         $t = Fixture::getTracker(1, '2012-12-29 01:01:30', $defaultInit = true, $useLocal = true);
         $t->enableBulkTracking();

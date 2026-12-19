@@ -33,7 +33,7 @@ class SomeVisitsLastYearAndThisYear extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             $dt = Date::factory($this->year . '-01-01')->subYear(1);
@@ -41,7 +41,7 @@ class SomeVisitsLastYearAndThisYear extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
 
         // This year, one visit with 5 page views
@@ -51,7 +51,7 @@ class SomeVisitsLastYearAndThisYear extends Fixture
         $this->trackVisitWithFivePageViews(Date::factory($this->year . '-01-01')->subYear(1));
     }
 
-    private function trackVisitWithFivePageViews(Date $visitDateTime)
+    private function trackVisitWithFivePageViews(Date $visitDateTime): void
     {
         for ($i = 0; $i < 5; $i++) {
             // All page views share the same timestamp so the average visit duration is a stable 1s

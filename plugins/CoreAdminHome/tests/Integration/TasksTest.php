@@ -336,7 +336,7 @@ class TasksTest extends IntegrationTestCase
     /**
      * @param Date[] $dates
      */
-    private function setUpInvalidatedReportsDistributedList($dates)
+    private function setUpInvalidatedReportsDistributedList($dates): void
     {
         $yearMonths = array();
         foreach ($dates as $date) {

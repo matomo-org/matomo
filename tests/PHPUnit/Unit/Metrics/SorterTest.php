@@ -373,7 +373,7 @@ class SorterTest extends UnitTestCase
         $this->assertExpectedRowsOrder($expected, $table, 'label');
     }
 
-    private function assertExpectedRowsOrder($expectedValuesOrder, $table, $column = 'nb_visits')
+    private function assertExpectedRowsOrder($expectedValuesOrder, $table, $column = 'nb_visits'): void
     {
         foreach ($table->getRows() as $index => $row) {
             $this->assertSame($expectedValuesOrder[$index], $row->getColumn($column));

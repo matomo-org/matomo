@@ -142,7 +142,7 @@ class RequestProcessorTest extends IntegrationTestCase
         $this->assertVisitProperties($update, Common::REFERRER_TYPE_SEARCH_ENGINE, '', '', 'barbaz');
     }
 
-    private function assertVisitProperties($visit, $expectedType, $expectedUrl, $expectedKeyword, $exectedName)
+    private function assertVisitProperties($visit, $expectedType, $expectedUrl, $expectedKeyword, $exectedName): void
     {
         if (is_array($visit)) {
             $visit = new VisitProperties($visit);

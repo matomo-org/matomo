@@ -113,7 +113,7 @@ class UpdateTest extends ConsoleCommandTestCase
         self::assertStringContainsString("Matomo could not be updated! See above for more information.", $this->applicationTester->getDisplay());
     }
 
-    private function assertDryRunExecuted($output)
+    private function assertDryRunExecuted($output): void
     {
         self::assertStringContainsString("Note: this is a Dry Run", $output);
         self::assertStringContainsString(self::EXPECTED_SQL_FROM_2_10, $output);

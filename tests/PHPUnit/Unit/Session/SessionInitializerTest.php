@@ -54,7 +54,7 @@ class SessionInitializerTest extends \PHPUnit\Framework\TestCase
         return new MockAuth($resultCode);
     }
 
-    private function assertSessionCreatedCorrectly()
+    private function assertSessionCreatedCorrectly(): void
     {
         $fingerprint = new SessionFingerprint();
         $this->assertEquals('testlogin', $fingerprint->getUser());

@@ -132,12 +132,12 @@ class ComponentFactoryTest extends TestCase
         $this->assertGreaterThan(1, count($reports));
     }
 
-    private function unloadAllPlugins()
+    private function unloadAllPlugins(): void
     {
         PluginManager::getInstance()->loadPlugins(array());
     }
 
-    private function loadExampleReportPlugin()
+    private function loadExampleReportPlugin(): void
     {
         PluginManager::getInstance()->loadPlugins(array('ExampleReport'));
     }

@@ -120,7 +120,7 @@ class ManySitesImportedLogs extends Fixture
         );
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $this->logVisitsWithStaticResolver();
         $this->logVisitsWithAllEnabled();
@@ -156,7 +156,7 @@ class ManySitesImportedLogs extends Fixture
         $this->logWithExcludeFilters();
     }
 
-    private function logWithExcludeFilters()
+    private function logWithExcludeFilters(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/filter_exclude_logs.log'; # log file
 
@@ -174,7 +174,7 @@ class ManySitesImportedLogs extends Fixture
         self::assertStringContainsString('4 filtered log lines', $output);
     }
 
-    private function logWithIncludeFilters()
+    private function logWithIncludeFilters(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/filter_include_logs.log'; # log file
 
@@ -190,7 +190,7 @@ class ManySitesImportedLogs extends Fixture
         self::assertStringContainsString('2 filtered log lines', $output);
     }
 
-    private function setupSegments()
+    private function setupSegments(): void
     {
         if (!$this->addSegments) {
             return;
@@ -223,7 +223,7 @@ class ManySitesImportedLogs extends Fixture
     /**
      * Logs a couple visits for Aug 9, Aug 10, Aug 11 of 2012, for site we create.
      */
-    private function logVisitsWithStaticResolver()
+    private function logVisitsWithStaticResolver(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs.log'; # log file
 
@@ -258,7 +258,7 @@ class ManySitesImportedLogs extends Fixture
      * Logs a couple visits for the site we created w/ all log importer options
      * enabled. Visits are for Aug 11 of 2012.
      */
-    private function logVisitsWithAllEnabled()
+    private function logVisitsWithAllEnabled(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_enable_all.log';
 
@@ -283,7 +283,7 @@ class ManySitesImportedLogs extends Fixture
      *
      * @param array $additonalOptions
      */
-    private function replayLogFile($additonalOptions = array())
+    private function replayLogFile($additonalOptions = array()): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_replay.log';
         $logFileWithHost = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_replay_host.log';
@@ -313,7 +313,7 @@ class ManySitesImportedLogs extends Fixture
     /**
      * Imports a log file in custom format that contains generation time
      */
-    private function logCustomFormat()
+    private function logCustomFormat(): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_custom.log';
 
@@ -325,7 +325,7 @@ class ManySitesImportedLogs extends Fixture
         self::executeLogImporter($logFile, $opts);
     }
 
-    private function logIisWithCustomFormat($mapToCustom = false)
+    private function logIisWithCustomFormat($mapToCustom = false): void
     {
         $logFile = PIWIK_INCLUDE_PATH . '/tests/resources/access-logs/fake_logs_custom_iis.log';
 

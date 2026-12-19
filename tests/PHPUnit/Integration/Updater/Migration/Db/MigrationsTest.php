@@ -47,7 +47,7 @@ class MigrationsTest extends IntegrationTestCase
         parent::tearDownAfterClass();
     }
 
-    private static function dropTestTableIfNeeded()
+    private static function dropTestTableIfNeeded(): void
     {
         $table = Common::prefixTable('tablename');
         Db::exec("DROP TABLE IF EXISTS `$table`");
@@ -261,12 +261,12 @@ class MigrationsTest extends IntegrationTestCase
         return Db::fetchRow("SELECT * FROM {$this->testTablePrefixed}");
     }
 
-    private function assertTableIsInstalled()
+    private function assertTableIsInstalled(): void
     {
         $this->assertNotEmpty($this->getInstalledTable());
     }
 
-    private function assertTableIsNotInstalled()
+    private function assertTableIsNotInstalled(): void
     {
         $this->assertEmpty($this->getInstalledTable());
     }

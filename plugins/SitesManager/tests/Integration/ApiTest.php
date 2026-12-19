@@ -346,7 +346,7 @@ class ApiTest extends IntegrationTestCase
         );
     }
 
-    private function updateSiteSettings($idSite, $newSiteName, $settings)
+    private function updateSiteSettings($idSite, $newSiteName, $settings): void
     {
         API::getInstance()->updateSite(
             $idSite,
@@ -756,7 +756,7 @@ class ApiTest extends IntegrationTestCase
         API::getInstance()->getMessagesToWarnOnSiteRemoval(1);
     }
 
-    private function createManySitesWithAdminAccess($numSites)
+    private function createManySitesWithAdminAccess($numSites): void
     {
         for ($i = 1; $i <= $numSites; $i++) {
             API::getInstance()->addSite("site" . $i, ["http://piwik$i.org"]);
@@ -765,7 +765,7 @@ class ApiTest extends IntegrationTestCase
         FakeAccess::setIdSitesAdmin(range(1, $numSites));
     }
 
-    private function assertReturnedSitesContainsSiteIds($expectedSiteIds, $sites)
+    private function assertReturnedSitesContainsSiteIds($expectedSiteIds, $sites): void
     {
         $this->assertCount(count($expectedSiteIds), $sites);
 
@@ -1497,14 +1497,14 @@ class ApiTest extends IntegrationTestCase
         new Site($siteId);
     }
 
-    private function assertHasSite($idSite)
+    private function assertHasSite($idSite): void
     {
         $model = new Model();
         $siteInfo = $model->getSiteFromId($idSite);
         $this->assertNotEmpty($siteInfo);
     }
 
-    private function assertHasNotSite($idSite)
+    private function assertHasNotSite($idSite): void
     {
         $model = new Model();
         $siteInfo = $model->getSiteFromId($idSite);
@@ -1683,7 +1683,7 @@ class ApiTest extends IntegrationTestCase
         $this->assertGetSitesIdFromSiteUrlMatchesBothHttpAndHttpsUrls();
     }
 
-    private function assertGetSitesIdFromSiteUrlMatchesBothHttpAndHttpsUrls()
+    private function assertGetSitesIdFromSiteUrlMatchesBothHttpAndHttpsUrls(): void
     {
         $idsites = API::getInstance()->getSitesIdFromSiteUrl('http://piwik.org');
         $this->assertTrue(count($idsites) == 1);

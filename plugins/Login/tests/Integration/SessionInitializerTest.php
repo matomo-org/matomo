@@ -63,22 +63,22 @@ class SessionInitializerTest extends IntegrationTestCase
         return new MockAuth($resultCode);
     }
 
-    private function assertAuthCookieIsAbsent()
+    private function assertAuthCookieIsAbsent(): void
     {
         $this->assertArrayNotHasKey('matomo_auth', $_COOKIE);
     }
 
-    private function assertAuthCookieIsCreated(Cookie $cookie)
+    private function assertAuthCookieIsCreated(Cookie $cookie): void
     {
         $this->assertSame('', $cookie->generateContentString());
     }
 
-    private function createAuthCookie()
+    private function createAuthCookie(): void
     {
         $_COOKIE['matomo_auth'] = 'login=testlogin:token_auth=9e9061f96024a675af8ad5ff6cbdf6dc';
     }
 
-    private function assertAuthCookieIsDeleted(Cookie $cookie)
+    private function assertAuthCookieIsDeleted(Cookie $cookie): void
     {
         $this->assertEquals('', $cookie->generateContentString());
     }

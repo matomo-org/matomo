@@ -85,12 +85,12 @@ class NotificationTest extends IntegrationTestCase
         $notification->setNotificationDismissed();
     }
 
-    private function checkNoNotificationWasCreated()
+    private function checkNoNotificationWasCreated(): void
     {
         self::assertEmpty(Manager::getPendingInMemoryNotifications());
     }
 
-    private function checkNotificationWasCreated()
+    private function checkNotificationWasCreated(): void
     {
         $notifications = Manager::getPendingInMemoryNotifications();
 

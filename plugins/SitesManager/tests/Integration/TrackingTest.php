@@ -81,7 +81,7 @@ class TrackingTest extends IntegrationTestCase
         return Db::fetchOne("SELECT ts_created FROM " . Common::prefixTable('site') . " WHERE idsite = ?", [$idSite]);
     }
 
-    private function unsetCreatedTime($idSite)
+    private function unsetCreatedTime($idSite): void
     {
         Db::query("UPDATE " . Common::prefixTable('site') . " SET ts_created = NULL WHERE idsite = ?", [$idSite]);
     }

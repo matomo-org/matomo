@@ -199,7 +199,7 @@ class UpdaterTest extends IntegrationTestCase
         return $result;
     }
 
-    private function assertDimensionsAddedToTables()
+    private function assertDimensionsAddedToTables(): void
     {
         $intColumnType = 'int(10) unsigned';
         $dbSchema = strtolower(DatabaseConfig::getConfigValue('schema'));
@@ -220,7 +220,7 @@ class UpdaterTest extends IntegrationTestCase
         $this->assertTableHasColumn('log_conversion', 'test_conv_col_2', 'varchar(32)', $allowNull = false);
     }
 
-    private function assertTableHasColumn($table, $columnName, $columnType, $allowNull)
+    private function assertTableHasColumn($table, $columnName, $columnType, $allowNull): void
     {
         $column = $this->getTableColumnInfo($table, $columnName);
 
@@ -253,7 +253,7 @@ class UpdaterTest extends IntegrationTestCase
         return null;
     }
 
-    private function addDimensionsToTables()
+    private function addDimensionsToTables(): void
     {
         $this->addDimensionToTable('log_visit', 'test_visit_col_1', "INTEGER UNSIGNED NOT NULL");
         $this->addDimensionToTable('log_visit', 'test_visit_col_2', "VARCHAR(32) NOT NULL");
@@ -265,7 +265,7 @@ class UpdaterTest extends IntegrationTestCase
         $this->addDimensionToTable('log_conversion', 'test_conv_col_2', "VARCHAR(32) NOT NULL");
     }
 
-    private function addDimensionToTable($table, $column, $type)
+    private function addDimensionToTable($table, $column, $type): void
     {
         Db::exec("ALTER TABLE `" . Common::prefixTable($table) . "` ADD COLUMN $column $type");
     }

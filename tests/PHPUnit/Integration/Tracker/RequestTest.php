@@ -99,7 +99,7 @@ class RequestTest extends IntegrationTestCase
         $this->assertSame($this->time, $request->getCurrentTimestamp());
     }
 
-    private function setTrackerExcludedConfig($exclude)
+    private function setTrackerExcludedConfig($exclude): void
     {
         $config  = Config::getInstance();
         $tracker = $config->Tracker;

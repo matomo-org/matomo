@@ -70,7 +70,7 @@ class FixDuplicateActionsTest extends IntegrationTestCase
         }
     }
 
-    private function assertDuplicateActionsRemovedFromLogActionTable()
+    private function assertDuplicateActionsRemovedFromLogActionTable(): void
     {
         $actions = Db::fetchAll("SELECT idaction, name FROM " . Common::prefixTable('log_action'));
         $expectedActions = array(
@@ -83,7 +83,7 @@ class FixDuplicateActionsTest extends IntegrationTestCase
         $this->assertEquals($expectedActions, $actions);
     }
 
-    private function assertDuplicatesFixedInLogLinkVisitActionTable()
+    private function assertDuplicatesFixedInLogLinkVisitActionTable(): void
     {
         $columns = array(
             'idaction_url_ref',
@@ -127,7 +127,7 @@ class FixDuplicateActionsTest extends IntegrationTestCase
         $this->assertEquals($expectedRows, $rows);
     }
 
-    private function assertDuplicatesFixedInLogConversionTable()
+    private function assertDuplicatesFixedInLogConversionTable(): void
     {
         $rows = Db::fetchAll("SELECT idaction_url FROM " . Common::prefixTable('log_conversion'));
         $expectedRows = array(
@@ -137,7 +137,7 @@ class FixDuplicateActionsTest extends IntegrationTestCase
         $this->assertEquals($expectedRows, $rows);
     }
 
-    private function assertDuplicatesFixedInLogConversionItemTable()
+    private function assertDuplicatesFixedInLogConversionItemTable(): void
     {
         $columns = array(
             'idaction_sku',

@@ -23,7 +23,7 @@ class PluginUpdatesFixture extends Fixture
         $this->setUpWebsites();
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite('2024-01-01');

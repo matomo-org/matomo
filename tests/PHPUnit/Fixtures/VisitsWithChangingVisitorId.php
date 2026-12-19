@@ -39,14 +39,14 @@ class VisitsWithChangingVisitorId extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite('2025-01-01', 1);
         }
     }
 
-    private function trackVisit($date)
+    private function trackVisit($date): void
     {
         $t = self::getTracker($this->idSite, $date->getDatetime(), true);
         $t->setIp('156.52.3.22');
@@ -69,7 +69,7 @@ class VisitsWithChangingVisitorId extends Fixture
         self::checkResponse($t->doTrackEvent('category', 'action'));
     }
 
-    private function trackVisitWithEcommerce($date)
+    private function trackVisitWithEcommerce($date): void
     {
         $t = self::getTracker($this->idSite, $date->addHour(1)->getDatetime(), true);
 

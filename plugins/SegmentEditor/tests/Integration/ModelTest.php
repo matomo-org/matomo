@@ -455,7 +455,7 @@ class ModelTest extends IntegrationTestCase
         $this->assertEmpty($segments);
     }
 
-    private function assertReturnedIdsMatch(array $expectedIds, array $resultSet)
+    private function assertReturnedIdsMatch(array $expectedIds, array $resultSet): void
     {
         $this->assertEquals(count($expectedIds), count($resultSet));
 

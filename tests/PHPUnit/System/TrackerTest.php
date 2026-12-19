@@ -342,7 +342,7 @@ class TrackerTest extends IntegrationTestCase
         return $response;
     }
 
-    private function assertActionEquals($expected, $idaction)
+    private function assertActionEquals($expected, $idaction): void
     {
         $actionName = Db::fetchOne("SELECT name FROM " . Common::prefixTable('log_action') . " WHERE idaction = ?", array($idaction));
         $this->assertEquals($expected, $actionName);
@@ -382,7 +382,7 @@ class TrackerTest extends IntegrationTestCase
         return $testingEnvironment;
     }
 
-    private function addFailingScheduledTaskToTracker($doFatalError)
+    private function addFailingScheduledTaskToTracker($doFatalError): void
     {
         $testingEnvironment = new \Piwik\Tests\Framework\TestingEnvironmentVariables();
         $testingEnvironment->addFailingScheduledTask = true;
@@ -444,7 +444,7 @@ class TrackerTest extends IntegrationTestCase
         Option::set(self::TASKS_STARTED_OPTION_NAME, 1);
     }
 
-    private function assertScheduledTasksWereRun()
+    private function assertScheduledTasksWereRun(): void
     {
         $this->assertCustomTasksWereStarted();
 
@@ -452,7 +452,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertEquals(1, Option::get(self::TASKS_FINISHED_OPTION_NAME));
     }
 
-    private function assertScheduledTasksWereNotRun()
+    private function assertScheduledTasksWereNotRun(): void
     {
         $this->assertCustomTasksWereStarted();
 
@@ -460,7 +460,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertFalse(Option::get(self::TASKS_FINISHED_OPTION_NAME));
     }
 
-    private function assertCustomTasksWereStarted()
+    private function assertCustomTasksWereStarted(): void
     {
         Option::clearCachedOption(self::TASKS_STARTED_OPTION_NAME);
         $this->assertEquals(1, Option::get(self::TASKS_STARTED_OPTION_NAME));

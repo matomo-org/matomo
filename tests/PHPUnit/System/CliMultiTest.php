@@ -299,7 +299,7 @@ class CliMultiTest extends SystemTestCase
         }
     }
 
-    private function assertRequestReturnsValidResponses($urls, $expectedResponseIds)
+    private function assertRequestReturnsValidResponses($urls, $expectedResponseIds): void
     {
         $actualResponse = $this->cliMulti->request($urls);
 

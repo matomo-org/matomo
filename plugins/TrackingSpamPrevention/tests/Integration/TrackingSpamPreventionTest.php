@@ -245,7 +245,7 @@ class TrackingSpamPreventionTest extends IntegrationTestCase
         $this->assertTrue($excluded->isExcluded());
     }
 
-    private function setBlockClouds($val)
+    private function setBlockClouds($val): void
     {
         StaticContainer::get(SystemSettings::class)->block_clouds->setValue($val);
         Cache::clearCacheGeneral();

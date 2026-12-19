@@ -569,17 +569,17 @@ class RequestTest extends IntegrationTestCase
         }
     }
 
-    private function assertSameUserAsBeforeIsAuthenticated()
+    private function assertSameUserAsBeforeIsAuthenticated(): void
     {
         $this->assertEquals($this->userAuthToken, $this->access->getTokenAuth());
     }
 
-    private function assertAccessNotReloaded()
+    private function assertAccessNotReloaded(): void
     {
         $this->access->expects($this->never())->method('reloadAccess');
     }
 
-    private function assertAccessReloadedAndRestored($expectedTokenToBeReloaded)
+    private function assertAccessReloadedAndRestored($expectedTokenToBeReloaded): void
     {
         $this->access->expects($this->exactly(2))->method('reloadAccess');
 

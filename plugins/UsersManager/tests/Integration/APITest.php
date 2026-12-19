@@ -2623,7 +2623,7 @@ class APITest extends IntegrationTestCase
         ];
     }
 
-    private function addUserWithAccess($username, $accessLevel, $idSite, $email = null)
+    private function addUserWithAccess($username, $accessLevel, $idSite, $email = null): void
     {
         $this->api->addUser($username, 'password', $email ?: "$username@password.de");
         if ($accessLevel == 'superuser') {
@@ -2647,13 +2647,13 @@ class APITest extends IntegrationTestCase
         }
     }
 
-    private static function assertResultCountHeader($expected)
+    private static function assertResultCountHeader($expected): void
     {
         self::assertArrayHasKey('X-Matomo-Total-Results', Common::$headersSentInTests, 'X-Matomo-Total-Results header not sent');
         self::assertEquals($expected, Common::$headersSentInTests['X-Matomo-Total-Results']);
     }
 
-    private function cleanUsers(&$users)
+    private function cleanUsers(&$users): void
     {
         foreach ($users as &$user) {
             unset($user['date_registered']);

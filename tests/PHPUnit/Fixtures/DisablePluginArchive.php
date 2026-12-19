@@ -38,14 +38,14 @@ class DisablePluginArchive extends Fixture
     }
 
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;
@@ -152,14 +152,14 @@ class DisablePluginArchive extends Fixture
         // End of second visit
     }
 
-    private function setUpConfig()
+    private function setUpConfig(): void
     {
         $testEnvironment = $this->getTestEnvironment();
         $testEnvironment->overrideConfig('General', 'disable_archiving_segment_for_plugins', 'Referrers');
         $testEnvironment->save();
     }
 
-    private function removeConfig()
+    private function removeConfig(): void
     {
         $testEnvironment = $this->getTestEnvironment();
         $testEnvironment->overrideConfig('General', 'disable_archiving_segment_for_plugins', '');

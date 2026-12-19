@@ -89,12 +89,12 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($expected, $value);
     }
 
-    private function unsetSiteManagerApiMock()
+    private function unsetSiteManagerApiMock(): void
     {
         SitesManagerAPI::unsetInstance();
     }
 
-    private function setSiteManagerApiMock()
+    private function setSiteManagerApiMock(): void
     {
         $sitesInfo = $this->sitesInfo;
 

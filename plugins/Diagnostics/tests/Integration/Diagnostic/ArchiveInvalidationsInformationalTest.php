@@ -65,7 +65,7 @@ class ArchiveInvalidationsInformationalTest extends IntegrationTestCase
     }
 
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $table = Common::prefixTable('archive_invalidations');
         foreach ($invalidations as $invalidation) {

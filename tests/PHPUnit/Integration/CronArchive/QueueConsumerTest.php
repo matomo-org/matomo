@@ -1363,7 +1363,7 @@ class QueueConsumerTest extends IntegrationTestCase
         $this->fail('Consumer did not finish');
     }
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $now = Date::now()->getDatetime();
 
@@ -1389,7 +1389,7 @@ class QueueConsumerTest extends IntegrationTestCase
     /**
      * @param list<array{period: int, date1: string, date2: string, attempts: int, ts_retry_after: string}> $failures
      */
-    private function insertArchiveFailures(array $failures)
+    private function insertArchiveFailures(array $failures): void
     {
         $table = Common::prefixTable('archive_failures');
         foreach ($failures as $failure) {
@@ -1401,7 +1401,7 @@ class QueueConsumerTest extends IntegrationTestCase
         }
     }
 
-    private function insertArchive(array $archive)
+    private function insertArchive(array $archive): void
     {
         $table = ArchiveTableCreator::getNumericTable(Date::now(), true);
 
@@ -1614,7 +1614,7 @@ class QueueConsumerTest extends IntegrationTestCase
         $this->assertEquals([true, '2020-04-04 23:58:20'], $result);
     }
 
-    private function setUpSiteAndTrackVisit($visitDateTime = '2020-04-05 10:34:00')
+    private function setUpSiteAndTrackVisit($visitDateTime = '2020-04-05 10:34:00'): void
     {
         $idSite = Fixture::createWebsite('2015-02-03');
 
@@ -2067,7 +2067,7 @@ class QueueConsumerTest extends IntegrationTestCase
         $fixture->createSuperUser = true;
     }
 
-    private function simulateJobStart($idinvalidation)
+    private function simulateJobStart($idinvalidation): void
     {
         Db::query("UPDATE " . Common::prefixTable('archive_invalidations') . " SET status = 1 WHERE idinvalidation = ?", [$idinvalidation]);
     }

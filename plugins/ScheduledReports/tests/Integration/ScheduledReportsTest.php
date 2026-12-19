@@ -117,14 +117,14 @@ class ScheduledReportsTest extends IntegrationTestCase
         $this->assertHasReport('anotherUser', 2);
     }
 
-    private function assertHasReport($login, $idSite)
+    private function assertHasReport($login, $idSite): void
     {
         $report = $this->getReport($login, $idSite);
 
         $this->assertNotEmpty($report, "Report for $login, $idSite should exist but does not");
     }
 
-    private function assertHasNotReport($login, $idSite)
+    private function assertHasNotReport($login, $idSite): void
     {
         try {
             $this->getReport($login, $idSite);
@@ -141,7 +141,7 @@ class ScheduledReportsTest extends IntegrationTestCase
         return API::getInstance()->getReports($idSite, 'day', $this->reportIds[$login . '_' . $idSite]);
     }
 
-    private function addReport($login, $idSite)
+    private function addReport($login, $idSite): void
     {
         $this->setIdentity($login);
 
@@ -154,7 +154,7 @@ class ScheduledReportsTest extends IntegrationTestCase
         $this->reportIds[$login . '_' . $idSite] = $reportId;
     }
 
-    private function setIdentity($login)
+    private function setIdentity($login): void
     {
         FakeAccess::$identity  = $login;
         FakeAccess::$superUser = true;

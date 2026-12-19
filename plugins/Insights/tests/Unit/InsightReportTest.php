@@ -317,7 +317,7 @@ class InsightReportTest extends \PHPUnit\Framework\TestCase
         $this->assertOrder($report, array('val11', 'val6', 'val107', 'val9'));
     }
 
-    private function assertMoversAndShakers(DataTable $report, $movers, $nonMovers)
+    private function assertMoversAndShakers(DataTable $report, $movers, $nonMovers): void
     {
         foreach ($movers as $mover) {
             $row = $report->getRowFromLabel($mover);
@@ -490,7 +490,7 @@ class InsightReportTest extends \PHPUnit\Framework\TestCase
         return $report;
     }
 
-    private function assertOrder(DataTable $table, $expectedOrder)
+    private function assertOrder(DataTable $table, $expectedOrder): void
     {
         $this->assertEquals($expectedOrder, $table->getColumn('label'));
         $this->assertEquals(count($expectedOrder), $table->getRowsCount());

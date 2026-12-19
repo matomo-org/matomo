@@ -454,7 +454,7 @@ class CustomDimensionsRequestProcessorTest extends IntegrationTestCase
         ), $visitProperties->getProperties());
     }
 
-    private function configureSomeDimensions()
+    private function configureSomeDimensions(): void
     {
         $configuration = new Configuration();
         $configuration->configureNewDimension($idSite = 1, 'MyName1', CustomDimensions::SCOPE_VISIT, 1, true, $extractions = array(), $caseSensitive = true);
