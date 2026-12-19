@@ -4,6 +4,7 @@
         "AvgValue": "Vlerë mesatare",
         "AvgValueDocumentation": "Mesatarja e krejt vlerave për këtë akt",
         "Category": "Kategori",
+        "ColumnNbUniqVisitorsDocumentation": "Numri i vizitorëve pa përsëritje që shkaktuan një akt në sajtin tuaj. Çdo vizitor numërohet vetëm një herë, edhe nëse viziton sajtin ose shkakton disa akte në të.",
         "ColumnNbVisitsDocumentation": "Numri gjithsej i vizitave, ku qe shkaktuar të paktën një akt.",
         "Event": "Akt",
         "EventAction": "Veprim Akti",
