@@ -111,6 +111,11 @@
         "AIChatbotTrafficRatioBelowValue": "&lt;%1$s×",
         "AIChatbotTrafficRatioValue": "%1$s×",
         "ColumnAIChatbotTrafficRatio": "Tekoälychatbottiliikenteen suhde",
-        "ColumnAIChatbotTrafficRatioDocumentation": "Tekoälychatbottien pyyntöjen suhde ihmisten suoraan tai tekoälyagenttien kautta tekemiin sivukatseluihin. Arvo 2,0× tarkoittaa, että tekoälychatbottien pyyntöjä oli kaksi kertaa niin paljon kuin sivukatseluja."
+        "ColumnAIChatbotTrafficRatioDocumentation": "Tekoälychatbottien pyyntöjen suhde ihmisten suoraan tai tekoälyagenttien kautta tekemiin sivukatseluihin. Arvo 2,0× tarkoittaa, että tekoälychatbottien pyyntöjä oli kaksi kertaa niin paljon kuin sivukatseluja.",
+        "NoDataHttpTrackingApiInstructions1": "HTTP-seurantarajapinnan avulla voit seurata tekoälychatbottien pyyntöjä suoraan Matomossa, kun tarvitset mukautetun integraation. Lähetä havaitut tekoälychatbottien pyynnöt Matomoon vaadittujen bottiseurannan parametrien kanssa.",
+        "NoDataHttpTrackingApiInstructions2": "Tunnista tekoälychatbottien pyynnöt sovelluksessasi tai palvelimellasi.",
+        "NoDataHttpTrackingApiInstructions3": "Lähetä pyynnöt Matomoon HTTP-seurantarajapinnan kautta Matomo-sivustosi ID:n ja vaadittujen bottiseurannan parametrien kanssa.",
+        "NoDataHttpTrackingApiInstructions4": "Kun määritys on tehty ja tekoälychatbottien toimintaa esiintyy, varmista, että se näkyy tekoälychatbottien raporteissa.",
+        "NoDataLinkApiReference": "API-dokumentaatio: %1$sHTTP-seurantarajapinnan dokumentaatio%2$s"
     }
 }
