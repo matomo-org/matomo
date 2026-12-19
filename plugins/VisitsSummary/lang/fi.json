@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "keskimääräinen sivun koostamisaika",
         "AverageVisitDuration": "keskimääräisen käynnin kesto",
+        "ColumnNbUniqVisitorsEstimated": "Yksilölliset kävijät (arvio)",
+        "ColumnNbUsersEstimated": "Käyttäjät (arvio)",
         "GenerateQueries": "%s kyselyä ajettu",
         "GenerateTime": "%s sekuntia sivun luomiseen",
         "MaxNbActions": "suurin määrä toimintoja käynnillä",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "ainutkertaista poistumista",
         "NbUniquePageviewsDescription": "ainutkertaista sivulatausta",
         "NbUniqueVisitors": "ainutkertaista kävijää",
+        "NbUniqueVisitorsEstimated": "ainutkertaista kävijää (arvio)",
         "NbUsersDescription": "käyttäjää",
+        "NbUsersEstimatedDescription": "käyttäjää (arvio)",
         "NbVisitsBounced": "käyntiä on kimmonnut (lähtenyt sivustolta heti ensimmäisen sivun nähtyään)",
         "NbVisitsDescription": "käyntiä",
         "PluginDescription": "Raportoi yleiset analytiikkametriikat: käynnit, uniikit kävijät, toimintojen määrän jne.",
