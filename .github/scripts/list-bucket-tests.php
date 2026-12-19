@@ -9,6 +9,8 @@
  * <exclude> rules, then splits the files by the CI timings in
  * bucket-timings.json (see assign_bucket()), or round-robin without them.
  *
+ * The bucket XML also registers BucketTimingListener, which records the timings.
+ *
  * Two output modes:
  *   --list                 print the bucket's file paths to stdout
  *   --write-xml=<path>     write a self-contained phpunit XML mirroring
@@ -267,6 +269,13 @@ function write_bucket_xml(string $sourceConfig, string $outPath, array $files): 
         $rel = make_relative($outDirReal, $absoluteFile);
         $bucketSuite->appendChild($dom->createElement('file', $rel));
     }
+
+    $listeners = $dom->createElement('listeners');
+    $listener = $dom->createElement('listener');
+    $listener->setAttribute('class', 'BucketTimingListener');
+    $listener->setAttribute('file', make_relative($outDirReal, __DIR__ . '/BucketTimingListener.php'));
+    $listeners->appendChild($listener);
+    $dom->documentElement->appendChild($listeners);
 
     if ($dom->save($outPath) === false) {
         fail("failed to write $outPath");
