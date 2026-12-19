@@ -1,12 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Местное время — час (начало посещения)",
+        "ColumnLocalMinute": "Местное время — минута (начало посещения)",
         "ColumnLocalTime": "Местное время",
+        "ColumnServerHour": "Время сервера — час",
+        "ColumnSiteHour": "Время сайта — час",
+        "ColumnUTCMinute": "Время UTC — минута",
+        "ColumnVisitEndSiteHour": "Время сайта — час (время последнего действия)",
+        "ColumnVisitEndUTCDate": "Время UTC — дата (время последнего действия)",
+        "ColumnVisitEndUTCDayOfMonth": "Время UTC — день месяца (время последнего действия)",
+        "ColumnVisitEndUTCDayOfWeek": "Время UTC — день недели (время последнего действия)",
+        "ColumnVisitEndUTCDayOfYear": "Время UTC — день года (время последнего действия)",
+        "ColumnVisitEndUTCMinute": "Время UTC — минута (время последнего действия)",
+        "ColumnVisitEndUTCMonth": "Время UTC — месяц (время последнего действия)",
+        "ColumnVisitEndUTCQuarter": "Время UTC — квартал (время последнего действия)",
+        "ColumnVisitEndUTCSecond": "Время UTC — секунда (время последнего действия)",
+        "ColumnVisitEndUTCWeekOfYear": "Время UTC — неделя года (время последнего действия)",
+        "ColumnVisitEndUTCYear": "Время UTC — год (время последнего действия)",
+        "ColumnVisitStartSiteHour": "Время сайта — час (начало посещения)",
+        "ColumnVisitStartUTCMinute": "Время UTC — минута (начало посещения)",
         "DayOfWeek": "День недели",
         "LocalTime": "Посещений по местному времени",
-        "PluginDescription": "Сообщает местное время и время на сервере когда посетители смотрели вебсайт или приложение.",
+        "PluginDescription": "Показывает местное время и время сервера, когда посетители просматривают ваш сайт или приложение.",
+        "SiteTime": "Посещения по часам в часовом поясе сайта",
         "SubmenuTimes": "По времени",
+        "TimesSubcategoryHelp": "Раздел «Время» показывает, когда люди посещают сайт. Популярное местное время помогает адаптировать сайт к образу жизни посетителей. Наиболее популярное время сервера показывает техническую нагрузку.",
         "VisitsByDayOfWeek": "Посещения по дням недели",
         "WidgetByDayOfWeekDocumentation": "Этот график показывает число посещений по каждому дню в неделе.",
-        "WidgetLocalTimeDocumentation": "Этот график показывает, какое время было у %1$s посетителя в его временной зоне %2$s во время его посещения."
+        "WidgetLocalTimeDocumentation": "Этот график показывает, какое время было у %1$s посетителя в его временной зоне %2$s во время его посещения.",
+        "WidgetSiteTimeDocumentation": "Этот график показывает время в %1$s часовом поясе сайта %2$s во время посещений."
     }
 }
