@@ -531,7 +531,7 @@
 							<effectiveValue>1</effectiveValue>
 							<constraintType>exact</constraintType>
 							<scope>instance</scope>
-							<policyTitle>CNIL Website Analytics Compliance</policyTitle>
+							<policyTitle>CNIL Compliance</policyTitle>
 						</cnil_v1>
 					</compliancePolicyControlled>
 					<idSite />
