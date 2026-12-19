@@ -54,6 +54,8 @@
             :show-clear="true"
             :focused="shouldFocusOnSearch"
             tabindex="4"
+            name="siteSelectorSearch"
+            autocomplete="off"
           />
         </div>
         <!-- Closing the panel is handled per entry, not here: this element scrolls, and a click
