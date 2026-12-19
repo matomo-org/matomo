@@ -1,6 +1,17 @@
 {
     "UserId": {
         "PluginDescription": "Zobraziť reporty užívateľa",
-        "UserId": "UserId"
+        "ThereIsNoDataForThisReportHelp": "%1$sV používateľskej príručke sa dozviete, ako získať údaje pre tento report.%2$s",
+        "UserId": "UserId",
+        "UserIdDisabledSettingImpact": "Hodnoty ID používateľa sa nezhromažďujú. Reporty ID používateľov, segmenty a analýza naprieč návštevami založená na ID používateľa nie sú dostupné.",
+        "UserIdDisabledSettingImpactConsentAware": "Pri návštevníkoch, ktorí neudelili súhlas, sa hodnoty ID používateľa nezhromažďujú a reporty ID používateľov, segmenty ani analýza naprieč návštevami pre nich nie sú dostupné.",
+        "UserIdDisabledSettingRequirementNote": "Zhromažďovanie ID používateľa počas sledovania musí byť vypnuté.",
+        "UserIdDisabledSettingTitle": "Sledovanie ID používateľa je vypnuté",
+        "UserIdDisabledSettingWhatItDoes": "Sledovanie ID používateľa je vypnuté. Implementácie sledovania nesmú odosielať ID používateľov pomocou setUserId ani zodpovedajúcich metód.<br><br>Tým sa zabraňuje priamej identifikácii návštevníkov a ich prepájaniu medzi návštevami alebo zariadeniami.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Sledovanie ID používateľa je vypnuté pre návštevníkov, ktorí neudelili súhlas. Implementácie sledovania nesmú pri týchto návštevníkoch odosielať ID používateľov pomocou setUserId ani zodpovedajúcich metód.<br><br>Tým sa zabraňuje priamej identifikácii týchto návštevníkov a ich prepájaniu medzi návštevami alebo zariadeniami. Ak návštevník udelil súhlas, jeho ID používateľa sa zhromažďuje v odoslanej podobe.",
+        "UserIdSegmentHelp": "ľubovoľný neprázdny jedinečný reťazec identifikujúci používateľa (napríklad e-mailová adresa alebo používateľské meno).",
+        "UserReportDocumentation": "Zobrazuje návštevy a ďalšie všeobecné metriky pre každé jednotlivé ID používateľa.",
+        "UserReportTitle": "ID používateľov",
+        "VisitorsUserSubcategoryHelp": "Report ID používateľov zobrazuje návštevy priradené ku všetkým registrovaným a prihláseným používateľom. Zistite, ako konkrétni používatelia využívajú web a ktorí sú najviac a najmenej aktívni."
     }
 }
