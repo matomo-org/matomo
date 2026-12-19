@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Alle private mappen zijn niet bereikbaar vanaf het internet.",
+        "ArchivingFailuresCheck": "Mislukte archieven",
+        "ArchivingFailuresComment": "%1$s archieven konden niet worden verwerkt en wachten op een nieuwe poging, en %2$s archieven zijn opgegeven nadat het maximale aantal pogingen was bereikt. Rapporten voor opgegeven archieven, en voor de periodes die ze bevatten, worden pas bijgewerkt wanneer ze opnieuw worden geprobeerd. De oudste fout trad op op %3$s. Gebruik het console commando %4$s om de fouten te bekijken en ze opnieuw te proberen.",
         "BrowserAndAutoArchivingEnabledComment": "Het lijkt erop dat zowel browser als automatisch archiveren zijn ingeschakeld. Automatische archivering is het laatst gestart %3$s geleden. Als %1$sautomatisch archiveren%2$s is ingeschakeld, moet u browser-archivering uitschakelen in de \"Algemene instellingen\".",
         "BrowserAndAutoArchivingEnabledLabel": "Browser en automatische archivering ingeschakeld",
         "BrowserTriggeredArchivingEnabled": "Voor optimale prestaties en een snelle Matomo, is het sterk aanbevolen om een crontab in te stellen om uw rapporten automatisch te archiveren, en om browser triggering uit te schakelen in de Matomo-instellingen. %1$sMeer informatie.%2$s",
@@ -37,6 +39,8 @@
         "RecommendedPrivateDirectories": "Aanbevolen private mappen",
         "RequiredPrivateDirectories": "Vereiste private mappen",
         "Sections": "Secties",
+        "SessionStorageFormat": "Opslagformaat van sessies",
+        "SessionStorageFormatWarning": "Sessies worden opgeslagen als %1$s omdat session.serialize_handler niet op php_serialize kon worden ingesteld, waardoor wijzigingen die twee gelijktijdige verzoeken aanbrengen verloren kunnen gaan. Stel het in op php_serialize in uw php.ini.",
         "UrlsAccessibleViaBrowser": "We hebben vastgesteld dat de bovenstaande URL's bereikbaar zijn via de browser, maar wij raden aan dat niet te doen. Indien mogelijk, gelieve de toegang ertoe te beperken."
     }
 }

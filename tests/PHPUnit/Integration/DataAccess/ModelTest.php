@@ -48,6 +48,23 @@ class ModelTest extends IntegrationTestCase
         $this->model->createArchiveTable($this->tableName, 'archive_numeric');
     }
 
+    public function testCreateArchiveTableStopsWhenLockTimesOut(): void
+    {
+        $connection = Db::get();
+        $db = $this->createMock(get_class($connection));
+        $db->method('fetchOne')->willReturn('0');
+        $db->expects($this->never())->method('query');
+
+        Db::setDatabaseObject($db);
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Could not acquire lock to create archive table');
+            $this->model->createArchiveTable($this->tableName, 'archive_numeric');
+        } finally {
+            Db::setDatabaseObject($connection);
+        }
+    }
+
     public function testGetInvalidatedArchiveIdsSafeToDeleteHandlesCutOffGroupMaxLenCorrectly()
     {
         Db::get()->query('SET SESSION group_concat_max_len=32');

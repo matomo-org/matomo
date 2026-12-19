@@ -1,9 +1,21 @@
 {
     "Widgetize": {
+        "DirectLink": "› Bezpośredni odnośnik",
+        "DisplayDashboardInIframe": "Możesz też wyświetlić pełną tablicę analiz Matomo w swojej aplikacji lub serwisie w ramce IFRAME (%1$szobacz przykład%2$s). Parametr date można ustawić na konkretną datę kalendarzową, \"today\" lub \"yesterday\". Parametr period można ustawić na \"day\", \"week\", \"month\" lub \"year\". Parametr language można ustawić na kod języka tłumaczenia, na przykład language=fr. Na przykład dla idSite=1 i date=yesterday możesz napisać:",
+        "DisplayDashboardInIframeAllSites": "Możesz też osadzić tablicę analiz wszystkich stron jako widżet w ramce IFRAME (%1$szobacz przykład%2$s)",
+        "EmbedIframe": "&rsaquo; Osadź ramkę iframe",
+        "ErrorTokenAuthFailed": "Nie można uwierzytelnić tego adresu URL widżetu przy użyciu podanego <code>token_auth</code>. Adresy URL widżetów działają wyłącznie z tokenami utworzonymi z niezaznaczoną opcją 'Zezwalaj tylko na bezpieczne żądania'. Utwórz token, którego można używać w adresie URL, na swojej %1$sstronie Bezpieczeństwo%2$s lub nadaj %3$sanonimowemu użytkownikowi uprawnienia do odczytu%4$s, aby osadzić ten widżet bez tokenu.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Nie można uwierzytelnić tego adresu URL widżetu, ponieważ polityka serwera w tej instancji Matomo wyłącza używanie <code>token_auth</code> w adresach URL. Nadaj %1$sanonimowemu użytkownikowi uprawnienia do odczytu%2$s lub pobieraj widżet przez serwer proxy działający po stronie serwera, który przesyła token metodą POST.",
+        "Intro": "Dzięki Matomo możesz jednym kliknięciem %1$seksportować raporty analityki internetowej%2$s na swój blog, do serwisu lub na tablicę analiz w intranecie…",
         "OpenInNewWindow": "Otwórz w nowym oknie",
-        "PluginDescription": "Wyświetl dowolny raport Matomo na swojej stronie lub w aplikacji przy pomocy prostego zagnieżdżonego HTML'a.",
-        "TooHighAccessLevel": "Użytkownik z uprawnieniami Super Użytkownika. Dla zagnieżdżanych widżetów tokeny Super Użytkowników są niedopuszczalne. %1$s Zapoznaj się z naszą dokumentacją.%2$s",
-        "TopLinkTooltip": "Eksportuj raporty Matomo jako widżety i zagnieżdżaj Pulpit w swoich aplikacjach jako iframe.",
-        "ViewAccessRequired": "Ten użytkownik posiada uprawnienia do zapisu. Tylko tokeny użytkowników z uprawnieniami do odczytu mogą być użyte. Przeczytaj %1$s, żeby dowiedzieć się więcej."
+        "PluginDescription": "Wyświetlaj dowolny raport Matomo w swoim serwisie lub aplikacji za pomocą prostego znacznika HTML służącego do osadzania.",
+        "Reports": "Raporty w postaci widżetów",
+        "SelectAReport": "Wybierz raport i wklej na swojej stronie kod osadzania znajdujący się pod widżetem:",
+        "TooHighAccessLevel": "Ten użytkownik ma uprawnienia Super Użytkownika. Osadzanie widżetów uwierzytelnianych tokenem Super Użytkownika jest niedozwolone. %1$sWięcej informacji znajdziesz w FAQ.%2$s",
+        "TopLinkTooltip": "Eksportuj raporty Matomo jako widżety i osadzaj tablicę analiz w swojej aplikacji jako ramkę iframe.",
+        "UrlTokensDisabledByPolicy": "Polityka serwera w tej instancji Matomo wyłącza używanie <code>token_auth</code> w adresach URL (opcja <code>only_allow_secure_auth_tokens</code> jest włączona). Nie można uwierzytelniać adresów URL widżetów za pomocą parametru tokenu. Aby publikować te widżety na stronie chronionej hasłem, nadaj %1$sanonimowemu użytkownikowi uprawnienia do odczytu%2$s lub pobieraj widżety przez serwer proxy działający po stronie serwera, który przesyła token metodą POST.",
+        "ViewAccessRequired": "Ten użytkownik ma uprawnienia do zapisu przynajmniej w pewnym zakresie. Można używać wyłącznie tokenów użytkowników mających jedynie uprawnienia do odczytu. Więcej informacji znajdziesz w %1$s.",
+        "ViewableAnonymously": "Jeśli chcesz, aby wszyscy mogli oglądać Twoje widżety, najpierw nadaj anonimowemu użytkownikowi uprawnienia do odczytu w %1$ssekcji zarządzania użytkownikami%2$s. <br>Jeśli natomiast publikujesz widżety na stronie prywatnej lub chronionej hasłem, nie musisz zezwalać użytkownikowi 'anonymous' na przeglądanie raportów. W takim przypadku możesz dodać do adresu URL widżetu tajny parametr <code>token_auth</code>. Tokenami uwierzytelniającymi możesz zarządzać na swojej %3$sstronie Bezpieczeństwo%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Jako parametru adresu URL można używać wyłącznie tokenów utworzonych z niezaznaczoną opcją 'Zezwalaj tylko na bezpieczne żądania'. Tokeny oznaczone jako przeznaczone tylko do bezpiecznych żądań muszą być przesyłane metodą POST i nie uwierzytelnią adresu URL widżetu."
     }
 }

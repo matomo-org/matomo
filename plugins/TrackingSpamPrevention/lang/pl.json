@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "Adres IP został zablokowany za generowanie zbyt wielu akcji.",
+        "BlockCloudNoteInternetDisabled": "Ponieważ dostęp do Internetu jest wyłączony w konfiguracji Matomo, ta funkcja nie będzie działać.",
+        "PluginDescription": "Ta wtyczka oferuje różne opcje zapobiegające zniekształcaniu danych przez spamerów i boty, aby można było znów na nich polegać.",
+        "SettingBlockCloudIpRangesHelp": "Blokuj żądania śledzenia za pomocą utrzymywanej listy znanych zakresów adresów IP dostawców chmurowych. Zapewnia to dodatkowe wykrywanie ruchu dostawców chmurowych, którego lista skonfigurowanych nazw organizacji GeoIP może nie rozpoznawać. Lista zakresów adresów IP dostawców chmurowych aktualizuje się automatycznie co 24 godziny.",
+        "SettingBlockCloudIpRangesTitle": "Blokuj żądania z zakresów adresów IP dostawców chmurowych",
+        "SettingBlockHeadlessDescription": "Są to przeglądarki bez interfejsu użytkownika, używane głównie do automatyzacji. Włączenie tej opcji powinno być bezpieczne, jeśli masz tylko zwykłe serwisy lub aplikacje. Może blokować dodatkowe boty i żądania spamowe, które inaczej nie zostałyby wykryte.",
+        "SettingBlockHeadlessTitle": "Blokuj przeglądarki bez interfejsu użytkownika",
+        "SettingBlockSdksAndLibrariesHelp": "Włącz tę opcję tylko wtedy, gdy śledzenie odbywa się przez kod śledzący JavaScript lub Matomo Tag Manager. Blokuje ona żądania śledzenia wysyłane przez klientów HTTP i biblioteki śledzenia inne niż JavaScript, w tym narzędzia takie jak cURL, Guzzle i Postman.%3$s%1$sUwaga:%2$s Nie włączaj tej opcji, jeśli wysyłasz dane śledzenia za pomocą Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK lub innych bibliotek śledzenia nieopartych na JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Blokuj ruch z SDK i bibliotek po stronie serwera",
+        "SettingCloudBlockingModeHelp": "Wybierz, jak Matomo ma obsługiwać żądania śledzenia od dostawców hostingu w chmurze. Możesz wyłączyć blokowanie, zastosować domyślną listę dostawców Matomo lub prowadzić własną listę niestandardową. Lista Matomo może być z czasem aktualizowana wraz z dodawaniem lub zmianami dostawców.",
+        "SettingCloudBlockingModeOptionCustomList": "Użyj niestandardowej listy organizacji",
+        "SettingCloudBlockingModeOptionDefaultList": "Użyj domyślnej listy dostawców Matomo (zalecane)",
+        "SettingCloudBlockingModeOptionOff": "Nie blokuj dostawców hostingu w chmurze",
+        "SettingCloudBlockingModeTitle": "Blokuj żądania śledzenia od dostawców hostingu w chmurze",
+        "SettingCustomOrganisationBlockListHelp": "Blokuj żądania śledzenia, gdy adres IP odwiedzającego należy do wskazanej organizacji, np. dostawcy hostingu lub usług chmurowych. Wprowadź po jednej organizacji w wierszu. Używaj konkretnych nazw, aby uniknąć niezamierzonych dopasowań. Dopasowana zostanie każda organizacja, której nazwa zawiera wprowadzoną wartość. Matomo używa tej listy zamiast domyślnej listy dostawców.",
+        "SettingDefaultOrganisationBlockListHelp": "To aktualna domyślna lista organizacji utrzymywana przez Matomo. Lista może być z czasem aktualizowana wraz z dodawaniem lub zmianami dostawców.",
+        "SettingDefaultOrganisationBlockListTitle": "Domyślna lista blokowanych organizacji",
+        "SettingExcludedCountriesDescription": "Nie śledź odwiedzających z tych krajów. Odwiedzający spoza obszaru docelowego prawdopodobnie będą botami lub spamerami. Możesz też użyć tej opcji, aby uniknąć podlegania przepisom dotyczącym prywatności w innych jurysdykcjach.",
+        "SettingExcludedCountriesTitle": "Wyklucz kraje",
+        "SettingIncludedCountriesDescription": "Wyklucza to wszystkie pozostałe kraje. Więcej informacji znajdziesz w ustawieniu „Wyklucz kraje”.",
+        "SettingIncludedCountriesTitle": "Śledź tylko odwiedzających z tych krajów",
+        "SettingIpAllowListHelp": "Podaj adresy IP lub zakresy CIDR, z których dozwolone jest wysyłanie żądań śledzenia. Wprowadź po jednej wartości w wierszu.",
+        "SettingIpAllowListTitle": "Lista dozwolonych adresów IP",
+        "SettingIpBlockListHelp": "Podaj adresy IP lub zakresy CIDR, z których wysyłanie żądań śledzenia ma być blokowane. Wprowadź po jednej wartości w wierszu. Matomo może automatycznie blokować dodatkowe adresy IP niewidoczne na tej liście, np. zakresy adresów IP dostawców chmurowych pobierane codziennie, gdy włączone jest ustawienie „Blokuj żądania z zakresów adresów IP dostawców chmurowych”, lub adresy IP tymczasowo zablokowane za przekroczenie maksymalnej liczby akcji.",
+        "SettingIpBlockListTitle": "Lista blokowanych adresów IP",
+        "SettingMaxActionsCipDescription": "Adres IP ustawiony za pomocą parametru śledzenia cip jest blokowany tylko wtedy, gdy token_auth żądania ma uprawnienia Super Użytkownika.",
+        "SettingMaxActionsDescription": "Domyślna wartość „0” powoduje rejestrowanie wszystkich akcji. W większości serwisów zwykle nie ma ich więcej niż 100 do 300. Pozostałą aktywność można prawdopodobnie uznać za spam śledzenia, działanie bota lub atak. Matomo przestaje rejestrować dalsze akcje i blokuje powiązane adresy IP na maksymalnie 24 godziny, aby zmniejszyć obciążenie serwera i zachować dokładność danych.",
+        "SettingMaxActionsTitle": "Maksymalna liczba rejestrowanych akcji na wizytę",
+        "SettingNotificationEmailDescription": "Na ten adres e-mail będzie wysyłane powiadomienie za każdym razem, gdy adres IP zostanie zablokowany z powodu zbyt wielu akcji. W przyszłości mogą zostać dodane kolejne powody powiadomień.",
+        "SettingNotificationEmailTitle": "Adres e-mail do powiadomień",
+        "SettingOrganisationBlockListPlaceholder": "Dostawca hostingu w chmurze A%1$sDostawca hostingu w chmurze B",
+        "SettingOrganisationBlockListTitle": "Lista blokowanych organizacji",
+        "SettingsIntroduction": "Spam i ruch botów mogą zwiększać liczbę żądań śledzenia i wprowadzać niechciane dane do raportów. Skonfiguruj te ustawienia, aby ograniczyć ten ruch, zanim wpłynie na analitykę."
+    }
+}

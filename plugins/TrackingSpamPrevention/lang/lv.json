@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP adrese tika bloķēta pārāk liela ģenerēto darbību skaita dēļ.",
+        "BlockCloudNoteInternetDisabled": "Tā kā jūsu Matomo konfigurācijā internets ir izslēgts, šī iespēja nedarbosies.",
+        "PluginDescription": "Šis spraudnis piedāvā dažādas iespējas, lai surogātpasta izplatītāji un roboti nepadarītu jūsu datus neprecīzus un jūs atkal varētu tiem uzticēties.",
+        "SettingBlockCloudIpRangesHelp": "Bloķēt uzskaites pieprasījumus, izmantojot uzturētu zināmo mākoņpakalpojumu sniedzēju IP diapazonu sarakstu. Tas papildus aptver mākoņpakalpojumu sniedzēju datplūsmu, kuru, iespējams, nevar identificēt ar konfigurēto GeoIP organizāciju nosaukumu sarakstu. Mākoņpakalpojumu sniedzēju IP diapazonu saraksts automātiski atjauninās ik pēc 24 stundām.",
+        "SettingBlockCloudIpRangesTitle": "Bloķēt datplūsmas pieprasījumus no mākoņpakalpojumu sniedzēju IP diapazoniem",
+        "SettingBlockHeadlessDescription": "Tie ir pārlūki bez lietotāja saskarnes, kurus galvenokārt izmanto automatizācijai. Šo opciju vajadzētu būt droši ieslēgt, ja jums ir tikai parastas vietnes vai lietotnes. Tā var bloķēt papildu robotus un nevēlamus pieprasījumus, kas citādi netiktu atpazīti.",
+        "SettingBlockHeadlessTitle": "Bloķēt pārlūkus bez lietotāja saskarnes",
+        "SettingBlockSdksAndLibrariesHelp": "Iespējojiet šo opciju tikai tad, ja uzskaite tiek veikta ar JavaScript uzskaites kodu vai Matomo Tag Manager. Tā bloķē uzskaites pieprasījumus, ko sūta HTTP klienti un uzskaites bibliotēkas, kas neizmanto JavaScript, tostarp tādi rīki kā cURL, Guzzle un Postman.%3$s%1$sPiezīme:%2$s neiespējojiet šo opciju, ja sūtāt uzskaites datus ar Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK vai citām uzskaites bibliotēkām, kas neizmanto JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Bloķēt datplūsmu no SDK un servera puses bibliotēkām",
+        "SettingCloudBlockingModeHelp": "Izvēlieties, kā Matomo apstrādās mākoņmitināšanas pakalpojumu sniedzēju uzskaites pieprasījumus. Varat atspējot bloķēšanu, izmantot Matomo noklusējuma pakalpojumu sniedzēju sarakstu vai uzturēt savu pielāgotu sarakstu. Matomo saraksts laika gaitā var tikt atjaunināts, pievienojot vai mainot pakalpojumu sniedzējus.",
+        "SettingCloudBlockingModeOptionCustomList": "Izmantot pielāgotu organizāciju sarakstu",
+        "SettingCloudBlockingModeOptionDefaultList": "Izmantot Matomo noklusējuma pakalpojumu sniedzēju sarakstu (ieteicams)",
+        "SettingCloudBlockingModeOptionOff": "Nebloķēt mākoņmitināšanas pakalpojumu sniedzējus",
+        "SettingCloudBlockingModeTitle": "Bloķēt uzskaites pieprasījumus no mākoņmitināšanas pakalpojumu sniedzējiem",
+        "SettingCustomOrganisationBlockListHelp": "Bloķēt uzskaites pieprasījumus, ja apmeklētāja IP adrese pieder norādītai organizācijai, piemēram, mitināšanas vai mākoņpakalpojumu sniedzējam. Katrā rindā ievadiet vienu organizāciju. Izmantojiet konkrētus nosaukumus, lai izvairītos no nejaušām atbilstībām. Tiks atlasīta jebkura organizācija, kuras nosaukumā ir ievadītā vērtība. Matomo izmanto šo sarakstu sava noklusējuma pakalpojumu sniedzēju saraksta vietā.",
+        "SettingDefaultOrganisationBlockListHelp": "Šis ir pašreizējais Matomo uzturētais noklusējuma organizāciju saraksts. Tas laika gaitā var tikt atjaunināts, pievienojot vai mainot pakalpojumu sniedzējus.",
+        "SettingDefaultOrganisationBlockListTitle": "Noklusējuma bloķēto organizāciju saraksts",
+        "SettingExcludedCountriesDescription": "Neuzskaitīt apmeklētājus no šīm valstīm. Apmeklētāji ārpus jūsu mērķa reģiona, visticamāk, būs roboti vai surogātpasta izplatītāji. Varat arī izmantot šo iespēju, lai izvairītos no citu jurisdikciju privātuma tiesību aktu piemērošanas.",
+        "SettingExcludedCountriesTitle": "Izslēgt valstis",
+        "SettingIncludedCountriesDescription": "Tas izslēdz visas pārējās valstis. Plašāka informācija ir iestatījuma “Izslēgt valstis” aprakstā.",
+        "SettingIncludedCountriesTitle": "Uzskaitīt tikai apmeklētājus no šīm valstīm",
+        "SettingIpAllowListHelp": "Norādiet IP adreses vai CIDR diapazonus, kuriem atļauts sūtīt uzskaites pieprasījumus. Katrā rindā ievadiet vienu vērtību.",
+        "SettingIpAllowListTitle": "Atļauto IP adrešu saraksts",
+        "SettingIpBlockListHelp": "Norādiet IP adreses vai CIDR diapazonus, kuriem bloķēt uzskaites pieprasījumu sūtīšanu. Katrā rindā ievadiet vienu vērtību. Matomo var automātiski bloķēt papildu IP adreses, kuras šajā sarakstā nebūs redzamas, piemēram, katru dienu iegūtos mākoņpakalpojumu sniedzēju IP diapazonus, ja iespējota opcija “Bloķēt datplūsmas pieprasījumus no mākoņpakalpojumu sniedzēju IP diapazoniem”, vai IP adreses, kas īslaicīgi bloķētas maksimālā darbību skaita pārsniegšanas dēļ.",
+        "SettingIpBlockListTitle": "Bloķēto IP adrešu saraksts",
+        "SettingMaxActionsCipDescription": "Ar uzskaites parametru cip iestatīta IP adrese tiek bloķēta tikai tad, ja pieprasījuma token_auth ir galvenā lietotāja piekļuve.",
+        "SettingMaxActionsDescription": "Noklusējuma vērtība “0” reģistrē visas darbības. Vairumā vietņu parasti nav vairāk par 100–300 darbībām. Var pieņemt, ka pārējā aktivitāte ir uzskaites mēstules, robots vai uzbrukums. Matomo pārtrauc reģistrēt turpmākās darbības un bloķē to IP adreses līdz 24 stundām, lai mazinātu servera slodzi un saglabātu datu precizitāti.",
+        "SettingMaxActionsTitle": "Maksimālais reģistrējamo darbību skaits vienā apmeklējumā",
+        "SettingNotificationEmailDescription": "Uz šo e-pasta adresi tiks nosūtīts paziņojums ikreiz, kad IP adrese tiks bloķēta pārāk liela darbību skaita dēļ. Nākotnē var tikt pievienoti citi paziņojumu iemesli.",
+        "SettingNotificationEmailTitle": "Paziņojumu e-pasta adrese",
+        "SettingOrganisationBlockListPlaceholder": "Mākoņmitināšanas pakalpojumu sniedzējs A%1$sMākoņmitināšanas pakalpojumu sniedzējs B",
+        "SettingOrganisationBlockListTitle": "Bloķēto organizāciju saraksts",
+        "SettingsIntroduction": "Surogātpasta un robotu datplūsma var mākslīgi palielināt uzskaites pieprasījumu skaitu un pievienot pārskatiem nevēlamus datus. Konfigurējiet šos iestatījumus, lai mazinātu šo datplūsmu, pirms tā ietekmē analītiku."
+    }
+}

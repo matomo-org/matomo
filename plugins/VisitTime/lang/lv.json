@@ -1,7 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Vietējais laiks — stunda (apmeklējuma sākums)",
+        "ColumnLocalMinute": "Vietējais laiks — minūte (apmeklējuma sākums)",
         "ColumnLocalTime": "Lokālais laiks",
+        "ColumnServerHour": "Servera laiks — stunda",
+        "ColumnSiteHour": "Vietnes laiks — stunda",
+        "ColumnUTCMinute": "UTC laiks — minūte",
+        "ColumnVisitEndSiteHour": "Vietnes laiks — stunda (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCDate": "UTC laiks — datums (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCDayOfMonth": "UTC laiks — mēneša diena (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCDayOfWeek": "UTC laiks — nedēļas diena (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCDayOfYear": "UTC laiks — gada diena (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCMinute": "UTC laiks — minūte (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCMonth": "UTC laiks — mēnesis (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCQuarter": "UTC laiks — ceturksnis (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCSecond": "UTC laiks — sekunde (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCWeekOfYear": "UTC laiks — gada nedēļa (pēdējās darbības laiks)",
+        "ColumnVisitEndUTCYear": "UTC laiks — gads (pēdējās darbības laiks)",
+        "ColumnVisitStartSiteHour": "Vietnes laiks — stunda (apmeklējuma sākums)",
+        "ColumnVisitStartUTCMinute": "UTC laiks — minūte (apmeklējuma sākums)",
+        "DayOfWeek": "Nedēļas diena",
         "LocalTime": "Apmeklējumi pēc vietējā laika",
-        "SubmenuTimes": "Laiki"
+        "PluginDescription": "Ziņo par vietējo laiku un servera laiku, kad apmeklētāji skata jūsu vietni vai lietotni.",
+        "SiteTime": "Apmeklējumi stundā vietnes laika joslā",
+        "SubmenuTimes": "Laiki",
+        "TimesSubcategoryHelp": "Sadaļā \"Laiki\" redzams, kad cilvēki apmeklē jūsu vietni. Populārākie vietējie laiki palīdz pielāgot vietni viņu ikdienai. Populārākie servera laiki atklāj tehnisko pieprasījumu.",
+        "VisitsByDayOfWeek": "Apmeklējumi pēc nedēļas dienas",
+        "WidgetByDayOfWeekDocumentation": "Šajā diagrammā redzams jūsu vietnes apmeklējumu skaits katrā nedēļas dienā.",
+        "WidgetLocalTimeDocumentation": "Šajā diagrammā redzams, cik pulkstenis bija %1$sapmeklētāju laika joslās%2$s viņu apmeklējumu laikā.",
+        "WidgetSiteTimeDocumentation": "Šajā diagrammā redzams, cik pulkstenis bija %1$svietnes laika joslā%2$s apmeklējumu laikā."
     }
 }

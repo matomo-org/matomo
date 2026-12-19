@@ -1,1 +1,34 @@
-{}
+{
+    "GeoIp2": {
+        "AssumingNonApache": "Funkcije apache_get_modules ni mogoče najti; predpostavljen je spletni strežnik, ki ni Apache.",
+        "AutomaticSetup": "Samodejno nastavi geolokacijo s podatkovno zbirko dbip",
+        "AutomaticSetupDescription": "Za pravilno geolokacijo Matomo zahteva zunanjo podatkovno zbirko. S to možnostjo se samodejno nastavi za prenos in uporabo najnovejše podatkovne zbirke dbip na ravni mest. [%1$sPrikaži licenčne pogoje%2$s]",
+        "CannotFindGeoIPDatabaseInArchive": "V arhivu tar %1$s ni bilo mogoče najti veljavne podatkovne zbirke DBIP / GeoIP!",
+        "CannotFindGeoIPServerVar": "Spremenljivka %s ni nastavljena. Vaš strežnik morda ni pravilno nastavljen.",
+        "CannotListContent": "Vsebine %1$s ni bilo mogoče izpisati: %2$s",
+        "CannotSetupGeoIPAutoUpdating": "Videti je, da geolokacijske podatkovne zbirke hranite zunaj Matoma (v podimeniku misc jih ni, vendar GeoIP deluje). Matomo jih ne more samodejno posodabljati, če niso v imeniku misc.",
+        "CannotUnzipGeoIPFile": "Datoteke GeoIP v %1$s ni bilo mogoče razširiti: %2$s",
+        "DownloadNewDatabasesEvery": "Pogostost posodabljanja podatkovnih zbirk",
+        "DownloadingDb": "Prenos %s",
+        "FatalErrorDuringDownload": "Med prenosom te datoteke je prišlo do usodne napake. Morda je težava v internetni povezavi, preneseni geolokacijski podatkovni zbirki ali Matomu. Poskusite jo prenesti in namestiti ročno.",
+        "FoundApacheModules": "Matomo je našel naslednje module Apache",
+        "GeoIPDatabases": "Podatkovne zbirke GeoIP",
+        "GeoIPImplHasAccessTo": "Ta izvedba GeoIP ima dostop do naslednjih vrst podatkovnih zbirk",
+        "GeoIPLocationProviderDesc_ServerBasedAnonWarn": "Opomba: anonimizacija IP ne vpliva na lokacije, ki jih sporoča ta ponudnik. Pred uporabo z anonimizacijo IP preverite, ali to ne krši predpisov o zasebnosti, ki veljajo za vas.",
+        "GeoIPLocationProviderNotRecommended": "Geolokacija deluje, vendar ne uporabljate enega od priporočenih ponudnikov.",
+        "GeoIPNoDatabaseFound": "Ta izvedba GeoIP ni našla nobene podatkovne zbirke.",
+        "GeoIPNoServerVars": "Matomo ne najde nobene spremenljivke GeoIP %s.",
+        "GeoIPServerVarsFound": "Matomo zaznava naslednje spremenljivke GeoIP %s",
+        "GeoIPUpdaterInstructions": "Spodaj vnesite povezave za prenos podatkovnih zbirk. Če ste jih kupili pri %3$sdbip%4$s ali %1$sMaxMind%2$s, so povezave v vašem računu dbip ali MaxMind. Če do njih težko dostopate, se obrnite na ponudnika geolokacijske podatkovne zbirke.",
+        "GeoIPUpdaterIntro": "Matomo trenutno upravlja posodobitve naslednjih podatkovnih zbirk",
+        "GeoIPVariablesConfigurationHere": "Uporabljene strežniške spremenljivke lahko nastavite %1$stukaj%2$s.",
+        "GeoLiteCityLink": "Če uporabljate podatkovno zbirko dbip city lite, uporabite to povezavo: %1$s%2$s%3$s",
+        "HowToInstallApacheModule": "Kako namestim modul GeoIP za Apache?",
+        "HowToSetupGeoIP": "Kako nastaviti natančno geolokacijo z dbip",
+        "HowToSetupGeoIPIntro": "Videti je, da natančna geolokacija ni nastavljena. To je uporabna funkcija; brez nje ne boste videli natančnih in popolnih podatkov o lokaciji obiskovalcev. Tako jo lahko hitro začnete uporabljati:",
+        "HowToSetupGeoIP_Step1": "%1$sPrenesite%2$s podatkovno zbirko DBIP City Lite od %3$sdbip%4$s.",
+        "HowToSetupGeoIP_Step2": "Razširite datoteko in rezultat %1$s kopirajte v podimenik Matomo %2$smisc%3$s ter ga preimenujte v %4$s (to lahko storite prek FTP ali SSH).",
+        "HowToSetupGeoIP_Step3": "Znova naložite ta zaslon. Ponudnik %1$sDBIP / GeoIP (PHP)%2$s bo zdaj %3$snameščen%4$s. Izberite ga.",
+        "HowToSetupGeoIP_Step4": "Končano! Matomo ste pravkar nastavili za uporabo DBIP, zato boste poleg zelo natančnih podatkov o državah videli tudi regije in mesta obiskovalcev."
+    }
+}

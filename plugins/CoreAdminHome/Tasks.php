@@ -131,7 +131,16 @@ class Tasks extends \Piwik\Plugin\Tasks
         $sites = Request::processRequest('SitesManager.getAllSites');
 
         foreach ($sites as $site) {
-            $createdTime = Date::factory($site['ts_created']);
+            try {
+                $createdTime = Date::factory($site['ts_created']);
+            } catch (\Exception $e) {
+                $this->logger->warning('Cannot schedule the tracking code reminder for site {idSite}: {message}', [
+                    'idSite' => $site['idsite'],
+                    'message' => $e->getMessage(),
+                ]);
+                continue;
+            }
+
             $scheduledTime = $createdTime->addDay($daysToTrackedVisitsCheck)->setTime('02:00:00');
 
             // we don't want to run this check for every site in an install when this code is introduced,

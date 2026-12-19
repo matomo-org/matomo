@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Můžete definovat domény nebo subdomény jako http://example.com nebo http://stats.example.com. Nebo pro povolení požadavků napříč doménami pro všechny domény jednoduše přidejte *",
         "CustomLogoFeedbackInfo": "Pokud přizpůsobíte logo Matoma, možná by vás zajímalo, jak skrýt odkaz %1$s v horním menu, Pokud to chcete provést, zakažte plugin zpětné vazby na stránce %2$sSpravovat zásuvné moduly%3$s.",
         "CustomLogoHelpText": "Můžete přizpůsobit logo Matoma, které bude zobrazeno v uživatelském rozhraní a v e-mailových hlášeních.",
+        "CustomLogoUploadHelp": "Nahrajte obrázek ve formátu JPG, PNG nebo GIF s minimální výškou %1$s pixelů. Vaše logo se zobrazuje na světlém i tmavém pozadí (podle motivu uživatele), proto se vyhněte velmi světlým nebo velmi tmavým barvám. Doporučujeme průhledné pozadí.",
         "DeclineInvite": "Odmítnout pozvánku",
         "DeleteAllFailures": "Vymazat všechna selhání",
         "DevelopmentProcess": "I když náš vývojový proces zahrnuje tisíce automatizovaných testů, Beta testeři hrají klíčovou roli při dosahování „politiky bez chyb“ v Matomu.",

@@ -18,8 +18,8 @@
         "WidgetPages": "Liczba stron w czasie wizyty",
         "WidgetPagesDocumentation": "Ten raport zawiera zestawienie liczby odwiedzin, podczas których odwiedzono określoną liczbę stron. Wstępnie raport ten ma postać chmury tagów, a najpopularniejsze wartości wyróżnia większa czcionka.",
         "WidgetVisitsByDaysSinceLast": "Odwiedziny wg. dni od ostatnich odwiedzin",
-        "WidgetVisitsByDaysSinceLastDocumentation": "Raport ten prezentuje liczbę ponownych wizyt wykonanych przez użytkowników po upływie liczby dni.",
-        "WidgetVisitsByNumDocumentation": "Raport prezentuje liczbę wizyt, które złożone były n-ty raz, tzn. odwiedzających, którzy odwiedzili Twój serwis po raz n-ty.",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Liczba wizyt powracających odwiedzających, których ostatnia wizyta odbyła się określoną liczbę dni temu.",
+        "WidgetVisitsByNumDocumentation": "Liczba odwiedzających, którzy odbyli co najmniej N wizyt. Jest to łączna liczba odwiedzających, którzy odwiedzili Twój serwis określoną liczbę razy lub więcej.",
         "visitsByVisitCount": "Odwiedziny wg. liczby odwiedzin"
     }
 }

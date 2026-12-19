@@ -1,5 +1,8 @@
 {
     "MobileAppMeasurable": {
-        "MobileApp": "Mobilioji programa"
+        "MobileApp": "Mobilioji programa",
+        "MobileAppDescription": "Savoji mobilioji programėlė, skirta iOS, Android ar kitai mobiliajai operacinei sistemai.",
+        "MobileAppLongDescription": "Sekite naudotojų veiklą savosiose iOS ir Android programėlėse. Renkami duomenys gali apimti ekranų peržiūras, įvykius programėlėje, įrenginio duomenis ir naudotojų seansus. Šis matuojamas objektas skirtas programėlėms, naudojančioms Matomo mobiliuosius SDK.",
+        "MobileApps": "Mobiliosios programėlės"
     }
 }

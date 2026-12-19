@@ -115,14 +115,19 @@ class CliMulti
 
         foreach ($this->processes as $process) {
             if ($process instanceof ProcessSymfony) {
-                $this->logger->debug(
-                    'Aborting command: {command} [method = asyncCliSymfony]',
-                    ['command' => $process->getCommandLine()]
-                );
-
-                $process->stop(0);
+                $this->abortProcessSymfony($process);
             }
         }
+    }
+
+    private function abortProcessSymfony(ProcessSymfony $process): void
+    {
+        $this->logger->debug(
+            'Aborting command: {command} [method = asyncCliSymfony]',
+            ['command' => $process->getCommandLine()]
+        );
+
+        $process->stop(0);
     }
 
     /**
@@ -538,6 +543,11 @@ class CliMulti
         $process->setCommandId($cmdId);
 
         $this->processes[] = $process;
+
+        if (null !== $this->signal && \SIGTERM === $this->signal) {
+            // handleSignal() ran while this process was starting and could not stop it
+            $this->abortProcessSymfony($process);
+        }
     }
 
     private function executeSyncCli($url, StaticOutput $output)

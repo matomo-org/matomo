@@ -1,1 +1,22 @@
-{}
+{
+    "Overlay": {
+        "Clicks": "%s klikks",
+        "ClicksFromXLinks": "%1$s klikks minn wieħed minn %2$s links",
+        "Domain": "Dominju",
+        "ErrorNoSiteUrls": "TWISSIJA: Dan is-sit web m'għandu l-ebda URL tas-Sit definit f'Matomo. Dan jista' jwassal biex l-Overlay u funzjonalitajiet oħra ma jaħdmux jew jaġixxu b'mod stramb. Biex tirranġa dan, żid URL fl-issettjar ta' dan is-sit web fit-taqsima tal-Amministrazzjoni ta' Matomo.",
+        "ErrorNotLoading": "Is-sessjoni tal-Overlay tal-Paġna għadha ma setgħetx titnieda.",
+        "ErrorNotLoadingDetails": "Forsi l-paġna mgħobbija fuq il-lemin m'għandhiex il-kodiċi tat-traċċatur ta' Matomo. F'dan il-każ, ipprova niedi l-Overlay għal paġna differenti mir-rapport tal-paġni.",
+        "ErrorNotLoadingDetailsSSL": "Peress li qed tuża Matomo fuq https, l-aktar kawża probabbli hija li s-sit web tiegħek ma jappoġġjax SSL. Ipprova uża Matomo fuq http.",
+        "ErrorNotLoadingLink": "Ikklikkja hawn biex tikseb aktar suġġerimenti għas-soluzzjoni tal-problemi",
+        "Link": "Link",
+        "Location": "Lokazzjoni",
+        "NoData": "M'hemm l-ebda data għal din il-paġna matul il-perjodu magħżul.",
+        "OneClick": "1 klikk",
+        "OpenFullScreen": "Mur għal skrin sħiħ (mingħajr il-pannell tal-ġenb)",
+        "Overlay": "Overlay tal-Paġna",
+        "PluginDescription": "Ara d-data tal-analitika tiegħek bħala Overlay fuq is-sit web attwali tiegħek. Ara kemm-il darba l-utenti tiegħek ikklikkjaw fuq kull link. Nota: Jeħtieġ li l-plugin Transitions ikun attivat.",
+        "RedirectUrlError": "Qed tipprova tiftaħ l-Overlay tal-Paġna għall-URL \"%1$s\". %2$s L-ebda wieħed mid-dominji fl-issettjar ta' Matomo ma jaqbel mal-link.",
+        "RedirectUrlErrorAdmin": "Tista' żżid id-dominju bħala URL addizzjonali %1$sfl-issettjar%2$s.",
+        "RedirectUrlErrorUser": "Itlob lill-amministratur tiegħek iżid id-dominju bħala URL addizzjonali."
+    }
+}

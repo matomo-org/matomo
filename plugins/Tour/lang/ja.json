@@ -2,6 +2,8 @@
     "Tour": {
         "AddAnnotation": "注釈を追加",
         "AddAnotherWebsite": "他のウェブサイトを追加",
+        "AddRecommendedGoals": "推奨される目標を追加",
+        "AddRecommendedGoalsDescription": "ウェブサイトに対する目標の推奨事項を確認し、適切な目標を作成します。",
         "AddReport": "スケジュールレポートを追加する",
         "AddSegment": "区分を追加",
         "BecomeMatomoExpert": "Matomoエキスパートになる",

@@ -2,6 +2,7 @@
     "CoreUpdater": {
         "AlreadyUpToDate": "Está tudo atualizado.",
         "CheckingForPluginUpdates": "A procurar por novas atualizações de extensões",
+        "CheckingForPluginUpdatesFailed": "Não foi possível procurar atualizações de extensões: %1$s",
         "ClickHereToViewSqlQueries": "Clique aqui para ver e copiar a lista de instruções SQL e comandos da consola que serão executados",
         "CloudHosting": "Alojamento na cloud",
         "ConsoleCommandDescription": "Atualizações de acionadores. Utilize depois do núcleo do Matomo ou qualquer um dos ficheiros de extensões ter sido atualizado. Adicione --yes para atualizar sem confirmação.",
@@ -90,6 +91,7 @@
         "UpdateUsingHttpsFailedForceHttpInfo": "Por motivos de segurança, o Matomo não descarregou a atualização através de uma ligação HTTP não segura. Certifique-se de que o HTTPS funciona no seu ambiente e tente novamente. Só deve permitir atualizações via HTTP se tiver a certeza de que a ligação é segura, ativando a opção de configuração %1$sforce_matomo_http_request%2$s.",
         "UpdateUsingHttpsFailedHelp": "Por que falhou? A descarga da última versão do Matomo (sob uma ligação HTTPS segura) pode falhar por diversos motivos, por exemplo, devido a um erro de rede, velocidade de rede lenta ou configuração de sistema errada. Note que pode também significar que o seu servidor está a ser alvo de um ataque MITM e que alguém está a tentar substituir a atualização por uma versão maliciosa do Matomo.",
         "Updating": "A atualizar",
+        "UpdatingPluginXFailedY": "Não foi possível atualizar a extensão %1$s: %2$s",
         "UpdatingPluginXToVersionY": "A atualizar a extensão %1$s para a versão %2$s",
         "UpgradeComplete": "Atualização concluída!",
         "UpgradePiwik": "Atualizar o Matomo",
