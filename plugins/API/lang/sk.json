@@ -1,6 +1,18 @@
 {
     "API": {
-        "LoadedAPIs": "Úspešne načítané %s API",
-        "UserAuthentication": "Overenie užívateľa"
+        "ChangeTokenHint": "Ak chcete tento token zmeniť, prejdite na %1$sstránku osobných nastavení%2$s.",
+        "EvolutionMetricName": "Vývoj: %s",
+        "GenerateVisits": "Ak nemáte údaje za dnešný deň, môžete ich vygenerovať pomocou pluginu %1$s v časti „Vývoj → Generátor návštevníkov“ v administrácii Matomo.",
+        "Glossary": "Slovník pojmov",
+        "KeepTokenSecret": "Tento token_auth je rovnako tajný ako vaše prihlasovacie meno a heslo, %1$snezdieľajte ho%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Oboznámte sa s bežne používanými pojmami, aby ste analytiku Matomo využili naplno.",
+        "LoadedAPIs": "Počet načítaných rozhraní API: %s",
+        "MainMetricsReportDocumentation": "Tento report poskytuje prehľad najdôležitejších metrík zo všetkých kategórií a pluginov.",
+        "MoreInformation": "Ďalšie informácie o rozhraniach API Matomo nájdete v dokumentoch %1$sÚvod do API Matomo%2$s a %3$sReferenčná dokumentácia API Matomo%4$s.",
+        "PluginDescription": "Všetky údaje v Matomo sú dostupné prostredníctvom jednoduchých rozhraní API. Tento plugin je vstupným bodom webovej služby, ktorú môžete volať na získanie údajov webovej analytiky vo formátoch XML, JSON, PHP, CSV a ďalších.",
+        "ReportingApiReference": "Referenčná dokumentácia reportovacieho API",
+        "TopLinkTooltip": "Získavajte údaje webovej analytiky programovo prostredníctvom jednoduchého API vo formátoch JSON, XML a ďalších.",
+        "UserAuthentication": "Overenie užívateľa",
+        "UsingTokenAuth": "Ak chcete %1$szískavať údaje v skripte, úlohe crontab a podobne%2$s, do volaní API pre URL adresy vyžadujúce overenie musíte pridať parameter URL '%3$s'."
     }
 }
