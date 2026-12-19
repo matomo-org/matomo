@@ -10,6 +10,7 @@
 namespace Piwik\Plugins\API;
 
 use Piwik\Category\CategoryList;
+use Piwik\Period;
 use Piwik\Piwik;
 use Piwik\Plugin\Segment;
 use Piwik\Segment\SegmentsList;
@@ -20,6 +21,23 @@ class SegmentMetadata
      * Map of category name to order
      */
     private array $categoryOrder = array();
+
+    /**
+     * Returns the period to use when looking back over recent data to suggest segment values: 'range' when it is
+     * enabled for the API, otherwise the first enabled calendar period that a date range can be requested for.
+     *
+     * @return string|null null if none of these periods is enabled for the API
+     */
+    public static function getSuggestedValuesLookBackPeriod(): ?string
+    {
+        foreach (['range', 'month', 'year'] as $period) {
+            if (Period\Factory::isPeriodEnabledForAPI($period)) {
+                return $period;
+            }
+        }
+
+        return null;
+    }
 
     public function getSegmentsMetadata($idSites, $_hideImplementationData, $isRegisteredUser, $_showAllSegments = false)
     {
