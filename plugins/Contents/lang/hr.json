@@ -21,6 +21,7 @@
         "Impressions": "Prikazi",
         "ImpressionsMetricDocumentation": "Broj prikaza bloka sadržaja, poput bannera ili oglasa, na stranici.",
         "InteractionRate": "Stopa interakcije",
+        "InteractionRateMetricDocumentation": "Omjer prikaza sadržaja i interakcija.",
         "InteractionsMetricDocumentation": "Broj interakcija s blokom sadržaja (primjerice, klik na banner ili oglas).",
         "PluginDescription": "Praćenje sadržaja i bannera omogućuje mjerenje uspješnosti (prikaza, klikova, stope klikanja) bilo kojeg sadržaja na vašim stranicama (oglasnog bannera, slike ili drugog elementa)."
     }
