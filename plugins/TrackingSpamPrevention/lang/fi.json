@@ -25,6 +25,7 @@
         "SettingIpAllowListTitle": "Sallittujen IP-osoitteiden luettelo",
         "SettingIpBlockListHelp": "Määritä IP-osoitteet tai CIDR-alueet, joilta seurantapyyntöjen lähettäminen estetään. Syötä yksi arvo riville. Matomo voi estää automaattisesti muitakin IP-osoitteita, jotka eivät näy tässä luettelossa, kuten päivittäin haettavat pilvipalveluntarjoajien IP-alueet, kun \"Estä liikennepyynnöt pilvipalveluntarjoajien IP-alueilta\" on käytössä, tai IP-osoitteet, jotka on estetty tilapäisesti toimintojen enimmäismäärän ylittämisen vuoksi.",
         "SettingIpBlockListTitle": "Estettyjen IP-osoitteiden luettelo",
+        "SettingMaxActionsCipDescription": "Seurantaparametrilla cip asetettu IP-osoite estetään vain, jos pyynnön token_auth-parametrilla on pääkäyttäjän oikeudet.",
         "SettingMaxActionsDescription": "Oletusarvo \"0\" tallentaa kaikki toiminnot. Useimmissa sivustoissa on yleensä enintään 100–300 toimintoa. Muun toiminnan voi todennäköisesti olettaa olevan seurantaroskapostia, botti tai hyökkäys. Matomo lopettaa uusien toimintojen tallentamisen ja estää niiden IP-osoitteet enintään 24 tunniksi palvelimen kuormituksen vähentämiseksi ja tietojen tarkkuuden säilyttämiseksi.",
         "SettingMaxActionsTitle": "Talletettavien toimintojen enimmäismäärä per käynti",
         "SettingNotificationEmailDescription": "Tähän sähköpostiosoitteeseen lähetetään ilmoitus aina, kun IP-osoite estetään liian monen toiminnon vuoksi. Tulevaisuudessa ilmoitusten syitä voidaan lisätä.",
