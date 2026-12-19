@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "Poznatky zobrazujú iba vybraný segment. Porovnávané segmenty sa ignorujú.",
+        "ControlComparedToDescription": "Rast v porovnaní s obdobím:",
+        "ControlFilterByDescription": "Zobraziť všetky položky, iba položky so zmenou, iba nové alebo iba vymiznuté položky",
+        "DatePeriodCombinationNotSupported": "Pre túto kombináciu dátumu a obdobia nie je možné vytvoriť poznatky.",
+        "DayComparedToPreviousDay": "predchádzajúci deň",
+        "DayComparedToPreviousWeek": "rovnaký deň predchádzajúceho týždňa",
+        "DayComparedToPreviousYear": "rovnaký deň predchádzajúceho roka",
+        "Filter": "Filter",
+        "FilterIncreaserAndDecreaser": "Rastúce a klesajúce položky",
+        "FilterOnlyDecreaser": "Iba klesajúce položky",
+        "FilterOnlyDisappeared": "Iba vymiznuté položky",
+        "FilterOnlyIncreaser": "Iba rastúce položky",
+        "FilterOnlyMovers": "Iba položky so zmenou",
+        "FilterOnlyNew": "Iba nové položky",
+        "IgnoredChanges": "Zmeny týkajúce sa menej než %s návštev sa ignorovali.",
+        "MonthComparedToPreviousMonth": "predchádzajúci mesiac",
+        "MonthComparedToPreviousYear": "rovnaký mesiac predchádzajúceho roka",
+        "MoversAndShakersWidgetTitle": "Najvýraznejšie zmeny",
+        "NoResultMatchesCriteria": "Žiadne riadky nezodpovedajú kritériám",
+        "OverviewWidgetTitle": "Prehľad poznatkov",
+        "PluginDescription": "Poskytuje poznatky o návštevnosti. Poznatky sú dostupné ako miniaplikácie na nástenke a prostredníctvom novej ikony v reportoch, ktorá umožňuje zobraziť najdôležitejšie trendy v údajoch.",
+        "SelectedComparisonIgnored": "Poznatky nemôžu použiť porovnanie vybrané vo výbere dátumu, preto namiesto neho porovnávajú s obdobím %s.",
+        "TitleConsideredInsightsChanges": "Počet návštev v riadkoch vzrástol alebo klesol aspoň o %1$s (%2$s%% z celkového počtu návštev %3$s).",
+        "TitleConsideredInsightsGrowth": "Nasledujúce riadky vykazujú rast aspoň o %1$s%% v porovnaní s obdobím %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Položky so zmenou sa zohľadňujú iba vtedy, ak zmena počtu návštev presiahne %1$s%% alebo klesne pod %2$s%%. Nové položky sa zohľadňujú iba pri náraste o viac než %3$s%% návštev (%4$s) a vymiznuté riadky pri úbytku presahujúcom %5$s%% návštev (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "Hodnota metriky %1$s sa zmenila z %2$s na %3$s v porovnaní s obdobím %4$s. Na tomto základe sa pri každom riadku očakáva zmena o %5$s%%.",
+        "TitleRowChangeDetails": "Hodnota položky '%1$s' sa zmenila z %2$s (%3$s) na %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "Hodnota položky '%1$s' klesla o %2$s a položka v období %3$s vymizla v porovnaní s obdobím %4$s.",
+        "TitleRowMoverAndShaker": "Tento riadok mal nadpriemerný vplyv.",
+        "TitleRowNewDetails": "Hodnota položky '%1$s' vzrástla o %2$s a položka je nová v porovnaní s obdobím %3$s.",
+        "WeekComparedToPreviousWeek": "predchádzajúci týždeň",
+        "WidgetCategory": "Poznatky",
+        "YearComparedToPreviousYear": "predchádzajúci rok"
+    }
+}
