@@ -1,5 +1,7 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Paikallinen aika — tunti (käynnin alku)",
+        "ColumnLocalMinute": "Paikallinen aika — minuutti (käynnin alku)",
         "ColumnLocalTime": "Paikallinen aika",
         "DayOfWeek": "Viikonpäivä",
         "LocalTime": "Käyntejä (paikallinen aika)",
