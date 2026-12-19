@@ -33,6 +33,10 @@
         "WidgetGraphAIAgents": "Tekoälyagentit ajan mittaan",
         "WidgetOverviewAIAgents": "Tekoälyagenttien yleiskatsaus",
         "AIAgentsOverview": "Tekoälyagenttien yleiskatsaus",
-        "AIAgentsOverviewSubcategoryDescription": "Tarkastele yhdellä silmäyksellä, miten tekoälyagentit ja ihmiskävijät käyttävät sivustoasi. Tämä yleiskatsaus kokoaa yhdistetyt mittarit ja trendit, jotta huomaat muutokset nopeasti ennen kuin tutkit yksityiskohtaisia raportteja."
+        "AIAgentsOverviewSubcategoryDescription": "Tarkastele yhdellä silmäyksellä, miten tekoälyagentit ja ihmiskävijät käyttävät sivustoasi. Tämä yleiskatsaus kokoaa yhdistetyt mittarit ja trendit, jotta huomaat muutokset nopeasti ennen kuin tutkit yksityiskohtaisia raportteja.",
+        "ColumnAIAgentUniqueVisitorsEstimated": "Yksilölliset tekoälyagenttikävijät (arvio)",
+        "ColumnAIAgentUsersEstimated": "Tekoälyagenttikäyttäjät (arvio)",
+        "ColumnHumanUniqueVisitorsEstimated": "Yksilölliset ihmiskävijät (arvio)",
+        "ColumnHumanUsersEstimated": "Ihmiskäyttäjät (arvio)"
     }
 }
