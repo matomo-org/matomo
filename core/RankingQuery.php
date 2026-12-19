@@ -146,7 +146,6 @@ class RankingQuery
     /**
      * Add a column that has be added to the outer queries.
      *
-     * @param $column
      * @param string|bool $aggregationFunction If set, this function is used to aggregate the values of "Others",
      *                                         eg, `'min'`, `'max'` or `'sum'`.
      */

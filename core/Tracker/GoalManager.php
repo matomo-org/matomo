@@ -876,9 +876,6 @@ class GoalManager
     }
 
     /**
-     * @param $goal
-     * @param $pattern_type
-     * @param $url
      * @return bool
      * @throws \Exception
      */
@@ -961,9 +958,6 @@ class GoalManager
     }
 
     /**
-     * @param $goal
-     * @param $pattern_type
-     * @param $url
      * @return bool
      */
     protected function isGoalPatternMatchingUrl($goal, $pattern_type, $url)

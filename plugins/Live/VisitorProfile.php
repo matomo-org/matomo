@@ -27,9 +27,6 @@ class VisitorProfile
     }
 
     /**
-     * @param $visitorId
-     * @param $segment
-     * @param $numLastVisits
      * @return array
      * @throws Exception
      */
@@ -74,10 +71,6 @@ class VisitorProfile
         return $this->profile;
     }
 
-    /**
-     * @param           $visitorId
-     * @param           $segment
-     */
     private function handleAdjacentVisitorIds(DataTable $visits, $visitorId, $segment)
     {
         if (!$visits->getRowsCount()) {

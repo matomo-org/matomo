@@ -121,7 +121,6 @@ class API
     /**
      * Returns response for API request with given path
      *
-     * @param $apiPath
      * @param bool $raw
      * @return mixed
      * @throws AuthenticationFailedException

@@ -73,7 +73,6 @@ class Model
     /**
      * Returns the list of phone numbers with their verification data
      *
-     * @return array
      * @phpstan-return PhoneNumbers
      */
     public function getPhoneNumbers(string $login, bool $onlyVerified = true): array
@@ -175,7 +174,6 @@ class Model
     }
 
     /**
-     * @param array $phoneNumbers
      * @phpstan-param PhoneNumbers $phoneNumbers
      */
     private function savePhoneNumbers(string $login, array $phoneNumbers): void
@@ -333,7 +331,6 @@ class Model
     }
 
     /**
-     * @return array
      * @phpstan-return PhoneNumbers
      */
     private function getPhoneNumbersFromSettings(string $login): array
@@ -358,7 +355,6 @@ class Model
 
     /**
      * @param mixed $verificationData
-     * @return array
      * @phpstan-return PhoneVerificationData
      */
     private function normalizeVerificationData($verificationData): array

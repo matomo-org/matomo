@@ -93,7 +93,6 @@ class Model
 
     /**
      * This should be used _only_ by Super Users
-     * @param $idSite
      * @return array
      */
     public function getAllSegmentsForAllUsers($idSite = false)

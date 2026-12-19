@@ -254,7 +254,6 @@ class VisitorDetails extends VisitorDetailsAbstract
      * Returns a summary for an important visit. Used to describe the first & last visits of a visitor.
      *
      * @param DataTable\Row $visit
-     * @return array
      */
     private function getVisitorProfileVisitSummary($visit, Site $site): array
     {

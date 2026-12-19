@@ -626,8 +626,6 @@ class DataSubjects
     }
 
     /**
-     * @param $visits
-     * @return array
      * @throws \Zend_Db_Statement_Exception
      */
     public function deleteDataSubjectsWithoutInvalidatingArchives($visits): array

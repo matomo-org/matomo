@@ -165,7 +165,6 @@ class ContainerFactory
     }
 
     /**
-     * @param array $plugins
      * @return array
      */
     private function sortPlugins(array $plugins)

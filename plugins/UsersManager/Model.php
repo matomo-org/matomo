@@ -359,7 +359,6 @@ class Model
 
     /**
      * @param string $userLogin
-     * @return array
      * @phpstan-return UserRow|array{}
      */
     public function getUser($userLogin): array
@@ -440,10 +439,6 @@ class Model
     /**
      * Add a new token auth record to the database
      *
-     * @param       $login
-     * @param       $tokenAuth
-     * @param       $description
-     * @param       $dateCreated
      * @param null|string  $dateExpired
      * @param bool  $isSystemToken
      * @param bool  $secureOnly     True if this token can only be used in a secure way (e.g. POST requests), default false
@@ -848,7 +843,6 @@ class Model
     /**
      * Get an array of user data using the supplied token
      *
-     * @return array|null
      * @phpstan-return UserRow|null
      */
     public function getUserByTokenAuth(
@@ -931,10 +925,6 @@ class Model
     }
 
     /**
-     * @param $userLogin
-     * @param $hashedPassword
-     * @param $email
-     * @param $dateRegistered
      * @param array $invitation Invitation to issue along with the account, as
      *                          `['token' => ..., 'expiryInDays' => ..., 'invitedBy' => ...]`. It goes in
      *                          with the insert, so an invited account carries its invitation from the

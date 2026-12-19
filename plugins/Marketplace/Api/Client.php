@@ -808,7 +808,6 @@ class Client
     }
 
     /**
-     * @param  $pluginOrThemeName
      * @return string
      * @throws Exception
      */

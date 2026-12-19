@@ -622,7 +622,6 @@ class CliMulti
     }
 
     /**
-     * @param array $piwikUrls
      * @return array
      */
     private function requestUrls(array $piwikUrls)

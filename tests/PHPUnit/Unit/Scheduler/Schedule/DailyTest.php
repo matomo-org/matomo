@@ -153,7 +153,6 @@ class DailyTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param  $currentTime
      * @return Daily
      */
     private function getDailyMock($currentTime)

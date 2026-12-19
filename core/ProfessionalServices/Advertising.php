@@ -81,7 +81,6 @@ class Advertising
     }
 
     /**
-     * @param $configGeneralSection
      * @return bool
      */
     public static function isAdsEnabledInConfig($configGeneralSection)

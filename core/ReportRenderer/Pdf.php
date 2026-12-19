@@ -1233,7 +1233,6 @@ class Pdf extends ReportRenderer
 
     /**
      * Will adjust table headers based on their column name and make them be closer to the table
-     * @return array
      */
     private function buildHeaderColumnData(): array
     {
@@ -1355,9 +1354,6 @@ class Pdf extends ReportRenderer
     /**
      * PDF reports embed graphs directly, so there are never any separate attachments.
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array  Always empty.
      */
     public function getAttachments($report, $processedReports, $prettyDate): array

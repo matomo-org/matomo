@@ -160,7 +160,6 @@ class Installation extends \Piwik\Plugin
     }
 
     /**
-     * @param $message
      * @return string
      */
     private function getMessageToInviteUserToInstallPiwik($message)

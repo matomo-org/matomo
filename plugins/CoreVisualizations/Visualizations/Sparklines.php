@@ -172,8 +172,6 @@ class Sparklines extends ViewDataTable
     /**
      * Load the datatable from the API using the pre-configured request object
      *
-     * @param array $forcedParams
-     *
      * @return DataTable
      */
     protected function loadDataTableFromAPI(array $forcedParams = [])

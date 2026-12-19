@@ -382,10 +382,6 @@ class WidgetReportMapper
         return 'Goals_get_idGoal--' . $matches[1];
     }
 
-    /**
-     * @param array $mapping
-     * @return array
-     */
     private function getEventsWidgetMapping(EventsByDimension $widgetConfig, array $mapping): array
     {
         foreach ($widgetConfig->getWidgetConfigs() as $configs) {

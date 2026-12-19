@@ -214,7 +214,6 @@ class SiteContentDetector
      * Returns an array containing ids of all detected detections of the given type
      *
      * @param int $type One of the SiteContentDetectionAbstract::TYPE_* constants
-     * @return array
      */
     public function getDetectsByType(int $type): array
     {
@@ -231,9 +230,6 @@ class SiteContentDetector
 
     /**
      * Checks that all required detections are in the cache array
-     *
-     * @param array $detectContent
-     * @param array $cache
      */
     private function checkCacheHasRequiredProperties(array $detectContent, array $cache): bool
     {
@@ -339,8 +335,6 @@ class SiteContentDetector
 
     /**
      * Retrieve data from the specified site using an HTTP request
-     *
-     * @return array
      */
     private function requestSiteResponse(string $url, int $timeOut): array
     {
