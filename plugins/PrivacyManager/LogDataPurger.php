@@ -18,6 +18,7 @@ use Piwik\Db\TransactionLevel;
 use Piwik\Log;
 use Piwik\LogDeleter;
 use Piwik\Piwik;
+use Piwik\Plugins\SitesManager\Model as SitesModel;
 
 /**
  * Purges the log_visit, log_conversion and related tables of old visit data.
@@ -55,7 +56,8 @@ class LogDataPurger
      *
      * @param int $deleteLogsOlderThan The number of days after which log entries are considered old.
      *                                 Visits and related data whose age is greater than this number
-     *                                 will be purged.
+     *                                 will be purged. A website that enforces a shorter retention
+     *                                 period of its own is purged with that period instead.
      * @param bool $deleteUnusedLogActions Whether to delete unused log actions or not
      */
     public function purgeData($deleteLogsOlderThan, $deleteUnusedLogActions)
@@ -66,6 +68,14 @@ class LogDataPurger
         $transactionLevel->setTransactionLevelForNonLockingReads();
 
         $this->logDeleter->deleteVisitsFor($start = null, $dateUpperLimit->getDatetime());
+
+        // a website can enforce a retention policy on its own, and its compliance is assessed
+        // against that shorter period, so its raw data must not be kept for longer
+        $stricterRetentionPeriods = PrivacyManager::getStricterSiteRetentionPeriods((new SitesModel())->getSitesId(), (int) $deleteLogsOlderThan);
+        foreach ($stricterRetentionPeriods as $idSite => $retentionDays) {
+            $siteDateUpperLimit = Date::factory("today")->subDay($retentionDays);
+            $this->logDeleter->deleteVisitsFor($start = null, $siteDateUpperLimit->getDatetime(), $idSite);
+        }
 
         $transactionLevel->restorePreviousStatus();
 
