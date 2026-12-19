@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Overenie sledovacieho kódu zlyhalo. Skontrolujte, či ste kód správne nainštalovali. %1$sViac informácií%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Overenie sledovacieho kódu zlyhalo. Skontrolujte, či ste nainštalovali plugin \"%1$s\" a vykonali všetky kroky. %2$sViac informácií%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Sledovací kód bol úspešne nainštalovaný! Táto obrazovka zmizne hneď, ako sa pre váš web zaznamenajú údaje.",
+        "OptionalTestInstallationDescription": "Voliteľné: Ak chcete otestovať, či sledovací kód dokáže odosielať požiadavky do vašej inštancie Matomo, zadajte presnú URL adresu, ktorú sledujete, a kliknite na „Otestovať inštaláciu“. Otvorí sa nová karta, ktorá by sa mala do 10 sekúnd zatvoriť.",
+        "PluginDescription": "Overte, či je na vašom webe nainštalovaný sledovací kód a či dokáže odosielať požiadavky na sledovanie do vašej inštancie Matomo",
+        "TestInstallationBtnText": "Otestovať inštaláciu"
+    }
+}
