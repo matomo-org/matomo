@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "Naslov IP je bil blokiran zaradi preveč dejanj.",
+        "BlockCloudNoteInternetDisabled": "Ker je internet v nastavitvah Matomo izklopljen, ta funkcija ne bo delovala.",
+        "PluginDescription": "Ta vtičnik ponuja različne možnosti za preprečevanje izkrivljanja podatkov zaradi neželenega prometa in robotov, da se lahko znova zanesete na svoje podatke.",
+        "SettingBlockCloudIpRangesHelp": "Blokirajte sledilne zahteve z vzdrževanim seznamom znanih obsegov IP ponudnikov oblaka. To dodatno zajame promet ponudnikov oblaka, ki ga seznam nastavljenih imen organizacij GeoIP morda ne prepozna. Seznam obsegov IP ponudnikov oblaka se samodejno posodablja vsakih 24 ur.",
+        "SettingBlockCloudIpRangesTitle": "Blokiraj sledilne zahteve iz obsegov IP ponudnikov oblaka",
+        "SettingBlockHeadlessDescription": "To so brskalniki brez uporabniškega vmesnika, večinoma namenjeni avtomatizaciji. Če imate samo običajna spletna mesta ali aplikacije, bi moralo biti omogočanje te možnosti varno. Blokira lahko dodatne robote in neželene zahteve, ki sicer ne bi bili zaznani.",
+        "SettingBlockHeadlessTitle": "Blokiraj brskalnike brez uporabniškega vmesnika",
+        "SettingBlockSdksAndLibrariesHelp": "To možnost omogočite samo, če sledite s sledilnikom JavaScript ali Matomo Tag Manager. Blokira sledilne zahteve odjemalcev HTTP in sledilnih knjižnic, ki ne temeljijo na JavaScriptu, vključno z orodji cURL, Guzzle in Postman.%3$s%1$sOpomba:%2$s Te možnosti ne omogočite, če podatke za sledenje pošiljate prek Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK ali drugih sledilnih knjižnic, ki ne temeljijo na JavaScriptu.",
+        "SettingBlockSdksAndLibrariesTitle": "Blokiraj promet iz SDK-jev in strežniških knjižnic",
+        "SettingCloudBlockingModeHelp": "Izberite, kako naj Matomo obravnava sledilne zahteve ponudnikov gostovanja v oblaku. Blokiranje lahko povsem onemogočite, uporabite privzeti seznam ponudnikov Matomo ali vzdržujete svoj seznam po meri. Seznam Matomo se lahko sčasoma posodablja ob dodajanju ali spremembah ponudnikov.",
+        "SettingCloudBlockingModeOptionCustomList": "Uporabi seznam organizacij po meri",
+        "SettingCloudBlockingModeOptionDefaultList": "Uporabi privzeti seznam ponudnikov Matomo (priporočeno)",
+        "SettingCloudBlockingModeOptionOff": "Ne blokiraj ponudnikov gostovanja v oblaku",
+        "SettingCloudBlockingModeTitle": "Blokiraj sledilne zahteve ponudnikov gostovanja v oblaku",
+        "SettingCustomOrganisationBlockListHelp": "Blokirajte sledilne zahteve, kadar obiskovalčev naslov IP pripada določeni organizaciji, na primer ponudniku gostovanja ali oblaka. V vsako vrstico vnesite eno organizacijo. Uporabite natančna imena, da preprečite neželena ujemanja. Ujema se vsaka organizacija, katere ime vsebuje vneseno vrednost. Matomo uporablja ta seznam namesto privzetega seznama ponudnikov.",
+        "SettingDefaultOrganisationBlockListHelp": "To je trenutni privzeti seznam organizacij, ki ga vzdržuje Matomo. Seznam se lahko sčasoma posodablja ob dodajanju ali spremembah ponudnikov.",
+        "SettingDefaultOrganisationBlockListTitle": "Privzeti seznam blokiranih organizacij",
+        "SettingExcludedCountriesDescription": "Ne sledite obiskovalcem iz teh držav. Obiskovalci zunaj vašega ciljnega območja so verjetno boti ali pošiljatelji neželene vsebine, s to možnostjo pa se lahko izognete tudi zakonodaji o zasebnosti v drugih jurisdikcijah.",
+        "SettingExcludedCountriesTitle": "Izključi države",
+        "SettingIncludedCountriesDescription": "S tem izključite vse druge države. Več informacij najdete pri nastavitvi \"Izključi države\".",
+        "SettingIncludedCountriesTitle": "Sledi samo obiskovalcem iz teh držav",
+        "SettingIpAllowListHelp": "Določite naslove IP ali obsege CIDR, ki lahko pošiljajo sledilne zahteve. V vsako vrstico vnesite eno vrednost.",
+        "SettingIpAllowListTitle": "Seznam dovoljenih naslovov IP",
+        "SettingIpBlockListHelp": "Določite naslove IP ali obsege CIDR, ki jim želite preprečiti pošiljanje sledilnih zahtev. V vsako vrstico vnesite eno vrednost. Matomo lahko samodejno blokira še dodatne naslove IP, ki na tem seznamu niso prikazani, na primer vsak dan pridobljene obsege IP ponudnikov oblaka, kadar je omogočena možnost \"Blokiraj sledilne zahteve iz obsegov IP ponudnikov oblaka\", ali naslove IP, začasno blokirane zaradi preseženega največjega števila dejanj.",
+        "SettingIpBlockListTitle": "Seznam blokiranih naslovov IP",
+        "SettingMaxActionsCipDescription": "Naslov IP, nastavljen s sledilnim parametrom cip, se blokira samo, če ima token_auth zahteve dostop superuporabnika.",
+        "SettingMaxActionsDescription": "Privzeta vrednost \"0\" beleži vsa dejanja. Na večini spletnih mest jih običajno ni več kot 100 do 300. Nadaljnjo dejavnost je morda smiselno obravnavati kot neželeno sledenje, robota ali napad. Matomo preneha beležiti nadaljnja dejanja in njihove naslove IP blokira za največ 24 ur, da zmanjša obremenitev strežnika in ohrani točnost podatkov.",
+        "SettingMaxActionsTitle": "Največje število zabeleženih dejanj na obisk",
+        "SettingNotificationEmailDescription": "Na ta e-poštni naslov se pošlje obvestilo ob vsaki blokadi naslova IP zaradi preveč dejanj. V prihodnje bodo morda dodani še drugi razlogi za obveščanje.",
+        "SettingNotificationEmailTitle": "E-poštni naslov za obvestila",
+        "SettingOrganisationBlockListPlaceholder": "Ponudnik gostovanja v oblaku A%1$sPonudnik gostovanja v oblaku B",
+        "SettingOrganisationBlockListTitle": "Seznam blokiranih organizacij",
+        "SettingsIntroduction": "Neželeni promet in roboti lahko povečajo število sledilnih zahtev ter v poročila vnesejo neželene podatke. S temi nastavitvami zmanjšajte tak promet, preden vpliva na analitiko."
+    }
+}
