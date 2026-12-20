@@ -10,6 +10,7 @@
         "MetricDataByYear": "جدول های معیار سالیانه",
         "MetricTables": "جدول های معیار",
         "OtherTables": "سایر جدول ها",
+        "PluginDescription": "گزارش‌های تفصیلی استفاده از پایگاه دادهٔ MySQL را ارائه می‌دهد. برای مدیران ارشد در بخش عیب‌یابی در دسترس است.",
         "ReportDataByYear": "جدول گزارش بر اساس سال",
         "ReportTables": "گزارش جدول ها",
         "RowCount": "تعداد سطر",
