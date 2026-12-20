@@ -5,9 +5,17 @@
         "DatabaseUsage": "Uporaba podatkovne baze",
         "EstimatedSize": "Ocenjena velikost",
         "IndexSize": "Velikost indeksa",
+        "LearnMore": "Več o tem, kako Matomo obdeluje podatke in kako zagotoviti njegovo učinkovito delovanje na spletnih mestih s srednjim in velikim prometom, preberite v tej dokumentaciji: %s.",
         "MainDescription": "Matomo shranjuje vse vaše podatke v MySQL bazo podatkov. Trenutna poraba podatkovne baze je %s.",
+        "MetricDataByYear": "Tabele metrik po letih",
+        "MetricTables": "Tabele metrik",
+        "OtherTables": "Druge tabele",
+        "PluginDescription": "Ponuja podrobna poročila o uporabi podatkovne zbirke MySQL. Superuporabnikom je na voljo v razdelku Diagnostika.",
+        "ReportDataByYear": "Tabele poročil po letih",
+        "ReportTables": "Tabele poročil",
         "RowCount": "Število vrst",
         "Table": "Tabela",
-        "TotalSize": "Skupna velikost"
+        "TotalSize": "Skupna velikost",
+        "TrackerTables": "Tabele sledilnika"
     }
 }
