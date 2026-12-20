@@ -1,5 +1,22 @@
 {
     "Overlay": {
-        "Location": "Staðsetning"
+        "Clicks": "%s smellir",
+        "ClicksFromXLinks": "%1$s smellir frá einum af %2$s tenglum",
+        "Domain": "Lén",
+        "ErrorNoSiteUrls": "VIÐVÖRUN: Engin URL eru skilgreind fyrir þennan vef í Matomo. Það getur valdið því að yfirlagið og aðrir eiginleikar virki ekki eða hegði sér undarlega. Til að laga þetta skaltu bæta URL við í stillingum þessa vefs í umsjónarhluta Matomo.",
+        "ErrorNotLoading": "Ekki tókst enn að ræsa síðuyfirlagið.",
+        "ErrorNotLoadingDetails": "Kannski er Matomo rakningarkóðinn ekki á síðunni sem hlóðst hægra megin. Prófaðu þá að ræsa yfirlagið fyrir aðra síðu úr síðuskýrslunni.",
+        "ErrorNotLoadingDetailsSSL": "Þar sem þú notar Matomo yfir https er líklegasta skýringin sú að vefurinn þinn styðji ekki SSL. Prófaðu að nota Matomo yfir http.",
+        "ErrorNotLoadingLink": "Smelltu hér til að fá fleiri ráð við bilanaleit",
+        "Link": "Tengill",
+        "Location": "Staðsetning",
+        "NoData": "Engin gögn eru til fyrir þessa síðu á völdu tímabili.",
+        "OneClick": "1 smellur",
+        "OpenFullScreen": "Fullur skjár (án hliðarstiku)",
+        "Overlay": "Síðuyfirlag",
+        "PluginDescription": "Sjáðu greiningargögnin þín sem yfirlag á vefnum sjálfum. Sjáðu hversu oft notendur hafa smellt á hvern tengil. Athugaðu: Íbótin Transitions þarf að vera virk.",
+        "RedirectUrlError": "Þú ert að reyna að opna síðuyfirlag fyrir URL \"%1$s\". %2$s Ekkert lénanna í stillingum Matomo passar við tengilinn.",
+        "RedirectUrlErrorAdmin": "Þú getur bætt léninu við sem viðbótar-URL %1$sí stillingunum%2$s.",
+        "RedirectUrlErrorUser": "Biddu kerfisstjórann þinn um að bæta léninu við sem viðbótar-URL."
     }
 }
