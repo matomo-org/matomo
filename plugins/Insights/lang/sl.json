@@ -24,6 +24,7 @@
         "SelectedComparisonIgnored": "Vpogledi ne morejo uporabiti primerjave, izbrane v izbirniku datuma, zato za primerjavo namesto tega uporabijo %s.",
         "TitleConsideredInsightsChanges": "Število obiskov v vrsticah se je povečalo ali zmanjšalo najmanj za %1$s (delež skupnega števila obiskov: %2$s%%; skupno število obiskov: %3$s).",
         "TitleConsideredInsightsGrowth": "Naslednje vrstice imajo rast najmanj %1$s%% v primerjavi z obdobjem »%2$s«.",
+        "TitleConsideredMoversAndShakersChanges": "Upoštevani so bili le premiki, pri katerih se je število obiskov povečalo za več kot %1$s%% ali zmanjšalo za manj kot %2$s%%, novi vnosi le, če se je število obiskov povečalo za več kot %3$s%% (%4$s), in izginule vrstice, če se je število obiskov zmanjšalo za manj kot %5$s%% (%6$s).",
         "TitleConsideredMoversAndShakersGrowth": "%1$s: sprememba %2$s → %3$s (primerjalno obdobje: %4$s). Na tej podlagi je za vsako vrstico pričakovana sprememba %5$s%%.",
         "TitleRowChangeDetails": "Sprememba za »%1$s«: %2$s (%3$s) → %4$s (%5$s) %6$s.",
         "TitleRowDisappearedDetails": "Zmanjšanje za »%1$s«: %2$s; izginotje v %3$s v primerjavi z %4$s.",
