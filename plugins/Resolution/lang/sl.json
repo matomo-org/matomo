@@ -3,7 +3,19 @@
         "ColumnConfiguration": "Nastavitev",
         "ColumnResolution": "Resolucija",
         "Configurations": "Nastavitve",
+        "PluginDescription": "Prikazuje ločljivosti zaslonov obiskovalcev.",
         "Resolutions": "Resolucije",
-        "WidgetResolutions": "Resolucija zaslona"
+        "ScreenResolutionDetectionDisabled": "Zaznavanje ločljivosti zaslona je onemogočeno",
+        "ScreenResolutionDetectionDisabledImpact": "Podatki o ločljivosti zaslona se ne zbirajo, poročila o ločljivosti zaslona v razdelku <strong>Obiskovalci &gt; Naprave</strong> pa niso na voljo.",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "Za obiskovalce, ki niso podali privolitve, se podatki o ločljivosti zaslona ne zbirajo in so v poročilih o ločljivosti zaslona v razdelku <strong>Obiskovalci &gt; Naprave</strong> prikazani kot neznani.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Zaznavanje ločljivosti zaslona in poročilo o ločljivosti zaslona morata biti onemogočena.",
+        "ScreenResolutionDetectionDisabledRequirementNoteConsentAware": "Zaznavanje ločljivosti zaslona mora biti onemogočeno za obiskovalce, ki niso podali privolitve.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Zaznavanje ločljivosti zaslona je onemogočeno.<br><br>To zmanjša tveganje prepoznavanja obiskovalcev na podlagi nastavitev zaslona.",
+        "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "Zaznavanje ločljivosti zaslona je onemogočeno za obiskovalce, ki niso podali privolitve.<br><br>S tem se zmanjša tveganje prepoznavanja obiskovalcev na podlagi nastavitev njihovih zaslonov. Če je obiskovalec podal privolitev, se ločljivost njegovega zaslona zazna in shrani.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Poročilo o ločljivosti zaslona je onemogočeno s pravilnikom skladnosti.",
+        "WidgetGlobalVisitors": "Konfiguracija obiskovalca",
+        "WidgetGlobalVisitorsDocumentation": "To poročilo prikazuje najpogostejše celotne konfiguracije obiskovalcev. Konfiguracija je kombinacija operacijskega sistema, vrste brskalnika in ločljivosti zaslona.",
+        "WidgetResolutions": "Resolucija zaslona",
+        "WidgetResolutionsDocumentation": "To poročilo prikazuje ločljivosti zaslonov, ki so jih obiskovalci uporabljali pri ogledu spletnega mesta."
     }
 }
