@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Staðfesting rakningarkóðans mistókst. Gakktu úr skugga um að þú hafir sett kóðann rétt upp. %1$sFrekari upplýsingar%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Staðfesting rakningarkóðans mistókst. Gakktu úr skugga um að þú hafir sett upp íbótina \"%1$s\" og fylgt öllum skrefum. %2$sFrekari upplýsingar%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Rakningarkóðinn hefur verið settur upp! Þessi skjár hverfur um leið og einhver gögn hafa verið skráð fyrir vefinn þinn.",
+        "OptionalTestInstallationDescription": "Valfrjálst: Til að prófa hvort rakningarkóðinn geti sent beiðnir til Matomo uppsetningarinnar þinnar skaltu slá inn nákvæmlega þá vefslóð sem þú rakir og smella á \"Prófa uppsetningu\". Nýr flipi opnast og ætti að lokast innan 10 sekúndna.",
+        "PluginDescription": "Staðfestir hvort rakningarkóðinn hafi verið settur upp á vefnum þínum og hvort hann geti sent rakningarbeiðnir til Matomo uppsetningarinnar þinnar",
+        "TestInstallationBtnText": "Prófa uppsetningu"
+    }
+}
