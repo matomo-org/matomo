@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Intranetno spletno mesto",
+        "IntranetDescription": "Intranetni merjeni vir je podoben spletnemu mestu, vendar gostuje v notranjem omrežju.",
+        "IntranetLongDescription": "Sledite notranjim spletnim mestom, ki so dostopna samo v omrežju vaše organizacije. Matomo uporablja lastne piškotke za natančnejše prepoznavanje enoličnih obiskovalcev v intranetnih okoljih.",
+        "Intranets": "Intranetna spletna mesta"
+    }
+}
