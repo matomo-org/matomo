@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Spletna stran",
+        "WebsiteDescription": "Spletno mesto sestavljajo spletne strani, običajno objavljene pod eno domeno na spletu.",
+        "WebsiteLongDescription": "Sledite interakcijam obiskovalcev, kot so ogledi strani, kliki, prenosi in dogodki, na javno dostopnem spletnem mestu. En merjeni vir lahko vključuje več domen in poddomen, lahko pa za vsako ustvarite ločen merjeni vir.",
         "Websites": "Spletne strani"
     }
 }
