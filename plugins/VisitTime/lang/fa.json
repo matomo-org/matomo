@@ -1,10 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "زمان محلی — ساعت (شروع بازدید)",
+        "ColumnLocalMinute": "زمان محلی — دقیقه (شروع بازدید)",
         "ColumnLocalTime": "زمان محلی",
+        "ColumnServerHour": "زمان سرور — ساعت",
+        "ColumnSiteHour": "زمان سایت — ساعت",
+        "ColumnUTCMinute": "زمان UTC — دقیقه",
+        "ColumnVisitEndSiteHour": "زمان سایت — ساعت (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCDate": "زمان UTC — تاریخ (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCDayOfMonth": "زمان UTC — روز ماه (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCDayOfWeek": "زمان UTC — روز هفته (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCDayOfYear": "زمان UTC — روز سال (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCMinute": "زمان UTC — دقیقه (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCMonth": "زمان UTC — ماه (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCQuarter": "زمان UTC — سه‌ماهه (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCSecond": "زمان UTC — ثانیه (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCWeekOfYear": "زمان UTC — هفتهٔ سال (زمان آخرین فعالیت)",
+        "ColumnVisitEndUTCYear": "زمان UTC — سال (زمان آخرین فعالیت)",
+        "ColumnVisitStartSiteHour": "زمان سایت — ساعت (شروع بازدید)",
+        "ColumnVisitStartUTCMinute": "زمان UTC — دقیقه (شروع بازدید)",
         "DayOfWeek": "روز از هفته",
         "LocalTime": "بازدید ها بر اساس زمان محلی",
+        "PluginDescription": "زمان محلی و زمان سرور هنگام مشاهدهٔ وب‌سایت یا برنامهٔ شما توسط بازدیدکنندگان را گزارش می‌کند.",
+        "SiteTime": "بازدیدها به تفکیک ساعت در منطقهٔ زمانی سایت",
         "SubmenuTimes": "زمانها",
-        "VisitsByDayOfWeek": "بازدیدها براساس روزهای هفته",
-        "WidgetByDayOfWeekDocumentation": "این نمودار تعداد بازدیدهای وبسایت شما را در هر روز از هفته نمایش می دهد."
+        "TimesSubcategoryHelp": "بخش «زمان‌ها» نشان می‌دهد افراد چه زمانی از سایت شما بازدید می‌کنند. زمان‌های محلی محبوب کمک می‌کنند سایت را با زندگی آن‌ها هماهنگ کنید. پرترافیک‌ترین زمان‌های سرور، میزان تقاضای فنی را نشان می‌دهند.",
+        "VisitsByDayOfWeek": "بازدیدها بر اساس روز هفته",
+        "WidgetByDayOfWeekDocumentation": "این نمودار تعداد بازدیدهای وبسایت شما را در هر روز از هفته نمایش می دهد.",
+        "WidgetLocalTimeDocumentation": "این نمودار زمان را در %1$sمنطقه‌های زمانی بازدیدکنندگان%2$s هنگام بازدید آن‌ها نشان می‌دهد.",
+        "WidgetSiteTimeDocumentation": "این نمودار زمان را در %1$sمنطقهٔ زمانی سایت%2$s هنگام بازدیدها نشان می‌دهد."
     }
 }
