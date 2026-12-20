@@ -173,6 +173,8 @@
         "RecommendLastScanned": "Zadnji pregled: %s",
         "RecommendManualDownloadName": "Prenesena datoteka",
         "RecommendManualDownloadSetup": "Cilj prenosa datoteke: Matomo samodejno sledi prenosom. Določite vzorec za ujemanje, na primer %s.",
+        "RecommendManualDurationName": "Obisk daljši od 3 minut",
+        "RecommendManualDurationSetup": "Cilj glede na trajanje obiska: izberite sprožilec \"Ostane določen čas\" in nastavite pogoj, da obisk traja več kot 3 minute. Spremembe vašega spletnega mesta niso potrebne.",
         "RecommendManualFormName": "Oddan obrazec",
         "RecommendManualFormSetup": "Cilj dogodka: ob oddaji obrazca na spletnem mestu pošljite sledilni dogodek, na primer za kontaktni obrazec, registracijo ali prijavo na e-novice.",
         "RecommendManualHowTo": "Kako nastaviti",
