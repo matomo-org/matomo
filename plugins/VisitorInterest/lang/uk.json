@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s–%2$s хв",
         "BetweenXYSeconds": "%1$s–%2$sс",
         "ColumnPagesPerVisit": "Сторінок за відвідування",
+        "ColumnPercentageVisitsDocumentation": "Частка всіх відвідувань, під час яких відвідувачі вже мали таку загальну кількість відвідувань.",
         "ColumnVisitDuration": "Тривалість відвідувань",
         "Engagement": "Повторні відвідування",
         "NPages": "%s сторінок",
