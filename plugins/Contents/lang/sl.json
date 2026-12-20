@@ -1,10 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "Ogled vsebine",
+        "ContentInteraction": "Interakcija z vsebino",
+        "ContentInteractionSegmentHelp": "Vrsta interakcije z vsebino. Na primer \"click\" ali \"submit\".",
+        "ContentInteractions": "Interakcije z vsebino",
         "ContentName": "Ime vsebine",
+        "ContentNameReportDocumentation": "To poročilo prikazuje imena vsebin, ki so si jih obiskovalci ogledali in z njimi interagirali.",
+        "ContentNameSegmentHelp": "Ime bloka vsebine, na primer \"Ad Sale\"",
+        "ContentNames": "Imena vsebin",
         "ContentPiece": "Del vsebine",
+        "ContentPieceReportDocumentation": "To poročilo prikazuje dele vsebine, ki so si jih obiskovalci ogledali in z njimi interagirali.",
+        "ContentPieceSegmentHelp": "Dejanska vsebina. Na primer \"ad.jpg\" ali \"My text ad\"",
+        "ContentPieces": "Deli vsebine",
         "ContentTarget": "Cilj vsebine",
+        "ContentTargetSegmentHelp": "Na primer URL pristajalne strani: \"http://landingpage.example.com\"",
+        "ContentTargets": "Cilji vsebine",
         "Contents": "Vsebine",
+        "ContentsSubcategoryHelp1": "Sledenje vsebinam pomaga ugotoviti priljubljenost posameznih delov vsebine na kateri koli strani spletnega mesta ali aplikacije. Ta razdelek poroča o številu prikazov in interakcij, ki jih prejmejo različni deli vsebine na spletnem mestu.",
+        "ContentsSubcategoryHelp2": "Več informacij najdete v priročniku za sledenje vsebinam.",
         "Impressions": "Ogledi",
-        "InteractionRate": "Stopnja interakcij"
+        "ImpressionsMetricDocumentation": "Število prikazov bloka vsebine, kot je pasica ali oglas, na strani.",
+        "InteractionRate": "Stopnja interakcij",
+        "InteractionRateMetricDocumentation": "Razmerje med številom interakcij z vsebino in številom njenih ogledov.",
+        "InteractionsMetricDocumentation": "Število interakcij z blokom vsebine (na primer klikov na pasico ali oglas).",
+        "PluginDescription": "Sledenje vsebinam in pasicam omogoča merjenje uspešnosti (ogledov, klikov, razmerja med kliki in prikazi) vsakega elementa vsebine na straneh, na primer oglasne pasice, slike ali drugega elementa."
     }
 }
