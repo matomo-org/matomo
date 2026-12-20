@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "середній час генерації сторінки",
         "AverageVisitDuration": "середня тривалість відвідування",
+        "ColumnNbUniqVisitorsEstimated": "Унікальні відвідувачі (оцінка)",
+        "ColumnNbUsersEstimated": "Користувачі (оцінка)",
         "GenerateQueries": "%s запитів виконано",
         "GenerateTime": "сторінка згенерована за %s секунд",
         "MaxNbActions": "максимально дій на одне відвідування",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "унікальні вихідних посилань",
         "NbUniquePageviewsDescription": "унікальних переглядів сторінок",
         "NbUniqueVisitors": "унікальних відвідувачів",
+        "NbUniqueVisitorsEstimated": "унікальних відвідувачів (оцінка)",
         "NbUsersDescription": "користувачів",
+        "NbUsersEstimatedDescription": "користувачів (оцінка)",
         "NbVisitsBounced": "візитів з відмовами (залишили сайт після перегляду однієї сторінки)",
         "NbVisitsDescription": "відвідувань",
         "PluginDescription": "Звіти загальних аналітичних показників: відвідування, кількість унікальних відвідувачів, кількість користувачів, показник відмов і т.д..",
