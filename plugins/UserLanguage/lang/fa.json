@@ -1,6 +1,9 @@
 {
     "UserLanguage": {
         "BrowserLanguage": "زبان مرورگر وب",
-        "LanguageCode": "کد زبان"
+        "LanguageCode": "کد زبان",
+        "PluginDescription": "زبان اصلی مرورگر وب مورد استفادهٔ بازدیدکنندگان شما را گزارش می‌کند.",
+        "getLanguageCodeDocumentation": "کد زبان دقیق تنظیم‌شده در مرورگر بازدیدکنندگان را نشان می‌دهد (برای مثال «آلمانی — اتریش (de-at)»).",
+        "getLanguageDocumentation": "زبان مورد استفادهٔ مرورگر بازدیدکنندگان را نشان می‌دهد (برای مثال «فرانسوی»)."
     }
 }
