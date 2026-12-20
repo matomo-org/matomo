@@ -153,7 +153,7 @@ class Process
 
     private function pidFileSizeIsNormal($content)
     {
-        $size = Common::mb_strlen($content);
+        $size = mb_strlen($content);
 
         return $size < 500;
     }
