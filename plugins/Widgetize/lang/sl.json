@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Odpri v novem oknu"
+        "DirectLink": "› Neposredna povezava",
+        "DisplayDashboardInIframe": "V aplikaciji ali na spletnem mestu lahko prikažete tudi celotno nadzorno ploščo Matomo v okvirju IFRAME (%1$soglejte si primer%2$s). Parameter date lahko nastavite na določen koledarski datum, \"today\" ali \"yesterday\". Parameter period lahko nastavite na \"day\", \"week\", \"month\" ali \"year\". Parameter language lahko nastavite na jezikovno kodo prevoda, na primer language=fr. Za idSite=1 in date=yesterday lahko na primer zapišete:",
+        "DisplayDashboardInIframeAllSites": "V okvirju IFRAME lahko kot pripomoček prikažete tudi nadzorno ploščo vseh spletnih mest (%1$soglejte si primer%2$s)",
+        "EmbedIframe": "&rsaquo; Vključi Iframe",
+        "ErrorTokenAuthFailed": "Pristnosti tega URL-ja pripomočka ni bilo mogoče potrditi s podanim <code>token_auth</code>. URL-ji pripomočkov delujejo samo z žetoni, ustvarjenimi z neoznačeno možnostjo »Dovoli samo varne zahteve«. Na %1$sstrani z varnostnimi nastavitvami%2$s ustvarite žeton, uporaben v URL-ju, ali %3$sdodelite dostop za ogled uporabniku anonymous%4$s, da vključite pripomoček brez žetona.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Pristnosti tega URL-ja pripomočka ni bilo mogoče potrditi, ker je uporaba <code>token_auth</code> v URL-jih v tej namestitvi Matomo onemogočena s pravilnikom strežnika. %1$sDodelite dostop za ogled uporabniku anonymous%2$s ali pridobite pripomoček prek strežniškega posrednika, ki žeton pošlje prek POST.",
+        "Intro": "S sistemom Matomo lahko %1$sizvozite poročila spletne analitike%2$s v spletni dnevnik, na spletno mesto ali intranetno nadzorno ploščo … z enim klikom.",
+        "OpenInNewWindow": "Odpri v novem oknu",
+        "PluginDescription": "Prikažite katero koli poročilo Matomo na spletnem mestu ali v aplikaciji s preprosto oznako HTML \"embed\".",
+        "Reports": "Poročila kot pripomočki",
+        "SelectAReport": "Izberite poročilo in na svojo stran kopirajte kodo za vključitev pod pripomočkom:",
+        "TooHighAccessLevel": "Ta uporabnik ima dostop superuporabnika. Vključevanje pripomočkov s preverjanjem pristnosti z žetonom superuporabnika ni dovoljeno. %1$sVeč informacij najdete v pogostih vprašanjih.%2$s",
+        "TopLinkTooltip": "Izvozite poročila Matomo kot pripomočke in vključite nadzorno ploščo v aplikacijo z okvirjem iframe.",
+        "UrlTokensDisabledByPolicy": "Uporaba <code>token_auth</code> v URL-jih je v tej namestitvi Matomo onemogočena s pravilnikom strežnika (omogočen je <code>only_allow_secure_auth_tokens</code>). URL-jev pripomočkov ni mogoče overiti s parametrom žetona. Za objavo teh pripomočkov na strani, zaščiteni z geslom, %1$sdodelite dostop za ogled uporabniku anonymous%2$s ali pridobite pripomočke prek strežniškega posrednika, ki žeton pošlje prek POST.",
+        "ViewAccessRequired": "Ta uporabnik ima vsaj nekaj pravic za pisanje. Uporabite lahko samo žetone uporabnikov, ki imajo izključno dostop za ogled. Več informacij najdete na %1$s.",
+        "ViewableAnonymously": "Če želite, da so pripomočki vidni vsem, morate najprej uporabniku anonymous dodeliti dovoljenje za ogled v razdelku %1$sUpravljanje uporabnikov%2$s. <br>Če pripomočke objavljate na strani, zaščiteni z geslom, ali zasebni strani, uporabniku 'anonymous' ni nujno treba dovoliti ogleda poročil. V tem primeru lahko URL-ju pripomočka dodate skrivni parameter <code>token_auth</code>. Žetone za preverjanje pristnosti lahko upravljate na %3$sstrani z varnostnimi nastavitvami%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Kot parameter URL-ja lahko uporabite samo žetone, ustvarjene z neoznačeno možnostjo »Dovoli samo varne zahteve«. Žetone, označene samo za varne zahteve, je treba poslati prek POST in ne morejo potrditi pristnosti URL-ja pripomočka."
     }
 }
