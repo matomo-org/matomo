@@ -43,6 +43,8 @@
         "InstallingTheLatestVersion": "Set upp nýjustu útgáfuna",
         "LatestBetaRelease": "Nýjasta betaútgáfa",
         "LatestStableRelease": "Nýjasta stöðuga útgáfa",
+        "LatestXBetaRelease": "Nýjasta betaútgáfa %s",
+        "LatestXStableRelease": "Nýjasta stöðuga útgáfa %s",
         "ListOfSqlQueriesFYI": "Til upplýsinga: þetta eru SQL fyrirspurnirnar og skipanalínuskipanirnar sem verða keyrðar til að uppfæra gagnagrunninn þinn í Matomo %s",
         "LtsSupportVersion": "Útgáfa með langtímastuðningi",
         "MajorUpdateWarning1": "Þetta er stór uppfærsla! Hún tekur lengri tíma en venjulega.",
