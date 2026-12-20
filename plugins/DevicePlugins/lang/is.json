@@ -1,5 +1,11 @@
 {
     "DevicePlugins": {
-        "WidgetPlugins": "Listi yfir íbætur"
+        "BrowserWithNoPluginsEnabled": "%1$s án virkra íbóta",
+        "BrowserWithPluginsEnabled": "%1$s með virkar íbætur: %2$s",
+        "ColumnPercentageVisitsDocumentation": "Hlutfall allra heimsókna þar sem íbótin greindist. Heimsókn getur innihaldið margar íbætur. Gildið er námundað niður að heilli tölu.",
+        "PluginDescription": "Sýnir lista yfir íbætur sem vafrar gesta styðja.",
+        "PluginDetectionDoesNotWorkInIE": "Athugið: Greining íbóta virkar ekki í Internet Explorer eldri en 11. Þessi skýrsla byggir aðeins á vöfrum öðrum en IE og nýrri útgáfum af IE.",
+        "WidgetPlugins": "Listi yfir íbætur",
+        "WidgetPluginsDocumentation": "Þessi skýrsla sýnir hvaða íbætur í vafra gestir þínir höfðu virkar. Þessar upplýsingar geta skipt máli þegar þú velur réttu leiðina til að birta efnið þitt."
     }
 }
