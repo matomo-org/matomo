@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "Ef þú vilt breyta þessu tákni skaltu fara á %1$ssíðu persónulegra stillinga%2$s.",
+        "EvolutionMetricName": "Þróun: %s",
+        "GenerateVisits": "Ef þú ert ekki með gögn fyrir daginn í dag geturðu búið þau til með íbótinni %1$s með því að fara í 'Þróun → Visitor Generator' í umsjónarsvæði Matomo.",
+        "Glossary": "Orðalisti",
         "KeepTokenSecret": "Þessi tókar auðkenning er eins leynd og þitt notendanafn og lykilorð %1$s deilið því ekki%2$s!",
+        "LearnAboutCommonlyUsedTerms2": "Kynntu þér algeng hugtök til að nýta Matomo greiningu sem best.",
         "LoadedAPIs": "Tókst að hlaða %s API",
-        "MoreInformation": "Fyrir frekari upplýsingar um Matomo API, Vinsamlegast skoðið %1$s Inngangur að Matomo API %2$s og %3$s Matomo API Tilvísunir %4$s.",
-        "UserAuthentication": "Notenda auðkenning"
+        "MainMetricsReportDocumentation": "Þessi skýrsla gefur yfirlit yfir mikilvægustu mælikvarðana í öllum flokkum og íbótum.",
+        "MoreInformation": "Frekari upplýsingar um Matomo API eru í %1$sInngangi að Matomo API%2$s og %3$sMatomo API tilvísuninni%4$s.",
+        "PluginDescription": "Öll gögn í Matomo eru aðgengileg í gegnum einföld API. Þessi íbót er aðgangsstaður vefþjónustunnar sem þú getur kallað á til að fá vefgreiningargögnin þín á XML, JSON, PHP, CSV sniði o.s.frv.",
+        "ReportingApiReference": "Tilvísun fyrir skýrslu-API",
+        "TopLinkTooltip": "Fáðu aðgang að vefgreiningargögnunum þínum forritunarlega í gegnum einfalt API á JSON, XML sniði o.s.frv.",
+        "UserAuthentication": "Notenda auðkenning",
+        "UsingTokenAuth": "Ef þú vilt %1$ssækja gögn í skriftu, crontab o.s.frv.%2$s þarftu að bæta URL færibreytunni '%3$s' við API köllin fyrir vefslóðir sem krefjast auðkenningar."
     }
 }
