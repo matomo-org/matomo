@@ -79,12 +79,12 @@ class BlockedIpRanges
         foreach (['.', ':'] as $searchChar) {
                 $posSearchChar = strpos($ipOrRange, $searchChar);
             if ($posSearchChar !== false) {
-                return Common::mb_substr($ipOrRange, 0, $posSearchChar) . $searchChar;
+                return mb_substr($ipOrRange, 0, $posSearchChar) . $searchChar;
             }
         }
 
         // fallback, should not happen
-        return Common::mb_substr($ipOrRange, 0, 1);
+        return mb_substr($ipOrRange, 0, 1);
     }
 
     public function isExcluded($ip)
