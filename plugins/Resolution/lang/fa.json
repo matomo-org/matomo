@@ -5,8 +5,17 @@
         "Configurations": "پیکربندی",
         "PluginDescription": "گزارش‌ها در خصوص دقت تصویر بازدیدکننده‌های شما.",
         "Resolutions": "رزلوشن",
+        "ScreenResolutionDetectionDisabled": "تشخیص رزلوشن نمایشگر غیرفعال است",
+        "ScreenResolutionDetectionDisabledImpact": "اطلاعات رزلوشن نمایشگر جمع‌آوری نمی‌شود و گزارش‌های آن در <strong>بازدیدکنندگان &gt; وسایل</strong> در دسترس نیستند.",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "برای بازدیدکنندگانی که رضایت نداده‌اند، اطلاعات رزلوشن نمایشگر جمع‌آوری نمی‌شود و در گزارش‌های رزلوشن نمایشگر در <strong>بازدیدکنندگان &gt; وسایل</strong> به‌صورت ناشناخته نمایش داده می‌شود.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "تشخیص رزلوشن نمایشگر و گزارش آن باید غیرفعال باشند.",
+        "ScreenResolutionDetectionDisabledRequirementNoteConsentAware": "تشخیص رزلوشن نمایشگر باید برای بازدیدکنندگانی که رضایت نداده‌اند غیرفعال باشد.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "تشخیص رزلوشن نمایشگر غیرفعال است.<br><br>این کار خطر شناسایی بازدیدکنندگان بر اساس پیکربندی نمایشگر آن‌ها را کاهش می‌دهد.",
+        "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "تشخیص رزلوشن نمایشگر برای بازدیدکنندگانی که رضایت نداده‌اند غیرفعال است.<br><br>این کار خطر شناسایی بازدیدکنندگان بر اساس پیکربندی نمایشگر آن‌ها را کاهش می‌دهد. اگر بازدیدکننده رضایت داده باشد، رزلوشن نمایشگر او تشخیص داده و ذخیره می‌شود.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "گزارش رزلوشن نمایشگر به‌دلیل خط‌مشی انطباق غیرفعال است.",
         "WidgetGlobalVisitors": "پیکربندی بازدیدکنندگان جهانی",
         "WidgetGlobalVisitorsDocumentation": "این گزارش نشان می دهد پیکربندی کلی شایع ترین است که بازدید کنندگان شما است. پیکربندی ترکیبی از سیستم عامل، نوع مرورگر و صفحه نمایش با وضوح است.",
-        "WidgetResolutions": "رزلوشن نمایشگر"
+        "WidgetResolutions": "رزلوشن نمایشگر",
+        "WidgetResolutionsDocumentation": "این گزارش رزلوشن نمایشگر مورد استفادهٔ بازدیدکنندگان هنگام مشاهدهٔ وب‌سایت شما را نشان می‌دهد."
     }
 }
