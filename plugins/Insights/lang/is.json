@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "Innsýn sýnir aðeins valinn gagnahluta. Gagnahlutar til samanburðar eru hunsaðir.",
+        "ControlComparedToDescription": "Vöxtur miðað við",
+        "ControlFilterByDescription": "Sýna allt, aðeins breytingar, aðeins nýjar eða aðeins horfnar",
+        "DatePeriodCombinationNotSupported": "Ekki er hægt að búa til innsýn fyrir þessa samsetningu dagsetningar og tímabils.",
+        "DayComparedToPreviousDay": "daginn á undan",
+        "DayComparedToPreviousWeek": "sama dag vikuna á undan",
+        "DayComparedToPreviousYear": "sama dag árið á undan",
+        "Filter": "Sía",
+        "FilterIncreaserAndDecreaser": "Hækkanir &amp; lækkanir",
+        "FilterOnlyDecreaser": "Aðeins lækkanir",
+        "FilterOnlyDisappeared": "Aðeins horfnar",
+        "FilterOnlyIncreaser": "Aðeins hækkanir",
+        "FilterOnlyMovers": "Aðeins breytingar",
+        "FilterOnlyNew": "Aðeins nýjar",
+        "IgnoredChanges": "Breytingar sem hafa áhrif á færri en %s heimsóknir voru hunsaðar.",
+        "MonthComparedToPreviousMonth": "mánuðinn á undan",
+        "MonthComparedToPreviousYear": "sama mánuð árið á undan",
+        "MoversAndShakersWidgetTitle": "Mestu breytingarnar",
+        "NoResultMatchesCriteria": "Engar raðir passa við skilyrðin",
+        "OverviewWidgetTitle": "Yfirlit yfir innsýn",
+        "PluginDescription": "Veitir innsýn í umferðina þína. Innsýn er í boði sem aukahlutir á skjáborði og sem nýtt tákn í skýrslum, sem gerir þér kleift að sjá mikilvægustu þróunina í gögnunum þínum.",
+        "SelectedComparisonIgnored": "Innsýn getur ekki notað samanburðinn sem valinn er í dagsetningarvalinu og ber því í staðinn saman við %s.",
+        "TitleConsideredInsightsChanges": "Raðirnar jukust eða minnkuðu um að minnsta kosti %1$s heimsóknir (%2$s%% af %3$s heimsóknum alls).",
+        "TitleConsideredInsightsGrowth": "Eftirfarandi raðir eru með vöxt upp á að minnsta kosti %1$s%% miðað við %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Taldar sem breytingar aðeins ef heimsóknum fjölgaði um meira en %1$s%% eða fækkaði um minna en %2$s%%, nýjar færslur aðeins ef heimsóknum fjölgaði um meira en %3$s%% (%4$s) og horfnar raðir ef heimsóknum fækkaði um minna en %5$s%% (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s breyttist úr %2$s í %3$s miðað við %4$s. Út frá þessu er gert ráð fyrir %5$s%% þróun í hverri röð.",
+        "TitleRowChangeDetails": "'%1$s' breyttist úr %2$s (%3$s) í %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "'%1$s' minnkaði um %2$s og hvarf á tímabilinu %3$s miðað við %4$s.",
+        "TitleRowMoverAndShaker": "Þessi röð hafði meiri áhrif en meðaltalið.",
+        "TitleRowNewDetails": "'%1$s' jókst um %2$s og er ný miðað við %3$s.",
+        "WeekComparedToPreviousWeek": "vikuna á undan",
+        "WidgetCategory": "Innsýn",
+        "YearComparedToPreviousYear": "árið á undan"
+    }
+}
