@@ -1,7 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Lokalni čas — ura (začetek obiska)",
+        "ColumnLocalMinute": "Lokalni čas — minuta (začetek obiska)",
         "ColumnLocalTime": "Lokalni čas",
+        "ColumnServerHour": "Čas strežnika — ura",
+        "ColumnSiteHour": "Čas spletnega mesta — ura",
+        "ColumnUTCMinute": "Čas UTC — minuta",
+        "ColumnVisitEndSiteHour": "Čas spletnega mesta — ura (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCDate": "Čas UTC — datum (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCDayOfMonth": "Čas UTC — dan v mesecu (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCDayOfWeek": "Čas UTC — dan v tednu (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCDayOfYear": "Čas UTC — dan v letu (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCMinute": "Čas UTC — minuta (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCMonth": "Čas UTC — mesec (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCQuarter": "Čas UTC — četrtletje (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCSecond": "Čas UTC — sekunda (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCWeekOfYear": "Čas UTC — teden v letu (čas zadnjega dejanja)",
+        "ColumnVisitEndUTCYear": "Čas UTC — leto (čas zadnjega dejanja)",
+        "ColumnVisitStartSiteHour": "Čas spletnega mesta — ura (začetek obiska)",
+        "ColumnVisitStartUTCMinute": "Čas UTC — minuta (začetek obiska)",
+        "DayOfWeek": "Dan v tednu",
         "LocalTime": "Obiski po lokalnem času",
-        "SubmenuTimes": "Časi"
+        "PluginDescription": "Prikazuje lokalni čas in čas strežnika, ko obiskovalci uporabljajo vaše spletno mesto ali aplikacijo.",
+        "SiteTime": "Obiski po urah v časovnem pasu spletnega mesta",
+        "SubmenuTimes": "Časi",
+        "TimesSubcategoryHelp": "Razdelek \"Časi\" prikazuje, kdaj ljudje obiskujejo vaše spletno mesto. Najpogostejši lokalni časi obiskov vam pomagajo prilagoditi spletno mesto njihovemu življenjskemu ritmu. Najpogostejši časi obiskov po času strežnika razkrivajo tehnično obremenitev.",
+        "VisitsByDayOfWeek": "Obiski po dnevih v tednu",
+        "WidgetByDayOfWeekDocumentation": "Ta graf prikazuje število obiskov vašega spletnega mesta za vsak dan v tednu.",
+        "WidgetLocalTimeDocumentation": "Ta graf prikazuje čas v %1$sčasovnih pasovih obiskovalcev%2$s med njihovimi obiski.",
+        "WidgetSiteTimeDocumentation": "Ta graf prikazuje čas v %1$sčasovnem pasu spletnega mesta%2$s med obiski."
     }
 }
