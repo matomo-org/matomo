@@ -1,7 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "Zahteve klepetalnih robotov z umetno inteligenco",
+        "AiChatbotsSegmentationTooltip": "Segmentacija za to metriko ni na voljo, ker zahteve klepetalnih robotov z umetno inteligenco (kot so zahteve ChatGPT) niso povezane z običajnimi obiski ali obiskovalci.",
+        "AllWebsitesDashboardDocumentation": "To poročilo ponuja pregled vsakega vašega spletnega mesta z najosnovnejšimi metrikami o obiskovalcih.",
+        "AllWebsitesDashboardErrorMessage": "Podatki trenutno niso na voljo. Vzrok je lahko začasna težava s strežnikom ali prevelika količina podatkov v poročilu. Poskusite znova pozneje. Če se težava nadaljuje, se za pomoč obrnite na skrbnika sistema Matomo.",
         "AllWebsitesDashboardTitle": "Vse spletne strani",
         "Evolution": "Evolucija",
-        "LoadingWebsites": "Nalaganje strani"
+        "EvolutionComparisonDay": "Ta dan (»%2$s«): %1$s. Primerjava s prejšnjim delnim obdobjem (%4$s; »%2$s«): %3$s. Evolucija: %5$s",
+        "EvolutionComparisonIncomplete": "Od trenutno izbranega časovnega obdobja je preteklo %1$s.",
+        "EvolutionComparisonMonth": "Ta mesec (»%2$s«): %1$s. Primerjava s prejšnjim delnim obdobjem (%4$s; »%2$s«): %3$s. Evolucija: %5$s",
+        "EvolutionComparisonProportional": "Ko je tudi od prejšnjega obdobja preteklo %1$s, bi bila ocenjena vrednost za »%3$s« %2$s\n(skupna vrednost za »%3$s« v prejšnjem obdobju: %4$s).",
+        "EvolutionComparisonWeek": "Ta teden (»%2$s«): %1$s. Primerjava s prejšnjim delnim obdobjem (%4$s; »%2$s«): %3$s. Evolucija: %5$s",
+        "EvolutionComparisonYear": "V tem letu (»%2$s«): %1$s. Primerjava s prejšnjim delnim obdobjem (%4$s; »%2$s«): %3$s. Evolucija: %5$s",
+        "EvolutionFromPreviousDay": "Glede na prejšnji dan",
+        "EvolutionFromPreviousMonth": "Glede na prejšnji mesec",
+        "EvolutionFromPreviousPeriod": "Glede na prejšnje obdobje",
+        "EvolutionFromPreviousWeek": "Glede na prejšnji teden",
+        "EvolutionFromPreviousYear": "Glede na prejšnje leto",
+        "HitsIncludingAiTooltip": "Vključno z vsemi zadetki človeških obiskovalcev in zahtevami klepetalnih robotov z umetno inteligenco",
+        "LoadingWebsites": "Nalaganje strani",
+        "MetricDocumentationAiChatbotsRequests": "Skupno število zahtev klepetalnih robotov z umetno inteligenco, zabeleženih za to spletno mesto.",
+        "MetricDocumentationEvolution": "Odstotna sprememba te metrike v primerjavi s prejšnjim obdobjem za to spletno mesto. Pozitivna vrednost pomeni rast, negativna pa zmanjšanje.",
+        "MetricDocumentationHits": "Skupno število zabeleženih dejanj na tem spletnem mestu, vključno z ogledi strani, prenosi in izhodnimi povezavami.",
+        "MetricDocumentationHitsIncludingAi": "Skupno število zabeleženih dejanj na tem spletnem mestu, vključno z ogledi strani, prenosi, izhodnimi povezavami in zahtevami klepetalnih robotov z umetno inteligenco.",
+        "MetricDocumentationPageviews": "Skupno število ogledov strani na tem spletnem mestu. Vključuje večkratne oglede iste strani, ki jih opravi isti obiskovalec.",
+        "MetricDocumentationRevenue": "Skupni prihodek, zabeležen za to spletno mesto. Ta metrika je na voljo, če je omogočeno sledenje e-trgovini, in odraža nakupe ali prihodke, povezane s cilji.",
+        "MetricDocumentationVisits": "Skupno število obiskov, zabeleženih za to spletno mesto. Obisk se začne, ko uporabnik dostopa do spletnega mesta, in konča po obdobju nedejavnosti ali ob izteku seje.",
+        "MetricDocumentationWebsite": "Seznam spremljanih spletnih mest, prikazanih na nadzorni plošči. Vsaka vrstica predstavlja posamezno spletno mesto s pripadajočimi analitičnimi podatki.",
+        "PluginDescription": "Oglejte si in primerjajte vsa svoja spletna mesta in aplikacije na uporabni nadzorni plošči »Vse spletne strani«.",
+        "SegmentationNotSupported": "Segmentacija ni podprta",
+        "SingleWebsitesDashboardDocumentation": "To poročilo ponuja pregled posameznega spletnega mesta z najosnovnejšimi metrikami o obiskovalcih.",
+        "TopLinkTooltip": "Primerjajte statistične podatke spletne analitike za vsa svoja spletna mesta."
     }
 }
