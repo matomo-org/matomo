@@ -1,1 +1,28 @@
-{}
+{
+    "UserCountryMap": {
+        "AndNOthers": "og %s aðrir",
+        "Cities": "Borgir",
+        "Countries": "Lönd",
+        "DaysAgo": "fyrir %s dögum",
+        "GoalConversions": "%s umbreytingar markmiða",
+        "HoursAgo": "fyrir %s klukkustundum",
+        "MinutesAgo": "fyrir %s mínútum",
+        "NoVisit": "Engin heimsókn",
+        "NoVisitsInfo": "Engar heimsóknir birtar þar sem engar heimsóknir á þessu tímabili hafa réttar staðsetningarupplýsingar (breiddar- og lengdargráðu).",
+        "NoVisitsInfo2": "Leystu þetta með því að nota GeoIP staðsetningarþjónustu með GeoIP borgagagnagrunni. (Þó það sé ólíklegt) gæti samt verið ómögulegt að staðsetja sumar IP-tölur.",
+        "None": "Ekkert",
+        "PluginDescription": "Býður upp á aukahlutina \"Gestakort\" og \"Rauntímakort\". Krefst íbótarinnar \"UserCountry\".",
+        "RealTimeMap": "Rauntímakort",
+        "RealTimeMapHelp": "Sýnir staðsetningu gesta á vefnum síðustu 30 mínúturnar og blikkar fyrir nýja gesti. Nýlegar heimsóknir eru sýndar sem stórar appelsínugular bólur og eldri sem minni gráar. Kortið uppfærist á fimm sekúndna fresti.",
+        "Regions": "Svæði",
+        "Searches": "%s leitir",
+        "SecondsAgo": "fyrir %s sekúndum",
+        "ShowingVisits": "Staðsettar heimsóknir síðustu",
+        "Unlocated": "Ekki tókst að staðsetja <b>%1$s</b> %2$s heimsókna frá %3$s.",
+        "VisitorMap": "Gestakort",
+        "WithUnknownCity": "%s frá óþekktum borgum",
+        "WithUnknownRegion": "%s frá óþekktum svæðum",
+        "WorldWide": "Um allan heim",
+        "map": "kort"
+    }
+}
