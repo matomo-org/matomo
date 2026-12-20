@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "Farsímaforrit",
+        "MobileAppDescription": "Innbyggt farsímaforrit fyrir iOS, Android eða annað farsímastýrikerfi.",
+        "MobileAppLongDescription": "Rakning á virkni notenda í innbyggðum iOS og Android forritum. Gögnin sem safnað er geta meðal annars verið skjáflettingar, atburðir í forriti, upplýsingar um tæki og notendalotur. Þessi mælanlega eining er hönnuð fyrir forrit sem nota farsíma-SDK frá Matomo.",
+        "MobileApps": "Farsímaforrit"
+    }
+}
