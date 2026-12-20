@@ -2,6 +2,10 @@
     "DevicePlugins": {
         "BrowserWithNoPluginsEnabled": "%1$s brez omogočenih vtičnikov",
         "BrowserWithPluginsEnabled": "%1$s z omogočenimi vtičniki %2$s",
-        "WidgetPlugins": "Seznam Vtičnikov"
+        "ColumnPercentageVisitsDocumentation": "Odstotek vseh obiskov, pri katerih je bil vtičnik zaznan. En obisk lahko vključuje več vtičnikov. Vrednost je zaokrožena navzdol na celo število.",
+        "PluginDescription": "Prikazuje seznam vtičnikov, podprtih v brskalnikih obiskovalcev.",
+        "PluginDetectionDoesNotWorkInIE": "Opomba: zaznavanje vtičnikov ne deluje v različicah Internet Explorerja pred 11. To poročilo temelji samo na drugih brskalnikih in novejših različicah Internet Explorerja.",
+        "WidgetPlugins": "Seznam Vtičnikov",
+        "WidgetPluginsDocumentation": "To poročilo prikazuje, katere vtičnike brskalnika so imeli obiskovalci omogočene. Ta podatek je lahko pomemben pri izbiri ustreznega načina dostave vsebine."
     }
 }
