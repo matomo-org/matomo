@@ -1,8 +1,23 @@
 {
     "MultiSites": {
+        "AllWebsitesDashboardDocumentation": "این گزارش نمایی کلی از اطلاعات هر یک از وب‌سایت‌های شما ارائه می‌دهد و عمومی‌ترین معیارهای بازدیدکنندگان شما را در بر می‌گیرد.",
+        "AllWebsitesDashboardErrorMessage": "داده‌ها در حال حاضر در دسترس نیستند. ممکن است مشکل موقت سرور یا حجم زیاد داده‌های گزارش علت آن باشد. لطفاً بعداً دوباره تلاش کنید. اگر مشکل ادامه داشت، برای کمک با مدیر Matomo خود تماس بگیرید.",
         "AllWebsitesDashboardTitle": "همه وب سايت ها",
         "Evolution": "تکامل",
+        "EvolutionComparisonDay": "%1$s %2$s در این روز در مقایسه با %3$s %2$s در بخش متناظر بازهٔ قبلی (%4$s)؛ تغییر: %5$s",
+        "EvolutionComparisonIncomplete": "%1$s از بازهٔ زمانی انتخاب‌شدهٔ فعلی گذشته است.",
+        "EvolutionComparisonMonth": "%1$s %2$s در این ماه در مقایسه با %3$s %2$s در بخش متناظر بازهٔ قبلی (%4$s)؛ تغییر: %5$s",
+        "EvolutionComparisonProportional": "هنگامی که %1$s از بازهٔ قبلی نیز گذشته بود، مقدار تخمینی %2$s %3$s بوده است\n(از مجموع %4$s %3$s در بازهٔ قبلی).",
+        "EvolutionComparisonWeek": "%1$s %2$s در این هفته در مقایسه با %3$s %2$s در بخش متناظر بازهٔ قبلی (%4$s)؛ تغییر: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s در این سال در مقایسه با %3$s %2$s در بخش متناظر بازهٔ قبلی (%4$s)؛ تغییر: %5$s",
+        "EvolutionFromPreviousDay": "نسبت به روز قبل",
+        "EvolutionFromPreviousMonth": "نسبت به ماه قبل",
+        "EvolutionFromPreviousPeriod": "نسبت به بازهٔ قبل",
+        "EvolutionFromPreviousWeek": "نسبت به هفتهٔ قبل",
+        "EvolutionFromPreviousYear": "نسبت به سال قبل",
         "LoadingWebsites": "درحال بارگزاری وب سایت ها",
+        "PluginDescription": "همهٔ وب‌سایت‌ها و برنامه‌های خود را در داشبورد کاربردی «همهٔ وب‌سایت‌ها» مشاهده و مقایسه کنید.",
+        "SingleWebsitesDashboardDocumentation": "این گزارش نمایی کلی از اطلاعات یک وب‌سایت مشخص ارائه می‌دهد و عمومی‌ترین معیارهای بازدیدکنندگان شما را در بر می‌گیرد.",
         "TopLinkTooltip": "اطلاعات آماری همه وب سایت هایتان را مقایسه کنید."
     }
 }
