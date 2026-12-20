@@ -1,5 +1,18 @@
 {
     "UserId": {
-        "UserReportTitle": "Uporabniki"
+        "PluginDescription": "Prikazuje poročila o uporabnikih",
+        "ThereIsNoDataForThisReportHelp": "%1$sPreberite uporabniški priročnik in izvedite, kako ustvariti podatke za to poročilo.%2$s",
+        "UserId": "Uporabniški ID",
+        "UserIdDisabledSettingImpact": "Vrednosti uporabniških ID-jev se ne zbirajo. Poročila o uporabniških ID-jih, segmenti in analiza več obiskov, ki temeljijo na uporabniških ID-jih, niso na voljo.",
+        "UserIdDisabledSettingImpactConsentAware": "Za obiskovalce, ki niso privolili, se vrednosti uporabniških ID-jev ne zbirajo, poročila o uporabniških ID-jih, segmenti in analiza več obiskov pa zanje niso na voljo.",
+        "UserIdDisabledSettingRequirementNote": "Zbiranje uporabniških ID-jev med sledenjem mora biti onemogočeno.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Zbiranje uporabniškega ID-ja med sledenjem mora biti onemogočeno za obiskovalce, ki niso podali privolitve.",
+        "UserIdDisabledSettingTitle": "Sledenje uporabniškim ID-jem je onemogočeno",
+        "UserIdDisabledSettingWhatItDoes": "Sledenje uporabniškim ID-jem je onemogočeno. Izvedbe sledenja ne smejo pošiljati uporabniških ID-jev z metodo setUserId ali enakovrednimi metodami.<br><br>To preprečuje neposredno prepoznavanje obiskovalcev in njihovo povezovanje med obiski ali napravami.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Sledenje uporabniškim ID-jem je onemogočeno za obiskovalce, ki niso privolili. Izvedbe sledenja zanje ne smejo pošiljati uporabniških ID-jev z metodo setUserId ali enakovrednimi metodami.<br><br>To preprečuje neposredno prepoznavanje teh obiskovalcev in njihovo povezovanje med obiski ali napravami. Če je obiskovalec privolil, se njegov uporabniški ID zbira v poslani obliki.",
+        "UserIdSegmentHelp": "poljuben neprazen enoličen niz, ki identificira uporabnika (na primer e-poštni naslov ali uporabniško ime).",
+        "UserReportDocumentation": "Prikazuje obiske in druge splošne metrike za vsak posamezni uporabniški ID.",
+        "UserReportTitle": "Uporabniki",
+        "VisitorsUserSubcategoryHelp": "Poročilo o uporabniških ID-jih prikazuje obiske, povezane z vsemi registriranimi in prijavljenimi uporabniki. Spoznajte uporabo spletnega mesta pri posameznih uporabnikih in ugotovite, kateri uporabniki so najbolj in kateri najmanj dejavni."
     }
 }
