@@ -1,1 +1,6 @@
-{}
+{
+    "ImageGraph": {
+        "ColumnOrdinateMissing": "Dálkurinn \"%1$s\" fannst ekki í þessari skýrslu. Prófaðu einhvern af eftirfarandi: %2$s.",
+        "PluginDescription": "Búðu til falleg kyrrstæð PNG línurit fyrir hvaða gagnaskýrslu sem er."
+    }
+}
