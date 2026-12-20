@@ -1,14 +1,24 @@
 {
     "Annotations": {
+        "AddAnnotationsFor": "Dodaj opombe za %s …",
+        "AnnotationOnDate": "Opomba na dan %1$s: %2$s",
         "Annotations": "Beležke",
         "ClickToDelete": "Kliknite za izbris te beležke.",
         "ClickToEdit": "Kliknite za urejanje te beležke.",
         "ClickToEditOrAdd": "Kliknite za urejanje ali dodajanje nove beležke.",
+        "ClickToStarOrUnstar": "Kliknite za dodajanje ali odstranjevanje zvezdice pri tej opombi.",
+        "CreateNewAnnotation": "Ustvari novo opombo …",
         "EnterAnnotationText": "Dodajte svojo opombo…",
+        "HideAnnotations": "Skrij opombe",
         "HideAnnotationsFor": "Skrij opombe za %s…",
         "IconDesc": "Preglej opombe za ta časovni razpon.",
         "IconDescHideNotes": "Skrij opombe za ta časovni razpon.",
+        "InlineQuickHelp": "Z opombami lahko označite posebne dogodke (na primer novo objavo v spletnem dnevniku ali prenovo spletnega mesta), shranite analize podatkov ali kar koli drugega, kar se vam zdi pomembno.",
         "LoginToAnnotate": "Za kreiranje beležke se morate prijaviti.",
-        "ViewAndAddAnnotations": "Preglej in dodaj opombe za %s…"
+        "NoAnnotations": "Za ta časovni razpon ni opomb.",
+        "PluginDescription": "Omogoča dodajanje opomb k posameznim dnevom za označevanje sprememb spletnega mesta, shranjevanje analiz podatkov in deljenje zamisli s sodelavci. Z opombami ob podatkih si boste lažje zapomnili, zakaj so podatki takšni, kot so.",
+        "ShowAnnotations": "Prikaži opombe",
+        "ViewAndAddAnnotations": "Preglej in dodaj opombe za %s…",
+        "YouCannotModifyThisNote": "Te opombe ne morete spreminjati, ker je niste ustvarili in nimate skrbniškega dostopa do tega spletnega mesta."
     }
 }
