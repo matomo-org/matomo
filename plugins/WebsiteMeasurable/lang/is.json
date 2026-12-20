@@ -1,6 +1,8 @@
 {
     "WebsiteMeasurable": {
         "Website": "Vefur",
+        "WebsiteDescription": "Vefur samanstendur af vefsíðum sem eru yfirleitt birtar frá einu léni á vefnum.",
+        "WebsiteLongDescription": "Fylgstu með samskiptum gesta, svo sem síðuflettingum, smellum, niðurhali og atburðum, á vef sem er opinn almenningi. Ein mælanleg eining getur innihaldið mörg lén og undirlén, eða þú getur búið til aðskildar mælanlegar einingar fyrir hvert þeirra.",
         "Websites": "Vefir"
     }
 }
