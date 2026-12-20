@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Við mælum með að gera %1$s skrifanlega með því að keyra þessa skipun: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Ekki er hægt að skrifa í JavaScript rakningarskrá Matomo %s, sem þýðir að aðrar íbætur geta ekki útvíkkað JavaScript rakningarkóðann. Í framtíðinni gætu jafnvel sumir kjarnaeiginleikar hætt að virka eins og til er ætlast.",
+        "DiagnosticPiwikJsWritable": "Skrifanlegur JavaScript rakningarkóði (%s)",
+        "PluginDescription": "Gerir hvaða íbót sem er kleift að útvíkka JavaScript rakningarskrá Matomo (matomo.js) og bæta við nýrri virkni og mælingargetu fyrir vefi."
+    }
+}
