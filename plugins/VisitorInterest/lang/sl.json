@@ -1,13 +1,25 @@
 {
     "VisitorInterest": {
+        "BetweenXYMinutes": "%1$s–%2$s min",
+        "BetweenXYSeconds": "%1$s–%2$s s",
         "ColumnPagesPerVisit": "Strani na obisk",
+        "ColumnPercentageVisitsDocumentation": "Odstotek vseh obiskov, pri katerih so obiskovalci do takrat skupno opravili toliko obiskov.",
         "ColumnVisitDuration": "Trajanje obiska",
         "Engagement": "Interes",
         "NPages": "%s strani",
         "OnePage": "1 stran",
+        "PluginDescription": "Zanimanje obiskovalcev: število ogledanih strani, čas na spletnem mestu, dnevi od zadnjega obiska in drugo.",
         "VisitNum": "Številka obiska",
+        "VisitsByDaysSinceLast": "Obiski po številu dni od zadnjega obiska",
+        "VisitsPerDuration": "Obiski po trajanju obiska",
         "VisitsPerNbOfPages": "Obiskov na število strani",
         "WidgetLengths": "Dolžina obiskov",
-        "WidgetPages": "Strani na obisk"
+        "WidgetLengthsDocumentation": "Število obiskov z določenim skupnim trajanjem. Poročilo je sprva prikazano kot oblak oznak, v katerem so pogostejša trajanja zapisana z večjo pisavo.",
+        "WidgetPages": "Strani na obisk",
+        "WidgetPagesDocumentation": "Število obiskov z določenim številom ogledov strani. Poročilo je sprva prikazano kot oblak oznak, v katerem so pogostejša števila strani zapisana z večjo pisavo.",
+        "WidgetVisitsByDaysSinceLast": "Obiski po številu dni od zadnjega obiska",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Število obiskov ponovnih obiskovalcev, katerih zadnji obisk je bil pred določenim številom dni.",
+        "WidgetVisitsByNumDocumentation": "Število obiskovalcev, ki dosežejo N-ti obisk, torej skupno število obiskovalcev, ki vaše spletno mesto obiščejo vsaj tolikokrat.",
+        "visitsByVisitCount": "Obiski po zaporedni številki obiska"
     }
 }
