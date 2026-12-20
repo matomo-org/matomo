@@ -1,6 +1,9 @@
 {
     "UserLanguage": {
         "BrowserLanguage": "Jezik brskalnika",
-        "LanguageCode": "Šifra jezika"
+        "LanguageCode": "Šifra jezika",
+        "PluginDescription": "Prikazuje glavni jezik spletnega brskalnika obiskovalcev.",
+        "getLanguageCodeDocumentation": "Prikazuje točno jezikovno kodo, nastavljeno v brskalnikih obiskovalcev (na primer \"nemščina — Avstrija (de-at)\")",
+        "getLanguageDocumentation": "Prikazuje jezik brskalnikov obiskovalcev (na primer \"francoščina\")"
     }
 }
