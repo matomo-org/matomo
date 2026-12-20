@@ -1,8 +1,27 @@
 {
     "UserCountryMap": {
+        "AndNOthers": "in še: %s",
+        "Cities": "Mesta",
+        "Countries": "Države",
+        "DaysAgo": "Pred %s d",
+        "GoalConversions": "Konverzije ciljev: %s",
+        "HoursAgo": "Pred %s h",
+        "MinutesAgo": "Pred %s min",
+        "NoVisit": "Ni obiskov",
+        "NoVisitsInfo": "Obiski niso prikazani, ker noben obisk v tem obdobju nima pravilnih geolokacijskih podatkov (zemljepisne širine in dolžine).",
+        "NoVisitsInfo2": "Težavo odpravite s ponudnikom geolokacije GeoIP s podatkovno zbirko mest GeoIP. Čeprav je malo verjetno, nekaterim naslovom IP še vedno morda ne bo mogoče določiti geolokacije.",
+        "None": "Brez",
+        "PluginDescription": "Zagotavlja pripomočka \"Zemljevid obiskovalcev\" in \"Zemljevid v realnem času\". Zahteva vtičnik \"UserCountry\".",
         "RealTimeMap": "Zemljevid v realnem času",
+        "RealTimeMapHelp": "Prikazuje lokacijo obiskovalcev spletnega mesta v zadnjih 30 minutah in utripne ob novih obiskovalcih. Nedavni obiski so prikazani kot veliki oranžni krogi, starejši pa kot manjši sivi krogi. Osveži se vsakih pet sekund.",
         "Regions": "Regije",
+        "Searches": "Iskanja: %s",
+        "SecondsAgo": "Pred %s s",
+        "ShowingVisits": "Geolocirani obiski v zadnjem obdobju",
+        "Unlocated": "Obiski iz %3$s, ki jim ni bilo mogoče določiti geolokacije: <b>%1$s</b> %2$s.",
         "VisitorMap": "Zemljevid obiskovalcev",
+        "WithUnknownCity": "%s iz neznanih mest",
+        "WithUnknownRegion": "%s iz neznanih regij",
         "WorldWide": "Cel svet",
         "map": "zemljevid"
     }
