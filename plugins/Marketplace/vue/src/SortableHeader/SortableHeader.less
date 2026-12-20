@@ -1,0 +1,41 @@
+/*!
+ * Matomo - free/libre analytics platform
+ *
+ * @link    https://matomo.org
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+ */
+
+.marketplaceSortableHeader__button {
+  display: inline-flex;
+  align-items: safe center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+}
+
+.marketplaceSortableHeader__icon {
+  font-size: 10px;
+}
+
+// kept in the layout so the columns do not shift as the sort moves between them
+.marketplaceSortableHeader__icon--inactive {
+  visibility: hidden;
+}
+
+// override: Materialize and Morpheus style every focused button, even after a mouse click, and
+// both outrank this single-class rule; the focus ring is kept for keyboard focus only
+.marketplaceSortableHeader__button:focus {
+  outline: none;
+  background: none;
+}
+
+.marketplaceSortableHeader__button:focus-visible {
+  outline: 2px solid @theme-color-focus-ring;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
