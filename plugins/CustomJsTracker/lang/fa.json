@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "توصیه می‌کنیم با اجرای این فرمان، %1$s را قابل‌نوشتن کنید: %2$s",
+        "DiagnosticPiwikJsNotWritable": "فایل ردیاب JavaScript مربوط به Matomo با نام %s قابل‌نوشتن نیست؛ بنابراین سایر افزونه‌ها نمی‌توانند ردیاب JavaScript را گسترش دهند. در آینده حتی برخی قابلیت‌های هسته نیز ممکن است مطابق انتظار کار نکنند.",
+        "DiagnosticPiwikJsWritable": "ردیاب JavaScript قابل‌نوشتن (%s)",
+        "PluginDescription": "به هر افزونه اجازه می‌دهد فایل ردیابی JavaScript مربوط به Matomo (matomo.js) را گسترش دهد و کارکردها و قابلیت‌های جدید سنجش وب‌سایت اضافه کند."
+    }
+}
