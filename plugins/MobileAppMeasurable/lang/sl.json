@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "Mobilna aplikacija",
+        "MobileAppDescription": "Izvorna mobilna aplikacija za iOS, Android ali kateri koli drug mobilni operacijski sistem.",
+        "MobileAppLongDescription": "Sledite dejavnosti uporabnikov v izvornih aplikacijah za iOS in Android. Zbrani podatki lahko vključujejo oglede zaslonov, dogodke v aplikaciji, podrobnosti o napravah in uporabniške seje. Ta merjeni vir je namenjen aplikacijam, ki uporabljajo mobilne SDK-je Matomo.",
+        "MobileApps": "Mobilne aplikacije"
+    }
+}
