@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Preverjanje sledilne kode ni uspelo. Preverite, ali ste kodo pravilno namestili. %1$sVeč informacij%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Preverjanje sledilne kode ni uspelo. Preverite, ali ste namestili vtičnik \"%1$s\" in izvedli vse korake. %2$sVeč informacij%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Sledilna koda je uspešno nameščena! Ta zaslon bo izginil, ko bodo za spletno mesto zabeleženi prvi podatki.",
+        "OptionalTestInstallationDescription": "Neobvezno: če želite preizkusiti pošiljanje zahtev sledilne kode v vašo namestitev Matomo, vnesite točen URL, ki mu sledite, in kliknite \"Preizkusi namestitev\". Odpre se nov zavihek, ki bi se moral zapreti v 10 sekundah.",
+        "PluginDescription": "Preverite, ali je sledilna koda nameščena na spletnem mestu in lahko pošilja sledilne zahteve v vašo namestitev Matomo",
+        "TestInstallationBtnText": "Preizkusi namestitev"
+    }
+}
