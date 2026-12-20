@@ -1,5 +1,28 @@
 {
     "Contents": {
-        "Contents": "محتوا"
+        "ContentImpression": "نمایش محتوا",
+        "ContentInteraction": "تعامل با محتوا",
+        "ContentInteractionSegmentHelp": "نوع تعامل با محتوا؛ برای مثال «click» یا «submit».",
+        "ContentInteractions": "تعاملات با محتوا",
+        "ContentName": "نام محتوا",
+        "ContentNameReportDocumentation": "این گزارش نام محتواهایی را نشان می‌دهد که بازدیدکنندگان مشاهده کرده و با آن‌ها تعامل داشته‌اند.",
+        "ContentNameSegmentHelp": "نام یک بلوک محتوا؛ برای مثال «Ad Sale»",
+        "ContentNames": "نام‌های محتوا",
+        "ContentPiece": "قطعهٔ محتوا",
+        "ContentPieceReportDocumentation": "این گزارش قطعه‌های محتوایی را نشان می‌دهد که بازدیدکنندگان مشاهده کرده و با آن‌ها تعامل داشته‌اند.",
+        "ContentPieceSegmentHelp": "خود محتوا؛ برای مثال «ad.jpg» یا «آگهی متنی من»",
+        "ContentPieces": "قطعه‌های محتوا",
+        "ContentTarget": "مقصد محتوا",
+        "ContentTargetSegmentHelp": "برای مثال نشانی صفحهٔ فرود: «http://landingpage.example.com»",
+        "ContentTargets": "مقصدهای محتوا",
+        "Contents": "محتوا",
+        "ContentsSubcategoryHelp1": "ردیابی محتوا به شما کمک می‌کند محبوبیت قطعه‌های مشخص محتوا را در هر صفحهٔ وب‌سایت یا برنامهٔ خود تعیین کنید. این بخش تعداد نمایش‌ها و تعاملات دریافت‌شده توسط قطعه‌های مختلف محتوای سایت را گزارش می‌کند.",
+        "ContentsSubcategoryHelp2": "در راهنمای ردیابی محتوا بیشتر بدانید.",
+        "Impressions": "نمایش‌ها",
+        "ImpressionsMetricDocumentation": "تعداد دفعاتی که یک بلوک محتوا، مانند بنر یا آگهی، در صفحه نمایش داده شده است.",
+        "InteractionRate": "نرخ تعامل",
+        "InteractionRateMetricDocumentation": "نسبت تعاملات با محتوا به نمایش‌های آن.",
+        "InteractionsMetricDocumentation": "تعداد دفعات تعامل با یک بلوک محتوا (برای مثال، کلیک روی بنر یا آگهی).",
+        "PluginDescription": "ردیابی محتوا و بنر به شما امکان می‌دهد عملکرد (نمایش‌ها، کلیک‌ها و نرخ کلیک) هر قطعهٔ محتوا در صفحه‌های خود (بنر تبلیغاتی، تصویر یا هر مورد دیگر) را بسنجید."
     }
 }
