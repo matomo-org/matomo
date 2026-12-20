@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Innranetsvefur",
+        "IntranetDescription": "Mælanleg eining á innraneti er alveg eins og vefur, nema hún er hýst á innra neti.",
+        "IntranetLongDescription": "Raktu innri vefi sem eru aðeins aðgengilegir innan nets fyrirtækisins þíns. Matomo notar vafrakökur frá fyrsta aðila til að bera kennsl á einstaka gesti af meiri nákvæmni í innranetsumhverfi.",
+        "Intranets": "Innranetsvefir"
+    }
+}
