@@ -1,5 +1,35 @@
 {
     "MultiSites": {
-        "AllWebsitesDashboardTitle": "Allir vefir"
+        "AiChatbotsRequests": "Beiðnir frá AI spjallmennum",
+        "AiChatbotsSegmentationTooltip": "Gagnahlutun er ekki tiltæk fyrir þennan mælikvarða þar sem beiðnir frá AI spjallmennum (eins og frá ChatGPT) tengjast ekki venjulegum heimsóknum eða gestum.",
+        "AllWebsitesDashboardDocumentation": "Þessi skýrsla gefur þér upplýsandi yfirlit yfir hvern vef þinn, með almennustu mælikvörðunum um gestina þína.",
+        "AllWebsitesDashboardErrorMessage": "Gögnin eru ekki tiltæk sem stendur. Það gæti stafað af tímabundnu vandamáli á þjóninum eða því að skýrslan inniheldur of mikið af gögnum. Reyndu aftur síðar. Ef vandamálið heldur áfram skaltu hafa samband við stjórnanda Matomo til að fá aðstoð.",
+        "AllWebsitesDashboardTitle": "Allir vefir",
+        "Evolution": "Þróun",
+        "EvolutionComparisonDay": "%1$s %2$s þennan dag samanborið við %3$s %2$s á fyrra hlutatímabili (%4$s) Þróun: %5$s",
+        "EvolutionComparisonIncomplete": "Af völdu tímabili er %1$s liðið.",
+        "EvolutionComparisonMonth": "%1$s %2$s þennan mánuð samanborið við %3$s %2$s á fyrra hlutatímabili (%4$s) Þróun: %5$s",
+        "EvolutionComparisonProportional": "Ef fyrra tímabil hefði einnig verið %1$s liðið hefðu áætlað orðið %2$s %3$s\n(af alls %4$s %3$s á fyrra tímabili).",
+        "EvolutionComparisonWeek": "%1$s %2$s þessa viku samanborið við %3$s %2$s á fyrra hlutatímabili (%4$s) Þróun: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s þetta ár samanborið við %3$s %2$s á fyrra hlutatímabili (%4$s) Þróun: %5$s",
+        "EvolutionFromPreviousDay": "Frá fyrri degi",
+        "EvolutionFromPreviousMonth": "Frá fyrri mánuði",
+        "EvolutionFromPreviousPeriod": "Frá fyrra tímabili",
+        "EvolutionFromPreviousWeek": "Frá fyrri viku",
+        "EvolutionFromPreviousYear": "Frá fyrra ári",
+        "HitsIncludingAiTooltip": "Að meðtöldum öllum aðgerðum manna og beiðnum frá AI spjallmennum",
+        "LoadingWebsites": "Sæki vefi",
+        "MetricDocumentationAiChatbotsRequests": "Heildarfjöldi beiðna frá AI spjallmennum sem skráðar eru fyrir þennan vef.",
+        "MetricDocumentationEvolution": "Hlutfallsleg breyting á þessum mælikvarða miðað við fyrra tímabil fyrir þennan vef. Jákvætt gildi gefur til kynna vöxt en neikvætt gildi gefur til kynna samdrátt.",
+        "MetricDocumentationHits": "Heildarfjöldi skráðra aðgerða fyrir þennan vef, þar á meðal síðuflettingar, niðurhöl og smellir á ytri tengla.",
+        "MetricDocumentationHitsIncludingAi": "Heildarfjöldi skráðra aðgerða fyrir þennan vef, þar á meðal síðuflettingar, niðurhöl, smellir á ytri tengla og beiðnir frá AI spjallmennum.",
+        "MetricDocumentationPageviews": "Heildarfjöldi síðna sem skoðaðar eru á þessum vef. Þetta nær einnig yfir margar skoðanir sama gests á sömu síðu.",
+        "MetricDocumentationRevenue": "Heildartekjur sem eru raktar fyrir þennan vef. Þessi mælikvarði er tiltækur ef rakning netverslunar er virk og endurspeglar kaup eða tekjur af markmiðum.",
+        "MetricDocumentationVisits": "Heildarfjöldi heimsókna sem skráðar eru fyrir þennan vef. Heimsókn hefst þegar notandi opnar vefinn og lýkur eftir tímabil aðgerðaleysis eða þegar setan rennur út.",
+        "MetricDocumentationWebsite": "Listi yfir rakta vefi sem birtast á skjáborðinu. Hver röð táknar sérstakan vef með tilheyrandi greiningargögnum.",
+        "PluginDescription": "Skoðaðu og berðu saman alla vefi þína og öpp á þessu gagnlega skjáborði 'Allir vefir'.",
+        "SegmentationNotSupported": "Gagnahlutun er ekki studd",
+        "SingleWebsitesDashboardDocumentation": "Þessi skýrsla gefur þér upplýsandi yfirlit yfir tiltekinn vef, með almennustu mælikvörðunum um gestina þína.",
+        "TopLinkTooltip": "Berðu saman vefgreiningartölur fyrir alla vefi þína."
     }
 }
