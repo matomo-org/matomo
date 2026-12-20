@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "IP-tala var bönnuð fyrir að mynda of margar aðgerðir.",
+        "BlockCloudNoteInternetDisabled": "Þar sem slökkt er á internetinu í stillingum Matomo mun þessi eiginleiki ekki virka.",
+        "PluginDescription": "Þessi íbót býður upp á ýmsa valkosti til að koma í veg fyrir að ruslsendar og vélmenni geri gögnin þín ónákvæm, svo þú getir aftur treyst gögnunum þínum.",
+        "SettingBlockCloudIpRangesHelp": "Loka á rakningarbeiðnir með uppfærðum lista yfir þekkt IP-svið skýjaþjónustuaðila. Þetta veitir aukna vörn gegn umferð frá skýjaþjónustuaðilum sem ekki er víst að listi yfir skráð heiti fyrirtækja í GeoIP nái yfir. Listinn yfir IP-svið skýjaþjónustuaðila uppfærist sjálfkrafa á 24 klukkustunda fresti.",
+        "SettingBlockCloudIpRangesTitle": "Loka á umferðarbeiðnir frá IP-sviðum skýjaþjónustuaðila",
+        "SettingBlockHeadlessDescription": "Þetta eru vafrar án notendaviðmóts, aðallega notaðir til sjálfvirkni. Það ætti að vera óhætt að kveikja á þessu ef þú ert aðeins með hefðbundna vefi eða öpp. Þetta getur lokað á fleiri vélmenni og ruslbeiðnir sem annars myndu ekki greinast.",
+        "SettingBlockHeadlessTitle": "Loka á vafra án viðmóts (headless)",
+        "SettingBlockSdksAndLibrariesHelp": "Virkjaðu þennan valkost aðeins ef rakning fer fram með JavaScript Tracker eða Matomo Tag Manager. Hann lokar á rakningarbeiðnir sem eru sendar af HTTP biðlurum og rakningarbókasöfnum sem eru ekki í JavaScript, þar á meðal verkfærum á borð við cURL, Guzzle og Postman.%3$s%1$sAthugið:%2$s Ekki virkja þennan valkost ef þú sendir rakningargögn með Matomo PHP Tracking SDK, Java SDK, Python SDK, Android SDK, iOS SDK eða öðrum rakningarbókasöfnum sem eru ekki í JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Loka á umferð frá SDK og bókasöfnum á þjóni",
+        "SettingCloudBlockingModeHelp": "Veldu hvernig Matomo á að meðhöndla rakningarbeiðnir frá skýjahýsingaraðilum. Þú getur slökkt á allri lokun, notað sjálfgefinn lista Matomo yfir þjónustuaðila eða haldið úti eigin lista. Listi Matomo getur verið uppfærður með tímanum þegar þjónustuaðilum er bætt við eða þeir breytast.",
+        "SettingCloudBlockingModeOptionCustomList": "Nota sérsniðinn lista yfir fyrirtæki",
+        "SettingCloudBlockingModeOptionDefaultList": "Nota sjálfgefinn lista Matomo yfir þjónustuaðila (mælt með)",
+        "SettingCloudBlockingModeOptionOff": "Ekki loka á skýjahýsingaraðila",
+        "SettingCloudBlockingModeTitle": "Loka á rakningarbeiðnir frá skýjahýsingaraðilum",
+        "SettingCustomOrganisationBlockListHelp": "Loka á rakningarbeiðnir þegar IP-tala gestsins tilheyrir tilteknu fyrirtæki, svo sem hýsingar- eða skýjaþjónustuaðila. Sláðu inn eitt fyrirtæki í hverja línu. Notaðu nákvæm heiti til að forðast óviljandi samsvaranir. Öll fyrirtæki sem hafa heiti sem inniheldur gildið sem þú slærð inn verða talin samsvara. Matomo notar þennan lista í stað sjálfgefins lista síns yfir þjónustuaðila.",
+        "SettingDefaultOrganisationBlockListHelp": "Þetta er núverandi sjálfgefinn listi yfir fyrirtæki sem Matomo heldur úti. Listinn getur verið uppfærður með tímanum þegar þjónustuaðilum er bætt við eða þeir breytast.",
+        "SettingDefaultOrganisationBlockListTitle": "Sjálfgefinn bannlisti fyrirtækja",
+        "SettingExcludedCountriesDescription": "Ekki rekja gesti frá þessum löndum. Gestir utan markhóps svæðisins þíns eru líklega vélmenni eða ruslsendar, eða þú getur notað þetta til að komast hjá persónuverndarlögum í öðrum lögsagnarumdæmum.",
+        "SettingExcludedCountriesTitle": "Útiloka lönd",
+        "SettingIncludedCountriesDescription": "Þetta útilokar öll önnur lönd. Nánari upplýsingar eru í stillingunni \"Útiloka lönd\".",
+        "SettingIncludedCountriesTitle": "Rekja aðeins gesti frá þessum löndum",
+        "SettingIpAllowListHelp": "Tilgreindu IP-tölurnar eða CIDR sviðin sem mega senda rakningarbeiðnir. Sláðu inn eitt gildi í hverja línu.",
+        "SettingIpAllowListTitle": "Leyfislisti IP-talna",
+        "SettingIpBlockListHelp": "Tilgreindu IP-tölurnar eða CIDR sviðin sem á að loka á að sendi rakningarbeiðnir. Sláðu inn eitt gildi í hverja línu. Matomo getur sjálfkrafa lokað á fleiri IP-tölur sem birtast ekki á þessum lista, svo sem IP-svið skýjaþjónustuaðila sem eru sótt daglega þegar \"Loka á umferðarbeiðnir frá IP-sviðum skýjaþjónustuaðila\" er virkt, eða IP-tölur sem eru bannaðar tímabundið fyrir að fara yfir hámarksfjölda aðgerða.",
+        "SettingIpBlockListTitle": "Bannlisti IP-talna",
+        "SettingMaxActionsCipDescription": "Aðeins er lokað á IP-tölu sem er stillt með rakningarfæribreytunni cip þegar token_auth beiðninnar hefur aðgang sem ofurnotandi.",
+        "SettingMaxActionsDescription": "Sjálfgefið gildi \"0\" skráir allar aðgerðir. Flestir vefir hafa yfirleitt ekki fleiri en 100 til 300. Líklega er óhætt að gera ráð fyrir að önnur virkni sé ruslrakning, vélmenni eða árás. Matomo hættir að skrá frekari aðgerðir og lokar á IP-tölurnar í allt að 24 klukkustundir til að draga úr álagi á þjóninn og varðveita nákvæmni gagnanna.",
+        "SettingMaxActionsTitle": "Hámarksfjöldi aðgerða sem eru skráðar í hverri heimsókn",
+        "SettingNotificationEmailDescription": "Tilkynning verður send á þetta netfang í hvert sinn sem IP-tala er bönnuð fyrir of margar aðgerðir. Í framtíðinni gætu fleiri ástæður fyrir tilkynningum bæst við.",
+        "SettingNotificationEmailTitle": "Netfang fyrir tilkynningar",
+        "SettingOrganisationBlockListPlaceholder": "Skýjahýsingaraðili A%1$sSkýjahýsingaraðili B",
+        "SettingOrganisationBlockListTitle": "Bannlisti fyrirtækja",
+        "SettingsIntroduction": "Ruslumferð og umferð frá vélmennum getur fjölgað rakningarbeiðnum og bætt óæskilegum gögnum í skýrslurnar þínar. Stilltu þessar stillingar til að draga úr slíkri umferð áður en hún hefur áhrif á greiningarnar þínar."
+    }
+}
