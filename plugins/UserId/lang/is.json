@@ -1,5 +1,18 @@
 {
     "UserId": {
-        "UserReportTitle": "Notendur"
+        "PluginDescription": "Sýnir notendaskýrslur",
+        "ThereIsNoDataForThisReportHelp": "%1$sLestu notendaleiðbeiningarnar til að læra hvernig á að búa til gögn fyrir þessa skýrslu.%2$s",
+        "UserId": "Notandakenni",
+        "UserIdDisabledSettingImpact": "Notandakennum er ekki safnað. Skýrslur um notandakenni, gagnahlutar og greining milli heimsókna byggð á notandakenni eru ekki tiltæk.",
+        "UserIdDisabledSettingImpactConsentAware": "Fyrir gesti sem hafa ekki veitt samþykki sitt er notandakennum ekki safnað og skýrslur um notandakenni, gagnahlutar og greining milli heimsókna eru ekki tiltæk fyrir þá.",
+        "UserIdDisabledSettingRequirementNote": "Söfnun notandakennis við rakningu verður að vera óvirk.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "Söfnun notandakennis við rakningu verður að vera óvirk fyrir gesti sem hafa ekki veitt samþykki sitt.",
+        "UserIdDisabledSettingTitle": "Rakning notandakennis óvirk",
+        "UserIdDisabledSettingWhatItDoes": "Slökkt er á rakningu notandakennis. Rakningarútfærslur mega ekki senda notandakenni með setUserId eða sambærilegum aðferðum.<br><br>Þetta kemur í veg fyrir að hægt sé að auðkenna gesti beint og tengja þá saman milli heimsókna eða tækja.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "Slökkt er á rakningu notandakennis fyrir gesti sem hafa ekki veitt samþykki sitt. Rakningarútfærslur mega ekki senda notandakenni þeirra með setUserId eða sambærilegum aðferðum.<br><br>Þetta kemur í veg fyrir að hægt sé að auðkenna þessa gesti beint og tengja þá saman milli heimsókna eða tækja. Þegar gestur hefur veitt samþykki sitt er notandakenni hans safnað eins og það var sent.",
+        "UserIdSegmentHelp": "hvaða einkvæmi strengur sem er, ekki tómur, sem auðkennir notandann (svo sem netfang eða notandanafn).",
+        "UserReportDocumentation": "Sýnir heimsóknir og aðra almenna mælikvarða fyrir hvert einstakt notandakenni.",
+        "UserReportTitle": "Notendur",
+        "VisitorsUserSubcategoryHelp": "Skýrslan um notandakenni sýnir heimsóknir sem tengjast öllum skráðum og innskráðum notendum þínum. Skildu hvernig einstakir notendur nota vefinn og finndu út hverjir eru virkustu og óvirkustu notendurnir þínir."
     }
 }
