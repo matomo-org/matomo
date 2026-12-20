@@ -1,5 +1,22 @@
 {
     "Overlay": {
-        "Location": "Lokacija"
+        "Clicks": "Kliki: %s",
+        "ClicksFromXLinks": "Kliki: %1$s, iz ene od povezav (skupno število povezav: %2$s)",
+        "Domain": "Domena",
+        "ErrorNoSiteUrls": "OPOZORILO: za to spletno mesto v sistemu Matomo ni določenih URL-jev. To lahko povzroči nepravilno ali nenavadno delovanje prekrivnega prikaza in drugih funkcij. Težavo odpravite tako, da v skrbniškem delu sistema Matomo v nastavitvah tega spletnega mesta dodate URL.",
+        "ErrorNotLoading": "Seje prekrivnega prikaza strani še ni bilo mogoče zagnati.",
+        "ErrorNotLoadingDetails": "Morda stran, naložena na desni, nima sledilne kode Matomo. V tem primeru poskusite prekrivni prikaz odpreti za drugo stran iz poročila o straneh.",
+        "ErrorNotLoadingDetailsSSL": "Ker Matomo uporabljate prek https, je najverjetnejši vzrok, da vaše spletno mesto ne podpira SSL. Poskusite uporabljati Matomo prek http.",
+        "ErrorNotLoadingLink": "Kliknite tukaj za več nasvetov za odpravljanje težav",
+        "Link": "Povezava",
+        "Location": "Lokacija",
+        "NoData": "Za to stran v izbranem obdobju ni podatkov.",
+        "OneClick": "1 klik",
+        "OpenFullScreen": "Odpri celozaslonsko (brez stranske vrstice)",
+        "Overlay": "Prekrivni prikaz strani",
+        "PluginDescription": "Oglejte si analitične podatke kot prekrivni prikaz na dejanskem spletnem mestu. Preverite, kolikokrat so uporabniki kliknili posamezno povezavo. Opomba: vtičnik Transitions mora biti omogočen.",
+        "RedirectUrlError": "Poskušate odpreti prekrivni prikaz strani za URL \"%1$s\". %2$s Nobena domena v nastavitvah Matomo se ne ujema s povezavo.",
+        "RedirectUrlErrorAdmin": "Domeno lahko dodate kot dodatni URL %1$sv nastavitvah%2$s.",
+        "RedirectUrlErrorUser": "Prosite skrbnika, naj domeno doda kot dodatni URL."
     }
 }
