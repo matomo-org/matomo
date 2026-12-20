@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "התובנות מציגות רק את המקטע שנבחר. המקטעים המושווים אינם נלקחים בחשבון.",
         "ControlComparedToDescription": "צמיחה בהשוואה ל-",
         "ControlFilterByDescription": "הצגת הכול, רק נתונים שהשתנו, רק חדשים או רק כאלה שנעלמו",
         "DatePeriodCombinationNotSupported": "לא ניתן ליצור תובנות לצירוף זה של תאריך ותקופה.",
@@ -20,8 +21,10 @@
         "NoResultMatchesCriteria": "אין שורות התואמות לקריטריונים",
         "OverviewWidgetTitle": "סקירת תובנות",
         "PluginDescription": "מספק תובנות על התעבורה שלכם. התובנות זמינות כיישומונים בלוח הבקרה וגם כסמל חדש בדוחות, ומאפשרות לראות את המגמות החשובות ביותר בנתונים שלכם.",
+        "SelectedComparisonIgnored": "התובנות אינן יכולות להשתמש בהשוואה שנבחרה בבורר התאריכים, ולכן הן משוות ל-%s במקום זאת.",
         "TitleConsideredInsightsChanges": "השורות עלו או ירדו בלפחות %1$s ביקורים (%2$s%% מתוך %3$s ביקורים בסך הכול).",
         "TitleConsideredInsightsGrowth": "לשורות הבאות יש צמיחה של לפחות %1$s%% בהשוואה ל-%2$s.",
+        "TitleConsideredMoversAndShakersChanges": "נלקחו בחשבון שורות שהשתנו רק אם עלו ביותר מ-%1$s%% ביקורים או ירדו בפחות מ-%2$s%% ביקורים, שורות חדשות רק אם עלו ביותר מ-%3$s%% ביקורים (%4$s), ושורות שנעלמו אם ירדו בפחות מ-%5$s%% ביקורים (%6$s).",
         "TitleConsideredMoversAndShakersGrowth": "%1$s השתנה מ-%2$s ל-%3$s בהשוואה ל-%4$s. על סמך זאת צפוי שינוי של %5$s%% בכל שורה.",
         "TitleRowChangeDetails": "'%1$s' השתנה מ-%2$s (%3$s) ל-%4$s (%5$s) %6$s.",
         "TitleRowDisappearedDetails": "'%1$s' ירד ב-%2$s ונעלם ב-%3$s בהשוואה ל-%4$s.",
