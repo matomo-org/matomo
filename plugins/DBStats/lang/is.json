@@ -1,11 +1,21 @@
 {
     "DBStats": {
+        "DBSize": "Stærð gagnagrunns",
         "DataSize": "Gagnastærð",
         "DatabaseUsage": "Notkun gagnagrunns",
+        "EstimatedSize": "Áætluð stærð",
         "IndexSize": "stærð vísitöflu",
+        "LearnMore": "Til að læra meira um hvernig Matomo vinnur úr gögnum og hvernig á að láta Matomo virka vel með vefjum með miðlungs- og mikla umferð, sjá þessar leiðbeiningar: %s.",
         "MainDescription": "Matomo vistar öll vefgreiningagögn inn í MySQL gagnagrunn. Núna eru Matomo töflurnar að nota %s.",
+        "MetricDataByYear": "Mælikvarðatöflur eftir ári",
+        "MetricTables": "Mælikvarðatöflur",
+        "OtherTables": "Aðrar töflur",
+        "PluginDescription": "Býður upp á ítarlegar skýrslur um notkun MySQL gagnagrunnsins. Tiltækt fyrir ofurnotendur undir Greining.",
+        "ReportDataByYear": "Skýrslutöflur eftir ári",
+        "ReportTables": "Skýrslutöflur",
         "RowCount": "Fjöldi raða",
         "Table": "Tafla",
-        "TotalSize": "Heildarstærð"
+        "TotalSize": "Heildarstærð",
+        "TrackerTables": "Rakningartöflur"
     }
 }
