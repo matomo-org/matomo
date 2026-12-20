@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Opna í nýjum glugga"
+        "DirectLink": "› Beinn tengill",
+        "DisplayDashboardInIframe": "Þú getur einnig birt allt Matomo skjáborðið í forritinu þínu eða á vefnum þínum í IFRAME (%1$ssjá dæmi%2$s). Færibreytuna date er hægt að stilla á tiltekna dagsetningu, \"today\" eða \"yesterday\". Færibreytuna period er hægt að stilla á \"day\", \"week\", \"month\" eða \"year\". Færibreytuna language er hægt að stilla á tungumálakóða þýðingar, t.d. language=fr. Til dæmis, fyrir idSite=1 og date=yesterday, geturðu skrifað:",
+        "DisplayDashboardInIframeAllSites": "Þú getur einnig fellt skjáborðið fyrir alla vefi inn í IFRAME (%1$ssjá dæmi%2$s)",
+        "EmbedIframe": "&rsaquo; Fella inn iframe",
+        "ErrorTokenAuthFailed": "Ekki tókst að auðkenna þessa vefslóð aukahlutar með uppgefnu <code>token_auth</code>. Vefslóðir aukahluta virka aðeins með táknum sem voru búin til án þess að hakað væri við 'Only allow secure requests'. Búðu til tákn sem nota má í vefslóð á %1$söryggissíðunni%2$s eða veittu %3$sóauðkennda notandanum skoðunaraðgang%4$s til að fella þennan aukahlut inn án tákns.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Ekki tókst að auðkenna þessa vefslóð aukahlutar þar sem <code>token_auth</code> í vefslóð er óvirkt samkvæmt stefnu þjónsins á þessari Matomo uppsetningu. Veittu %1$sóauðkennda notandanum skoðunaraðgang%2$s eða sæktu aukahlutinn í gegnum milliþjón á þjónsmegin sem sendir táknið með POST.",
+        "Intro": "Með Matomo geturðu %1$sflutt út vefgreiningarskýrslurnar þínar%2$s á bloggið þitt, vefinn þinn eða skjáborðið á innranetinu… með einum smelli.",
+        "OpenInNewWindow": "Opna í nýjum glugga",
+        "PluginDescription": "Birtu hvaða Matomo skýrslu sem er á vefnum þínum eða í forritinu þínu með einföldu HTML merki til innfellingar (\"embed\").",
+        "Reports": "Birta skýrslur sem aukahluti",
+        "SelectAReport": "Veldu skýrslu og afritaðu innfellingarkóðann fyrir neðan aukahlutinn yfir á síðuna þína:",
+        "TooHighAccessLevel": "Þessi notandi hefur aðgang sem ofurnotandi. Ekki er leyfilegt að fella inn aukahluti með auðkenningu með tákni ofurnotanda. %1$sSkoðaðu algengar spurningar fyrir nánari upplýsingar.%2$s",
+        "TopLinkTooltip": "Fluttu Matomo skýrslur út sem aukahluti og felldu skjáborðið inn í forritið þitt sem iframe.",
+        "UrlTokensDisabledByPolicy": "<code>token_auth</code> í vefslóð er óvirkt samkvæmt stefnu þjónsins á þessari Matomo uppsetningu (<code>only_allow_secure_auth_tokens</code> er virkt). Ekki er hægt að auðkenna vefslóðir aukahluta með táknfæribreytu. Til að birta þessa aukahluti á lykilorðsvarinni síðu skaltu veita %1$sóauðkennda notandanum skoðunaraðgang%2$s eða sækja aukahlutina í gegnum milliþjón á þjónsmegin sem sendir táknið með POST.",
+        "ViewAccessRequired": "Þessi notandi hefur að minnsta kosti einhvern skrifaðgang. Aðeins er hægt að nota tákn notenda sem hafa eingöngu skoðunaraðgang. Sjá %1$s fyrir nánari upplýsingar.",
+        "ViewableAnonymously": "Ef þú vilt að allir geti skoðað aukahlutina þína þarftu fyrst að veita óauðkennda notandanum 'view' heimildir í %1$snotendastjórnuninni%2$s. <br>Ef þú birtir aukahluti á lykilorðsvarinni eða lokaðri síðu þarftu hins vegar ekki endilega að leyfa 'anonymous' að skoða skýrslurnar þínar. Þá geturðu bætt leynilegu færibreytunni <code>token_auth</code> við vefslóð aukahlutarins. Þú getur stjórnað auðkenningartáknunum þínum á %3$söryggissíðunni%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Aðeins er hægt að nota tákn sem voru búin til án þess að hakað væri við 'Only allow secure requests' sem vefslóðarfæribreytu. Tákn sem eru merkt eingöngu örugg verður að senda með POST og þau auðkenna ekki vefslóð aukahlutar."
     }
 }
