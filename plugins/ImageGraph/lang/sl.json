@@ -1,5 +1,6 @@
 {
     "ImageGraph": {
-        "PluginDescription": "Ustvarite prelepe, statične, PNG grafe za vsa Matomo poročila."
+        "ColumnOrdinateMissing": "Stolpca \"%1$s\" v tem poročilu ni bilo mogoče najti. Poskusite enega od naslednjih: %2$s.",
+        "PluginDescription": "Ustvarite privlačne statične slike grafov PNG za katero koli poročilo o podatkih."
     }
 }
