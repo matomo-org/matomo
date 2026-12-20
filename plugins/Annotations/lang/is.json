@@ -1,1 +1,24 @@
-{}
+{
+    "Annotations": {
+        "AddAnnotationsFor": "Bæta við athugasemdum fyrir %s…",
+        "AnnotationOnDate": "Athugasemd fyrir %1$s: %2$s",
+        "Annotations": "Athugasemdir",
+        "ClickToDelete": "Smelltu til að eyða þessari athugasemd.",
+        "ClickToEdit": "Smelltu til að breyta þessari athugasemd.",
+        "ClickToEditOrAdd": "Smelltu til að breyta eða bæta við nýrri athugasemd.",
+        "ClickToStarOrUnstar": "Smelltu til að stjörnumerkja þessa athugasemd eða fjarlægja stjörnuna.",
+        "CreateNewAnnotation": "Búa til nýja athugasemd…",
+        "EnterAnnotationText": "Sláðu inn athugasemdina þína…",
+        "HideAnnotations": "Fela athugasemdir",
+        "HideAnnotationsFor": "Fela athugasemdir fyrir %s…",
+        "IconDesc": "Skoða athugasemdir fyrir þetta tímabil.",
+        "IconDescHideNotes": "Fela athugasemdir fyrir þetta tímabil.",
+        "InlineQuickHelp": "Þú getur búið til athugasemdir til að merkja sérstaka atburði (eins og nýja bloggfærslu eða endurhönnun vefsins), til að vista gagnagreiningar þínar eða til að vista hvað annað sem þér finnst mikilvægt.",
+        "LoginToAnnotate": "Skráðu þig inn til að búa til athugasemd.",
+        "NoAnnotations": "Engar athugasemdir eru fyrir þetta tímabil.",
+        "PluginDescription": "Gerir þér kleift að tengja athugasemdir við mismunandi daga til að merkja breytingar sem gerðar voru á vefnum þínum, vista greiningar sem þú gerir á gögnunum þínum og deila hugleiðingum þínum með samstarfsfólki. Með því að skrá athugasemdir við gögnin manstu hvers vegna þau líta út eins og þau gera.",
+        "ShowAnnotations": "Sýna athugasemdir",
+        "ViewAndAddAnnotations": "Skoða og bæta við athugasemdum fyrir %s…",
+        "YouCannotModifyThisNote": "Þú getur ekki breytt þessari athugasemd því þú bjóst hana ekki til og hefur ekki stjórnandaaðgang að þessum vef."
+    }
+}
