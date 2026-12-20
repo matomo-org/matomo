@@ -1,1 +1,34 @@
-{}
+{
+    "CustomDimensions": {
+        "CannotBeDeleted": "Dimenzije po meri ni mogoče izbrisati, lahko jo le onemogočite.",
+        "ColumnAvgTimeOnDimension": "Povprečni čas pri dimenziji",
+        "ColumnUniqueActions": "Edinstvena dejanja",
+        "ConfigureDimension": "Nastavite dimenzijo po meri %1$s %2$s",
+        "ConfigureNewDimension": "Nastavi novo dimenzijo",
+        "CustomDimensionId": "Dimenzije po meri (ID %d)",
+        "CustomDimensions": "Dimenzije po meri",
+        "CustomDimensionsIntro": "Z ustvarjanjem %1$sdimenzij po meri%2$s lahko zbirate poljubne podatke po meri za »%3$s«.",
+        "CustomDimensionsIntroNext": "Matomo bo za vsako dimenzijo po meri ustvaril poročilo (vključno s stopnjo konverzije za vsakega od vaših ciljev) in omogočil preprosto segmentacijo uporabnikov na podlagi teh vrednosti. Dimenzije po meri so podobne %1$sspremenljivkam po meri%2$s, vendar med njimi obstaja nekaj %3$srazlik%4$s.",
+        "DimensionCreated": "Dimenzija po meri je ustvarjena",
+        "DimensionUpdated": "Dimenzija po meri je posodobljena",
+        "EmptyValue": "prazna vrednost",
+        "ExampleCreateCustomDimensions": "Če želite na primer ustvariti nove dimenzije po meri v obsegu dejanja (število: %s), izvedite naslednji ukaz:",
+        "ExampleValue": "dimensionValue",
+        "ExceptionDimensionDoesNotExist": "Dimenzija %1$d za spletno mesto %2$d ne obstaja.",
+        "ExceptionDimensionIsNotActive": "Dimenzija %1$d za spletno mesto %2$d ni omogočena.",
+        "ExtractValue": "Izlušči vrednost",
+        "Extractions": "Izluščanja",
+        "ExtractionsHelp": "To je neobvezno. Z regularnim izrazom lahko vrednost te dimenzije po meri samodejno izluščite iz URL-ja ali naslova strani. Tako vrednosti dimenzije po meri ni treba ročno nastavljati v odjemalcu za sledenje. Vrednost lahko še vedno ročno nastavite prek API-ja sledilnika Matomo. Ročno nastavljene vrednosti dimenzij v odjemalcih za sledenje imajo vedno prednost pred izluščenimi vrednostmi. Če je določenih več izluščanj, se uporabi prvo, ki se ujema. Pred poševnice vam ni treba dodajati ubežnih znakov, ker Matomo to stori samodejno. Na primer, uporabite /news/ namesto \\/news\\/.",
+        "HowToCreateCustomDimension": "Če želite ustvariti novo dimenzijo po meri, v namestitvi Matomo izvedite naslednji ukaz:",
+        "HowToManyCreateCustomDimensions": "Če želite hkrati ustvariti več novih dimenzij po meri, preprosto dodajte število dimenzij, ki jih želite ustvariti. Ker se vse spremembe podatkovne zbirke izvedejo z enim stavkom, hkratno dodajanje več dimenzij po meri morda ne bo trajalo bistveno dlje.",
+        "HowToTrackManuallyTitle": "Ročno sledenje vrednosti te dimenzije",
+        "HowToTrackManuallyViaHttp": "Če želite slediti vrednosti prek API-ja sledilnika HTTP, uporabite sledilni parameter »dimension«, ki mu sledi ID dimenzije po meri:",
+        "HowToTrackManuallyViaJs": "Če želite slediti vrednosti v sledilniku JavaScript, pokličite:",
+        "HowToTrackManuallyViaJsDetails": "Več informacij najdete v %1$spriročniku sledilnika JavaScript za dimenzije po meri%2$s",
+        "HowToTrackManuallyViaPhp": "Če želite slediti vrednosti v sledilniku PHP, pokličite:",
+        "IncreaseAvailableCustomDimensionsTakesLong": "Ustvarjanje nove dimenzije po meri lahko traja dolgo, odvisno od velikosti podatkovne zbirke, saj zahteva spremembe njene sheme. Zato je to mogoče samo s konzolnim ukazom, ki ga je treba izvesti v ukazni vrstici.",
+        "IncreaseAvailableCustomDimensionsTitle": "Povečajte število razpoložljivih dimenzij po meri",
+        "NameAllowedCharacters": "Dovoljene so črke, številke, presledni znaki, vezaj in podčrtaj.",
+        "NameIsRequired": "Ime je obvezno."
+    }
+}
