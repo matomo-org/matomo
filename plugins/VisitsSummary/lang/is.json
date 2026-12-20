@@ -21,6 +21,7 @@
         "NbUniqueVisitorsEstimated": "einstakir gestir (áætlað)",
         "NbUsersDescription": "notendur",
         "NbUsersEstimatedDescription": "notendur (áætlað)",
+        "NbVisitsBounced": "heimsóknir skoppuðu (fóru af vefnum eftir eina síðu)",
         "NbVisitsDescription": "heimsóknir",
         "PluginDescription": "Skýrslur um almennar greiningarmælingar: heimsóknir, einstaka gesti, fjölda aðgerða, skopphraða og fleira.",
         "VisitsSummary": "Samantekt heimsókna",
