@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Efnisbirting",
+        "ContentInteraction": "Samskipti við efni",
+        "ContentInteractionSegmentHelp": "Gerð samskipta við efnið. Til dæmis \"click\" eða \"submit\".",
+        "ContentInteractions": "Efnissamskipti",
+        "ContentName": "Heiti efnis",
+        "ContentNameReportDocumentation": "Þessi skýrsla sýnir heiti efnisins sem gestir þínir skoðuðu og áttu samskipti við.",
+        "ContentNameSegmentHelp": "Heiti efnisblokkar, til dæmis \"Ad Sale\"",
+        "ContentNames": "Efnisheiti",
+        "ContentPiece": "Efnisbútur",
+        "ContentPieceReportDocumentation": "Þessi skýrsla sýnir efnisbútana sem gestir þínir skoðuðu og áttu samskipti við.",
+        "ContentPieceSegmentHelp": "Efnið sjálft. Til dæmis \"ad.jpg\" eða \"My text ad\"",
+        "ContentPieces": "Efnisbútar",
+        "ContentTarget": "Áfangastaður efnis",
+        "ContentTargetSegmentHelp": "Til dæmis vefslóð lendingarsíðu: \"http://landingpage.example.com\"",
+        "ContentTargets": "Áfangastaðir efnis",
+        "Contents": "Efni",
+        "ContentsSubcategoryHelp1": "Efnisrakning hjálpar þér að ákvarða vinsældir tiltekinna efnisbúta á hvaða síðu sem er á vefnum þínum eða í forritinu þínu. Þessi hluti sýnir fjölda birtinga og samskipta sem mismunandi efnisbútar á vefnum þínum fá.",
+        "ContentsSubcategoryHelp2": "Frekari upplýsingar í leiðbeiningunum um efnisrakningu.",
+        "Impressions": "Birtingar",
+        "ImpressionsMetricDocumentation": "Fjöldi skipta sem efnisblokk, svo sem borði eða auglýsing, var birt á síðu.",
+        "InteractionRate": "Samskiptahlutfall",
+        "InteractionRateMetricDocumentation": "Hlutfall efnisbirtinga á móti samskiptum.",
+        "InteractionsMetricDocumentation": "Fjöldi skipta sem átt var samskipti við efnisblokk (t.d. 'smellur' á borða eða auglýsingu).",
+        "PluginDescription": "Rakning efnis og borða gerir þér kleift að mæla árangur (birtingar, smelli, CTR) hvaða efnisbúts sem er á síðunum þínum (borðaauglýsingar, myndar, hvaða atriðis sem er)."
+    }
+}
