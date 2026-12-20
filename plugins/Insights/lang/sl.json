@@ -1,1 +1,36 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "Vpogledi prikazujejo samo izbrani segment. Primerjani segmenti se ne upoštevajo.",
+        "ControlComparedToDescription": "Primerjalno obdobje za rast:",
+        "ControlFilterByDescription": "Prikaži vse, samo spremenjene, samo nove ali samo izginule",
+        "DatePeriodCombinationNotSupported": "Za to kombinacijo datuma in obdobja ni mogoče ustvariti vpogledov.",
+        "DayComparedToPreviousDay": "prejšnji dan",
+        "DayComparedToPreviousWeek": "isti dan prejšnji teden",
+        "DayComparedToPreviousYear": "isti dan prejšnje leto",
+        "Filter": "Filter",
+        "FilterIncreaserAndDecreaser": "Rastoče &amp; padajoče",
+        "FilterOnlyDecreaser": "Samo padajoče",
+        "FilterOnlyDisappeared": "Samo izginule",
+        "FilterOnlyIncreaser": "Samo rastoče",
+        "FilterOnlyMovers": "Samo spremenjene",
+        "FilterOnlyNew": "Samo nove",
+        "IgnoredChanges": "Spremembe, ki vplivajo na manj obiskov od naslednje vrednosti, so bile prezrte: %s.",
+        "MonthComparedToPreviousMonth": "prejšnji mesec",
+        "MonthComparedToPreviousYear": "isti mesec prejšnje leto",
+        "MoversAndShakersWidgetTitle": "Najizrazitejše spremembe",
+        "NoResultMatchesCriteria": "Nobena vrstica ne ustreza merilom",
+        "OverviewWidgetTitle": "Pregled vpogledov",
+        "PluginDescription": "Ponuja vpoglede v vaš promet. Na voljo so kot pripomočki nadzorne plošče in prek nove ikone v poročilih, ki omogoča ogled najpomembnejših trendov v podatkih.",
+        "SelectedComparisonIgnored": "Vpogledi ne morejo uporabiti primerjave, izbrane v izbirniku datuma, zato za primerjavo namesto tega uporabijo %s.",
+        "TitleConsideredInsightsChanges": "Število obiskov v vrsticah se je povečalo ali zmanjšalo najmanj za %1$s (delež skupnega števila obiskov: %2$s%%; skupno število obiskov: %3$s).",
+        "TitleConsideredInsightsGrowth": "Naslednje vrstice imajo rast najmanj %1$s%% v primerjavi z obdobjem »%2$s«.",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s: sprememba %2$s → %3$s (primerjalno obdobje: %4$s). Na tej podlagi je za vsako vrstico pričakovana sprememba %5$s%%.",
+        "TitleRowChangeDetails": "Sprememba za »%1$s«: %2$s (%3$s) → %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "Zmanjšanje za »%1$s«: %2$s; izginotje v %3$s v primerjavi z %4$s.",
+        "TitleRowMoverAndShaker": "Ta vrstica je imela večji vpliv od povprečja.",
+        "TitleRowNewDetails": "Povečanje za »%1$s«: %2$s; novo v primerjavi z %3$s.",
+        "WeekComparedToPreviousWeek": "prejšnji teden",
+        "WidgetCategory": "Vpogledi",
+        "YearComparedToPreviousYear": "prejšnje leto"
+    }
+}
