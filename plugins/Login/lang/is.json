@@ -54,7 +54,7 @@
         "LoginNotAllowedBecauseBlocked": "Of margar misheppnaðar innskráningar. Bíddu og reyndu að skrá þig inn aftur síðar.",
         "LoginNotAllowedBecauseUserLoginBlocked": "Slökkt hefur verið á innskráningu þar sem grunsamlega margar misheppnaðar tilraunir voru gerðar á síðustu klukkustund.",
         "LoginOrEmail": "Notandanafn eða netfang",
-        "LoginPasswordNotCorrect": "Notendanafn & Lykilroð ekki rétt",
+        "LoginPasswordNotCorrect": "Rangt notandanafn og/eða lykilorð.",
         "LostYourPassword": "Tapaðirðu lykilroðinu?",
         "NewPassword": "Nýtt lykilorð",
         "NewPasswordRepeat": "Nýtt lykilorð (endurtekið)",
