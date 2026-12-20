@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Priporočamo, da omogočite pisanje v %1$s z naslednjim ukazom: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Sledilna datoteka JavaScript Matomo %s ni zapisljiva, zato drugi vtičniki ne morejo razširiti sledilnika JavaScript. V prihodnje morda tudi nekatere osnovne funkcije ne bodo delovale po pričakovanjih.",
+        "DiagnosticPiwikJsWritable": "Zapisljiva sledilna datoteka JavaScript (%s)",
+        "PluginDescription": "Vsakemu vtičniku omogoča razširitev sledilne datoteke JavaScript Matomo (matomo.js) z novimi funkcijami in zmožnostmi merjenja spletnih mest."
+    }
+}
