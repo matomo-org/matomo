@@ -2,6 +2,7 @@
     "CustomDimensions": {
         "CannotBeDeleted": "Dimenzije po meri ni mogoče izbrisati, lahko jo le onemogočite.",
         "ColumnAvgTimeOnDimension": "Povprečni čas pri dimenziji",
+        "ColumnAvgTimeOnDimensionDocumentation": "Povprečni čas pri dimenziji dejanja po meri je povprečni čas, ki ga obiskovalci porabijo pri določenem dejanju po meri, preden preidejo na drugo spremljano dejanje. Izračuna se tako, da seštejemo čas, porabljen pri dejanju v vseh obiskih, in vsoto delimo s številom izvedb dejanja.",
         "ColumnUniqueActions": "Edinstvena dejanja",
         "ConfigureDimension": "Nastavite dimenzijo po meri %1$s %2$s",
         "ConfigureNewDimension": "Nastavi novo dimenzijo",
@@ -9,6 +10,10 @@
         "CustomDimensions": "Dimenzije po meri",
         "CustomDimensionsIntro": "Z ustvarjanjem %1$sdimenzij po meri%2$s lahko zbirate poljubne podatke po meri za »%3$s«.",
         "CustomDimensionsIntroNext": "Matomo bo za vsako dimenzijo po meri ustvaril poročilo (vključno s stopnjo konverzije za vsakega od vaših ciljev) in omogočil preprosto segmentacijo uporabnikov na podlagi teh vrednosti. Dimenzije po meri so podobne %1$sspremenljivkam po meri%2$s, vendar med njimi obstaja nekaj %3$srazlik%4$s.",
+        "DescriptionAllowedCharacters": "Oznake HTML v opisu niso dovoljene.",
+        "DescriptionHelpText": "Vnesite opis z dodatnim kontekstom, na primer namenom ali načinom uporabe.",
+        "DescriptionIsTooLong": "Opis vsebuje preveč znakov. Uporabite največ %d znakov.",
+        "DescriptionPlaceholder": "Razvršča uporabnike kot goste ali prijavljene uporabnike",
         "DimensionCreated": "Dimenzija po meri je ustvarjena",
         "DimensionUpdated": "Dimenzija po meri je posodobljena",
         "EmptyValue": "prazna vrednost",
@@ -29,6 +34,21 @@
         "IncreaseAvailableCustomDimensionsTakesLong": "Ustvarjanje nove dimenzije po meri lahko traja dolgo, odvisno od velikosti podatkovne zbirke, saj zahteva spremembe njene sheme. Zato je to mogoče samo s konzolnim ukazom, ki ga je treba izvesti v ukazni vrstici.",
         "IncreaseAvailableCustomDimensionsTitle": "Povečajte število razpoložljivih dimenzij po meri",
         "NameAllowedCharacters": "Dovoljene so črke, številke, presledni znaki, vezaj in podčrtaj.",
-        "NameIsRequired": "Ime je obvezno."
+        "NameHelpText": "Vnesite enolično ime za jasno prepoznavanje te dimenzije.",
+        "NameIsRequired": "Ime je obvezno.",
+        "NameIsTooLong": "Ime vsebuje preveč znakov. Uporabite največ %d znakov.",
+        "NamePlaceholder": "Vrsta uporabnika",
+        "NoCustomDimensionConfigured": "Nobena dimenzija po meri še ni nastavljena. Nastavite jo zdaj.",
+        "NoValue": "brez vrednosti",
+        "PageUrlParam": "Parameter URL-ja strani",
+        "PluginDescription": "Prilagodite Matomo svojim potrebam z določanjem dimenzij po meri in sledenjem tem dimenzijam v obsegu dejanja ali obiska",
+        "ScopeDescriptionAction": "Dimenzije po meri v obsegu »Dejanje« je mogoče poslati s katerim koli dejanjem (ogledom strani, prenosom, dogodkom itd.).",
+        "ScopeDescriptionActionMoreInfo": "Določite lahko izluščanja, s katerimi se vrednost dimenzije po meri pridobi iz URL-ja strani, naslova strani ali parametra poizvedbe v URL-ju strani.",
+        "ScopeDescriptionVisit": "Dimenzije po meri v obsegu »Obisk« je mogoče poslati s katero koli sledilno zahtevo in se shranijo v obisku.",
+        "ScopeDescriptionVisitMoreInfo": "Če med obiskom za določeno dimenzijo nastavite različne vrednosti, se uporabi zadnja nastavljena vrednost.",
+        "ScopeTitleAction": "Dimenzije dejanj",
+        "ScopeTitleVisit": "Dimenzije obiskov",
+        "UrlQueryStringParameter": "parameter poizvedbe v URL-ju",
+        "XofYLeft": "Preostale dimenzije: %1$s od %2$s"
     }
 }
