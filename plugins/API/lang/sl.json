@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "Če želite spremeniti ta žeton, odprite %1$sstran z osebnimi nastavitvami%2$s.",
+        "EvolutionMetricName": "Sprememba: %s",
+        "GenerateVisits": "Če za danes nimate podatkov, jih lahko ustvarite z vtičnikom %1$s v razdelku »Razvoj → Generator obiskovalcev« v skrbniškem delu sistema Matomo.",
+        "Glossary": "Slovar izrazov",
         "KeepTokenSecret": "Ta žeton je skriven, kot vaše uporabniško ime in geslo, %1$s ne delite ga z drugimi %2$s!",
-        "LoadedAPIs": "Uspešno naloženih %s API-jev",
-        "MoreInformation": "Za več informacij o Matomo API-ju, si oglejte %1$sNavodila za uporabo Matomo API-ja %2$s in %3$s Matomo API Reference %4$s.",
-        "UserAuthentication": "Overitev uporabnika"
+        "LearnAboutCommonlyUsedTerms2": "Spoznajte pogosto uporabljene izraze, da boste lahko kar najbolje izkoristili analitiko Matomo.",
+        "LoadedAPIs": "Naloženi API-ji: %s",
+        "MainMetricsReportDocumentation": "To poročilo ponuja pregled najpomembnejših metrik iz vseh kategorij in vtičnikov.",
+        "MoreInformation": "Več informacij o API-jih Matomo najdete v %1$suvodu v API Matomo%2$s in %3$sreferenčni dokumentaciji API-ja Matomo%4$s.",
+        "PluginDescription": "Vsi podatki v sistemu Matomo so na voljo prek preprostih API-jev. Ta vtičnik je vstopna točka spletne storitve, ki jo lahko pokličete za pridobivanje podatkov spletne analitike v oblikah XML, JSON, PHP, CSV itd.",
+        "ReportingApiReference": "Referenčna dokumentacija API-ja za poročanje",
+        "TopLinkTooltip": "Programsko dostopajte do podatkov spletne analitike prek preprostega API-ja v oblikah JSON, XML itd.",
+        "UserAuthentication": "Overitev uporabnika",
+        "UsingTokenAuth": "Če želite %1$szahtevati podatke iz skripta, crontaba itd.%2$s, morate klicem API-ja za URL-je, ki zahtevajo preverjanje pristnosti, dodati parameter URL-ja »%3$s«."
     }
 }
