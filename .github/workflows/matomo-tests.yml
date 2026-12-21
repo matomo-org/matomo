@@ -159,10 +159,10 @@ jobs:
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
       - name: Upload test timings
-        if: ${{ always() && matrix.environment.php == '8.1' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: timings-SystemTestsCore-${{ matrix.bucket }}
+          name: timings-SystemTestsCore-${{ matrix.bucket }}-${{ matrix.environment.php }}
           path: matomo/tests/PHPUnit/bucket-timings.tsv
           retention-days: 14
           if-no-files-found: ignore
@@ -223,10 +223,10 @@ jobs:
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
       - name: Upload test timings
-        if: ${{ always() && matrix.environment.php == '8.1' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: timings-IntegrationTestsCore-${{ matrix.bucket }}
+          name: timings-IntegrationTestsCore-${{ matrix.bucket }}-${{ matrix.environment.php }}
           path: matomo/tests/PHPUnit/bucket-timings.tsv
           retention-days: 14
           if-no-files-found: ignore
@@ -292,10 +292,10 @@ jobs:
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
       - name: Upload test timings
-        if: ${{ always() && matrix.environment.php == '8.1' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: timings-IntegrationTestsPlugins-${{ matrix.bucket }}
+          name: timings-IntegrationTestsPlugins-${{ matrix.bucket }}-${{ matrix.environment.php }}
           path: matomo/tests/PHPUnit/bucket-timings.tsv
           retention-days: 14
           if-no-files-found: ignore
@@ -351,10 +351,10 @@ jobs:
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
       - name: Upload test timings
-        if: ${{ always() && matrix.environment.php == '8.1' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: timings-SystemTestsPlugins-${{ matrix.bucket }}
+          name: timings-SystemTestsPlugins-${{ matrix.bucket }}-${{ matrix.environment.php }}
           path: matomo/tests/PHPUnit/bucket-timings.tsv
           retention-days: 14
           if-no-files-found: ignore
