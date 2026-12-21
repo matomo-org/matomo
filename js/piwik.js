@@ -71,7 +71,8 @@
     setIgnoreCampaignsForReferrers, getIgnoreCampaignsForReferrers,
     setIgnoreCampaignAttributionForSources, getIgnoreCampaignAttributionForSources,
     setDownloadClasses, setLinkClasses,
-    setCampaignNameKey, setCampaignKeywordKey,
+    setCampaignNameKey, setCampaignKeywordKey, setCampaignSourceKey, setCampaignMediumKey, source,
+    setCampaignContentKey, setCampaignIdKey, setCampaignGroupKey, setCampaignPlacementKey,
     getConsentRequestsQueue, requireConsent, requireConsentForRestrictedData, getRememberedConsent, hasRememberedConsent, isConsentRequired, isRestrictedDataConsentRequired,
     setConsentGiven, rememberConsentGiven, forgetConsentGiven, unload, hasConsent, hasVisitorConsented, ConsentGiven,
     discardHashTag, alwaysUseSendBeacon, disableAlwaysUseSendBeacon, isUsingAlwaysUseSendBeacon,
@@ -2320,6 +2321,9 @@ if (typeof window.Matomo !== 'object') {
                 // Campaign keywords
                 configCampaignKeywordParameters = [ 'pk_kwd', 'mtm_kwd', 'piwik_kwd', 'matomo_kwd', 'utm_term' ],
 
+                configCampaignCustomKeys = { source: [] },
+                configCampaignCustomParameters = [],
+
                 // All known parameters used for campaign tracking, this list will be used when removing campaign parameters from url
                 configCampaignKnownParameters = [
                   'mtm_campaign', 'matomo_campaign', 'mtm_cpn', 'pk_campaign', 'piwik_campaign', 'pk_cpn', 'utm_campaign', // campaign name
@@ -2870,6 +2874,19 @@ if (typeof window.Matomo !== 'object') {
                 return false;
             }
 
+            function getCustomCampaignValue(url, keys) {
+                var i, key, value;
+                for (i = 0; keys && i < keys.length; i++) {
+                    // getUrlParameter builds a regular expression. Custom keys are literal.
+                    key = keys[i].replace(/[.*+?\^${}()|\[\]\\]/g, '\\$&');
+                    value = getUrlParameter(url, key);
+                    if (value.length) {
+                        return value;
+                    }
+                }
+                return '';
+            }
+
             /**
              * Returns if campaign parameters on the current landing URL should be ignored for attribution.
              * This covers source values like utm_source=chatgpt.com, including cases where another referrer URL exists.
@@ -2881,20 +2898,11 @@ if (typeof window.Matomo !== 'object') {
              * @returns {boolean}
              */
             function shouldIgnoreCampaignAttributionForSource(currentUrl) {
-                var sourceValue = getUrlParameter(currentUrl, 'utm_source');
-                var i;
+                var source = getUrlParameter(currentUrl, 'utm_source'),
+                    customSource = getCustomCampaignValue(currentUrl, configCampaignCustomKeys.source);
 
-                if (!sourceValue.length) {
-                    return false;
-                }
-
-                for (i = 0; i < configIgnoreCampaignAttributionForSources.length; i++) {
-                    if (sourceValue === configIgnoreCampaignAttributionForSources[i]) {
-                        return true;
-                    }
-                }
-
-                return false;
+                return (source.length > 0 && indexOfArray(configIgnoreCampaignAttributionForSources, source) !== -1)
+                    || (customSource.length > 0 && indexOfArray(configIgnoreCampaignAttributionForSources, customSource) !== -1);
             }
 
             /*
@@ -2968,6 +2976,28 @@ if (typeof window.Matomo !== 'object') {
                 }, 0);
             }
 
+            function removeCustomCampaignParameters(url) {
+                if (!configCampaignCustomParameters.length || !url) {
+                    return url;
+                }
+
+                // Marketing Campaigns Reporting also reads query strings in hash routes.
+                var fragment = url.indexOf('#'),
+                    query = url.indexOf('?', fragment + 1),
+                    route = fragment >= 0 && query > fragment && url.slice(fragment, query).indexOf('=') === -1,
+                    path = route ? url.slice(0, fragment) : url,
+                    hash = route ? url.slice(fragment + 1) : '',
+                    i;
+
+                for (i = 0; i < configCampaignCustomParameters.length; i++) {
+                    path = removeUrlParameter(path, configCampaignCustomParameters[i]);
+                    if (hash) {
+                        hash = removeUrlParameter(hash, configCampaignCustomParameters[i]);
+                    }
+                }
+                return hash ? path + '#' + hash : path;
+            }
+
             /*
              * Removes hash tag from the URL
              * Removes ignore_referrer/ignore_referer
@@ -2990,6 +3020,8 @@ if (typeof window.Matomo !== 'object') {
                     for (i = 0; i < configCampaignKeywordParameters.length; i++) {
                       url = removeUrlParameter(url, configCampaignKeywordParameters[i]);
                     }
+
+                    url = removeCustomCampaignParameters(url);
 
                     for (i = 0; i < configCampaignKnownParameters.length; i++) {
                       url = removeUrlParameter(url, configCampaignKnownParameters[i]);
@@ -4188,7 +4220,7 @@ if (typeof window.Matomo !== 'object') {
                     return attribution;
                 }
 
-                return ['', '', attribution[2], attribution[3]];
+                return ['', '', attribution[2], removeCustomCampaignParameters(attribution[3])];
             }
 
             /*
@@ -4243,6 +4275,9 @@ if (typeof window.Matomo !== 'object') {
                     hasCampaign = !!getUrlParameter(url, configCampaignKnownParameters[i]).length;
                 }
 
+                // The plugin reads the dimension values. Here we only need to know
+                // whether the arrival supersedes a previously stored campaign.
+                hasCampaign = hasCampaign || !!getCustomCampaignValue(url, configCampaignCustomParameters);
                 return [name, keyword, hasCampaign];
             }
 
@@ -4365,6 +4400,9 @@ if (typeof window.Matomo !== 'object') {
                         ];
 
                         setCookie(cookieReferrerName, windowAlias.JSON.stringify(attributionCookie), configReferralCookieTimeout, configCookiePath, configCookieDomain, configCookieIsSecure, configCookieSameSite);
+                    } else if (hasCampaignInUrl && attributionCookie[0] && getCustomCampaignValue(campaignUrl, configCampaignCustomParameters)) {
+                        // A source-only arrival can replace a named campaign without writing a new cookie.
+                        deleteCookie(cookieReferrerName, configCookiePath, configCookieDomain);
                     }
                 }
 
@@ -5839,7 +5877,7 @@ if (typeof window.Matomo !== 'object') {
              * @returns {string} Raw URL, or empty string '' if no referrer currently set
              */
             this.getAttributionReferrerUrl = function () {
-                return loadReferrerAttributionCookie()[3];
+                return attributionForSite()[3];
             };
 
             /**
@@ -6599,6 +6637,33 @@ if (typeof window.Matomo !== 'object') {
             this.setCampaignKeywordKey = function (campaignKeywords) {
                 configCampaignKeywordParameters = isString(campaignKeywords) ? [campaignKeywords] : campaignKeywords;
             };
+
+            // Each setter replaces only its own aliases. Keep built-in keys for filtering.
+            // Marketing Campaigns Reporting reads the same keys from its server configuration.
+            function campaignKeySetter(dimension) {
+                return function (keys) {
+                    var i, field, values = [].concat(keys), names = [];
+                    for (i = 0; i < values.length; i++) {
+                        if (isString(values[i]) && values[i].length) {
+                            names.push(values[i]);
+                        }
+                    }
+                    configCampaignCustomKeys[dimension] = names;
+                    configCampaignCustomParameters = [];
+                    for (field in configCampaignCustomKeys) {
+                        if (Object.prototype.hasOwnProperty.call(configCampaignCustomKeys, field)) {
+                            configCampaignCustomParameters = configCampaignCustomParameters.concat(configCampaignCustomKeys[field]);
+                        }
+                    }
+                };
+            }
+
+            this.setCampaignSourceKey = campaignKeySetter('source');
+            this.setCampaignMediumKey = campaignKeySetter('medium');
+            this.setCampaignContentKey = campaignKeySetter('content');
+            this.setCampaignIdKey = campaignKeySetter('id');
+            this.setCampaignGroupKey = campaignKeySetter('group');
+            this.setCampaignPlacementKey = campaignKeySetter('placement');
 
             /**
              * Strip hash tag (or anchor) from URL

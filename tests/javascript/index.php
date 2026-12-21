@@ -4579,6 +4579,78 @@ if ($mysql) {
         equal(tracker.getAttributionReferrerUrl(), 'https://example.com/referrer', 'AI-style source does not overwrite referrer url');
     });
 
+    test("custom campaign keys are removed from the page and referrer when campaigns are disabled", function () {
+        expect(7);
+
+        var tracker = Piwik.getTracker('matomo.php', 1);
+        tracker.deleteCookies();
+        tracker.disableCampaignParameters();
+        tracker.setCampaignSourceKey(['source', 'origin']);
+        tracker.setCampaignMediumKey('channel');
+        tracker.setCampaignContentKey('creative');
+        tracker.setCampaignIdKey('ad_id');
+        tracker.setCampaignGroupKey('ad_group');
+        tracker.setCampaignPlacementKey('slot');
+
+        tracker.setCustomUrl('https://matomo.org/?source=a&channel=b&creative=c&keep=1#ad_id=d&ad_group=e&slot=f');
+        tracker.setReferrerUrl('https://example.org/?origin=g&keep=2');
+        var request = tracker.getRequest('action_name=landing');
+        ok(request.indexOf('&url=' + encodeURIComponent('https://matomo.org/?keep=1') + '&') !== -1, 'page retains unrelated keys');
+        ok(request.indexOf('&urlref=' + encodeURIComponent('https://example.org/?keep=2') + '&') !== -1, 'referrer drops the second source alias');
+
+        tracker.setCampaignSourceKey('vendor.source');
+        tracker.setCustomUrl('https://matomo.org/#/shop?vendor.source=a&origin=b&channel=c');
+        ok(tracker.getRequest('idgoal=1').indexOf('&url=' + encodeURIComponent('https://matomo.org/#/shop?origin=b') + '&') !== -1, 'replacing one mapping keeps the others');
+        tracker.setCustomUrl('https://matomo.org/#!/shop?vendor.source=a&keep=b');
+        ok(tracker.getRequest('idgoal=1').indexOf('&url=' + encodeURIComponent('https://matomo.org/#!/shop?keep=b') + '&') !== -1, 'hashbang route keeps unrelated keys');
+    });
+
+    test("a custom campaign key marks a new campaign without becoming its name", function () {
+        expect(8);
+
+        function goalRequest(query, firstReferrer) {
+            var tracker = Piwik.getTracker('matomo.php', 1);
+            tracker.deleteCookies();
+            tracker.setConversionAttributionFirstReferrer(firstReferrer);
+            tracker.setIgnoreCampaignAttributionForSources(['ignored']);
+            tracker.setCampaignSourceKey(['source', 'vendor.source']);
+            tracker.setCustomUrl('https://matomo.org/?mtm_campaign=Shopping');
+            tracker.getRequest('action_name=landing');
+            tracker.hook.test._setCookie(tracker.hook.test._getCookieName('ses'), '', -129600000);
+            tracker.setCustomUrl('https://matomo.org/?' + query);
+            tracker.getRequest('action_name=second');
+            tracker.setCustomUrl('https://matomo.org/checkout');
+            return tracker.getRequest('idgoal=1');
+        }
+
+        ok(goalRequest('vendor.source=mail', false).indexOf('&_rcn=') === -1, 'new campaign supersedes the prior name');
+        ok(goalRequest('source=mail', true).indexOf('&_rcn=Shopping') !== -1, 'first attribution keeps the original campaign');
+        ok(goalRequest('source=ignored', false).indexOf('&_rcn=Shopping') !== -1, 'ignored sources retain the original campaign');
+        ok(goalRequest('source=mail&utm_source=ignored', false).indexOf('&_rcn=Shopping') !== -1, 'custom source does not override an ignored UTM source');
+        ok(goalRequest('vendorXsource=mail', false).indexOf('&_rcn=Shopping') !== -1, 'key names are literal');
+    });
+
+    test("custom campaign parameters follow consent changes", function () {
+        expect(8);
+
+        var tracker = Piwik.getTracker('matomo.php', 1);
+        tracker.deleteCookies();
+        tracker.requireConsentForRestrictedData();
+        tracker.disableCampaignParameters();
+        tracker.setCampaignSourceKey('origin');
+        tracker.setCustomUrl('https://matomo.org/?origin=mail');
+        tracker.setReferrerUrl('https://example.org/#!products?origin=partner');
+
+        ok(tracker.getRequest('action_name=landing').indexOf('origin') === -1, 'withheld on arrival');
+        tracker.setConsentGiven();
+        ok(tracker.getRequest('action_name=allowed').indexOf('origin%3Dmail') !== -1, 'reported after consent');
+        tracker.forgetConsentGiven();
+        ok(tracker.getRequest('idgoal=1').indexOf('origin') === -1, 'withheld after withdrawal');
+        equal(tracker.getAttributionReferrerUrl(), 'https://example.org/#!products', 'referrer getter strips the custom key');
+        equal(tracker.getAttributionInfo()[3], 'https://example.org/#!products', 'attribution info strips the custom key');
+        tracker.deleteCookies();
+    });
+
     test("campaign attribution cookie on a new session after a campaign landing from an external referrer", function () {
         expect(28);
 
