@@ -239,8 +239,8 @@ jobs:
       matrix:
         environment: *php-environments
         bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
-        # PHP 8.6/MYSQLI runs this suite about 40% slower than 8.1 and 8.2/MariaDB about 20% faster,
-        # so each gets its own bucket count. 30 jobs in all, the suite's max-parallel.
+        # The same tests take ~15% longer on PHP 8.6 (bcrypt cost 12 since PHP 8.4 slows the password tests)
+        # and ~15% less on 8.2/MariaDB than on 8.1, so each gets its own bucket count. 30 jobs, the suite's max-parallel.
         exclude:
           - { environment: *php-81, bucket: 11 }
           - { environment: *php-81, bucket: 12 }
