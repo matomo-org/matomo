@@ -68,26 +68,35 @@ jobs:
       fail-fast: ${{ inputs.is_preview == true }}
       matrix:
         environment: &php-environments
-          - php: '8.1'
-            adapter: 'PDO_MYSQL'
-            mysql-engine: 'Mysql'
-            mysql-version: '8.0'
-          - php: '8.2'
-            adapter: 'PDO_MYSQL'
-            mysql-engine: 'Mariadb'
-            mysql-version: '10.6'
-          - php: '8.6'
+          - &php-86
+            php: '8.6'
             adapter: 'MYSQLI'
             mysql-engine: 'Mysql'
             mysql-version: '8.0'
+          - &php-81
+            php: '8.1'
+            adapter: 'PDO_MYSQL'
+            mysql-engine: 'Mysql'
+            mysql-version: '8.0'
+          - &php-82
+            php: '8.2'
+            adapter: 'PDO_MYSQL'
+            mysql-engine: 'Mariadb'
+            mysql-version: '10.6'
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - &fetch-submodules
+        name: Fetch submodules
+        working-directory: matomo
+        env:
+          GIT_LFS_SKIP_SMUDGE: 1
+        run: git -c protocol.version=2 submodule update --init --force --depth=1 --jobs=8
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -97,60 +106,92 @@ jobs:
           mysql-engine: ${{ matrix.environment.mysql-engine }}
           mysql-version: ${{ matrix.environment.mysql-version }}
           php-version: ${{ matrix.environment.php }}
-          redis-service: true
+          redis-service: false
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
-  PHP-extra:
-    name: PHP (${{ matrix.type }}, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+  PHP-system-core:
+    name: PHP (SystemTestsCore, bucket ${{ matrix.bucket }}/2, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       matrix:
-        # IntegrationTestsCore, IntegrationTestsPlugins and SystemTestsPlugins are split
-        # into 10-bucket jobs below; only SystemTestsCore remains in this single-shard matrix.
-        type: [ 'SystemTestsCore' ]
         environment: *php-environments
+        bucket: [ 1, 2 ]
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
+      - name: Generate bucket phpunit config
+        working-directory: matomo
+        shell: bash
+        run: |
+          php .github/scripts/list-bucket-tests.php \
+            SystemTestsCore \
+            $(( ${{ matrix.bucket }} - 1 )) \
+            2 \
+            --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh SystemTestsCore 2
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
-          test-type: ${{ matrix.type }}
+          test-type: 'SystemTestsCore'
+          phpunit-test-options: >-
+            --configuration tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+            --testsuite Bucket
           mysql-driver: ${{ matrix.environment.adapter }}
           mysql-engine: ${{ matrix.environment.mysql-engine }}
           mysql-version: ${{ matrix.environment.mysql-version }}
           php-version: ${{ matrix.environment.php }}
-          redis-service: true
-          artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
-          upload-artifacts: ${{ matrix.environment.php == '8.1' }}
+          redis-service: false
+          # Both buckets would overwrite each other's upload, PHP-system-core-collect merges them.
+          upload-artifacts: false
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Upload test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: timings-SystemTestsCore-${{ matrix.bucket }}
+          path: matomo/tests/PHPUnit/bucket-timings.tsv
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Upload bucket processed-files for aggregation
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: system-core-bucket-${{ matrix.bucket }}
+          path: matomo/tests/PHPUnit/System/processed/
+          retention-days: 1
+          if-no-files-found: warn
   PHP-integration-core:
-    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (IntegrationTestsCore, bucket ${{ matrix.bucket }}/5, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_CORE_MAX_PARALLEL || '10') }}
       matrix:
-        bucket: &php-buckets [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ]
         environment: *php-environments
+        bucket: &php-small-buckets [ 1, 2, 3, 4, 5 ]
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Generate bucket phpunit config
         working-directory: matomo
         shell: bash
@@ -158,8 +199,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             IntegrationTestsCore \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            5 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsCore 5
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -172,28 +217,50 @@ jobs:
           mysql-engine: ${{ matrix.environment.mysql-engine }}
           mysql-version: ${{ matrix.environment.mysql-version }}
           php-version: ${{ matrix.environment.php }}
-          redis-service: true
+          redis-service: false
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Upload test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: timings-IntegrationTestsCore-${{ matrix.bucket }}
+          path: matomo/tests/PHPUnit/bucket-timings.tsv
+          retention-days: 14
+          if-no-files-found: ignore
   PHP-integration-plugins:
-    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (IntegrationTestsPlugins, bucket ${{ matrix.bucket }}/${{ matrix.buckets }}, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL || '10') }}
       matrix:
-        bucket: *php-buckets
         environment: *php-environments
+        bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
+        # PHP 8.6/MYSQLI runs this suite about 40% slower than 8.1 and 8.2/MariaDB about 20% faster,
+        # so each gets its own bucket count. 30 jobs in all, the suite's max-parallel.
+        exclude:
+          - { environment: *php-81, bucket: 11 }
+          - { environment: *php-81, bucket: 12 }
+          - { environment: *php-82, bucket: 9 }
+          - { environment: *php-82, bucket: 10 }
+          - { environment: *php-82, bucket: 11 }
+          - { environment: *php-82, bucket: 12 }
+        include:
+          - { environment: *php-86, buckets: 12 }
+          - { environment: *php-81, buckets: 10 }
+          - { environment: *php-82, buckets: 8 }
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Generate bucket phpunit config
         working-directory: matomo
         shell: bash
@@ -201,8 +268,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             IntegrationTestsPlugins \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            ${{ matrix.buckets }} \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins ${{ matrix.buckets }}
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -220,23 +291,32 @@ jobs:
           upload-artifacts: ${{ matrix.environment.php == '8.1' }}
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Upload test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: timings-IntegrationTestsPlugins-${{ matrix.bucket }}
+          path: matomo/tests/PHPUnit/bucket-timings.tsv
+          retention-days: 14
+          if-no-files-found: ignore
   PHP-system-plugins:
-    name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/10, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
+    name: PHP (SystemTestsPlugins, bucket ${{ matrix.bucket }}/5, ${{ matrix.environment.php }}, ${{ matrix.environment.adapter }}, ${{ matrix.environment.mysql-engine }}, ${{ matrix.environment.mysql-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       max-parallel: ${{ fromJson(vars.MATOMO_SYSTEM_PLUGINS_MAX_PARALLEL || '10') }}
       matrix:
-        bucket: *php-buckets
         environment: *php-environments
+        bucket: *php-small-buckets
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Generate bucket phpunit config
         working-directory: matomo
         shell: bash
@@ -244,8 +324,12 @@ jobs:
           php .github/scripts/list-bucket-tests.php \
             SystemTestsPlugins \
             $(( ${{ matrix.bucket }} - 1 )) \
-            10 \
+            5 \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
+      - name: Check bucket coverage
+        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        working-directory: matomo
+        run: bash .github/scripts/check-bucket-coverage.sh SystemTestsPlugins 5
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -266,6 +350,14 @@ jobs:
           upload-artifacts: false
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
           testomatio-force-report: ${{ contains('schedule,push', github.event_name) && github.run_attempt < 2 }}
+      - name: Upload test timings
+        if: ${{ always() && matrix.environment.php == '8.1' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: timings-SystemTestsPlugins-${{ matrix.bucket }}
+          path: matomo/tests/PHPUnit/bucket-timings.tsv
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Upload bucket processed-files for aggregation
         if: ${{ always() && matrix.environment.php == '8.1' }}
         uses: actions/upload-artifact@v7
@@ -280,11 +372,13 @@ jobs:
     needs: [ PHP-system-plugins ]
     env:
       ARTIFACTS_PASS: ${{ secrets.ARTIFACTS_PASS }}
+      ARTIFACT_NAME: system.plugin
+      BUCKET_PATTERN: system-plugin-bucket-*
     # Run even if some buckets failed — partial processed/ trees are still
     # useful (each bucket uploads if: always()). Skip only when the matrix was
     # cancelled outright.
     if: ${{ always() && needs.PHP-system-plugins.result != 'cancelled' }}
-    steps:
+    steps: &collect-bucket-steps
       - uses: actions/checkout@v7
         with:
           lfs: false
@@ -295,14 +389,14 @@ jobs:
       - name: Download per-bucket processed files
         uses: actions/download-artifact@v8
         with:
-          pattern: system-plugin-bucket-*
+          pattern: ${{ env.BUCKET_PATTERN }}
           merge-multiple: true
           path: bucket-files
       - name: Skip artifact-server upload without credentials
         if: ${{ env.ARTIFACTS_PASS == '' }}
         shell: bash
-        run: echo "ARTIFACTS_PASS is unavailable; skipping system.plugin artifact-server upload."
-      - name: Merge and upload as artifact_name=system.plugin
+        run: echo "ARTIFACTS_PASS is unavailable; skipping $ARTIFACT_NAME artifact-server upload."
+      - name: Merge and upload to the artifact server
         if: ${{ env.ARTIFACTS_PASS != '' }}
         shell: bash
         env:
@@ -312,6 +406,16 @@ jobs:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
           BUCKET_FILES_DIR: bucket-files
         run: bash matomo/.github/scripts/aggregate-bucket-artifacts.sh
+  PHP-system-core-collect:
+    name: PHP (SystemTestsCore, collect)
+    runs-on: ubuntu-24.04
+    needs: [ PHP-system-core ]
+    env:
+      ARTIFACTS_PASS: ${{ secrets.ARTIFACTS_PASS }}
+      ARTIFACT_NAME: system
+      BUCKET_PATTERN: system-core-bucket-*
+    if: ${{ always() && needs.PHP-system-core.result != 'cancelled' }}
+    steps: *collect-bucket-steps
   Javascript:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -320,9 +424,10 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -338,9 +443,10 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -358,9 +464,10 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Generate Plugin UI Matrices
         id: generate
         shell: bash
@@ -371,30 +478,38 @@ jobs:
             ! -path '*/node_modules/*' ! -path '*/vendor/*' \
             | awk -F/ '{print $2}' | sort -u)
 
+          # plugins timed at 10 min or more run in 2 jobs, so they do not set the wall time
           matrix=$(printf '%s\n' "$plugins" \
-            | jq -Rsc 'split("\n") | map(select(length>0) | {plugin: .}) | {include: .}')
+            | jq -Rsc --slurpfile timings .github/scripts/ui-plugin-timings.json \
+              'split("\n") | map(select(length>0) | {plugin: ., seconds: ($timings[0][.] // 300)})
+              | map(.groups = (if .seconds >= 600 then 2 else 1 end))
+              | map(. as $p | range(0; $p.groups) | {plugin: $p.plugin, group: ., part: (. + 1), groups: $p.groups, seconds: ($p.seconds / $p.groups)})
+              | sort_by(-.seconds) | map(del(.seconds)) | {include: .}')
 
           {
             echo "plugin_matrix=$matrix"
             echo "plugin_count=$(printf '%s\n' "$plugins" | grep -c . || echo 0)"
           } >> "$GITHUB_OUTPUT"
   UI-plugins:
+    name: UI-plugins (${{ matrix.plugin }}${{ matrix.groups > 1 && format(', {0}/{1}', matrix.part, matrix.groups) || '' }})
     needs: generate-plugin-ui-matrices
     if: ${{ needs.generate-plugin-ui-matrices.outputs.plugin_count != '0' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: &ui-max-parallel ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
+      # Most plugin jobs take 1 to 3 min, so with fewer slots the short ones queue behind the long ones.
+      max-parallel: ${{ fromJson(vars.MATOMO_UI_PLUGINS_MAX_PARALLEL || '30') }}
       matrix: ${{ fromJson(needs.generate-plugin-ui-matrices.outputs.plugin_matrix) }}
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Limit LFS fetch to this plugin's screenshots
         working-directory: matomo
         env:
@@ -412,13 +527,13 @@ jobs:
         uses: matomo-org/github-action-tests@main
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
-          ui-test-options: '--plugin=${{ matrix.plugin }}'
+          ui-test-options: --plugin=${{ matrix.plugin }} --num-test-groups=${{ matrix.groups }} --test-group=${{ matrix.group }}
           test-type: 'UI'
           php-version: '8.1'
           mysql-engine: 'Mysql'
           mysql-version: '8.0'
           node-version: '24'
-          redis-service: true
+          redis-service: ${{ matrix.plugin == 'QueuedTracking' }}
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
@@ -427,17 +542,18 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: *ui-max-parallel
+      max-parallel: ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
       matrix:
-        part: [ 0, 1, 2, 3, 4, 5 ]
+        part: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ]
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
           persist-credentials: false
-          submodules: true
+          submodules: false
           path: matomo
           ref: ${{ inputs.ref || github.ref }}
+      - *fetch-submodules
       - name: Limit LFS fetch to core screenshots
         working-directory: matomo
         run: |
@@ -456,7 +572,7 @@ jobs:
           mysql-engine: 'Mysql'
           mysql-version: '8.0'
           node-version: '24'
-          redis-service: true
+          redis-service: false
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
