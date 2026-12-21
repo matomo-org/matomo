@@ -98,7 +98,7 @@ jobs:
           GIT_LFS_SKIP_SMUDGE: 1
         run: git -c protocol.version=2 submodule update --init --force --depth=1 --jobs=8
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'UnitTests'
@@ -142,7 +142,7 @@ jobs:
         working-directory: matomo
         run: bash .github/scripts/check-bucket-coverage.sh SystemTestsCore 2
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'SystemTestsCore'
@@ -206,7 +206,7 @@ jobs:
         working-directory: matomo
         run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsCore 5
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsCore'
@@ -275,7 +275,7 @@ jobs:
         working-directory: matomo
         run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins ${{ matrix.buckets }}
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'IntegrationTestsPlugins'
@@ -331,7 +331,7 @@ jobs:
         working-directory: matomo
         run: bash .github/scripts/check-bucket-coverage.sh SystemTestsPlugins 5
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'SystemTestsPlugins'
@@ -429,7 +429,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'JS'
@@ -448,7 +448,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - *fetch-submodules
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           test-type: 'Client'
@@ -524,7 +524,7 @@ jobs:
             git -C "plugins/$PLUGIN" lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
           fi
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: --plugin=${{ matrix.plugin }} --num-test-groups=${{ matrix.groups }} --test-group=${{ matrix.group }}
@@ -561,7 +561,7 @@ jobs:
           git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
           git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
       - name: running tests
-        uses: matomo-org/github-action-tests@main
+        uses: matomo-org/github-action-tests@test-id-307-all-1221
         with:
           report-deprecations: ${{ inputs.report_deprecations == true }}
           ui-test-options: >-
