@@ -39,10 +39,34 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, watch } from 'vue';
 import WidgetLoader from '../WidgetLoader/WidgetLoader.vue';
 import { Widget } from '../Widget/types';
 import { sortOrderables } from '../Orderable';
+import MatomoUrl from '../MatomoUrl/MatomoUrl';
+
+// Remembers the selected dimension while the user stays on the same reporting page, so the
+// container shows the same dimension again when it is re-created (e.g. after a date or segment
+// change). Like the search filters persistence, it is reset when the user goes to another page.
+const selectedWidgetIds = new Map<string, string>();
+let selectedWidgetIdsPage = '';
+
+// returns null outside a reporting page (e.g. widgetized), where nothing is remembered
+function getSelectedWidgetIds(): Map<string, string>|null {
+  const { category, subcategory } = MatomoUrl.hashParsed.value;
+  const page = JSON.stringify([category, subcategory]);
+  if (page !== selectedWidgetIdsPage) {
+    selectedWidgetIds.clear();
+    selectedWidgetIdsPage = page;
+  }
+
+  return category && subcategory ? selectedWidgetIds : null;
+}
+
+// the page the user goes to may have no dimension container, so check on every URL change
+watch(() => MatomoUrl.hashParsed.value, () => {
+  getSelectedWidgetIds();
+});
 
 export interface WidgetByDimensionContainerState {
   selectedWidget: Widget|null;
@@ -67,9 +91,17 @@ export default defineComponent({
     };
   },
   created() {
-    [this.selectedWidget] = this.widgetsSorted;
+    const storedId = getSelectedWidgetIds()?.get(this.selectionKey);
+    const storedWidget = storedId
+      ? this.widgetsSorted.find((widget) => widget.uniqueId === storedId)
+      : undefined;
+
+    this.selectedWidget = storedWidget || this.widgetsSorted[0] || null;
   },
   computed: {
+    selectionKey(): string {
+      return JSON.stringify(this.widgetsSorted.map((widget) => widget.uniqueId));
+    },
     widgetsSorted(): Widget[] {
       return sortOrderables(this.widgets as Widget[]);
     },
@@ -96,6 +128,10 @@ export default defineComponent({
     selectWidget(widget: Widget) {
       // we copy to force rerender if selecting same widget
       this.selectedWidget = { ...widget };
+
+      if (widget.uniqueId) {
+        getSelectedWidgetIds()?.set(this.selectionKey, widget.uniqueId);
+      }
     },
   },
 });
