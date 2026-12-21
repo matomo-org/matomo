@@ -240,7 +240,8 @@ jobs:
         environment: *php-environments
         bucket: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
         # The same tests take ~15% longer on PHP 8.6 (bcrypt cost 12 since PHP 8.4 slows the password tests)
-        # and ~15% less on 8.2/MariaDB than on 8.1, so each gets its own bucket count. 30 jobs, the suite's max-parallel.
+        # and ~15% less on 8.2/MariaDB than on 8.1, so each gets its own bucket count. 30 jobs, all at once
+        # with MATOMO_INTEGRATION_PLUGINS_MAX_PARALLEL=30.
         exclude:
           - { environment: *php-81, bucket: 11 }
           - { environment: *php-81, bucket: 12 }
@@ -271,7 +272,7 @@ jobs:
             ${{ matrix.buckets }} \
             --write-xml=tests/PHPUnit/phpunit-bucket-${{ matrix.bucket }}.xml
       - name: Check bucket coverage
-        if: ${{ matrix.bucket == 1 && matrix.environment.php == '8.1' }}
+        if: ${{ matrix.bucket == 1 }}
         working-directory: matomo
         run: bash .github/scripts/check-bucket-coverage.sh IntegrationTestsPlugins ${{ matrix.buckets }}
       - name: running tests
@@ -494,8 +495,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
-      # Most plugin jobs take 1 to 3 min, so with fewer slots the short ones queue behind the long ones.
-      max-parallel: ${{ fromJson(vars.MATOMO_UI_PLUGINS_MAX_PARALLEL || '30') }}
+      max-parallel: &ui-max-parallel ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
       matrix: ${{ fromJson(needs.generate-plugin-ui-matrices.outputs.plugin_matrix) }}
     steps:
       - uses: actions/checkout@v7
@@ -538,9 +538,9 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
-      max-parallel: ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
+      max-parallel: *ui-max-parallel
       matrix:
-        part: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ]
+        part: [ 0, 1, 2, 3, 4, 5 ]
     steps:
       - uses: actions/checkout@v7
         with:
