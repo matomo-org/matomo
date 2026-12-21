@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "معیارهای مربوط به عملکرد بایگانی را ثبت می‌کند."
+    }
+}
