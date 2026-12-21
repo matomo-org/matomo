@@ -63,7 +63,7 @@ function fetchSavedSorts(): Promise<SavedSorts> {
       method: 'UsersManager.getUserPreference',
       preferenceName: SORT_PREFERENCE_NAME,
     },
-    { createErrorNotification: false },
+    { createErrorNotification: false, abortable: false },
   ).then((response) => parseSavedSorts(response?.value));
 }
 
@@ -80,7 +80,7 @@ export function loadSavedSorts(): Promise<SavedSorts> {
 }
 
 export function saveSort(tableKey: string, state: SortState): Promise<void> {
-  if (!canSave() || !isValidTableKey(tableKey)) {
+  if (!canSave() || !isValidTableKey(tableKey) || !COLUMN_PATTERN.test(state.column)) {
     return Promise.resolve();
   }
 
@@ -96,7 +96,7 @@ export function saveSort(tableKey: string, state: SortState): Promise<void> {
         preferenceName: SORT_PREFERENCE_NAME,
         preferenceValue: serializeSavedSorts(updated),
       },
-      { createErrorNotification: false },
+      { createErrorNotification: false, abortable: false },
     ).then(() => {
       savedSortsPromise = Promise.resolve(updated);
     });

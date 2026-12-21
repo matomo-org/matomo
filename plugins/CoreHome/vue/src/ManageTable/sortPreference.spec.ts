@@ -87,6 +87,8 @@ describe('CoreHome/ManageTable/sortPreference', () => {
       method: 'UsersManager.getUserPreference',
       preferenceName: 'manageTableSort',
     });
+    expect(mocks.fetch.mock.calls[0][1])
+      .toEqual({ createErrorNotification: false, abortable: false });
   });
 
   it('gives no saved sorts when the request fails', async () => {
@@ -110,7 +112,7 @@ describe('CoreHome/ManageTable/sortPreference', () => {
         preferenceName: 'manageTableSort',
         preferenceValue: 'Funnels.manage=idfunnel.asc;CustomReports.manage=idcustomreport.asc',
       },
-      { createErrorNotification: false },
+      { createErrorNotification: false, abortable: false },
     );
     expect(saved['CustomReports.manage']).toEqual({ column: 'idcustomreport', order: 'asc' });
   });
@@ -184,6 +186,16 @@ describe('CoreHome/ManageTable/sortPreference', () => {
     await saveSort('Custom Reports', { column: 'name', order: 'asc' });
     await loadSavedSorts();
 
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it('does not save a sort for a column key that cannot be stored', async () => {
+    const { saveSort } = await importFresh();
+    mocks.fetch.mockResolvedValue({ value: 'CustomReports.manage=name.desc' });
+
+    await saveSort('CustomReports.manage', { column: 'meta.name', order: 'asc' });
+
+    expect(mocks.fetch).not.toHaveBeenCalled();
     expect(mocks.post).not.toHaveBeenCalled();
   });
 });
