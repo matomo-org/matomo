@@ -499,7 +499,7 @@ jobs:
     strategy:
       fail-fast: ${{ inputs.is_preview == true }}
       # Most plugin jobs take 1 to 3 min, so with fewer slots the short ones queue behind the long ones.
-      max-parallel: ${{ fromJson(vars.MATOMO_UI_PLUGINS_MAX_PARALLEL || '30') }}
+      max-parallel: ${{ fromJson(vars.MATOMO_UI_MAX_PARALLEL || '10') }}
       matrix: ${{ fromJson(needs.generate-plugin-ui-matrices.outputs.plugin_matrix) }}
     steps:
       - uses: actions/checkout@v7
