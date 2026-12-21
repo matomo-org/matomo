@@ -4,6 +4,11 @@ This is the Developer Changelog for Matomo platform developers. All changes in o
 
 The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)** lets you see more details about any Matomo release, such as the list of new guides and FAQs, security fixes, and links to all closed issues.
 
+## Matomo 6.2.0
+
+### Changes
+* The JavaScript tracker now reads `pk_keyword` and `mtm_keyword` when storing campaign attribution for later conversions. Existing default keys still take precedence. Sites that use `setCampaignKeywordKey` keep their configured list.
+
 ## Matomo 6.1.0
 
 ### Breaking Changes

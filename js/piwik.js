@@ -2318,7 +2318,7 @@ if (typeof window.Matomo !== 'object') {
                 configCampaignNameParameters = [ 'pk_campaign', 'mtm_campaign', 'piwik_campaign', 'matomo_campaign', 'utm_campaign', 'utm_source', 'utm_medium' ],
 
                 // Campaign keywords
-                configCampaignKeywordParameters = [ 'pk_kwd', 'mtm_kwd', 'piwik_kwd', 'matomo_kwd', 'utm_term' ],
+                configCampaignKeywordParameters = [ 'pk_kwd', 'mtm_kwd', 'piwik_kwd', 'matomo_kwd', 'utm_term', 'pk_keyword', 'mtm_keyword' ],
 
                 // All known parameters used for campaign tracking, this list will be used when removing campaign parameters from url
                 configCampaignKnownParameters = [
