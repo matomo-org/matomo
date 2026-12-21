@@ -24,12 +24,13 @@ jobs:
           lfs: false
           persist-credentials: false
       - uses: actions/setup-node@v7
+        id: node
         with:
           node-version: '24'
       - uses: actions/cache@v6
         with:
           path: node_modules
-          key: stylelint-node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: stylelint-node-modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       - name: stylelint
         run: |
           npm install --ignore-scripts --no-audit --no-fund

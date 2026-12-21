@@ -8,7 +8,7 @@ suite=$1
 count=$2
 script="$(dirname "$0")/list-bucket-tests.php"
 
-all=$(php "$script" "$suite" 0 1 --list | sort)
+all=$(php "$script" "$suite" 0 1 --list | sort -u)
 union=$(for i in $(seq 0 $((count - 1))); do php "$script" "$suite" "$i" "$count" --list; done | sort)
 
 if [ "$all" != "$union" ]; then
