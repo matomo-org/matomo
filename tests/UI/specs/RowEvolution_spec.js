@@ -122,6 +122,7 @@ describe("RowEvolution", function () {
 
         const dialog = await page.waitForSelector('.ui-dialog');
         await page.waitForNetworkIdle();
+        await waitForRowEvolutionAnnotations();
         expect(await dialog.screenshot()).to.matchImage('row_evolution_goal_view');
     });
 
