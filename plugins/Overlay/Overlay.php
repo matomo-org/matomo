@@ -27,7 +27,6 @@ class Overlay extends \Piwik\Plugin
 
     /**
      * Returns required Js Files
-     * @param $jsFiles
      */
     public function getJsFiles(&$jsFiles)
     {

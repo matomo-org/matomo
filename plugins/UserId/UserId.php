@@ -45,8 +45,6 @@ class UserId extends \Piwik\Plugin
     /**
      * Add a custom JS to the page. It adds possibility to open visitor details popover for each
      * user ID in a report table
-     *
-     * @param $jsFiles
      */
     public function getJavaScriptFiles(&$jsFiles)
     {
@@ -55,8 +53,6 @@ class UserId extends \Piwik\Plugin
 
     /**
      * Add translations for the client side JS
-     *
-     * @param $translationKeys
      */
     public function getClientSideTranslationKeys(&$translationKeys)
     {

@@ -711,8 +711,6 @@ class Fixture extends \PHPUnit\Framework\Assert
     /**
      * Checks that the response is a GIF image as expected.
      * Will fail the test if the response is not the expected GIF
-     *
-     * @param $response
      */
     public static function checkResponse($response)
     {
@@ -740,8 +738,6 @@ class Fixture extends \PHPUnit\Framework\Assert
     /**
      * Checks that the response from bulk tracking is a valid JSON
      * string. Will fail the test if JSON status is not success.
-     *
-     * @param $response
      */
     public static function checkBulkTrackingResponse($response)
     {

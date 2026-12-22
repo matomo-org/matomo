@@ -582,7 +582,6 @@ class Updater
     }
 
     /**
-     * @param $file
      * @throws UpdaterErrorException
      * @api
      */

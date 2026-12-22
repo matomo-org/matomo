@@ -79,7 +79,6 @@ class Day extends Period
      * Adds a subperiod
      * Not supported for day periods
      *
-     * @param $date
      * @throws Exception
      * @ignore
      */

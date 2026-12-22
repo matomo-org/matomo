@@ -122,8 +122,6 @@ class UsersManager extends \Piwik\Plugin
      * Will record in the tracker config file the list of Admin token_auth for this website. This
      * will be used when the Tracking API is used with setIp(), setForceDateTime(), setVisitorId(), etc.
      *
-     * @param $attributes
-     * @param $idSite
      * @return void
      */
     public function recordAdminUsersInCache(&$attributes, $idSite)

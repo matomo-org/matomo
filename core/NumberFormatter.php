@@ -396,7 +396,6 @@ class NumberFormatter
     }
 
     /**
-     * @param $value
      * @return bool
      */
     protected function isNegative($value)

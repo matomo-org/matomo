@@ -123,21 +123,6 @@ class Settings // TODO: merge w/ visitor recognizer or make it it's own service.
     /**
      * Returns a 64-bit hash that attempts to identify a user.
      * Maintaining some privacy by default, eg. prevents the merging of several Piwik serve together for matching across instances..
-     *
-     * @param $os
-     * @param $browserName
-     * @param $browserVersion
-     * @param $plugin_Flash
-     * @param $plugin_Java
-     * @param $plugin_Quicktime
-     * @param $plugin_RealPlayer
-     * @param $plugin_PDF
-     * @param $plugin_WindowsMedia
-     * @param $plugin_Silverlight
-     * @param $plugin_Cookie
-     * @param $ip
-     * @param $browserLang
-     * @param $fingerprintHash
      */
     protected function getConfigHash(
         Request $request,

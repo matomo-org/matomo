@@ -143,9 +143,6 @@ abstract class ReportRenderer extends BaseFactory
     /**
      * Get report attachments, ex. graph images
      *
-     * @param $report
-     * @param $processedReports
-     * @param $prettyDate
      * @return array
      */
     abstract public function getAttachments($report, $processedReports, $prettyDate);
@@ -170,7 +167,6 @@ abstract class ReportRenderer extends BaseFactory
      * Return $filename with temp directory and delete file
      *
      * @static
-     * @param  $filename
      * @return string path of file in temp directory
      */
     protected static function getOutputPath($filename)
@@ -360,7 +356,6 @@ abstract class ReportRenderer extends BaseFactory
      * keep the full label instead.
      *
      * @param array $reportColumns column name => translation
-     * @return array
      */
     protected static function shortenPercentOfTotalColumnLabels(array $reportColumns): array
     {
@@ -383,7 +378,6 @@ abstract class ReportRenderer extends BaseFactory
      * The PDF says so in a note on its front page, and the report scheduling form says so too.
      *
      * @param array $reportColumns column name => translation
-     * @return array
      */
     protected static function removePercentOfTotalColumns(array $reportColumns): array
     {

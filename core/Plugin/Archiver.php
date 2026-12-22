@@ -366,7 +366,6 @@ class Archiver
      *
      * See the Goals and VisitFrequency plugins for examples.
      *
-     * @return array
      * @api
      */
     public function getDependentSegmentsToArchive(): array

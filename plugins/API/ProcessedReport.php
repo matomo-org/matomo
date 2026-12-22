@@ -996,7 +996,6 @@ class ProcessedReport
      *
      * @param array $columns column name => value
      * @param array $percentColumns percent of total column name => value
-     * @return array
      */
     private static function insertPercentOfTotalColumns(array $columns, array $percentColumns): array
     {

@@ -20,7 +20,6 @@ class RedirectException extends \Piwik\Exception\Exception implements IRedirectE
     private $countdown;
 
     /**
-     * @param $message
      * @param string $redirectTo
      * @param int $countdown
      * @param int $code the HTTP status code of the page that redirects

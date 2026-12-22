@@ -144,8 +144,6 @@ class Site
      * Plugins can filter the website attributes before it is cached, eg. to change the website name,
      * creation date, etc.
      *
-     * @param $idSite
-     * @param $infoSite
      * @throws Exception if website or idsite is invalid
      * @internal
      */
@@ -562,7 +560,6 @@ class Site
     /**
      * Returns the type of the site with the specified ID.
      *
-     * @param $idsite
      * @return string
      */
     public static function getTypeFor($idsite)

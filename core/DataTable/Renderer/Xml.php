@@ -192,8 +192,6 @@ class Xml extends Renderer
 
     /**
      * Computes the output for the given data table array
-     *
-     * @param array $array
      */
     protected function renderDataTableMap(Map $table, array $array, string $prefixLines = ''): string
     {
@@ -397,8 +395,6 @@ class Xml extends Renderer
 
     /**
      * Computes the output for the given data array (representing a simple data table)
-     *
-     * @param $array
      */
     protected function renderDataTableSimple($array, string $prefixLine = ''): string
     {

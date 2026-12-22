@@ -398,7 +398,6 @@ class WidgetConfig
      * Use this for configuration known when the widget is registered. Request-specific widget parameters are not
      * forwarded to client-rendered widgets through this mechanism.
      *
-     * @param array $props
      * @return static
      * @since 5.10.0
      */
@@ -411,7 +410,6 @@ class WidgetConfig
 
     /**
      * Returns props configured for the client-rendered Vue widget.
-     * @return array
      * @since 5.10.0
      */
     public function getClientSideProps(): array

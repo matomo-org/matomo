@@ -323,10 +323,6 @@ class JoinGenerator
      * Next problem is, because we are deleting a table, we have to remember the "joinOn" string for that table in a
      * property "nonVisitJoins". Otherwise we would not be able to generate the correct "joinOn" string when actually
      * iterating over all the tables to generate that string.
-     *
-     * @param $tableName
-     * @param $tableNameToJoin
-     * @param $index
      */
     protected function generateNonVisitJoins($tableName, $tableNameToJoin, $index)
     {

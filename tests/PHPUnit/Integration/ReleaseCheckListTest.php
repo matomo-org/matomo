@@ -241,11 +241,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $this->assertFilesDoNotContain($files, $patternFailIfFound, $allowedFiles);
     }
 
-    /**
-     * @param $files
-     * @param $patternFailIfFound
-     * @param $allowedFiles
-     */
     private function assertFilesDoNotContain($files, $patternFailIfFound, $allowedFiles)
     {
         $foundPatterns = array();
@@ -272,8 +267,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $allowedFiles
-     * @param $file
      * @return bool
      */
     private function isFileOrPathAllowed($allowedFiles, $file)
@@ -763,7 +756,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $file
      * @return bool
      */
     private function isFileIncludedInFinalRelease($file)
@@ -809,7 +801,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
      * Plugins Submodule in Piwik codebase are not there in the release package,
      * (the plugins are released on the Marketplace.)
      *
-     * @param $file
      * @return bool
      */
     private function isPluginSubmoduleAndThereforeNotFoundInFinalRelease($file)
@@ -834,7 +825,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $file
      * @return bool
      */
     private function isFileBelongToComposerDevelopmentPackage($file)
@@ -857,7 +847,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     /**
      * return true if $file is found within any sub-string in $filesToMatchAgainst,
      *
-     * @param $file
      * @param $filesToMatchAgainst array
      * @return bool
      */
@@ -872,7 +861,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $file
      * @return bool
      */
     private function isFileDeletedFromPackage($file)
@@ -1115,7 +1103,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $files
      * @throws Exception
      */
     protected function checkFilesDoNotHaveWeirdSpaces($files)
@@ -1164,7 +1151,6 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $file
      * @return bool
      */
     private function isFileBelongToTests($file)

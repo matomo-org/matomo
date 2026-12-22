@@ -72,8 +72,6 @@ class Visitor
     /**
      * Initialize a visitor property
      *
-     * @param $value
-     *
      * @return void
      */
     public function initializeVisitorProperty(string $column, $value)

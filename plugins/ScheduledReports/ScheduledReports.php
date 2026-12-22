@@ -379,16 +379,7 @@ class ScheduledReports extends \Piwik\Plugin
     }
 
     /**
-     * @param $reportType
-     * @param $report
-     * @param $contents
-     * @param $filename
-     * @param $prettyDate
-     * @param $reportSubject
-     * @param $reportTitle
-     * @param $additionalFiles
      * @param Period|null $period
-     * @param $force
      * @throws \Piwik\Exception\DI\DependencyException
      * @throws \Piwik\Exception\DI\NotFoundException
      */
@@ -640,7 +631,6 @@ class ScheduledReports extends \Piwik\Plugin
     }
 
     /**
-     * @param $reportsUsingSegment
      * @throws \Exception
      */
     protected function throwExceptionReportsAreUsingSegment($reportsUsingSegment)

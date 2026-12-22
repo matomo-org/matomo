@@ -225,8 +225,6 @@ class Session extends Zend_Session
     /**
      * Write cookie header.  Similar to the native setcookie() function but also supports
      * the SameSite cookie property.
-     * @param $name
-     * @param $value
      * @param int $expires
      * @param string $path
      * @param string $domain

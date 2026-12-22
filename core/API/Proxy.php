@@ -540,7 +540,6 @@ class Proxy
      * Returns an array containing the values of the parameters to pass to the method to call
      *
      * @param array $requiredParameters array mapping parameter name to ['default' => value, 'type' => type]
-     * @param \Piwik\Request $request
      * @throws Exception
      * @return array values to pass to the function call
      */
@@ -702,7 +701,6 @@ class Proxy
     }
 
     /**
-     * @param ReflectionMethod $method
      * @return bool
      */
     protected function checkIfMethodIsAvailable(ReflectionMethod $method)

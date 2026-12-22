@@ -109,7 +109,6 @@ class Events extends \Piwik\Plugin
     /**
      * Given getCategory, returns "Event Categories"
      *
-     * @param $apiMethod
      * @return string
      */
     public function getReportTitleTranslation($apiMethod)
@@ -120,7 +119,6 @@ class Events extends \Piwik\Plugin
     /**
      * Given getCategory, returns "Event Category"
      *
-     * @param $apiMethod
      * @return string
      */
     public function getColumnTranslation($apiMethod)

@@ -66,7 +66,6 @@ class SegmentsListTest extends IntegrationTestCase
     }
 
     /**
-     * @param $expr
      * @return Segment
      */
     protected function getDummySegment($expr)

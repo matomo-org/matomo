@@ -40,7 +40,6 @@ class RawLogDao
     }
 
     /**
-     * @param array $values
      * @param string $idVisit
      */
     public function updateVisits(array $values, $idVisit)
@@ -53,7 +52,6 @@ class RawLogDao
     }
 
     /**
-     * @param array $values
      * @param string $idVisit
      */
     public function updateConversions(array $values, $idVisit)
@@ -221,7 +219,6 @@ class RawLogDao
     }
 
     /**
-     * @param array $columnsToSet
      * @return string
      */
     protected function getColumnSetExpressions(array $columnsToSet)
@@ -237,9 +234,6 @@ class RawLogDao
     }
 
     /**
-     * @param array $values
-     * @param $idVisit
-     * @param $sql
      * @return \Zend_Db_Statement
      * @throws \Exception
      */

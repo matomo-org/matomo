@@ -107,10 +107,6 @@ abstract class MeasurableSettings extends Settings
 
     /**
      * @internal
-     * @param $name
-     * @param $defaultValue
-     * @param $type
-     * @param $configureCallback
      * @return MeasurableProperty
      * @throws Exception
      */

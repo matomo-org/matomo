@@ -624,8 +624,6 @@ class Report
      * metadata. In this case your report won't be visible for instance in the mobile app and scheduled reports
      * generator. We recommend to change this behavior only if you are familiar with the Piwik core. `$infos` contains
      * the current requested date, period and site.
-     * @param $availableReports
-     * @param $infos
      * @api
      */
     public function configureReportMetadata(&$availableReports, $infos)
@@ -1140,7 +1138,6 @@ class Report
 
     /**
      * @param ProcessedMetric[] $metrics
-     * @param $callback
      * @param array $visited
      */
     private static function processedMetricDfs($metrics, $callback, &$visited = [], $toVisit = null)

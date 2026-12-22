@@ -256,8 +256,6 @@ class JsTrackerInstallCheckOptionTest extends TestCase
 
     /**
      * Helper method for checking the test nonces
-     *
-     * @return array
      */
     protected function getTestOptionArray(int $idSite): array
     {
@@ -273,8 +271,6 @@ class JsTrackerInstallCheckOptionTest extends TestCase
 
     /**
      * Helper method for checking the test nonce
-     *
-     * @return array
      */
     protected function getTestNonceArray(int $idSite, string $nonce): array
     {
