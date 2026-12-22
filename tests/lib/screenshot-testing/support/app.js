@@ -341,7 +341,11 @@ Application.prototype.doRunTests = function (mocha) {
             const path = request.url().split(/[?#]/, 1)[0];
             return path + ' (' + Math.round((Date.now() - startedAt) / 1000) + ' s)';
         });
-        console.log('Pending requests: ' + (pending.join(', ') || 'none') + page.getPageLogsString('     '));
+        // Names the DevTools methods the browser has not answered, for example Runtime.callFunctionOn.
+        const calls = page.browser.debugInfo.pendingProtocolErrors.map((call) => call.message.split(' timed out')[0]);
+        console.log('Pending requests: ' + (pending.join(', ') || 'none')
+            + '\nPending browser calls: ' + (calls.join(', ') || 'none')
+            + page.getPageLogsString('     '));
     });
 
     this.runner.on('end', function () {
