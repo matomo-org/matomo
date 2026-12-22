@@ -60,7 +60,8 @@ class ArchiveSelector
      *                 the archive found was not usable (for example, it was invalidated and we are not looking for invalidated archives)
      *               - the ts_archived of the archive selected (with only partial archives, of the newest one), or false if none
      *               - the doneFlag value for the latest archive
-     *               - existing records contained in partial archives, if applicable
+     *               - existing records contained in partial archives (for a range, only those whose newest copy is fresh
+     *                 enough), if applicable
      */
     public static function getArchiveIdAndVisits(ArchiveProcessor\Parameters $params, $minDatetimeArchiveProcessedUTC = false, $includeInvalidated = null)
     {
@@ -148,7 +149,8 @@ class ArchiveSelector
                     $freshTimestamps = $latestTimestamps;
                     if (!empty($minDatetimeArchiveProcessedUTC)) {
                         // A record whose latest copy is too old is left out, so only it is archived again. A record
-                        // its builder no longer writes is left out on every request and shows no data.
+                        // its builder no longer writes is left out on every request, so it shows no data unless
+                        // another requested record is fresh.
                         $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
                         $freshTimestamps = array_filter(
                             $latestTimestamps,

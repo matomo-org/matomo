@@ -19,6 +19,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Metrics;
 use Piwik\Period\Range;
+use Piwik\Piwik;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Plugins\Goals\API as GoalsApi;
@@ -184,8 +185,19 @@ class PartialArchiveTest extends IntegrationTestCase
         $this->assertEquals($maxIdArchive, $this->getMaxIdArchive('2020_04'));
     }
 
-    public function testStaleRangeReportIsArchivedAgainWhenANewerPartialHoldsOtherReports()
+    /**
+     * @dataProvider getEventsThatForceArchiving
+     */
+    public function testStaleRangeReportIsArchivedAgainWhenANewerPartialHoldsOtherReports(?string $forcingEvent)
     {
+        $listenerCalls = 0;
+        if ($forcingEvent !== null) {
+            Piwik::addAction($forcingEvent, function (&$idSites) use (&$listenerCalls) {
+                $idSites[] = 1;
+                $listenerCalls++;
+            });
+        }
+
         $_GET['trigger'] = 'archivephp';
         GoalsApi::getInstance()->get(1, 'day', '2020-04-07', false, $this->idGoal);
         unset($_GET['trigger']);
@@ -211,8 +223,11 @@ class PartialArchiveTest extends IntegrationTestCase
         GoalsApi::getInstance()->getVisitsUntilConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
         $maxIdArchive = $this->getMaxIdArchive('2020_04');
 
+        $listenerCalls = 0;
+        Cache::flushAll();
         $data = GoalsApi::getInstance()->getDaysToConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
         $this->assertEquals(['label' => '0-0', Metrics::INDEX_NB_CONVERSIONS => 2], $data->getFirstRow()->getColumns());
+        $this->assertSame($forcingEvent === null ? 0 : 1, $listenerCalls);
 
         [$idArchives] = $this->getArchiveInfo('2020_04', Range::PERIOD_ID, false, $maxIdArchive);
         $this->assertCount(1, $idArchives);
@@ -223,6 +238,13 @@ class PartialArchiveTest extends IntegrationTestCase
         $data = GoalsApi::getInstance()->getDaysToConversion(1, 'range', '2020-04-06,2020-04-09', false, $this->idGoal);
         $this->assertEquals(['label' => '0-0', Metrics::INDEX_NB_CONVERSIONS => 2], $data->getFirstRow()->getColumns());
         $this->assertEquals($maxIdArchive, $this->getMaxIdArchive('2020_04'));
+    }
+
+    public function getEventsThatForceArchiving(): iterable
+    {
+        yield 'no listener' => [null];
+        yield 'site archived even without visits' => ['Archiving.getIdSitesToArchiveWhenNoVisits'];
+        yield 'site not using the tracker' => ['CronArchive.getIdSitesNotUsingTracker'];
     }
 
     private static function createWebsite()
