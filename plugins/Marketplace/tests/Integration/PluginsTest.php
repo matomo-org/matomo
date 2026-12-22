@@ -100,7 +100,7 @@ class PluginsTest extends IntegrationTestCase
             'TreemapVisualization',
         ];
         foreach ($expected as $name) {
-            self::assertTrue(in_array($name, $pluginNames));
+            self::assertContainsEquals($name, $pluginNames);
         }
     }
 
@@ -767,7 +767,7 @@ class PluginsTest extends IntegrationTestCase
             if ($name === 'SecurityInfo') {
                 $this->assertTrue($plugin['isFree']);
                 $this->assertFalse($plugin['isPaid']);
-                $this->assertTrue(in_array($plugin['isInstalled'], [true, false], true));
+                $this->assertContains($plugin['isInstalled'], [true, false]);
                 $this->assertFalse($plugin['isInvalid']);
                 $this->assertTrue(isset($plugin['canBeUpdated']));
                 $this->assertSame([], $plugin['missingRequirements']);

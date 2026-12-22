@@ -316,16 +316,16 @@ class CommonTest extends TestCase
         switch ($type) {
             case 'int':
             case 'integer':
-                $this->assertTrue(is_int($return));
+                $this->assertIsInt($return);
                 break;
             case 'float':
-                $this->assertTrue(is_float($return));
+                $this->assertIsFloat($return);
                 break;
             case 'string':
-                $this->assertTrue(is_string($return));
+                $this->assertIsString($return);
                 break;
             case 'array':
-                $this->assertTrue(is_array($return));
+                $this->assertIsArray($return);
                 break;
         }
     }
@@ -366,10 +366,10 @@ class CommonTest extends TestCase
     public function testSafeUnserialize()
     {
         // should unserialize an allowed class
-        $this->assertTrue(Common::safe_unserialize('O:12:"Piwik\Common":0:{}', ['Piwik\Common']) instanceof Common);
+        $this->assertInstanceOf(Common::class, Common::safe_unserialize('O:12:"Piwik\Common":0:{}', ['Piwik\Common']));
 
         // not allowed classed should result in an incomplete class
-        $this->assertTrue(Common::safe_unserialize('O:12:"Piwik\Common":0:{}') instanceof __PHP_Incomplete_Class);
+        $this->assertInstanceOf(__PHP_Incomplete_Class::class, Common::safe_unserialize('O:12:"Piwik\Common":0:{}'));
 
         // strings not unserializable should return false and trigger a debug log
         $logger = $this->createFakeLogger();

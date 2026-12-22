@@ -182,7 +182,7 @@ class UpdatesTest extends IntegrationTestCase
         $this->runUpdate600b2();
 
         $settings = $this->makeSettings();
-        $this->assertSame(false, $settings->block_clouds->getValue());
+        $this->assertFalse($settings->block_clouds->getValue());
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $settings->getCloudBlockingMode());
         $this->assertSame([], $settings->getBlockedOrganisations());
     }
@@ -194,7 +194,7 @@ class UpdatesTest extends IntegrationTestCase
         $this->runUpdate600b2();
 
         $settings = $this->makeSettings();
-        $this->assertSame(false, $settings->block_clouds->getValue());
+        $this->assertFalse($settings->block_clouds->getValue());
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $settings->getCloudBlockingMode());
     }
 
@@ -220,7 +220,7 @@ class UpdatesTest extends IntegrationTestCase
         $this->runUpdate600b2();
 
         $settings = $this->makeSettings();
-        $this->assertSame(true, $settings->block_clouds->getValue());
+        $this->assertTrue($settings->block_clouds->getValue());
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $settings->getCloudBlockingMode());
         $this->assertSame(Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, $settings->getBlockedOrganisations());
     }
@@ -278,7 +278,7 @@ class UpdatesTest extends IntegrationTestCase
         $settings = $this->makeSettings();
         // an emptied list already meant no organisation blocking while IP ranges stayed on
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_CUSTOM_LIST, $settings->getCloudBlockingMode());
-        $this->assertSame(true, $settings->block_clouds->getValue());
+        $this->assertTrue($settings->block_clouds->getValue());
         $this->assertSame([], $settings->getBlockedOrganisations());
     }
 
@@ -292,7 +292,7 @@ class UpdatesTest extends IntegrationTestCase
         // the override is what the install was doing, and it is stored so that removing the override
         // later reveals that value rather than the setting's new on-by-default
         $storage = $this->makeStorage();
-        $this->assertSame(true, $storage->getValue('block_clouds', null, FieldConfig::TYPE_BOOL));
+        $this->assertTrue($storage->getValue('block_clouds', null, FieldConfig::TYPE_BOOL));
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $this->makeSettings()->getCloudBlockingMode());
     }
 
@@ -304,7 +304,7 @@ class UpdatesTest extends IntegrationTestCase
         $this->runUpdate600b2();
 
         // without this the setting would fall back to its new on-by-default the day the override goes
-        $this->assertSame(false, $this->makeStorage()->getValue('block_clouds', null, FieldConfig::TYPE_BOOL));
+        $this->assertFalse($this->makeStorage()->getValue('block_clouds', null, FieldConfig::TYPE_BOOL));
 
         // the override shadows the stored value, so the install was not blocking before the update
         $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $this->makeSettings()->getCloudBlockingMode());

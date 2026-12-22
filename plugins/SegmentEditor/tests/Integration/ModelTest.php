@@ -87,7 +87,7 @@ class ModelTest extends IntegrationTestCase
     public function testGetAllSegmentsAndIgnoreVisibilityWithDeletedSegment()
     {
         $segments = $this->model->getAllSegmentsAndIgnoreVisibility();
-        $this->assertEquals(3, count($segments));
+        $this->assertCount(3, $segments);
 
         $this->model->deleteSegment($this->idSegment2);
         $segments = $this->model->getAllSegmentsAndIgnoreVisibility();
@@ -98,7 +98,7 @@ class ModelTest extends IntegrationTestCase
     public function testGetSegmentsToAutoArchiveWithDeletedSegment()
     {
         $segments = $this->model->getSegmentsToAutoArchive();
-        $this->assertEquals(1, count($segments));
+        $this->assertCount(1, $segments);
         $this->assertReturnedIdsMatch(array($this->idSegment2), $segments);
 
         $this->model->deleteSegment($this->idSegment2);
@@ -110,7 +110,7 @@ class ModelTest extends IntegrationTestCase
     public function testGetAllSegmentsWithDeletedSegment()
     {
         $segments = $this->model->getAllSegments('user1');
-        $this->assertEquals(2, count($segments));
+        $this->assertCount(2, $segments);
 
         $this->model->deleteSegment($this->idSegment1);
         $segments = $this->model->getAllSegments('user1');
@@ -121,7 +121,7 @@ class ModelTest extends IntegrationTestCase
     public function testGetAllSegmentsForSiteWithDeletedSegment()
     {
         $segments = $this->model->getAllSegmentsForSite(1, 'user1');
-        $this->assertEquals(2, count($segments));
+        $this->assertCount(2, $segments);
         $this->assertReturnedIdsMatch(array($this->idSegment1, $this->idSegment2), $segments);
 
         $this->model->deleteSegment($this->idSegment2);
@@ -133,7 +133,7 @@ class ModelTest extends IntegrationTestCase
     public function testGetAllSegmentsForAllUsersWithDeletedSegment()
     {
         $segments = $this->model->getAllSegmentsForAllUsers();
-        $this->assertEquals(3, count($segments));
+        $this->assertCount(3, $segments);
 
         $this->model->deleteSegment($this->idSegment3);
         $segments = $this->model->getAllSegmentsForAllUsers();
@@ -457,7 +457,7 @@ class ModelTest extends IntegrationTestCase
 
     private function assertReturnedIdsMatch(array $expectedIds, array $resultSet)
     {
-        $this->assertEquals(count($expectedIds), count($resultSet));
+        $this->assertCount(count($expectedIds), $resultSet);
 
         $returnedIds = array_column($resultSet, 'idsegment');
         sort($returnedIds);

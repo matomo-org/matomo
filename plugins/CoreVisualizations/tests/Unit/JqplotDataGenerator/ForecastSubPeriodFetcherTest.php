@@ -505,7 +505,7 @@ class ForecastSubPeriodFetcherTest extends TestCase
         // The window is served from the displayed ticks instead, and the in-progress week is
         // absent so its partial value cannot become a prior sample.
         self::assertArrayHasKey('Unique visitors', $samples['period']);
-        self::assertSame(11, count($samples['period']['Unique visitors']));
+        self::assertCount(11, $samples['period']['Unique visitors']);
         self::assertArrayNotHasKey('2026-04-27', $samples['period']['Unique visitors']);
         self::assertSame(100.0, $samples['period']['Unique visitors']['2026-02-09']);
     }

@@ -16,6 +16,7 @@ use Piwik\DataTable;
 use Piwik\Date;
 use Piwik\RankingQuery;
 use Piwik\Timer;
+use Piwik\DataTable\Row\DataTableSummaryRow;
 
 /**
  * @group DataTableTest
@@ -114,13 +115,13 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
 
         // normal row
         $idToDelete = 1;
-        self::assertEquals(2, count($table->getRowFromId($idToDelete)->getColumns()));
+        self::assertCount(2, $table->getRowFromId($idToDelete)->getColumns());
         $table->deleteRow($idToDelete);
         self::assertFalse($table->getRowFromId($idToDelete));
 
         // summary row special case
         $idToDelete = DataTable::ID_SUMMARY_ROW;
-        self::assertEquals(2, count($table->getRowFromId($idToDelete)->getColumns()));
+        self::assertCount(2, $table->getRowFromId($idToDelete)->getColumns());
         $table->deleteRow($idToDelete);
         self::assertFalse($table->getRowFromId($idToDelete));
     }
@@ -437,12 +438,12 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         require_once PIWIK_INCLUDE_PATH . "/core/DataTable/Bridges.php";
 
         $table = $serializedDatatable[$indexToRead];
-        self::assertTrue(strlen($table) > 1000);
+        self::assertGreaterThan(1000, strlen($table));
 
         $table = DataTable::fromSerializedArray($table);
         $row1  = $table->getFirstRow();
-        self::assertTrue($row1 instanceof \Piwik\DataTable\Row);
-        self::assertFalse($row1 instanceof \Piwik\DataTable\Row\DataTableSummaryRow); // we convert summary rows to Row instances
+        self::assertInstanceOf(Row::class, $row1);
+        self::assertNotInstanceOf(DataTableSummaryRow::class, $row1); // we convert summary rows to Row instances
 
         self::assertEquals($label, $row1->getColumn('label'));
         self::assertEquals($column2, $row1->getColumn(2));
@@ -947,7 +948,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $subsubtableAfter->addRowsFromSerializedArray($serialized[$consecutiveSubtableId = 2]);
         self::assertEquals($subsubtable->getRows(), $subsubtableAfter->getRows());
         self::assertEquals($subsubtable->getRows(), DataTable::fromSerializedArray($serialized[$consecutiveSubtableId = 2])->getRows());
-        self::assertTrue($subsubtable->getRowsCount() > 0);
+        self::assertGreaterThan(0, $subsubtable->getRowsCount());
 
         self::assertEquals($table, Manager::getInstance()->getTable($idtable));
         self::assertEquals($subsubtable, Manager::getInstance()->getTable($idsubsubtable));
@@ -986,7 +987,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         // make sure the rows subtableId were updated as well.
         foreach ($tables as $index => $serializedRows) {
             $rows = unserialize($serializedRows);
-            self::assertTrue(is_array($rows));
+            self::assertIsArray($rows);
 
             if (0 === $index) {
                 // root table, make sure correct amount of rows are in subtables
@@ -994,7 +995,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
             }
 
             foreach ($rows as $row) {
-                self::assertTrue(is_array($row));
+                self::assertIsArray($row);
 
                 $subtableId = $row[Row::DATATABLE_ASSOCIATED];
 
@@ -1421,7 +1422,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $serializedStrings = $table2->getSerialized();
 
         // both the main table and the sub table are serialized
-        self::assertEquals(sizeof($serializedStrings), 2);
+        self::assertCount(2, $serializedStrings);
 
         // the serialized string references the id subtable
         $unserialized = unserialize($serializedStrings[0]);
@@ -1436,7 +1437,7 @@ class DataTableTest extends \PHPUnit\Framework\TestCase
         $serializedStrings = $table2->getSerialized();
 
         // - the serialized table does NOT contain the sub table
-        self::assertEquals(sizeof($serializedStrings), 1); // main table only is serialized
+        self::assertCount(1, $serializedStrings); // main table only is serialized
         $unserialized = unserialize($serializedStrings[0]);
 
         // - the serialized string does NOT contain the id subtable (the row was cleaned up as expected)

@@ -167,7 +167,7 @@ class SegmentTest extends IntegrationTestCase
         $sql = $segment->getSelectQuery($select, array($from));
         $this->assertEquals($this->removeExtraWhiteSpaces($expected), $this->removeExtraWhiteSpaces($sql));
 
-        $this->assertEquals(32, strlen($segment->getHash()));
+        $this->assertSame(32, strlen($segment->getHash()));
     }
 
     /**
@@ -304,7 +304,7 @@ class SegmentTest extends IntegrationTestCase
         $sql = $segment->getSelectQuery($select, array($from));
         $this->assertEquals($this->removeExtraWhiteSpaces($expected), $this->removeExtraWhiteSpaces($sql));
 
-        $this->assertEquals(32, strlen($segment->getHash()));
+        $this->assertSame(32, strlen($segment->getHash()));
     }
 
     public function testGetSelectQueryWhenNoJoin()

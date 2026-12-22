@@ -45,8 +45,8 @@ class ModelTest extends IntegrationTestCase
 
         $validDates = $this->getValidNowDates();
 
-        $this->assertTrue(in_array($dateStart->getDatetime(), $validDates));
-        $this->assertTrue(in_array($dateEnd->getDatetime(), $validDates));
+        $this->assertContainsEquals($dateStart->getDatetime(), $validDates);
+        $this->assertContainsEquals($dateEnd->getDatetime(), $validDates);
         $this->assertNotEquals($dateStart->getDatetime(), $dateEnd->getDatetime());
     }
 
@@ -58,7 +58,7 @@ class ModelTest extends IntegrationTestCase
         $validDates = $this->getValidNowDates();
 
         $this->assertEquals(date('Y') . '-01-01 00:00:00', $dateStart->getDatetime());
-        $this->assertTrue(in_array($dateEnd->getDatetime(), $validDates));
+        $this->assertContainsEquals($dateEnd->getDatetime(), $validDates);
         $this->assertNotEquals($dateStart->getDatetime(), $dateEnd->getDatetime());
     }
 
@@ -744,7 +744,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2010-01-03 06:10:00');
         $this->trackVisitAtTime('2010-01-03 09:20:00');
 
-        $this->assertEquals(8, $this->countVisitsBetween('2010-01-01 00:00:00', '2010-01-04 00:00:00'));
+        $this->assertSame(8, $this->countVisitsBetween('2010-01-01 00:00:00', '2010-01-04 00:00:00'));
 
         $model = new Model();
 
@@ -790,7 +790,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2010-02-03 06:10:00');
         $this->trackVisitAtTime('2010-02-03 09:20:00');
 
-        $this->assertEquals(8, $this->countVisitsBetween('2010-02-01 00:00:00', '2010-02-04 00:00:00'));
+        $this->assertSame(8, $this->countVisitsBetween('2010-02-01 00:00:00', '2010-02-04 00:00:00'));
 
         $model = new Model();
 
@@ -833,7 +833,7 @@ class ModelTest extends IntegrationTestCase
             $this->trackVisitAtTime($dateTime);
         }
 
-        $this->assertEquals(13, $this->countVisitsBetween('2010-01-01 00:00:00', '2011-02-01 00:00:00'));
+        $this->assertSame(13, $this->countVisitsBetween('2010-01-01 00:00:00', '2011-02-01 00:00:00'));
 
         $model = new Model();
         $visits = $model->queryLogVisits(
@@ -859,7 +859,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2010-04-01 06:10:00');
         $this->trackVisitAtTime('2010-04-02 03:00:00');
 
-        $this->assertEquals(3, $this->countVisitsBetween('2010-04-01 00:00:00', '2010-04-03 00:00:00'));
+        $this->assertSame(3, $this->countVisitsBetween('2010-04-01 00:00:00', '2010-04-03 00:00:00'));
 
         $model = new Model();
         $visits = $model->queryLogVisits(
@@ -883,7 +883,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2010-01-06 01:00:00');
         $this->trackVisitAtTime('2010-01-07 01:00:00');
 
-        $this->assertEquals(3, $this->countVisitsBetween('2010-01-04 00:00:00', '2010-01-08 00:00:00'));
+        $this->assertSame(3, $this->countVisitsBetween('2010-01-04 00:00:00', '2010-01-08 00:00:00'));
 
         $model = new Model();
         $visits = $model->queryLogVisits(
@@ -909,7 +909,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2010-06-20 01:00:00');
         $this->trackVisitAtTime('2010-06-25 01:00:00');
 
-        $this->assertEquals(4, $this->countVisitsBetween('2010-06-01 00:00:00', '2010-07-01 00:00:00'));
+        $this->assertSame(4, $this->countVisitsBetween('2010-06-01 00:00:00', '2010-07-01 00:00:00'));
 
         $model = new Model();
         $visits = $model->queryLogVisits(
@@ -936,7 +936,7 @@ class ModelTest extends IntegrationTestCase
         $this->trackVisitAtTime('2011-09-01 03:00:00');
         $this->trackVisitAtTime('2011-12-01 03:00:00');
 
-        $this->assertEquals(5, $this->countVisitsBetween('2011-01-01 00:00:00', '2012-01-01 00:00:00'));
+        $this->assertSame(5, $this->countVisitsBetween('2011-01-01 00:00:00', '2012-01-01 00:00:00'));
 
         $model = new Model();
         $visits = $model->queryLogVisits(

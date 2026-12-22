@@ -31,6 +31,6 @@ class SimpleTest extends \PHPUnit\Framework\TestCase
      */
     public function testSimpleAddition(): void
     {
-        $this->assertEquals(2, 1 + 1);
+        $this->assertSame(2, 1 + 1);
     }
 }

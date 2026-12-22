@@ -46,7 +46,7 @@ class OriginalRendererTest extends \PHPUnit\Framework\TestCase
     public function testRenderScalarShouldReturnTheSameValue()
     {
         $response = $this->builder->renderScalar(true);
-        $this->assertSame(true, $response);
+        $this->assertTrue($response);
 
         $response = $this->builder->renderScalar(5);
         $this->assertSame(5, $response);

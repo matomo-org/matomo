@@ -282,7 +282,7 @@ class LoginTest extends IntegrationTestCase
         $rc = $this->auth->authenticate();
         $this->assertUserLogin($rc);
         // Check that the token auth is correct in the result
-        $this->assertEquals(32, strlen($rc->getTokenAuth()));
+        $this->assertSame(32, strlen($rc->getTokenAuth()));
         $this->assertTrue(ctype_xdigit($rc->getTokenAuth()));
         // A password login declares the absent token scope rather than leaving it to be looked up on a
         // token that was generated here and never stored.
@@ -322,7 +322,7 @@ class LoginTest extends IntegrationTestCase
         $rc = $this->auth->authenticate();
         $this->assertUserLogin($rc);
         // Check that the token auth is correct in the result
-        $this->assertEquals(32, strlen($rc->getTokenAuth()));
+        $this->assertSame(32, strlen($rc->getTokenAuth()));
         $this->assertTrue(ctype_xdigit($rc->getTokenAuth()));
     }
 
@@ -366,7 +366,7 @@ class LoginTest extends IntegrationTestCase
         $this->assertUserLogin($rc);
         // Check that the login + token auth is correct in the result
         $this->assertEquals($user['login'], $rc->getIdentity());
-        $this->assertEquals(32, strlen($rc->getTokenAuth()));
+        $this->assertSame(32, strlen($rc->getTokenAuth()));
         $this->assertTrue(ctype_xdigit($rc->getTokenAuth()));
     }
 

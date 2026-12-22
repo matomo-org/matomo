@@ -44,7 +44,7 @@ class CacheIdTest extends IntegrationTestCase
 
         $this->assertCount(3, $parts);
         $this->assertEquals('myrandomkey', $parts[0]);
-        $this->assertEquals(32, strlen($parts[1]), $parts[1] . ' is not a MD5 hash');
+        $this->assertSame(32, strlen($parts[1]), $parts[1] . ' is not a MD5 hash');
         $this->assertEquals('en', $parts[2]);
     }
 

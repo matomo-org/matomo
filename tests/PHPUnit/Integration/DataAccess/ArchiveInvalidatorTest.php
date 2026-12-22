@@ -863,7 +863,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
 
         // the day, day w/ a segment, week, month & year are invalidated
-        $this->assertEquals(1, $countInvalidatedArchives);
+        $this->assertSame(1, $countInvalidatedArchives);
 
         $invalidatedArchiveTableEntries = $this->getInvalidatedArchiveTableEntries();
         $this->assertCount(4, $invalidatedArchiveTableEntries);
@@ -904,7 +904,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
 
         // the day, day w/ a segment, week, month & year are invalidated
-        $this->assertEquals(1, $countInvalidatedArchives);
+        $this->assertSame(1, $countInvalidatedArchives);
 
         $invalidatedArchiveTableEntries = $this->getInvalidatedArchiveTableEntries();
         $this->assertCount(4, $invalidatedArchiveTableEntries);
@@ -1129,7 +1129,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
 
         $uniqueArchives = array_map('json_encode', $invalidatedIdArchives);
         $uniqueArchives = array_unique($uniqueArchives);
-        $this->assertTrue(count($uniqueArchives) == count($invalidatedIdArchives), "duplicates inserted");
+        $this->assertCount(count($invalidatedIdArchives), $uniqueArchives, "duplicates inserted");
     }
 
     public function getTestDataForMarkArchivesAsInvalidated(): iterable
