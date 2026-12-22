@@ -1,21 +1,21 @@
-Label	Visits	Actions	Maximum actions in one visit	Total time spent by visitors (in seconds)	Bounces	Visits with Conversions	Conversions (Goal idgoal=1)	Visits with Conversions (Goal idgoal=1)	Revenue (Goal idgoal=1)	Conversions (Goal idgoal=2)	Visits with Conversions (Goal idgoal=2)	Revenue (Goal idgoal=2)	Conversions	Revenue	Unique visitors (daily sum)	Users (daily sum)	Visits (%)	Actions (%)	Visits with Conversions (%)	Conversions (%)	Bounces (%)	Revenue (%)
-referrer.com	12	52	7	9020	2	12	24	12	120	12	12	60	36	180	12	2	16.9%	39.1%	16.9%	19.5%	4.1%	19.5%
-www.referrer1.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%
-www.referrer2.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%
-www.referrer3.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%
-www.referrer0.com	7	7	1	2555	7	7	14	7	70	7	7	35	21	105	7	0	9.9%	5.3%	9.9%	11.4%	14.3%	11.4%
-www.referrer4.com	6	6	1	2190	6	6	12	6	60	6	6	30	18	90	6	0	8.5%	4.5%	8.5%	9.7%	12.2%	9.7%
-whatever0.com	4	4	1	4	4	4	4	4	20	4	4	20	8	40	3	3	5.6%	3%	5.6%	4.3%	8.2%	4.3%
-anothersite.com	2	6	5	723	1	2	6	2	30	2	2	10	8	40	2	0	2.8%	4.5%	2.8%	4.3%	2%	4.3%
-mutantrights.org	2	1	1	3	2	2									1	0	2.8%	0.8%	2.8%		4.1%	
-whatever1.com	2	2	1	2	2	2	2	2	10	2	2	10	4	20	2	2	2.8%	1.5%	2.8%	2.2%	4.1%	2.2%
-www.external.com.vn	2	7	4	1804	0	2	7	2	35	2	2	10	9	45	2	0	2.8%	5.3%	2.8%	4.9%	0%	4.9%
-xavierinstitute.org	2	1	1	3	2	2									1	0	2.8%	0.8%	2.8%		4.1%	
-apocalypsenow.org	1	1	1	3	1	1									1	0	1.4%	0.8%	1.4%		2%	
-mutantregistration.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	0	1.4%	0.8%	1.4%	1.1%	2%	1.1%
-myotherreferrerwebsite.com	1	2	2	362	0	1	2	1	10	1	1	5	3	15	1	0	1.4%	1.5%	1.4%	1.6%	0%	1.6%
-myreferrerwebsite.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	0	1.4%	0.8%	1.4%	1.1%	2%	1.1%
-piwik.org	1	2	2	2	0	1	1	1	5	1	1	5	2	10	1	0	1.4%	1.5%	1.4%	1.1%	0%	1.1%
-sn110w.snt110.mail.live.com	1	2	2	2	0	1	1	1	5	1	1	5	2	10	1	0	1.4%	1.5%	1.4%	1.1%	0%	1.1%
-whatever.com1	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	1	1.4%	0.8%	1.4%	1.1%	2%	1.1%
-whatever3.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	1	1.4%	0.8%	1.4%	1.1%	2%	1.1%
+Label	Visits	Actions	Maximum actions in one visit	Total time spent by visitors (in seconds)	Bounces	Visits with Conversions	Conversions (Goal idgoal=1)	Visits with Conversions (Goal idgoal=1)	Revenue (Goal idgoal=1)	Conversions (Goal idgoal=2)	Visits with Conversions (Goal idgoal=2)	Revenue (Goal idgoal=2)	Conversions	Revenue	Unique visitors (daily sum)	Users (daily sum)	Visits (%)	Actions (%)	Visits with Conversions (%)	Conversions (%)	Bounces (%)	Revenue (%)	Conversion Rate	Actions per Visit	Avg. Time on Website	Bounce Rate
+referrer.com	12	52	7	9020	2	12	24	12	120	12	12	60	36	180	12	2	16.9%	39.1%	16.9%	19.5%	4.1%	19.5%	100%	4.3	12 min 32s	17%
+www.referrer1.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%	100%	1.5	4 min 34s	75%
+www.referrer2.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%	100%	1.5	4 min 34s	75%
+www.referrer3.com	8	12	3	2194	6	8	14	8	70	8	8	40	22	110	8	0	11.3%	9%	11.3%	11.9%	12.2%	11.9%	100%	1.5	4 min 34s	75%
+www.referrer0.com	7	7	1	2555	7	7	14	7	70	7	7	35	21	105	7	0	9.9%	5.3%	9.9%	11.4%	14.3%	11.4%	100%	1	6 min 5s	100%
+www.referrer4.com	6	6	1	2190	6	6	12	6	60	6	6	30	18	90	6	0	8.5%	4.5%	8.5%	9.7%	12.2%	9.7%	100%	1	6 min 5s	100%
+whatever0.com	4	4	1	4	4	4	4	4	20	4	4	20	8	40	3	3	5.6%	3%	5.6%	4.3%	8.2%	4.3%	100%	1	1s	100%
+anothersite.com	2	6	5	723	1	2	6	2	30	2	2	10	8	40	2	0	2.8%	4.5%	2.8%	4.3%	2%	4.3%	100%	3	6 min 2s	50%
+mutantrights.org	2	1	1	3	2	2									1	0	2.8%	0.8%	2.8%		4.1%		100%	0.5	2s	100%
+whatever1.com	2	2	1	2	2	2	2	2	10	2	2	10	4	20	2	2	2.8%	1.5%	2.8%	2.2%	4.1%	2.2%	100%	1	1s	100%
+www.external.com.vn	2	7	4	1804	0	2	7	2	35	2	2	10	9	45	2	0	2.8%	5.3%	2.8%	4.9%	0%	4.9%	100%	3.5	15 min 2s	0%
+xavierinstitute.org	2	1	1	3	2	2									1	0	2.8%	0.8%	2.8%		4.1%		100%	0.5	2s	100%
+apocalypsenow.org	1	1	1	3	1	1									1	0	1.4%	0.8%	1.4%		2%		100%	1	3s	100%
+mutantregistration.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	0	1.4%	0.8%	1.4%	1.1%	2%	1.1%	100%	1	1s	100%
+myotherreferrerwebsite.com	1	2	2	362	0	1	2	1	10	1	1	5	3	15	1	0	1.4%	1.5%	1.4%	1.6%	0%	1.6%	100%	2	6 min 2s	0%
+myreferrerwebsite.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	0	1.4%	0.8%	1.4%	1.1%	2%	1.1%	100%	1	1s	100%
+piwik.org	1	2	2	2	0	1	1	1	5	1	1	5	2	10	1	0	1.4%	1.5%	1.4%	1.1%	0%	1.1%	100%	2	2s	0%
+sn110w.snt110.mail.live.com	1	2	2	2	0	1	1	1	5	1	1	5	2	10	1	0	1.4%	1.5%	1.4%	1.1%	0%	1.1%	100%	2	2s	0%
+whatever.com1	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	1	1.4%	0.8%	1.4%	1.1%	2%	1.1%	100%	1	1s	100%
+whatever3.com	1	1	1	1	1	1	1	1	5	1	1	5	2	10	1	1	1.4%	0.8%	1.4%	1.1%	2%	1.1%	100%	1	1s	100%
