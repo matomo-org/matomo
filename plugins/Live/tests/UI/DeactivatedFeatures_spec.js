@@ -83,7 +83,8 @@ describe("DeactivatedFeatures", function () {
 
         // the aggregated "Last 24 hours" / "Last 30 minutes" counters are shown
         await page.waitForSelector('#visitsTotal', {visible: true});
-        const total = await page.$('#visitsTotal');
+        // inside the container marked as aggregated-only, which the stylesheet uses to round their corners
+        const total = await page.$('.live-widget-aggregated-only #visitsTotal');
         expect(total).to.be.ok;
 
         // but no individual visitor stream and no live controls are shown
