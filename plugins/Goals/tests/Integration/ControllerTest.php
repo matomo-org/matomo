@@ -52,7 +52,7 @@ class ControllerTest extends IntegrationTestCase
         $html = $this->renderGoalConversionsOverview([]);
 
         $this->assertStringContainsString(
-            "SegmentedVisitorLog.show('Goals.getMetrics', 'visitConvertedGoalId==" . $this->idGoal . "', {})",
+            "SegmentedVisitorLog.launch('Goals.getMetrics', 'visitConvertedGoalId==" . $this->idGoal . "', {})",
             $html
         );
     }
@@ -62,7 +62,7 @@ class ControllerTest extends IntegrationTestCase
         $html = $this->renderGoalConversionsOverview(['segment' => 'browserCode==FF']);
 
         $this->assertStringContainsString(
-            "SegmentedVisitorLog.show('Goals.getMetrics', 'browserCode\\u003D\\u003DFF', {intersectSegment: 'visitConvertedGoalId==" . $this->idGoal . "'})",
+            "SegmentedVisitorLog.launch('Goals.getMetrics', 'browserCode\\u003D\\u003DFF', {intersectSegment: 'visitConvertedGoalId==" . $this->idGoal . "'})",
             $html
         );
     }
@@ -72,7 +72,7 @@ class ControllerTest extends IntegrationTestCase
         $html = $this->renderGoalConversionsOverview(['segment' => "pageTitle==a'\"<b"]);
 
         $this->assertStringContainsString("{intersectSegment: 'visitConvertedGoalId==" . $this->idGoal . "'})", $html);
-        $this->assertStringContainsString("SegmentedVisitorLog.show('Goals.getMetrics', 'pageTitle\\u003D\\u003Da\\u0027\\u0022\\u003Cb', {", $html);
+        $this->assertStringContainsString("SegmentedVisitorLog.launch('Goals.getMetrics', 'pageTitle\\u003D\\u003Da\\u0027\\u0022\\u003Cb', {", $html);
         $this->assertStringNotContainsString("a'\"<b", $html);
     }
 
