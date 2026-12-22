@@ -19,6 +19,7 @@ use Piwik\Date;
 use Piwik\Db;
 use Piwik\Db\BatchInsert;
 use Piwik\Log\LoggerInterface;
+use Piwik\Option;
 use Piwik\SettingsServer;
 
 /**
@@ -28,6 +29,11 @@ use Piwik\SettingsServer;
  */
 class ArchiveWriter
 {
+    /** @internal */
+    public const BROWSER_ARCHIVE_PURGE_PREFIX = 'BrowserArchivePurge_';
+
+    private const SUPERSEDED_ARCHIVE_GRACE_PERIOD = 3600;
+
     /**
      * Flag stored at the end of the archiving
      *
@@ -229,7 +235,25 @@ class ArchiveWriter
             // sanity check, just in case nothing was inserted (the archive status should always be inserted)
             && !empty($this->earliestNow)
         ) {
-            $this->getModel()->deleteOlderArchives($this->parameters, $this->doneFlag, $this->earliestNow, $idArchive);
+            if (SettingsServer::isArchivePhpTriggered() || !Rules::isBrowserTriggerEnabled()) {
+                $this->getModel()->deleteOlderArchives($this->parameters, $this->doneFlag, $this->earliestNow, $idArchive);
+            } else {
+                // Other browser requests may still be reading a recently replaced archive by ID.
+                $supersededBefore = Date::factory(Date::getNowTimestamp() - self::SUPERSEDED_ARCHIVE_GRACE_PERIOD)->getDatetime();
+                $this->getModel()->deleteArchivesSupersededBefore($this->parameters, $this->doneFlag, $supersededBefore, $idArchive);
+                $this->scheduleArchivePurge();
+            }
+        }
+    }
+
+    private function scheduleArchivePurge(): void
+    {
+        // Independent months must not overwrite each other when browser requests finish together.
+        $month = $this->dateStart->toString('Y-m');
+        $key = self::BROWSER_ARCHIVE_PURGE_PREFIX . $month;
+        Option::clearCachedOption($key);
+        if (Option::get($key) === false) {
+            Option::set($key, $month);
         }
     }
 
