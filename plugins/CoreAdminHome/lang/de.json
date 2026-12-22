@@ -39,7 +39,7 @@
         "ImageTracking": "Tracking mithilfe eines Bildes",
         "ImageTrackingIntro1": "Für den Fall, dass ein Besucher JavaScript deaktiviert hat oder JavaScript nicht verwendet werden kann, können Sie das Tracking mithilfe eines Bildes nutzen, um Besucher zu tracken.",
         "ImageTrackingIntro2": "Generieren Sie den Link unten und kopieren Sie den generierten HTML-Code in Ihre Seite. Sollten Sie dies als Fallback für das JavaScript-Tracking verwenden, umschließen sie es mit einem %1$s-Tag.",
-        "ImageTrackingIntro3": "Eine vollständige Liste an Möglichkeiten, die Ihnen das Tracking mit einem Bild bietet, finden Sie in der %1$sTracking-API-Dokumentation%2$s",
+        "ImageTrackingIntro3": "Eine vollständige Liste an Möglichkeiten, die Ihnen das Tracking mit einem Bild bietet, finden Sie in der %1$sTracking-API-Dokumentation%2$s.",
         "ImageTrackingLink": "Link zum Tracking mithilfe eines Bildes",
         "ImportFromGoogleAnalytics": "Von Google Analytics importieren",
         "ImportFromGoogleAnalyticsDescription": "Wenn Sie über ein Google-Analytics-Konto verfügen und zu Matomo wechseln, können Sie Ihre vorhandenen Daten mithilfe des %1$sGoogleAnalyticsImporter-Plugins%2$s importieren.",
