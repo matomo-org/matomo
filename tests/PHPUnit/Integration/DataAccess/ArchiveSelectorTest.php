@@ -661,17 +661,16 @@ class ArchiveSelectorTest extends IntegrationTestCase
 
     public function getPartialRangeReportFreshnessCases(): iterable
     {
-        $stale = '2020-03-08 09:00:00';
-        $fresh = '2020-03-08 15:00:00';
+        $newer = '2020-03-08 15:00:00';
 
         yield 'newer VisitsSummary partial' => [
-            'done.VisitsSummary', ['nb_visits' => 10], ['TestPlugin_metric'], false, null, $stale,
+            'done.VisitsSummary', ['nb_visits' => 10], ['TestPlugin_metric'], false, null, $newer,
         ];
         yield 'newer partial for a different report' => [
-            'done.TestPlugin', ['TestPlugin_other' => 10], ['TestPlugin_metric'], false, null, $stale,
+            'done.TestPlugin', ['TestPlugin_other' => 10], ['TestPlugin_metric'], false, null, $newer,
         ];
         yield 'newer copy of the same report' => [
-            'done.TestPlugin', ['TestPlugin_metric' => 10], ['TestPlugin_metric'], [2, 1], ['TestPlugin_metric'], $fresh,
+            'done.TestPlugin', ['TestPlugin_metric' => 10], ['TestPlugin_metric'], [2, 1], ['TestPlugin_metric'], $newer,
         ];
         yield 'one stale record in a numeric and blob request' => [
             'done.TestPlugin',
@@ -679,7 +678,7 @@ class ArchiveSelectorTest extends IntegrationTestCase
             ['TestPlugin_metric', 'TestPlugin_blob'],
             [2, 1],
             ['TestPlugin_blob'],
-            $fresh,
+            $newer,
         ];
         yield 'a fresh record and a missing record' => [
             'done.TestPlugin',
@@ -687,7 +686,7 @@ class ArchiveSelectorTest extends IntegrationTestCase
             ['TestPlugin_metric', 'TestPlugin_missing'],
             [2, 1],
             ['TestPlugin_metric'],
-            $fresh,
+            $newer,
         ];
     }
 
