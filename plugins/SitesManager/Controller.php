@@ -14,11 +14,13 @@ use Piwik\API\ResponseBuilder;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Http\BadRequestException;
 use Piwik\Http\JsonResponse;
 use Piwik\Log\LoggerInterface;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager;
 use Piwik\Policy\PolicyManager;
+use Piwik\Request;
 use Piwik\Plugins\SitesManager\SiteContentDetection\Matomo;
 use Piwik\Plugins\SitesManager\SiteContentDetection\SiteContentDetectionAbstract;
 use Piwik\Plugins\SitesManager\SiteContentDetection\WordPress;
@@ -251,7 +253,22 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     {
         $this->checkSitePermission();
 
-        $this->siteContentDetector->detectContent([], $this->idSite);
+        // The page asks for the methods without detection when a detection request failed or timed out, so the user
+        // can still pick a method manually. When the parameter is given, a value that is not a boolean is rejected.
+        $request = Request::fromRequest();
+        $skipDetection = false;
+
+        if (array_key_exists('skipDetection', $request->getParameters())) {
+            try {
+                $skipDetection = $request->getBoolParameter('skipDetection');
+            } catch (\InvalidArgumentException $e) {
+                throw new BadRequestException(Piwik::translate('General_InvalidValueForParameter', ['skipDetection']));
+            }
+        }
+
+        if (!$skipDetection) {
+            $this->siteContentDetector->detectContent([], $this->idSite);
+        }
 
         $trackingMethods = [];
         $instructionUrls = [];
@@ -376,6 +393,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             }
         }
 
+        $somethingDetected = null !== $recommendedMethod;
+
         // fall back to javascript code recommendation if nothing was detected
         if (null === $recommendedMethod && null !== $matomoIndex) {
             $recommendedMethod = $trackingMethods[$matomoIndex];
@@ -385,6 +404,11 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         return json_encode([
             'trackingMethods' => $trackingMethods,
             'recommendedMethod' => $recommendedMethod,
+            // The site could not be read and nothing was detected another way, so the page explains why there is no
+            // tailored recommendation.
+            'detectionFailed' => !$skipDetection && !$somethingDetected && $this->siteContentDetector->wasSiteFetchFailed(),
+            // The link opens the site's edit form, which is unavailable when site management is disabled in the config.
+            'canEditSite' => Piwik::isUserHasAdminAccess($this->idSite) && SitesManager::isSitesAdminEnabled(),
             // The standalone page gets these as template variables; the SPA gate has to fetch them.
             'ctaContent' => $this->renderSiteWithoutDataCta(),
             'afterTrackingMethodsContent' => $this->getAfterTrackingMethodsContent(),
