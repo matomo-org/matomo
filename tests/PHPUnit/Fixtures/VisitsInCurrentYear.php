@@ -29,14 +29,14 @@ class VisitsInCurrentYear extends Fixture
         // empty
     }
 
-    private function setUpWebsite()
+    private function setUpWebsite(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite('2018-01-01 15:00:00');
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $idSite = $this->idSite;
 

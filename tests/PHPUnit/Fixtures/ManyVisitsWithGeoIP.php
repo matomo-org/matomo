@@ -85,7 +85,7 @@ class ManyVisitsWithGeoIP extends Fixture
         $this->unsetLocationProvider();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($this->idSite)) {
             self::createWebsite($this->dateTime, 0, "Site " . $this->idSite);
@@ -104,7 +104,7 @@ class ManyVisitsWithGeoIP extends Fixture
 
     protected $calledCounter = 0;
 
-    private function trackVisits($visitorCount, $setIp = false, $useLocal = true, $doBulk = false)
+    private function trackVisits($visitorCount, $setIp = false, $useLocal = true, $doBulk = false): void
     {
         $this->calledCounter++;
 
@@ -239,7 +239,7 @@ class ManyVisitsWithGeoIP extends Fixture
         }
     }
 
-    private function trackOtherVisits()
+    private function trackOtherVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;
@@ -277,7 +277,7 @@ class ManyVisitsWithGeoIP extends Fixture
         }
     }
 
-    private function setMockLocationProvider()
+    private function setMockLocationProvider(): void
     {
         LocationProvider::$providers = array();
         LocationProvider::$providers[] = new MockLocationProvider();

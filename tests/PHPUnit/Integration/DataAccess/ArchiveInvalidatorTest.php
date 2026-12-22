@@ -650,7 +650,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
     }
 
-    private function assertSameReports($expected, $actual)
+    private function assertSameReports($expected, $actual): void
     {
         $keys1 = array_keys($expected);
         $keys2 = array_keys($actual);
@@ -809,7 +809,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         );
     }
 
-    private function rememberReportsForManySitesAndDates()
+    private function rememberReportsForManySitesAndDates(): void
     {
         $this->rememberReport(2, '2014-04-05');
         $this->rememberReport(2, '2014-04-05'); // should appear only once for this site and date
@@ -2542,7 +2542,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         return $result;
     }
 
-    private function insertArchiveRowsForTest()
+    private function insertArchiveRowsForTest(): void
     {
         $periods = array('day', 'week', 'month', 'year');
         $sites = array(1,2,3);
@@ -2571,7 +2571,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         }
     }
 
-    private function insertArchiveRow($idSite, $date, $periodLabel, $doneValue = ArchiveWriter::DONE_OK, $plugin = false, $varyArchiveTypes = true)
+    private function insertArchiveRow($idSite, $date, $periodLabel, $doneValue = ArchiveWriter::DONE_OK, $plugin = false, $varyArchiveTypes = true): void
     {
         $periodObject = \Piwik\Period\Factory::build($periodLabel, $date);
         $dateStart = $periodObject->getDateStart();
@@ -2610,7 +2610,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         return Db::fetchAll("SELECT idarchive, idsite, date1, date2, period, name, report" . ($includeStatus ? ', status' : '') . " FROM " . Common::prefixTable('archive_invalidations') . " ORDER BY idinvalidation");
     }
 
-    private function assertEqualsSorted(array $expectedEntries, array $invalidatedArchiveTableEntries)
+    private function assertEqualsSorted(array $expectedEntries, array $invalidatedArchiveTableEntries): void
     {
         $this->sortArray($expectedEntries);
         $this->sortArray($invalidatedArchiveTableEntries);
@@ -2618,7 +2618,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         $this->assertEquals($expectedEntries, $invalidatedArchiveTableEntries);
     }
 
-    private function sortArray(array &$expectedEntries)
+    private function sortArray(array &$expectedEntries): void
     {
         usort($expectedEntries, function ($lhs, $rhs) {
             return strcmp(json_encode($lhs), json_encode($rhs));
@@ -2641,7 +2641,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         ");
     }
 
-    private static function addVisitToEachSite()
+    private static function addVisitToEachSite(): void
     {
         $t = Fixture::getTracker(1, '2012-04-05 00:00:00');
         $t->enableBulkTracking();
@@ -2659,7 +2659,7 @@ class ArchiveInvalidatorTest extends IntegrationTestCase
         $fixture->createSuperUser = true;
     }
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $table = Common::prefixTable('archive_invalidations');
         foreach ($invalidations as $invalidation) {

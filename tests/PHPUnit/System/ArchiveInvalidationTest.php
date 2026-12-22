@@ -46,7 +46,7 @@ class ArchiveInvalidationTest extends SystemTestCase
         self::addSegments();
     }
 
-    private static function addSegments()
+    private static function addSegments(): void
     {
         Rules::setBrowserTriggerArchiving(false);
         API::getInstance()->add('segment 1', urlencode(self::TEST_SEGMENT));
@@ -367,7 +367,7 @@ class ArchiveInvalidationTest extends SystemTestCase
         $this->invalidateTestArchive(self::$fixture->idSite2, 'week', self::$fixture->dateTimeFirstDateWebsite2);
     }
 
-    private function invalidateTestArchive($idSite, $period, $dateTime, $cascadeDown = false)
+    private function invalidateTestArchive($idSite, $period, $dateTime, $cascadeDown = false): void
     {
         $dates = new \DateTime($dateTime);
         $dates = $dates->format('Y-m-d');

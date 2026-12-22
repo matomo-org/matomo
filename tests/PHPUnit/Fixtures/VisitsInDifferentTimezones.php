@@ -32,7 +32,7 @@ class VisitsInDifferentTimezones extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // tests run in UTC, the Tracker in UTC
         if (!self::siteCreated($idSite = 1)) {
@@ -61,7 +61,7 @@ class VisitsInDifferentTimezones extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         // This will add a visit for every hour from the yesterday 3:00 to today 12:00 in UTC
         // As we fake the now timestamp to yesterday 12:00, this means it's actually the day before yesterday to yesterday.

@@ -212,7 +212,7 @@ class Fixture extends \PHPUnit\Framework\Assert
      * Lets the HTTP test proxies under tests/PHPUnit/proxy/ serve requests on this
      * instance. Keep the path in sync with that directory's includes.php.
      */
-    private static function enableHttpTestProxies()
+    private static function enableHttpTestProxies(): void
     {
         $tmpDir = PIWIK_INCLUDE_PATH . '/tmp';
 
@@ -1111,7 +1111,7 @@ class Fixture extends \PHPUnit\Framework\Assert
         $this->piwikEnvironment = null;
     }
 
-    private function initFromEnvVars()
+    private function initFromEnvVars(): void
     {
         $this->persistFixtureData = $this->persistFixtureData || (bool)getenv(self::PERSIST_FIXTURE_DATA_ENV);
     }

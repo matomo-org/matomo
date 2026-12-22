@@ -235,12 +235,12 @@ class FormatterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    private function unsetSiteManagerApiMock()
+    private function unsetSiteManagerApiMock(): void
     {
         SitesManagerAPI::unsetInstance();
     }
 
-    private function setSiteManagerApiMock()
+    private function setSiteManagerApiMock(): void
     {
         $sitesInfo = $this->sitesInfo;
 

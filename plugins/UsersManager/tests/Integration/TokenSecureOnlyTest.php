@@ -27,7 +27,7 @@ class TokenSecureOnlyTest extends IntegrationTestCase
         self::createUserAndTokens();
     }
 
-    private static function createUserAndTokens()
+    private static function createUserAndTokens(): void
     {
         if (!Fixture::siteCreated($idSite = 1)) {
             Fixture::createWebsite('2021-01-01');

@@ -59,7 +59,7 @@ class Tokens extends Fixture
         $this->setUpUsersAndTokens();
     }
 
-    private function setUpUsersAndTokens()
+    private function setUpUsersAndTokens(): void
     {
         Date::$now = Date::factory('2024-01-01')->getTimestamp();
 

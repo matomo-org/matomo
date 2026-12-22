@@ -288,7 +288,7 @@ Number of unset log_page_view_time table entries: 0
         ), $entry);
     }
 
-    private function assertDefaultEntry($entry, $expectedId)
+    private function assertDefaultEntry($entry, $expectedId): void
     {
         $this->assertNotEmpty($entry['scheduled_date']);
         unset($entry['scheduled_date']);

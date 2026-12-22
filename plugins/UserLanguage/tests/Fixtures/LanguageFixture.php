@@ -27,7 +27,7 @@ class LanguageFixture extends Fixture
     {
     }
 
-    private function setUpWebsite()
+    private function setUpWebsite(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $idSite = self::createWebsite($this->dateTime);
@@ -45,7 +45,7 @@ class LanguageFixture extends Fixture
         );
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
 
         $tracker = self::getTracker(

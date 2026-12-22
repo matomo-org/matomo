@@ -935,7 +935,7 @@ class SegmentTest extends IntegrationTestCase
         $this->assertEquals($this->removeExtraWhiteSpaces($expected), $this->removeExtraWhiteSpaces($query));
     }
 
-    private function assertQueryDoesNotFail($query)
+    private function assertQueryDoesNotFail($query): void
     {
         Db::fetchAll($query['sql'], $query['bind']);
     }
@@ -2836,12 +2836,12 @@ SQL;
         ];
     }
 
-    private function assertWillBeArchived($segmentString)
+    private function assertWillBeArchived($segmentString): void
     {
         $this->assertTrue($this->willSegmentByArchived($segmentString));
     }
 
-    private function assertNotWillBeArchived($segmentString)
+    private function assertNotWillBeArchived($segmentString): void
     {
         $this->assertFalse($this->willSegmentByArchived($segmentString));
     }
@@ -2853,12 +2853,12 @@ SQL;
         return $segment->willBeArchived();
     }
 
-    private function disableBrowserArchiving()
+    private function disableBrowserArchiving(): void
     {
         Rules::setBrowserTriggerArchiving(false);
     }
 
-    private function disableSegmentBrowserArchiving()
+    private function disableSegmentBrowserArchiving(): void
     {
         $this->disableBrowserArchiving();
         $config = Config::getInstance();
@@ -2897,7 +2897,7 @@ SQL;
         $fixture->extraPluginsToLoad = ['ExamplePlugin'];
     }
 
-    private function defineEntitiesNotDirectlyJoinableToVisit()
+    private function defineEntitiesNotDirectlyJoinableToVisit(): void
     {
         // create database tables
         DbHelper::createTable('log_thing', '

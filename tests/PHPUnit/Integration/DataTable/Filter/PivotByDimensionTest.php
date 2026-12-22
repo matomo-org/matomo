@@ -421,7 +421,7 @@ class PivotByDimensionTest extends IntegrationTestCase
         return $table;
     }
 
-    private function assertTableRowsEquals($expectedRows, $table)
+    private function assertTableRowsEquals($expectedRows, $table): void
     {
         $renderer = new DataTable\Renderer\Json();
         $renderer->setTable($table);
@@ -430,7 +430,7 @@ class PivotByDimensionTest extends IntegrationTestCase
         $this->assertEquals($expectedRows, $actualRows);
     }
 
-    private function loadPlugins()
+    private function loadPlugins(): void
     {
         PluginManager::getInstance()->loadPlugins(func_get_args());
     }

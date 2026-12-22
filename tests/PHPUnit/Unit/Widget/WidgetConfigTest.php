@@ -228,7 +228,7 @@ class WidgetConfigTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('widgetCoreHomerenderMeviewDataTabletableforceView1mtestArray', $this->config->getUniqueId());
     }
 
-    private function setModuleAndAction()
+    private function setModuleAndAction(): void
     {
         $this->config->setModule('CoreHome');
         $this->config->setAction('renderMe');

@@ -952,7 +952,7 @@ class ControllerTest extends IntegrationTestCase
         return $notifications['errorpass']->message;
     }
 
-    private function setupPostStateWithPassword(string $password)
+    private function setupPostStateWithPassword(string $password): void
     {
         $_POST['nonce'] = Nonce::getNonce('changePasswordNonce');
         $_POST['password'] = $password;

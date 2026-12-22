@@ -278,7 +278,7 @@ class UserAccessFilterTest extends IntegrationTestCase
         $this->assertSame([], $this->buildLogins([]));
     }
 
-    private static function createManyWebsites()
+    private static function createManyWebsites(): void
     {
         for ($i = 0; $i < 10; $i++) {
             Fixture::createWebsite('2014-01-01 00:00:00');
@@ -301,7 +301,7 @@ class UserAccessFilterTest extends IntegrationTestCase
         return $logins;
     }
 
-    private static function createManyUsers()
+    private static function createManyUsers(): void
     {
         $model  = new Model();
 
@@ -327,7 +327,7 @@ class UserAccessFilterTest extends IntegrationTestCase
         }
     }
 
-    private function configureAccessForLogin($login)
+    private function configureAccessForLogin($login): void
     {
         $hasSuperUser = false;
         $idSitesAdmin = [];

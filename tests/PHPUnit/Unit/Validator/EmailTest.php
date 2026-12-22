@@ -61,7 +61,7 @@ class EmailTest extends \PHPUnit\Framework\TestCase
         ];
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new Email();
         $validator->validate($value);

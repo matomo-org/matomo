@@ -972,7 +972,7 @@ class UrlTest extends \PHPUnit\Framework\TestCase
         ];
     }
 
-    private function resetGlobalVariables()
+    private function resetGlobalVariables(): void
     {
         $names = ['PATH_INFO', 'REQUEST_URI', 'SCRIPT_NAME', 'SCRIPT_FILENAME', 'argv', 'HTTPS',
             'HTTP_HOST', 'QUERY_STRING', 'HTTP_REFERER'];
@@ -988,7 +988,7 @@ class UrlTest extends \PHPUnit\Framework\TestCase
      * @param string $url
      * @param string $pathInfo The PATH_INFO has to be provided because parse_url() doesn't parse that
      */
-    private function setGlobalVariablesFromUrl($url, $pathInfo)
+    private function setGlobalVariablesFromUrl($url, $pathInfo): void
     {
         if (parse_url($url, PHP_URL_SCHEME) === 'https') {
             $_SERVER['HTTPS'] = true;

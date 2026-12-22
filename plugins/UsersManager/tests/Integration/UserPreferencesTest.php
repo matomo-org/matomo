@@ -184,22 +184,22 @@ class UserPreferencesTest extends IntegrationTestCase
         $this->assertEquals('yesterday', $this->userPreferences->getDefaultDate());
     }
 
-    private function setSuperUser()
+    private function setSuperUser(): void
     {
         FakeAccess::$superUser = true;
     }
 
-    private function setAnonymous()
+    private function setAnonymous(): void
     {
         FakeAccess::clearAccess();
     }
 
-    private function createSite()
+    private function createSite(): void
     {
         Fixture::createWebsite('2013-01-23 01:23:45');
     }
 
-    private function setDefaultReport($defaultReport)
+    private function setDefaultReport($defaultReport): void
     {
         APIUsersManager::getInstance()->setUserPreference(
             Piwik::getCurrentUserLogin(),
@@ -208,7 +208,7 @@ class UserPreferencesTest extends IntegrationTestCase
         );
     }
 
-    private function setDefaultDate($date)
+    private function setDefaultDate($date): void
     {
         APIUsersManager::getInstance()->setUserPreference(
             Piwik::getCurrentUserLogin(),

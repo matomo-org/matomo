@@ -51,21 +51,21 @@ class ManyVisitsOfSameVisitor extends Fixture
         // empty
     }
 
-    private function setSiteVisitorLogsDisabled($idSite)
+    private function setSiteVisitorLogsDisabled($idSite): void
     {
         $settings = new \Piwik\Plugins\Live\MeasurableSettings($idSite);
         $settings->disableVisitorLog->setValue(true);
         $settings->save();
     }
 
-    private function setSiteVisitorProfilesDisabled($idSite)
+    private function setSiteVisitorProfilesDisabled($idSite): void
     {
         $settings = new \Piwik\Plugins\Live\MeasurableSettings($idSite);
         $settings->disableVisitorProfile->setValue(true);
         $settings->save();
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $t = self::getTracker($this->idSite2, $this->dateTime, $defaultInit = true);
         $t->setTokenAuth(self::getTokenAuth());

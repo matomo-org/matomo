@@ -122,7 +122,7 @@ class EnvironmentValidationTest extends SystemTestCase
         $this->assertOutputContainsBadConfigFileError($output);
     }
 
-    private function assertOutputContainsConfigFileMissingError($fileName, $output)
+    private function assertOutputContainsConfigFileMissingError($fileName, $output): void
     {
         $this->assertMatchesRegularExpression(
             "/.*The configuration file \\{.*\\/" . preg_quote($fileName) . "\\} has not been found or could not be read\\..*/",
@@ -131,18 +131,18 @@ class EnvironmentValidationTest extends SystemTestCase
         );
     }
 
-    private function assertOutputContainsBadConfigFileError($output)
+    private function assertOutputContainsBadConfigFileError($output): void
     {
         $this->assertMatchesRegularExpression("/Unable to read INI file \\{.*\\/matomo.php\\}:/", $output);
         $this->assertMatchesRegularExpression("/Your host may have disabled parse_ini_file\\(\\)/", $output);
     }
 
-    private function assertInstallationProcessStarted($output)
+    private function assertInstallationProcessStarted($output): void
     {
         self::assertStringContainsString('<title>Matomo ' . Version::VERSION . ' &rsaquo; Installation</title>', $output);
     }
 
-    private function simulateAbsentConfigFile($fileName)
+    private function simulateAbsentConfigFile($fileName): void
     {
         $testingEnvironment = new \Piwik\Tests\Framework\TestingEnvironmentVariables();
 
@@ -157,7 +157,7 @@ class EnvironmentValidationTest extends SystemTestCase
         $testingEnvironment->save();
     }
 
-    private function simulateBadConfigFile($fileName)
+    private function simulateBadConfigFile($fileName): void
     {
         $testingEnvironment = new \Piwik\Tests\Framework\TestingEnvironmentVariables();
 
@@ -172,7 +172,7 @@ class EnvironmentValidationTest extends SystemTestCase
         $testingEnvironment->save();
     }
 
-    private function simulateHost($host)
+    private function simulateHost($host): void
     {
         $testingEnvironment = new \Piwik\Tests\Framework\TestingEnvironmentVariables();
         $testingEnvironment->hostOverride = $host;

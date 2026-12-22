@@ -351,7 +351,7 @@ class LogAggregatorTest extends IntegrationTestCase
         }
     }
 
-    private function setSqlRequirePrimaryKeySetting($val)
+    private function setSqlRequirePrimaryKeySetting($val): void
     {
         try {
             $this->logAggregator->getDb()->exec('SET SESSION sql_require_primary_key=' . $val);

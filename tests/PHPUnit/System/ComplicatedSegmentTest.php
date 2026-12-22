@@ -96,7 +96,7 @@ class ComplicatedSegmentTest extends SystemTestCase
         ];
     }
 
-    private static function trackVisitThatMatches()
+    private static function trackVisitThatMatches(): void
     {
         $t = Fixture::getTracker(self::$idSite, self::$dateTime);
         $t->setIp('203.46.67.91');
@@ -144,7 +144,7 @@ class ComplicatedSegmentTest extends SystemTestCase
         Fixture::checkResponse($t->doTrackPageView('exit page'));
     }
 
-    private static function trackVisitThatDoesNotMatch()
+    private static function trackVisitThatDoesNotMatch(): void
     {
         $t = Fixture::getTracker(self::$idSite, self::$dateTime);
         $t->setIp('203.45.66.90');

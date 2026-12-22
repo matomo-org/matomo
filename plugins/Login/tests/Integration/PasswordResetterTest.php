@@ -552,7 +552,7 @@ class PasswordResetterTest extends IntegrationTestCase
         $fixture->extraTestEnvVars['loadRealTranslations'] = true;
     }
 
-    private function checkPasswordIs($pwd)
+    private function checkPasswordIs($pwd): void
     {
         $auth = StaticContainer::get(Auth::class);
         $auth->setLogin('superUserLogin');

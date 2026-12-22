@@ -210,12 +210,12 @@ class ManagerTest extends \PHPUnit\Framework\TestCase
         $this->assertMostRecentDataTableId(5);
     }
 
-    private function assertMostRecentDataTableId($id)
+    private function assertMostRecentDataTableId($id): void
     {
         $this->assertSame($id, $this->manager->getMostRecentTableId());
     }
 
-    private function assertDataTablesInManager($expectedDataTables)
+    private function assertDataTablesInManager($expectedDataTables): void
     {
         $this->assertSame($expectedDataTables, $this->manager->getArrayCopy());
     }

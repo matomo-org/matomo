@@ -297,13 +297,13 @@ class EvolutionPeriodSelectorTest extends IntegrationTestCase
         );
     }
 
-    private function assertHighestPeriodInCommon($expected, $originalPeriod, $comparePeriods)
+    private function assertHighestPeriodInCommon($expected, $originalPeriod, $comparePeriods): void
     {
         $period = $this->selector->getHighestPeriodInCommon($originalPeriod, $comparePeriods);
         $this->assertSame($expected, $period);
     }
 
-    private function assertSetSparklineDatePeriods($expected, Period $originalPeriod, $comparisonPeriods)
+    private function assertSetSparklineDatePeriods($expected, Period $originalPeriod, $comparisonPeriods): void
     {
         $_GET['period'] = $originalPeriod->getLabel();
         if ($originalPeriod->getLabel() === 'range') {

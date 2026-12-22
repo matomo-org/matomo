@@ -137,12 +137,12 @@ class RetryScheduledTaskTest extends IntegrationTestCase
         throw new \Exception('This task fails and should not be retried');
     }
 
-    private static function stubPiwikOption($timetable)
+    private static function stubPiwikOption($timetable): void
     {
         Option::setSingletonInstance(new PiwikOption($timetable));
     }
 
-    private static function resetPiwikOption()
+    private static function resetPiwikOption(): void
     {
         Option::setSingletonInstance(null);
     }

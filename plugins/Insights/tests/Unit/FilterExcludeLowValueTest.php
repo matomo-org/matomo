@@ -77,7 +77,7 @@ class FilterExcludeLowValueTest extends BaseUnitTest
         $this->assertOrder(array('val1', 'val3', 'val5', 'val6', 'val7', 'val8', 'val9', 'val10'));
     }
 
-    private function excludeLowValues($minimumValue, $columnToCheck = null)
+    private function excludeLowValues($minimumValue, $columnToCheck = null): void
     {
         $filter = new ExcludeLowValue($this->table, 'growth', $minimumValue, $columnToCheck);
         $filter->filter($this->table);

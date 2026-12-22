@@ -30,7 +30,7 @@ class CreateChanges extends Fixture
         $this->createChanges();
     }
 
-    private function createChanges()
+    private function createChanges(): void
     {
         // Manually insert a change that is older than 6 months
         Db::query(
@@ -73,7 +73,7 @@ class CreateChanges extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = Date::today()->toString();
         $t = self::getTracker($this->idSite, $dateTime, $defaultInit = true);

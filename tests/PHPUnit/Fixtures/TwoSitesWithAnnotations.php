@@ -34,7 +34,7 @@ class TwoSitesWithAnnotations extends Fixture
         // empty
     }
 
-    private function addAnnotations()
+    private function addAnnotations(): void
     {
         // add two annotations per week for three months, starring every third annotation
         // first month in 2011, second two in 2012
@@ -64,7 +64,7 @@ class TwoSitesWithAnnotations extends Fixture
         }
     }
 
-    private function addSpecialCharsAnnotations()
+    private function addSpecialCharsAnnotations(): void
     {
         $date = '2012-04-01';
         $t = self::getTracker($this->idSite1, $date, $defaultInit = true);
@@ -79,7 +79,7 @@ class TwoSitesWithAnnotations extends Fixture
         $api->add($this->idSite1, $date, "1' or '1' = '1'))/*");
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // add two websites
         if (!self::siteCreated($idSite = 1)) {

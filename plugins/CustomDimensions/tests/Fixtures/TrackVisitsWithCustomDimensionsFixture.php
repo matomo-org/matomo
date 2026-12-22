@@ -50,7 +50,7 @@ class TrackVisitsWithCustomDimensionsFixture extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         foreach ([$this->idSite, $this->idSite2, $this->idSite3] as $idSite) {
             if (!self::siteCreated($idSite)) {
@@ -59,12 +59,12 @@ class TrackVisitsWithCustomDimensionsFixture extends Fixture
         }
     }
 
-    private function addGoals()
+    private function addGoals(): void
     {
         Goals\API::getInstance()->addGoal($this->idSite, 'Has sub_en', 'url', 'sub_en', 'contains');
     }
 
-    private function configureSomeDimensions()
+    private function configureSomeDimensions(): void
     {
         $configuration = new Configuration();
         $configuration->configureNewDimension($this->idSite, 'MyName1', CustomDimensions::SCOPE_VISIT, 1, $active = true, $extractions = array(), $caseSensitive = true);

@@ -301,7 +301,7 @@ class UITestFixture extends SqlDump
         $this->testEnvironment->save();
     }
 
-    private function addOverlayVisits()
+    private function addOverlayVisits(): void
     {
         $baseUrl = $this->getLocalTestSiteUrl();
 
@@ -442,7 +442,7 @@ class UITestFixture extends SqlDump
         return str_replace('localhost', '127.0.0.1', $url);
     }
 
-    private function addNewSitesForSiteSelector()
+    private function addNewSitesForSiteSelector(): void
     {
         for ($i = 0; $i != 8; ++$i) {
             self::createWebsite(

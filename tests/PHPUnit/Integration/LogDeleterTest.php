@@ -70,7 +70,7 @@ class LogDeleterTest extends IntegrationTestCase
         $this->assertVisitNotExists(4);
     }
 
-    private function insertTestData()
+    private function insertTestData(): void
     {
         // two visits for site = 1
         $this->insertVisit($idSite = 1, $dateTime = '2012-01-01 00:00:00');
@@ -81,7 +81,7 @@ class LogDeleterTest extends IntegrationTestCase
         $this->insertVisit($idSite = 2, $dateTime = '2012-01-02 00:00:00');
     }
 
-    private function insertVisit($idSite, $dateTime)
+    private function insertVisit($idSite, $dateTime): void
     {
         $visit = $this->logInserter->insertVisit(array('idsite' => $idSite, 'visit_last_action_time' => $dateTime));
 
@@ -100,7 +100,7 @@ class LogDeleterTest extends IntegrationTestCase
         $this->logInserter->insertConversionItem($visit['idvisit'], $orderId, array('idsite' => $idSite, 'idaction_sku' => 123));
     }
 
-    private function assertVisitExists($idVisit, $checkAggregates = true)
+    private function assertVisitExists($idVisit, $checkAggregates = true): void
     {
         $this->assertEquals(1, $this->getRowCountWithIdVisit('log_visit', $idVisit));
         $this->assertEquals(2, $this->getRowCountWithIdVisit('log_link_visit_action', $idVisit));
@@ -110,7 +110,7 @@ class LogDeleterTest extends IntegrationTestCase
         }
     }
 
-    private function assertConversionsExists($idVisit, $checkAggregates = true)
+    private function assertConversionsExists($idVisit, $checkAggregates = true): void
     {
         $this->assertEquals(2, $this->getRowCountWithIdVisit('log_conversion', $idVisit));
 
@@ -119,12 +119,12 @@ class LogDeleterTest extends IntegrationTestCase
         }
     }
 
-    private function assertConversionItemsExist($idVisit)
+    private function assertConversionItemsExist($idVisit): void
     {
         $this->assertEquals(2, $this->getRowCountWithIdVisit('log_conversion_item', $idVisit));
     }
 
-    private function assertVisitNotExists($idVisit)
+    private function assertVisitNotExists($idVisit): void
     {
         $this->assertEquals(0, $this->getRowCountWithIdVisit('log_visit', $idVisit));
         $this->assertEquals(0, $this->getRowCountWithIdVisit('log_link_visit_action', $idVisit));
@@ -137,14 +137,14 @@ class LogDeleterTest extends IntegrationTestCase
         return Db::fetchOne("SELECT COUNT(*) FROM " . Common::prefixTable($table) . " WHERE idvisit = $idVisit");
     }
 
-    private function assertConversionsNotExists($idVisit)
+    private function assertConversionsNotExists($idVisit): void
     {
         $this->assertEquals(0, $this->getRowCountWithIdVisit('log_conversion', $idVisit));
 
         $this->assertConversionItemsNotExist($idVisit);
     }
 
-    private function assertConversionItemsNotExist($idVisit)
+    private function assertConversionItemsNotExist($idVisit): void
     {
         $this->assertEquals(0, $this->getRowCountWithIdVisit('log_conversion_item', $idVisit));
     }

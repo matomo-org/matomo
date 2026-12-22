@@ -56,7 +56,7 @@ class ActionsTest extends IntegrationTestCase
         $this->assertEquals($expectedActions, $actualActions);
     }
 
-    private function insertTestActions()
+    private function insertTestActions(): void
     {
         Db::query("INSERT INTO " . Common::prefixTable('log_action') . " (name, type, hash)
                         VALUES ('action1', 1, CRC32('action1')),

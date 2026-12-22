@@ -33,14 +33,14 @@ class SomeVisitsDifferentPathsOnTwoDays extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             $this->idSite = self::createWebsite('2008-12-12 00:00:00', $ecommerce = 0, $siteName = 'Site AAAAAA');
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $this->trackPageViews($this->date2, array(
             '/Mover1' => 2,
@@ -59,7 +59,7 @@ class SomeVisitsDifferentPathsOnTwoDays extends Fixture
         ));
     }
 
-    private function trackPageViews($date, $paths)
+    private function trackPageViews($date, $paths): void
     {
         $date = Date::factory($date . ' 00:02:00');
         $numPageViews = 1;
