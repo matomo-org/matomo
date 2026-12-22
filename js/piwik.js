@@ -3482,7 +3482,7 @@ if (typeof window.Matomo !== 'object') {
 
                     makeSureThereIsAGapAfterFirstTrackingRequestToPreventMultipleVisitorCreation(function () {
                         if (configAlwaysUseSendBeacon && sendPostRequestViaSendBeacon(request, callback, true)) {
-                            setExpireDateTime(100);
+                            setExpireDateTime(Math.min(delay, 100));
                             return;
                         }
 
@@ -3570,7 +3570,7 @@ if (typeof window.Matomo !== 'object') {
                         if (configAlwaysUseSendBeacon && sendPostRequestViaSendBeacon(bulk, null, false)) {
                             // makes sure to load the next page faster by not waiting as long
                             // we apply this once we know send beacon works
-                            setExpireDateTime(100);
+                            setExpireDateTime(Math.min(delay, 100));
                         } else {
                             sendXmlHttpRequest(bulk, null, false);
                         }
