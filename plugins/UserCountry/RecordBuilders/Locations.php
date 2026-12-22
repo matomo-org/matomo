@@ -29,13 +29,6 @@ class Locations extends RecordBuilder
 
     private $latLongForCities = [];
 
-    /**
-     * Per record, the label of each visits row, keyed by the collation sort key of that label
-     *
-     * @var array<string, array<string, string>>
-     */
-    private $visitLabelsByKey = [];
-
     public function __construct()
     {
         parent::__construct();
@@ -80,7 +73,6 @@ class Locations extends RecordBuilder
             return $records;
         } finally {
             unset($this->latLongForCities);
-            $this->visitLabelsByKey = [];
         }
     }
 
@@ -95,7 +87,7 @@ class Locations extends RecordBuilder
     {
         foreach ($this->getLabelExpressions('log_visit') as $recordName => $labelExpression) {
             $isCityRecord = $recordName === Archiver::CITY_RECORD_NAME;
-            $additionalSelects = [$this->getLabelKeySelect($labelExpression)];
+            $additionalSelects = [];
             if ($isCityRecord) {
                 $additionalSelects[] = 'MAX(log_visit.location_latitude) as location_latitude';
                 $additionalSelects[] = 'MAX(log_visit.location_longitude) as location_longitude';
@@ -104,8 +96,6 @@ class Locations extends RecordBuilder
             $query = $logAggregator->queryVisitsByDimension(['label' => $labelExpression], $where = false, $additionalSelects);
 
             while ($row = $query->fetch()) {
-                $this->visitLabelsByKey[$recordName][$row['label_key']] = $row['label'];
-
                 if ($isCityRecord) {
                     // rememberCityLatLong() reads the city label from the city field
                     $row[Archiver::CITY_FIELD] = $row['label'];
@@ -128,21 +118,18 @@ class Locations extends RecordBuilder
 
     /**
      * SQL expressions that build each record's label: the region and city labels include the region and
-     * country they belong to. Visits and conversions use the same expressions, so the database groups
-     * both the same way, also when it treats differently cased or accented values as equal.
-     * Country codes are lowercased and region codes uppercased, as the tracker stores them, so a group
-     * spelled two ways always gets the same label: flags, continents and the region map look codes up
-     * in that case. Trailing spaces are dropped, as collations that pad with spaces ignore them, and a
-     * space inside the joined label would not be ignored.
+     * country they belong to. Visits and conversions use the same expressions. Values are compared as
+     * binary strings, so a label is always a spelling as it is stored: 'DE' and 'de' are two rows, also
+     * when the database collation treats them as equal.
      *
      * @return array<string, string>
      */
     private function getLabelExpressions(string $table): array
     {
         $separator = "'" . Archiver::LOCATION_SEPARATOR . "'";
-        $country = "LOWER(RTRIM(REPLACE(IFNULL($table." . Archiver::COUNTRY_FIELD . ", ''), $separator, '')))";
-        $region = "UPPER(RTRIM(REPLACE(IFNULL($table." . Archiver::REGION_FIELD . ", ''), $separator, '')))";
-        $city = "RTRIM(REPLACE(IFNULL($table." . Archiver::CITY_FIELD . ", ''), $separator, ''))";
+        $country = "REPLACE(IFNULL(CAST($table." . Archiver::COUNTRY_FIELD . " AS BINARY), ''), $separator, '')";
+        $region = "REPLACE(IFNULL(CAST($table." . Archiver::REGION_FIELD . " AS BINARY), ''), $separator, '')";
+        $city = "REPLACE(IFNULL(CAST($table." . Archiver::CITY_FIELD . " AS BINARY), ''), $separator, '')";
 
         return [
             Archiver::COUNTRY_RECORD_NAME => $country,
@@ -150,16 +137,6 @@ class Locations extends RecordBuilder
             Archiver::REGION_RECORD_NAME => "CASE WHEN $region IN ('', '0') THEN $region ELSE CONCAT($region, $separator, $country) END",
             Archiver::CITY_RECORD_NAME => "CASE WHEN $city IN ('', '0') THEN $city ELSE CONCAT($city, $separator, $region, $separator, $country) END",
         ];
-    }
-
-    /**
-     * Selects the collation sort key of a label. The database returns any one spelling of a group, and the
-     * visits and conversions queries can return different ones (for example 'Zürich' and 'Zurich'), but the
-     * key is the same for every spelling of the group, so conversions can be matched to their visits row.
-     */
-    private function getLabelKeySelect(string $labelExpression): string
-    {
-        return "MIN(WEIGHT_STRING($labelExpression)) AS label_key";
     }
 
     protected function rememberCityLatLong(array $row): void
@@ -180,17 +157,11 @@ class Locations extends RecordBuilder
     protected function aggregateFromConversions(array $records, LogAggregator $logAggregator): void
     {
         foreach ($this->getLabelExpressions('log_conversion') as $recordName => $labelExpression) {
-            $query = $logAggregator->queryConversionsByDimension(
-                ['label' => $labelExpression],
-                $where = false,
-                [$this->getLabelKeySelect($labelExpression)]
-            );
+            $query = $logAggregator->queryConversionsByDimension(['label' => $labelExpression]);
 
             while ($row = $query->fetch()) {
                 $idGoal = (int) $row['idgoal'];
-                // a location with conversions but no visits keeps its own label
-                $label = $this->visitLabelsByKey[$recordName][$row['label_key']] ?? $row['label'];
-                $records[$recordName]->sumRowWithLabel($label, [
+                $records[$recordName]->sumRowWithLabel($row['label'], [
                     Metrics::INDEX_GOALS => [
                         $idGoal => Metrics::makeGoalColumnsRow($idGoal, $row),
                     ],
