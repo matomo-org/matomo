@@ -4,6 +4,14 @@ This is the Developer Changelog for Matomo platform developers. All changes in o
 
 The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)** lets you see more details about any Matomo release, such as the list of new guides and FAQs, security fixes, and links to all closed issues.
 
+## Matomo 6.2.0
+
+### HTTP Tracking API
+* New tracker request parameter `hb`: the JavaScript tracker sends `hb=1` with the `ping=1` request of its heartbeat timer (`enableHeartBeatTimer()`), and other tracking clients can send `ping=1&hb=1` with the pageview's `pv_id` to get the same behaviour. Only `hb=1` on a `ping=1` request has an effect.
+* A page time measured by a heartbeat is no longer raised by a later pageview in the same visit, only by requests with the same `pv_id`.
+* Once a page view had a heartbeat, the JavaScript tracker sends another `ping=1&hb=1` for it each time the page is hidden or closed (at most once per heartbeat delay) and before the next page view. `disableHeartBeatTimer()` sends one last such ping for the current page view and stops them.
+* The `log_page_view_time` log table has a new `has_heartbeat` column.
+
 ## Matomo 6.1.0
 
 ### Breaking Changes

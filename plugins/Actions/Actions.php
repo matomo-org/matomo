@@ -12,6 +12,7 @@ namespace Piwik\Plugins\Actions;
 use Piwik\Columns\Dimension;
 use Piwik\Site;
 use Piwik\Plugin\ViewDataTable;
+use Piwik\Plugins\Actions\Tracker\PageViewTimeWriter;
 use Piwik\Tracker\Action;
 
 /**
@@ -37,7 +38,13 @@ class Actions extends \Piwik\Plugin
             'Metrics.getDefaultMetricSemanticTypes' => 'addMetricSemanticTypes',
             'Metrics.getDefaultMetricDocumentationTranslations' => 'addMetricDocumentationTranslations',
             'Actions.addActionTypes' => 'addActionTypes',
+            'Tracker.setTrackerCacheGeneral' => 'setTrackerCacheGeneral',
         );
+    }
+
+    public function setTrackerCacheGeneral(array &$cacheContent): void
+    {
+        $cacheContent[PageViewTimeWriter::CACHE_KEY_HAS_HEARTBEAT_COLUMN] = PageViewTimeWriter::hasHeartbeatColumn();
     }
 
     public function addMetricSemanticTypes(array &$types): void
