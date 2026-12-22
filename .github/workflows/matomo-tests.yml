@@ -515,6 +515,14 @@ jobs:
           # Persisted so github-action-tests' own `git lfs pull --exclude=` stays scoped too
           git config lfs.fetchinclude "tests/UI/expected-screenshots/*"
           git lfs pull --include "tests/UI/expected-screenshots/*" --exclude=
+      # Fallback for the OneClick* fixtures when builds.matomo.org fails
+      - name: Restore the Matomo release zips
+        id: release-zips
+        uses: actions/cache/restore@v6
+        with:
+          path: matomo/tmp/release-zips
+          key: matomo-release-zips-${{ matrix.part }}
+          restore-keys: matomo-release-zips-${{ matrix.part }}-
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -531,6 +539,18 @@ jobs:
           artifacts-pass: ${{ secrets.ARTIFACTS_PASS }}
           upload-artifacts: true
           testomatio: ${{ secrets.TESTOMATIO_INTEGRATION }}
+      - name: Hash the Matomo release zips
+        id: release-zips-hash
+        if: github.event_name == 'push' || github.event_name == 'schedule'
+        run: echo "hash=${{ hashFiles('matomo/tmp/release-zips/*.zip') }}" >> "$GITHUB_OUTPUT"
+      - name: Save the Matomo release zips
+        if: >-
+          steps.release-zips-hash.outputs.hash != ''
+          && !endsWith(steps.release-zips.outputs.cache-matched-key, steps.release-zips-hash.outputs.hash)
+        uses: actions/cache/save@v6
+        with:
+          path: matomo/tmp/release-zips
+          key: matomo-release-zips-${{ matrix.part }}-${{ steps.release-zips-hash.outputs.hash }}
   ci-required:
     name: All required tests passed
     if: ${{ always() }}

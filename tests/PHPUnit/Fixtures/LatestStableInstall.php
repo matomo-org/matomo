@@ -78,10 +78,18 @@ class LatestStableInstall extends Fixture
         $installSubdirectory = $this->getInstallSubdirectoryPath();
         Filesystem::mkdir($installSubdirectory);
 
-        // builds.matomo.org sometimes resets the connection or sends a truncated archive
+        // CI keeps this directory in the Actions cache, see UI-core in matomo-tests.yml
+        $cachedArchive = PIWIK_INCLUDE_PATH . '/tmp/release-zips/' . basename($url);
+
+        // builds.matomo.org sometimes resets the connection or sends an unusable archive.
+        // After 3 failed downloads, use the copy of the last good one.
         for ($attempt = 1;; $attempt++) {
             try {
-                Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
+                if ($attempt <= 3) {
+                    Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
+                } else {
+                    copy($cachedArchive, $archiveFile);
+                }
 
                 $archive = Unzip::factory('PclZip', $archiveFile);
                 $archiveFiles = $archive->extract($installSubdirectory);
@@ -90,12 +98,14 @@ class LatestStableInstall extends Fixture
                     0 == $archiveFiles
                     || 0 == count($archiveFiles)
                 ) {
-                    throw new \Exception("Failed to extract matomo build ZIP archive.");
+                    throw new \Exception('Failed to extract matomo build ZIP archive (' . filesize($archiveFile) . ' bytes).');
                 }
 
                 break;
             } catch (\Exception $e) {
-                if ($attempt >= 3) {
+                echo "Attempt $attempt to install $url failed: " . $e->getMessage() . "\n";
+
+                if ($attempt > 3 || ($attempt === 3 && !file_exists($cachedArchive))) {
                     throw $e;
                 }
 
@@ -103,6 +113,9 @@ class LatestStableInstall extends Fixture
                 sleep(5);
             }
         }
+
+        Filesystem::mkdir(dirname($cachedArchive));
+        copy($archiveFile, $cachedArchive);
 
         shell_exec('mv "' . $installSubdirectory . '"/matomo/* "' . $installSubdirectory . '"');
     }
