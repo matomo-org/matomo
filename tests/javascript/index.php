@@ -4778,7 +4778,7 @@ if ($mysql) {
     });
 
     test("trackingHeartBeat closes a page view it already pinged for when the next page view is tracked", function () {
-        expect(28); // 25 below + 3 from the focus and blur events triggered on the window
+        expect(30); // 27 below + 3 from the focus and blur events triggered on the window
 
         var tokenBase = getHeartbeatToken();
 
@@ -4800,11 +4800,17 @@ if ($mysql) {
         unloadTracker.setSiteId(1);
         unloadTracker.enableHeartBeatTimer(5);
 
-        // the heartbeat timer is turned off after a heartbeat, the page view still gets its closing heartbeat
+        // the heartbeat timer is turned off after a heartbeat: one closing heartbeat is sent, then no more pings
         var disableTracker = Piwik.getTracker();
         disableTracker.setTrackerUrl("matomo.php");
         disableTracker.setSiteId(1);
         disableTracker.enableHeartBeatTimer(5);
+
+        // consent is withdrawn after a heartbeat, so no closing heartbeat is sent or queued
+        var consentTracker = Piwik.getTracker();
+        consentTracker.setTrackerUrl("matomo.php");
+        consentTracker.setSiteId(1);
+        consentTracker.enableHeartBeatTimer(5);
 
         stop();
         Q.delay(1).then(function () {
@@ -4816,6 +4822,8 @@ if ($mysql) {
             unloadTracker.trackPageView('unloadFirst');
             disableTracker.setCustomData('token', 'd' + tokenBase);
             disableTracker.trackPageView('disableFirst');
+            consentTracker.setCustomData('token', 'k' + tokenBase);
+            consentTracker.trackPageView('consentFirst');
             triggerEvent(window, 'focus');
 
             return Q.delay(5500);
@@ -4835,12 +4843,13 @@ if ($mysql) {
             manualTracker.setCustomData('token', 'o' + tokenBase);
             manualTracker.disableHeartBeatTimer();
 
-            // the page is hidden after the timer was turned off: the unload below closes this page view too.
-            // turning the timer on and off again must not add a second ping per hide
+            // turning the timer off closes the page view once, also when it is turned on and off again.
+            // the page is hidden after that: the unload below sends nothing for this page view
+            disableTracker.setCustomData('token', 'e' + tokenBase);
             disableTracker.disableHeartBeatTimer();
             disableTracker.enableHeartBeatTimer(5);
             disableTracker.disableHeartBeatTimer();
-            disableTracker.setCustomData('token', 'e' + tokenBase);
+            disableTracker.setCustomData('token', 'h' + tokenBase);
 
             // the visitor is only just back, so without the earlier heartbeat no ping would be sent on unload
             unloadTracker.setCustomData('token', 'v' + tokenBase);
@@ -4856,14 +4865,13 @@ if ($mysql) {
             tracker.disableHeartBeatTimer();
             unloadTracker.setCustomData('token', 'w' + tokenBase); // its pings after this are not checked
 
-            // hidden again: the page view still had a heartbeat, so it is closed again
-            disableTracker.setCustomData('token', 'h' + tokenBase);
+            // hidden again: the timer is still off, so nothing is sent for the disableTracker
             unloadTracker.hook.test._beforeUnloadHandler();
             unloadTracker.unsetPageIsUnloading();
 
             return Q.delay(5500);
         }).then(function () {
-            // the visitor came back and kept reading: the next page view closes it again
+            // the visitor came back and kept reading: the next page view sends no closing heartbeat either
             disableTracker.setCustomData('token', 'f' + tokenBase);
             disableTracker.trackPageView('disableSecond');
             disableTracker.setCustomData('token', 'g' + tokenBase);
@@ -4872,8 +4880,15 @@ if ($mysql) {
 
             // the new page view never had a heartbeat, so hiding it sends nothing
             disableTracker.setCustomData('token', 'i' + tokenBase);
+            // consent is withdrawn before the page is hidden and the next page view is tracked. this comes last
+            // and ends with setConsentGiven(), as the other trackers on this page read the same cookie
+            consentTracker.setCustomData('token', 'l' + tokenBase);
+            consentTracker.forgetConsentGiven();
             unloadTracker.hook.test._beforeUnloadHandler();
             unloadTracker.unsetPageIsUnloading();
+            consentTracker.trackPageView('consentSecond');
+            consentTracker.setConsentGiven(); // sends what was queued without consent
+            consentTracker.disableHeartBeatTimer();
 
             return Q.delay(1500);
         }).then(function () {
@@ -4920,17 +4935,24 @@ if ($mysql) {
             equal(requests.length, 2, "[disable] page view and its heartbeat on blur");
             var disablePvId = getPvId(requests[0]);
             requests = fetchTrackedRequests('e' + tokenBase, true);
-            equal(requests.length, 1, "[disable] closing heartbeat when the page is hidden after disableHeartBeatTimer()");
-            ok(/ping=1/.test(requests[0]) && /hb=1/.test(requests[0]) && getPvId(requests[0]) === disablePvId, "[disable] closing heartbeat on hide carries the pv_id of the page view");
-            requests = fetchTrackedRequests('h' + tokenBase, true);
-            ok(requests.length === 1 && /hb=1/.test(requests[0]) && getPvId(requests[0]) === disablePvId, "[disable] a later hide closes the page view again");
+            equal(requests.length, 1, "[disable] one closing heartbeat when disableHeartBeatTimer() is called, also when called twice");
+            ok(/ping=1/.test(requests[0]) && /hb=1/.test(requests[0]) && getPvId(requests[0]) === disablePvId, "[disable] closing heartbeat carries the pv_id of the page view");
+            equal(fetchTrackedRequests('h' + tokenBase, true).length, 0, "[disable] no ping when the page is hidden after disableHeartBeatTimer()");
             requests = fetchTrackedRequests('f' + tokenBase, true);
-            equal(requests.length, 2, "[disable] closing heartbeat and the next page view after the visitor came back");
-            pingIndex = /ping=1/.test(requests[0]) ? 0 : 1;
-            ok(/hb=1/.test(requests[pingIndex]) && getPvId(requests[pingIndex]) === disablePvId, "[disable] closing heartbeat carries the pv_id of the page view that ends");
+            ok(requests.length === 1 && /action_name=disableSecond/.test(requests[0]), "[disable] no closing heartbeat before the next page view after disableHeartBeatTimer()");
             requests = fetchTrackedRequests('g' + tokenBase, true);
             equal(requests.length, 1, "[disable] nothing extra for a page view without a heartbeat");
             equal(fetchTrackedRequests('i' + tokenBase, true).length, 0, "[disable] no ping on hide after the next page view");
+
+            function isHeartBeat(request) {
+                return /ping=1/.test(request) && /hb=1/.test(request);
+            }
+
+            requests = fetchTrackedRequests('k' + tokenBase, true);
+            ok(requests.filter(isHeartBeat).length >= 1, "[consent] the page view had a heartbeat while consent was given");
+            requests = fetchTrackedRequests('l' + tokenBase, true);
+            ok(requests.filter(function (request) { return /action_name=consentSecond/.test(request); }).length === 1, "[consent] the queued page view is sent once consent is given again");
+            equal(requests.filter(isHeartBeat).length, 0, "[consent] no closing heartbeat is sent or queued without consent");
 
             start();
         }).fail(function (error) {
