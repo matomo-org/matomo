@@ -11,6 +11,7 @@ namespace Piwik\DataAccess;
 
 use Exception;
 use Piwik\Archive\ArchiveInvalidator;
+use Piwik\ArchiveProcessor\LoaderLock;
 use Piwik\ArchiveProcessor\Parameters;
 use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
@@ -591,6 +592,13 @@ class Model
         $tableNamePrefix = Common::prefixTable($tableNamePrefix);
         $sql = str_replace($tableNamePrefix, $tableName, $sql);
 
+        // MySQL fails a CREATE TABLE with a deadlock instead of waiting for a concurrent one while the session holds a
+        // GET_LOCK, as browser archiving does, so concurrent creations of the same table are serialized
+        $lock = new LoaderLock('createArchiveTable.' . $tableName);
+        if (!$lock->setLock()) {
+            throw new \RuntimeException('Could not acquire lock to create archive table ' . $tableName);
+        }
+
         try {
             $db->query($sql);
         } catch (Exception $e) {
@@ -598,6 +606,8 @@ class Model
             if (!$db->isErrNo($e, '1050')) {
                 throw $e;
             }
+        } finally {
+            $lock->unLock();
         }
 
         try {

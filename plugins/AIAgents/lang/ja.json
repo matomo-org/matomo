@@ -33,6 +33,10 @@
         "SparklineHumanBounceRate": "人間の訪問者でバウンス（1ページ閲覧後にサイトを離れた）",
         "SparklineHumanVisits": "人間の訪問数",
         "WidgetGraphAIAgents": "AIエージェントの変遷",
-        "WidgetOverviewAIAgents": "AIエージェントの概要"
+        "WidgetOverviewAIAgents": "AIエージェントの概要",
+        "ColumnAIAgentUniqueVisitorsEstimated": "AI エージェントのユニークビジター数（推定）",
+        "ColumnAIAgentUsersEstimated": "AI エージェントのユーザー（推定）",
+        "ColumnHumanUniqueVisitorsEstimated": "人間のユニークビジター数（推定）",
+        "ColumnHumanUsersEstimated": "人間のユーザー（推定）"
     }
 }

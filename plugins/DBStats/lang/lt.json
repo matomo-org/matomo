@@ -1,12 +1,21 @@
 {
     "DBStats": {
+        "DBSize": "Duomenų bazės dydis",
         "DataSize": "Informacijos kiekis",
         "DatabaseUsage": "Duombazės naudojimas",
+        "EstimatedSize": "Apytikslis dydis",
         "IndexSize": "Indekso dydis",
         "LearnMore": "Norint geriau susipažinti su Matomo duomenų apdorojimu bei kaip priversti Matomo veikti geriau vidutinės ir didelės apkrovos svetainėse, siūlome pastudijuoti dokumentaciją %s.",
         "MainDescription": "Matomo saugo visus Jūsų duomenis MySQL duombazėje. Šiuo metu Matomo lentelės naudoja %s.",
+        "MetricDataByYear": "Rodiklių lentelės pagal metus",
+        "MetricTables": "Rodiklių lentelės",
+        "OtherTables": "Kitos lentelės",
+        "PluginDescription": "Pateikia išsamias MySQL duomenų bazės naudojimo ataskaitas. Pasiekiama supernaudotojams diagnostikos skiltyje.",
+        "ReportDataByYear": "Ataskaitų lentelės pagal metus",
+        "ReportTables": "Ataskaitų lentelės",
         "RowCount": "Eilučių kiekis",
         "Table": "Lentelė",
-        "TotalSize": "Bendras dydis"
+        "TotalSize": "Bendras dydis",
+        "TrackerTables": "Sekimo lentelės"
     }
 }

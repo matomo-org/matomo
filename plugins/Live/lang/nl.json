@@ -10,6 +10,10 @@
         "DisableVisitorProfile": "Schakel bezoekersprofielen uit",
         "DisableVisitorProfileDescription": "Alle bezoekerslog gerelateerde functionaliteiten werken altijd.",
         "DisableVisitsLogAndProfile": "Schakel bezoekenlog en bezoekersprofielen uit",
+        "DisableVisitsLogAndProfileDescription2": "Verwijdert ook functies die hiervan afhankelijk zijn, zoals de e-commerce-log, het gesegmenteerde bezoekerslog of de realtime kaart. De realtime widget toont alleen het geaggregeerde aantal bezoeken. Kan vereist zijn om te voldoen aan lokale privacywetten/-richtlijnen.",
+        "DisableVisitsLogAndProfileImpact": "<strong>Bezoekers &gt; Bezoekerslogboek</strong> en de weergaven van bezoekersprofielen zijn niet beschikbaar.",
+        "DisableVisitsLogAndProfileWhatItDoes": "Het bezoekerslog en de bezoekersprofielen zijn uitgeschakeld.<br><br>Zo kunnen het surfpad en het gedetailleerde gedrag per bezoek van een individuele bezoeker niet worden gereconstrueerd.",
+        "ExportThisDatasetToXml": "Deze dataset exporteren naar XML",
         "FirstVisit": "Eerste bezoek",
         "GoalType": "Type",
         "HideMap": "Verberg kaart",
@@ -28,6 +32,7 @@
         "NoMoreVisits": "Dit zijn alle bezoeken voor deze bezoeker.",
         "OnClickPause": "%s is bezig... Klik om te pauzeren.",
         "OnClickStart": "%s is gestopt. Klik om te starten.",
+        "OnlyConsentedVisitsShown": "Alleen de bezoeken van bezoekers die toestemming hebben gegeven, worden getoond, omdat het nalevingsbeleid van deze website het bezoekerslog uitschakelt.",
         "PageRefreshed": "Aantal keren dat deze pagina werd bekeken / ververst in een rij.",
         "PluginDescription": "Biedt de live bezoekerslog en toont je bezoekers in real-time op het dashboard widget. Voor elke bezoeker kan u het bezoekersprofiel bekijken.",
         "PreviousVisitor": "Vorige bezoeker",
@@ -56,13 +61,16 @@
         "VisitorLog": "Bezoekerslogboek",
         "VisitorLogDocumentation": "Deze tabel toont de laatste bezoeken binnen het geselecteerde datumbereik. Beweeg de muis over de datum van een bezoek om de recentste te zien. %1$s Indien het datumbereik ook vandaag bevat, kunt u uw bezoekers zien in real-time. %2$s De data die hier wordt getoond is steeds live, ongeacht of en wanneer u de archivering cron job gebruikt.",
         "VisitorLogNoDataMessagePurged": "De gegevens zijn waarschijnlijk gewist omdat de regelmatige verwijdering van oude ruwe gegevens is ingeschakeld, en de datum voor dit rapport meer dan %s dagen oud is. Een Superuser kan deze instelling wijzigen door naar Administratie → Privacy te gaan.",
+        "VisitorLogPolicySettingRequirementNote": "Het bezoekerslog moet zijn uitgeschakeld.",
         "VisitorLogSubcategoryHelp1": "Het bezoeklog toont u elk bezoek aan uw website in detail. Ontdek welke acties elke bezoeker heeft uitgevoerd, hoe ze op uw site zijn gekomen, iets over wie ze zijn, en meer (terwijl u toch uw lokale privacyregels naleeft).",
         "VisitorLogSubcategoryHelp2": "Terwijl andere rapporten in Matomo laten zien hoe je bezoekers zich gedragen op een geaggregeerd niveau, geeft het bezoekenlog gedetailleerde informatie. U kunt ook segmenten gebruiken om te verfijnen naar specifieke bezoektypes of om je bezoekers beter te begrijpen.",
         "VisitorLogSubcategoryHelp3": "Lees meer in de bezoekenlog handleiding.",
         "VisitorProfile": "Profiel bezoeker",
+        "VisitorProfileNotFound": "Deze bezoeker kon niet worden gevonden. De bezoekgegevens zijn mogelijk verwijderd.",
         "VisitorsInRealTime": "Bezoeken in real-time",
         "VisitorsLastVisit": "Ook bezocht %s dagen geleden.",
         "VisitsFrom": "%1$s%2$s bezoeken%3$s van",
-        "VisitsLog": "Logboek bezoeken"
+        "VisitsLog": "Logboek bezoeken",
+        "VisitsLogAndProfileDisabledPolicySettingTitle": "Bezoekerslog en bezoekersprofielen uitgeschakeld"
     }
 }

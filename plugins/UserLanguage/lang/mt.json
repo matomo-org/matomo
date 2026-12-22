@@ -1,1 +1,9 @@
-{}
+{
+    "UserLanguage": {
+        "BrowserLanguage": "Lingwa tal-brawżer tal-web",
+        "LanguageCode": "Kodiċi tal-lingwa",
+        "PluginDescription": "Jirrapporta l-lingwa primarja tal-brawżer tal-web użata mill-viżitaturi tiegħek.",
+        "getLanguageCodeDocumentation": "Juri għal liema kodiċi eżatt tal-lingwa huwa ssettjat il-brawżer tal-viżitatur. (eż. \"Ġermaniż — Awstrija (de-at)\")",
+        "getLanguageDocumentation": "Juri liema lingwa qed jużaw il-brawżers tal-viżitaturi. (eż. \"Franċiż\")"
+    }
+}

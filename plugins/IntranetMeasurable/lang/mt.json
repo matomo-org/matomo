@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Sit Web tal-Intranet",
+        "IntranetDescription": "Entità li titkejjel tal-intranet hija bħal sit web, iżda ospitata fuq netwerk intern.",
+        "IntranetLongDescription": "Ittraċċa siti interni li huma aċċessibbli biss fin-netwerk tal-organizzazzjoni tiegħek. Matomo juża cookies tal-ewwel parti biex jidentifika b'mod aktar preċiż il-viżitaturi uniċi f'ambjenti ta' intranet.",
+        "Intranets": "Siti Web tal-Intranet"
+    }
+}

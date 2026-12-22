@@ -1,5 +1,33 @@
 {
     "VisitTime": {
-        "LocalTime": "Posjete po lokalnom vremenu"
+        "ColumnLocalHour": "Lokalno vrijeme: sat (početak posjete)",
+        "ColumnLocalMinute": "Lokalno vrijeme: minuta (početak posjete)",
+        "ColumnLocalTime": "Lokalno vrijeme",
+        "ColumnServerHour": "Vrijeme poslužitelja: sat",
+        "ColumnSiteHour": "Vrijeme web-mjesta: sat",
+        "ColumnUTCMinute": "Vrijeme u UTC-u: minuta",
+        "ColumnVisitEndSiteHour": "Vrijeme web-mjesta: sat (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCDate": "Vrijeme u UTC-u: datum (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCDayOfMonth": "Vrijeme u UTC-u: dan u mjesecu (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCDayOfWeek": "Vrijeme u UTC-u: dan u tjednu (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCDayOfYear": "Vrijeme u UTC-u: dan u godini (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCMinute": "Vrijeme u UTC-u: minuta (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCMonth": "Vrijeme u UTC-u: mjesec (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCQuarter": "Vrijeme u UTC-u: tromjesečje (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCSecond": "Vrijeme u UTC-u: sekunda (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCWeekOfYear": "Vrijeme u UTC-u: tjedan u godini (vrijeme posljednje radnje)",
+        "ColumnVisitEndUTCYear": "Vrijeme u UTC-u: godina (vrijeme posljednje radnje)",
+        "ColumnVisitStartSiteHour": "Vrijeme web-mjesta: sat (početak posjete)",
+        "ColumnVisitStartUTCMinute": "Vrijeme u UTC-u: minuta (početak posjete)",
+        "DayOfWeek": "Dan u tjednu",
+        "LocalTime": "Posjete po lokalnom vremenu",
+        "PluginDescription": "Prikazuje lokalno vrijeme i vrijeme poslužitelja kada posjetitelji pregledavaju vaše web-mjesto ili aplikaciju.",
+        "SiteTime": "Posjete po satu u vremenskoj zoni web-mjesta",
+        "SubmenuTimes": "Vrijeme",
+        "TimesSubcategoryHelp": "Odjeljak \"Vrijeme\" prikazuje kada ljudi posjećuju vaše web-mjesto. Najposjećenija lokalna vremena pomažu vam prilagoditi web-mjesto njihovu ritmu života. Najposjećenija vremena prema satu poslužitelja otkrivaju tehničko opterećenje.",
+        "VisitsByDayOfWeek": "Posjete po danu u tjednu",
+        "WidgetByDayOfWeekDocumentation": "Ovaj grafikon prikazuje broj posjeta vašem web-mjestu za svaki dan u tjednu.",
+        "WidgetLocalTimeDocumentation": "Ovaj grafikon prikazuje koliko je bilo sati u %1$s vremenskim zonama posjetitelja %2$s tijekom njihovih posjeta.",
+        "WidgetSiteTimeDocumentation": "Ovaj grafikon prikazuje koliko je bilo sati u %1$s vremenskoj zoni web-mjesta %2$s tijekom posjeta."
     }
 }

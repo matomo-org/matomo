@@ -20,7 +20,7 @@ use Piwik\Updates;
  * in the visit no longer raises it. Only a column with a default is added, which MySQL 8.0.12+ and MariaDB do
  * without rebuilding the table, and Matomo 6.0 code can still write to it.
  */
-class Updates_6_1_0_b6 extends Updates
+class Updates_6_2_0_b1 extends Updates
 {
     private MigrationFactory $migration;
 

@@ -1,1 +1,21 @@
-{}
+{
+    "Resolution": {
+        "ColumnConfiguration": "Konfigurazzjoni",
+        "ColumnResolution": "Riżoluzzjoni",
+        "Configurations": "Konfigurazzjonijiet",
+        "PluginDescription": "Jirrapporta r-riżoluzzjonijiet tal-iskrin tal-viżitaturi tiegħek.",
+        "Resolutions": "Riżoluzzjonijiet",
+        "ScreenResolutionDetectionDisabled": "Detezzjoni tar-Riżoluzzjoni tal-Iskrin Diżattivata",
+        "ScreenResolutionDetectionDisabledImpact": "L-informazzjoni dwar ir-riżoluzzjoni tal-iskrin ma tinġabarx, u r-rapporti tar-riżoluzzjoni tal-iskrin taħt <strong>Viżitaturi &gt; Apparati</strong> mhumiex disponibbli.",
+        "ScreenResolutionDetectionDisabledImpactConsentAware": "Għall-viżitaturi li ma tawx il-kunsens tagħhom, l-informazzjoni dwar ir-riżoluzzjoni tal-iskrin ma tinġabarx u tintwera bħala mhux magħrufa fir-rapporti tar-riżoluzzjoni tal-iskrin taħt <strong>Viżitaturi &gt; Apparati</strong>.",
+        "ScreenResolutionDetectionDisabledRequirementNote": "Id-detezzjoni tar-riżoluzzjoni tal-iskrin u r-rapport tar-riżoluzzjoni tal-iskrin iridu jkunu diżattivati.",
+        "ScreenResolutionDetectionDisabledRequirementNoteConsentAware": "Id-detezzjoni tar-riżoluzzjoni tal-iskrin trid tkun diżattivata għall-viżitaturi li ma tawx il-kunsens tagħhom.",
+        "ScreenResolutionDetectionDisabledWhatItDoes": "Id-detezzjoni tar-riżoluzzjoni tal-iskrin hija diżattivata.<br><br>Dan inaqqas ir-riskju li l-viżitaturi jiġu identifikati abbażi tal-konfigurazzjoni tal-iskrin tagħhom.",
+        "ScreenResolutionDetectionDisabledWhatItDoesConsentAware": "Id-detezzjoni tar-riżoluzzjoni tal-iskrin hija diżattivata għall-viżitaturi li ma tawx il-kunsens tagħhom.<br><br>Dan inaqqas ir-riskju li l-viżitaturi jiġu identifikati abbażi tal-konfigurazzjoni tal-iskrin tagħhom. Meta viżitatur ikun ta l-kunsens tiegħu, ir-riżoluzzjoni tal-iskrin tiegħu tiġi skoperta u maħżuna.",
+        "ScreenResolutionReportDisabledByCompliancePolicy": "Ir-rapport tar-riżoluzzjoni tal-iskrin huwa diżattivat mill-politika ta' konformità.",
+        "WidgetGlobalVisitors": "Konfigurazzjoni tal-Viżitaturi",
+        "WidgetGlobalVisitorsDocumentation": "Dan ir-rapport juri l-aktar konfigurazzjonijiet ġenerali komuni li kellhom il-viżitaturi tiegħek. Konfigurazzjoni hija l-kombinazzjoni ta' sistema operattiva, tip ta' brawżer u riżoluzzjoni tal-iskrin.",
+        "WidgetResolutions": "Riżoluzzjoni tal-Iskrin",
+        "WidgetResolutionsDocumentation": "Dan ir-rapport juri r-riżoluzzjonijiet tal-iskrin li użaw il-viżitaturi tiegħek meta raw is-sit web tiegħek."
+    }
+}

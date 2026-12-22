@@ -10,6 +10,7 @@
 namespace Piwik\Plugins\TrackingSpamPrevention\tests\Integration\BlockedIpRanges;
 
 use Matomo\Network\IPUtils;
+use Piwik\Piwik;
 use Piwik\Plugins\TrackingSpamPrevention\BlockedIpRanges;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -20,6 +21,23 @@ use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
  */
 class ProvidersTest extends IntegrationTestCase
 {
+    /**
+     * @var int status of the last HTTP response, 0 when the request got none
+     */
+    private $lastHttpStatus = 0;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        Piwik::addAction('Http.sendHttpRequest', function () {
+            $this->lastHttpStatus = 0;
+        });
+        Piwik::addAction('Http.sendHttpRequest.end', function ($url, $params, &$response, &$status) {
+            $this->lastHttpStatus = (int) $status;
+        });
+    }
+
     /**
      * @dataProvider getIpRangeProviderDataProvider
      */
@@ -69,7 +87,8 @@ class ProvidersTest extends IntegrationTestCase
     }
 
     /**
-     * The providers' servers fail CI runner requests now and then, so a failed fetch is retried a few times.
+     * The providers' servers refuse CI runner requests now and then, for longer than a few retries. The test is
+     * skipped then. A provider that answers with a 200 the code can't read still fails.
      */
     private function withRetries(callable $fetch)
     {
@@ -78,11 +97,19 @@ class ProvidersTest extends IntegrationTestCase
                 return $fetch();
             } catch (\Exception $e) {
                 if ($attempt === 3) {
+                    if ($this->lastHttpStatus !== 200) {
+                        $this->markTestSkipped(sprintf(
+                            'The provider did not answer (HTTP status %d): %s',
+                            $this->lastHttpStatus,
+                            $e->getMessage()
+                        ));
+                    }
                     throw $e;
                 }
                 fwrite(STDERR, sprintf(
-                    "Provider fetch failed (attempt %d/3), retrying in 5s: %s\n",
+                    "Provider fetch failed (attempt %d/3, HTTP status %d), retrying in 5s: %s\n",
                     $attempt,
+                    $this->lastHttpStatus,
                     $e->getMessage()
                 ));
                 sleep(5);

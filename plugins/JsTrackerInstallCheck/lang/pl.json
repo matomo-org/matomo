@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Weryfikacja kodu śledzenia nie powiodła się. Sprawdź, czy kod został poprawnie zainstalowany. %1$sDowiedz się więcej%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Weryfikacja kodu śledzenia nie powiodła się. Sprawdź, czy wtyczka \"%1$s\" została zainstalowana i czy wykonano wszystkie kroki. %2$sDowiedz się więcej%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Kod śledzenia został pomyślnie zainstalowany! Ten ekran zniknie, gdy dla Twojego serwisu zostaną zarejestrowane pierwsze dane.",
+        "OptionalTestInstallationDescription": "Opcjonalnie: aby sprawdzić, czy kod śledzenia może wysyłać żądania do Twojej instancji Matomo, wprowadź dokładny śledzony adres URL i kliknij \"Przetestuj instalację\". Otworzy się nowa karta, która powinna zamknąć się w ciągu 10 sekund.",
+        "PluginDescription": "Sprawdź, czy kod śledzenia został zainstalowany w serwisie i czy może wysyłać żądania śledzenia do Twojej instancji Matomo",
+        "TestInstallationBtnText": "Przetestuj instalację"
+    }
+}

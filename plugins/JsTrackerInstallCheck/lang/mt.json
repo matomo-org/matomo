@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Il-verifika tal-kodiċi tat-traċċar falliet. Jekk jogħġbok ivverifika li installajt il-kodiċi b'mod korrett. %1$sItgħallem aktar%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Il-verifika tal-kodiċi tat-traċċar falliet. Jekk jogħġbok ivverifika li installajt il-plugin \"%1$s\" u segwejt il-passi kollha. %2$sItgħallem aktar%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Il-kodiċi tat-traċċar ġie installat b'suċċess! Dan l-iskrin se jisparixxi hekk kif tiġi traċċata xi data għas-sit web tiegħek.",
+        "OptionalTestInstallationDescription": "Fakultattiv: Biex tittestja li l-kodiċi tat-traċċar jista' jibgħat talbiet lill-istanza ta' Matomo tiegħek, daħħal l-URL eżatt li qed tittraċċa u kklikkja fuq \"Ittestja l-installazzjoni\". Se tinfetaħ tab ġdida, li għandha tagħlaq fi żmien 10 sekondi.",
+        "PluginDescription": "Ivverifika jekk il-kodiċi tat-traċċar ġiex installat fis-sit tiegħek u jekk jistax jibgħat talbiet ta' traċċar lura lill-istanza ta' Matomo tiegħek",
+        "TestInstallationBtnText": "Ittestja l-installazzjoni"
+    }
+}

@@ -13,14 +13,15 @@
         "None": "Brak",
         "PluginDescription": "Udostępnia widżety \"Mapa Odwiedzin\" i \"Mapa Czasu Rzeczywistego\". Wymaga wtyczki \"UserCountry\".",
         "RealTimeMap": "Mapa Czasu Rzeczywistego",
+        "RealTimeMapHelp": "Pokazuje lokalizację odwiedzających serwis w ciągu ostatnich 30 minut i sygnalizuje nowe wizyty miganiem. Niedawne wizyty są przedstawiane jako duże pomarańczowe kółka, a starsze jako mniejsze szare kółka. Mapa odświeża się co pięć sekund.",
         "Regions": "Regiony",
         "Searches": "%s wyszukań",
         "SecondsAgo": "%s sekund temu",
         "ShowingVisits": "Geolokalizowane wizyty z ostatnich",
-        "Unlocated": "<b>%1$s</b> %2$s wizyt z %3$s nie mogło zostać zlokalizowane.",
+        "Unlocated": "Wizyty bez ustalonej geolokalizacji: <b>%1$s</b> %2$s. Pochodzenie: %3$s.",
         "VisitorMap": "Mapa Odwiedzin",
-        "WithUnknownCity": "%s z nieznanego miasta",
-        "WithUnknownRegion": "%s z nieznanego regionu",
+        "WithUnknownCity": "%s z nieznanych miast",
+        "WithUnknownRegion": "%s z nieznanych regionów",
         "WorldWide": "Globalnie",
         "map": "mapa"
     }
