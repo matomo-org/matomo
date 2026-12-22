@@ -521,8 +521,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: matomo/tmp/release-zips
-          key: matomo-release-zips-${{ matrix.part }}
-          restore-keys: matomo-release-zips-${{ matrix.part }}-
+          key: matomo-release-zips
+          restore-keys: matomo-release-zips-
       - name: running tests
         uses: matomo-org/github-action-tests@main
         with:
@@ -550,7 +550,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: matomo/tmp/release-zips
-          key: matomo-release-zips-${{ matrix.part }}-${{ steps.release-zips-hash.outputs.hash }}
+          key: matomo-release-zips-${{ steps.release-zips-hash.outputs.hash }}
   ci-required:
     name: All required tests passed
     if: ${{ always() }}
