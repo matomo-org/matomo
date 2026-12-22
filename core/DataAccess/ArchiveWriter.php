@@ -32,6 +32,8 @@ class ArchiveWriter
     /** @internal */
     public const BROWSER_ARCHIVE_PURGE_PREFIX = 'BrowserArchivePurge_';
 
+    private const SUPERSEDED_ARCHIVE_GRACE_PERIOD = 3600;
+
     /**
      * Flag stored at the end of the archiving
      *
@@ -236,7 +238,9 @@ class ArchiveWriter
             if (SettingsServer::isArchivePhpTriggered() || !Rules::isBrowserTriggerEnabled()) {
                 $this->getModel()->deleteOlderArchives($this->parameters, $this->doneFlag, $this->earliestNow, $idArchive);
             } else {
-                // Other browser requests may still be reading the previous archive by ID.
+                // Other browser requests may still be reading a recently replaced archive by ID.
+                $supersededBefore = Date::factory(Date::getNowTimestamp() - self::SUPERSEDED_ARCHIVE_GRACE_PERIOD)->getDatetime();
+                $this->getModel()->deleteArchivesSupersededBefore($this->parameters, $this->doneFlag, $supersededBefore, $idArchive);
                 $this->scheduleArchivePurge();
             }
         }

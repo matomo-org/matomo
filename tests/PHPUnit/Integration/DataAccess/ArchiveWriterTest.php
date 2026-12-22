@@ -134,8 +134,35 @@ class ArchiveWriterTest extends IntegrationTestCase
         ];
     }
 
-    public function testScheduledArchivingRemovesOldArchivesIfNotPartial()
+    public function testBrowserArchivingRemovesArchivesReplacedMoreThanAnHourAgo(): void
     {
+        Rules::setBrowserTriggerArchiving(true);
+        Date::$now = strtotime('2020-04-05 03:00:00');
+        $date = '2019-08-29';
+
+        $row = ['idsite' => $this->idSite, 'date1' => $date, 'date2' => $date, 'period' => 1, 'name' => 'done'];
+        $this->insertArchiveData([
+            ['idarchive' => 1, 'value' => ArchiveWriter::DONE_INVALIDATED, 'ts_archived' => '2020-04-05 01:30:00'] + $row,
+            ['idarchive' => 2, 'value' => ArchiveWriter::DONE_INVALIDATED, 'ts_archived' => '2020-04-05 01:45:00'] + $row,
+            // Does not replace archive 2, which may be read together with it.
+            ['idarchive' => 3, 'value' => ArchiveWriter::DONE_PARTIAL, 'ts_archived' => '2020-04-05 01:50:00'] + $row,
+            // Replaced archive 2 only 30 minutes ago.
+            ['idarchive' => 4, 'value' => ArchiveWriter::DONE_INVALIDATED, 'ts_archived' => '2020-04-05 02:30:00'] + $row,
+        ]);
+
+        $writer = $this->buildWriter('day', $date);
+        $writer->initNewArchive();
+        $writer->finalizeArchive();
+
+        $this->assertEquals([2, 3, 4, 5], array_column($this->getAllColsOfAllNumericRows($date), 'idarchive'));
+    }
+
+    /**
+     * @dataProvider getImmediateCleanupCases
+     */
+    public function testFinalizeArchiveRemovesOldArchivesImmediatelyIfNotPartial(bool $isBrowserArchivingEnabled, ?string $trigger): void
+    {
+        Rules::setBrowserTriggerArchiving($isBrowserArchivingEnabled);
         Date::$now = strtotime('2020-04-05 03:00:00');
 
         $period = 'day';
@@ -154,7 +181,7 @@ class ArchiveWriterTest extends IntegrationTestCase
 
         $this->assertEquals($initialArchiveData, $this->getAllColsOfAllNumericRows($date));
 
-        $_GET['trigger'] = 'archivephp';
+        $_GET['trigger'] = $trigger;
         try {
             $writer->finalizeArchive();
         } finally {
@@ -166,6 +193,14 @@ class ArchiveWriterTest extends IntegrationTestCase
             ['idarchive' => 3, 'idsite' => 1, 'date1' => '2019-08-29', 'date2' => '2019-08-29', 'period' => 1, 'name' => 'nb_visits', 'value' => 5, 'ts_archived' => '2020-04-05 03:00:00'],
         ];
         $this->assertEquals($expected, $this->getAllColsOfAllNumericRows($date));
+    }
+
+    public static function getImmediateCleanupCases(): array
+    {
+        return [
+            'archive.php' => [true, 'archivephp'],
+            'browser archiving disabled' => [false, null],
+        ];
     }
 
     public function testFinalizeArchiveDoesNotRemoveOldArchivesIfPartial()
