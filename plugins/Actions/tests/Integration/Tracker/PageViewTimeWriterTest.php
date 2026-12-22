@@ -837,6 +837,32 @@ class PageViewTimeWriterTest extends IntegrationTestCase
         $this->assertSame(30, (int) $rows['bbbbbb']['time_spent'], 'The ping grows the new pageview');
     }
 
+    public function testHeartbeatCommittedAfterTheTransactionsSnapshotStillKeepsItsRowFromBeingRaised()
+    {
+        // In a bulk request, the lookup reads the snapshot the transaction took with an earlier
+        // request, so it does not see a heartbeat another worker committed since. The UPDATE does.
+        $this->trackPageA();
+        $table = Common::prefixTable('log_page_view_time');
+        $idVisit = (int) Db::fetchOne('SELECT idvisit FROM ' . Common::prefixTable('log_visit'));
+
+        $db = Tracker::getDatabase();
+        $transactionId = $db->beginTransaction();
+        try {
+            $db->fetchAll("SELECT idpageviewtime FROM `$table`");
+            Db::query("UPDATE `$table` SET time_spent = 14, has_heartbeat = 1 WHERE idpageview = 'aaaaaa'");
+
+            $writer = new PageViewTimeWriter();
+            $visit = new VisitProperties(['idvisit' => $idVisit]);
+            $writer->write($this->makeAction(Action::TYPE_PAGE_URL, 999), $visit, $this->makeRequest('bbbbbb', 300));
+            $db->commit($transactionId);
+        } finally {
+            Tracker::disconnectCachedDbConnection();
+        }
+
+        $rows = $this->fetchRowsByPvId();
+        $this->assertSame(14, (int) $rows['aaaaaa']['time_spent']);
+    }
+
     public function testTheFirstHitOfANewVisitDoesNotLookForARowToUpdate()
     {
         // Only a visit's first hit is flagged as new, and that visit has no earlier row, so it
@@ -1127,6 +1153,26 @@ class PageViewTimeWriterTest extends IntegrationTestCase
             }
             Tracker::disconnectCachedDbConnection();
             Cache::deleteTrackerCache();
+        }
+    }
+
+    public function testADatabaseErrorIsNotReadAsAMissingHeartbeatColumn()
+    {
+        // Only a missing table means no column. Anything else, e.g. a lost connection, has to fail
+        // the cache rebuild, or heartbeats would be written as plain pings until the cache expires.
+        $realDb = Db::get();
+        $db = $this->createMock(get_class($realDb));
+        $db->method('fetchAll')->willThrowException(new \Exception('SQLSTATE[HY000]: General error: 2006 MySQL server has gone away', 2006));
+        $db->method('isErrNo')->willReturnCallback(function ($e, $errno) use ($realDb) {
+            return $realDb->isErrNo($e, $errno);
+        });
+
+        Db::setDatabaseObject($db);
+        try {
+            $this->expectExceptionMessage('MySQL server has gone away');
+            PageViewTimeWriter::hasHeartbeatColumn();
+        } finally {
+            Db::setDatabaseObject($realDb);
         }
     }
 

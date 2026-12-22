@@ -892,7 +892,9 @@ class ActionReports extends ArchiveProcessor\RecordBuilder
         // writer never captured, whose time would then be counted by neither path. A row the
         // cap cut short spans less than the view lasted, so a closed row also covers the hit
         // that follows it with no other row between, as that hit is the one the writer closed
-        // it with. A row that was never closed spans nothing.
+        // it with. For a row a heartbeat measured, that hit did not close it, and covering it is
+        // what keeps the gap up to that hit out of the page's time. A row that was never closed
+        // spans nothing.
         //
         // Such a row can only sit at the visit's latest second before the hit, so comparing two
         // maximums finds it without a nested NOT EXISTS, which is cubic in the visit's length.

@@ -63,8 +63,9 @@ use Piwik\Updater\Migration\Db as MigrationDb;
  *    heartbeat therefore keeps the last value reported, which is shorter than the time the
  *    tab was open. This includes time spent in an embedded iframe, as focusing one blurs the
  *    page. The JavaScript tracker limits this by sending one more heartbeat for such a page
- *    when it unloads or when the next page view is tracked; an older cached tracker or another
- *    client that does not do so still leaves the last value.
+ *    when it is hidden or unloads, when the next page view is tracked and when its heartbeat
+ *    timer is turned off; an older cached tracker or another client that does not do so still
+ *    leaves the last value.
  */
 class PageViewTimeWriter
 {
@@ -118,7 +119,8 @@ class PageViewTimeWriter
 
     /**
      * New code can run before core:update has added the column, e.g. right after a deploy. Until
-     * then heartbeats are written like any other ping. core:update clears the tracker cache.
+     * then heartbeats are written like any other ping. core:update clears the tracker cache; where it
+     * does not (--skip-cache-clear, other servers), the flag is read again after tracker_cache_file_ttl.
      */
     private function isHeartbeatColumnInstalled(): bool
     {
