@@ -65,7 +65,7 @@ class DefaultProvider extends LocationProvider
             !Manager::getInstance()->isPluginInstalled('Provider')
             || !class_exists('Piwik\Plugins\Provider\Provider')
             || Common::getRequestVar('dp', 0, 'int') === 1
-            || (new ProviderConfiguration())->shouldSkipReverseDnsLookup()
+            || (class_exists(ProviderConfiguration::class) && (new ProviderConfiguration())->shouldSkipReverseDnsLookup())
         ) {
             return false;
         }
