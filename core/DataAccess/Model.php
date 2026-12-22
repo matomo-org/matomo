@@ -1335,7 +1335,7 @@ class Model
     }
 
     /**
-     * @param int[] $archiveIds
+     * @param array<int|string> $archiveIds
      * @param string[] $recordNames
      * @return list<array{idarchive: int|string, name: string}>
      */

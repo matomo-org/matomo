@@ -58,8 +58,9 @@ class ArchiveSelector
      *               - the latest visits converted value for the latest archive, regardless of whether the archive is invalidated or not
      *               - whether there is an archive that exists or not. if this is true and the latest archive is false, it means
      *                 the archive found was not usable (for example, it was invalidated and we are not looking for invalidated archives)
-     *               - the ts_archived for the latest usable archive. For a range backed only by partial archives,
-     *                 the oldest of the latest copies of the requested records that are still fresh enough
+     *               - the ts_archived of the latest archive found, or false if none. For a range backed only by partial
+     *                 archives with requested records, the oldest latest copy among the requested records found that are
+     *                 fresh enough, or among all of them when none is (any copy counts when there is no minimum)
      *               - the doneFlag value for the latest archive
      *               - existing records contained in partial archives, if applicable
      */
@@ -138,7 +139,7 @@ class ArchiveSelector
             } else {
                 $records = self::getModel()->getArchiveRecords($dateStart, $result['partial'], $params->getArchiveOnlyReportAsArray());
                 if ($params->getPeriod()->getLabel() === 'range') {
-                    $archiveTimestamps = array_column(array_reverse($results), 'ts_archived', 'idarchive');
+                    $archiveTimestamps = array_column($results, 'ts_archived', 'idarchive');
                     $latestTimestamps = [];
                     foreach ($records as $record) {
                         $name = $record['name'];
@@ -148,7 +149,9 @@ class ArchiveSelector
 
                     $freshTimestamps = $latestTimestamps;
                     if (!empty($minDatetimeArchiveProcessedUTC)) {
-                        // A record whose latest copy is too old is left out, so only it is archived again.
+                        // A record whose latest copy is too old is left out, so only it is archived again. A record
+                        // that its builder no longer writes stays left out, so it is archived on each request until
+                        // the range archive is purged.
                         $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
                         $freshTimestamps = array_filter(
                             $latestTimestamps,
@@ -157,8 +160,7 @@ class ArchiveSelector
                     }
 
                     $existingRecords = array_keys($freshTimestamps);
-                    if ($freshTimestamps || $latestTimestamps) {
-                        // The oldest of the latest copies determines whether the requested reports are fresh.
+                    if ($latestTimestamps) {
                         $tsArchived = min($freshTimestamps ?: $latestTimestamps);
                     }
                 } else {
