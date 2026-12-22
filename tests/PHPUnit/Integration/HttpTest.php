@@ -334,7 +334,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
      */
     public function testHttpsWorksWithValidCertificate($method)
     {
-        $result = Http::sendHttpRequestBy($method, 'https://builds.matomo.org/LATEST', 10);
+        $result = $this->requestOutsideHost($method, 'https://builds.matomo.org/LATEST');
 
         $this->assertStringMatchesFormat('%d.%d.%d', $result);
     }
@@ -376,8 +376,30 @@ class HttpTest extends \PHPUnit\Framework\TestCase
 
     public function testSocketHttpsWorksWithValidCertificate()
     {
-        $result = Http::sendHttpRequestBy('socket', 'https://piwik.org/', 10);
+        $result = $this->requestOutsideHost('socket', 'https://piwik.org/');
         $this->assertNotEmpty($result);
+    }
+
+    /**
+     * Skips the test if the host can't be reached or blocks the request. Certificate errors still fail.
+     */
+    private function requestOutsideHost(string $method, string $url): string
+    {
+        try {
+            $response = Http::sendHttpRequestBy($method, $url, 10, null, null, null, 0, false, false, false, true);
+        } catch (\Exception $e) {
+            if (!preg_match('/timed out|Connection refused|Connection reset|Failed to connect|Could not resolve|getaddrinfo|Network is unreachable|SSL_ERROR_SYSCALL/i', $e->getMessage())) {
+                throw $e;
+            }
+            $this->markTestSkipped("$url unreachable: " . $e->getMessage());
+        }
+
+        if ($response['status'] === 403 || $response['status'] >= 500) {
+            $this->markTestSkipped("$url answered with status " . $response['status']);
+        }
+        $this->assertLessThan(400, $response['status']);
+
+        return $response['data'];
     }
 
     /**
