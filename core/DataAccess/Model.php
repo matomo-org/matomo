@@ -541,6 +541,34 @@ class Model
         $this->deleteArchiveIds($numericTable, $blobTable, $idArchives);
     }
 
+    /**
+     * Deletes archives that a complete archive had already replaced at the given time.
+     *
+     * @internal
+     */
+    public function deleteArchivesSupersededBefore(Parameters $params, string $name, string $datetime, int $idArchive): void
+    {
+        $dateStart = $params->getPeriod()->getDateStart();
+        $dateEnd = $params->getPeriod()->getDateEnd();
+
+        $numericTable = ArchiveTableCreator::getNumericTable($dateStart, false);
+        if (empty($numericTable)) {
+            return;
+        }
+
+        // Readers may combine a complete archive with newer partial ones, so only a complete archive replaces older rows.
+        $sql = "SELECT idarchive, ts_archived FROM `$numericTable`
+                 WHERE idsite = ? AND date1 = ? AND date2 = ? AND period = ? AND name = ? AND ts_archived <= ? AND idarchive < ?
+                   AND value IN (" . ArchiveWriter::DONE_OK . ', ' . ArchiveWriter::DONE_OK_TEMPORARY . ', ' . ArchiveWriter::DONE_INVALIDATED . ")
+              ORDER BY ts_archived DESC, idarchive DESC
+                 LIMIT 1";
+        $replacement = Db::fetchRow($sql, [$params->getSite()->getId(), $dateStart->getDatetime(), $dateEnd->getDatetime(), $params->getPeriod()->getId(), $name, $datetime, $idArchive]);
+
+        if (!empty($replacement)) {
+            $this->deleteOlderArchives($params, $name, $replacement['ts_archived'], $replacement['idarchive']);
+        }
+    }
+
     public function getArchiveIdAndVisits(
         $numericTable,
         $idSite,
