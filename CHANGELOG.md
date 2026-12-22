@@ -6,6 +6,9 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.2.0
 
+### New features
+* The JavaScript tracker now accepts custom campaign URL keys through `setCampaignSourceKey`, `setCampaignMediumKey`, `setCampaignContentKey`, `setCampaignIdKey`, `setCampaignGroupKey` and `setCampaignPlacementKey`. Use the same keys in Marketing Campaigns Reporting for visit and conversion reports.
+
 ### Other changes
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 
