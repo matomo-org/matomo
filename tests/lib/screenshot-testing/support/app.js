@@ -251,6 +251,12 @@ Application.prototype.loadTestModules = function () {
                 message = indent + message.replace(/\n/g, "\n" + indent);
             }
 
+            // A timed-out test may have left the renderer unresponsive. Give both
+            // diagnostics a single Mocha deadline without extending shorter timeouts.
+            if (err.code === 'ERR_MOCHA_TIMEOUT' && this.timeout() > 30000) {
+                this.timeout(30000);
+            }
+
             const url = await page.getWholeCurrentUrl();
             message += "\n" + indent + indent + "Url to reproduce: " + url + "\n";
 
@@ -325,6 +331,19 @@ Application.prototype.doRunTests = function (mocha) {
         page._reset();
     });
 
+    this.runner.on('fail', function (runnable, err) {
+        if (err.code !== 'ERR_MOCHA_TIMEOUT') {
+            return;
+        }
+
+        // Report what we already know before asking a potentially hung page for anything.
+        const pending = Array.from(page.pendingRequests, ([request, startedAt]) => {
+            const path = request.url().split(/[?#]/, 1)[0];
+            return path + ' (' + Math.round((Date.now() - startedAt) / 1000) + ' s)';
+        });
+        console.log('Pending requests: ' + (pending.join(', ') || 'none') + page.getPageLogsString('     '));
+    });
+
     this.runner.on('end', function () {
         process.exitCode = this.failures;
 
@@ -343,13 +362,9 @@ Application.prototype.doRunTests = function (mocha) {
             console.log('Failed to close the browser: ' + (e && e.message ? e.message : e));
         });
 
-        // the reporter keeps sending API requests after this event (#21760)
-        if (usesTestomatioReporter) {
-            setTimeout(() => process.exit(), 10000);
-            return;
-        }
-
         // Safety net, unref'd so it never delays a healthy exit - which measured 108ms end-to-exit.
+        // The reporter keeps sending API requests after this event (#21760), its pending requests
+        // hold the event loop open until they are done, so it only gets a longer safety net.
         // process.exit() discards pending stdout writes when stdout is a pipe, so exit from the
         // write's callback, with a backstop in case the pipe itself is wedged.
         setTimeout(() => {
@@ -358,7 +373,7 @@ Application.prototype.doRunTests = function (mocha) {
                 'Forcing exit: something is still holding the event loop open after the run.\n',
                 () => process.exit(),
             );
-        }, 5000).unref();
+        }, usesTestomatioReporter ? 60000 : 5000).unref();
     })
 };
 

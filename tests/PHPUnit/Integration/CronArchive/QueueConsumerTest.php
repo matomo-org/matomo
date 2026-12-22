@@ -620,6 +620,7 @@ class QueueConsumerTest extends IntegrationTestCase
 
         $cronArchive = $this->getMockCronArchive();
         $cronArchive->init();
+        Date::$now = time();
         $queueConsumer = new QueueConsumer(new NullLogger(), new FixedSiteIds([1]), 1, 24, new Model(), new SegmentArchiving(), $cronArchive);
 
         $this->insertArchiveFailures([

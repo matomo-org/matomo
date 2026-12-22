@@ -20,6 +20,7 @@ describe("PagePerformance", function () {
             var html = $('.ui-tooltip').attr('id', 'test-tooltip-permanent')[0].outerHTML;
             $('.ui-dialog').append(html);
         });
+        await page.mouse.move(0, 0);
     }
 
     it("should load page performance overview", async function () {

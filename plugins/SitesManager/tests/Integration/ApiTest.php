@@ -15,6 +15,7 @@ use Piwik\Access\Role\Write;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
+use Piwik\Http\BadRequestException;
 use Piwik\Option;
 use Piwik\Piwik;
 use Piwik\Plugin;
@@ -986,6 +987,49 @@ class ApiTest extends IntegrationTestCase
 
         $site = API::getInstance()->getSiteFromId($idsite);
         $this->assertSame('Updated description', $site['description']);
+    }
+
+    public function testAddSiteStoresStartDateUpToLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2038-01-18');
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2038-01-18 00:00:00', $site['ts_created']);
+    }
+
+    public function testAddSiteFailsWhenStartDateIsLaterThanLatestSupportedDate()
+    {
+        $this->expectException(BadRequestException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('SitesManager_ExceptionInvalidStartDate');
+
+        API::getInstance()->addSite('site1', 'http://main.url', startDate: '2038-01-19');
+    }
+
+    public function testUpdateSiteStoresStartDateUpToLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2020-01-01');
+
+        API::getInstance()->updateSite($idsite, startDate: '2038-01-18');
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2038-01-18 00:00:00', $site['ts_created']);
+    }
+
+    public function testUpdateSiteKeepsStartDateWhenNewStartDateIsLaterThanLatestSupportedDate()
+    {
+        $idsite = API::getInstance()->addSite('site1', 'http://main.url', startDate: '2020-01-01');
+
+        try {
+            API::getInstance()->updateSite($idsite, startDate: '2038-01-19');
+            $this->fail('Expected exception not thrown');
+        } catch (BadRequestException $e) {
+            $this->assertSame(400, $e->getCode());
+            $this->assertStringContainsString('SitesManager_ExceptionInvalidStartDate', $e->getMessage());
+        }
+
+        $site = API::getInstance()->getSiteFromId($idsite);
+        $this->assertSame('2020-01-01 00:00:00', $site['ts_created']);
     }
 
     private function addSiteWithDescription(string $description): int
@@ -2060,30 +2104,29 @@ class ApiTest extends IntegrationTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTimezonesToTest
-     */
-    public function testAddSiteWithLegacyTimezoneWorks($timezone)
+    public function testAddSiteWithLegacyTimezoneWorks()
     {
-        if (in_array($timezone, ['leapseconds', 'tzdata.zi'])) {
-            $this->markTestSkipped('Unsupported legacy timezone');
+        foreach ($this->getTimezonesToTest() as [$timezone]) {
+            if (in_array($timezone, ['leapseconds', 'tzdata.zi'])) {
+                continue;
+            }
+
+            $idSite = API::getInstance()->addSite(
+                "site1",
+                ['http://example.org'],
+                $ecommerce = 0,
+                $siteSearch = 1,
+                $searchKeywordParameters = null,
+                $searchCategoryParameters = null,
+                $ip = '',
+                $params = '',
+                $timezone
+            );
+
+            $site = new Site($idSite);
+
+            self::assertSame($timezone, $site->getTimezone());
         }
-
-        $idSite = API::getInstance()->addSite(
-            "site1",
-            ['http://example.org'],
-            $ecommerce = 0,
-            $siteSearch = 1,
-            $searchKeywordParameters = null,
-            $searchCategoryParameters = null,
-            $ip = '',
-            $params = '',
-            $timezone
-        );
-
-        $site = new Site($idSite);
-
-        self::assertSame($timezone, $site->getTimezone());
     }
 
     public function getTimezonesToTest(): iterable
