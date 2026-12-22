@@ -156,7 +156,18 @@ var SegmentedVisitorLog = function() {
         ajaxRequest.send();
     }
 
+    /**
+     * Opens the segmented visits log through the popover URL parameter, like the row action does, so the
+     * log is shown again when a popover opened from it, such as the visitor profile, is closed.
+     */
+    function launch(apiMethod, segment, extraParams) {
+        DataTable_RowActions_Registry.getActionByName('SegmentVisitorLog')
+            .createInstance(null)
+            .openPopover(apiMethod, segment, extraParams || {});
+    }
+
     return {
-        show: show
+        show: show,
+        launch: launch
     }
 }();
