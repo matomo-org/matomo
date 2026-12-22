@@ -182,6 +182,38 @@ class RequestProcessorTest extends IntegrationTestCase
         });
     }
 
+    public function testUpdateBlockedIpRangesMaxActionsEnabledLimitReachedShouldStopRequestButNotBanCustomIpWithEmptyTokenAndSuperUserTokenOfHttpRequest()
+    {
+        $this->settings->max_actions->setValue(200);
+        $_POST['token_auth'] = Fixture::getTokenAuth();
+
+        try {
+            $this->withTrackerAuthenticationNotRequired(function () {
+                $request = new Request(['idsite' => 1, 'cip' => '11.12.13.14'], '');
+                $this->assertTrue($this->processor->afterRequestProcessed($this->makeVisit(200), $request));
+                $this->assertSame([], $this->ranges->getBlockedRanges());
+            });
+        } finally {
+            unset($_POST['token_auth']);
+        }
+    }
+
+    public function testUpdateBlockedIpRangesMaxActionsEnabledLimitReachedShouldBanCustomIpWithoutTokenAndSuperUserTokenOfHttpRequest()
+    {
+        $this->settings->max_actions->setValue(200);
+        $_POST['token_auth'] = Fixture::getTokenAuth();
+
+        try {
+            $this->withTrackerAuthenticationNotRequired(function () {
+                $request = new Request(['idsite' => 1, 'cip' => '11.12.13.14']);
+                $this->assertTrue($this->processor->afterRequestProcessed($this->makeVisit(200), $request));
+                $this->assertSame(['11.' => ['11.12.13.14/32']], $this->ranges->getBlockedRanges());
+            });
+        } finally {
+            unset($_POST['token_auth']);
+        }
+    }
+
     public function testUpdateBlockedIpRangesMaxActionsEnabledLimitReachedShouldIgnoreAllowedIp()
     {
         $this->settings->ipAllowList->setValue(['10.12.13.14/32', 'f::f/52', '', '11.12.13.14/21', '12.14.15.16', 'f::f']);

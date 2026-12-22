@@ -23,6 +23,7 @@ use Piwik\Tests\Framework\Fixture;
 use Piwik\Tracker\Cache;
 use Piwik\Tracker\Failures;
 use Piwik\Tracker\Request;
+use Piwik\Tracker\RequestSet;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Tracker\TrackerConfig;
 
@@ -416,6 +417,42 @@ class RequestTest extends IntegrationTestCase
 
         $request = $this->buildRequestWithToken(array('idsite' => '2'), $token);
         $this->assertTrue($request->isAuthenticated());
+    }
+
+    public function testIsAuthenticatedShouldNotUseTheTokenOfTheHttpRequestForARestoredQueuedRequest()
+    {
+        $token = $this->createAdminUserForSite(2);
+        $_POST['token_auth'] = $token;
+
+        try {
+            $this->assertTrue($this->buildRequest(array('idsite' => '2'))->isAuthenticated());
+
+            $requestSet = new RequestSet();
+            $requestSet->restoreState(array(
+                'requests'  => array(array('idsite' => '2')),
+                'env'       => array('server' => $_SERVER, 'cookie' => array()),
+                'tokenAuth' => '',
+                'time'      => time(),
+            ));
+            $this->assertFalse($requestSet->getRequests()[0]->isAuthenticated());
+        } finally {
+            unset($_POST['token_auth']);
+        }
+    }
+
+    public function testIsAuthenticatedShouldUseTheTokenOfTheRequestParamsForARestoredQueuedRequest()
+    {
+        $token = $this->createAdminUserForSite(2);
+
+        $requestSet = new RequestSet();
+        $requestSet->restoreState(array(
+            'requests'  => array(array('idsite' => '2', 'token_auth' => $token)),
+            'env'       => array('server' => $_SERVER, 'cookie' => array()),
+            'tokenAuth' => '',
+            'time'      => time(),
+        ));
+        $this->assertSame('', $requestSet->getRequests()[0]->getTokenAuth());
+        $this->assertTrue($requestSet->getRequests()[0]->isAuthenticated());
     }
 
     public function testIsAuthenticatedShouldAlwaysWorkForSuperUser()

@@ -88,7 +88,7 @@ class RequestProcessor extends Tracker\RequestProcessor
                 $tokenAuth = StaticContainer::get(AuthenticationToken::class)->getAuthToken($request->getParams());
             }
 
-            if (empty($tokenAuth)) {
+            if (empty($tokenAuth) && $request->getTokenAuth() === null) {
                 $tokenAuth = StaticContainer::get(AuthenticationToken::class)->getAuthToken();
             }
         } catch (AuthenticationFailedException | BadRequestException $e) {

@@ -104,9 +104,9 @@ class RequestsTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('', $tokenAuth); // none was set
 
         $this->assertEquals(array('idsite' => '1'), $requests[0]->getParams());
-        $this->assertEquals('', $requests[0]->getTokenAuth());
+        $this->assertNull($requests[0]->getTokenAuth());
         $this->assertEquals(array('idsite' => '2'), $requests[1]->getParams());
-        $this->assertEquals('', $requests[1]->getTokenAuth());
+        $this->assertNull($requests[1]->getTokenAuth());
         $this->assertCount(2, $requests);
     }
 
