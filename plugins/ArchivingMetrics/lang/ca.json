@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Registra mètriques sobre el rendiment de l'arxivat."
+    }
+}
