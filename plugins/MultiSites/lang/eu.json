@@ -1,6 +1,9 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "AA txatboten eskaerak",
+        "AiChatbotsSegmentationTooltip": "Segmentazioa ez dago eskuragarri metrika honetarako, AA txatboten eskaerak (ChatGPTrenak, adibidez) ez daudelako ohiko bisitei edo bisitariei lotuta.",
         "AllWebsitesDashboardDocumentation": "Txosten honek zure webguneetako bakoitzaren informazioaren ikuspegi orokorra ematen dizu. Zure bisitariei buruzko metrika orokorrenak ditu.",
+        "AllWebsitesDashboardErrorMessage": "Datuak ez daude eskuragarri une honetan. Zerbitzariaren aldi baterako arazo batengatik edo txostenak datu gehiegi dituelako izan daiteke. Saiatu berriro geroago. Arazoak jarraitzen badu, jarri harremanetan zure Matomo administratzailearekin laguntza jasotzeko.",
         "AllWebsitesDashboardTitle": "Webgune guztiak",
         "Evolution": "Bilakaera",
         "EvolutionComparisonDay": "%1$s %2$s egun honetan, aurreko epe partzialeko (%4$s) honekin konparatuta: %3$s %2$s. Bilakaera: %5$s",
@@ -9,8 +12,23 @@
         "EvolutionComparisonProportional": "Aurreko epea ere %1$s osatuta zegoenean, %2$s %3$s izan zitezkeen\n(aurreko epeko %4$s %3$s guztizkotik).",
         "EvolutionComparisonWeek": "%1$s %2$s aste honetan, aurreko epe partzialeko (%4$s) honekin konparatuta: %3$s %2$s. Bilakaera: %5$s",
         "EvolutionComparisonYear": "%1$s %2$s urte honetan, aurreko epe partzialeko (%4$s) honekin konparatuta: %3$s %2$s. Bilakaera: %5$s",
+        "EvolutionFromPreviousDay": "Aurreko egunetik",
+        "EvolutionFromPreviousMonth": "Aurreko hilabetetik",
+        "EvolutionFromPreviousPeriod": "Aurreko alditik",
+        "EvolutionFromPreviousWeek": "Aurreko astetik",
+        "EvolutionFromPreviousYear": "Aurreko urtetik",
+        "HitsIncludingAiTooltip": "Gizakien bisitako ekintza guztiak eta AA txatboten eskaerak barne",
         "LoadingWebsites": "Webguneak kargatzen",
+        "MetricDocumentationAiChatbotsRequests": "Webgune honetarako erregistratutako AA txatboten eskaeren kopuru osoa.",
+        "MetricDocumentationEvolution": "Metrika honen ehuneko-aldaketa webgune honen aurreko aldiarekin alderatuta. Balio positibo batek hazkundea adierazten du, eta balio negatibo batek, beherakada.",
+        "MetricDocumentationHits": "Webgune honetarako erregistratutako ekintzen kopuru osoa, orri-ikustaldiak, deskargak eta kanpo estekak barne.",
+        "MetricDocumentationHitsIncludingAi": "Webgune honetarako erregistratutako ekintzen kopuru osoa, orri-ikustaldiak, deskargak, kanpo estekak eta AA txatboten eskaerak barne.",
+        "MetricDocumentationPageviews": "Webgune honetan ikusitako orrien kopuru osoa. Bisitari berak orri bera hainbat aldiz ikusi izana barne hartzen du.",
+        "MetricDocumentationRevenue": "Webgune honetarako erregistratutako diru-sarrerak guztira. Metrika hau merkataritza elektronikoaren jarraipena gaituta badago dago eskuragarri, eta erosketak edo helburuetan oinarritutako diru-sarrerak islatzen ditu.",
+        "MetricDocumentationVisits": "Webgune honetarako erregistratutako bisiten kopuru osoa. Bisita bat erabiltzaile bat gunean sartzen denean hasten da, eta jarduerarik gabeko aldi baten ondoren edo saioa iraungitzean amaitzen da.",
+        "MetricDocumentationWebsite": "Panelean bistaratutako jarraitutako webguneen zerrenda. Errenkada bakoitzak webgune bereizi bat adierazten du, dagozkion analitika-datuekin.",
         "PluginDescription": "Ikusi eta konparatu zure webgune eta aplikazio guztiak 'Webgune guztiak' panel erabilgarri honetan.",
+        "SegmentationNotSupported": "Segmentazioa ez da onartzen",
         "SingleWebsitesDashboardDocumentation": "Txosten honek webgune zehatz baten informazioaren ikuspegi orokorra ematen dizu. Zure bisitariei buruzko metrika orokorrenak ditu.",
         "TopLinkTooltip": "Konparatu zure webgune guztien web-analitikak."
     }
