@@ -29,6 +29,8 @@ use Piwik\Plugin\Manager as PluginManager;
  */
 class Manager
 {
+    private const OPTION_NAME_PREFIX = 'viewDataTableUserParameters_';
+
     /**
      * Returns the viewDataTable IDs of a visualization's class lineage.
      *
@@ -238,12 +240,21 @@ class Manager
 
     public static function clearAllViewDataTableParameters()
     {
-        Option::deleteLike('viewDataTableParameters_%');
+        Option::deleteLike(self::OPTION_NAME_PREFIX . '%');
     }
 
     public static function clearUserViewDataTableParameters($userLogin)
     {
-        Option::deleteLike('viewDataTableParameters_' . $userLogin . '_%');
+        Option::deleteLike(self::getUserOptionNamePrefix($userLogin) . '%');
+    }
+
+    /**
+     * Returns the start of the option names that hold the saved parameters of one user. The login is hashed, so the
+     * prefix always has the same length and format, whatever characters the login contains.
+     */
+    public static function getUserOptionNamePrefix(string $login): string
+    {
+        return self::OPTION_NAME_PREFIX . md5($login) . '_';
     }
 
     public static function getViewDataTableParameters($login, $controllerAction, $containerId = null)
@@ -313,7 +324,7 @@ class Manager
 
     private static function buildViewDataTableParametersOptionKey($login, $controllerAction, $containerId)
     {
-        $result = sprintf('viewDataTableParameters_%s_%s', $login, $controllerAction);
+        $result = self::getUserOptionNamePrefix($login) . $controllerAction;
         if (!empty($containerId)) {
             $result .= '_' . $containerId;
         }
