@@ -2,6 +2,7 @@
     "MobileAppMeasurable": {
         "MobileApp": "Mugikorreko aplikazioa",
         "MobileAppDescription": "iOS, Android edo mugikorretarako beste edozein sistema eragiletarako aplikazio natiboa.",
+        "MobileAppLongDescription": "Egin erabiltzaileen jardueraren jarraipena iOS eta Android aplikazio natiboetan. Bildutako datuen artean egon daitezke pantaila-ikustaldiak, aplikazio barruko gertaerak, gailuaren xehetasunak eta erabiltzaileen saioak. Neurgarri hau Matomoren mugikorretarako SDKak erabiltzen dituzten aplikazioetarako diseinatuta dago.",
         "MobileApps": "Mugikorreko aplikazioak"
     }
 }
