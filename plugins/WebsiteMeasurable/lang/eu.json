@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Webgunea",
         "WebsiteDescription": "Webgune batek web orriak ditu, normalean webeko domeinu bakar batetik zerbitzatzen direnak.",
+        "WebsiteLongDescription": "Egin bisitarien interakzioen jarraipena webgune publiko batean, hala nola orri-ikustaldiak, klikak, deskargak eta gertaerak. Neurgarri bakar batek hainbat domeinu eta azpidomeinu izan ditzake, edo bakoitzerako neurgarri bereiziak sor ditzakezu.",
         "Websites": "Webguneak"
     }
 }
