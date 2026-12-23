@@ -7,7 +7,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ## Matomo 6.2.0
 
 ### Other changes
-* Date ranges (`date=<start>,<end>`) now accept any keyword supported by the `strtotime` function on either side, such as `-1 month,yesterday` or `2023-01-01,-1 day`, as the invalid date message already stated. Such a range is rejected when its start is after its end, and its relative dates (e.g. `-1 day`) are resolved in the site's timezone, like `today` and `yesterday`. `Range::parseDateRange()` and `Period::isMultiplePeriod()` recognise these ranges too.
+* Date ranges (`date=<start>,<end>`) now accept any keyword supported by the `strtotime` function on either side, such as `-1 month,yesterday` or `2023-01-01,-1 day`, as the invalid date message already stated. Such a range is rejected when its start is after its end, and its dates are resolved relative to the current time in the site's timezone. `Range::parseDateRange()` and `Period::isMultiplePeriod()` recognise these ranges too.
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 
 ## Matomo 6.1.0

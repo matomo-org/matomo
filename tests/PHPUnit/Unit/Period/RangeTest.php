@@ -1431,25 +1431,49 @@ class RangeTest extends BasePeriodTest
         yield 'today as start before absolute end' => ['today,2013-01-01', false];
     }
 
-    public function testRangeWithRelativeDateExpressions(): void
+    /**
+     * @dataProvider getRangeWithStrtotimeKeywordsTestData
+     */
+    public function testRangeWithStrtotimeKeywords(string $now, string $timezone, string $dateString, array $expected): void
     {
-        $range = new Range('day', '-7 day,yesterday');
-        $subPeriods = $range->getSubperiods();
+        Date::$now = strtotime($now);
+        $range = new Range('day', $dateString, $timezone);
 
-        $this->assertCount(7, $subPeriods);
-        $this->assertEquals(gmdate('Y-m-d', strtotime('-7 day')), $subPeriods[0]->toString());
-        $this->assertEquals(gmdate('Y-m-d', strtotime('yesterday')), end($subPeriods)->toString());
+        $subPeriods = array_map(function ($period) {
+            return $period->toString();
+        }, $range->getSubperiods());
+
+        $this->assertEquals($expected, $subPeriods);
     }
 
-    public function testRangeWithRelativeDateExpressionsUsesTimezone(): void
+    public function getRangeWithStrtotimeKeywordsTestData(): iterable
     {
-        $offset = 14 * 3600;
-        $range = new Range('day', '-1 day,today', 'UTC+14');
-        $subPeriods = $range->getSubperiods();
+        yield 'relative start, yesterday' => ['2020-08-15 10:00:00', 'UTC', '-3 day,yesterday', ['2020-08-12', '2020-08-13', '2020-08-14']];
+        yield 'one month ago to yesterday' => ['2020-03-05 10:00:00', 'UTC', '-1 month,yesterday', [
+            '2020-02-05', '2020-02-06', '2020-02-07', '2020-02-08', '2020-02-09', '2020-02-10', '2020-02-11', '2020-02-12',
+            '2020-02-13', '2020-02-14', '2020-02-15', '2020-02-16', '2020-02-17', '2020-02-18', '2020-02-19', '2020-02-20',
+            '2020-02-21', '2020-02-22', '2020-02-23', '2020-02-24', '2020-02-25', '2020-02-26', '2020-02-27', '2020-02-28',
+            '2020-02-29', '2020-03-01', '2020-03-02', '2020-03-03', '2020-03-04',
+        ]];
+        yield 'absolute start, relative end' => ['2020-08-15 10:00:00', 'UTC', '2020-08-10,-3 day', ['2020-08-10', '2020-08-11', '2020-08-12']];
+        // 03:00 UTC is still the previous day in New York
+        yield 'timezone west of UTC' => ['2020-08-01 03:00:00', 'America/New_York', '-1 day,today', ['2020-07-30', '2020-07-31']];
+        // 18:00 UTC is already the next day in Tokyo
+        yield 'timezone east of UTC' => ['2020-08-01 18:00:00', 'Asia/Tokyo', '-2 day,today', ['2020-07-31', '2020-08-01', '2020-08-02']];
+        yield 'absolute dates in another format' => ['2020-08-15 10:00:00', 'America/New_York', 'Jan 1 2020,2020/01/03', ['2020-01-01', '2020-01-02', '2020-01-03']];
+        // Monday 02:00 UTC is still Sunday in New York
+        yield 'week keywords' => ['2020-08-03 02:00:00', 'America/New_York', 'monday this week,yesterday', [
+            '2020-07-27', '2020-07-28', '2020-07-29', '2020-07-30', '2020-07-31', '2020-08-01',
+        ]];
+    }
 
-        $this->assertCount(2, $subPeriods);
-        $this->assertEquals(gmdate('Y-m-d', strtotime('-1 day') + $offset), $subPeriods[0]->toString());
-        $this->assertEquals(gmdate('Y-m-d', time() + $offset), end($subPeriods)->toString());
+    public function testRangeWithStrtotimeKeywordsThrowsWhenStartIsAfterEnd(): void
+    {
+        Date::$now = strtotime('2020-08-15 10:00:00');
+        $range = new Range('day', '-1 day,-2 day');
+
+        $this->expectException(Exception::class);
+        $range->getSubperiods();
     }
 
     public function testIsMultiplePeriodAcceptsRelativeDateRange(): void

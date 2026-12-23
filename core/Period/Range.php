@@ -33,6 +33,8 @@ class Range extends Period
 {
     public const PERIOD_ID = 5;
 
+    private const DATE_RANGE_PATTERN = '/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di';
+
     protected $label = 'range';
     protected $today;
 
@@ -251,22 +253,25 @@ class Range extends Period
             $strDateStart = $dateRange[1];
             $strDateEnd = $dateRange[2];
 
-            // relative start dates (eg. '-1 month') are resolved in the site's timezone, while absolute
-            // dates and 'last week', 'last month', 'last year' are not
-            $timezone = null;
-            if (!preg_match('/^(?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|last[ -]?(?:week|month|year))$/Di', $strDateStart)) {
-                $timezone = $this->timezone;
+            if (preg_match(self::DATE_RANGE_PATTERN, trim($this->strDate))) {
+                $startDate = Date::factory($strDateStart);
+
+                // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now'
+                $timezone = null;
+                if (!str_contains($strDateEnd, '-')) {
+                    $timezone = $this->timezone;
+                }
+
+                $endDate = Date::factory($strDateEnd, $timezone)->setTime("00:00:00");
+            } else {
+                $startDate = $this->factoryDateInTimezone($strDateStart);
+                $endDate = $this->factoryDateInTimezone($strDateEnd);
+
+                if ($startDate->isLater($endDate)) {
+                    throw new Exception($this->translator->translate('General_ExceptionInvalidDateRange', array($this->strDate, ' \'lastN\', \'previousN\', \'YYYY-MM-DD,YYYY-MM-DD\'')));
+                }
             }
 
-            $startDate = Date::factory($strDateStart, $timezone)->setTime("00:00:00");
-
-            // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now', '-1 day'
-            $timezone = null;
-            if (!preg_match('/^(?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|last-(?:week|month|year))$/Di', $strDateEnd)) {
-                $timezone = $this->timezone;
-            }
-
-            $endDate = Date::factory($strDateEnd, $timezone)->setTime("00:00:00");
             $maxAllowedEndDate = Date::factory(self::getMaxAllowedEndTimestamp());
 
             if ($endDate->isLater($maxAllowedEndDate)) {
@@ -302,7 +307,7 @@ class Range extends Period
     public static function parseDateRange($dateString)
     {
         $dateString = trim($dateString);
-        $matched = preg_match('/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di', $dateString, $regs);
+        $matched = preg_match(self::DATE_RANGE_PATTERN, $dateString, $regs);
 
         if (!empty($matched)) {
             return $regs;
@@ -321,15 +326,24 @@ class Range extends Period
 
         $timestampStart = strtotime($dateStart);
         $timestampEnd = strtotime($dateEnd);
-        if (
-            $timestampStart === false
-            || $timestampEnd === false
-            || gmdate('Y-m-d', $timestampStart) > gmdate('Y-m-d', $timestampEnd)
-        ) {
+
+        // the dates are resolved in the site's timezone later, so a start up to a day after the end is checked then
+        if ($timestampStart === false || $timestampEnd === false || $timestampStart > $timestampEnd + 86400) {
             return false;
         }
 
         return [$dateString, $dateStart, $dateEnd];
+    }
+
+    /**
+     * Resolves a date of a range given as a strtotime keyword, relative to the current time in the site's timezone,
+     * eg. '-1 day' or 'monday this week', at midnight.
+     */
+    private function factoryDateInTimezone(string $dateString): Date
+    {
+        $now = Date::factoryInTimezone('now', (string) $this->timezone);
+
+        return Date::factory(strtotime($dateString, $now->getTimestamp()))->setTime('00:00:00');
     }
 
     protected $endDate = null;
