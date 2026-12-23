@@ -1,6 +1,7 @@
 {
     "Actions": {
         "ActionType": "Ekintza-mota",
+        "ActionTypeSegmentHelp": "Ekintza mota bat, hala nola: %s",
         "ActionTypes": "Ekintza-motak",
         "ActionsInVisit": "Ekintzak bisitan",
         "AvgGenerationTimeTooltip": "%1$s bisitako ekintzetan oinarritutako batezbestekoa %2$s %3$s eta %4$s artean",
@@ -66,6 +67,7 @@
         "PagesSubcategoryHelp3": "Erabili ezkerreko plus eta minus ikonoak nabigatzeko.",
         "PluginDescription": "Orri-ikustaldien eta orrien izenburuen berri ematen du. Zure webguneko barne-bilatzailearen erabilera neurtzeko aukera ematen dizu. Automatikoki erregistratzen ditu kanpo estekak eta fitxategien deskargak.",
         "RevisitedPages": "Behin baino gehiagotan ikusitako orriak",
+        "SearchesSegmentHelp": "Guneko barne-bilaketa erabili duten bisita guztiak hautatzeko, erabili: %s",
         "SiteSearchCategories": "Kategoriak (gunearen bilaketa)",
         "SiteSearchCategories1": "Bisitariek zure webgunean bilaketak bat egin dituztenean hautatutako kategorien zerrenda dago txosten honetan.",
         "SiteSearchCategories2": "Adibidez, merkataritza elektronikoko webguneek \"Kategoria\" hautatzaile bat izan ohi dute, bisitariek bilaketak kategoria bateko produktuetara mugatzeko aukera izan dezaten.",
