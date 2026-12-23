@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Tots els directoris privats són inaccessibles des d'Internet.",
+        "ArchivingFailuresCheck": "Arxius fallits",
+        "ArchivingFailuresComment": "%1$s arxius no s'han pogut processar i esperen un nou intent, i s'ha renunciat a %2$s arxius després d'arribar al nombre màxim d'intents. Els informes dels arxius abandonats, i dels períodes que els contenen, no s'actualitzen fins que es tornen a intentar. L'error més antic es va produir el %3$s. Utilitzeu l'ordre de consola %4$s per veure els errors i tornar-los a intentar.",
         "BrowserAndAutoArchivingEnabledComment": "Sembla que tant el navegador com l'arxivat automàtic estan habilitats. L'arxivat automàtic es va iniciar per última vegada fa %3$s. Si %1$sauto arxivat%2$s està habilitat, hauríeu de desactivar l'arxivat del navegador a \"Configuració general\".",
         "BrowserAndAutoArchivingEnabledLabel": "Navegador i arxivat automàtic activats",
         "BrowserTriggeredArchivingEnabled": "Per obtenir un rendiment òptim i un Matomo ràpid, és molt recomanable configurar un crontab per arxivar automàticament els vostres informes i desactivar l'activació del navegador a la configuració de Matomo. %1$sMés informació.%2$s",
@@ -37,6 +39,8 @@
         "RecommendedPrivateDirectories": "Directoris privats recomanats",
         "RequiredPrivateDirectories": "Directoris privats obligatoris",
         "Sections": "Seccions",
+        "SessionStorageFormat": "Format d'emmagatzematge de les sessions",
+        "SessionStorageFormatWarning": "Les sessions s'emmagatzemen com a %1$s perquè session.serialize_handler no s'ha pogut definir com a php_serialize; per tant, es poden perdre els canvis que dues sol·licituds facin alhora. Definiu-lo com a php_serialize al vostre php.ini.",
         "UrlsAccessibleViaBrowser": "Hem trobat que les URL anteriors són accessibles mitjançant el navegador, però recomanem que no ho siguin. Si és possible, restringeix-hi l'accés."
     }
 }
