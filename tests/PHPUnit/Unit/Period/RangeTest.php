@@ -11,6 +11,7 @@ namespace Piwik\Tests\Unit\Period;
 
 use Exception;
 use Piwik\Date;
+use Piwik\Period;
 use Piwik\Period\Month;
 use Piwik\Period\Range;
 use Piwik\Period\Week;
@@ -1391,5 +1392,71 @@ class RangeTest extends BasePeriodTest
 
         $this->assertEquals(1, $range->getNumberOfSubperiods());
         $this->assertEquals($expected->getRangeString(), $range->getRangeString());
+    }
+
+    /**
+     * @dataProvider getParseDateRangeTestData
+     */
+    public function testParseDateRange(string $dateString, $expected): void
+    {
+        $result = Range::parseDateRange($dateString);
+
+        if ($expected === false) {
+            $this->assertFalse($result);
+            return;
+        }
+
+        $this->assertIsArray($result);
+        $this->assertSame($expected, [$result[1], $result[2]]);
+    }
+
+    public function getParseDateRangeTestData(): iterable
+    {
+        yield 'absolute dates' => ['2023-01-01,2023-01-31', ['2023-01-01', '2023-01-31']];
+        yield 'last week to today' => ['last week,today', ['last week', 'today']];
+        yield 'relative start, yesterday' => ['-1 month,yesterday', ['-1 month', 'yesterday']];
+        yield 'relative start, today' => ['-100 day,today', ['-100 day', 'today']];
+        yield 'absolute start, relative end' => ['2023-01-01,-1 day', ['2023-01-01', '-1 day']];
+        yield 'strtotime phrase' => ['first day of last month,last day of last month', ['first day of last month', 'last day of last month']];
+        yield 'spaces around the comma' => [' -7 day , today ', ['-7 day', 'today']];
+        yield 'single date' => ['2023-01-01', false];
+        yield 'invalid start' => ['foo bar baz,today', false];
+        yield 'invalid end' => ['-1 month,foo bar baz', false];
+        yield 'empty part' => ['a,,b', false];
+        yield 'empty start' => [',today', false];
+        yield 'empty end' => ['-1 month,', false];
+        yield 'three dates' => ['2023-01-01,2023-01-31,2023-02-01', false];
+        yield 'lastN' => ['last10', false];
+        yield 'relative start after end' => ['today,-1 month', false];
+        yield 'today as start before absolute end' => ['today,2013-01-01', false];
+    }
+
+    public function testRangeWithRelativeDateExpressions(): void
+    {
+        $range = new Range('day', '-7 day,yesterday');
+        $subPeriods = $range->getSubperiods();
+
+        $this->assertCount(7, $subPeriods);
+        $this->assertEquals(gmdate('Y-m-d', strtotime('-7 day')), $subPeriods[0]->toString());
+        $this->assertEquals(gmdate('Y-m-d', strtotime('yesterday')), end($subPeriods)->toString());
+    }
+
+    public function testRangeWithRelativeDateExpressionsUsesTimezone(): void
+    {
+        $offset = 14 * 3600;
+        $range = new Range('day', '-1 day,today', 'UTC+14');
+        $subPeriods = $range->getSubperiods();
+
+        $this->assertCount(2, $subPeriods);
+        $this->assertEquals(gmdate('Y-m-d', strtotime('-1 day') + $offset), $subPeriods[0]->toString());
+        $this->assertEquals(gmdate('Y-m-d', time() + $offset), end($subPeriods)->toString());
+    }
+
+    public function testIsMultiplePeriodAcceptsRelativeDateRange(): void
+    {
+        $this->assertTrue(Period::isMultiplePeriod('-7 day,today', 'day'));
+        $this->assertTrue(Period::isMultiplePeriod('-1 month,yesterday', 'week'));
+        $this->assertFalse(Period::isMultiplePeriod('-1 month,yesterday', 'range'));
+        $this->assertFalse(Period::isMultiplePeriod('foo bar baz,today', 'day'));
     }
 }

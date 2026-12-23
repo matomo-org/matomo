@@ -250,11 +250,19 @@ class Range extends Period
         } elseif ($dateRange = Range::parseDateRange($this->strDate)) {
             $strDateStart = $dateRange[1];
             $strDateEnd = $dateRange[2];
-            $startDate = Date::factory($strDateStart);
 
-            // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now'
+            // relative start dates (eg. '-1 month') are resolved in the site's timezone, while absolute
+            // dates and 'last week', 'last month', 'last year' are not
             $timezone = null;
-            if (!str_contains($strDateEnd, '-')) {
+            if (!preg_match('/^(?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|last[ -]?(?:week|month|year))$/Di', $strDateStart)) {
+                $timezone = $this->timezone;
+            }
+
+            $startDate = Date::factory($strDateStart, $timezone)->setTime("00:00:00");
+
+            // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now', '-1 day'
+            $timezone = null;
+            if (!preg_match('/^(?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|last-(?:week|month|year))$/Di', $strDateEnd)) {
                 $timezone = $this->timezone;
             }
 
@@ -285,18 +293,43 @@ class Range extends Period
      * Given a date string, returns `false` if not a date range,
      * or returns the array containing start and end dates.
      *
+     * The start and end dates can be in `YYYY-MM-DD` format or any keyword supported by the strtotime
+     * function, eg. `'2023-01-01,today'` or `'-1 month,yesterday'`.
+     *
      * @param string $dateString
      * @return mixed  array(1 => dateStartString, 2 => dateEndString) or `false` if the input was not a date range.
      */
     public static function parseDateRange($dateString)
     {
-        $matched = preg_match('/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di', trim($dateString), $regs);
+        $dateString = trim($dateString);
+        $matched = preg_match('/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di', $dateString, $regs);
 
-        if (empty($matched)) {
+        if (!empty($matched)) {
+            return $regs;
+        }
+
+        $dates = explode(',', $dateString);
+        if (count($dates) !== 2) {
             return false;
         }
 
-        return $regs;
+        $dateStart = trim($dates[0]);
+        $dateEnd = trim($dates[1]);
+        if ($dateStart === '' || $dateEnd === '') {
+            return false;
+        }
+
+        $timestampStart = strtotime($dateStart);
+        $timestampEnd = strtotime($dateEnd);
+        if (
+            $timestampStart === false
+            || $timestampEnd === false
+            || gmdate('Y-m-d', $timestampStart) > gmdate('Y-m-d', $timestampEnd)
+        ) {
+            return false;
+        }
+
+        return [$dateString, $dateStart, $dateEnd];
     }
 
     protected $endDate = null;
