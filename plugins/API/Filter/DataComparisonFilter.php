@@ -308,6 +308,11 @@ class DataComparisonFilter
                 'filter_offset' => 0,
                 'filter_sort_column' => '',
                 'filter_truncate' => -1,
+                // rows are matched by label to the displayed table, so the compared reports keep all their
+                // rows. The search may also use a column only the displayed table has
+                'filter_pattern' => '',
+                'filter_pattern_recursive' => '',
+                'filter_excludelowpop' => '',
                 'compare' => 0,
                 'totals' => 1,
                 'disable_queued_filters' => 1,
