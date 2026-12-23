@@ -58,9 +58,10 @@ class ArchiveSelector
      *               - the latest visits converted value for the latest archive, regardless of whether the archive is invalidated or not
      *               - whether there is an archive that exists or not. if this is true and the latest archive is false, it means
      *                 the archive found was not usable (for example, it was invalidated and we are not looking for invalidated archives)
-     *               - the ts_archived for the latest usable archive
+     *               - the ts_archived of the archive selected (with only partial archives, of the newest one), or false if none
      *               - the doneFlag value for the latest archive
-     *               - existing records contained in partial archives, if applicable
+     *               - existing records contained in partial archives (for a range, only those whose newest copy is fresh
+     *                 enough), if applicable
      */
     public static function getArchiveIdAndVisits(ArchiveProcessor\Parameters $params, $minDatetimeArchiveProcessedUTC = false, $includeInvalidated = null)
     {
@@ -135,7 +136,22 @@ class ArchiveSelector
             ) {
                 $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
             } else {
-                $existingRecords = self::getModel()->getRecordsContainedInArchives($dateStart, $result['partial'], $requestedReport);
+                $usablePartials = $result['partial'];
+                if ($params->getPeriod()->getLabel() === 'range' && !empty($minDatetimeArchiveProcessedUTC)) {
+                    // Only records with a fresh copy count as existing, so only stale ones are archived again. A record
+                    // its builder no longer writes is left out on every request, so it shows no data unless
+                    // another requested record is fresh.
+                    $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
+                    $archiveTimestamps = array_column($results, 'ts_archived', 'idarchive');
+                    $usablePartials = array_filter(
+                        $usablePartials,
+                        fn ($idArchive) => !Date::factory($archiveTimestamps[$idArchive])->isEarlier($minDatetime)
+                    );
+                }
+
+                $existingRecords = empty($usablePartials)
+                    ? []
+                    : self::getModel()->getRecordsContainedInArchives($dateStart, $usablePartials, $requestedReport);
                 if (!empty($existingRecords)) {
                     $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
                 }
