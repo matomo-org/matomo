@@ -1,6 +1,8 @@
 {
     "Diagnostics": {
         "AllPrivateDirectoriesAreInaccessible": "Direktorio pribatu guztiak ezin dira atzitu Internetetik.",
+        "ArchivingFailuresCheck": "Huts egindako artxiboak",
+        "ArchivingFailuresComment": "%1$s artxibo ezin izan dira prozesatu eta berriro saiatzeko zain daude, eta %2$s artxibo bertan behera utzi dira gehieneko saiakera kopurura iritsi ondoren. Bertan behera utzitako artxiboen txostenak, eta haiek dituzten aldienak, ez dira eguneratzen berriro saiatu arte. Hutsegite zaharrena data honetan gertatu zen: %3$s. Erabili %4$s kontsola-komandoa erroreak ikusteko eta berriro saiatzeko.",
         "BrowserAndAutoArchivingEnabledComment": "Dirudienez, nabigatzailea eta artxibatze automatikoa, biak gaituta daude. Azken artxibatze automatikoa duela %3$s hasi zen. %1$sArtxibatze automatikoa%2$s gaituta badago, nabigatzean artxibatzea desgaitu beharko zenuke \"Ezarpen orokorretan\".",
         "BrowserAndAutoArchivingEnabledLabel": "Nabigatzailea eta artxibatze automatikoa gaituta",
         "BrowserTriggeredArchivingEnabled": "Errendimendua hobetzeko eta Matomo azkar exekutatzeko, guztiz gomendagarria da zure txostenak automatikoki artxibatzeko crontab bat konfiguratzea, eta artxibatzea nabigatzaileak abiaraztea desgaitzea Matomoren ezarpenetan. %1$sIkasi gehiago.%2$s",
@@ -12,12 +14,16 @@
         "CronArchivingLastRunCheck": "Arrakastaz osatutako azken artxibatzea",
         "CronArchivingRanSuccessfullyXAgo": "Artxibatzeko prozesua arrakastaz burutu zen duela %1$s.",
         "CronArchivingRunDetails": "Egiaztatu crontab bat konfiguratu duzula kontsolako %1$s komandoa exekutatuz, eta %2$s bat konfiguratu duzula artxibatzeak huts eginez gero erroreak e-posta bidez jasotzeko. Zure txostenak artxibatzeko kontsolako komandoa eskuz ere exekutatu dezakezu: %3$s. %4$sIkasi gehiago.%5$s",
+        "DatabaseCollationCharset": "Konfiguratutako karaktere-jokoaren kolazio lehenetsia hau da: <code>%1$s</code>",
+        "DatabaseCollationConnection": "Une honetan erabilitako konexioaren kolazioa hau da: <code>%1$s</code>",
+        "DatabaseCollationNotConfigured": "Zure datu-basearen konexioa kolazio espliziturik gabe konfiguratuta dago. Eguneratu <code>[database] collation = ''</code> \"config/config.ini.php\" fitxategian erabili beharreko kolazioarekin, datu-basearen ezaugarri guztiek espero bezala funtziona dezaten.",
         "DatabaseReaderConnection": "Datu-basearen irakurgailuaren konexioa",
         "DatabaseUtf8Requirement": "Hau beharrezkoa da 4 byteko UTF8 karaktereak gorde ahal izateko. utf8mb4 ez badago erabilgarri, emojiak, asiar hizkuntzetako karaktere ez horren ohikoak, zenbait idazkera historikoko karaktereak edo ikur matematikoak bezalako karaktere bereziak honekin ordezkatzen dira: %1$s. Gaiari buruzko informazio gehiago aurkituko duzu %2$sMEG%3$s honetan.",
         "DatabaseUtf8mb4CharsetAvailableButNotUsed": "Zure datu-baseak utf8mb4 karaktere-jokoa onartzen du, baina zure datu-baseko taulak ez dira bihurtu oraindik. %1$s komandoa exekutatuz egin dezakezu hori edo Ezarpen orokorretan bihurketa automatikoa gaituz.",
         "EnableRequiredDirectoriesDiagnostic": "Egiaztapen hau saltatu da konfigurazioan desgaituta dagoelako. Egiaztapen hau gaitzeko ezarri [General] enable_required_directories_diagnostic = 1 \"config/config.ini.php\" fitxategian.",
         "HideUnchanged": "Aldatutako balioak soilik ikusi nahi badituzu, %1$saldatu gabeko balioak ezkutatu%2$s ditzakezu.",
         "HtaccessWarningNginx": "Fitxategi sentikorrak zuzenean ezin direla zuzenean atzitu ziurtatzeko, gomendagarria da zure web-zerbitzaria konfiguratzea zenbait direktoriotarako sarbidea mugatzeko. Informazio gehiagorako ikusi %1$s nginx zerbitzariaren konfigurazio ofiziala %2$s",
+        "MariaDbNotConfigured": "Zure datu-basearen bertsioak adierazten du MariaDb zerbitzari bat erabiltzen ari zaitezkeela. Hala bada, ziurtatu <code>[database] schema = Mariadb</code> ezartzen duzula \"config/config.ini.php\" fitxategian, datu-basearen ezaugarri guztiek espero bezala funtziona dezaten.",
         "MysqlMaxPacketSize": "Gehienezko pakete-tamaina",
         "MysqlMaxPacketSizeWarning": "Gomendagarria da zure MySQL datu-basean '%1$smax_allowed_packet%2$s' %3$s edo tamaina handiago batera ezartzea. Une honetan %4$s ezarrita dago.",
         "MysqlTemporaryTablesWarning": "Matomok MySQLren CREATE TEMPORARY TABLES baimena behar du behar bezala funtzionatzeko.",
@@ -33,6 +39,8 @@
         "RecommendedPrivateDirectories": "Gomendatutako direktorio pribatuak",
         "RequiredPrivateDirectories": "Beharrezko direktorio pribatuak",
         "Sections": "Atalak",
+        "SessionStorageFormat": "Saioen biltegiratze-formatua",
+        "SessionStorageFormatWarning": "Saioak %1$s gisa gordetzen dira, session.serialize_handler ezin izan delako php_serialize baliora ezarri; beraz, bi eskaerak aldi berean egiten dituzten aldaketak gal daitezke. Ezarri php_serialize zure php.ini fitxategian.",
         "UrlsAccessibleViaBrowser": "Goiko URLa nabigatzaile bidez atzitu daitekeela aurkitu dugu, baina hala ez izatea gomendatzen dugu. Posible bada, mugatu sarbidea."
     }
 }
