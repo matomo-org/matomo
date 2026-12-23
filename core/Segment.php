@@ -501,6 +501,11 @@ class Segment
                 $bind[] = $this->endDate->toString(Date::DATE_TIME_FORMAT);
             }
 
+            // MySQL can materialize the exclusion with a full visit-table scan despite these bounds.
+            if (count($this->idSites) === 1 && $this->startDate instanceof Date && $this->endDate instanceof Date) {
+                $from = [['table' => 'log_visit', 'forceIndex' => 'index_idsite_datetime']];
+            }
+
             $logQueryBuilder = StaticContainer::get('Piwik\DataAccess\LogQueryBuilder');
             $forceGroupByBackup = $logQueryBuilder->getForcedInnerGroupBySubselect();
             $logQueryBuilder->forceInnerGroupBySubselect(LogQueryBuilder::FORCE_INNER_GROUP_BY_NO_SUBSELECT);
