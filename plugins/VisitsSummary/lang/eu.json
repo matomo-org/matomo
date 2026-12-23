@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "batez besteko sortze denbora",
         "AverageVisitDuration": "bisiten batez besteko iraupena",
+        "ColumnNbUniqVisitorsEstimated": "Bisitari desberdinak (estimazioa)",
+        "ColumnNbUsersEstimated": "Erabiltzaileak (estimazioa)",
         "GenerateQueries": "%s kontsulta exekutatuta",
         "GenerateTime": "%s segundo orria sortzeko",
         "MaxNbActions": "gehienezko ekintzak bisita batean",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "kanpo esteka desberdinak",
         "NbUniquePageviewsDescription": "orri-ikustaldi desberdinak",
         "NbUniqueVisitors": "bisitari desberdinak",
+        "NbUniqueVisitorsEstimated": "bisitari desberdinak (estimazioa)",
         "NbUsersDescription": "erabiltzaileak",
+        "NbUsersEstimatedDescription": "erabiltzaileak (estimazioa)",
         "NbVisitsBounced": "errebotatutako bisitak (orri bat ikusi ondoren webgunea utzi dutenak)",
         "NbVisitsDescription": "bisitak",
         "PluginDescription": "Neurri analitiko orokorren berri ematen du: bisitak, bisitari desberdinak, ekintza kopurua, errebote-tasa eta abar.",
