@@ -742,6 +742,34 @@ class ArchiveSelectorTest extends IntegrationTestCase
         yield 'newer copy for the requested segment' => [1, self::TEST_SEGMENT, self::TEST_SEGMENT, [2, 1], ['TestPlugin_metric'], $fresh];
     }
 
+    public function testStaleRecordInAPartialArchiveIsStillUsedForNonRangePeriods(): void
+    {
+        Fixture::createWebsite('2010-02-02 00:00:00');
+
+        $week = ['idsite' => 1, 'period' => 2, 'date1' => '2020-03-02', 'date2' => '2020-03-08'];
+        $older = $week + ['idarchive' => 1, 'ts_archived' => '2020-03-08 09:00:00'];
+        $newer = $week + ['idarchive' => 2, 'ts_archived' => '2020-03-08 15:00:00'];
+        $this->insertArchiveData([
+            $older + ['name' => 'done.TestPlugin', 'value' => ArchiveWriter::DONE_PARTIAL],
+            $older + ['name' => 'TestPlugin_metric', 'value' => 5],
+            $newer + ['name' => 'done.TestPlugin', 'value' => ArchiveWriter::DONE_PARTIAL],
+            $newer + ['name' => 'TestPlugin_other', 'value' => 10],
+        ]);
+
+        $params = new \Piwik\ArchiveProcessor\Parameters(
+            new Site(1),
+            Factory::build('week', '2020-03-02'),
+            new Segment('', [1])
+        );
+        $params->setRequestedPlugin('TestPlugin');
+        $params->setArchiveOnlyReport(['TestPlugin_metric']);
+
+        $result = ArchiveSelector::getArchiveIdAndVisits($params, '2020-03-08 12:00:00');
+
+        $this->assertEquals([2, 1], $result['idArchives']);
+        $this->assertSame(['TestPlugin_metric'], $result['existingRecords']);
+    }
+
     public function getTestDataForGetArchiveIdAndVisitsWithOnlyPartialArchives()
     {
         // $archiveRows, $plugin, $requestedReports, $expected
