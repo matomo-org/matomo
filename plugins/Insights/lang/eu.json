@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Insights-ek hautatutako segmentua soilik erakusten du. Konparatutako segmentuak ez dira kontuan hartzen.",
         "ControlComparedToDescription": "Hazkuntza honekin konparatuta",
         "ControlFilterByDescription": "Erakutsi guztiak, soilik mugitu direnak, soilik berriak edo soilik desagertu direnak",
         "DatePeriodCombinationNotSupported": "Ezin da data eta epe konbinazio honentzat ideiarik sortu.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "Ez dago irizpidearekin bat datorren errenkadarik",
         "OverviewWidgetTitle": "Ideien ikuspegi orokorra",
         "PluginDescription": "Zure trafikoari buruzko ideiak ematen dizkizu. Zure datuetako joera garrantzitsuak ulertzeko ideiak erabilgarri daude arbeleko widget eta txostenetako ikono berri bezala.",
+        "SelectedComparisonIgnored": "Insights-ek ezin du data-hautatzailean hautatutako konparazioa erabili; horren ordez, honekin konparatzen du: %s.",
         "TitleConsideredInsightsChanges": "Gutxienez %1$s bisitako igoera edo jaitsiera izan duten errenkadak (%3$s bisita kopuru osoaren %%%2$s).",
         "TitleConsideredInsightsGrowth": "Ondorengo errenkadak gutxienez %%%1$s igo dira honekin konparatuta: %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Mugitzen direnetan sartzeko gutxienez bisiten %%%1$s baino gehiago hazi behar dute edo bisiten %%%2$s baino gutxiago txikiagotu. Sarrera berritzat hartzeko bisiten %%%3$s baino gehiago hazi behar dute (%4$s), eta desagertutakotzat jotzeko bisiten %%%5$s baino gutxiago txikiagotzen badira (%6$s).",
