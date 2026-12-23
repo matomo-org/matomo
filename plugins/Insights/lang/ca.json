@@ -1,5 +1,6 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "Els indicadors només mostren el segment seleccionat. S'ignoren els segments comparats.",
         "ControlComparedToDescription": "Creixement en comparació amb",
         "ControlFilterByDescription": "Mostra-ho tot, només els actius, només nous o només desapareguts",
         "DatePeriodCombinationNotSupported": "No és possible generar indicadors per a aquesta combinació de data i període.",
@@ -20,6 +21,7 @@
         "NoResultMatchesCriteria": "No hi ha cap fila que coincideixi amb els criteris",
         "OverviewWidgetTitle": "Visió general dels indicadors",
         "PluginDescription": "Proporciona informació sobre el vostre trànsit. Les estadístiques estan disponibles com a ginys del tauler de control, així com una nova icona als informes, que us permet veure les tendències més importants de les vostres dades.",
+        "SelectedComparisonIgnored": "Els indicadors no poden utilitzar la comparació seleccionada al selector de dates; per tant, es comparen amb %s.",
         "TitleConsideredInsightsChanges": "Les files van augmentar o disminuir almenys %1$s visites (%2$s%% de %3$s visites totals).",
         "TitleConsideredInsightsGrowth": "Les files següents tenen un creixement d'almenys %1$s%% en comparació amb %2$s.",
         "TitleConsideredMoversAndShakersChanges": "Es consideren actius només si van augmentar més del %1$s%% de visites o es van reduir en menys del %2$s%% de visites, les entrades noves només si van augmentar més del %3$s%% de visites (%4$s ), i files desaparegudes si es van reduir menys de %5$s%% visites (%6$s).",
