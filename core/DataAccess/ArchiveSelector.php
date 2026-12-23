@@ -136,33 +136,22 @@ class ArchiveSelector
             ) {
                 $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
             } else {
-                $records = self::getModel()->getArchiveRecords($dateStart, $result['partial'], $params->getArchiveOnlyReportAsArray());
-                if ($params->getPeriod()->getLabel() === 'range') {
+                $usablePartials = $result['partial'];
+                if ($params->getPeriod()->getLabel() === 'range' && !empty($minDatetimeArchiveProcessedUTC)) {
+                    // Only records with a fresh copy count as existing, so only stale ones are archived again. A record
+                    // its builder no longer writes is left out on every request, so it shows no data unless
+                    // another requested record is fresh.
+                    $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
                     $archiveTimestamps = array_column($results, 'ts_archived', 'idarchive');
-                    $latestTimestamps = [];
-                    foreach ($records as $record) {
-                        $name = $record['name'];
-                        $timestamp = $archiveTimestamps[$record['idarchive']];
-                        $latestTimestamps[$name] = max($latestTimestamps[$name] ?? $timestamp, $timestamp);
-                    }
-
-                    $freshTimestamps = $latestTimestamps;
-                    if (!empty($minDatetimeArchiveProcessedUTC)) {
-                        // A record whose latest copy is too old is left out, so only it is archived again. A record
-                        // its builder no longer writes is left out on every request, so it shows no data unless
-                        // another requested record is fresh.
-                        $minDatetime = Date::factory($minDatetimeArchiveProcessedUTC);
-                        $freshTimestamps = array_filter(
-                            $latestTimestamps,
-                            fn (string $timestamp) => !Date::factory($timestamp)->isEarlier($minDatetime)
-                        );
-                    }
-
-                    $existingRecords = array_keys($freshTimestamps);
-                } else {
-                    $existingRecords = array_values(array_unique(array_column($records, 'name')));
+                    $usablePartials = array_filter(
+                        $usablePartials,
+                        fn ($idArchive) => !Date::factory($archiveTimestamps[$idArchive])->isEarlier($minDatetime)
+                    );
                 }
 
+                $existingRecords = empty($usablePartials)
+                    ? []
+                    : self::getModel()->getRecordsContainedInArchives($dateStart, $usablePartials, $requestedReport);
                 if (!empty($existingRecords)) {
                     $result['idarchive'] = array_merge($result['idarchive'], $result['partial']);
                 }

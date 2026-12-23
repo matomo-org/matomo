@@ -1334,36 +1334,42 @@ class Model
         return $timedOutJobs;
     }
 
-    /**
-     * @param array<int|string> $archiveIds
-     * @param string[] $recordNames
-     * @return list<array{idarchive: int|string, name: string}>
-     */
-    public function getArchiveRecords(Date $archiveStartDate, array $archiveIds, array $recordNames): array
+    public function getRecordsContainedInArchives(Date $archiveStartDate, array $idArchives, $requestedRecords): array
     {
-        if (!$archiveIds || !$recordNames) {
-            return [];
+        $idArchives = array_map('intval', $idArchives);
+        $idArchives = implode(',', $idArchives);
+
+        $requestedRecords = is_string($requestedRecords) ? [$requestedRecords] : $requestedRecords;
+        $placeholders = Common::getSqlStringFieldsArray($requestedRecords);
+
+        $countSql = "SELECT DISTINCT name FROM `%s` WHERE idarchive IN ($idArchives) AND name IN ($placeholders) LIMIT " . count($requestedRecords);
+
+        $numericTable = ArchiveTableCreator::getNumericTable($archiveStartDate, false);
+        $blobTable = ArchiveTableCreator::getBlobTable($archiveStartDate, false);
+
+        // if the requested metrics look numeric, prioritize the numeric table, otherwise the blob table. this way, if all the metrics are
+        // found in this table (which will be most of the time), we don't have to query the other table
+        if ($this->doRequestedRecordsLookNumeric($requestedRecords)) {
+            $tablesToSearch = [$numericTable, $blobTable];
+        } else {
+            $tablesToSearch = [$blobTable, $numericTable];
         }
 
-        $ids = implode(',', array_map('intval', $archiveIds));
-        $placeholders = Common::getSqlStringFieldsArray($recordNames);
-        $tables = [
-            ArchiveTableCreator::getNumericTable($archiveStartDate, false),
-            ArchiveTableCreator::getBlobTable($archiveStartDate, false),
-        ];
-
-        $queries = [];
-        $bind = [];
-        foreach ($tables as $table) {
-            if ($table === null) {
+        $existingRecords = [];
+        foreach ($tablesToSearch as $tableName) {
+            if (empty($tableName)) {
                 continue;
             }
 
-            $queries[] = "SELECT idarchive, name FROM `$table` WHERE idarchive IN ($ids) AND name IN ($placeholders)";
-            $bind = array_merge($bind, $recordNames);
-        }
+            $sql = sprintf($countSql, $tableName);
+            $rows = Db::fetchAll($sql, $requestedRecords);
+            $existingRecords = array_merge($existingRecords, array_column($rows, 'name'));
 
-        return $queries ? Db::fetchAll(implode(' UNION ALL ', $queries), $bind) : [];
+            if (count($existingRecords) == count($requestedRecords)) {
+                break;
+            }
+        }
+        return $existingRecords;
     }
 
     private function isCutOffGroupConcatResult($pair)
@@ -1376,5 +1382,15 @@ class Model
     {
         preg_match('/^done([a-zA-Z0-9]+)/', $doneFlag, $matches);
         return $matches[1] ?? '';
+    }
+
+    private function doRequestedRecordsLookNumeric(array $requestedRecords): bool
+    {
+        foreach ($requestedRecords as $record) {
+            if (preg_match('/^nb_/', $record)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
