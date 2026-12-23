@@ -105,6 +105,18 @@ class DataComparisonFilterSearchTest extends IntegrationTestCase
         $this->assertEquals([7, 7], $this->getComparedEvents($searched->getTotalsRow()));
     }
 
+    public function testComparedRowsAreNotExcludedAsLowPopulation(): void
+    {
+        $actual = $this->getComparedEventsByLabel([
+            'flat' => 1,
+            'filter_excludelowpop' => 'nb_events',
+            'filter_excludelowpop_value' => 2,
+        ]);
+
+        // 'Rente - click' only has 1 event on the compared day
+        $this->assertEquals(['Rente - click' => [3, 1], 'Rente - view' => [2, 4]], $actual);
+    }
+
     /**
      * @return array<string, array<int>>
      */
