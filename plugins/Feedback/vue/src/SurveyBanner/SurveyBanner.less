@@ -1,29 +1,81 @@
-// layout comes from FeedbackQuestion.less's .bannerHeader
 .surveyBanner {
-  // .bannerHeader hides the feedback question on small screens, but not an invitation
-  &.bannerHeader {
-    @media screen and (max-width: 810px) {
-      display: block;
-      padding: 8px 0;
-    }
-  }
+  display: flex;
+  align-items: safe center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 12px 8px 56px;
+  background-color: @theme-color-background-highContrast;
+  color: @theme-color-text-invert-contrast;
 
-  .surveyBanner__text {
-    overflow-wrap: anywhere;
-  }
+  .inDarkMode({
+    color: @theme-color-brand-contrast;
+  });
 
-  .surveyBanner__dismiss {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    line-height: 1;
-    cursor: pointer;
+  @media (max-width: 600px) {
+    padding-left: 12px;
   }
+}
 
-  .surveyBanner__cta:focus-visible,
-  .surveyBanner__dismiss:focus-visible {
-    outline: 2px solid @theme-color-focus-ring;
-    outline-offset: 2px;
+.surveyBanner__content {
+  display: flex;
+  flex: auto;
+  justify-content: safe center;
+  align-items: safe center;
+  align-content: safe center;
+  gap: 12px 16px;
+
+  @media (max-width: 600px) {
+    flex-wrap: wrap;
   }
+}
+
+.surveyBanner__text {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.surveyBanner .surveyBanner__cta {
+  display: inline-flex;
+  flex: none;
+  align-items: safe center;
+  gap: 6px;
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  line-height: 20px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.surveyBanner__ctaIcon {
+  font-size: 14px;
+}
+
+.surveyBanner__dismiss {
+  display: flex;
+  flex: none;
+  justify-content: safe center;
+  align-items: safe center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.surveyBanner__dismissIcon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.surveyBanner .surveyBanner__cta:focus-visible,
+.surveyBanner .surveyBanner__dismiss:focus-visible {
+  outline: 2px solid @theme-color-focus-ring-alternative;
+  outline-offset: 2px;
 }

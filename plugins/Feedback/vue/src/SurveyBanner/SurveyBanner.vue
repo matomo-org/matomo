@@ -6,23 +6,25 @@
 -->
 
 <template>
-  <div v-if="!isDismissed" class="bannerHeader surveyBanner">
-    <span class="surveyBanner__text">{{ banner.bannerText }}</span>
-    <a
-      class="btn surveyBanner__cta"
-      :href="$sanitizeUrl(banner.surveyUrl)"
-      target="_blank"
-      rel="noopener noreferrer"
-      @click="dismiss"
-    >{{ banner.ctaText }}</a>
+  <div v-if="!isDismissed" class="surveyBanner">
+    <div class="surveyBanner__content">
+      <span class="surveyBanner__text">{{ banner.bannerText }}</span>
+      <a
+        class="btn surveyBanner__cta"
+        :href="$sanitizeUrl(banner.surveyUrl)"
+        target="_blank"
+        rel="noopener noreferrer"
+        @click="dismiss"
+      >{{ banner.ctaText }}<span class="icon-outlink surveyBanner__ctaIcon" aria-hidden="true"></span></a>
+    </div>
     <button
       type="button"
-      class="close-btn surveyBanner__dismiss"
+      class="surveyBanner__dismiss"
       :title="translate('Feedback_DismissSurveyInvitation')"
       :aria-label="translate('Feedback_DismissSurveyInvitation')"
       @click="dismiss"
     >
-      <i class="icon-close white-text" aria-hidden="true"></i>
+      <i class="icon-close surveyBanner__dismissIcon" aria-hidden="true"></i>
     </button>
   </div>
 </template>

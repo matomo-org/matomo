@@ -78,6 +78,17 @@ describe('SurveyBanner', function () {
     expect(await banner.screenshot()).to.matchImage('banner');
   });
 
+  it('should show the banner in dark mode', async function () {
+    const themeMode = await page.evaluate(() => document.documentElement.getAttribute('data-theme-mode'));
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme-mode', 'dark'));
+    try {
+      const banner = await page.waitForSelector(surveyBanner, { visible: true });
+      expect(await banner.screenshot()).to.matchImage('banner_dark');
+    } finally {
+      await page.evaluate((mode) => document.documentElement.setAttribute('data-theme-mode', mode), themeMode);
+    }
+  });
+
   it('should open the survey in a new tab without leaving Matomo', async function () {
     const cta = await page.$eval(`${surveyBanner} .surveyBanner__cta`, (el) => ({
       href: el.getAttribute('href'),
@@ -198,6 +209,43 @@ describe('SurveyBanner', function () {
 
       await openReportingPage();
       await page.waitForSelector(surveyBanner, { visible: true });
+    });
+  });
+
+  describe('with a long message and call to action', function () {
+    before(async function () {
+      testEnvironment.optionsOverride = {
+        'Feedback.surveyCampaigns': campaignsOption([
+          {
+            id: 'pg5782-long',
+            bannerText: 'We are researching how teams choose and use premium plugins in Matomo On-Premise. '
+              + 'Your answers help us decide what to build next. The survey takes about 5 minutes.',
+            ctaText: 'Take the five minute survey now',
+          },
+        ]),
+      };
+      await logInAs('superuser');
+    });
+
+    it('should wrap the message beside the call to action', async function () {
+      await openReportingPage();
+
+      const banner = await page.waitForSelector(surveyBanner, { visible: true });
+      expect(await banner.screenshot()).to.matchImage({ imageName: 'banner_long', prefix: 'SurveyBanner' });
+    });
+
+    it('should stack the message and the call to action on a small screen', async function () {
+      const viewport = page.webpage.viewport();
+      await page.webpage.setViewport({ ...viewport, width: 560 });
+      try {
+        const banner = await page.waitForSelector(surveyBanner, { visible: true });
+        expect(await banner.screenshot()).to.matchImage({
+          imageName: 'banner_long_small_screen',
+          prefix: 'SurveyBanner',
+        });
+      } finally {
+        await page.webpage.setViewport(viewport);
+      }
     });
   });
 
