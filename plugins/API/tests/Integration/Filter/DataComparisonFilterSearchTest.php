@@ -85,13 +85,41 @@ class DataComparisonFilterSearchTest extends IntegrationTestCase
 
     public function testRecursivelySearchedTableComparesRowsWithoutMatchInComparedPeriod(): void
     {
-        $actual = $this->getComparedEventsByLabel([
+        $table = $this->requestEventNames([
             'expanded' => 1,
             'filter_column_recursive' => 'label',
             'filter_pattern_recursive' => 'view',
         ]);
 
+        $actual = [];
+        $actualActions = [];
+        foreach ($table->getRows() as $row) {
+            $label = $row->getColumn('label');
+            $actual[$label] = $this->getComparedEvents($row);
+
+            foreach ($row->getSubtable()->getRows() as $actionRow) {
+                $actualActions[$label . ' - ' . $actionRow->getColumn('label')] = $this->getComparedEvents($actionRow);
+            }
+        }
+
         // 'Laan' only has a 'view' event on the first day, its row still compares all its events
+        $this->assertEquals(['Rente' => [5, 5], 'Laan' => [2, 2]], $actual);
+        $this->assertEquals(['Rente - view' => [2, 4], 'Laan - view' => [1, 0]], $actualActions);
+    }
+
+    public function testRecursivelySearchedRenderedTableShowsComparedValues(): void
+    {
+        // like the browser, the request has no 'expanded' parameter: the view adds it to its own request only
+        $table = $this->renderEventNamesTable([
+            'filter_column_recursive' => 'label',
+            'filter_pattern_recursive' => 'view',
+        ]);
+
+        $actual = [];
+        foreach ($table->getRows() as $row) {
+            $actual[$row->getColumn('label')] = $this->getComparedEvents($row);
+        }
+
         $this->assertEquals(['Rente' => [5, 5], 'Laan' => [2, 2]], $actual);
     }
 
