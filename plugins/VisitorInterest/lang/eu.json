@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s–%2$s min",
         "BetweenXYSeconds": "%1$s–%2$ss",
         "ColumnPagesPerVisit": "Orriak bisitako",
+        "ColumnPercentageVisitsDocumentation": "Bisitariek ordura arte guztira bisita kopuru hau izan duten bisiten ehunekoa, bisita guztien gainean.",
         "ColumnVisitDuration": "Bisitaren iraupena",
         "Engagement": "Atxikimendua",
         "NPages": "%s orri",
