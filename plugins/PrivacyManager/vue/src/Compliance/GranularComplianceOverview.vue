@@ -82,7 +82,13 @@
           >
             <template v-if="rawDataRetentionBeingEnabled">
               <h2>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmTitle') }}</h2>
-              <p>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmBody') }}</p>
+              <p v-if="isAllWebsites && rawDataRetentionDays">
+                {{ translate(
+                  'PrivacyManager_ComplianceEnforceRetentionAndDeletionConfirmBody',
+                  `${rawDataRetentionDays}`,
+                ) }}
+              </p>
+              <p v-else>{{ translate('PrivacyManager_ComplianceEnforceRetentionConfirmBody') }}</p>
             </template>
           </PasswordConfirmation>
         </template>
@@ -121,6 +127,12 @@ export default defineComponent({
     title: {
       type: String,
       required: true,
+    },
+    // what enforcing the raw data retention for all websites deletes raw data after, null when
+    // that leaves the deletion settings alone
+    rawDataRetentionDays: {
+      type: Number,
+      default: null,
     },
     // bumped by the page when the setting texts must be fetched again
     reloadCount: {
@@ -167,9 +179,11 @@ export default defineComponent({
     );
     const hasUnsavedChanges = computed(() => store.dirtySettingIds.value.length > 0);
     const canSave = computed(() => !store.state.configControlled);
-    // raw data retention caps how long raw data may be kept. Whether that cap purges
-    // anything is gated separately on delete_logs_enable. save() posts changed settings
-    // only, so ask for the acknowledgement when this save turns enforcement on
+    // the deletion of old raw data is instance wide, so only an all websites save turns it on
+    const isAllWebsites = computed(() => props.idSite === 'all');
+    // raw data retention caps how long raw data may be kept, and enforcing it for all websites
+    // also turns on the deletion of old raw data. save() posts changed settings only, so ask
+    // for the acknowledgement when this save turns enforcement on
     const rawDataRetentionBeingEnabled = computed(
       () => !!store.state.localEnforced[RAW_DATA_RETENTION_SETTING_ID]
         && store.dirtySettingIds.value.includes(RAW_DATA_RETENTION_SETTING_ID),
@@ -201,6 +215,7 @@ export default defineComponent({
       hasUnsavedChanges,
       canSave,
       rawDataRetentionBeingEnabled,
+      isAllWebsites,
       showPasswordConfirmation: ref(false),
     };
   },

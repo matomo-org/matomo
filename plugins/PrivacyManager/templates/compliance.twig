@@ -7,5 +7,6 @@
         vue-entry="PrivacyManager.Compliance"
         granular-compliance-enabled="{{ granularComplianceEnabled|default(false)|json_encode }}"
         hybrid-tracking-enabled="{{ hybridTrackingEnabled|default(false)|json_encode }}"
+        raw-data-retention-days="{{ rawDataRetentionDays|default(null)|json_encode }}"
     ></div>
 {% endblock %}

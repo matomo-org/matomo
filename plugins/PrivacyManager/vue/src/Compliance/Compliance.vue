@@ -58,6 +58,7 @@
         :compliance-type="type.id"
         :title="type.title"
         :reload-count="policiesReloadCount"
+        :raw-data-retention-days="rawDataRetentionDays"
       />
     </template>
     <template v-else>
@@ -69,6 +70,7 @@
         :title="type.title"
         :description="type.description"
         :reload-count="policiesReloadCount"
+        :raw-data-retention-days="rawDataRetentionDays"
       />
     </template>
   </template>
@@ -107,6 +109,12 @@ export default defineComponent({
     hybridTrackingEnabled: {
       type: Boolean,
       default: false,
+    },
+    // what enforcing the raw data retention for all websites deletes raw data after, null when
+    // that leaves the deletion settings alone
+    rawDataRetentionDays: {
+      type: Number,
+      default: null,
     },
   },
   components: {
