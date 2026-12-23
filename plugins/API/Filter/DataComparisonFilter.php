@@ -308,6 +308,9 @@ class DataComparisonFilter
                 'filter_offset' => 0,
                 'filter_sort_column' => '',
                 'filter_truncate' => -1,
+                // rows are matched by label to the searched table, which may search a column only it has
+                'filter_pattern' => '',
+                'filter_pattern_recursive' => '',
                 'compare' => 0,
                 'totals' => 1,
                 'disable_queued_filters' => 1,
