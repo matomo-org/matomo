@@ -3,6 +3,7 @@
         "JsTrackingCodeInstallCheckFailureMessage": "Jarraipen-kodearen egiaztapenak huts egin du. Egiaztatu kodea behar bezala txertatu duzula. %1$sIkasi gehiago%2$s.",
         "JsTrackingCodeInstallCheckFailureMessageWordpress": "Jarraipen-kodearen egiaztapenak huts egin du. Egiaztatu \"%1$s\" instalatu duzula eta pauso guztiak jarraitu dituzula. %2$sIkasi gehiago%3$s.",
         "JsTrackingCodeInstallCheckSuccessMessage": "Jarraipen-kodea behar bezala instalatu da! Zure webgunetik jarraipen-daturen bat jaso bezain laster itxiko da pantaila hau.",
+        "OptionalTestInstallationDescription": "Hautazkoa: jarraipen-kodeak zure Matomo instantziara eskaerak bidal ditzakeela probatzeko, sartu jarraitzen ari zaren URL zehatza eta egin klik \"Probatu instalazioa\" aukeran. Fitxa berri bat irekiko da, eta 10 segundoko epean itxi beharko litzateke.",
         "PluginDescription": "Egiaztatu jarraipen-kodea zure gunean instalatu dela eta zure Matomo instantziara jarraipen-eskaerak bidali ditzakeela",
         "TestInstallationBtnText": "Probatu instalazioa"
     }
