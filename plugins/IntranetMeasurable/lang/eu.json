@@ -2,6 +2,7 @@
     "IntranetMeasurable": {
         "Intranet": "Intraneteko webgunea",
         "IntranetDescription": "Intraneteko neurgarri bat webgune bat bezala da, baina barneko sareko batean ostatatua.",
+        "IntranetLongDescription": "Egin zure erakundearen saretik soilik atzi daitezkeen barneko guneen jarraipena. Matomok lehen mailako cookieak erabiltzen ditu, intranet inguruneetan bisitari desberdinak zehatzago identifikatzeko.",
         "Intranets": "Intraneteko webguneak"
     }
 }
