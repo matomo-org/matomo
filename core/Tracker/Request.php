@@ -664,6 +664,14 @@ class Request
         if (!empty($cache['delete_logs_enable']) && !empty($cache['delete_logs_older_than'])) {
             $scheduleInterval = $cache['delete_logs_schedule_lowest_interval'];
             $maxLogAge = $cache['delete_logs_older_than'];
+
+            // a website enforcing a shorter retention has its raw data deleted earlier
+            $idSite = $this->getIdSiteIfExists();
+            $siteCache = $idSite ? Cache::getCacheWebsiteAttributes($idSite) : [];
+            if (!empty($siteCache['delete_logs_older_than']) && $siteCache['delete_logs_older_than'] < $maxLogAge) {
+                $maxLogAge = $siteCache['delete_logs_older_than'];
+            }
+
             $logEntryCutoff = time() - (($maxLogAge + $scheduleInterval) * 60 * 60 * 24);
             if ($cdt < $logEntryCutoff) {
                 $message = "Custom timestamp is older than the configured 'deleted old raw data' value of $maxLogAge days";

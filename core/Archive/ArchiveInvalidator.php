@@ -319,11 +319,30 @@ class ArchiveInvalidator
         // might not have this segment meaning we avoid a possible error. For the workflow to work, any added or removed
         // idSite does not need to be added to $segment.
 
-        $datesToInvalidate = $this->removeDatesThatHaveBeenPurged($dates, $period, $invalidationInfo, $ignorePurgeLogDataDate);
+        // a website enforcing a shorter retention has had its raw data deleted earlier, so it is
+        // invalidated separately and refuses the dates it no longer has raw data for
+        $logDeletionDays = $this->findOlderDateWithLogs($invalidationInfo);
+        $idSitesByLogDeletionDays = $this->groupSitesByLogDeletionDays($idSites, $dates, $period, $logDeletionDays, $ignorePurgeLogDataDate);
 
-        $allPeriodsToInvalidate = $this->getAllPeriodsByYearMonth($period, $datesToInvalidate, $cascadeDown);
+        foreach ($idSitesByLogDeletionDays as $groupLogDeletionDays => $idSitesToInvalidate) {
+            $datesToInvalidate = $this->removeDatesThatHaveBeenPurged(
+                $dates,
+                $period,
+                $invalidationInfo,
+                $ignorePurgeLogDataDate,
+                $groupLogDeletionDays,
+                $groupLogDeletionDays !== $logDeletionDays ? $idSitesToInvalidate : []
+            );
 
-        $this->markArchivesInvalidated($idSites, $allPeriodsToInvalidate, $segment, $period != 'range', $forceInvalidateNonexistentRanges, $name, $doNotCreateInvalidations);
+            $allPeriodsToInvalidate = $this->getAllPeriodsByYearMonth($period, $datesToInvalidate, $cascadeDown);
+
+            $this->markArchivesInvalidated($idSitesToInvalidate, $allPeriodsToInvalidate, $segment, $period != 'range', $forceInvalidateNonexistentRanges, $name, $doNotCreateInvalidations);
+        }
+
+        if (count($idSitesByLogDeletionDays) > 1) {
+            $invalidationInfo->processedDates = array_values(array_unique($invalidationInfo->processedDates));
+            $invalidationInfo->warningDates = array_values(array_unique($invalidationInfo->warningDates));
+        }
 
         $isInvalidatingDays = $period == 'day' || $cascadeDown || empty($period);
         $isNotInvalidatingSegment = empty($segment) || empty($segment->getString());
@@ -726,11 +745,20 @@ class ArchiveInvalidator
      * @param Date[]|string[] $dates
      * @param string|false $period
      * @param bool $ignorePurgeLogDataDate
+     * @param int $logDeletionDays The number of days after which raw data was deleted, or 0 when it is not deleted
+     * @param int[] $stricterIdSites The websites whose raw data was deleted earlier than for all websites, if the
+     *                               dates are filtered for those
      * @return \Piwik\Date[]
      */
-    private function removeDatesThatHaveBeenPurged($dates, $period, InvalidationResult $invalidationInfo, $ignorePurgeLogDataDate)
-    {
-        $this->findOlderDateWithLogs($invalidationInfo);
+    private function removeDatesThatHaveBeenPurged(
+        $dates,
+        $period,
+        InvalidationResult $invalidationInfo,
+        $ignorePurgeLogDataDate,
+        int $logDeletionDays,
+        array $stricterIdSites = []
+    ) {
+        $minimumDateWithLogs = $logDeletionDays > 0 ? Date::factory('today')->subDay($logDeletionDays) : false;
 
         $result = array();
         foreach ($dates as $date) {
@@ -738,12 +766,17 @@ class ArchiveInvalidator
 
             // we should only delete reports for dates that are more recent than N days
             if (
-                $invalidationInfo->minimumDateWithLogs
+                $minimumDateWithLogs
                 && !$ignorePurgeLogDataDate
-                && ($periodObj->getDateEnd()->isEarlier($invalidationInfo->minimumDateWithLogs)
-                    || $periodObj->getDateStart()->isEarlier($invalidationInfo->minimumDateWithLogs))
+                && ($periodObj->getDateEnd()->isEarlier($minimumDateWithLogs)
+                    || $periodObj->getDateStart()->isEarlier($minimumDateWithLogs))
             ) {
-                $invalidationInfo->warningDates[] = $date;
+                // the last day with logs reported for all websites does not apply to websites whose
+                // raw data was deleted earlier, so their own is named next to the date
+                $invalidationInfo->warningDates[] = empty($stricterIdSites)
+                    ? $date
+                    : sprintf('%s (websites %s: the last day with logs is %s)', $date, implode(', ', $stricterIdSites), $minimumDateWithLogs);
+
                 continue;
             }
 
@@ -753,7 +786,44 @@ class ArchiveInvalidator
         return $result;
     }
 
-    private function findOlderDateWithLogs(InvalidationResult $info)
+    /**
+     * Groups the websites by the number of days after which their raw data is deleted: the one
+     * configured for all websites, or a shorter one a website enforces on its own.
+     *
+     * @param int[] $idSites
+     * @param Date[]|string[] $dates
+     * @param string|false $period
+     * @param int $logDeletionDays The number of days after which raw data of all websites is deleted, or 0
+     * @return array<int, int[]> websites indexed by the number of days, 0 when raw data is not deleted
+     */
+    private function groupSitesByLogDeletionDays(array $idSites, array $dates, $period, int $logDeletionDays, bool $ignorePurgeLogDataDate): array
+    {
+        if ($logDeletionDays <= 0 || $ignorePurgeLogDataDate || empty($idSites) || empty($dates)) {
+            return [$logDeletionDays => $idSites];
+        }
+
+        $oldestDate = null;
+        foreach ($dates as $date) {
+            $dateStart = $this->makePeriod($date, $period ?: 'day')->getDateStart();
+            if (null === $oldestDate || $dateStart->isEarlier($oldestDate)) {
+                $oldestDate = $dateStart;
+            }
+        }
+
+        $stricterRetentionPeriods = PrivacyManager::getStricterSiteRetentionPeriods($idSites, $logDeletionDays, $oldestDate);
+
+        $groups = [];
+        foreach ($idSites as $idSite) {
+            $groups[$stricterRetentionPeriods[(int) $idSite] ?? $logDeletionDays][] = $idSite;
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @return int The number of days after which raw data of all websites is deleted, or 0 when it is not deleted
+     */
+    private function findOlderDateWithLogs(InvalidationResult $info): int
     {
         // If using the feature "Delete logs older than N days"...
         $purgeDataSettings = PrivacyManager::getPurgeDataSettings();
@@ -765,7 +835,11 @@ class ArchiveInvalidator
             && $logsDeletedWhenOlderThanDays
         ) {
             $info->minimumDateWithLogs = Date::factory('today')->subDay($logsDeletedWhenOlderThanDays);
+
+            return $logsDeletedWhenOlderThanDays;
         }
+
+        return 0;
     }
 
     /**
