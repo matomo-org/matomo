@@ -492,27 +492,20 @@ class InvalidateReportData extends ConsoleCommand
     private function getAllSegments(array $idSites): array
     {
         if ($this->allSegments === null) {
-            $segmentsByDefinition = [];
+            // keyed by idsegment, so segments sharing a definition stay findable by their id and name
+            $segmentsById = [];
 
             if ([] === $idSites) {
                 $idSites = [null];
             }
 
             foreach ($idSites as $idSite) {
-                $siteSegments = API::getInstance()->getAll($idSite);
-
-                $siteSegmentsByDefinition = array_combine(
-                    array_column($siteSegments, 'definition'),
-                    $siteSegments
-                );
-
-                $segmentsByDefinition = array_merge(
-                    $segmentsByDefinition,
-                    $siteSegmentsByDefinition
-                );
+                foreach (API::getInstance()->getAll($idSite) as $segment) {
+                    $segmentsById[$segment['idsegment']] = $segment;
+                }
             }
 
-            $this->allSegments = array_values($segmentsByDefinition);
+            $this->allSegments = array_values($segmentsById);
         }
 
         return $this->allSegments;
