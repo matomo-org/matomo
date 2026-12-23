@@ -799,12 +799,8 @@ class Model
                 if ($parsedDate = Range::parseDateRange($date)) {
                     $dateString = $parsedDate[2];
 
-                    // in a date range, only the 'last week', 'last month' and 'last year' keywords count, not strtotime
-                    // keywords such as 'first day of last month'
-                    $isLastOrPrevious = $isLastOrPrevious && (
-                        preg_match('/^last[ -]?(?:week|month|year)$/i', $parsedDate[1])
-                        || preg_match('/^last[ -]?(?:week|month|year)$/i', $parsedDate[2])
-                    );
+                    // a range using other strtotime keywords, eg. 'last week,-1 day', ends at its end date
+                    $isLastOrPrevious = $isLastOrPrevious && Range::isKeywordDateRange($date);
                 }
             } else {
                 $processedDate = Date::factory($date);

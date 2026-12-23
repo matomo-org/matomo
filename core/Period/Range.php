@@ -14,6 +14,7 @@ use Piwik\Cache;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\Period;
 
 /**
@@ -253,7 +254,7 @@ class Range extends Period
             $strDateStart = $dateRange[1];
             $strDateEnd = $dateRange[2];
 
-            if (preg_match(self::DATE_RANGE_PATTERN, trim($this->strDate))) {
+            if (self::isKeywordDateRange($this->strDate)) {
                 $startDate = Date::factory($strDateStart);
 
                 // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now'
@@ -268,7 +269,7 @@ class Range extends Period
                 $endDate = $this->factoryDateInTimezone($strDateEnd);
 
                 if ($startDate->isLater($endDate)) {
-                    throw new Exception($this->translator->translate('General_ExceptionInvalidDateRange', array($this->strDate, ' \'lastN\', \'previousN\', \'YYYY-MM-DD,YYYY-MM-DD\'')));
+                    throw new BadRequestException($this->translator->translate('General_ExceptionInvalidDateRange', array($this->strDate, ' \'lastN\', \'previousN\', \'YYYY-MM-DD,YYYY-MM-DD\'')));
                 }
             }
 
@@ -324,15 +325,33 @@ class Range extends Period
             return false;
         }
 
-        $timestampStart = strtotime($dateStart);
-        $timestampEnd = strtotime($dateEnd);
-
-        // the dates are resolved in the site's timezone later, so a start up to a day after the end is checked then
-        if ($timestampStart === false || $timestampEnd === false || $timestampStart > $timestampEnd + 86400) {
+        if (strtotime($dateStart) === false || strtotime($dateEnd) === false) {
             return false;
         }
 
-        return [$dateString, $dateStart, $dateEnd];
+        // the dates are resolved in the site's timezone later, so the range is only rejected here when its start
+        // is after its end in every timezone (UTC-12 to UTC+14)
+        $now = Date::getNowTimestamp();
+        for ($hours = -12; $hours <= 14; $hours++) {
+            $localNow = $now + $hours * 3600;
+            if (gmdate('Y-m-d', strtotime($dateStart, $localNow)) <= gmdate('Y-m-d', strtotime($dateEnd, $localNow))) {
+                return [$dateString, $dateStart, $dateEnd];
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns whether the date range only uses the `YYYY-MM-DD` format and the `'today'`, `'now'`, `'yesterday'`,
+     * `'last week'`, `'last month'` and `'last year'` keywords, and no other strtotime keywords.
+     *
+     * @param string $dateString
+     * @internal
+     */
+    public static function isKeywordDateRange($dateString): bool
+    {
+        return (bool) preg_match(self::DATE_RANGE_PATTERN, trim($dateString));
     }
 
     /**

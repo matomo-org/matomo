@@ -11,6 +11,7 @@ namespace Piwik\Tests\Unit\Period;
 
 use Exception;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\Period;
 use Piwik\Period\Month;
 use Piwik\Period\Range;
@@ -1467,13 +1468,47 @@ class RangeTest extends BasePeriodTest
         ]];
     }
 
+    public function testRangeWithStrtotimeKeywordsNearMonthBoundaryInSiteTimezone(): void
+    {
+        // 02:00 UTC on February 1st is still January 31st in New York
+        Date::$now = strtotime('2021-02-01 02:00:00');
+        $this->assertIsArray(Range::parseDateRange('first day of this month,yesterday'));
+
+        $range = new Range('day', 'first day of this month,yesterday', 'America/New_York');
+        $subPeriods = $range->getSubperiods();
+
+        $this->assertCount(30, $subPeriods);
+        $this->assertEquals('2021-01-01', $subPeriods[0]->toString());
+        $this->assertEquals('2021-01-30', end($subPeriods)->toString());
+    }
+
+    public function testIsKeywordDateRange(): void
+    {
+        $this->assertTrue(Range::isKeywordDateRange('2023-01-01,2023-01-31'));
+        $this->assertTrue(Range::isKeywordDateRange('last week,today'));
+        $this->assertFalse(Range::isKeywordDateRange('last week,-1 day'));
+        $this->assertFalse(Range::isKeywordDateRange('-1 month,yesterday'));
+        $this->assertFalse(Range::isKeywordDateRange('last7'));
+    }
+
     public function testRangeWithStrtotimeKeywordsThrowsWhenStartIsAfterEnd(): void
     {
-        Date::$now = strtotime('2020-08-15 10:00:00');
-        $range = new Range('day', '-1 day,-2 day');
+        // at 00:30 UTC, one hour ago is the day before; in timezones east of UTC it would be the same day
+        Date::$now = strtotime('2020-08-15 00:30:00');
+        $this->assertIsArray(Range::parseDateRange('today,-1 hour'));
 
-        $this->expectException(Exception::class);
+        $range = new Range('day', 'today,-1 hour', 'UTC');
+
+        $this->expectException(BadRequestException::class);
         $range->getSubperiods();
+    }
+
+    public function testParseDateRangeRejectsStartAfterEndInEveryTimezone(): void
+    {
+        Date::$now = strtotime('2020-08-15 10:00:00');
+
+        $this->assertFalse(Range::parseDateRange('-1 day,-2 day'));
+        $this->assertFalse(Range::parseDateRange('today,2013-01-01'));
     }
 
     public function testIsMultiplePeriodAcceptsRelativeDateRange(): void
