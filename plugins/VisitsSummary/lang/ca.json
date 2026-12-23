@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "temps promig de generació (càrrega)",
         "AverageVisitDuration": "duració mitja de la visita",
+        "ColumnNbUniqVisitorsEstimated": "Visitants únics (estimació)",
+        "ColumnNbUsersEstimated": "Usuaris (estimació)",
         "GenerateQueries": "S'ha executat un total de %s consultes",
         "GenerateTime": "S'han trigat %s segons en generar la pàgina",
         "MaxNbActions": "màxim d'accions en una visita",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "enllaços externs únics",
         "NbUniquePageviewsDescription": "visualitzacions de pàgina úniques",
         "NbUniqueVisitors": "visitants únics",
+        "NbUniqueVisitorsEstimated": "visitants únics (estimació)",
         "NbUsersDescription": "usuaris",
+        "NbUsersEstimatedDescription": "usuaris (estimació)",
         "NbVisitsBounced": "visites han rebotat (abandonat el lloc després de veure una pàgina)",
         "NbVisitsDescription": "visites",
         "PluginDescription": "Informes generals d'anàlisi de mètriques: visites, visitants únics, número d'accions, percentatge de rebot, etc.",
