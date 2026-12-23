@@ -346,10 +346,9 @@ class Range extends Period
      * Returns whether the date range only uses the `YYYY-MM-DD` format and the `'today'`, `'now'`, `'yesterday'`,
      * `'last week'`, `'last month'` and `'last year'` keywords, and no other strtotime keywords.
      *
-     * @param string $dateString
      * @internal
      */
-    public static function isKeywordDateRange($dateString): bool
+    public static function isKeywordDateRange(string $dateString): bool
     {
         return (bool) preg_match(self::DATE_RANGE_PATTERN, trim($dateString));
     }
