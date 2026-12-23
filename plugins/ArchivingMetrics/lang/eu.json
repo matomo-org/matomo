@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Artxibatzearen errendimenduari buruzko metrikak erregistratzen ditu."
+    }
+}
