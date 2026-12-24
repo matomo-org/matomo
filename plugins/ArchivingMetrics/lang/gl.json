@@ -1,1 +1,5 @@
-{}
+{
+    "ArchivingMetrics": {
+        "PluginDescription": "Rexistra métricas sobre o rendemento do arquivado."
+    }
+}
