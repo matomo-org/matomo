@@ -591,8 +591,9 @@ class CronArchive
 
         $responses = $this->cliMultiHandler->request($urls);
 
+        $this->disconnectDb();
         // the connections were idle while the requests ran and the server may have closed them
-        $this->reconnectDb();
+        $this->reconnectDbIfLost();
 
         $timers = $this->cliMultiHandler->getTimers();
         $successCount = 0;
@@ -962,34 +963,36 @@ class CronArchive
     }
 
     /**
-     * Opens fresh connections, and waits for the database when it can't be reached, eg during a failover.
+     * Replaces the connections when the database can't be read anymore, and waits for the database when it can't be
+     * reached, eg during a failover.
      */
-    private function reconnectDb(): void
+    private function reconnectDbIfLost(): void
     {
-        $this->resetDbConnections();
-
-        for ($attempt = 1;; ++$attempt) {
+        for ($attempt = 0;; ++$attempt) {
             try {
                 // read a table: a Galera node that left the cluster still answers "SELECT 1"
                 Db::fetchOne('SELECT 1 FROM ' . Common::prefixTable('archive_invalidations') . ' LIMIT 1');
                 return;
             } catch (Exception $e) {
-                Db::destroyDatabaseObject();
+                $this->resetDbConnections();
 
                 if ($attempt >= self::DB_RECONNECT_ATTEMPTS) {
                     throw $e;
                 }
 
+                // the first failure is the connection that was open during the requests: try a new one right away
+                $seconds = $attempt > 0 ? $this->dbReconnectWaitSeconds : 0;
+
                 try {
-                    $this->logger->info('Could not connect to the database after the archiving requests ({message}), trying again in {seconds}s.', [
+                    $this->logger->info('Could not read from the database after the archiving requests ({message}), reconnecting in {seconds}s.', [
                         'message' => $e->getMessage(),
-                        'seconds' => $this->dbReconnectWaitSeconds,
+                        'seconds' => $seconds,
                     ]);
                 } catch (Exception $logException) {
                     // the log may be written to the database
                 }
 
-                sleep($this->dbReconnectWaitSeconds);
+                sleep($seconds);
             }
         }
     }

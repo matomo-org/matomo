@@ -35,13 +35,15 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
     private const KILL_CONNECTION_OPTION = 'CronArchiveLostConnectionTest.killConnection';
 
     private const UNREACHABLE_PORT = 3399;
-    public const RETRY_MESSAGE = 'Could not connect to the database after the archiving requests';
+    public const RETRY_MESSAGE = 'Could not read from the database after the archiving requests';
 
     private static bool $loseConnectionInWeekRequest = false;
 
     private static bool $makeDatabaseUnreachableInWeekRequest = false;
 
     private static ?int $databasePort = null;
+
+    private static ?string $connectionIdInWeekRequest = null;
 
     public function setUp(): void
     {
@@ -68,6 +70,7 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
         }
 
         self::$makeDatabaseUnreachableInWeekRequest = false;
+        self::$connectionIdInWeekRequest = null;
         self::makeDatabaseReachable();
 
         parent::tearDown();
@@ -82,23 +85,28 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
         Option::clearCachedOption(self::KILL_CONNECTION_OPTION);
         $this->assertFalse(Option::get(self::KILL_CONNECTION_OPTION), 'no archiving request closed the connection');
+        $this->assertSame(1, substr_count($output, self::RETRY_MESSAGE));
         $this->assertStringContainsString('Processed 4 archives.', $output);
         $this->assertSame([], $this->getRemainingInvalidations());
     }
 
-    public function testInvalidationsAreProcessedWhenTheConnectionIsNotLost(): void
+    public function testConnectionIsKeptWhenItIsNotLost(): void
     {
         $output = $this->runArchiver();
 
+        $this->assertNotNull(self::$connectionIdInWeekRequest);
+        $this->assertSame(self::$connectionIdInWeekRequest, (string) Db::fetchOne('SELECT CONNECTION_ID()'));
+        $this->assertStringNotContainsString(self::RETRY_MESSAGE, $output);
         $this->assertStringContainsString('Processed 4 archives.', $output);
         $this->assertSame([], $this->getRemainingInvalidations());
     }
 
     public function testArchiverWaitsForTheDatabaseWhenItIsUnreachableAfterABatch(): void
     {
+        self::$loseConnectionInWeekRequest = true;
         self::$makeDatabaseUnreachableInWeekRequest = true;
 
-        // the database is back when the archiver tries a third time
+        // the database is back when the archiver tries a third new connection
         $logger = new class extends FakeLogger {
             public int $failedAttempts = 0;
 
@@ -106,7 +114,7 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
             {
                 parent::log($level, $message, $context);
 
-                if (str_contains((string) $message, CronArchiveLostConnectionTest::RETRY_MESSAGE) && ++$this->failedAttempts === 2) {
+                if (str_contains((string) $message, CronArchiveLostConnectionTest::RETRY_MESSAGE) && ++$this->failedAttempts === 3) {
                     CronArchiveLostConnectionTest::makeDatabaseReachable();
                 }
             }
@@ -114,14 +122,15 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
         $output = $this->runArchiver($logger);
 
-        $this->assertSame(2, substr_count($output, self::RETRY_MESSAGE));
-        $this->assertStringContainsString('Connection refused), trying again in 0s.', $output);
+        $this->assertSame(3, substr_count($output, self::RETRY_MESSAGE));
+        $this->assertStringContainsString('Connection refused), reconnecting in 0s.', $output);
         $this->assertStringContainsString('Processed 4 archives.', $output);
         $this->assertSame([], $this->getRemainingInvalidations());
     }
 
     public function testArchiverKeepsWaitingForTheDatabaseWhenTheLogCannotBeWritten(): void
     {
+        self::$loseConnectionInWeekRequest = true;
         self::$makeDatabaseUnreachableInWeekRequest = true;
 
         // like a log that is written to the unreachable database
@@ -136,7 +145,7 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
                     return;
                 }
 
-                if (++$this->failedAttempts === 2) {
+                if (++$this->failedAttempts === 3) {
                     CronArchiveLostConnectionTest::makeDatabaseReachable();
                 }
 
@@ -146,13 +155,14 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
         $output = $this->runArchiver($logger);
 
-        $this->assertSame(2, substr_count($output, self::RETRY_MESSAGE));
+        $this->assertSame(3, substr_count($output, self::RETRY_MESSAGE));
         $this->assertStringContainsString('Processed 4 archives.', $output);
         $this->assertSame([], $this->getRemainingInvalidations());
     }
 
     public function testArchiverGivesUpWhenTheDatabaseStaysUnreachableAfterABatch(): void
     {
+        self::$loseConnectionInWeekRequest = true;
         self::$makeDatabaseUnreachableInWeekRequest = true;
         $logger = new FakeLogger();
 
@@ -165,8 +175,8 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
         self::makeDatabaseReachable();
 
-        // 12 attempts
-        $this->assertSame(11, substr_count($logger->output, self::RETRY_MESSAGE));
+        // the lost connection, then 12 new ones
+        $this->assertSame(12, substr_count($logger->output, self::RETRY_MESSAGE));
         $this->assertStringContainsString('Processed 0 archives.', $this->runArchiver(), 'the week is still in progress');
     }
 
@@ -213,6 +223,10 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
             'observers.global' => \Piwik\DI::add([
                 // runs in the archiver: remembers the id of the connection it will use after the week request
                 ['CronArchive.alterArchivingRequestUrl', \Piwik\DI::value(function ($url) {
+                    if (strpos($url, 'period=week') !== false) {
+                        self::$connectionIdInWeekRequest = (string) Db::fetchOne('SELECT CONNECTION_ID()');
+                    }
+
                     if (self::$loseConnectionInWeekRequest && strpos($url, 'period=week') !== false) {
                         Option::set(self::KILL_CONNECTION_OPTION, (string) Db::fetchOne('SELECT CONNECTION_ID()'));
                     }
