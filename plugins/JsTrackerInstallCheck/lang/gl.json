@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Fallou a verificación do código de seguimento. Verifique que instalou o código correctamente. %1$sMáis información%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Fallou a verificación do código de seguimento. Verifique que instalou o complemento \"%1$s\" e que seguiu todos os pasos. %2$sMáis información%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "O código de seguimento está instalado correctamente! Esta pantalla desaparecerá en canto se rexistren datos do seu sitio web.",
+        "OptionalTestInstallationDescription": "Opcional: para probar que o código de seguimento pode enviar solicitudes á súa instancia de Matomo, introduza o URL exacto que está a seguir e prema en \"Probar a instalación\". Abrirase unha lapela nova, que debería pecharse en menos de 10 segundos.",
+        "PluginDescription": "Valida se o código de seguimento está instalado no seu sitio e se pode enviar solicitudes de seguimento á súa instancia de Matomo",
+        "TestInstallationBtnText": "Probar a instalación"
+    }
+}
