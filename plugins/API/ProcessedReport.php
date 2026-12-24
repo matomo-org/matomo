@@ -24,6 +24,7 @@ use Piwik\DataTable\Filter\AddColumnsProcessedMetricsGoal;
 use Piwik\DataTable\Row;
 use Piwik\DataTable\Simple;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\Metrics;
 use Piwik\Metrics\Formatter;
 use Piwik\Period;
@@ -730,6 +731,10 @@ class ProcessedReport
          */
         Piwik::postEvent('API.getProcessedReport.inner.after', [$parameters, $dataTable]);
 
+        if ($this->isNestedMap($dataTable)) {
+            throw new BadRequestException('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
+        }
+
         [$newReport, $columns, $rowsMetadata, $totals] = $this->handleTableReport($idSite, $dataTable, $reportMetadata, $showRawMetrics, $formatMetrics);
 
         if (function_exists('mb_substr')) {
@@ -772,6 +777,24 @@ class ProcessedReport
             $return['timerMillis'] = $timer->getTimeMs(0);
         }
         return $return;
+    }
+
+    /**
+     * Whether the report holds tables per site and per period (a Map of Maps), which the processing below cannot handle.
+     */
+    private function isNestedMap(mixed $dataTable): bool
+    {
+        if (!$dataTable instanceof DataTable\Map) {
+            return false;
+        }
+
+        foreach ($dataTable->getDataTables() as $table) {
+            if ($table instanceof DataTable\Map) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
