@@ -1,5 +1,35 @@
 {
     "MultiSites": {
-        "AllWebsitesDashboardTitle": "Todas as Webs"
+        "AiChatbotsRequests": "Solicitudes de chatbots de IA",
+        "AiChatbotsSegmentationTooltip": "A segmentación non está dispoñible para esta métrica porque as solicitudes de chatbots de IA (como as de ChatGPT) non están vinculadas a visitas nin visitantes normais.",
+        "AllWebsitesDashboardDocumentation": "Este informe ofrece unha visión xeral informativa de cada un dos seus sitios web, coas métricas máis xerais sobre os seus visitantes.",
+        "AllWebsitesDashboardErrorMessage": "Os datos non están dispoñibles actualmente. Pode deberse a un problema temporal do servidor ou a que o informe contén demasiados datos. Ténteo de novo máis tarde. Se o problema continúa, póñase en contacto co seu administrador de Matomo para obter axuda.",
+        "AllWebsitesDashboardTitle": "Todas as Webs",
+        "Evolution": "Evolución",
+        "EvolutionComparisonDay": "%1$s %2$s neste día en comparación con %3$s %2$s no período parcial anterior (%4$s) Evolución: %5$s",
+        "EvolutionComparisonIncomplete": "O período seleccionado actualmente está completo ao %1$s.",
+        "EvolutionComparisonMonth": "%1$s %2$s neste mes en comparación con %3$s %2$s no período parcial anterior (%4$s) Evolución: %5$s",
+        "EvolutionComparisonProportional": "Cando o período anterior tamén estaba completo ao %1$s, habería uns %2$s %3$s estimados\n(dun total de %4$s %3$s no período anterior).",
+        "EvolutionComparisonWeek": "%1$s %2$s nesta semana en comparación con %3$s %2$s no período parcial anterior (%4$s) Evolución: %5$s",
+        "EvolutionComparisonYear": "%1$s %2$s neste ano en comparación con %3$s %2$s no período parcial anterior (%4$s) Evolución: %5$s",
+        "EvolutionFromPreviousDay": "Desde o día anterior",
+        "EvolutionFromPreviousMonth": "Desde o mes anterior",
+        "EvolutionFromPreviousPeriod": "Desde o período anterior",
+        "EvolutionFromPreviousWeek": "Desde a semana anterior",
+        "EvolutionFromPreviousYear": "Desde o ano anterior",
+        "HitsIncludingAiTooltip": "Inclúe todas as accións rexistradas de persoas e as solicitudes de chatbots de IA",
+        "LoadingWebsites": "Cargando os sitios web",
+        "MetricDocumentationAiChatbotsRequests": "Número total de solicitudes de chatbots de IA rexistradas para este sitio web.",
+        "MetricDocumentationEvolution": "Cambio porcentual desta métrica en comparación co período anterior para este sitio web. Un valor positivo indica crecemento e un valor negativo indica unha diminución.",
+        "MetricDocumentationHits": "Número total de accións rexistradas para este sitio web, incluídas as páxinas vistas, as descargas e as ligazóns externas.",
+        "MetricDocumentationHitsIncludingAi": "Número total de accións rexistradas para este sitio web, incluídas as páxinas vistas, as descargas, as ligazóns externas e as solicitudes de chatbots de IA.",
+        "MetricDocumentationPageviews": "Número total de páxinas vistas neste sitio web. Inclúe varias vistas da mesma páxina por parte dun só visitante.",
+        "MetricDocumentationRevenue": "Ingresos totais rexistrados para este sitio web. Esta métrica está dispoñible se está activado o seguimento do comercio electrónico e reflicte as compras ou os ingresos baseados en obxectivos.",
+        "MetricDocumentationVisits": "Número total de visitas rexistradas para este sitio web. Unha visita comeza cando un usuario accede ao sitio e remata despois dun período de inactividade ou cando caduca a sesión.",
+        "MetricDocumentationWebsite": "Lista dos sitios web seguidos que se mostran no taboleiro. Cada fila representa un sitio web distinto cos seus datos de analítica correspondentes.",
+        "PluginDescription": "Vexa e compare todos os seus sitios web e aplicacións neste útil taboleiro 'Todos os sitios web'.",
+        "SegmentationNotSupported": "Non se admite a segmentación",
+        "SingleWebsitesDashboardDocumentation": "Este informe ofrece unha visión xeral informativa dun sitio web concreto, coas métricas máis xerais sobre os seus visitantes.",
+        "TopLinkTooltip": "Compare as estatísticas de analítica web de todos os seus sitios web."
     }
 }
