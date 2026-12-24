@@ -120,10 +120,12 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
             }
         };
 
-        $output = $this->runArchiver($logger);
+        $output = $this->runArchiver($logger, 1);
 
         $this->assertSame(3, substr_count($output, self::RETRY_MESSAGE));
-        $this->assertStringContainsString('Connection refused), reconnecting in 0s.', $output);
+        // a new connection is tried right away after the lost one, the archiver only waits before the following ones
+        $this->assertSame(1, substr_count($output, 'reconnecting in 0s.'));
+        $this->assertSame(2, substr_count($output, 'Connection refused), reconnecting in 1s.'));
         $this->assertStringContainsString('Processed 4 archives.', $output);
         $this->assertSame([], $this->getRemainingInvalidations());
     }
@@ -203,12 +205,12 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
         Config::getInstance()->database = $database;
     }
 
-    private function runArchiver(?FakeLogger $logger = null): string
+    private function runArchiver(?FakeLogger $logger = null, int $dbReconnectWaitSeconds = 0): string
     {
         $logger = $logger ?? new FakeLogger();
         $archiver = new CronArchive($logger);
         $archiver->skipInvalidatingRecentDates = true;
-        $archiver->dbReconnectWaitSeconds = 0;
+        $archiver->dbReconnectWaitSeconds = $dbReconnectWaitSeconds;
         $archiver->init();
         $archiver->run();
 
