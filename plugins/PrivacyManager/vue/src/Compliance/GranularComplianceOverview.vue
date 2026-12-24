@@ -22,7 +22,7 @@
     <div class="granularComplianceHeaderActions" v-if="canSave">
       <SaveButton
         :class="'granularCompliance-' + complianceType + '-save-top'"
-        :disabled="!hasUnsavedChanges"
+        :disabled="!canSubmit"
         :saving="state.saving"
         @confirm="showPasswordConfirmation = true"
       />
@@ -69,7 +69,7 @@
         <template v-if="canSave">
           <SaveButton
             :class="'granularCompliance-' + complianceType + '-save'"
-            :disabled="!hasUnsavedChanges"
+            :disabled="!canSubmit"
             :saving="state.saving"
             @confirm="showPasswordConfirmation = true"
           />
@@ -135,7 +135,14 @@ export default defineComponent({
     PasswordConfirmation,
     SaveButton,
   },
+  emits: ['unsavedChanges'],
   methods: {
+    // lets the page save the unsaved toggles before it switches to another website
+    openSaveConfirmation() {
+      if (this.canSubmit) {
+        this.showPasswordConfirmation = true;
+      }
+    },
     saveSettings(password: string) {
       this.save(password);
       this.showPasswordConfirmation = false;
@@ -144,7 +151,7 @@ export default defineComponent({
       this.showPasswordConfirmation = false;
     },
   },
-  setup(props) {
+  setup(props, { emit }) {
     const store = createGranularComplianceStore(props.complianceType);
 
     watch(
@@ -166,7 +173,12 @@ export default defineComponent({
       () => store.state.settings.filter((s) => s.section === 'external'),
     );
     const hasUnsavedChanges = computed(() => store.dirtySettingIds.value.length > 0);
+    watch(hasUnsavedChanges, (unsaved) => emit('unsavedChanges', unsaved));
     const canSave = computed(() => !store.state.configControlled);
+    // the top save button stays visible while the settings load, which must not save anything
+    const canSubmit = computed(
+      () => hasUnsavedChanges.value && !store.state.loading && !store.state.fetchError,
+    );
     // raw data retention caps how long raw data may be kept. Whether that cap purges
     // anything is gated separately on delete_logs_enable. save() posts changed settings
     // only, so ask for the acknowledgement when this save turns enforcement on
@@ -198,8 +210,8 @@ export default defineComponent({
       save: store.save,
       toggleableSettings,
       externalSettings,
-      hasUnsavedChanges,
       canSave,
+      canSubmit,
       rawDataRetentionBeingEnabled,
       showPasswordConfirmation: ref(false),
     };
