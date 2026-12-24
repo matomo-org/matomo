@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Web",
         "WebsiteDescription": "Un sitio web se compone de páginas web, normalmente servidas desde un único dominio en la web.",
+        "WebsiteLongDescription": "Siga as interaccións dos visitantes, como as páxinas vistas, os clics, as descargas e os eventos, nun sitio web público. Un só medible pode incluír varios dominios e subdominios, ou pode crear medibles separados para cada un.",
         "Websites": "Sitios"
     }
 }
