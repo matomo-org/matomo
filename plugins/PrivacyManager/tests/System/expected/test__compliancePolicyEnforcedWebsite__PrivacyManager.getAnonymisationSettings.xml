@@ -53,7 +53,7 @@
 					<effectiveValue>2</effectiveValue>
 					<constraintType>min</constraintType>
 					<scope>site</scope>
-					<policyTitle>CNIL Website Analytics Compliance</policyTitle>
+					<policyTitle>CNIL Compliance</policyTitle>
 				</cnil_v1>
 			</compliancePolicyControlled>
 			<idSite>1</idSite>
@@ -65,7 +65,7 @@
 					<effectiveValue>1</effectiveValue>
 					<constraintType>exact</constraintType>
 					<scope>site</scope>
-					<policyTitle>CNIL Website Analytics Compliance</policyTitle>
+					<policyTitle>CNIL Compliance</policyTitle>
 				</cnil_v1>
 			</compliancePolicyControlled>
 			<idSite>1</idSite>
@@ -77,7 +77,7 @@
 					<effectiveValue>1</effectiveValue>
 					<constraintType>exact</constraintType>
 					<scope>site</scope>
-					<policyTitle>CNIL Website Analytics Compliance</policyTitle>
+					<policyTitle>CNIL Compliance</policyTitle>
 				</cnil_v1>
 			</compliancePolicyControlled>
 			<idSite>1</idSite>
@@ -89,7 +89,7 @@
 					<effectiveValue>exclude_path</effectiveValue>
 					<constraintType>min</constraintType>
 					<scope>site</scope>
-					<policyTitle>CNIL Website Analytics Compliance</policyTitle>
+					<policyTitle>CNIL Compliance</policyTitle>
 				</cnil_v1>
 			</compliancePolicyControlled>
 			<idSite>1</idSite>

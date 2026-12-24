@@ -445,8 +445,9 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     /**
      * Says where the restriction comes from, and points at the compliance dashboard the way the
-     * settings a policy determines outright do. A policy pinned in the config file cannot be
-     * changed from there, so no link is offered for it.
+     * settings a policy determines outright do. Only a superuser can open that dashboard, so only
+     * they get the link. A policy pinned in the config file cannot be changed from there, so its
+     * note does not mention the dashboard.
      *
      * @param class-string<CompliancePolicy> $policyClass
      */
@@ -454,26 +455,26 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     {
         $scope = EcommerceRestricted::getEnforcementScope($idSite);
         $notes = [
-            PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG => 'Ecommerce_EcommercePolicyRestrictedNoteConfig',
-            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE => 'Ecommerce_EcommercePolicyRestrictedNoteWebsite',
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG => 'Ecommerce_EcommercePolicyRestrictedNoticeConfig',
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE => 'Ecommerce_EcommercePolicyRestrictedNoticeWebsite',
         ];
-        $note = Piwik::translate(
-            $notes[$scope] ?? 'Ecommerce_EcommercePolicyRestrictedNoteInstance',
-            $policyClass::getTitle()
-        );
 
-        if ($scope === PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG) {
-            return $note;
+        $linkStart = '';
+        $linkEnd = '';
+        if ($scope !== PolicyComparisonInterface::ENFORCEMENT_SCOPE_CONFIG && Piwik::hasUserSuperUserAccess()) {
+            $complianceUrl = 'index.php' . Url::getCurrentQueryStringWithParametersModified([
+                'module' => 'PrivacyManager',
+                'action' => 'compliance',
+                'idSite' => $idSite ?: 'all',
+            ]);
+            $linkStart = '<a href="' . $complianceUrl . '">';
+            $linkEnd = '</a>';
         }
 
-        $complianceUrl = 'index.php' . Url::getCurrentQueryStringWithParametersModified([
-            'module' => 'PrivacyManager',
-            'action' => 'compliance',
-            'idSite' => $idSite ?: 'all',
-        ]);
-
-        return $note . ' <a href="' . $complianceUrl . '">'
-            . Piwik::translate('PrivacyManager_ViewPrivacyComplianceOverview') . '</a>';
+        return Piwik::translate(
+            $notes[$scope] ?? 'Ecommerce_EcommercePolicyRestrictedNoticeInstance',
+            [$policyClass::getTitle(), $linkStart, $linkEnd]
+        );
     }
 
     public function checkAndReturnCommaSeparatedStringList($parameters)

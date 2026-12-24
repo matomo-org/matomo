@@ -171,12 +171,11 @@ class CorePluginsAdmin extends Plugin
         $translations[] = 'UsersManager_ConfirmWithReAuthentication';
         $translations[] = 'UsersManager_YourCurrentPassword';
         $translations[] = 'CorePluginsAdmin_TypeWordToConfirm';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedConfig';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedInstance';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedWebsite';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedConfig';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedInstance';
-        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedWebsite';
-        $translations[] = 'PrivacyManager_ViewPrivacyComplianceOverview';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedNoticeConfig';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingLockedNoticeWebsite';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedNoticeConfig';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedNoticeInstance';
+        $translations[] = 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite';
     }
 }

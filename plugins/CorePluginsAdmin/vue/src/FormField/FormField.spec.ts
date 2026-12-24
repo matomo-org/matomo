@@ -15,10 +15,17 @@ vi.mock('CoreHome', () => {
   const stubComponent = defineComponent({ template: '<div/>' });
   const stubDirective = {};
 
+  // the notes get a text with the same placeholders as the real ones, so that the tests can check
+  // where the link sits in the sentence. The key and the policy title lead, so that a test fails
+  // when either the wrong note or the wrong policy is shown.
+  const noteText = (key: string) => (key.endsWith('Config')
+    ? '%1$s is enforced by the config file.'
+    : '%1$s is enforced. Superusers can change it from the %2$soverview%3$s.');
+
   return {
-    // the note is asserted through the key and the policy title it is given, so that the test
-    // fails when either the wrong note or the wrong policy is shown
-    translate: (key: string, ...args: string[]) => [key, ...args].join('|'),
+    translate: (key: string, ...args: string[]) => (key.startsWith('PrivacyManager_PolicyControlledSetting')
+      ? `${key}|${noteText(key).replace(/%(\d)\$s/g, (match, index) => args[Number(index) - 1])}`
+      : [key, ...args].join('|')),
     MatomoUrl: {
       stringify: (params: Record<string, unknown>) => new URLSearchParams(
         params as Record<string, string>,
@@ -30,7 +37,10 @@ vi.mock('CoreHome', () => {
       template: '<div class="notification"><slot/></div>',
     }),
     useExternalPluginComponent: () => stubComponent,
-    Matomo: { helper: { normalize: (value: string) => value.toLowerCase() } },
+    Matomo: {
+      helper: { normalize: (value: string) => value.toLowerCase() },
+      hasSuperUserAccess: true,
+    },
     debounce: (callback: (...args: unknown[]) => unknown) => callback,
     FocusAnywhereButHere: stubDirective,
     FocusIf: stubDirective,
@@ -43,6 +53,7 @@ vi.mock('CoreHome', () => {
   };
 });
 
+import { Matomo } from 'CoreHome';
 import FormField from './FormField.vue';
 import { CompliancePolicyControl } from './compliancePolicy';
 
@@ -92,9 +103,9 @@ describe('FormField compliance policy note', () => {
   });
 
   it.each([
-    ['config', 'PrivacyManager_PolicyControlledSettingLockedConfig'],
-    ['instance', 'PrivacyManager_PolicyControlledSettingLockedInstance'],
-    ['site', 'PrivacyManager_PolicyControlledSettingLockedWebsite'],
+    ['config', 'PrivacyManager_PolicyControlledSettingLockedNoticeConfig'],
+    ['instance', 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance'],
+    ['site', 'PrivacyManager_PolicyControlledSettingLockedNoticeWebsite'],
   ])('names the %s scope in the note of a locked field', (scope, expectedKey) => {
     const wrapper = mountField({
       cnil: control({ scope: scope as CompliancePolicyControl['scope'], constraintType: 'exact' }),
@@ -104,9 +115,9 @@ describe('FormField compliance policy note', () => {
   });
 
   it.each([
-    ['config', 'PrivacyManager_PolicyControlledSettingConstrainedConfig'],
-    ['instance', 'PrivacyManager_PolicyControlledSettingConstrainedInstance'],
-    ['site', 'PrivacyManager_PolicyControlledSettingConstrainedWebsite'],
+    ['config', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeConfig'],
+    ['instance', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeInstance'],
+    ['site', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite'],
   ])('names the %s scope in the note of a bounded field', (scope, expectedKey) => {
     const wrapper = mountField({
       cnil: control({ scope: scope as CompliancePolicyControl['scope'], constraintType: 'min' }),
@@ -122,7 +133,7 @@ describe('FormField compliance policy note', () => {
     });
 
     expect(wrapper.find('.notification').text())
-      .toContain('PrivacyManager_PolicyControlledSettingLockedInstance');
+      .toContain('PrivacyManager_PolicyControlledSettingLockedNoticeInstance');
   });
 
   it('reports the furthest reaching scope when policies disagree', () => {
@@ -134,22 +145,56 @@ describe('FormField compliance policy note', () => {
     });
 
     expect(wrapper.find('.notification').text())
-      .toContain('PrivacyManager_PolicyControlledSettingLockedConfig');
+      .toContain('PrivacyManager_PolicyControlledSettingLockedNoticeConfig');
   });
 
-  it('links to the compliance dashboard for enforcement that can be changed there', () => {
-    const wrapper = mountField({ cnil: control({ scope: 'instance' }) });
-    const link = wrapper.find('.notification a');
+  describe('link to the compliance overview', () => {
+    afterEach(() => {
+      Matomo.hasSuperUserAccess = true;
+    });
 
-    expect(link.exists()).toBe(true);
-    expect(link.attributes('href')).toContain('module=PrivacyManager');
-    expect(link.attributes('href')).toContain('action=compliance');
-  });
+    it.each([
+      ['instance', 'exact', 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance'],
+      ['site', 'min', 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite'],
+    ])('puts the link inside the sentence of a %s/%s note for a superuser', (scope, constraintType, key) => {
+      const wrapper = mountField({
+        cnil: control({
+          scope: scope as CompliancePolicyControl['scope'],
+          constraintType: constraintType as CompliancePolicyControl['constraintType'],
+        }),
+      });
+      const note = wrapper.find('.notification');
+      const links = note.findAll('a');
 
-  it('offers no dashboard link when the value is pinned in the config file', () => {
-    const wrapper = mountField({ cnil: control({ scope: 'config' }) });
+      expect(note.text()).toBe(`${key}|CNIL is enforced. Superusers can change it from the overview.`);
+      expect(links).toHaveLength(1);
+      expect(links[0].text()).toBe('overview');
+      expect(links[0].attributes('href')).toContain('module=PrivacyManager');
+      expect(links[0].attributes('href')).toContain('action=compliance');
+    });
 
-    expect(wrapper.find('.notification').exists()).toBe(true);
-    expect(wrapper.find('.notification a').exists()).toBe(false);
+    it('shows the same sentence without a link to a user who is not a superuser', () => {
+      Matomo.hasSuperUserAccess = false;
+
+      const wrapper = mountField({ cnil: control({ scope: 'instance' }) });
+      const note = wrapper.find('.notification');
+
+      expect(note.text()).toBe(
+        'PrivacyManager_PolicyControlledSettingLockedNoticeInstance|CNIL is enforced. Superusers can change it from the overview.',
+      );
+      expect(note.find('a').exists()).toBe(false);
+    });
+
+    it.each([true, false])('offers no link when the value is pinned in the config file (superuser: %s)', (isSuperUser) => {
+      Matomo.hasSuperUserAccess = isSuperUser;
+
+      const wrapper = mountField({ cnil: control({ scope: 'config' }) });
+      const note = wrapper.find('.notification');
+
+      expect(note.text()).toBe(
+        'PrivacyManager_PolicyControlledSettingLockedNoticeConfig|CNIL is enforced by the config file.',
+      );
+      expect(note.find('a').exists()).toBe(false);
+    });
   });
 });
