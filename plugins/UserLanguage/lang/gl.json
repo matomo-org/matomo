@@ -1,7 +1,9 @@
 {
     "UserLanguage": {
-        "BrowserLanguage": "Idioma do navegador",
+        "BrowserLanguage": "Idioma do navegador web",
         "LanguageCode": "Código de idioma",
-        "PluginDescription": "Informa sobre o idioma empregado polos navegadores das visitas."
+        "PluginDescription": "Informa do idioma principal do navegador web que usan os seus visitantes.",
+        "getLanguageCodeDocumentation": "Mostra o código de idioma exacto que teñen configurado os navegadores dos visitantes. (p. ex. \"alemán — Austria (de-at)\")",
+        "getLanguageDocumentation": "Mostra que idioma usan os navegadores dos visitantes. (p. ex. \"francés\")"
     }
 }
