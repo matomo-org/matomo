@@ -1,1 +1,8 @@
-{}
+{
+    "IntranetMeasurable": {
+        "Intranet": "Sitio web de intranet",
+        "IntranetDescription": "Un medible de intranet é igual que un sitio web, pero aloxado nunha rede interna.",
+        "IntranetLongDescription": "Siga os sitios internos que só son accesibles dentro da rede da súa organización. Matomo usa cookies propias para identificar con máis precisión os visitantes únicos en contornos de intranet.",
+        "Intranets": "Sitios web de intranet"
+    }
+}
