@@ -76,6 +76,7 @@ class BrowserNameSegmentTest extends IntegrationTestCase
         yield 'client without browser code' => ['browserName==Snapchat', ['Snapchat']];
         yield 'client without browser code, name with a space' => ['browserName==Facebook%20Messenger', ['Facebook Messenger']];
         yield 'client without browser code, not equal' => ['browserName!=Snapchat', ['UNK', 'Facebook Messenger', 'CH']];
+        yield 'client without browser code, contains' => ['browserName=@Snap', ['Snapchat']];
         yield 'unknown browser' => ['browserName==Unknown', ['UNK']];
         yield 'unknown browser, other case' => ['browserName==unknown', ['UNK']];
         yield 'name no visit has' => ['browserName==Some%20Other%20App', []];

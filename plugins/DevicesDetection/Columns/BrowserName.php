@@ -12,7 +12,6 @@ namespace Piwik\Plugins\DevicesDetection\Columns;
 use DeviceDetector\Parser\Client\Browser;
 use Piwik\Columns\DimensionSegmentFactory;
 use Piwik\Metrics\Formatter;
-use Piwik\Piwik;
 use Piwik\Plugin\Segment;
 use Piwik\Segment\SegmentsList;
 use Piwik\Tracker\Request;
@@ -51,8 +50,7 @@ class BrowserName extends Base
                 return $result;
             }
 
-            $unknownNames = ['', 'unknown', mb_strtolower(Piwik::translate('General_Unknown'))];
-            if (in_array(mb_strtolower(trim((string) $val)), $unknownNames, true)) {
+            if (mb_strtolower($val) === 'unknown') {
                 return 'UNK';
             }
 
