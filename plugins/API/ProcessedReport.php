@@ -718,10 +718,6 @@ class ProcessedReport
             throw new Exception("API returned an error: " . $e->getMessage() . " at " . basename($e->getFile()) . ":" . $e->getLine() . "\n");
         }
 
-        if ($this->isNestedMap($dataTable)) {
-            throw new BadRequestException('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
-        }
-
         /**
          * Triggered before the API.getProcessedReport API method fetches
          * report data.
@@ -734,6 +730,10 @@ class ProcessedReport
          * @param DataTableInterface $dataTable
          */
         Piwik::postEvent('API.getProcessedReport.inner.after', [$parameters, $dataTable]);
+
+        if ($this->isNestedMap($dataTable)) {
+            throw new BadRequestException('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
+        }
 
         [$newReport, $columns, $rowsMetadata, $totals] = $this->handleTableReport($idSite, $dataTable, $reportMetadata, $showRawMetrics, $formatMetrics);
 
