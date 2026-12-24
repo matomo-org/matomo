@@ -1,5 +1,21 @@
 {
     "DBStats": {
-        "Table": "Táboa"
+        "DBSize": "Tamaño da BD",
+        "DataSize": "Tamaño dos datos",
+        "DatabaseUsage": "Uso da base de datos",
+        "EstimatedSize": "Tamaño estimado",
+        "IndexSize": "Tamaño do índice",
+        "LearnMore": "Para obter máis información sobre como procesa Matomo os datos e como facer que funcione ben con sitios web de tráfico medio e alto, consulte esta documentación: %s.",
+        "MainDescription": "Matomo garda todos os seus datos de analítica web nunha base de datos MySQL. Actualmente, as táboas de Matomo ocupan %s de espazo.",
+        "MetricDataByYear": "Táboas de métricas por ano",
+        "MetricTables": "Táboas de métricas",
+        "OtherTables": "Outras táboas",
+        "PluginDescription": "Ofrece informes detallados do uso da base de datos MySQL. Dispoñible para os superusuarios en Diagnósticos.",
+        "ReportDataByYear": "Táboas de informes por ano",
+        "ReportTables": "Táboas de informes",
+        "RowCount": "Número de filas",
+        "Table": "Táboa",
+        "TotalSize": "Tamaño total",
+        "TrackerTables": "Táboas do rastrexador"
     }
 }
