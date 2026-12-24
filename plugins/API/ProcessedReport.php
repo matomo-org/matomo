@@ -24,6 +24,7 @@ use Piwik\DataTable\Filter\AddColumnsProcessedMetricsGoal;
 use Piwik\DataTable\Row;
 use Piwik\DataTable\Simple;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\Metrics;
 use Piwik\Metrics\Formatter;
 use Piwik\Period;
@@ -718,7 +719,7 @@ class ProcessedReport
         }
 
         if ($this->isNestedMap($dataTable)) {
-            throw new Exception('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
+            throw new BadRequestException('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
         }
 
         /**

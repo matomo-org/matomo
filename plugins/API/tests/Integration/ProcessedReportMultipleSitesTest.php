@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Piwik\Plugins\API\tests\Integration;
 
 use Piwik\API\Request;
+use Piwik\Http\BadRequestException;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -39,7 +40,7 @@ class ProcessedReportMultipleSitesTest extends IntegrationTestCase
 
     public function testRequestingSeveralSitesAndSeveralPeriodsThrowsClearError(): void
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(BadRequestException::class);
         $this->expectExceptionMessage('API.getProcessedReport does not support requesting several sites and several periods at once.');
 
         $this->getProcessedReport('1,2');
