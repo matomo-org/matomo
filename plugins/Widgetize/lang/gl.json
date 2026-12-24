@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Abrir en nova Xanela"
+        "DirectLink": "› Ligazón directa",
+        "DisplayDashboardInIframe": "Tamén pode mostrar o taboleiro completo de Matomo na súa aplicación ou no seu sitio web nun IFRAME (%1$svexa un exemplo%2$s). O parámetro date pode ser unha data concreta do calendario, \"today\" ou \"yesterday\". O parámetro period pode ser \"day\", \"week\", \"month\" ou \"year\". O parámetro language pode ser o código de idioma dunha tradución, como language=fr. Por exemplo, para idSite=1 e date=yesterday, pode escribir:",
+        "DisplayDashboardInIframeAllSites": "Tamén pode converter en widget o taboleiro de todos os sitios web nun IFRAME (%1$svexa un exemplo%2$s)",
+        "EmbedIframe": "&rsaquo; Inserir como iframe",
+        "ErrorTokenAuthFailed": "Non se puido autenticar o URL deste widget co <code>token_auth</code> indicado. Os URL dos widgets só funcionan con tokens creados coa opción 'Permitir só solicitudes seguras' sen marcar. Cree un token que se poida usar no URL na súa %1$spáxina Seguridade%2$s ou conceda %3$sacceso de visualización ao usuario anónimo%4$s para inserir este widget sen token.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Non se puido autenticar o URL deste widget porque o uso de <code>token_auth</code> no URL está desactivado pola política do servidor nesta instancia de Matomo. Conceda %1$sacceso de visualización ao usuario anónimo%2$s ou obteña o widget a través dun proxy no servidor que envíe o token mediante POST.",
+        "Intro": "Con Matomo pode %1$sexportar os seus informes de analítica web%2$s ao seu blog, ao seu sitio web ou ao taboleiro da súa intranet… cun só clic.",
+        "OpenInNewWindow": "Abrir en nova Xanela",
+        "PluginDescription": "Mostre calquera informe de Matomo no seu sitio web ou na súa aplicación cunha simple etiqueta HTML \"embed\".",
+        "Reports": "Converter os informes en widgets",
+        "SelectAReport": "Seleccione un informe e copie e pegue na súa páxina o código de inserción que aparece debaixo do widget:",
+        "TooHighAccessLevel": "Este usuario ten acceso de superusuario. Non se permite inserir widgets coa autenticación do token dun superusuario. %1$sConsulte as preguntas frecuentes para obter máis información.%2$s",
+        "TopLinkTooltip": "Exporte informes de Matomo como widgets e insira o taboleiro na súa aplicación como un iframe.",
+        "UrlTokensDisabledByPolicy": "O uso de <code>token_auth</code> no URL está desactivado pola política do servidor nesta instancia de Matomo (<code>only_allow_secure_auth_tokens</code> está activado). Os URL dos widgets non se poden autenticar cun parámetro de token. Para publicar estes widgets nunha páxina protexida con contrasinal, conceda %1$sacceso de visualización ao usuario anónimo%2$s ou obteña os widgets a través dun proxy no servidor que envíe o token mediante POST.",
+        "ViewAccessRequired": "Este usuario ten polo menos algún acceso de escritura. Só se poden usar os tokens de usuarios que teñan unicamente acceso de visualización. Consulte %1$s para obter máis información.",
+        "ViewableAnonymously": "Se quere que todo o mundo poida ver os seus widgets, primeiro ten que definir o permiso de visualización ('view') para o usuario anónimo na %1$ssección Xestión de usuarios%2$s. <br>Se publica os widgets nunha páxina privada ou protexida con contrasinal, non é necesario permitir que o usuario 'anonymous' vexa os seus informes. Nese caso, pode engadir o parámetro secreto <code>token_auth</code> ao URL do widget. Pode xestionar os seus tokens de autenticación na súa %3$spáxina Seguridade%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Só se poden usar como parámetro do URL os tokens creados coa opción 'Permitir só solicitudes seguras' sen marcar. Os tokens marcados só como seguros deben enviarse mediante POST e non autenticarán o URL dun widget."
     }
 }
