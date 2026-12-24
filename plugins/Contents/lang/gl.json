@@ -1,7 +1,28 @@
 {
     "Contents": {
+        "ContentImpression": "Impresión de contido",
+        "ContentInteraction": "Interacción co contido",
+        "ContentInteractionSegmentHelp": "O tipo de interacción co contido. Por exemplo, \"click\" ou \"submit\".",
+        "ContentInteractions": "Interaccións co contido",
         "ContentName": "Nome do contido",
+        "ContentNameReportDocumentation": "Este informe mostra os nomes do contido que viron os seus visitantes e co que interactuaron.",
+        "ContentNameSegmentHelp": "O nome dun bloque de contido, por exemplo \"Ad Sale\"",
+        "ContentNames": "Nomes do contido",
+        "ContentPiece": "Peza de contido",
+        "ContentPieceReportDocumentation": "Este informe mostra as pezas de contido que viron os seus visitantes e coas que interactuaron.",
+        "ContentPieceSegmentHelp": "O contido real. Por exemplo, \"ad.jpg\" ou \"My text ad\"",
+        "ContentPieces": "Pezas de contido",
+        "ContentTarget": "Destino do contido",
+        "ContentTargetSegmentHelp": "Por exemplo, o URL dunha páxina de destino: \"http://landingpage.example.com\"",
+        "ContentTargets": "Destinos do contido",
         "Contents": "Contido",
-        "Impressions": "Impresións"
+        "ContentsSubcategoryHelp1": "O seguimento de contidos axúdalle a determinar a popularidade de contidos concretos en calquera páxina do seu sitio web ou da súa aplicación. Esta sección mostra o número de impresións e interaccións que reciben os diversos contidos do seu sitio.",
+        "ContentsSubcategoryHelp2": "Obteña máis información na guía do seguimento de contidos.",
+        "Impressions": "Impresións",
+        "ImpressionsMetricDocumentation": "Número de veces que se mostrou nunha páxina un bloque de contido, como un báner ou un anuncio.",
+        "InteractionRate": "Taxa de interacción",
+        "InteractionRateMetricDocumentation": "Proporción entre impresións e interaccións do contido.",
+        "InteractionsMetricDocumentation": "Número de veces que se interactuou cun bloque de contido (p. ex., un 'clic' nun báner ou anuncio).",
+        "PluginDescription": "O seguimento de contidos e báneres permítelle medir o rendemento (vistas, clics, CTR) de calquera contido das súas páxinas (báner publicitario, imaxe, calquera elemento)."
     }
 }
