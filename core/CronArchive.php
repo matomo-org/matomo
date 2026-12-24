@@ -197,6 +197,13 @@ class CronArchive
 
     private $lastDbReset = false;
 
+    private const DB_RECONNECT_ATTEMPTS = 12;
+
+    /**
+     * Seconds to wait before trying again to connect to the database after the archiving requests of a batch.
+     */
+    public int $dbReconnectWaitSeconds = 5;
+
     /**
      * @var SegmentArchiving
      */
@@ -583,6 +590,8 @@ class CronArchive
         $responses = $this->cliMultiHandler->request($urls);
 
         $this->disconnectDb();
+        // the connections were idle while the requests ran and the server may have closed them
+        $this->reconnectDbIfLost();
 
         $timers = $this->cliMultiHandler->getTimers();
         $successCount = 0;
@@ -940,9 +949,49 @@ class CronArchive
 
         if (time() > ($this->lastDbReset + $twoHoursInSeconds)) {
             // we aim to through DB connections away only after 2 hours
-            $this->lastDbReset = time();
-            Db::destroyDatabaseObject();
-            Tracker::disconnectCachedDbConnection();
+            $this->resetDbConnections();
+        }
+    }
+
+    private function resetDbConnections(): void
+    {
+        $this->lastDbReset = time();
+        Db::destroyDatabaseObject();
+        Tracker::disconnectCachedDbConnection();
+    }
+
+    /**
+     * Replaces the connections when the database can't be read anymore, and waits for the database when it can't be
+     * reached, eg during a failover.
+     */
+    private function reconnectDbIfLost(): void
+    {
+        for ($attempt = 0;; ++$attempt) {
+            try {
+                // read a table: a Galera node that left the cluster still answers "SELECT 1"
+                Db::fetchOne('SELECT 1 FROM ' . Common::prefixTable('archive_invalidations') . ' LIMIT 1');
+                return;
+            } catch (Exception $e) {
+                $this->resetDbConnections();
+
+                if ($attempt >= self::DB_RECONNECT_ATTEMPTS) {
+                    throw $e;
+                }
+
+                // the first failure is the connection that was open during the requests: try a new one right away
+                $seconds = $attempt > 0 ? $this->dbReconnectWaitSeconds : 0;
+
+                try {
+                    $this->logger->info('Could not read from the database after the archiving requests ({message}), reconnecting in {seconds}s.', [
+                        'message' => $e->getMessage(),
+                        'seconds' => $seconds,
+                    ]);
+                } catch (Exception $logException) {
+                    // the log may be written to the database
+                }
+
+                sleep($seconds);
+            }
         }
     }
 
