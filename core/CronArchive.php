@@ -201,10 +201,8 @@ class CronArchive
 
     /**
      * Seconds to wait before trying again to connect to the database after the archiving requests of a batch.
-     *
-     * @var int
      */
-    public $dbReconnectWaitSeconds = 5;
+    public int $dbReconnectWaitSeconds = 5;
 
     /**
      * @var SegmentArchiving

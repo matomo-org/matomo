@@ -41,7 +41,7 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
     private static bool $makeDatabaseUnreachableInWeekRequest = false;
 
-    private static ?int $databasePort = null;
+    private static ?array $databaseConfig = null;
 
     private static ?string $connectionIdInWeekRequest = null;
 
@@ -182,19 +182,24 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
 
     public static function makeDatabaseReachable(): void
     {
-        if (null === self::$databasePort) {
+        if (null === self::$databaseConfig) {
             return;
         }
 
-        self::setDatabasePort(self::$databasePort);
-        self::$databasePort = null;
+        Config::getInstance()->database = self::$databaseConfig;
+        self::$databaseConfig = null;
         Db::destroyDatabaseObject();
     }
 
-    private static function setDatabasePort(int $port): void
+    private static function makeDatabaseUnreachable(): void
     {
-        $database = Config::getInstance()->database;
-        $database['port'] = $port;
+        self::$databaseConfig = Config::getInstance()->database;
+
+        // a TCP port nothing listens on, also when the tests connect through a socket
+        $database = self::$databaseConfig;
+        $database['host'] = '127.0.0.1';
+        $database['port'] = self::UNREACHABLE_PORT;
+        $database['unix_socket'] = '';
         Config::getInstance()->database = $database;
     }
 
@@ -232,9 +237,8 @@ class CronArchiveLostConnectionTest extends IntegrationTestCase
                     }
 
                     // from now on the archiver can't open a connection, its archiving requests still can
-                    if (self::$makeDatabaseUnreachableInWeekRequest && null === self::$databasePort && strpos($url, 'period=week') !== false) {
-                        self::$databasePort = (int) Config::getInstance()->database['port'];
-                        self::setDatabasePort(self::UNREACHABLE_PORT);
+                    if (self::$makeDatabaseUnreachableInWeekRequest && null === self::$databaseConfig && strpos($url, 'period=week') !== false) {
+                        self::makeDatabaseUnreachable();
                     }
                 })],
                 // runs in the archiving request: closes that connection, as a server restart or failover would
