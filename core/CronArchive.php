@@ -197,6 +197,15 @@ class CronArchive
 
     private $lastDbReset = false;
 
+    private const DB_RECONNECT_ATTEMPTS = 12;
+
+    /**
+     * Seconds to wait before trying again to connect to the database after the archiving requests of a batch.
+     *
+     * @var int
+     */
+    public $dbReconnectWaitSeconds = 5;
+
     /**
      * @var SegmentArchiving
      */
@@ -422,6 +431,7 @@ class CronArchive
             $this->invalidator->applyScheduledReArchiving();
         });
 
+        $this->handleArchivingJobsOfDeadArchivers();
         $this->handleTimedOutArchivingJobs();
 
         $countOfProcesses = $this->getMaxConcurrentApiRequests();
@@ -582,7 +592,8 @@ class CronArchive
 
         $responses = $this->cliMultiHandler->request($urls);
 
-        $this->disconnectDb();
+        // the connections were idle while the requests ran and the server may have closed them
+        $this->reconnectDb();
 
         $timers = $this->cliMultiHandler->getTimers();
         $successCount = 0;
@@ -675,6 +686,49 @@ class CronArchive
         }
 
         $this->recordFailureOfHeldJob($archive, $error);
+    }
+
+    /**
+     * An archiver that died, eg because it lost the database, leaves its jobs in progress. They count as failed as
+     * soon as its process no longer runs on this host, instead of after archive_failure_recovery_timeout.
+     */
+    private function handleArchivingJobsOfDeadArchivers(): void
+    {
+        $host = gethostname();
+        if (
+            empty($host)
+            || !function_exists('posix_kill')
+            || !function_exists('posix_get_last_error')
+            || Process::isMethodDisabled('getmypid')
+        ) {
+            return;
+        }
+
+        foreach ($this->model->getInvalidationsInProgress([], [$host]) as $job) {
+            $processId = (int) $job['process_id'];
+            // not a real process id, eg the random one of an archiver that can't use getmypid()
+            if ($processId <= 0 || $processId > 2147483647) {
+                continue;
+            }
+
+            // signal 0 only checks the process: it is gone when there is "no such process" (ESRCH),
+            // and still runs when it can't be signalled because it belongs to another user
+            if (posix_kill($processId, 0) || posix_get_last_error() !== 3) {
+                continue;
+            }
+
+            if (!ArchiveFailures::isAvailable()) {
+                $this->model->releaseInProgressInvalidations([$job['idinvalidation']]);
+                continue;
+            }
+
+            $this->recordFailureOfHeldJob($job, sprintf(
+                'The archiver stopped before the job finished (started %s UTC on host %s, process %s)',
+                $job['ts_started'],
+                $job['processing_host'],
+                $job['process_id']
+            ));
+        }
     }
 
     /**
@@ -940,9 +994,47 @@ class CronArchive
 
         if (time() > ($this->lastDbReset + $twoHoursInSeconds)) {
             // we aim to through DB connections away only after 2 hours
-            $this->lastDbReset = time();
-            Db::destroyDatabaseObject();
-            Tracker::disconnectCachedDbConnection();
+            $this->resetDbConnections();
+        }
+    }
+
+    private function resetDbConnections(): void
+    {
+        $this->lastDbReset = time();
+        Db::destroyDatabaseObject();
+        Tracker::disconnectCachedDbConnection();
+    }
+
+    /**
+     * Opens fresh connections, and waits for the database when it can't be reached, eg during a failover.
+     */
+    private function reconnectDb(): void
+    {
+        $this->resetDbConnections();
+
+        for ($attempt = 1;; ++$attempt) {
+            try {
+                // read a table: a Galera node that left the cluster still answers "SELECT 1"
+                Db::fetchOne('SELECT 1 FROM ' . Common::prefixTable('archive_invalidations') . ' LIMIT 1');
+                return;
+            } catch (Exception $e) {
+                Db::destroyDatabaseObject();
+
+                if ($attempt >= self::DB_RECONNECT_ATTEMPTS) {
+                    throw $e;
+                }
+
+                try {
+                    $this->logger->info('Could not connect to the database after the archiving requests ({message}), trying again in {seconds}s.', [
+                        'message' => $e->getMessage(),
+                        'seconds' => $this->dbReconnectWaitSeconds,
+                    ]);
+                } catch (Exception $logException) {
+                    // the log may be written to the database
+                }
+
+                sleep($this->dbReconnectWaitSeconds);
+            }
         }
     }
 
