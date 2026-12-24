@@ -1,11 +1,15 @@
 {
     "Login": {
         "BruteForceLog": "Rexistro de forza bruta",
+        "ChangeYourPassword": "Cambiar o contrasinal",
         "ConfirmPasswordReset": "Restablecer o contrasinal",
         "ConfirmPasswordResetIntro": "Escriba o seu novo contrasinal para confirmar que realmente solicitou cambialo.",
         "ConfirmPasswordResetWrongPassword": "O contrasinal introducido non coincide co que acaba de crear. Restableza de novo o contrasinal se non o lembra. Se non solicitou cambialo, non ten que facer nada para conservar o seu contrasinal.",
+        "ConfirmPasswordToContinue": "Confirme o seu contrasinal para continuar",
         "ContactAdmin": "Motivo posible: é posible que o seu provedor de aloxamento desactivase a función mail(). <br>Póñase en contacto co seu administrador de Matomo.",
         "CurrentlyBlockedIPs": "IP bloqueadas",
+        "CurrentlyBlockedIPsUnblockConfirm": "Desbloquear todas as IP bloqueadas?",
+        "CurrentlyBlockedIPsUnblockInfo": "Pode desbloquear as IP bloqueadas por erro para que poidan iniciar sesión de novo.",
         "ExceptionInvalidSuperUserAccessAuthenticationMethod": "Un usuario con acceso de superusuario non se pode autenticar mediante o mecanismo '%s'.",
         "ExceptionPasswordMD5HashExpected": "O parámetro do contrasinal debe ser un hash MD5 do contrasinal.",
         "HelpIpRange": "Introduza un enderezo IP ou un intervalo de IP por liña. Pode usar a notación CIDR, p. ex.: %1$s, ou comodíns, p. ex.: %2$s ou %3$s",
@@ -18,8 +22,15 @@
         "LoginOrEmail": "Nome de usuario ou correo electrónico",
         "LoginPasswordNotCorrect": "Usuario e contrasinal incorrectos",
         "LostYourPassword": "Esqueceu o contrasinal?",
+        "NewPassword": "Contrasinal novo",
+        "NewPasswordRepeat": "Contrasinal novo (repetir)",
         "NotAllowListTakesPrecendence": "Se unha IP está á vez na lista de IP que se bloquean e na das que nunca se bloquean, bloquéase.",
+        "PasswordChanged": "Xa pode usar o seu novo contrasinal para iniciar sesión.",
         "PasswordRepeat": "Contrasinal (repetir)",
+        "PasswordResetAlreadySent": "Solicitou demasiados restablecementos do contrasinal recentemente. Poderá facer unha nova solicitude dentro dunha hora. O seu administrador pode axudarlle se isto non funciona.",
+        "PasswordsDoNotMatch": "Os contrasinais non coinciden.",
+        "PluginDescription": "Ofrece inicio de sesión con nome de usuario e contrasinal, así como o restablecemento do contrasinal. O método de inicio de sesión pódese cambiar usando outro complemento, como LoginLdap, dispoñible no Marketplace.",
+        "RememberMe": "Lembrarme",
         "SettingBruteForceBlacklistIp": "Bloquear sempre o inicio de sesión destas IP",
         "SettingBruteForceEnable": "Activar a detección de ataques de forza bruta",
         "SettingBruteForceEnableHelp": "Pecha durante un tempo a sesión dos usuarios que tentan adiviñar o contrasinal demasiadas veces nun intervalo de tempo. Isto impide que alguén probe todas as combinacións. O bloqueo dunha IP compartida tamén impide o acceso aos seus outros usuarios.",
@@ -28,6 +39,10 @@
         "SettingBruteForceTimeRange": "Contar os intentos de inicio de sesión neste intervalo de tempo, en minutos",
         "SettingBruteForceTimeRangeHelp": "Introduza un número de minutos.",
         "SettingBruteForceWhitelistIp": "Non bloquear nunca o inicio de sesión destas IP",
-        "UnblockAllIPs": "Desbloquear todas as IP bloqueadas"
+        "SuspiciousLoginAttemptsInLastHourEmail1": "Na última hora produciuse un número sospeitosamente alto de intentos de inicio de sesión na súa conta de Matomo. En concreto, %1$s intentos de inicio de sesión desde %2$s enderezos IP distintos. É posible que alguén estea a tentar entrar na súa conta.",
+        "SuspiciousLoginAttemptsInLastHourEmail2": "Faga o seguinte:",
+        "SuspiciousLoginAttemptsInLastHourEmailSubject": "Producíronse algúns intentos sospeitosos de inicio de sesión co seu nome de usuario…",
+        "UnblockAllIPs": "Desbloquear todas as IP bloqueadas",
+        "WrongPasswordEntered": "Introduza o seu contrasinal."
     }
 }
