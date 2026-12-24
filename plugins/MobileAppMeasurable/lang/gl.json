@@ -1,1 +1,8 @@
-{}
+{
+    "MobileAppMeasurable": {
+        "MobileApp": "Aplicación móbil",
+        "MobileAppDescription": "Unha aplicación móbil nativa para iOS, Android ou calquera outro sistema operativo móbil.",
+        "MobileAppLongDescription": "Siga a actividade dos usuarios nas aplicacións nativas de iOS e Android. Os datos recompilados poden incluír as pantallas vistas, os eventos na aplicación, os detalles do dispositivo e as sesións dos usuarios. Este medible está deseñado para aplicacións que usan os SDK móbiles de Matomo.",
+        "MobileApps": "Aplicacións móbiles"
+    }
+}
