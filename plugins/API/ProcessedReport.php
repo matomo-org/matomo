@@ -717,6 +717,10 @@ class ProcessedReport
             throw new Exception("API returned an error: " . $e->getMessage() . " at " . basename($e->getFile()) . ":" . $e->getLine() . "\n");
         }
 
+        if ($this->isNestedMap($dataTable)) {
+            throw new Exception('API.getProcessedReport does not support requesting several sites and several periods at once. Request one site, or one period, at a time.');
+        }
+
         /**
          * Triggered before the API.getProcessedReport API method fetches
          * report data.
@@ -772,6 +776,24 @@ class ProcessedReport
             $return['timerMillis'] = $timer->getTimeMs(0);
         }
         return $return;
+    }
+
+    /**
+     * Whether the report holds tables per site and per period (a Map of Maps), which the processing below cannot handle.
+     */
+    private function isNestedMap(mixed $dataTable): bool
+    {
+        if (!$dataTable instanceof DataTable\Map) {
+            return false;
+        }
+
+        foreach ($dataTable->getDataTables() as $table) {
+            if ($table instanceof DataTable\Map) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
