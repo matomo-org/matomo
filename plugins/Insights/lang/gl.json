@@ -1,10 +1,37 @@
 {
     "Insights": {
+        "ComparedSegmentsIgnored": "As análises só mostran o segmento seleccionado. Ignóranse os segmentos comparados.",
+        "ControlComparedToDescription": "Crecemento en comparación con",
+        "ControlFilterByDescription": "Mostrar todos, só os que cambian, só os novos ou só os desaparecidos",
+        "DatePeriodCombinationNotSupported": "Non é posible xerar análises para esta combinación de data e período.",
         "DayComparedToPreviousDay": "día anterior",
         "DayComparedToPreviousWeek": "o mesmo día a semana anterior",
         "DayComparedToPreviousYear": "o mesmo día o ano anterior",
+        "Filter": "Filtro",
+        "FilterIncreaserAndDecreaser": "Os que aumentan e os que diminúen",
+        "FilterOnlyDecreaser": "Só os que diminúen",
+        "FilterOnlyDisappeared": "Só os desaparecidos",
+        "FilterOnlyIncreaser": "Só os que aumentan",
+        "FilterOnlyMovers": "Só os que cambian",
+        "FilterOnlyNew": "Só os novos",
+        "IgnoredChanges": "Ignoráronse os cambios que afectan a menos de %s visitas.",
         "MonthComparedToPreviousMonth": "o mes anterior",
         "MonthComparedToPreviousYear": "o mesmo mes o ano anterior",
-        "WeekComparedToPreviousWeek": "a semana anterior"
+        "MoversAndShakersWidgetTitle": "Os maiores cambios",
+        "NoResultMatchesCriteria": "Ningunha fila coincide cos criterios",
+        "OverviewWidgetTitle": "Visión xeral das análises",
+        "PluginDescription": "Ofrece análises sobre o seu tráfico. As análises están dispoñibles como widgets do taboleiro e tamén mediante unha nova icona nos informes, e permítenlle ver as tendencias máis importantes dos seus datos.",
+        "SelectedComparisonIgnored": "As análises non poden usar a comparación escollida no selector de datas, polo que comparan con %s.",
+        "TitleConsideredInsightsChanges": "As filas aumentaron ou diminuíron en polo menos %1$s visitas (%2$s%% de %3$s visitas totais).",
+        "TitleConsideredInsightsGrowth": "As seguintes filas teñen un crecemento de polo menos o %1$s%% en comparación con %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Só se consideraron as filas que cambian se medraron máis dun %1$s%% das visitas ou se reduciron menos dun %2$s%% das visitas, as entradas novas se aumentaron máis dun %3$s%% das visitas (%4$s) e as filas desaparecidas se se reduciron menos dun %5$s%% das visitas (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s cambiou de %2$s a %3$s en comparación con %4$s. En función disto, espérase unha evolución do %5$s%% en cada fila.",
+        "TitleRowChangeDetails": "'%1$s' cambiou de %2$s (%3$s) a %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "'%1$s' diminuíu en %2$s e desapareceu en %3$s en comparación con %4$s.",
+        "TitleRowMoverAndShaker": "Esta fila tivo un impacto superior á media.",
+        "TitleRowNewDetails": "'%1$s' aumentou en %2$s e é nova en comparación con %3$s.",
+        "WeekComparedToPreviousWeek": "a semana anterior",
+        "WidgetCategory": "Análises",
+        "YearComparedToPreviousYear": "ano anterior"
     }
 }
