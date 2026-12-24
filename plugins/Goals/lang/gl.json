@@ -264,6 +264,8 @@
         "RecommendationSignupName": "Comezou o rexistro",
         "RecommendationSignupReason": "Comezar o rexistro é un paso clave da conversión.",
         "RecommendationSponsorName": "Continuou para patrocinar ou doar en %s",
+        "RecommendationSponsorPageName": "Visitou a páxina de patrocinio",
+        "RecommendationSponsorReason": "O apoio económico financia o proxecto; o clic cara á plataforma de patrocinio é o paso que se pode seguir.",
         "ReturningVisitorsConversionRateIs": "A taxa de conversión dos visitantes recorrentes é %s",
         "SendEvent": "Enviar un evento",
         "SingleGoalOverviewDocumentation": "Esta é unha visión xeral das conversións dun só obxectivo. %s Pode ampliar os minigráficos de debaixo do gráfico premendo neles.",
