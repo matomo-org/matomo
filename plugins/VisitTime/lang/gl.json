@@ -1,6 +1,33 @@
 {
     "VisitTime": {
+        "ColumnLocalHour": "Hora local: hora (inicio da visita)",
+        "ColumnLocalMinute": "Hora local: minuto (inicio da visita)",
+        "ColumnLocalTime": "Hora local",
+        "ColumnServerHour": "Hora do servidor: hora",
+        "ColumnSiteHour": "Hora do sitio: hora",
+        "ColumnUTCMinute": "Hora en UTC: minuto",
+        "ColumnVisitEndSiteHour": "Hora do sitio: hora (momento da última acción)",
+        "ColumnVisitEndUTCDate": "Hora en UTC: data (momento da última acción)",
+        "ColumnVisitEndUTCDayOfMonth": "Hora en UTC: día do mes (momento da última acción)",
+        "ColumnVisitEndUTCDayOfWeek": "Hora en UTC: día da semana (momento da última acción)",
+        "ColumnVisitEndUTCDayOfYear": "Hora en UTC: día do ano (momento da última acción)",
+        "ColumnVisitEndUTCMinute": "Hora en UTC: minuto (momento da última acción)",
+        "ColumnVisitEndUTCMonth": "Hora en UTC: mes (momento da última acción)",
+        "ColumnVisitEndUTCQuarter": "Hora en UTC: trimestre (momento da última acción)",
+        "ColumnVisitEndUTCSecond": "Hora en UTC: segundo (momento da última acción)",
+        "ColumnVisitEndUTCWeekOfYear": "Hora en UTC: semana do ano (momento da última acción)",
+        "ColumnVisitEndUTCYear": "Hora en UTC: ano (momento da última acción)",
+        "ColumnVisitStartSiteHour": "Hora do sitio: hora (inicio da visita)",
+        "ColumnVisitStartUTCMinute": "Hora en UTC: minuto (inicio da visita)",
+        "DayOfWeek": "Día da semana",
         "LocalTime": "Visitas por hora local",
-        "SubmenuTimes": "Tempos"
+        "PluginDescription": "Informa da hora local e da hora do servidor ás que os seus visitantes ven o seu sitio web ou a súa aplicación.",
+        "SiteTime": "Visitas por hora no fuso horario do sitio",
+        "SubmenuTimes": "Tempos",
+        "TimesSubcategoryHelp": "A sección \"Horas\" mostra cando visita a xente o seu sitio. As horas locais máis populares axúdanlle a adaptar o seu sitio á vida dos seus visitantes. As horas do servidor máis populares revelan a demanda técnica.",
+        "VisitsByDayOfWeek": "Visitas por día da semana",
+        "WidgetByDayOfWeekDocumentation": "Este gráfico mostra o número de visitas que recibiu o seu sitio web cada día da semana.",
+        "WidgetLocalTimeDocumentation": "Este gráfico mostra que hora era %1$s nos fusos horarios dos visitantes %2$s durante as súas visitas.",
+        "WidgetSiteTimeDocumentation": "Este gráfico mostra que hora era %1$s no fuso horario do sitio %2$s durante as visitas."
     }
 }
