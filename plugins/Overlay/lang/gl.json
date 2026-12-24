@@ -1,1 +1,22 @@
-{}
+{
+    "Overlay": {
+        "Clicks": "%s clics",
+        "ClicksFromXLinks": "%1$s clics nunha das %2$s ligazóns",
+        "Domain": "Dominio",
+        "ErrorNoSiteUrls": "ADVERTENCIA: este sitio web non ten ningún URL do sitio definido en Matomo. Isto pode facer que a superposición e outras funcións fallen ou se comporten de forma estraña. Para corrixilo, engada un URL na configuración deste sitio web na sección Administración de Matomo.",
+        "ErrorNotLoading": "Aínda non se puido iniciar a sesión da superposición de páxina.",
+        "ErrorNotLoadingDetails": "Quizais a páxina cargada á dereita non teña o código de seguimento de Matomo. Nese caso, probe a iniciar a superposición para outra páxina desde o informe de páxinas.",
+        "ErrorNotLoadingDetailsSSL": "Como usa Matomo mediante https, a causa máis probable é que o seu sitio web non admita SSL. Probe a usar Matomo mediante http.",
+        "ErrorNotLoadingLink": "Prema aquí para obter máis consellos de resolución de problemas",
+        "Link": "Ligazón",
+        "Location": "Localización",
+        "NoData": "Non hai datos para esta páxina durante o período seleccionado.",
+        "OneClick": "1 clic",
+        "OpenFullScreen": "Ver a pantalla completa (sen barra lateral)",
+        "Overlay": "Superposición de páxina",
+        "PluginDescription": "Vexa os seus datos de analítica superpostos no seu sitio web real. Vexa cantas veces premeron os seus usuarios en cada ligazón. Nota: require que o complemento Transitions estea activado.",
+        "RedirectUrlError": "Está a tentar abrir a superposición de páxina para o URL \"%1$s\". %2$s Ningún dos dominios da configuración de Matomo coincide coa ligazón.",
+        "RedirectUrlErrorAdmin": "Pode engadir o dominio como URL adicional %1$sna configuración%2$s.",
+        "RedirectUrlErrorUser": "Pídalle ao seu administrador que engada o dominio como URL adicional."
+    }
+}
