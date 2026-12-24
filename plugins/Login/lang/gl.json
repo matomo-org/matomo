@@ -1,8 +1,33 @@
 {
     "Login": {
+        "BruteForceLog": "Rexistro de forza bruta",
+        "ConfirmPasswordReset": "Restablecer o contrasinal",
+        "ConfirmPasswordResetIntro": "Escriba o seu novo contrasinal para confirmar que realmente solicitou cambialo.",
+        "ConfirmPasswordResetWrongPassword": "O contrasinal introducido non coincide co que acaba de crear. Restableza de novo o contrasinal se non o lembra. Se non solicitou cambialo, non ten que facer nada para conservar o seu contrasinal.",
+        "ContactAdmin": "Motivo posible: é posible que o seu provedor de aloxamento desactivase a función mail(). <br>Póñase en contacto co seu administrador de Matomo.",
+        "CurrentlyBlockedIPs": "IP bloqueadas",
+        "ExceptionInvalidSuperUserAccessAuthenticationMethod": "Un usuario con acceso de superusuario non se pode autenticar mediante o mecanismo '%s'.",
+        "ExceptionPasswordMD5HashExpected": "O parámetro do contrasinal debe ser un hash MD5 do contrasinal.",
+        "HelpIpRange": "Introduza un enderezo IP ou un intervalo de IP por liña. Pode usar a notación CIDR, p. ex.: %1$s, ou comodíns, p. ex.: %2$s ou %3$s",
+        "IPsAlwaysBlocked": "Estas IP sempre están bloqueadas",
+        "InvalidNonceSSLMisconfigured": "Ademais, pode %1$sforzar Matomo a usar unha conexión segura%2$s: no seu ficheiro de configuración%3$s defina %4$s debaixo da sección %5$s",
+        "InvalidOrExpiredToken": "O token non é válido ou caducou.",
         "InvalidUsernameEmail": "O nome do usuario ou o enderezo de correo electrónicoo son incorrectos",
         "LogIn": "Conectar",
+        "LoginNotAllowedBecauseBlocked": "Demasiados inicios de sesión errados. Agarde e tente iniciar sesión de novo máis tarde.",
+        "LoginOrEmail": "Nome de usuario ou correo electrónico",
         "LoginPasswordNotCorrect": "Usuario e contrasinal incorrectos",
-        "LostYourPassword": "Esqueceu o contrasinal?"
+        "LostYourPassword": "Esqueceu o contrasinal?",
+        "NotAllowListTakesPrecendence": "Se unha IP está á vez na lista de IP que se bloquean e na das que nunca se bloquean, bloquéase.",
+        "PasswordRepeat": "Contrasinal (repetir)",
+        "SettingBruteForceBlacklistIp": "Bloquear sempre o inicio de sesión destas IP",
+        "SettingBruteForceEnable": "Activar a detección de ataques de forza bruta",
+        "SettingBruteForceEnableHelp": "Pecha durante un tempo a sesión dos usuarios que tentan adiviñar o contrasinal demasiadas veces nun intervalo de tempo. Isto impide que alguén probe todas as combinacións. O bloqueo dunha IP compartida tamén impide o acceso aos seus outros usuarios.",
+        "SettingBruteForceMaxFailedLogins": "Número de intentos de inicio de sesión permitidos nun intervalo de tempo determinado",
+        "SettingBruteForceMaxFailedLoginsHelp": "Bloquea a IP se se rexistran máis inicios de sesión errados que este número no intervalo de tempo definido a continuación.",
+        "SettingBruteForceTimeRange": "Contar os intentos de inicio de sesión neste intervalo de tempo, en minutos",
+        "SettingBruteForceTimeRangeHelp": "Introduza un número de minutos.",
+        "SettingBruteForceWhitelistIp": "Non bloquear nunca o inicio de sesión destas IP",
+        "UnblockAllIPs": "Desbloquear todas as IP bloqueadas"
     }
 }
