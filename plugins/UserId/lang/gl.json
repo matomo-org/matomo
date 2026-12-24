@@ -1,5 +1,18 @@
 {
     "UserId": {
-        "UserReportTitle": "Usuario"
+        "PluginDescription": "Mostra informes dos usuarios",
+        "ThereIsNoDataForThisReportHelp": "%1$sLea a guía de usuario para saber como xerar datos para este informe.%2$s",
+        "UserId": "ID de usuario",
+        "UserIdDisabledSettingImpact": "Non se recompilan os valores do ID de usuario. Os informes, os segmentos e a análise entre visitas baseados no ID de usuario non están dispoñibles.",
+        "UserIdDisabledSettingImpactConsentAware": "Para os visitantes que non deron o seu consentimento, non se recompilan os valores do ID de usuario, e os informes, os segmentos e a análise entre visitas do ID de usuario non están dispoñibles.",
+        "UserIdDisabledSettingRequirementNote": "A recompilación do ID de usuario durante o seguimento debe estar desactivada.",
+        "UserIdDisabledSettingRequirementNoteConsentAware": "A recompilación do ID de usuario durante o seguimento debe estar desactivada para os visitantes que non deron o seu consentimento.",
+        "UserIdDisabledSettingTitle": "Seguimento do ID de usuario desactivado",
+        "UserIdDisabledSettingWhatItDoes": "O seguimento do ID de usuario está desactivado. As implementacións de seguimento non deben enviar os ID de usuario mediante setUserId nin métodos equivalentes.<br><br>Isto impide identificar directamente os visitantes e asocialos entre visitas ou dispositivos.",
+        "UserIdDisabledSettingWhatItDoesConsentAware": "O seguimento do ID de usuario está desactivado para os visitantes que non deron o seu consentimento. As implementacións de seguimento non deben enviar para eles os ID de usuario mediante setUserId nin métodos equivalentes.<br><br>Isto impide identificar directamente eses visitantes e asocialos entre visitas ou dispositivos. Cando un visitante deu o seu consentimento, o seu ID de usuario recompílase tal como se enviou.",
+        "UserIdSegmentHelp": "calquera cadea única non baleira que identifique o usuario (como un enderezo de correo electrónico ou un nome de usuario).",
+        "UserReportDocumentation": "Mostra as visitas e outras métricas xerais de cada ID de usuario individual.",
+        "UserReportTitle": "Usuario",
+        "VisitorsUserSubcategoryHelp": "O informe de ID de usuario mostra as visitas asociadas a todos os seus usuarios rexistrados e con sesión iniciada. Entenda como usan o sitio web usuarios concretos e descubra cales son os máis e os menos activos."
     }
 }
