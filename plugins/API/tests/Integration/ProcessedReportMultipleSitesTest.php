@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\API\tests\Integration;
 
-use Piwik\API\Request;
 use Piwik\Http\BadRequestException;
+use Piwik\Plugins\API\API;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -56,13 +56,6 @@ class ProcessedReportMultipleSitesTest extends IntegrationTestCase
 
     private function getProcessedReport(string $idSite): array
     {
-        return Request::processRequest('API.getProcessedReport', [
-            'idSite'    => $idSite,
-            'period'    => 'day',
-            'date'      => self::DATE_RANGE,
-            'apiModule' => 'UserCountry',
-            'apiAction' => 'getContinent',
-            'format'    => 'original',
-        ]);
+        return API::getInstance()->getProcessedReport($idSite, 'day', self::DATE_RANGE, 'UserCountry', 'getContinent');
     }
 }
