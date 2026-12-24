@@ -1,8 +1,25 @@
 {
     "VisitorInterest": {
+        "BetweenXYMinutes": "%1$s–%2$s min",
+        "BetweenXYSeconds": "%1$s–%2$ss",
+        "ColumnPagesPerVisit": "Páxinas por visita",
+        "ColumnPercentageVisitsDocumentation": "Porcentaxe do total de visitas nas que os visitantes tiñan ata entón este número de visitas en total.",
+        "ColumnVisitDuration": "Duración da visita",
+        "Engagement": "Interacción",
+        "NPages": "%s páxinas",
+        "OnePage": "1 páxina",
+        "PluginDescription": "Interese dos visitantes: número de páxinas vistas, tempo empregado no sitio web, días desde a última visita e moito máis.",
+        "VisitNum": "Número da visita",
+        "VisitsByDaysSinceLast": "Visitas por días desde a última visita",
         "VisitsPerDuration": "Visitas por duración",
         "VisitsPerNbOfPages": "Visitas por número de páxinas visitadas",
         "WidgetLengths": "Duración das visitas",
-        "WidgetPages": "Páxinas vistas por visita"
+        "WidgetLengthsDocumentation": "Cantas visitas tiveron unha duración total determinada. Inicialmente, o informe móstrase como unha nube de etiquetas na que as duracións máis habituais teñen unha letra máis grande.",
+        "WidgetPages": "Páxinas por visita",
+        "WidgetPagesDocumentation": "Cantas visitas incluíron un número determinado de páxinas vistas. Inicialmente, o informe móstrase como unha nube de etiquetas na que os números de páxinas máis habituais teñen unha letra máis grande.",
+        "WidgetVisitsByDaysSinceLast": "Visitas por días desde a última visita",
+        "WidgetVisitsByDaysSinceLastDocumentation": "Cantas visitas foron de visitantes recorrentes cuxa última visita foi hai un número determinado de días.",
+        "WidgetVisitsByNumDocumentation": "Número de visitantes que chegan á súa enésima visita, é dicir, o total de visitantes que visitan o seu sitio web un número determinado de veces ou máis.",
+        "visitsByVisitCount": "Visitas por número da visita"
     }
 }
