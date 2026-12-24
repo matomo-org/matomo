@@ -1,1 +1,28 @@
-{}
+{
+    "UserCountryMap": {
+        "AndNOthers": "e %s máis",
+        "Cities": "Cidades",
+        "Countries": "Países",
+        "DaysAgo": "hai %s días",
+        "GoalConversions": "%s conversións de obxectivos",
+        "HoursAgo": "hai %s horas",
+        "MinutesAgo": "hai %s minutos",
+        "NoVisit": "Ningunha visita",
+        "NoVisitsInfo": "Non se mostra ningunha visita porque ningunha visita deste período ten información de xeolocalización (latitude e lonxitude) correcta.",
+        "NoVisitsInfo2": "Resolva este problema usando un provedor de xeolocalización GeoIP cunha base de datos GeoIP de cidades. Aínda así (aínda que é pouco probable), pode haber enderezos IP imposibles de xeolocalizar.",
+        "None": "Ningún",
+        "PluginDescription": "Ofrece os widgets \"Mapa de visitantes\" e \"Mapa en tempo real\". Require o complemento \"UserCountry\".",
+        "RealTimeMap": "Mapa en tempo real",
+        "RealTimeMapHelp": "Mostra a localización dos visitantes do sitio web dos últimos 30 minutos, cunha escintilación para os novos. As visitas recentes móstranse como burbullas laranxas grandes e as máis antigas como burbullas grises máis pequenas. Actualízase cada cinco segundos.",
+        "Regions": "Rexións",
+        "Searches": "%s buscas",
+        "SecondsAgo": "hai %s segundos",
+        "ShowingVisits": "Visitas xeolocalizadas dos últimos",
+        "Unlocated": "<b>%1$s</b> %2$s das visitas de %3$s non se puideron xeolocalizar.",
+        "VisitorMap": "Mapa de visitantes",
+        "WithUnknownCity": "%s de cidades descoñecidas",
+        "WithUnknownRegion": "%s de rexións descoñecidas",
+        "WorldWide": "Todo o mundo",
+        "map": "mapa"
+    }
+}
