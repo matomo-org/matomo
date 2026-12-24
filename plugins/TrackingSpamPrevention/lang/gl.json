@@ -1,1 +1,37 @@
-{}
+{
+    "TrackingSpamPrevention": {
+        "BanIpNotificationMailSubject": "Bloqueouse unha IP por xerar demasiadas accións.",
+        "BlockCloudNoteInternetDisabled": "Como Internet está desactivado na súa configuración de Matomo, esta función non funcionará.",
+        "PluginDescription": "Este complemento ofrece diversas opcións para impedir que os spammers e os bots falseen os seus datos, para que poida volver confiar neles.",
+        "SettingBlockCloudIpRangesHelp": "Bloquea as solicitudes de seguimento mediante unha lista actualizada de intervalos de IP coñecidos de provedores da nube. Isto amplía a cobertura ao tráfico de provedores da nube que pode non identificarse cunha lista de nomes de organización GeoIP configurados. A lista de intervalos de IP de provedores da nube actualízase automaticamente cada 24 horas.",
+        "SettingBlockCloudIpRangesTitle": "Bloquear as solicitudes de tráfico dos intervalos de IP de provedores da nube",
+        "SettingBlockHeadlessDescription": "Son navegadores sen interface de usuario, usados sobre todo para a automatización. Debería ser seguro activar isto se só ten sitios web ou aplicacións normais. Pode bloquear máis bots e solicitudes de spam que doutro xeito non se detectarían.",
+        "SettingBlockHeadlessTitle": "Bloquear os navegadores sen interface (headless)",
+        "SettingBlockSdksAndLibrariesHelp": "Active esta opción só se o seguimento se realiza co rastrexador de JavaScript ou con Matomo Tag Manager. Bloquea as solicitudes de seguimento enviadas por clientes HTTP e bibliotecas de seguimento que non son de JavaScript, incluídas ferramentas como cURL, Guzzle e Postman.%3$s%1$sNota:%2$s non active esta opción se envía datos de seguimento co SDK de seguimento de Matomo para PHP, Java, Python, Android ou iOS, ou con outras bibliotecas de seguimento que non son de JavaScript.",
+        "SettingBlockSdksAndLibrariesTitle": "Bloquear o tráfico dos SDK e das bibliotecas do servidor",
+        "SettingCloudBlockingModeHelp": "Escolla como debe tratar Matomo as solicitudes de seguimento dos provedores de aloxamento na nube. Pode desactivar calquera bloqueo, aplicar a lista predeterminada de provedores de Matomo ou manter a súa propia lista personalizada. A lista de Matomo pode actualizarse co tempo cando se engaden ou cambian provedores.",
+        "SettingCloudBlockingModeOptionCustomList": "Usar unha lista personalizada de organizacións",
+        "SettingCloudBlockingModeOptionDefaultList": "Usar a lista predeterminada de provedores de Matomo (recomendado)",
+        "SettingCloudBlockingModeOptionOff": "Non bloquear os provedores de aloxamento na nube",
+        "SettingCloudBlockingModeTitle": "Bloquear as solicitudes de seguimento dos provedores de aloxamento na nube",
+        "SettingCustomOrganisationBlockListHelp": "Bloquea as solicitudes de seguimento cando o enderezo IP do visitante pertence a unha organización indicada, como un provedor de aloxamento ou da nube. Introduza unha organización por liña. Use nomes específicos para evitar coincidencias non desexadas. Coincidirá calquera organización cuxo nome conteña o valor que introduza. Matomo usa esta lista en lugar da súa lista predeterminada de provedores.",
+        "SettingDefaultOrganisationBlockListHelp": "Esta é a lista predeterminada actual de organizacións que mantén Matomo. A lista pode actualizarse co tempo cando se engaden ou cambian provedores.",
+        "SettingDefaultOrganisationBlockListTitle": "Lista predeterminada de organizacións bloqueadas",
+        "SettingExcludedCountriesDescription": "Non seguir os visitantes destes países. Os visitantes de fóra da súa zona de interese probablemente serán bots ou spammers; tamén pode usalo para evitar as leis de privacidade doutras xurisdicións.",
+        "SettingExcludedCountriesTitle": "Excluír países",
+        "SettingIncludedCountriesDescription": "Isto exclúe todos os demais países. A opción \"Excluír países\" ofrece máis información.",
+        "SettingIncludedCountriesTitle": "Seguir só os visitantes destes países",
+        "SettingIpAllowListHelp": "Indique os enderezos IP ou intervalos CIDR que poden enviar solicitudes de seguimento. Introduza un valor por liña.",
+        "SettingIpAllowListTitle": "Lista de IP permitidas",
+        "SettingIpBlockListHelp": "Indique os enderezos IP ou intervalos CIDR aos que se lles impide enviar solicitudes de seguimento. Introduza un valor por liña. Matomo pode bloquear automaticamente outras IP que non aparecen nesta lista, como os intervalos de IP de provedores da nube que se obteñen a diario cando está activada a opción \"Bloquear as solicitudes de tráfico dos intervalos de IP de provedores da nube\", ou as IP bloqueadas temporalmente por superar o límite máximo de accións.",
+        "SettingIpBlockListTitle": "Lista de IP bloqueadas",
+        "SettingMaxActionsCipDescription": "Un enderezo IP definido co parámetro de seguimento cip só se bloquea cando o token_auth da solicitude ten acceso de superusuario.",
+        "SettingMaxActionsDescription": "O valor predeterminado \"0\" rexistra todas as accións. A maioría dos sitios non adoitan ter máis de 100 a 300. Pódese supoñer que o resto da actividade é spam de seguimento, un bot ou un ataque. Matomo deixa de rexistrar máis accións e bloquea os seus enderezos IP durante un máximo de 24 horas para reducir a carga do servidor e preservar a precisión dos datos.",
+        "SettingMaxActionsTitle": "Máximo de accións que se rexistran por visita",
+        "SettingNotificationEmailDescription": "Este enderezo de correo electrónico recibirá unha notificación cada vez que se bloquee unha IP por ter demasiadas accións. No futuro poderían engadirse outros motivos de notificación.",
+        "SettingNotificationEmailTitle": "Correo electrónico de notificación",
+        "SettingOrganisationBlockListPlaceholder": "Provedor de aloxamento na nube A%1$sProvedor de aloxamento na nube B",
+        "SettingOrganisationBlockListTitle": "Lista de organizacións bloqueadas",
+        "SettingsIntroduction": "O spam e o tráfico de bots poden inflar as solicitudes de seguimento e introducir datos non desexados nos seus informes. Configure estas opcións para reducir este tráfico antes de que afecte a súa analítica."
+    }
+}
