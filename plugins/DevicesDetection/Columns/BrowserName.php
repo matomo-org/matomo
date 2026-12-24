@@ -12,6 +12,7 @@ namespace Piwik\Plugins\DevicesDetection\Columns;
 use DeviceDetector\Parser\Client\Browser;
 use Piwik\Columns\DimensionSegmentFactory;
 use Piwik\Metrics\Formatter;
+use Piwik\Piwik;
 use Piwik\Plugin\Segment;
 use Piwik\Segment\SegmentsList;
 use Piwik\Tracker\Request;
@@ -46,11 +47,17 @@ class BrowserName extends Base
             }, $browsers);
             $result   = array_search(mb_strtolower($val), $browsers);
 
-            if ($result === false) {
-                $result = 'UNK';
+            if ($result !== false) {
+                return $result;
             }
 
-            return $result;
+            $unknownNames = ['', 'unknown', mb_strtolower(Piwik::translate('General_Unknown'))];
+            if (in_array(mb_strtolower(trim((string) $val)), $unknownNames, true)) {
+                return 'UNK';
+            }
+
+            // clients without a browser code (e.g. mobile apps) are stored with their full name
+            return $val;
         });
         $segment->setSuggestedValuesCallback(function ($idSite, $maxValuesToReturn, $table) {
             $browserList = Browser::getAvailableBrowsers();
