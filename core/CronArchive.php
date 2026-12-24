@@ -431,7 +431,6 @@ class CronArchive
             $this->invalidator->applyScheduledReArchiving();
         });
 
-        $this->handleArchivingJobsOfDeadArchivers();
         $this->handleTimedOutArchivingJobs();
 
         $countOfProcesses = $this->getMaxConcurrentApiRequests();
@@ -686,49 +685,6 @@ class CronArchive
         }
 
         $this->recordFailureOfHeldJob($archive, $error);
-    }
-
-    /**
-     * An archiver that died, eg because it lost the database, leaves its jobs in progress. They count as failed as
-     * soon as its process no longer runs on this host, instead of after archive_failure_recovery_timeout.
-     */
-    private function handleArchivingJobsOfDeadArchivers(): void
-    {
-        $host = gethostname();
-        if (
-            empty($host)
-            || !function_exists('posix_kill')
-            || !function_exists('posix_get_last_error')
-            || Process::isMethodDisabled('getmypid')
-        ) {
-            return;
-        }
-
-        foreach ($this->model->getInvalidationsInProgress([], [$host]) as $job) {
-            $processId = (int) $job['process_id'];
-            // not a real process id, eg the random one of an archiver that can't use getmypid()
-            if ($processId <= 0 || $processId > 2147483647) {
-                continue;
-            }
-
-            // signal 0 only checks the process: it is gone when there is "no such process" (ESRCH),
-            // and still runs when it can't be signalled because it belongs to another user
-            if (posix_kill($processId, 0) || posix_get_last_error() !== 3) {
-                continue;
-            }
-
-            if (!ArchiveFailures::isAvailable()) {
-                $this->model->releaseInProgressInvalidations([$job['idinvalidation']]);
-                continue;
-            }
-
-            $this->recordFailureOfHeldJob($job, sprintf(
-                'The archiver stopped before the job finished (started %s UTC on host %s, process %s)',
-                $job['ts_started'],
-                $job['processing_host'],
-                $job['process_id']
-            ));
-        }
     }
 
     /**

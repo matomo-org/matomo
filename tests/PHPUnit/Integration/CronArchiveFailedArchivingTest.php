@@ -124,63 +124,6 @@ class CronArchiveFailedArchivingTest extends IntegrationTestCase
         $this->assertStringContainsString('Processed 4 archives.', $output);
     }
 
-    public function testJobOfAnArchiverThatNoLongerRunsIsRecordedAsFailure(): void
-    {
-        if (!function_exists('posix_kill')) {
-            $this->markTestSkipped('Requires the posix extension.');
-        }
-
-        $invalidations = $this->archiveAndInvalidateDay();
-        $host = (string) gethostname();
-        $this->setDayInProgress($host, '999999999');
-
-        $output = $this->runArchiver();
-
-        $this->assertStringContainsString(
-            'Archiving failed for idSite = 1, period = day, date = 2019-12-10,2019-12-10, name = done (attempt 1 of 5), it will be retried after 2020-02-03 05:05:06 UTC.',
-            $output
-        );
-        $this->assertSame([[
-            'day', '2019-12-10', '1', '2020-02-03 05:05:06',
-            "The archiver stopped before the job finished (started 2020-02-03 04:00:00 UTC on host $host, process 999999999)",
-        ]], $this->getFailures());
-        $this->assertSame($this->onHold($invalidations), $this->getInvalidations());
-        $this->assertStringContainsString('Processed 0 archives.', $output);
-
-        $this->setNow('2020-02-03 05:05:07');
-        $output = $this->runArchiver();
-
-        $this->assertSame([], $this->getInvalidations());
-        $this->assertSame([], $this->getFailures());
-        $this->assertStringContainsString('Processed 4 archives.', $output);
-    }
-
-    /**
-     * @dataProvider getJobsOfArchiversThatMayStillRun
-     */
-    public function testJobOfAnArchiverThatMayStillRunIsLeftInProgress(string $host, string $processId): void
-    {
-        $invalidations = $this->archiveAndInvalidateDay();
-        $this->setDayInProgress($host, $processId);
-        $invalidations[0]['status'] = ArchiveInvalidator::INVALIDATION_STATUS_IN_PROGRESS;
-
-        $output = $this->runArchiver();
-
-        $this->assertSame($invalidations, $this->getInvalidations());
-        $this->assertSame([], $this->getFailures());
-        $this->assertStringContainsString('Processed 0 archives.', $output);
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public function getJobsOfArchiversThatMayStillRun(): iterable
-    {
-        yield 'process runs on this host' => [(string) gethostname(), (string) getmypid()];
-        yield 'process of another host' => ['otherhost', '999999999'];
-        yield 'random id of an archiver that cannot use getmypid()' => [(string) gethostname(), '912337203685477'];
-    }
-
     public function testJobThatDidNotFinishInTimeIsDroppedWhileACopyIsInProgress(): void
     {
         $this->archiveAndInvalidateDay();
@@ -547,15 +490,6 @@ class CronArchiveFailedArchivingTest extends IntegrationTestCase
     {
         parent::configureFixture($fixture);
         $fixture->createSuperUser = true;
-    }
-
-    private function setDayInProgress(string $host, string $processId): void
-    {
-        Db::query(
-            'UPDATE ' . Common::prefixTable('archive_invalidations') . " SET status = ?, ts_started = '2020-02-03 04:00:00',
-                    processing_host = ?, process_id = ? WHERE period = 1",
-            [ArchiveInvalidator::INVALIDATION_STATUS_IN_PROGRESS, $host, $processId]
-        );
     }
 
     /**
