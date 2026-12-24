@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Recomendamos dar permiso de escritura a %1$s executando este comando: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Non se pode escribir no ficheiro do rastrexador de JavaScript de Matomo %s, o que significa que outros complementos non poden amplialo. No futuro, é posible que mesmo algunhas funcións do núcleo non funcionen como se espera.",
+        "DiagnosticPiwikJsWritable": "Rastrexador de JavaScript con permiso de escritura (%s)",
+        "PluginDescription": "Permite que calquera complemento amplíe o ficheiro JavaScript de seguimento de Matomo (matomo.js) e engada novas funcións e capacidades de medición do sitio web."
+    }
+}
