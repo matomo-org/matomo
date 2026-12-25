@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\Live\tests\Integration;
 
+use Piwik\API\Request as ApiRequest;
 use Piwik\Date;
 use Piwik\Plugins\Live\API;
 use Piwik\Plugins\Live\MeasurableSettings;
@@ -30,6 +31,39 @@ class APITest extends IntegrationTestCase
         Fixture::createSuperUser();
         $this->setSuperUser();
         Fixture::createWebsite('2010-01-01');
+    }
+
+    public function testGetLastVisitsDetailsAcceptsRangeIntersectSegmentFromApiRequest(): void
+    {
+        $settings = new MeasurableSettings(1);
+        $settings->disableVisitorLog->setValue(false);
+        $settings->save();
+
+        $visitsToTrack = [
+            ['aaaaaaaaaaaaaaaa', '2012-01-01 10:00:00'],
+            ['aaaaaaaaaaaaaaaa', '2012-01-11 10:00:00'],
+            ['bbbbbbbbbbbbbbbb', '2012-01-11 11:00:00'],
+        ];
+
+        foreach ($visitsToTrack as [$visitorId, $dateTime]) {
+            $tracker = Fixture::getTracker(1, $dateTime, true, true);
+            $tracker->setVisitorId($visitorId);
+            $tracker->setForceNewVisit();
+            $tracker->setUrl('https://example.org/page');
+            Fixture::checkResponse($tracker->doTrackPageView('Page view'));
+        }
+
+        $visits = ApiRequest::processRequest('Live.getLastVisitsDetails', [
+            'idSite' => 1,
+            'period' => 'day',
+            'date' => '2012-01-11',
+            'segment' => 'browserCode==FF',
+            'intersectSegment' => 'daysSinceLastVisit>=8;daysSinceLastVisit<=14',
+            'format' => 'original',
+        ]);
+
+        $this->assertSame(1, $visits->getRowsCount());
+        $this->assertSame(10, (int) $visits->getFirstRow()->getColumn('daysSinceLastVisit'));
     }
 
     /**
