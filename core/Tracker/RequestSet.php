@@ -25,7 +25,7 @@ class RequestSet
     /**
      * The token auth supplied with a bulk visits POST.
      *
-     * @var string
+     * @var string|null
      */
     private $tokenAuth = null;
 
@@ -110,7 +110,7 @@ class RequestSet
          */
         Piwik::postEvent('Tracker.initRequestSet', array($this));
 
-        if (!$this->areRequestsInitialized()) {
+        if ($this->requests === null) {
             $this->requests = array();
 
             if (!empty($_GET) || !empty($_POST)) {

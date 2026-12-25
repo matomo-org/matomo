@@ -124,7 +124,7 @@ abstract class LogTable
      */
     public function getLinkTableToBeAbleToJoinOnVisit()
     {
-        return;
+        return null;
     }
 
     /**
