@@ -145,6 +145,45 @@ class QueueConsumerTest extends IntegrationTestCase
         $this->assertEquals($expectedInvalidationsFound, $iteratedInvalidations, "Invalidations inserted:\n" . var_export($invalidations, true));
     }
 
+    public function testExclusionListDoesNotGrowAcrossSites()
+    {
+        Fixture::createWebsite('2015-02-03');
+        Fixture::createWebsite('2015-02-03');
+
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+            $idSites[] = 1;
+            $idSites[] = 2;
+        });
+
+        $this->insertInvalidations([
+            ['idarchive' => 1, 'name' => 'done', 'idsite' => 1, 'date1' => '2018-03-04', 'date2' => '2018-03-04', 'period' => Day::PERIOD_ID, 'report' => null],
+            ['idarchive' => 2, 'name' => 'done', 'idsite' => 2, 'date1' => '2018-03-04', 'date2' => '2018-03-04', 'period' => Day::PERIOD_ID, 'report' => null],
+        ]);
+
+        $model = new class extends Model {
+            public array $excluded = [];
+
+            public function getNextInvalidatedArchive($idSite, $archivingStartTime, $idInvalidationsToExclude = null, $useLimit = true, ?CronArchive\ArchiveFilter $archiveFilter = null)
+            {
+                $this->excluded[$idSite] = $this->excluded[$idSite] ?? $idInvalidationsToExclude;
+                return parent::getNextInvalidatedArchive($idSite, $archivingStartTime, $idInvalidationsToExclude, $useLimit, $archiveFilter);
+            }
+        };
+
+        $cronArchive = $this->getMockCronArchive();
+        $cronArchive->init();
+
+        $queueConsumer = new QueueConsumer(new NullLogger(), new FixedSiteIds([1, 2]), 1, 24, $model, new SegmentArchiving(), $cronArchive);
+
+        while (null !== ($next = $queueConsumer->getNextArchivesToProcess())) {
+            foreach ($next as $item) {
+                $this->simulateJobStart($item['idinvalidation']);
+            }
+        }
+
+        $this->assertSame([1 => [], 2 => []], $model->excluded);
+    }
+
     public function testInvalidateConsumeOrder()
     {
         Fixture::createWebsite('2015-02-03');

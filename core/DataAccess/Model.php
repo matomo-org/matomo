@@ -970,14 +970,17 @@ class Model
 
         // NOTE: order here is very important to ensure we process lower period archives first, and general 'all' archives before
         // segment archives, and so we use the latest idinvalidation
-        $sql .= " ORDER BY date1 DESC, period ASC, CHAR_LENGTH(name) ASC, idinvalidation DESC";
+        $orderBy = " ORDER BY date1 DESC, period ASC, CHAR_LENGTH(name) ASC, idinvalidation DESC";
 
         if ($useLimit) {
-            $sql .= " LIMIT 1";
-            return Db::fetchRow($sql, $bind);
-        } else {
-            return Db::fetchAll($sql, $bind);
+            // The mixed order can't be read from an index, so only sort the rows of the newest date, which the index
+            // finds directly. Done in one statement, so another archiver can't take those rows in between.
+            $newestDate = str_replace('SELECT *', 'SELECT date1', $sql) . " ORDER BY date1 DESC LIMIT 1";
+
+            return Db::fetchRow("$sql AND date1 = ($newestDate)$orderBy LIMIT 1", array_merge($bind, $bind));
         }
+
+        return Db::fetchAll($sql . $orderBy, $bind);
     }
 
     /**
