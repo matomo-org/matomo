@@ -48,6 +48,11 @@ class DataTableGenericFilter
     private $callbackBeforeRowLimitingFilters;
 
     /**
+     * @var callable|null
+     */
+    private $callbackBeforeRecursivePatternFilter;
+
+    /**
      * @param array $request
      * @param Report|null $report
      */
@@ -73,6 +78,14 @@ class DataTableGenericFilter
     public function setCallbackBeforeRowLimitingFilters(?callable $callback): void
     {
         $this->callbackBeforeRowLimitingFilters = $callback;
+    }
+
+    /**
+     * @param callable|null $callback Receives the table and whether a report-specific search filter is used.
+     */
+    public function setCallbackBeforeRecursivePatternFilter(?callable $callback): void
+    {
+        $this->callbackBeforeRecursivePatternFilter = $callback;
     }
 
     /**
@@ -241,6 +254,9 @@ class DataTableGenericFilter
             }
 
             $searchFilter = $this->getReportSearchFilter($filterName, $filterParameters);
+            if ('PatternRecursive' === $filterName && null !== $this->callbackBeforeRecursivePatternFilter) {
+                call_user_func($this->callbackBeforeRecursivePatternFilter, $datatable, null !== $searchFilter);
+            }
             if (null !== $searchFilter) {
                 $datatable->filter($searchFilter);
             } else {
