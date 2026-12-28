@@ -41,6 +41,7 @@ interface GranularComplianceStoreState {
   idSite: string | null;
   loading: boolean;
   saving: boolean;
+  turningOffWholePolicy: boolean;
   description: string;
   configControlled: boolean;
   policyEnforced: boolean;
@@ -69,6 +70,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
     idSite: null,
     loading: false,
     saving: false,
+    turningOffWholePolicy: false,
     description: '',
     configControlled: false,
     policyEnforced: false,
@@ -247,6 +249,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
     let refreshed = false;
 
     state.saving = true;
+    state.turningOffWholePolicy = true;
     state.saveError = null;
     state.saveSuccess = false;
     AjaxHelper.fetch<PolicySettingsPayload>(
@@ -294,6 +297,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
       }
     }).finally(() => {
       state.saving = false;
+      state.turningOffWholePolicy = false;
       if (state.idSite === requestedIdSite && !refreshed) {
         fetchSettings(true);
       }

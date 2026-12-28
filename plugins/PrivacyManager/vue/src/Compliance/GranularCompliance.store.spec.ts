@@ -287,8 +287,11 @@ describe('PrivacyManager/GranularCompliance.store', () => {
     fetchMock.mockResolvedValueOnce(payload([setting({ enforced: false })]));
 
     store.turnOffWholePolicy('pw');
+    // told apart from a save, so the save buttons do not show a save in progress
+    expect(store.state.turningOffWholePolicy).toBe(true);
     await flushPromises();
 
+    expect(store.state.turningOffWholePolicy).toBe(false);
     expect(postMock).toHaveBeenCalledWith(
       expect.objectContaining({
         method: 'PrivacyManager.setComplianceStatus',

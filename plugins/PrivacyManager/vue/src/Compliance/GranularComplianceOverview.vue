@@ -22,8 +22,8 @@
     <div class="granularComplianceHeaderActions" v-if="canSave">
       <SaveButton
         :class="'granularCompliance-' + complianceType + '-save-top'"
-        :disabled="!hasUnsavedChanges"
-        :saving="state.saving"
+        :disabled="!hasUnsavedChanges || state.turningOffWholePolicy"
+        :saving="state.saving && !state.turningOffWholePolicy"
         @confirm="showPasswordConfirmation = true"
       />
     </div>
@@ -84,8 +84,8 @@
         <template v-if="canSave">
           <SaveButton
             :class="'granularCompliance-' + complianceType + '-save'"
-            :disabled="!hasUnsavedChanges"
-            :saving="state.saving"
+            :disabled="!hasUnsavedChanges || state.turningOffWholePolicy"
+            :saving="state.saving && !state.turningOffWholePolicy"
             @confirm="showPasswordConfirmation = true"
           />
           <PasswordConfirmation
