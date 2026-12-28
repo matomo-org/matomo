@@ -79,8 +79,8 @@ class ComplianceSettingsProvider
 
     /**
      * Where the policy is enforced as a whole, by its own on/off state rather than setting by
-     * setting, as the compliance overview of earlier versions did. The settings without an
-     * enforcement state of their own, and the settings managed outside this page, follow it.
+     * setting. The settings without an enforcement state of their own, and the settings managed
+     * outside this page, follow it.
      *
      * @param class-string<CompliancePolicy> $policyClass
      * @return string|null {@link WHOLE_POLICY_ALL_WEBSITES} when it is on for every website,
