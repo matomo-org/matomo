@@ -1,1 +1,24 @@
-{}
+{
+    "Annotations": {
+        "AddAnnotationsFor": "Żid annotazzjonijiet għal %s…",
+        "AnnotationOnDate": "Annotazzjoni għal %1$s: %2$s",
+        "Annotations": "Annotazzjonijiet",
+        "ClickToDelete": "Ikklikkja biex tħassar din l-annotazzjoni.",
+        "ClickToEdit": "Ikklikkja biex teditja din l-annotazzjoni.",
+        "ClickToEditOrAdd": "Ikklikkja biex teditja jew iżżid annotazzjoni ġdida.",
+        "ClickToStarOrUnstar": "Ikklikkja biex iżżid jew tneħħi l-istilla minn din l-annotazzjoni.",
+        "CreateNewAnnotation": "Oħloq annotazzjoni ġdida…",
+        "EnterAnnotationText": "Daħħal in-nota tiegħek…",
+        "HideAnnotations": "Aħbi l-annotazzjonijiet",
+        "HideAnnotationsFor": "Aħbi l-annotazzjonijiet għal %s…",
+        "IconDesc": "Ara n-noti għal din il-medda ta' dati.",
+        "IconDescHideNotes": "Aħbi n-noti għal din il-medda ta' dati.",
+        "InlineQuickHelp": "Tista' toħloq annotazzjonijiet biex timmarka avvenimenti speċjali (bħal post ġdid fil-blog, jew disinn ġdid tas-sit web), biex tissejvja l-analiżi tad-data tiegħek jew biex tissejvja kull ħaġa oħra li taħseb li hija importanti.",
+        "LoginToAnnotate": "Idħol biex toħloq annotazzjoni.",
+        "NoAnnotations": "M'hemm l-ebda annotazzjoni għal din il-medda ta' dati.",
+        "PluginDescription": "Jippermettilek tehmeż noti ma' jiem differenti biex timmarka l-bidliet li jsiru fis-sit web tiegħek, tissejvja l-analiżi li tagħmel dwar id-data tiegħek u taqsam il-ħsibijiet tiegħek mal-kollegi tiegħek. Billi tannota d-data tiegħek, tiżgura li tiftakar għaliex id-data tiegħek tidher kif tidher.",
+        "ShowAnnotations": "Uri l-annotazzjonijiet",
+        "ViewAndAddAnnotations": "Ara u żid annotazzjonijiet għal %s…",
+        "YouCannotModifyThisNote": "Ma tistax timmodifika din l-annotazzjoni, għax ma ħloqtiex int, u lanqas m'għandek aċċess ta' amministratur għal dan is-sit."
+    }
+}

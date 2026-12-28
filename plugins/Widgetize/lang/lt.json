@@ -1,5 +1,21 @@
 {
     "Widgetize": {
-        "OpenInNewWindow": "Atverti naujame lange"
+        "DirectLink": "› Tiesioginė nuoroda",
+        "DisplayDashboardInIframe": "Taip pat galite rodyti visą Matomo skydelį savo programėlėje ar svetainėje naudodami IFRAME (%1$sžr. pavyzdį%2$s). Parametrą date galima nustatyti į konkrečią kalendorinę datą, „today“ arba „yesterday“. Parametrą period galima nustatyti į „day“, „week“, „month“ arba „year“. Parametrą language galima nustatyti į vertimo kalbos kodą, pavyzdžiui, language=fr. Pavyzdžiui, kai idSite=1 ir date=yesterday, galite rašyti:",
+        "DisplayDashboardInIframeAllSites": "Taip pat galite įterpti visų svetainių skydelį kaip valdiklį naudodami IFRAME (%1$sžr. pavyzdį%2$s)",
+        "EmbedIframe": "&rsaquo; Įterpti Iframe",
+        "ErrorTokenAuthFailed": "Nepavyko autentifikuoti šio valdiklio URL naudojant pateiktą <code>token_auth</code>. Valdiklių URL veikia tik su prieigos raktais, sukurtais nepažymėjus parinkties „Leisti tik saugias užklausas“. Savo %1$ssaugumo puslapyje%2$s sukurkite URL tinkamą prieigos raktą arba suteikite %3$sanoniminiam naudotojui peržiūros prieigą%4$s, kad įterptumėte šį valdiklį be prieigos rakto.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Nepavyko autentifikuoti šio valdiklio URL, nes šiame Matomo egzemplioriuje serverio politika neleidžia naudoti <code>token_auth</code> URL adrese. Suteikite %1$sanoniminiam naudotojui peržiūros prieigą%2$s arba gaukite valdiklį per serverio pusėje veikiantį įgaliotąjį serverį, kuris siunčia prieigos raktą per POST.",
+        "Intro": "Naudodami Matomo galite vienu spustelėjimu %1$seksportuoti žiniatinklio analizės ataskaitas%2$s į savo tinklaraštį, svetainę ar intraneto skydelį…",
+        "OpenInNewWindow": "Atverti naujame lange",
+        "PluginDescription": "Rodykite bet kurią Matomo ataskaitą savo svetainėje ar programėlėje naudodami paprastą įterpimo HTML žymą.",
+        "Reports": "Ataskaitos kaip valdikliai",
+        "SelectAReport": "Pasirinkite ataskaitą ir nukopijuokite po valdikliu esantį įterpimo kodą į savo puslapį:",
+        "TooHighAccessLevel": "Šis naudotojas turi supernaudotojo prieigą. Įterpti valdiklius naudojant supernaudotojo prieigos raktą autentifikavimui draudžiama. %1$sDaugiau informacijos rasite DUK.%2$s",
+        "TopLinkTooltip": "Eksportuokite Matomo ataskaitas kaip valdiklius ir įterpkite skydelį į savo programėlę kaip iframe.",
+        "UrlTokensDisabledByPolicy": "Šiame Matomo egzemplioriuje serverio politika neleidžia naudoti <code>token_auth</code> URL adrese (įjungta <code>only_allow_secure_auth_tokens</code>). Valdiklių URL negalima autentifikuoti prieigos rakto parametru. Norėdami skelbti šiuos valdiklius slaptažodžiu apsaugotame puslapyje, suteikite %1$sanoniminiam naudotojui peržiūros prieigą%2$s arba gaukite valdiklius per serverio pusėje veikiantį įgaliotąjį serverį, kuris siunčia prieigos raktą per POST.",
+        "ViewAccessRequired": "Šis naudotojas turi bent tam tikrą rašymo prieigą. Galima naudoti tik naudotojų, turinčių vien peržiūros prieigą, prieigos raktus. Daugiau informacijos rasite %1$s.",
+        "ViewableAnonymously": "Jei norite, kad jūsų valdiklius galėtų matyti visi, pirmiausia %1$snaudotojų tvarkymo skiltyje%2$s turite suteikti anoniminiam naudotojui 'view' leidimus. <br>Jei valdiklius skelbiate slaptažodžiu apsaugotame ar privačiame puslapyje, nebūtinai turite leisti naudotojui 'anonymous' peržiūrėti ataskaitas. Tokiu atveju prie valdiklio URL galite pridėti slaptą parametrą <code>token_auth</code>. Autentifikavimo prieigos raktus galite tvarkyti savo %3$ssaugumo puslapyje%4$s.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Kaip URL parametrą galima naudoti tik prieigos raktus, sukurtus nepažymėjus parinkties „Leisti tik saugias užklausas“. Tik saugioms užklausoms skirti prieigos raktai turi būti siunčiami per POST ir negali autentifikuoti valdiklio URL."
     }
 }

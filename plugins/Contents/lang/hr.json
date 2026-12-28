@@ -1,1 +1,27 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Prikaz sadržaja",
+        "ContentInteraction": "Interakcija sa sadržajem",
+        "ContentInteractionSegmentHelp": "Vrsta interakcije sa sadržajem. Primjerice, \"click\" ili \"submit\".",
+        "ContentInteractions": "Interakcije sa sadržajem",
+        "ContentName": "Naziv sadržaja",
+        "ContentNameReportDocumentation": "Ovaj izvještaj prikazuje nazive sadržaja koji su posjetitelji pregledavali i s kojima su stupali u interakciju.",
+        "ContentNameSegmentHelp": "Naziv bloka sadržaja, primjerice \"Ad Sale\"",
+        "ContentNames": "Nazivi sadržaja",
+        "ContentPiece": "Element sadržaja",
+        "ContentPieceReportDocumentation": "Ovaj izvještaj prikazuje elemente sadržaja koje su posjetitelji pregledavali i s kojima su stupali u interakciju.",
+        "ContentPieceSegmentHelp": "Sam sadržaj. Primjerice, \"ad.jpg\" ili \"My text ad\"",
+        "ContentPieces": "Elementi sadržaja",
+        "ContentTarget": "Cilj sadržaja",
+        "ContentTargetSegmentHelp": "Primjerice, URL odredišne stranice: \"http://landingpage.example.com\"",
+        "ContentTargets": "Ciljevi sadržaja",
+        "Contents": "Sadržaj",
+        "ContentsSubcategoryHelp1": "Praćenje sadržaja pomaže vam odrediti popularnost pojedinih elemenata sadržaja na bilo kojoj stranici web-mjesta ili aplikacije. Ovaj odjeljak prikazuje broj prikaza i interakcija za različite elemente sadržaja na vašem web-mjestu.",
+        "ContentsSubcategoryHelp2": "Više informacija pronađite u vodiču za praćenje sadržaja.",
+        "Impressions": "Prikazi",
+        "ImpressionsMetricDocumentation": "Broj prikaza bloka sadržaja, poput bannera ili oglasa, na stranici.",
+        "InteractionRate": "Stopa interakcije",
+        "InteractionsMetricDocumentation": "Broj interakcija s blokom sadržaja (primjerice, klik na banner ili oglas).",
+        "PluginDescription": "Praćenje sadržaja i bannera omogućuje mjerenje uspješnosti (prikaza, klikova, stope klikanja) bilo kojeg sadržaja na vašim stranicama (oglasnog bannera, slike ili drugog elementa)."
+    }
+}

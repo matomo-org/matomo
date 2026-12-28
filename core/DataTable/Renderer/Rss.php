@@ -79,7 +79,9 @@ class Rss extends Renderer
 		<author>https://matomo.org</author>
 		<description>";
 
-            $out .= Common::sanitizeInputValue($this->renderDataTable($subtable));
+            // The description holds the rendered HTML table as XML text
+            $description = Common::sanitizeLineBreaks($this->renderDataTable($subtable));
+            $out .= htmlspecialchars($description, Common::HTML_ENCODING_QUOTE_STYLE | ENT_SUBSTITUTE, 'UTF-8');
             $out .= "</description>\n\t</item>\n";
         }
 

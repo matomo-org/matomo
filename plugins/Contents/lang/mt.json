@@ -1,1 +1,28 @@
-{}
+{
+    "Contents": {
+        "ContentImpression": "Impressjoni tal-Kontenut",
+        "ContentInteraction": "Interazzjoni mal-Kontenut",
+        "ContentInteractionSegmentHelp": "It-tip ta' interazzjoni mal-kontenut. Pereżempju \"click\" jew \"submit\".",
+        "ContentInteractions": "Interazzjonijiet mal-Kontenut",
+        "ContentName": "Isem il-Kontenut",
+        "ContentNameReportDocumentation": "Dan ir-rapport juri l-ismijiet tal-kontenut li l-viżitaturi tiegħek raw u li kellhom interazzjoni miegħu.",
+        "ContentNameSegmentHelp": "L-isem ta' blokk ta' kontenut, pereżempju \"Ad Sale\"",
+        "ContentNames": "Ismijiet tal-Kontenut",
+        "ContentPiece": "Biċċa ta' Kontenut",
+        "ContentPieceReportDocumentation": "Dan ir-rapport juri l-biċċiet ta' kontenut li l-viżitaturi tiegħek raw u li kellhom interazzjoni magħhom.",
+        "ContentPieceSegmentHelp": "Il-kontenut innifsu. Pereżempju \"ad.jpg\" jew \"My text ad\"",
+        "ContentPieces": "Biċċiet ta' Kontenut",
+        "ContentTarget": "Mira tal-Kontenut",
+        "ContentTargetSegmentHelp": "Pereżempju l-URL ta' paġna ta' żbark: \"http://landingpage.example.com\"",
+        "ContentTargets": "Miri tal-Kontenut",
+        "Contents": "Kontenuti",
+        "ContentsSubcategoryHelp1": "It-traċċar tal-kontenut jgħinek tiddetermina l-popolarità ta' biċċiet speċifiċi ta' kontenut fi kwalunkwe paġna tas-sit web jew tal-app tiegħek. Din it-taqsima tirrapporta n-numru ta' impressjonijiet u interazzjonijiet li jirċievu l-biċċiet differenti ta' kontenut fis-sit tiegħek.",
+        "ContentsSubcategoryHelp2": "Itgħallem aktar fil-gwida dwar it-Traċċar tal-Kontenut.",
+        "Impressions": "Impressjonijiet",
+        "ImpressionsMetricDocumentation": "In-numru ta' drabi li blokk ta' kontenut, bħal banner jew reklam, intwera f'paġna.",
+        "InteractionRate": "Rata ta' Interazzjoni",
+        "InteractionRateMetricDocumentation": "Il-proporzjon bejn l-impressjonijiet tal-kontenut u l-interazzjonijiet.",
+        "InteractionsMetricDocumentation": "In-numru ta' drabi li kien hemm interazzjoni ma' blokk ta' kontenut (eż. 'klikk' fuq banner jew reklam).",
+        "PluginDescription": "It-traċċar tal-kontenut u tal-banners jippermettilek tkejjel il-prestazzjoni (vedute, klikks, CTR) ta' kwalunkwe biċċa kontenut fil-paġni tiegħek (reklam banner, immaġni, kwalunkwe oġġett)."
+    }
+}

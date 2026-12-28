@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s-%2$s min",
         "BetweenXYSeconds": "%1$s–%2$ss",
         "ColumnPagesPerVisit": "Páginas por visita",
+        "ColumnPercentageVisitsDocumentation": "A percentagem do total de visitas em que os visitantes tinham acumulado este número total de visitas até esse momento.",
         "ColumnVisitDuration": "Duração da visita",
         "Engagement": "Interesse",
         "NPages": "%s páginas",

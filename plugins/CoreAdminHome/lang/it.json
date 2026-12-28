@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Puoi definire domini o sottodomini come http://example.com o http://stats.example.com. Oppure, per consentire le richieste \"cross domains\" per tutti i domini è sufficiente aggiungere un *",
         "CustomLogoFeedbackInfo": "Se si personalizza il logo Matomo, si potrebbe anche essere interessati a nascondere il link %1$s nel menu in alto. A tale scopo, è possibile disattivare il plugin Feedback nella pagina di %2$sGestione Plugin%3$s.",
         "CustomLogoHelpText": "È possibile personalizzare il logo Matomo che verrà visualizzato nell'interfaccia utente e nei report via e-mail.",
+        "CustomLogoUploadHelp": "Caricate un'immagine JPG, PNG o GIF con un'altezza minima di %1$s pixel. Il vostro logo viene visualizzato sia su sfondi chiari che scuri (a seconda del tema dell'utente), quindi evitate colori molto chiari o molto scuri. Si consiglia uno sfondo trasparente.",
         "DeclineInvite": "Rifiuta l'invito",
         "DeleteAllFailures": "Cancella tutti gli errori",
         "DevelopmentProcess": "Dato che il nostro processo di sviluppo include migliaia di test automatici, i Beta Tester svolgono un ruolo chiave nel raggiungimento della \"No bug policy\" di Matomo.",

@@ -1,7 +1,35 @@
 {
     "MultiSites": {
+        "AiChatbotsRequests": "DI pokalbių robotų užklausos",
+        "AiChatbotsSegmentationTooltip": "Šiam rodikliui segmentavimas nepasiekiamas, nes DI pokalbių robotų (pavyzdžiui, ChatGPT) užklausos nesiejamos su įprastais apsilankymais ar lankytojais.",
+        "AllWebsitesDashboardDocumentation": "Šioje ataskaitoje pateikiama kiekvienos jūsų svetainės apžvalga su bendriausiais lankytojų rodikliais.",
+        "AllWebsitesDashboardErrorMessage": "Duomenys šiuo metu nepasiekiami. Taip gali būti dėl laikinos serverio problemos arba per didelio duomenų kiekio ataskaitoje. Bandykite dar kartą vėliau. Jei problema išlieka, kreipkitės pagalbos į Matomo administratorių.",
         "AllWebsitesDashboardTitle": "Visos svetainės",
         "Evolution": "Raida",
-        "LoadingWebsites": "Įkeliamos svetainės"
+        "EvolutionComparisonDay": "Šios dienos „%2$s“: %1$s, palyginti su %3$s (ankstesnio dalinio laikotarpio „%2$s“, %4$s). Pokytis: %5$s",
+        "EvolutionComparisonIncomplete": "Šiuo metu pasirinktas laikotarpis yra pasibaigęs %1$s.",
+        "EvolutionComparisonMonth": "Šio mėnesio „%2$s“: %1$s, palyginti su %3$s (ankstesnio dalinio laikotarpio „%2$s“, %4$s). Pokytis: %5$s",
+        "EvolutionComparisonProportional": "Kai ankstesnis laikotarpis taip pat buvo pasibaigęs %1$s, apskaičiuota rodiklio „%3$s“ reikšmė būtų buvusi %2$s\n(iš bendros ankstesnio laikotarpio rodiklio „%3$s“ reikšmės %4$s).",
+        "EvolutionComparisonWeek": "Šios savaitės „%2$s“: %1$s, palyginti su %3$s (ankstesnio dalinio laikotarpio „%2$s“, %4$s). Pokytis: %5$s",
+        "EvolutionComparisonYear": "Šių metų „%2$s“: %1$s, palyginti su %3$s (ankstesnio dalinio laikotarpio „%2$s“, %4$s). Pokytis: %5$s",
+        "EvolutionFromPreviousDay": "Palyginti su ankstesne diena",
+        "EvolutionFromPreviousMonth": "Palyginti su ankstesniu mėnesiu",
+        "EvolutionFromPreviousPeriod": "Palyginti su ankstesniu laikotarpiu",
+        "EvolutionFromPreviousWeek": "Palyginti su ankstesne savaite",
+        "EvolutionFromPreviousYear": "Palyginti su ankstesniais metais",
+        "HitsIncludingAiTooltip": "Įskaitant visus žmonių veiksmus ir DI pokalbių robotų užklausas",
+        "LoadingWebsites": "Įkeliamos svetainės",
+        "MetricDocumentationAiChatbotsRequests": "Bendras šioje svetainėje užregistruotų DI pokalbių robotų užklausų skaičius.",
+        "MetricDocumentationEvolution": "Šios svetainės rodiklio procentinis pokytis, palyginti su ankstesniu laikotarpiu. Teigiama reikšmė reiškia augimą, neigiama – sumažėjimą.",
+        "MetricDocumentationHits": "Bendras šioje svetainėje užregistruotų veiksmų skaičius, įskaitant puslapių peržiūras, atsisiuntimus ir išorinių nuorodų paspaudimus.",
+        "MetricDocumentationHitsIncludingAi": "Bendras šioje svetainėje užregistruotų veiksmų skaičius, įskaitant puslapių peržiūras, atsisiuntimus, išorinių nuorodų paspaudimus ir DI pokalbių robotų užklausas.",
+        "MetricDocumentationPageviews": "Bendras šioje svetainėje peržiūrėtų puslapių skaičius. Įtraukiamos ir pakartotinės to paties lankytojo to paties puslapio peržiūros.",
+        "MetricDocumentationRevenue": "Bendros šioje svetainėje užregistruotos pajamos. Šis rodiklis pasiekiamas įjungus el. prekybos sekimą ir atspindi pirkimų arba uždavinių pajamas.",
+        "MetricDocumentationVisits": "Bendras šioje svetainėje užregistruotų apsilankymų skaičius. Apsilankymas prasideda naudotojui atvėrus svetainę ir baigiasi po neveiklumo laikotarpio arba pasibaigus seansui.",
+        "MetricDocumentationWebsite": "Skydelyje rodomas sekamų svetainių sąrašas. Kiekviena eilutė atitinka atskirą svetainę ir jos analizės duomenis.",
+        "PluginDescription": "Peržiūrėkite ir palyginkite visas svetaines bei programėles patogiame visų svetainių skydelyje.",
+        "SegmentationNotSupported": "Segmentavimas nepalaikomas",
+        "SingleWebsitesDashboardDocumentation": "Šioje ataskaitoje pateikiama konkrečios svetainės apžvalga su bendriausiais lankytojų rodikliais.",
+        "TopLinkTooltip": "Palyginkite visų savo svetainių žiniatinklio analizės statistiką."
     }
 }

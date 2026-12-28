@@ -130,30 +130,24 @@ class DataComparisonFilter
 
         $generalConfig = Config::getInstance()->General;
         $this->segmentCompareLimit = (int) $generalConfig['data_comparison_segment_limit'];
-        $this->checkComparisonLimit($this->segmentCompareLimit, 'data_comparison_segment_limit');
+        self::checkComparisonLimit($this->segmentCompareLimit, 'data_comparison_segment_limit');
 
         $this->periodCompareLimit = (int) $generalConfig['data_comparison_period_limit'];
-        $this->checkComparisonLimit($this->periodCompareLimit, 'data_comparison_period_limit');
+        self::checkComparisonLimit($this->periodCompareLimit, 'data_comparison_period_limit');
 
         $this->segmentName = $this->getSegmentNameFromReport($report);
 
         $this->compareSegments = self::getCompareSegments();
-        $segmentCompareLimitPlusMain = $this->segmentCompareLimit + 1;
-        if (count($this->compareSegments) > $segmentCompareLimitPlusMain) {
-            throw new BadRequestException(Piwik::translate('General_MaximumNumberOfSegmentsComparedIs', [$segmentCompareLimitPlusMain]));
-        }
-
         $this->compareDates = self::getCompareDates($request);
         $this->comparePeriods = self::getComparePeriods($request);
 
-        if (count($this->compareDates) !== count($this->comparePeriods)) {
-            throw new BadRequestException(Piwik::translate('General_CompareDatesParamMustMatchComparePeriods', ['compareDates', 'comparePeriods']));
-        }
-
-        $periodCompareLimitPlusMain = $this->periodCompareLimit + 1;
-        if (count($this->compareDates) > $periodCompareLimitPlusMain) {
-            throw new BadRequestException(Piwik::translate('General_MaximumNumberOfPeriodsComparedIs', [$periodCompareLimitPlusMain]));
-        }
+        self::checkComparisonCounts(
+            $this->compareSegments,
+            $this->comparePeriods,
+            $this->compareDates,
+            $this->segmentCompareLimit,
+            $this->periodCompareLimit
+        );
 
         if (
             count($this->compareSegments) == 1
@@ -185,6 +179,33 @@ class DataComparisonFilter
         return !empty(Common::getRequestVar('compareSegments', [], $type = 'array', $request))
             || !empty(Common::getRequestVar('comparePeriods', [], $type = 'array', $request))
             || !empty(Common::getRequestVar('compareDates', [], $type = 'array', $request));
+    }
+
+    /**
+     * Checks that the requested comparison segments and periods are within the configured limits and that
+     * every compared period has a date. The main segment and period count towards the limits.
+     *
+     * @param array|null $request The request parameters, or null to use the current request.
+     * @throws BadRequestException
+     * @throws \Exception If a comparison limit is not configured correctly.
+     */
+    public static function checkCompareParamsAreWithinLimits($request = null): void
+    {
+        $generalConfig = Config::getInstance()->General;
+
+        $segmentCompareLimit = (int) $generalConfig['data_comparison_segment_limit'];
+        self::checkComparisonLimit($segmentCompareLimit, 'data_comparison_segment_limit');
+
+        $periodCompareLimit = (int) $generalConfig['data_comparison_period_limit'];
+        self::checkComparisonLimit($periodCompareLimit, 'data_comparison_period_limit');
+
+        self::checkComparisonCounts(
+            self::getCompareSegments($request),
+            self::getComparePeriods($request),
+            self::getCompareDates($request),
+            $segmentCompareLimit,
+            $periodCompareLimit
+        );
     }
 
     public function compare(DataTable\DataTableInterface $table)
@@ -369,10 +390,32 @@ class DataComparisonFilter
         });
     }
 
-    private function checkComparisonLimit($n, $configName)
+    private static function checkComparisonLimit($n, $configName)
     {
         if ($n <= 1) {
             throw new \Exception("The [General] $configName INI config option must be greater than 1.");
+        }
+    }
+
+    private static function checkComparisonCounts(
+        array $compareSegments,
+        array $comparePeriods,
+        array $compareDates,
+        int $segmentCompareLimit,
+        int $periodCompareLimit
+    ): void {
+        $segmentCompareLimitPlusMain = $segmentCompareLimit + 1;
+        if (count($compareSegments) > $segmentCompareLimitPlusMain) {
+            throw new BadRequestException(Piwik::translate('General_MaximumNumberOfSegmentsComparedIs', [$segmentCompareLimitPlusMain]));
+        }
+
+        if (count($compareDates) !== count($comparePeriods)) {
+            throw new BadRequestException(Piwik::translate('General_CompareDatesParamMustMatchComparePeriods', ['compareDates', 'comparePeriods']));
+        }
+
+        $periodCompareLimitPlusMain = $periodCompareLimit + 1;
+        if (count($compareDates) > $periodCompareLimitPlusMain) {
+            throw new BadRequestException(Piwik::translate('General_MaximumNumberOfPeriodsComparedIs', [$periodCompareLimitPlusMain]));
         }
     }
 

@@ -654,6 +654,10 @@
          */
         resize: function () {
             var ratio, w, h, map = this.map;
+            // viewAB only exists once the SVG has loaded; loadMap's callback resizes then
+            if (!map || !map.viewAB) {
+                return;
+            }
             // adaptive: the widget takes each loaded map's own aspect ratio
             ratio = map.viewAB.width / map.viewAB.height;
             w = map.container.width();

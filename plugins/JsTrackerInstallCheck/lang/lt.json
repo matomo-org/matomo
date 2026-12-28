@@ -1,1 +1,10 @@
-{}
+{
+    "JsTrackerInstallCheck": {
+        "JsTrackingCodeInstallCheckFailureMessage": "Sekimo kodo patikra nepavyko. Patikrinkite, ar kodą įdiegėte tinkamai. %1$sSužinoti daugiau%2$s.",
+        "JsTrackingCodeInstallCheckFailureMessageWordpress": "Sekimo kodo patikra nepavyko. Patikrinkite, ar įdiegėte įskiepį „%1$s“ ir atlikote visus veiksmus. %2$sSužinoti daugiau%3$s.",
+        "JsTrackingCodeInstallCheckSuccessMessage": "Sekimo kodas sėkmingai įdiegtas! Šis ekranas išnyks, kai tik bus užregistruota jūsų svetainės duomenų.",
+        "OptionalTestInstallationDescription": "Nebūtina: norėdami patikrinti, ar sekimo kodas gali siųsti užklausas į jūsų Matomo egzempliorių, įveskite tikslų sekamą URL ir spustelėkite „Patikrinti diegimą“. Atsivers nauja kortelė, kuri turėtų užsidaryti per 10 sekundžių.",
+        "PluginDescription": "Patikrinkite, ar sekimo kodas įdiegtas jūsų svetainėje ir gali siųsti sekimo užklausas į jūsų Matomo egzempliorių",
+        "TestInstallationBtnText": "Patikrinti diegimą"
+    }
+}

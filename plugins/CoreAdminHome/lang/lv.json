@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Varat definēt domēnus vai apakšdomēnus, piemēram, http://example.com vai http://stats.example.com., vai atļaut starpdomēnu pieprasījumus visiem domēniem, vienkārši pievienojot *",
         "CustomLogoFeedbackInfo": "Ja pielāgojat Matomo logotipu, jums varētu interesēt arī paslēpt %1$s saiti augšējā izvēlnē. Lai to izdarītu, atspējojiet atsauksmju spraudni %2$sspraudņu pārvaldības%3$s lapā.",
         "CustomLogoHelpText": "Jūs varat pielāgot Matomo logotipu, kas tiks parādīts lietotāja saskarnē un e-pasta ziņojumos.",
+        "CustomLogoUploadHelp": "Lūdzu, augšupielādējiet JPG, PNG vai GIF failu ar minimālo augstumu %1$s pikseļi. Jūsu logotips tiek rādīts gan uz gaiša, gan uz tumša fona (atkarībā no lietotāja motīva), tāpēc izvairieties no ļoti gaišām vai ļoti tumšām krāsām. Ieteicams caurspīdīgs fons.",
         "DeclineInvite": "Noraidīt ielūgumu",
         "DeleteAllFailures": "Dzēst visas kļūmes",
         "DevelopmentProcess": "Lai arī mūsu izstrādes process ietver tūkstošiem automatizētu testu, Beta testētājiem ir būtiska loma \"Bez-kļūdu politikas\" sasniegšanā Matomo.",

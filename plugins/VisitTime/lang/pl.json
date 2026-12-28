@@ -1,16 +1,33 @@
 {
     "VisitTime": {
         "ColumnLocalHour": "Czas lokalny - godzina (początek wizyty)",
-        "ColumnLocalMinute": "Czas lokalny - minuty (początek wizyty)",
+        "ColumnLocalMinute": "Czas lokalny - minuta (początek wizyty)",
         "ColumnLocalTime": "Czas lokalny",
         "ColumnServerHour": "Czas serwera - godzina",
+        "ColumnSiteHour": "Czas serwisu — godzina",
+        "ColumnUTCMinute": "Czas UTC — minuta",
+        "ColumnVisitEndSiteHour": "Czas serwisu — godzina (czas ostatniej akcji)",
+        "ColumnVisitEndUTCDate": "Czas UTC — data (czas ostatniej akcji)",
+        "ColumnVisitEndUTCDayOfMonth": "Czas UTC — dzień miesiąca (czas ostatniej akcji)",
+        "ColumnVisitEndUTCDayOfWeek": "Czas UTC — dzień tygodnia (czas ostatniej akcji)",
+        "ColumnVisitEndUTCDayOfYear": "Czas UTC — dzień roku (czas ostatniej akcji)",
+        "ColumnVisitEndUTCMinute": "Czas UTC — minuta (czas ostatniej akcji)",
+        "ColumnVisitEndUTCMonth": "Czas UTC — miesiąc (czas ostatniej akcji)",
+        "ColumnVisitEndUTCQuarter": "Czas UTC — kwartał (czas ostatniej akcji)",
+        "ColumnVisitEndUTCSecond": "Czas UTC — sekunda (czas ostatniej akcji)",
+        "ColumnVisitEndUTCWeekOfYear": "Czas UTC — tydzień roku (czas ostatniej akcji)",
+        "ColumnVisitEndUTCYear": "Czas UTC — rok (czas ostatniej akcji)",
+        "ColumnVisitStartSiteHour": "Czas serwisu — godzina (początek wizyty)",
+        "ColumnVisitStartUTCMinute": "Czas UTC — minuta (początek wizyty)",
         "DayOfWeek": "Dzień tygodnia",
         "LocalTime": "Odwiedziny według lokalnego czasu",
-        "PluginDescription": "Raport czasu lokalnego użytkownika i czasu serwera, kiedy użytkownik odwiedził Twój serwis lub aplikację.",
+        "PluginDescription": "Raportuje czas lokalny i czas serwera, w którym odwiedzający przeglądają Twój serwis lub aplikację.",
+        "SiteTime": "Wizyty według godziny w strefie czasowej serwisu",
         "SubmenuTimes": "Czasy odwiedzin",
-        "TimesSubcategoryHelp": "Sekcja Czasy odwiedzin pokazuje Ci kiedy Internauci odwiedzają Twoją stronę. Możesz zobaczyć o jakich godzinach swojego czasu użytkownicy odwiedzają Cię, dzięki czemu możesz zrozumieć rolę strony w ich życiu. Dodatkowo zobaczysz tu najpopularniejsze godziny względem czasu serwera, dzięki czemu określisz wyzwania stojące przed Twoją infrastrukturą.",
-        "VisitsByDayOfWeek": "Odwiedziny w poszczególnych dniach tygodnia",
+        "TimesSubcategoryHelp": "Sekcja „Czasy odwiedzin” pokazuje, kiedy ludzie odwiedzają Twój serwis. Popularne godziny według czasu lokalnego pomagają dostosować serwis do ich codziennego życia. Najpopularniejsze godziny według czasu serwera pokazują zapotrzebowanie na zasoby techniczne.",
+        "VisitsByDayOfWeek": "Wizyty według dnia tygodnia",
         "WidgetByDayOfWeekDocumentation": "Ten wykres pokazuje liczbę odwiedzin Twojej strony w ciągu każdego dnia tygodnia",
-        "WidgetLocalTimeDocumentation": "Ten wykres pokazuje godzinę w %1$s strefie czasowej odwiedzających %2$s podczas ich wizyty."
+        "WidgetLocalTimeDocumentation": "Ten wykres pokazuje godzinę w %1$s strefie czasowej odwiedzających %2$s podczas ich wizyty.",
+        "WidgetSiteTimeDocumentation": "Ten wykres pokazuje, jaka godzina była w %1$s strefie czasowej serwisu %2$s podczas wizyt."
     }
 }

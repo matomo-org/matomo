@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Možete definirati domene ili poddomene poput http://example.com ili http://stats.example.com. Kako biste dopustili zahtjeve između domena za sve domene, jednostavno dodajte *",
         "CustomLogoFeedbackInfo": "Ako prilagodite Matomov logotip, možda ćete htjeti sakriti i poveznicu %1$s u gornjem izborniku. To možete učiniti deaktiviranjem dodatka Feedback na stranici %2$sUpravljanje dodacima%3$s.",
         "CustomLogoHelpText": "Možete prilagoditi Matomov logotip koji će se prikazivati u korisničkom sučelju i izvještajima e-poštom.",
+        "CustomLogoUploadHelp": "Prenesite JPG, PNG ili GIF uz sljedeću minimalnu visinu u pikselima: %1$s. Vaš se logotip prikazuje i na svijetlim i na tamnim pozadinama (ovisno o korisničkoj temi), pa izbjegavajte vrlo svijetle ili vrlo tamne boje. Preporučuje se prozirna pozadina.",
         "DeclineInvite": "Odbij poziv",
         "DeleteAllFailures": "Izbriši sve neuspjehe",
         "DevelopmentProcess": "Iako naš razvojni proces uključuje tisuće automatiziranih testova, osobe koje testiraju beta verzije imaju ključnu ulogu u ostvarivanju Matomova pravila \"bez pogrešaka\".",

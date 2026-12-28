@@ -274,7 +274,7 @@ class FixtureRepository
 
         // Strip piwik when it targets the current major (the common case) so we
         // don't need one fixture per Matomo minor version. Keep it for older
-        // majors (e.g. LastForcedInstall pins piwik=4.16.2 which needs different data).
+        // majors (e.g. a fixture pinning an older core version needs different data).
         if (isset($params['piwik']) && $this->isCurrentMatomoMajor((string) $params['piwik'])) {
             unset($params['piwik']);
         }

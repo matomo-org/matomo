@@ -207,8 +207,12 @@ class API extends \Piwik\Plugin\API
         $columns = array_filter($columns);
 
         foreach ($columns as $column) {
+            if (!is_array($column) && !is_object($column)) {
+                continue;
+            }
+
             foreach ($column as $widget) {
-                if ($this->widgetIsNotHidden($widget) && !empty($widget->parameters->module)) {
+                if (is_object($widget) && $this->widgetIsNotHidden($widget) && !empty($widget->parameters->module)) {
                     $module = $widget->parameters->module;
                     $action = $widget->parameters->action;
 
@@ -242,8 +246,11 @@ class API extends \Piwik\Plugin\API
             return $dashboard['layout'];
         }
 
-        if (!empty($dashboard['layout']->columns)) {
-            return $dashboard['layout']->columns;
+        // Columns may be stored as a list or as an object keyed by position
+        $columns = is_object($dashboard['layout']) ? ($dashboard['layout']->columns ?? null) : null;
+
+        if (is_array($columns) || is_object($columns)) {
+            return (array) $columns;
         }
 
         return [];

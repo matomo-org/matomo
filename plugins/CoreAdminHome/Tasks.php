@@ -17,6 +17,7 @@ use Piwik\Container\StaticContainer;
 use Piwik\CronArchive;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\DataAccess\ArchiveFailures;
+use Piwik\DataAccess\ArchiveWriter;
 use Piwik\DataAccess\Model as CoreModel;
 use Piwik\Date;
 use Piwik\Db;
@@ -131,7 +132,16 @@ class Tasks extends \Piwik\Plugin\Tasks
         $sites = Request::processRequest('SitesManager.getAllSites');
 
         foreach ($sites as $site) {
-            $createdTime = Date::factory($site['ts_created']);
+            try {
+                $createdTime = Date::factory($site['ts_created']);
+            } catch (\Exception $e) {
+                $this->logger->warning('Cannot schedule the tracking code reminder for site {idSite}: {message}', [
+                    'idSite' => $site['idsite'],
+                    'message' => $e->getMessage(),
+                ]);
+                continue;
+            }
+
             $scheduledTime = $createdTime->addDay($daysToTrackedVisitsCheck)->setTime('02:00:00');
 
             // we don't want to run this check for every site in an install when this code is introduced,
@@ -304,6 +314,24 @@ class Tasks extends \Piwik\Plugin\Tasks
             $archivesToPurge->removeDate($date);
 
             $purgedDates[$date->toString('Y-m')] = true;
+        }
+
+        // Weeks and years can start outside the months covered below.
+        foreach (Option::getLike(ArchiveWriter::BROWSER_ARCHIVE_PURGE_PREFIX . '%') as $key => $month) {
+            if (isset($purgedDates[$month])) {
+                // A browser may have scheduled this month after the purge above.
+                continue;
+            }
+
+            // Clear first so a concurrent writer can schedule the next purge.
+            Option::delete($key);
+            try {
+                $this->archivePurger->purgeInvalidatedArchivesFrom(Date::factory($month . '-01'));
+            } catch (\Throwable $e) {
+                Option::set($key, $month);
+                throw $e;
+            }
+            $purgedDates[$month] = true;
         }
 
         // purge from today if not done already since we will have many archives to remove

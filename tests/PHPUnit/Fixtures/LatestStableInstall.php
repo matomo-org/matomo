@@ -19,7 +19,7 @@ use Piwik\Version;
 
 class LatestStableInstall extends Fixture
 {
-    public const DOWNLOAD_TIMEOUT = 900;
+    public const DOWNLOAD_TIMEOUT = 120;
 
     /**
      * @var string
@@ -75,20 +75,47 @@ class LatestStableInstall extends Fixture
         $url = $this->getDownloadUrl();
 
         $archiveFile = $this->getArchiveDestPath();
-        Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
-
         $installSubdirectory = $this->getInstallSubdirectoryPath();
         Filesystem::mkdir($installSubdirectory);
 
-        $archive = Unzip::factory('PclZip', $archiveFile);
-        $archiveFiles = $archive->extract($installSubdirectory);
+        // CI keeps this directory in the Actions cache, see UI-core in matomo-tests.yml
+        $cachedArchive = PIWIK_INCLUDE_PATH . '/tmp/release-zips/' . basename($url);
 
-        if (
-            0 == $archiveFiles
-            || 0 == count($archiveFiles)
-        ) {
-            throw new \Exception("Failed to extract matomo build ZIP archive.");
+        // builds.matomo.org sometimes resets the connection or sends an unusable archive.
+        // After 3 failed downloads, use the copy of the last good one.
+        for ($attempt = 1;; $attempt++) {
+            try {
+                if ($attempt <= 3) {
+                    Http::fetchRemoteFile($url, $archiveFile, 0, self::DOWNLOAD_TIMEOUT);
+                } else {
+                    copy($cachedArchive, $archiveFile);
+                }
+
+                $archive = Unzip::factory('PclZip', $archiveFile);
+                $archiveFiles = $archive->extract($installSubdirectory);
+
+                if (
+                    0 == $archiveFiles
+                    || 0 == count($archiveFiles)
+                ) {
+                    throw new \Exception('Failed to extract matomo build ZIP archive (' . filesize($archiveFile) . ' bytes).');
+                }
+
+                break;
+            } catch (\Exception $e) {
+                echo "Attempt $attempt to install $url failed: " . $e->getMessage() . "\n";
+
+                if ($attempt > 3 || ($attempt === 3 && !file_exists($cachedArchive))) {
+                    throw $e;
+                }
+
+                Filesystem::unlinkRecursive($installSubdirectory, false);
+                sleep(5);
+            }
         }
+
+        Filesystem::mkdir(dirname($cachedArchive));
+        copy($archiveFile, $cachedArchive);
 
         shell_exec('mv "' . $installSubdirectory . '"/matomo/* "' . $installSubdirectory . '"');
     }

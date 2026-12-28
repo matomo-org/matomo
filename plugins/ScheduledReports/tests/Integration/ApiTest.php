@@ -443,6 +443,147 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame($idSegment, (int) $report['idsegment']);
     }
 
+    public function testGetReportsDoesNotReuseCachedResultForADifferentSegment()
+    {
+        $idSegmentOne = APISegmentEditor::getInstance()->add('segment one', 'visitServerHour>=0', $this->idSite);
+        $idSegmentTwo = APISegmentEditor::getInstance()->add('segment two', 'visitServerHour>=1', $this->idSite);
+
+        $idReportSegmentOne = $this->addReportWithSegment('report segment one', $idSegmentOne);
+        $idReportSegmentTwo = $this->addReportWithSegment('report segment two', $idSegmentTwo);
+        $idReportNoSegment = $this->addReportWithSegment('report without segment', false);
+
+        // the static cache is intentionally not reset between these calls
+        $api = APIScheduledReports::getInstance();
+        $this->assertSame([$idReportSegmentOne], $this->getReportIds($api->getReports($this->idSite, false, false, false, $idSegmentOne)));
+        $this->assertSame([$idReportSegmentTwo], $this->getReportIds($api->getReports($this->idSite, false, false, false, $idSegmentTwo)));
+
+        $allReportIds = $this->getReportIds($api->getReports($this->idSite));
+        sort($allReportIds);
+        $this->assertSame([$idReportSegmentOne, $idReportSegmentTwo, $idReportNoSegment], $allReportIds);
+    }
+
+    public function testGetReportsDoesNotReuseCachedResultForAnInvalidSegmentValue()
+    {
+        $idSegment = APISegmentEditor::getInstance()->add('segment one', 'visitServerHour>=0', $this->idSite);
+
+        $idReportSegment = $this->addReportWithSegment('report with segment', $idSegment);
+        $idReportNoSegment = $this->addReportWithSegment('report without segment', false);
+
+        // the static cache is intentionally not reset between these calls
+        $api = APIScheduledReports::getInstance();
+        $this->assertSame([], $api->getReports($this->idSite, false, false, false, 'abc'));
+        $this->assertSame([], $api->getReports($this->idSite, false, false, false, $idSegment . '.5'));
+
+        $this->assertSame([$idReportSegment], $this->getReportIds($api->getReports($this->idSite, false, false, false, $idSegment)));
+
+        $allReportIds = $this->getReportIds($api->getReports($this->idSite));
+        sort($allReportIds);
+        $this->assertSame([$idReportSegment, $idReportNoSegment], $allReportIds);
+    }
+
+    public function testSegmentDeactivationIsNotBlockedByReportsOfAnotherSegmentLoadedEarlier()
+    {
+        $idSegmentUsed = APISegmentEditor::getInstance()->add('used segment', 'visitServerHour>=0', $this->idSite);
+        $idSegmentUnused = APISegmentEditor::getInstance()->add('unused segment', 'visitServerHour>=1', $this->idSite);
+
+        $this->addReportWithSegment('report using a segment', $idSegmentUsed);
+
+        $scheduledReports = new ScheduledReports();
+
+        $deactivationOfUsedSegmentThrew = false;
+        try {
+            $scheduledReports->segmentDeactivation($idSegmentUsed);
+        } catch (Exception $e) {
+            $deactivationOfUsedSegmentThrew = true;
+        }
+        $this->assertTrue($deactivationOfUsedSegmentThrew, 'Deactivating a segment used by a report should throw');
+
+        // must not reuse the reports of the other segment loaded earlier in the same request
+        $scheduledReports->segmentDeactivation($idSegmentUnused);
+        $this->addToAssertionCount(1);
+    }
+
+    public function testGetReportsReturnsOnlyTheCurrentUsersReportsWhateverTheCallOrderInOneRequest()
+    {
+        $this->setSuperUserLogin();
+        APIUsersManager::getInstance()->addUser('viewUser', 'password', 'viewuser@example.org');
+        APIUsersManager::getInstance()->setUserAccess('viewUser', 'view', $this->idSite);
+
+        $idReportSuperUser = $this->addReportWithSegment('super user report', false);
+
+        $this->setViewUser('viewUser');
+        $idReportViewUser = $this->addReportWithSegment('view user report', false);
+
+        // the static cache is intentionally not reset between these calls
+        $api = APIScheduledReports::getInstance();
+
+        $this->setSuperUserLogin();
+        $superUserReportIds = $this->getReportIds($api->getReports($this->idSite));
+        $this->setViewUser('viewUser');
+        $viewUserReportIds = $this->getReportIds($api->getReports($this->idSite));
+
+        sort($superUserReportIds);
+        $this->assertSame([$idReportSuperUser, $idReportViewUser], $superUserReportIds);
+        $this->assertSame([$idReportViewUser], $viewUserReportIds);
+
+        APIScheduledReports::$cache = [];
+
+        $this->setViewUser('viewUser');
+        $viewUserReportIds = $this->getReportIds($api->getReports($this->idSite));
+        $this->setSuperUserLogin();
+        $superUserReportIds = $this->getReportIds($api->getReports($this->idSite));
+
+        sort($superUserReportIds);
+        $this->assertSame([$idReportViewUser], $viewUserReportIds);
+        $this->assertSame([$idReportSuperUser, $idReportViewUser], $superUserReportIds);
+    }
+
+    public function testGetReportsDoesNotReuseAnotherLoginsCachedResultWhenLoginAndPeriodContainDots()
+    {
+        $this->setSuperUserLogin();
+        APIUsersManager::getInstance()->addUser('dotted', 'password', 'dotted@example.org');
+        APIUsersManager::getInstance()->addUser('dotted.1', 'password', 'dotted1@example.org');
+
+        FakeAccess::clearAccess(false, [], [2], 'dotted.1');
+        $data = self::getDailyPDFReportData(2);
+        self::addReport($data);
+
+        // the static cache is intentionally not reset between these calls
+        $this->assertCount(1, APIScheduledReports::getInstance()->getReports(2, Schedule::PERIOD_DAY));
+
+        // a different login whose parameters, joined with dots, spell the same text must not get the result above
+        FakeAccess::clearAccess(false, [], [$this->idSite], 'dotted');
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Period schedule must be one of the following');
+        APIScheduledReports::getInstance()->getReports($this->idSite, '2.' . Schedule::PERIOD_DAY);
+    }
+
+    public function testGetReportsDoesNotReuseCachedResultForArgumentsTheQueryTreatsDifferently()
+    {
+        $this->setSuperUserLogin();
+        APIUsersManager::getInstance()->addUser('viewUser', 'password', 'viewuser@example.org');
+        APIUsersManager::getInstance()->setUserAccess('viewUser', 'view', $this->idSite);
+
+        $idReportSuperUser = $this->addReportWithSegment('super user report', false);
+        $this->setViewUser('viewUser');
+        $idReportViewUser = $this->addReportWithSegment('view user report', false);
+        $this->setSuperUserLogin();
+
+        // the static cache is intentionally not reset between these calls; HTTP API parameters arrive as strings
+        $api = APIScheduledReports::getInstance();
+
+        $allReportIds = $this->getReportIds($api->getReports($this->idSite));
+        sort($allReportIds);
+        $this->assertSame([$idReportSuperUser, $idReportViewUser], $allReportIds);
+
+        $this->assertSame([$idReportSuperUser], $this->getReportIds($api->getReports($this->idSite, false, false, 'true')));
+        $this->assertSame([], $api->getReports('abc'));
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage("Requested report couldn't be found.");
+        $api->getReports($this->idSite, false, 'abc');
+    }
+
     public function testAddReportRejectsNonNumericSegmentId()
     {
         // a non-numeric segment id must be rejected, not silently coerced to "no segment"
@@ -1549,6 +1690,41 @@ class ApiTest extends IntegrationTestCase
             $periodParam = isset($data['period_param']) ? $data['period_param'] : null
         );
         return $idReport;
+    }
+
+    /**
+     * @param int|false $idSegment
+     */
+    private function addReportWithSegment(string $description, $idSegment): int
+    {
+        return (int) APIScheduledReports::getInstance()->addReport(
+            $this->idSite,
+            $description,
+            Schedule::PERIOD_DAY,
+            '4',
+            'email',
+            'pdf',
+            ['UserCountry_getCountry'],
+            ['displayFormat' => '1', 'emailMe' => true, 'evolutionGraph' => false],
+            $idSegment
+        );
+    }
+
+    private function getReportIds(array $reports): array
+    {
+        return array_map(function ($report) {
+            return (int) $report['idreport'];
+        }, $reports);
+    }
+
+    private function setViewUser(string $login): void
+    {
+        FakeAccess::clearAccess(false, [], [$this->idSite], $login);
+    }
+
+    private function setSuperUserLogin(): void
+    {
+        FakeAccess::clearAccess(true, [], [], 'superUserLogin');
     }
 
     private static function getDailyPDFReportData($idSite)

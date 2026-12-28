@@ -268,7 +268,7 @@ class UserRepository
             $formatter = new Formatter();
             $user['last_seen'] = $user['ts_last_seen'];
             $user['last_seen_ago'] = $formatter->getPrettyTimeFromSeconds(
-                time() - Date::factory($user['ts_last_seen'])->getTimestamp()
+                Date::now()->getTimestamp() - Date::factory($user['ts_last_seen'])->getTimestamp()
             );
         }
         unset($user['ts_last_seen']);

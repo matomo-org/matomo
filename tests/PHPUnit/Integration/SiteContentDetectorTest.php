@@ -13,6 +13,8 @@ use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Log\LoggerInterface;
 use Piwik\Plugins\SitesManager\SiteContentDetection\Cloudflare;
+use Piwik\Plugins\SitesManager\SiteContentDetection\GoogleAnalytics4;
+use Piwik\Plugins\SitesManager\SiteContentDetection\GoogleTagManager;
 use Piwik\Plugins\SitesManager\SiteContentDetection\Osano;
 use Piwik\Plugins\SitesManager\SiteContentDetection\ReactJs;
 use Piwik\Plugins\SitesManager\SiteContentDetection\WordPress;
@@ -51,6 +53,30 @@ class SiteContentDetectorTest extends IntegrationTestCase
         self::assertTrue($scd->wasDetected(ReactJs::getId()));
         self::assertTrue($scd->wasDetected(Cloudflare::getId()));
         self::assertContains(Osano::getId(), $scd->connectedConsentManagers);
+    }
+
+    public function testSiteWithStandaloneGoogleTagIsNotDetectedAsGoogleTagManager()
+    {
+        $scd = new SiteContentDetector();
+        $scd->detectContent([], null, [
+            'data' => "<html lang='en'>
+                        <head>
+                            <title>A site</title>
+                            <script async src='https://www.googletagmanager.com/gtag/js?id=G-3QK4W4MYFN'></script>
+                            <script>
+                              window.dataLayer = window.dataLayer || [];
+                              function gtag(){dataLayer.push(arguments);}
+                              gtag('js', new Date());
+                              gtag('config', 'G-3QK4W4MYFN');
+                            </script>
+                        </head>
+                        <body>A site</body>
+                       </html>",
+            'headers' => [],
+        ]);
+
+        self::assertTrue($scd->wasDetected(GoogleAnalytics4::getId()));
+        self::assertFalse($scd->wasDetected(GoogleTagManager::getId()));
     }
 
     public function testSiteOnPrivateAddressLogsRefusalAtTheDefaultLogLevel()

@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "L-Għarfien juri s-segment magħżul biss. Is-segmenti mqabbla jiġu injorati.",
+        "ControlComparedToDescription": "Tkabbir meta mqabbel ma'",
+        "ControlFilterByDescription": "Uri kollox, dawk li nbidlu biss, dawk ġodda biss jew dawk li sparixxew biss",
+        "DatePeriodCombinationNotSupported": "Mhuwiex possibbli li jiġi ġġenerat għarfien għal din il-kombinazzjoni ta' data u perjodu.",
+        "DayComparedToPreviousDay": "jum ta' qabel",
+        "DayComparedToPreviousWeek": "l-istess jum fil-ġimgħa ta' qabel",
+        "DayComparedToPreviousYear": "l-istess jum fis-sena ta' qabel",
+        "Filter": "Filtru",
+        "FilterIncreaserAndDecreaser": "Żidiet &amp; tnaqqis",
+        "FilterOnlyDecreaser": "Tnaqqis biss",
+        "FilterOnlyDisappeared": "Dawk li sparixxew biss",
+        "FilterOnlyIncreaser": "Żidiet biss",
+        "FilterOnlyMovers": "Dawk li nbidlu biss",
+        "FilterOnlyNew": "Dawk ġodda biss",
+        "IgnoredChanges": "Il-bidliet li jaffettwaw inqas minn %s żjarat ġew injorati.",
+        "MonthComparedToPreviousMonth": "xahar ta' qabel",
+        "MonthComparedToPreviousYear": "l-istess xahar fis-sena ta' qabel",
+        "MoversAndShakersWidgetTitle": "Movers and Shakers",
+        "NoResultMatchesCriteria": "L-ebda ringiela ma taqbel mal-kriterji",
+        "OverviewWidgetTitle": "Ħarsa Ġenerali tal-Għarfien",
+        "PluginDescription": "Jipprovdi Għarfien dwar it-traffiku tiegħek. L-Għarfien huwa disponibbli bħala widgets tad-dashbord kif ukoll bħala ikona ġdida fir-rapporti, u jħallik tara l-aktar xejriet importanti fid-data tiegħek.",
+        "SelectedComparisonIgnored": "L-Għarfien ma jistax juża t-tqabbil magħżul fis-selettur tad-data, għalhekk iqabbel ma' %s minflok.",
+        "TitleConsideredInsightsChanges": "Ir-ringieli żdiedu jew naqsu b'mill-inqas %1$s żjarat (%2$s%% minn %3$s żjarat totali).",
+        "TitleConsideredInsightsGrowth": "Ir-ringieli li ġejjin għandhom tkabbir ta' mill-inqas %1$s%% meta mqabbla ma' %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Ir-ringieli jitqiesu li nbidlu biss jekk kibru b'aktar minn %1$s%% żjarat jew naqsu b'inqas minn %2$s%% żjarat, dawk ġodda biss jekk żdiedu b'aktar minn %3$s%% żjarat (%4$s), u r-ringieli sparixxew jekk naqsu b'inqas minn %5$s%% żjarat (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s inbidel minn %2$s għal %3$s meta mqabbel ma' %4$s. Abbażi ta' dan, hija mistennija evoluzzjoni ta' %5$s%% għal kull ringiela.",
+        "TitleRowChangeDetails": "'%1$s' inbidel minn %2$s (%3$s) għal %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "'%1$s' naqas b'%2$s u sparixxa f'%3$s meta mqabbel ma' %4$s.",
+        "TitleRowMoverAndShaker": "Din ir-ringiela kellha impatt ogħla mill-medja.",
+        "TitleRowNewDetails": "'%1$s' żdied b'%2$s u huwa ġdid meta mqabbel ma' %3$s.",
+        "WeekComparedToPreviousWeek": "ġimgħa ta' qabel",
+        "WidgetCategory": "Għarfien",
+        "YearComparedToPreviousYear": "sena preċedenti"
+    }
+}

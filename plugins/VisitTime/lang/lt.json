@@ -1,14 +1,33 @@
 {
     "VisitTime": {
-        "ColumnLocalHour": "Vietinis laikas - valanda (Apsilankymo pradžia)",
-        "ColumnLocalMinute": "Vietinis laikas - minutė (Apsilankymo pradžia)",
+        "ColumnLocalHour": "Vietinis laikas – valanda (apsilankymo pradžia)",
+        "ColumnLocalMinute": "Vietinis laikas – minutė (apsilankymo pradžia)",
         "ColumnLocalTime": "Vietinis laikas",
-        "ColumnServerHour": "Serverio laikas - valanda",
+        "ColumnServerHour": "Serverio laikas – valanda",
+        "ColumnSiteHour": "Svetainės laikas – valanda",
+        "ColumnUTCMinute": "UTC laikas – minutė",
+        "ColumnVisitEndSiteHour": "Svetainės laikas – valanda (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCDate": "UTC laikas – data (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCDayOfMonth": "UTC laikas – mėnesio diena (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCDayOfWeek": "UTC laikas – savaitės diena (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCDayOfYear": "UTC laikas – metų diena (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCMinute": "UTC laikas – minutė (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCMonth": "UTC laikas – mėnuo (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCQuarter": "UTC laikas – ketvirtis (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCSecond": "UTC laikas – sekundė (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCWeekOfYear": "UTC laikas – metų savaitė (paskutinio veiksmo laikas)",
+        "ColumnVisitEndUTCYear": "UTC laikas – metai (paskutinio veiksmo laikas)",
+        "ColumnVisitStartSiteHour": "Svetainės laikas – valanda (apsilankymo pradžia)",
+        "ColumnVisitStartUTCMinute": "UTC laikas – minutė (apsilankymo pradžia)",
         "DayOfWeek": "Savaitės diena",
         "LocalTime": "Apsilankymai vietiniu laiku",
-        "PluginDescription": "Praneša vietinį laiką ir serverio laiką, kai jūsų lankytojai peržiūri jūsų svetainę ar programėlę.",
+        "PluginDescription": "Pateikia vietinį ir serverio laiką, kai lankytojai peržiūri jūsų svetainę ar programėlę.",
+        "SiteTime": "Apsilankymai pagal valandas svetainės laiko juostoje",
         "SubmenuTimes": "Laikai",
+        "TimesSubcategoryHelp": "Laiko skiltyje rodoma, kada žmonės lankosi jūsų svetainėje. Populiariausias vietinis laikas padeda pritaikyti svetainę prie jų gyvenimo ritmo. Populiariausias serverio laikas atskleidžia techninės apkrovos poreikį.",
         "VisitsByDayOfWeek": "Apsilankymai pagal savaitės dienas",
-        "WidgetByDayOfWeekDocumentation": "Šis grafikas rodo kiek buvo apsilankymų jūsų svetainėje kiekvieną savaitės dieną"
+        "WidgetByDayOfWeekDocumentation": "Šis grafikas rodo kiek buvo apsilankymų jūsų svetainėje kiekvieną savaitės dieną",
+        "WidgetLocalTimeDocumentation": "Šioje diagramoje rodoma, kiek laiko buvo %1$slankytojų laiko juostose%2$s jų apsilankymų metu.",
+        "WidgetSiteTimeDocumentation": "Šioje diagramoje rodoma, kiek laiko buvo %1$ssvetainės laiko juostoje%2$s apsilankymų metu."
     }
 }

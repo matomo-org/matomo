@@ -1,1 +1,8 @@
-{}
+{
+    "CustomJsTracker": {
+        "DiagnosticPiwikJsMakeWritable": "Nirrakkomandaw li tagħmel %1$s jista' jinkiteb fih billi tħaddem dan il-kmand: %2$s",
+        "DiagnosticPiwikJsNotWritable": "Il-fajl tat-traċċatur JavaScript ta' Matomo %s ma jistax jinkiteb fih, li jfisser li plugins oħra ma jistgħux jestendu t-traċċatur JavaScript. Fil-futur, anke xi funzjonalitajiet tal-qalba jistgħu ma jaħdmux kif mistenni.",
+        "DiagnosticPiwikJsWritable": "Traċċatur JavaScript li jista' jinkiteb fih (%s)",
+        "PluginDescription": "Jippermetti lil kwalunkwe plugin jestendi l-fajl tat-Traċċar JavaScript ta' Matomo (matomo.js) u jżid funzjonalità ġdida u kapaċitajiet ġodda ta' kejl tas-siti web."
+    }
+}

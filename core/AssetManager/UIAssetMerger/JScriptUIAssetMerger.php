@@ -11,7 +11,7 @@ namespace Piwik\AssetManager\UIAssetMerger;
 
 use Piwik\AssetManager\UIAsset;
 use Piwik\AssetManager\UIAssetCacheBuster;
-use Piwik\AssetManager\UIAssetFetcher\JScriptUIAssetFetcher;
+use Piwik\AssetManager\UIAssetFetcher;
 use Piwik\AssetManager\UIAssetMerger;
 use Piwik\AssetManager\UIAssetMinifier;
 use Piwik\Piwik;
@@ -25,7 +25,7 @@ class JScriptUIAssetMerger extends UIAssetMerger
 
     /**
      * @param UIAsset $mergedAsset
-     * @param JScriptUIAssetFetcher $assetFetcher
+     * @param UIAssetFetcher $assetFetcher
      * @param UIAssetCacheBuster $cacheBuster
      */
     public function __construct($mergedAsset, $assetFetcher, $cacheBuster)
@@ -66,7 +66,7 @@ class JScriptUIAssetMerger extends UIAssetMerger
              *
              * @param string $mergedContent The minified and merged JavaScript.
              */
-            Piwik::postEvent('AssetManager.filterMergedJavaScripts', array(&$mergedContent), null, $plugins);
+            Piwik::postEvent('AssetManager.filterMergedJavaScripts', array(&$mergedContent), false, $plugins);
         }
     }
 

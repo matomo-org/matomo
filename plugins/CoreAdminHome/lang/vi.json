@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Bạn có thể xác định tên miền hoặc tên miền con như http://example.com hoặc http://stats.example.com. Để cho phép yêu cầu giữa mọi tên miền, chỉ cần thêm *",
         "CustomLogoFeedbackInfo": "Nếu bạn tuỳ chỉnh các biểu tượng Matomo, bạn cũng có thể quan tâm đến việc ẩn liên kết %1$s trong top menu. Để làm như vậy, bạn có thể vô hiệu hóa các plugin Thông tin phản hồi trong trang %2$s Plugins Quản lý %3$s.",
         "CustomLogoHelpText": "Bạn có thể tùy chỉnh các biểu tượng Matomo sẽ được hiển thị trong giao diện người dùng và thư điện tử báo cáo.",
+        "CustomLogoUploadHelp": "Xin vui lòng tải lên tệp JPG, PNG hoặc GIF với chiều cao tối thiểu là %1$s pixel. Logo của bạn được hiển thị trên cả nền sáng và nền tối (tùy theo giao diện của người dùng), vì vậy hãy tránh các màu quá sáng hoặc quá tối. Nên dùng nền trong suốt.",
         "DeclineInvite": "Từ chối lời mời",
         "DeleteAllFailures": "Xóa tất cả lỗi",
         "DevelopmentProcess": "Mặc dù quy trình phát triển của chúng tôi bao gồm hàng nghìn kiểm thử tự động, những người thử nghiệm bản Beta vẫn đóng vai trò quan trọng trong việc thực hiện \"chính sách không có lỗi\" của Matomo.",

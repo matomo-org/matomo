@@ -3,6 +3,7 @@
         "BetweenXYMinutes": "%1$s-%2$s мин",
         "BetweenXYSeconds": "%1$s-%2$s сек",
         "ColumnPagesPerVisit": "Импресии/Посещения",
+        "ColumnPercentageVisitsDocumentation": "Процентът от всички посещения, при които посетителите са направили общо този брой посещения до съответния момент.",
         "ColumnVisitDuration": "Продължителност на посещение",
         "Engagement": "Ангажимент",
         "NPages": "%s страници",

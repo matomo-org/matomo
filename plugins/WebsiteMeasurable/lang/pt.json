@@ -2,6 +2,7 @@
     "WebsiteMeasurable": {
         "Website": "Site",
         "WebsiteDescription": "Um site consiste em páginas da web, normalmente servidas de um único domínio na web.",
+        "WebsiteLongDescription": "Acompanhe as interações dos visitantes, como visualizações de páginas, cliques, transferências e eventos, num site acessível ao público. Uma única entidade mensurável pode incluir vários domínios e subdomínios, ou pode criar entidades mensuráveis separadas para cada um.",
         "Websites": "Sites"
     }
 }

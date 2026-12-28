@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "średni czas generowania",
         "AverageVisitDuration": "średnia długość wizyty",
+        "ColumnNbUniqVisitorsEstimated": "Unikalni odwiedzający (szacunkowo)",
+        "ColumnNbUsersEstimated": "Użytkownicy (szacunkowo)",
         "GenerateQueries": "%s wykonanych zapytań",
         "GenerateTime": "strona wygenerowana w %s sekund",
         "MaxNbActions": "maksymalna liczba akcji w czasie jednej wizyty",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "unikalnych linków zewnętrznych",
         "NbUniquePageviewsDescription": "unikalnych wyświetleń strony",
         "NbUniqueVisitors": "unikalnych odwiedzających",
+        "NbUniqueVisitorsEstimated": "unikalnych odwiedzających (szacunkowo)",
         "NbUsersDescription": "użytkowników",
+        "NbUsersEstimatedDescription": "użytkowników (szacunkowo)",
         "NbVisitsBounced": "wizyt porzuconych (opuścili portal po jednej stronie)",
         "NbVisitsDescription": "wizyt",
         "PluginDescription": "Raport z podstawowymi wskaźnikami analitycznymi: odwiedziny, unikalni odwiedzający, liczba akcji, współczynnik porzuceń, itd.",

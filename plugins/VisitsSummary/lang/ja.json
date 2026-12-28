@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "平均生成時間",
         "AverageVisitDuration": "平均訪問持続時間",
+        "ColumnNbUniqVisitorsEstimated": "ユニークビジター数（推定）",
+        "ColumnNbUsersEstimated": "ユーザー（推定）",
         "GenerateQueries": "実行されたクエリ %s",
         "GenerateTime": "ページ生成時間 %s 秒",
         "MaxNbActions": "1 回の訪問で最大のアクション",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "ユニークアウトリンク",
         "NbUniquePageviewsDescription": "ユニークページビュー",
         "NbUniqueVisitors": "ユニークビジター",
+        "NbUniqueVisitorsEstimated": "ユニークビジター（推定）",
         "NbUsersDescription": "ユーザー",
+        "NbUsersEstimatedDescription": "ユーザー（推定）",
         "NbVisitsBounced": "バウンスしたビジット ( 1 ページの後にウェブサイトを去りました )",
         "NbVisitsDescription": "ビジット",
         "PluginDescription": "一般的な分析メトリックのレポート：ビジット、ユニークなビジター、アクション数、直帰率等。",

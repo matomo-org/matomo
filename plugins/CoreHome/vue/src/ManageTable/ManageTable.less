@@ -1,0 +1,44 @@
+.manageTable__sortButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    background: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid @theme-color-focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.manageTable__sortLabelEnd {
+  white-space: nowrap;
+}
+
+.manageTable__sortIcon {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: middle;
+  border-top: 5px solid transparent;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+.manageTable__sortIcon--asc {
+  border-top-width: 0;
+  border-bottom: 5px solid @theme-color-brand;
+}
+
+.manageTable__sortIcon--desc {
+  border-top-color: @theme-color-brand;
+}

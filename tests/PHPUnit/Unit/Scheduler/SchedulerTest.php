@@ -364,6 +364,33 @@ class SchedulerTest extends \PHPUnit\Framework\TestCase
         self::resetPiwikOption();
     }
 
+    public function testRunDoesNotExecuteTaskAnotherSchedulerRanSinceThisOneWasCreated()
+    {
+        $taskName = 'Piwik\Tests\Unit\Scheduler\SchedulerTest.randomTask';
+
+        self::stubPiwikOption(serialize([$taskName => time() - 60]));
+
+        $dailySchedule = $this->createPartialMock('Piwik\Scheduler\Schedule\Daily', array('getRescheduledTime'));
+        $dailySchedule->expects($this->any())
+            ->method('getRescheduledTime')
+            ->will($this->returnValue(time() + 3600));
+
+        $tasks = [new Task($this, 'randomTask', null, $dailySchedule)];
+        $taskLoader = $this->createMock('Piwik\Scheduler\TaskLoader');
+        $taskLoader->expects($this->atLeastOnce())
+            ->method('loadTasks')
+            ->willReturn($tasks);
+
+        $lock = new ScheduledTaskLock(new InMemoryLockBackend());
+        $scheduler = new Scheduler($taskLoader, new NullLogger(), $lock);
+        $schedulerCreatedBeforeTheOtherRan = new Scheduler($taskLoader, new NullLogger(), $lock);
+
+        $this->assertCount(1, $scheduler->run());
+        $this->assertSame([], $schedulerCreatedBeforeTheOtherRan->run());
+
+        self::resetPiwikOption();
+    }
+
     public function randomTask()
     {
         $this->randomTaskHasRun = true;

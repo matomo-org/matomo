@@ -107,6 +107,8 @@ class Scheduler
 
         $this->logger->debug('{count} scheduled tasks loaded', array('count' => count($tasks)));
 
+        $this->timetable->readFromOption();
+
         // remove from timetable tasks that are not active anymore
         $this->timetable->removeInactiveTasks($tasks);
 

@@ -1,1 +1,37 @@
-{}
+{
+    "Insights": {
+        "ComparedSegmentsIgnored": "Įžvalgos rodo tik pasirinktą segmentą. Lyginami segmentai ignoruojami.",
+        "ControlComparedToDescription": "Augimas, palyginti su",
+        "ControlFilterByDescription": "Rodyti visus, tik pakitusius, tik naujus arba tik išnykusius",
+        "DatePeriodCombinationNotSupported": "Šiam datos ir laikotarpio deriniui įžvalgų sugeneruoti negalima.",
+        "DayComparedToPreviousDay": "ankstesne diena",
+        "DayComparedToPreviousWeek": "ta pačia ankstesnės savaitės diena",
+        "DayComparedToPreviousYear": "ta pačia ankstesnių metų diena",
+        "Filter": "Filtras",
+        "FilterIncreaserAndDecreaser": "Padidėję &amp; sumažėję",
+        "FilterOnlyDecreaser": "Tik sumažėję",
+        "FilterOnlyDisappeared": "Tik išnykę",
+        "FilterOnlyIncreaser": "Tik padidėję",
+        "FilterOnlyMovers": "Tik pakitę",
+        "FilterOnlyNew": "Tik nauji",
+        "IgnoredChanges": "Pakeitimai, paveikę mažiau nei %s apsilankymų, buvo ignoruoti.",
+        "MonthComparedToPreviousMonth": "ankstesniu mėnesiu",
+        "MonthComparedToPreviousYear": "tuo pačiu ankstesnių metų mėnesiu",
+        "MoversAndShakersWidgetTitle": "Reikšmingi pokyčiai",
+        "NoResultMatchesCriteria": "Nė viena eilutė neatitinka kriterijų",
+        "OverviewWidgetTitle": "Įžvalgų apžvalga",
+        "PluginDescription": "Pateikia srauto įžvalgas. Įžvalgos pasiekiamos kaip skydelio valdikliai ir per naują ataskaitų piktogramą, leidžiančią matyti svarbiausias duomenų tendencijas.",
+        "SelectedComparisonIgnored": "Įžvalgos negali naudoti datų parinkiklyje pasirinkto palyginimo, todėl vietoj jo lyginama su %s.",
+        "TitleConsideredInsightsChanges": "Eilučių apsilankymų skaičius padidėjo arba sumažėjo bent %1$s (%2$s%% iš bendro %3$s apsilankymų skaičiaus).",
+        "TitleConsideredInsightsGrowth": "Toliau pateiktų eilučių augimas yra bent %1$s%%, palyginti su %2$s.",
+        "TitleConsideredMoversAndShakersChanges": "Pakitusiomis laikomos tik eilutės, kurių apsilankymų augimas viršijo %1$s%% arba sumažėjimas buvo mažesnis nei %2$s%%; naujomis – tik eilutės, kurių apsilankymų augimas viršijo %3$s%% (%4$s); išnykusiomis – eilutės, kurių apsilankymų sumažėjimas buvo mažesnis nei %5$s%% (%6$s).",
+        "TitleConsideredMoversAndShakersGrowth": "%1$s pasikeitė nuo %2$s iki %3$s, palyginti su %4$s. Atsižvelgiant į tai, tikimasi kiekvienos eilutės %5$s%% pokyčio.",
+        "TitleRowChangeDetails": "„%1$s“ pasikeitė nuo %2$s (%3$s) iki %4$s (%5$s) %6$s.",
+        "TitleRowDisappearedDetails": "„%1$s“ sumažėjo %2$s ir išnyko laikotarpiu %3$s, palyginti su %4$s.",
+        "TitleRowMoverAndShaker": "Šios eilutės poveikis buvo didesnis už vidutinį.",
+        "TitleRowNewDetails": "„%1$s“ padidėjo %2$s ir yra nauja, palyginti su %3$s.",
+        "WeekComparedToPreviousWeek": "ankstesne savaite",
+        "WidgetCategory": "Įžvalgos",
+        "YearComparedToPreviousYear": "ankstesniais metais"
+    }
+}

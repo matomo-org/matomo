@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Megadhat domaineket vagy aldomaineket, például http://example.com vagy http://stats.example.com. Ha minden domain számára engedélyezni szeretné a domainközi kéréseket, egyszerűen adjon hozzá egy * jelet",
         "CustomLogoFeedbackInfo": "A Matomo logó konfigurálása esetén érdekes lehet a felső menüben található %1$s link eltávolítása is. Ehhez a %2$sBővítmények%3$s oldalon ki kell kapcsolni a Feedback bővítményt.",
         "CustomLogoHelpText": "A felhasználói felületen és az e-mail jelentésekben megjelenő Matomo logó testreszabható.",
+        "CustomLogoUploadHelp": "Töltsön fel egy legalább %1$s pixel magas JPG, PNG vagy GIF képet. A logó világos és sötét háttéren is megjelenik (a felhasználó témájától függően), ezért kerülje a nagyon világos vagy nagyon sötét színeket. Átlátszó háttér használata ajánlott.",
         "DeclineInvite": "Meghívás elutasítása",
         "DeleteAllFailures": "Összes hiba törlése",
         "DevelopmentProcess": "Bár fejlesztési folyamatunk több ezer automatizált tesztet tartalmaz, a bétatesztelők kulcsszerepet játszanak a Matomo \"hibamentességi elvének\" megvalósításában.",

@@ -1,1 +1,21 @@
-{}
+{
+    "Widgetize": {
+        "DirectLink": "› Link Dirett",
+        "DisplayDashboardInIframe": "Tista' wkoll turi d-dashbord sħiħ ta' Matomo fl-applikazzjoni jew fis-sit web tiegħek f'IFRAME (%1$sara eżempju%2$s). Il-parametru date jista' jiġi ssettjat għal data speċifika tal-kalendarju, \"today\", jew \"yesterday\". Il-parametru period jista' jiġi ssettjat għal \"day\", \"week\", \"month\", jew \"year\". Il-parametru language jista' jiġi ssettjat għall-kodiċi tal-lingwa ta' traduzzjoni, bħal language=fr. Pereżempju, għal idSite=1 u date=yesterday, tista' tikteb:",
+        "DisplayDashboardInIframeAllSites": "Tista' wkoll tibdel f'widget id-dashbord tas-siti web kollha f'IFRAME (%1$sara eżempju%2$s)",
+        "EmbedIframe": "&rsaquo; Inkorpora Iframe",
+        "ErrorTokenAuthFailed": "Dan l-URL tal-widget ma setax jiġi awtentikat bit-<code>token_auth</code> ipprovdut. L-URLs tal-widgets jaħdmu biss b'tokens maħluqa mingħajr ma tiġi mmarkata l-għażla 'Ippermetti biss talbiet siguri'. Oħloq token li jista' jintuża f'URL mill-%1$spaġna tas-Sigurtà%2$s tiegħek, jew agħti %3$saċċess ta' qari lill-utent anonimu%4$s biex tinkorpora dan il-widget mingħajr token.",
+        "ErrorTokenAuthFailedDisabledByPolicy": "Dan l-URL tal-widget ma setax jiġi awtentikat għax it-<code>token_auth</code> ibbażat fuq l-URL huwa diżattivat mill-politika tas-server f'din l-istanza ta' Matomo. Agħti %1$saċċess ta' qari lill-utent anonimu%2$s, jew ġib il-widget permezz ta' proxy fuq in-naħa tas-server li jibgħat it-token permezz ta' POST.",
+        "Intro": "B'Matomo, tista' %1$stesporta r-rapporti tal-Analitika tal-Web tiegħek%2$s fuq il-blog, is-sit web jew id-dashbord tal-intranet tiegħek… bi klikk waħda.",
+        "OpenInNewWindow": "Iftaħ f'tieqa ġdida",
+        "PluginDescription": "Uri kwalunkwe rapport ta' Matomo fis-sit web jew fl-app tiegħek b'tag HTML sempliċi ta' \"embed\".",
+        "Reports": "Ibdel ir-rapporti f'widgets",
+        "SelectAReport": "Agħżel rapport, u kkopja u waħħal fil-paġna tiegħek il-kodiċi ta' inkorporazzjoni taħt il-widget:",
+        "TooHighAccessLevel": "Dan l-utent għandu aċċess ta' superutent. Mhuwiex permess li widgets jiġu inkorporati b'awtentikazzjoni bit-token ta' superutent. %1$sIċċekkja l-FAQ għal aktar informazzjoni.%2$s",
+        "TopLinkTooltip": "Esporta r-rapporti ta' Matomo bħala widgets u inkorpora d-dashbord fl-app tiegħek bħala iframe.",
+        "UrlTokensDisabledByPolicy": "It-<code>token_auth</code> ibbażat fuq l-URL huwa diżattivat mill-politika tas-server f'din l-istanza ta' Matomo (<code>only_allow_secure_auth_tokens</code> huwa attivat). L-URLs tal-widgets ma jistgħux jiġu awtentikati b'parametru token. Biex tippubblika dawn il-widgets f'paġna protetta b'password, agħti %1$saċċess ta' qari lill-utent anonimu%2$s, jew ġib il-widgets permezz ta' proxy fuq in-naħa tas-server li jibgħat it-token permezz ta' POST.",
+        "ViewAccessRequired": "Dan l-utent għandu mill-inqas xi aċċess ta' kitba. Jistgħu jintużaw biss tokens ta' utenti li għandhom biss aċċess ta' qari. Iċċekkja %1$s għal aktar informazzjoni.",
+        "ViewableAnonymously": "Jekk trid li l-widgets tiegħek ikunu jistgħu jarawhom kulħadd, l-ewwel trid tagħti l-permessi 'view' lill-utent anonimu fit-%1$staqsima tal-Ġestjoni tal-Utenti%2$s. <br>Inkella, jekk qed tippubblika widgets f'paġna protetta b'password jew privata, mhux neċessarjament trid tippermetti lil 'anonymous' jara r-rapporti tiegħek. F'dan il-każ, tista' żżid il-parametru sigriet <code>token_auth</code> fl-URL tal-widget. Tista' timmaniġġja t-tokens tal-awtentikazzjoni tiegħek fil-%3$spaġna tas-Sigurtà%4$s tiegħek.",
+        "ViewableAnonymouslyUrlTokenRequirement": "Jistgħu jintużaw bħala parametru tal-URL biss it-tokens maħluqa mingħajr ma tiġi mmarkata l-għażla 'Ippermetti biss talbiet siguri'. It-tokens immarkati bħala siguri biss iridu jintbagħtu permezz ta' POST u ma jawtentikawx URL ta' widget."
+    }
+}

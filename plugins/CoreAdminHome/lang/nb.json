@@ -18,6 +18,7 @@
         "CorsDomainsHelp": "Du kan angi domener eller underdomener som http://example.com eller http://stats.example.com. For å tillate forespørsler på tvers av domener fra alle domener legger du bare til en *",
         "CustomLogoFeedbackInfo": "Hvis du tilpasser Matomo-logoen vil du kanskje også skjule %1$s-lenken i toppmenyen. For å gjøre det må du deaktivere Feedback-tillegget i %2$sAdministrasjon av tillegg%3$s-siden.",
         "CustomLogoHelpText": "Du kan tilpasse Matomo-logoen som vises i brukergrensesnittet og i e-postrapporter.",
+        "CustomLogoUploadHelp": "Last opp en JPG-, PNG- eller GIF-fil med en minimumshøyde på %1$s piksler. Logoen din vises på både lyse og mørke bakgrunner (avhengig av brukerens tema), så unngå svært lyse eller svært mørke farger. En gjennomsiktig bakgrunn anbefales.",
         "DeclineInvite": "Avslå invitasjon",
         "DeleteAllFailures": "Slett alle feil",
         "DevelopmentProcess": "Selv utviklingsprosessen har tusenvis av automatiserte tester gjør betatestere en viktig jobb i å oppnå «Ingen feil-praksis» i Matomo.",

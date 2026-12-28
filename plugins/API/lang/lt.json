@@ -1,8 +1,18 @@
 {
     "API": {
+        "ChangeTokenHint": "Jei norite pakeisti šį prieigos raktą, atverkite %1$ssavo asmeninių nustatymų puslapį%2$s.",
+        "EvolutionMetricName": "Rodiklio „%s“ kaita",
+        "GenerateVisits": "Jei neturite šiandienos duomenų, galite jų sugeneruoti naudodami įskiepį %1$s. Matomo administravimo srityje atverkite „Kūrimas → Lankytojų generatorius“.",
+        "Glossary": "Žodynas",
         "KeepTokenSecret": "Šis token_auth yra slaptas kaip ir naudotojo vardas bei slaptažodis, %1$s neviešinkite jo%2$s!",
-        "LoadedAPIs": "Sėkmingai įkrautos API sąsajos (%s).",
-        "MoreInformation": "Norinčius gauti daugiau informacijos apie Matomo API sąsajas, prašome žvilgtelėti į %1$s Įvadas į Matomo API %2$s ir %3$s Matomo API informacija %4$s.",
-        "UserAuthentication": "Naudotojo autentifikavimas"
+        "LearnAboutCommonlyUsedTerms2": "Sužinokite apie dažnai vartojamus terminus, kad kuo geriau išnaudotumėte Matomo analizę.",
+        "LoadedAPIs": "Įkeltų API skaičius: %s",
+        "MainMetricsReportDocumentation": "Šioje ataskaitoje apžvelgiami svarbiausi visų kategorijų ir įskiepių rodikliai.",
+        "MoreInformation": "Daugiau informacijos apie Matomo API rasite %1$sMatomo API įvade%2$s ir %3$sMatomo API žinyne%4$s.",
+        "PluginDescription": "Visi Matomo duomenys pasiekiami per paprastas API. Šis įskiepis yra žiniatinklio paslaugos prieigos taškas, į kurį galite kreiptis norėdami gauti žiniatinklio analizės duomenis XML, JSON, PHP, CSV ir kitais formatais.",
+        "ReportingApiReference": "Ataskaitų API žinynas",
+        "TopLinkTooltip": "Programiškai pasiekite žiniatinklio analizės duomenis JSON, XML ir kitais formatais per paprastą API.",
+        "UserAuthentication": "Naudotojo autentifikavimas",
+        "UsingTokenAuth": "Jei norite %1$sgauti duomenis scenarijuje, crontab užduotyje ir pan.%2$s, prie API užklausų URL, kuriems reikalingas autentifikavimas, turite pridėti URL parametrą '%3$s'."
     }
 }

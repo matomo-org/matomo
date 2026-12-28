@@ -1,5 +1,24 @@
 {
     "Annotations": {
-        "Annotations": "Anotacijos"
+        "AddAnnotationsFor": "Pridėti anotacijų laikotarpiui %s…",
+        "AnnotationOnDate": "%1$s anotacija: %2$s",
+        "Annotations": "Anotacijos",
+        "ClickToDelete": "Spustelėkite, kad ištrintumėte šią anotaciją.",
+        "ClickToEdit": "Spustelėkite, kad redaguotumėte šią anotaciją.",
+        "ClickToEditOrAdd": "Spustelėkite, kad redaguotumėte arba pridėtumėte naują anotaciją.",
+        "ClickToStarOrUnstar": "Spustelėkite, kad pažymėtumėte šią anotaciją žvaigždute arba pašalintumėte žvaigždutę.",
+        "CreateNewAnnotation": "Sukurti naują anotaciją…",
+        "EnterAnnotationText": "Įveskite pastabą…",
+        "HideAnnotations": "Slėpti anotacijas",
+        "HideAnnotationsFor": "Slėpti laikotarpio %s anotacijas…",
+        "IconDesc": "Peržiūrėti šio datų intervalo pastabas.",
+        "IconDescHideNotes": "Slėpti šio datų intervalo pastabas.",
+        "InlineQuickHelp": "Galite kurti anotacijas, kad pažymėtumėte ypatingus įvykius (pavyzdžiui, naują tinklaraščio įrašą ar svetainės dizaino atnaujinimą), išsaugotumėte duomenų analizę ar kitą, jūsų manymu, svarbią informaciją.",
+        "LoginToAnnotate": "Prisijunkite, kad sukurtumėte anotaciją.",
+        "NoAnnotations": "Šiame datų intervale anotacijų nėra.",
+        "PluginDescription": "Leidžia prie skirtingų dienų pridėti pastabas, pažymėti svetainės pakeitimus, išsaugoti duomenų analizę ir pasidalyti mintimis su kolegomis. Anotuodami duomenis nepamiršite, kodėl jie atrodo būtent taip.",
+        "ShowAnnotations": "Rodyti anotacijas",
+        "ViewAndAddAnnotations": "Peržiūrėti ir pridėti laikotarpio %s anotacijas…",
+        "YouCannotModifyThisNote": "Negalite keisti šios anotacijos, nes jos nesukūrėte ir neturite šios svetainės administratoriaus prieigos."
     }
 }

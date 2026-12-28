@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "gemiddelde generatietijd",
         "AverageVisitDuration": "gemiddelde duur bezoek",
+        "ColumnNbUniqVisitorsEstimated": "Unieke bezoekers (geschat)",
+        "ColumnNbUsersEstimated": "Gebruikers (geschat)",
         "GenerateQueries": "%s queries uitgevoerd",
         "GenerateTime": "%s seconden om de pagina te genereren",
         "MaxNbActions": "max acties in één bezoek",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "unieke uitgaande links",
         "NbUniquePageviewsDescription": "unieke paginaweergaven",
         "NbUniqueVisitors": "unieke bezoekers",
+        "NbUniqueVisitorsEstimated": "unieke bezoekers (geschat)",
         "NbUsersDescription": "gebruikers",
+        "NbUsersEstimatedDescription": "gebruikers (geschat)",
         "NbVisitsBounced": "bezoeken hebben verlaten (welke na één pagina de website hebben verlaten)",
         "NbVisitsDescription": "bezoeken",
         "PluginDescription": "Rapporteert algemene analyse metrics: bezoeken, unieke bezoeken, aantal acties, bounce ration, enz.",

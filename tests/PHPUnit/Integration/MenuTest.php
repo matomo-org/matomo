@@ -136,6 +136,33 @@ class MenuTest extends IntegrationTestCase
         ], $default);
     }
 
+    public function testUrlForModuleActionWithDefaultUserParamsReturnsNullForInactiveModule()
+    {
+        $this->assertNull($this->getMenuExposingModuleUrl()->getModuleUrl('NotAnActivatedPlugin', 'index'));
+    }
+
+    public function testUrlForModuleActionWithDefaultUserParamsReturnsNullForInactiveModuleWithRequestDateAndPeriod()
+    {
+        $_GET['date'] = '2020-08-08';
+        $_GET['period'] = 'day';
+
+        try {
+            $this->assertNull($this->getMenuExposingModuleUrl()->getModuleUrl('NotAnActivatedPlugin', 'index'));
+        } finally {
+            unset($_GET['date'], $_GET['period']);
+        }
+    }
+
+    private function getMenuExposingModuleUrl()
+    {
+        return new class extends Menu {
+            public function getModuleUrl(string $module, string $action): ?array
+            {
+                return $this->urlForModuleActionWithDefaultUserParams($module, $action);
+            }
+        };
+    }
+
     public function getPeriodsProvider()
     {
         return [

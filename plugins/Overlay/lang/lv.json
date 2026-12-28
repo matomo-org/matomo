@@ -1,5 +1,22 @@
 {
     "Overlay": {
-        "Location": "Lokācijas"
+        "Clicks": "%s klikšķi",
+        "ClicksFromXLinks": "%1$s klikšķi uz vienas no %2$s saitēm",
+        "Domain": "Domēns",
+        "ErrorNoSiteUrls": "BRĪDINĀJUMS: šai vietnei Matomo nav definēti vietnes URL. Tas var izraisīt pārklājuma un citu funkciju darbības traucējumus vai neparedzētu uzvedību. Lai to novērstu, Matomo administrēšanas sadaļā pievienojiet URL šīs vietnes iestatījumos.",
+        "ErrorNotLoading": "Lapas pārklājuma sesiju vēl neizdevās sākt.",
+        "ErrorNotLoadingDetails": "Iespējams, labajā pusē ielādētajai lapai nav Matomo uzskaites koda. Šādā gadījumā mēģiniet atvērt pārklājumu citai lapai no lapu ziņojuma.",
+        "ErrorNotLoadingDetailsSSL": "Tā kā izmantojat Matomo ar HTTPS, visticamākais iemesls ir tas, ka jūsu vietne neatbalsta SSL. Mēģiniet izmantot Matomo ar HTTP.",
+        "ErrorNotLoadingLink": "Noklikšķiniet šeit, lai iegūtu vairāk problēmu novēršanas padomu",
+        "Link": "Saite",
+        "Location": "Lokācijas",
+        "NoData": "Atlasītajā periodā šai lapai nav datu.",
+        "OneClick": "1 klikšķis",
+        "OpenFullScreen": "Pāriet pilnekrāna režīmā (bez sānjoslas)",
+        "Overlay": "Lapas pārklājums",
+        "PluginDescription": "Skatiet analītikas datus kā pārklājumu savā faktiskajā vietnē. Skatiet, cik reižu lietotāji ir noklikšķinājuši uz katras saites. Piezīme: nepieciešams iespējots spraudnis Transitions.",
+        "RedirectUrlError": "Jūs mēģināt atvērt lapas pārklājumu URL \"%1$s\". %2$s Neviens no Matomo iestatījumos norādītajiem domēniem neatbilst saitei.",
+        "RedirectUrlErrorAdmin": "Varat pievienot domēnu kā papildu URL %1$siestatījumos%2$s.",
+        "RedirectUrlErrorUser": "Lūdziet administratoram pievienot domēnu kā papildu URL."
     }
 }

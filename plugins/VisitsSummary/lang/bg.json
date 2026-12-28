@@ -2,6 +2,8 @@
     "VisitsSummary": {
         "AverageGenerationTime": "средно време за генериране",
         "AverageVisitDuration": "средна продължителност на посещението",
+        "ColumnNbUniqVisitorsEstimated": "Уникални посетители (приблизително)",
+        "ColumnNbUsersEstimated": "Потребители (приблизително)",
         "GenerateQueries": "%s заявки са изпълнени",
         "GenerateTime": "%s секунди за генериране на страницата",
         "MaxNbActions": "максимален брой действия при едно посещение",
@@ -16,7 +18,9 @@
         "NbUniqueOutlinksDescription": "уникални външни препратки",
         "NbUniquePageviewsDescription": "уникални показвания на страници",
         "NbUniqueVisitors": "уникални посетители",
+        "NbUniqueVisitorsEstimated": "уникални посетители (приблизително)",
         "NbUsersDescription": "потребители",
+        "NbUsersEstimatedDescription": "потребители (приблизително)",
         "NbVisitsBounced": "от посещенията са отскочили (напуснали уебсайта след една страница)",
         "NbVisitsDescription": "посещения",
         "PluginDescription": "Отчита общи аналитични показатели: посещения, уникални посетители, брой действия, степен на напускане на сайта след първа страница и др.",

@@ -668,7 +668,8 @@ class UsersManagerTest extends IntegrationTestCase
         $this->api->addUser("geggeqge632ge56a4qag", "geqgegeagae", "tesggt@tesgt.com");
         $this->api->addUser("geggeqgeqagqegg", "geqgeaggggae", "tesgggt@tesgt.com");
 
-        $nowDt = Date::getDatetimeFromTimestamp(time());
+        Date::$now = time();
+        $nowDt = Date::now()->getDatetime();
         $this->model->setLastSeenDatetime('gegg4564eqgeqag', $nowDt);
 
         $users = $this->api->getUsers();
