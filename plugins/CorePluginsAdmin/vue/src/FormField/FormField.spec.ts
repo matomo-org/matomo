@@ -11,7 +11,9 @@ import { mount } from '@vue/test-utils';
 // FormField pulls in every field component, and they import from CoreHome as well, so the mock
 // has to cover what they use and not only what FormField itself needs. The factory is hoisted,
 // so everything it refers to has to be defined inside it.
-vi.mock('CoreHome', () => {
+vi.mock('CoreHome', async () => {
+  // encodes like the real MatomoUrl.stringify(), which keeps a page URL value inside the link
+  const { default: $ } = await import('jquery');
   const stubComponent = defineComponent({ template: '<div/>' });
   const stubDirective = {};
 
@@ -27,9 +29,7 @@ vi.mock('CoreHome', () => {
       ? `${key}|${noteText(key).replace(/%(\d)\$s/g, (match, index) => args[Number(index) - 1])}`
       : [key, ...args].join('|')),
     MatomoUrl: {
-      stringify: (params: Record<string, unknown>) => new URLSearchParams(
-        params as Record<string, string>,
-      ).toString(),
+      stringify: (params: Record<string, unknown>) => $.param(params),
       urlParsed: { value: {} },
     },
     // only the slot matters here; context and noclear fall through as attributes
@@ -53,7 +53,7 @@ vi.mock('CoreHome', () => {
   };
 });
 
-import { Matomo } from 'CoreHome';
+import { Matomo, MatomoUrl } from 'CoreHome';
 import FormField from './FormField.vue';
 import { CompliancePolicyControl } from './compliancePolicy';
 
@@ -151,6 +151,7 @@ describe('FormField compliance policy note', () => {
   describe('link to the compliance overview', () => {
     afterEach(() => {
       Matomo.hasSuperUserAccess = true;
+      MatomoUrl.urlParsed.value = {};
     });
 
     it.each([
@@ -171,6 +172,22 @@ describe('FormField compliance policy note', () => {
       expect(links[0].text()).toBe('overview');
       expect(links[0].attributes('href')).toContain('module=PrivacyManager');
       expect(links[0].attributes('href')).toContain('action=compliance');
+    });
+
+    it('keeps markup from the page URL inside the link address', () => {
+      // the note is rendered as HTML and the link reuses the parameters of the page URL, which
+      // anyone can put in a link they send to a superuser
+      MatomoUrl.urlParsed.value = { segment: '"><img src=x onerror=alert(1)>' };
+
+      const note = mountField({ cnil: control({ scope: 'instance' }) }).find('.notification');
+      const links = note.findAll('a');
+
+      expect(note.find('img').exists()).toBe(false);
+      expect(note.text()).toBe(
+        'PrivacyManager_PolicyControlledSettingLockedNoticeInstance|CNIL is enforced. Superusers can change it from the overview.',
+      );
+      expect(links).toHaveLength(1);
+      expect(links[0].attributes('href')).toContain('segment=%22%3E%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E');
     });
 
     it('shows the same sentence without a link to a user who is not a superuser', () => {
