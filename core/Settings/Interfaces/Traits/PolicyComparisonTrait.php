@@ -70,8 +70,14 @@ trait PolicyComparisonTrait
 
         // an explicit "not enforced" is a deliberate answer and suppresses the policies,
         // which is what allows a single site to opt out of an otherwise active policy
-        if (false === $instanceState || false === $siteState) {
+        if (false === $siteState) {
             return false;
+        }
+
+        if (false === $instanceState) {
+            // an instance wide "not enforced" answers for the policies active for all sites,
+            // not for a policy a site turned on for itself
+            return static::isEnforcedBySitePolicies($idSite);
         }
 
         return static::isEnforcedByPolicies($idSite);
@@ -97,6 +103,11 @@ trait PolicyComparisonTrait
             if (!is_null($idSite) && true === static::getStoredEnforcementState($idSite)) {
                 return PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE;
             }
+        }
+
+        if (false === static::getStoredEnforcementState(null)) {
+            // enforced despite the instance wide "not enforced", so by the site's own policy
+            return PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE;
         }
 
         // no state of its own, so it is enforced through one of its policies
@@ -245,6 +256,22 @@ trait PolicyComparisonTrait
         /** @var class-string<CompliancePolicy> $policy */
         foreach (array_keys(static::getPolicyRequirements()) as $policy) {
             if ($policy::isActive($idSite)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected static function isEnforcedBySitePolicies(?int $idSite): bool
+    {
+        if (is_null($idSite)) {
+            return false;
+        }
+
+        /** @var class-string<CompliancePolicy> $policy */
+        foreach (array_keys(static::getPolicyRequirements()) as $policy) {
+            if ($policy::getMeasurableValue($idSite)) {
                 return true;
             }
         }
