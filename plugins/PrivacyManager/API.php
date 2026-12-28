@@ -1335,7 +1335,9 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Enables or disables enforcement of a compliance policy.
+     * Turns a compliance policy on or off as a whole, for one website or for all websites. To
+     * enforce settings individually, use {@link setCompliancePolicySettings()} or
+     * {@link enforceCompliancePolicySettings()} instead.
      *
      * @param string $idSite Site ID to update, or `all` for global compliance status.
      * @param string $complianceType Compliance policy name to update.
@@ -1344,12 +1346,7 @@ class API extends \Piwik\Plugin\API
      * @param bool $failIfOnForAllWebsites `true` to refuse turning the policy off for a website while it
      *                                     is on for all websites, which would turn it off for all of them.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
-     * @deprecated since Matomo 6.0, use {@link setCompliancePolicySettings()} or
-     *             {@link enforceCompliancePolicySettings()} to enforce settings instead. There is
-     *             no replacement yet for turning off a policy enforced as a whole, which the
-     *             compliance page still does with this method.
      * @internal
-     *
      */
     public function setComplianceStatus(
         string $idSite,
@@ -1378,7 +1375,7 @@ class API extends \Piwik\Plugin\API
         }
 
         if ($failIfOnForAllWebsites && null !== $idSite && !$enforce && $policy::isActive(null)) {
-            throw new Exception(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'));
+            throw new BadRequestException(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'));
         }
 
         PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);

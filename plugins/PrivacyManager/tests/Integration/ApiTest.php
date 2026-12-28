@@ -13,6 +13,7 @@ use Exception;
 use Piwik\Access;
 use Piwik\Config;
 use Piwik\Container\StaticContainer;
+use Piwik\Http\BadRequestException;
 use Piwik\NoAccessException;
 use Piwik\Option;
 use Piwik\Piwik;
@@ -351,7 +352,8 @@ class ApiTest extends IntegrationTestCase
         try {
             $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, true);
             $this->fail('A policy on for all websites was turned off from one website');
-        } catch (Exception $e) {
+        } catch (BadRequestException $e) {
+            $this->assertSame(400, $e->getCode());
             $this->assertSame(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'), $e->getMessage());
         }
 
