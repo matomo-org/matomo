@@ -1341,6 +1341,8 @@ class API extends \Piwik\Plugin\API
      * @param string $complianceType Compliance policy name to update.
      * @param bool $enforce `true` to enforce the selected policy, `false` to disable enforcement.
      * @param string|null $passwordConfirmation Current user password confirmation when required.
+     * @param bool $failIfOnForAllWebsites `true` to refuse turning the policy off for a website while it
+     *                                     is on for all websites, which would turn it off for all of them.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
      * @deprecated since Matomo 6.0, use {@link setCompliancePolicySettings()} or
      *             {@link enforceCompliancePolicySettings()} to enforce settings instead. There is
@@ -1354,7 +1356,8 @@ class API extends \Piwik\Plugin\API
         string $complianceType,
         bool $enforce,
         #[\SensitiveParameter]
-        ?string $passwordConfirmation = null
+        ?string $passwordConfirmation = null,
+        bool $failIfOnForAllWebsites = false
     ): bool {
         Piwik::checkUserHasSuperUserAccess();
 
@@ -1372,6 +1375,10 @@ class API extends \Piwik\Plugin\API
             $idSite = null;
         } else {
             $idSite = intval($idSite);
+        }
+
+        if ($failIfOnForAllWebsites && null !== $idSite && !$enforce && $policy::isActive(null)) {
+            throw new Exception(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'));
         }
 
         PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);

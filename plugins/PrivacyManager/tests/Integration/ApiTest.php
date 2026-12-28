@@ -346,6 +346,32 @@ class ApiTest extends IntegrationTestCase
         $this->assertNull($payload['wholePolicyActive']);
     }
 
+    public function testSetComplianceStatusCanRefuseToTurnOffAPolicyOnForAllWebsitesFromOneWebsite(): void
+    {
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+        // turned on for all websites after the page for one website was loaded
+        $this->api->setComplianceStatus('all', 'cnil_v1', true);
+
+        try {
+            $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, true);
+            $this->fail('A policy on for all websites was turned off from one website');
+        } catch (Exception $e) {
+            $this->assertSame(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'), $e->getMessage());
+        }
+
+        $this->assertTrue(CnilPolicy::isActive(null));
+        $this->assertTrue(CnilPolicy::isActive($this->siteId));
+    }
+
+    public function testSetComplianceStatusStillTurnsOffAPolicyOnForOneWebsiteOnlyWhenAskedToRefuse(): void
+    {
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+
+        $this->assertFalse($this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, true));
+
+        $this->assertFalse(CnilPolicy::isActive($this->siteId));
+    }
+
     public function testThirdPartyCookiesStayForcedOffUntilTheWholePolicyIsTurnedOff(): void
     {
         Config::getInstance()->Tracker = array_merge(

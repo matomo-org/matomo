@@ -238,7 +238,8 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
   }
 
   // The state shown may be stale: turning the policy off for one website also turns it off for
-  // all websites if it got turned on for all of them since, so it is checked again first.
+  // all websites if it got turned on for all of them since, so it is checked again first, and the
+  // server refuses it too.
   function turnOffWholePolicy(password: string) {
     if (state.configControlled || !canTurnOffWholePolicy.value) {
       return;
@@ -278,6 +279,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
           idSite: requestedIdSite,
           complianceType: policy,
           enforce: 0,
+          failIfOnForAllWebsites: 1,
           method: 'PrivacyManager.setComplianceStatus',
         },
         {

@@ -298,6 +298,7 @@ describe('PrivacyManager/GranularCompliance.store', () => {
         idSite: '1',
         complianceType: 'cnil_v1',
         enforce: 0,
+        failIfOnForAllWebsites: 1,
       }),
       { passwordConfirmation: 'pw' },
       expect.anything(),
