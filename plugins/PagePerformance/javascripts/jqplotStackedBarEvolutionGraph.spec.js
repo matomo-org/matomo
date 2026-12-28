@@ -16,13 +16,16 @@ var path = require('path');
         beforeAll(function () {
             var originalRequire = window.require;
 
-            // minimal stand-in for the base class the stacked bar graph extends (defined in jqplot.js)
-            exports.JqplotGraphDataTable = function () {};
-            exports.JqplotGraphDataTable.prototype = {};
+            // the stacked bar graph extends the class jqplot.js defines on top of DataTable
+            exports.DataTable = function () {};
+            exports.DataTable.prototype = {};
+            exports.DataTable.registerFooterIconHandler = function () {};
 
             window.require = function () { return exports; };
 
             try {
+                window.eval(fs.readFileSync(path.join(__dirname, '../../../libs/jqplot/jqplot-custom.min.js'), 'utf8'));
+                window.eval(fs.readFileSync(path.join(__dirname, '../../CoreVisualizations/javascripts/jqplot.js'), 'utf8'));
                 window.eval(fs.readFileSync(path.join(__dirname, 'jqplotStackedBarEvolutionGraph.js'), 'utf8'));
             } finally {
                 window.require = originalRequire;

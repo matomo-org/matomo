@@ -218,15 +218,7 @@
             // calculate y-values for ticks
             var ticks = [];
             var numberOfTicks = 2;
-            var tickDistance = Math.ceil(maxCrossDataSets / numberOfTicks);
-            if (useDecimalTicks) {
-                // smallest 1, 2 or 5 x 10^n step that fits, at least 0.01 as tick labels show two decimals
-                var step = maxCrossDataSets / numberOfTicks;
-                var magnitude = Math.pow(10, Math.floor(Math.log10(step)));
-                var normalizedStep = step / magnitude;
-                var niceStep = normalizedStep <= 1 ? 1 : (normalizedStep <= 2 ? 2 : (normalizedStep <= 5 ? 5 : 10));
-                tickDistance = Math.max(0.01, parseFloat((niceStep * magnitude).toFixed(10)));
-            }
+            var tickDistance = this.getTickDistance(maxCrossDataSets, numberOfTicks, useDecimalTicks);
             for (var i = 0; i <= numberOfTicks; i++) {
                 // avoid float artefacts such as 0.30000000000000004 in decimal ticks
                 ticks.push(useDecimalTicks ? parseFloat((i * tickDistance).toFixed(10)) : i * tickDistance);
