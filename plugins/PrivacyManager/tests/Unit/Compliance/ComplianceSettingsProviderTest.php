@@ -115,10 +115,10 @@ class ComplianceSettingsProviderTest extends \PHPUnit\Framework\TestCase
     public function testDiffPolicySettingsReportsAnExternallyManagedSettingWithoutEnforcementState(): void
     {
         $before = $this->payload([
-            $this->setting('Core.ThirdPartyCookies', null, ComplianceSettingsProvider::STATUS_NON_COMPLIANT),
+            $this->setting('SomePlugin.ManagedElsewhere', null, ComplianceSettingsProvider::STATUS_NON_COMPLIANT),
         ]);
         $after = $this->payload([
-            $this->setting('Core.ThirdPartyCookies', null, ComplianceSettingsProvider::STATUS_ON_BY_DEFAULT),
+            $this->setting('SomePlugin.ManagedElsewhere', null, ComplianceSettingsProvider::STATUS_ON_BY_DEFAULT),
         ]);
 
         $changes = $this->provider->diffPolicySettings($before, $after);

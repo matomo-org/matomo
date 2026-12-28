@@ -162,10 +162,10 @@
 			<name>Third-Party Cookies Disabled</name>
 			<whatItDoes>Third-party cookies are disabled. Matomo uses first-party cookies so that cookie-based visitor identifiers remain limited to the website that created them.&lt;br&gt;&lt;br&gt;This prevents cookie-based identification of visitors across unrelated websites.</whatItDoes>
 			<impact>Matomo cannot use third-party cookies for cross-site visitor recognition. Visitor identifiers remain limited to the current website or first-party cookie scope.</impact>
-			<status>on_by_default</status>
-			<enforced />
-			<toggleable>0</toggleable>
-			<section>external</section>
+			<status>enforced</status>
+			<enforced>1</enforced>
+			<toggleable>1</toggleable>
+			<section>settings</section>
 		</row>
 		<row>
 			<id>cnil_v1.optOut</id>

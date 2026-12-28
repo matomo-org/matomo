@@ -252,10 +252,10 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame('settings', $ipAnonymisation['section']);
 
         $thirdPartyCookies = $settings['Core.ThirdPartyCookies'];
-        $this->assertSame('on_by_default', $thirdPartyCookies['status']);
-        $this->assertNull($thirdPartyCookies['enforced']);
-        $this->assertFalse($thirdPartyCookies['toggleable']);
-        $this->assertSame('external', $thirdPartyCookies['section']);
+        $this->assertSame('compliant', $thirdPartyCookies['status']);
+        $this->assertFalse($thirdPartyCookies['enforced']);
+        $this->assertTrue($thirdPartyCookies['toggleable']);
+        $this->assertSame('settings', $thirdPartyCookies['section']);
 
         $optOut = $settings['cnil_v1.optOut'];
         $this->assertSame('manual', $optOut['status']);
@@ -298,20 +298,16 @@ class ApiTest extends IntegrationTestCase
         $this->assertSame('compliant', $settings['PrivacyManager.IpAddressMaskLength']['status']);
     }
 
-    public function testGetCompliancePolicySettingsExternalStatusReflectsRawConfigDespiteEnforcement(): void
+    public function testGetCompliancePolicySettingsReportsThirdPartyCookiesEnforcedByAWholePolicy(): void
     {
-        // raw non-compliant config for an externally managed setting + enforced policy
-        Config::getInstance()->Tracker = array_merge(
-            Config::getInstance()->Tracker ?: [],
-            ['use_third_party_id_cookie' => 1]
-        );
+        $this->allowThirdPartyCookiesInTheConfig();
         $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
 
         $payload = $this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1');
         $thirdPartyCookies = $this->getSettingsById($payload)['Core.ThirdPartyCookies'];
 
-        // the policy override must not mask the raw non-compliant config
-        $this->assertSame('non_compliant', $thirdPartyCookies['status']);
+        $this->assertSame('enforced', $thirdPartyCookies['status']);
+        $this->assertTrue($thirdPartyCookies['enforced']);
     }
 
     public function testGetCompliancePolicySettingsReportsWhereThePolicyIsOnAsAWhole(): void
@@ -372,30 +368,22 @@ class ApiTest extends IntegrationTestCase
         $this->assertFalse(CnilPolicy::isActive($this->siteId));
     }
 
-    public function testThirdPartyCookiesStayForcedOffUntilTheWholePolicyIsTurnedOff(): void
+    public function testThirdPartyCookiesFollowTheirToggleOnceAWholePolicyIsOn(): void
     {
-        Config::getInstance()->Tracker = array_merge(
-            Config::getInstance()->Tracker ?: [],
-            ['use_third_party_id_cookie' => 1]
-        );
+        $this->allowThirdPartyCookiesInTheConfig();
         $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
         $this->assertFalse(ThirdPartyCookies::getInstance($this->siteId)->getValue());
 
-        // turning every toggle off does not reach the settings managed outside the dashboard
         $toggles = [];
         foreach ($this->getSettingsById($this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')) as $id => $setting) {
             if ($setting['toggleable']) {
                 $toggles[$id] = 0;
             }
         }
+        $this->assertArrayHasKey('Core.ThirdPartyCookies', $toggles);
         $payload = $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', $toggles);
 
         $this->assertSame('site', $payload['wholePolicyActive']);
-        $this->assertFalse(ThirdPartyCookies::getInstance($this->siteId)->getValue());
-
-        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false);
-
-        $this->assertNull($this->api->getCompliancePolicySettings($this->siteId, 'cnil_v1')['wholePolicyActive']);
         $this->assertTrue(ThirdPartyCookies::getInstance($this->siteId)->getValue());
     }
 
@@ -406,11 +394,16 @@ class ApiTest extends IntegrationTestCase
         $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['PrivacyManager.Egg' => 1]);
     }
 
-    public function testSetCompliancePolicySettingsThrowsForExternallyManagedSetting(): void
+    public function testSetCompliancePolicySettingsTurnsThirdPartyCookiesOffForOneWebsite(): void
     {
-        $this->expectExceptionMessage('The setting "Core.ThirdPartyCookies" is unknown or cannot be toggled');
+        $otherSiteId = Fixture::createWebsite('2014-01-01 01:02:03');
+        $this->allowThirdPartyCookiesInTheConfig();
 
         $this->api->setCompliancePolicySettings($this->siteId, 'cnil_v1', ['Core.ThirdPartyCookies' => 1]);
+
+        $this->assertFalse(ThirdPartyCookies::getInstance($this->siteId)->getValue());
+        $this->assertTrue(ThirdPartyCookies::getInstance($otherSiteId)->getValue());
+        $this->assertTrue(ThirdPartyCookies::getInstance()->getValue());
     }
 
     public function testSetCompliancePolicySettingsThrowsWhenPolicyIsConfigControlled(): void
@@ -762,6 +755,14 @@ class ApiTest extends IntegrationTestCase
     private function disableGranularComplianceFeature(): void
     {
         Config::getInstance()->FeatureFlags = ['GranularPrivacyCompliance_feature' => 'disabled'];
+    }
+
+    private function allowThirdPartyCookiesInTheConfig(): void
+    {
+        Config::getInstance()->Tracker = array_merge(
+            Config::getInstance()->Tracker ?: [],
+            ['use_third_party_id_cookie' => 1]
+        );
     }
 
     /**

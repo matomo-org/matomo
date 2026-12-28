@@ -75,7 +75,7 @@ describe('PrivacyManager/GranularCompliance.store', () => {
   it('fetches the payload for the site and mirrors toggle state', async () => {
     const store = await createLoadedStore([
       setting({ enforced: true, status: 'enforced' }),
-      setting({ id: 'Core.ThirdPartyCookies', toggleable: false, enforced: null, section: 'external' }),
+      setting({ id: 'SomePlugin.ManagedElsewhere', toggleable: false, enforced: null, section: 'external' }),
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -91,7 +91,7 @@ describe('PrivacyManager/GranularCompliance.store', () => {
     expect(store.state.description).toBe('desc');
     expect(store.state.localEnforced['PrivacyManager.IPAnonymisation']).toBe(true);
     // non-toggleable settings never get local toggle state
-    expect('Core.ThirdPartyCookies' in store.state.localEnforced).toBe(false);
+    expect('SomePlugin.ManagedElsewhere' in store.state.localEnforced).toBe(false);
     expect(store.dirtySettingIds.value).toEqual([]);
   });
 

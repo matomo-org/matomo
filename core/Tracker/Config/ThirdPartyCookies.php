@@ -78,11 +78,6 @@ class ThirdPartyCookies implements
         return 'Core.ThirdPartyCookies';
     }
 
-    public static function isExternallyManagedByPolicyPage(): bool
-    {
-        return true;
-    }
-
     protected static function compareStrictness($value1, $value2): bool
     {
         if ($value1 === true && $value2 === true) {
