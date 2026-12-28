@@ -748,14 +748,10 @@ class PrivacyManager extends Plugin
         $translationKeys[] = 'PrivacyManager_ComplianceHybridTrackingToggleHelpSingleWebsite';
         $translationKeys[] = 'PrivacyManager_ComplianceHybridTrackingEnabledForAllWebsites';
         $translationKeys[] = 'PrivacyManager_ComplianceScopeSingleWebsiteNotice';
-        $translationKeys[] = 'PrivacyManager_ComplianceEnforceCheckboxIntro';
-        $translationKeys[] = 'PrivacyManager_ComplianceEnforceCheckboxTitle';
-        $translationKeys[] = 'PrivacyManager_ComplianceEnforceCheckboxHelp';
         $translationKeys[] = 'PrivacyManager_ComplianceEnforceRetentionConfirmTitle';
         $translationKeys[] = 'PrivacyManager_ComplianceEnforceRetentionConfirmBody';
         $translationKeys[] = 'PrivacyManager_ComplianceTableSettingName';
         $translationKeys[] = 'PrivacyManager_ComplianceTableSettingStatus';
-        $translationKeys[] = 'PrivacyManager_ComplianceTableSettingNotes';
         $translationKeys[] = 'PrivacyManager_ComplianceCompliant';
         $translationKeys[] = 'PrivacyManager_ComplianceNonCompliant';
         $translationKeys[] = 'PrivacyManager_ComplianceComplianceUnknown';

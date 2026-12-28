@@ -50,27 +50,14 @@
       :id-site="siteId"
       @saved="reloadPolicies"
     />
-    <template v-if="granularComplianceEnabled">
-      <GranularComplianceOverview
-        v-for="type in complianceTypes"
-        :key="type.id"
-        :id-site="siteId"
-        :compliance-type="type.id"
-        :title="type.title"
-        :reload-count="policiesReloadCount"
-      />
-    </template>
-    <template v-else>
-      <ComplianceOverview
-        v-for="type in complianceTypes"
-        :key="type.id"
-        :id-site="siteId"
-        :compliance-type="type.id"
-        :title="type.title"
-        :description="type.description"
-        :reload-count="policiesReloadCount"
-      />
-    </template>
+    <GranularComplianceOverview
+      v-for="type in complianceTypes"
+      :key="type.id"
+      :id-site="siteId"
+      :compliance-type="type.id"
+      :title="type.title"
+      :reload-count="policiesReloadCount"
+    />
   </template>
 </template>
 
@@ -91,7 +78,6 @@ import {
 } from 'CoreHome';
 import { Field } from 'CorePluginsAdmin';
 import { fetchCompliancePolicies, CompliancePolicy } from './Compliance.store';
-import ComplianceOverview from './ComplianceOverview.vue';
 import GranularComplianceOverview from './GranularComplianceOverview.vue';
 import HybridTracking from './HybridTracking.vue';
 
@@ -100,10 +86,6 @@ const SCOPE_SINGLE_WEBSITE = 'site';
 
 export default defineComponent({
   props: {
-    granularComplianceEnabled: {
-      type: Boolean,
-      default: false,
-    },
     hybridTrackingEnabled: {
       type: Boolean,
       default: false,
@@ -111,7 +93,6 @@ export default defineComponent({
   },
   components: {
     EnrichedHeadline,
-    ComplianceOverview,
     Field,
     GranularComplianceOverview,
     HybridTracking,
