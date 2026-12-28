@@ -203,6 +203,53 @@ class PolicyComparisonTraitTest extends TestCase
         $this->assertFalse(PolicyComparisonTraitImpl::isEnforced());
     }
 
+    public function testIsEnforcedLetsASitesOwnPolicyOverAnInstanceWideOptOut()
+    {
+        TestPolicy::setMeasurableValue(self::IDSITE, true);
+        PolicyComparisonTraitImpl::setEnforced(false);
+
+        $this->assertTrue(PolicyComparisonTraitImpl::isEnforced(self::IDSITE));
+        $this->assertSame(
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE,
+            PolicyComparisonTraitImpl::getEnforcementScope(self::IDSITE)
+        );
+        $this->assertFalse(PolicyComparisonTraitImpl::isEnforced(self::OTHER_IDSITE));
+        $this->assertFalse(PolicyComparisonTraitImpl::isEnforced());
+    }
+
+    public function testIsEnforcedLetsASitesOwnPolicyOverAnInstanceWideOptOutWhileThePolicyIsOnForAllSites()
+    {
+        TestPolicy::setSystemValue(true);
+        TestPolicy::setMeasurableValue(self::IDSITE, true);
+        PolicyComparisonTraitImpl::setEnforced(false);
+
+        $this->assertTrue(PolicyComparisonTraitImpl::isEnforced(self::IDSITE));
+        $this->assertSame(
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE,
+            PolicyComparisonTraitImpl::getEnforcementScope(self::IDSITE)
+        );
+        $this->assertFalse(PolicyComparisonTraitImpl::isEnforced(self::OTHER_IDSITE));
+        $this->assertNull(PolicyComparisonTraitImpl::getEnforcementScope(self::OTHER_IDSITE));
+    }
+
+    public function testIsEnforcedAfterADemotionFollowsTheStatesItWroteAndTheOwnPolicyOfALaterSite()
+    {
+        $laterIdSite = 3;
+        PolicyComparisonTraitImpl::setEnforced(true);
+        // a site opts out while the instance enforces: every other site keeps its own "enforced"
+        PolicyComparisonTraitImpl::setEnforced(false, self::IDSITE);
+
+        TestPolicy::setMeasurableValue(self::IDSITE, true);
+        TestPolicy::setMeasurableValue($laterIdSite, true);
+
+        // the site's own opt-out still wins over its own policy
+        $this->assertFalse(PolicyComparisonTraitImpl::isEnforced(self::IDSITE));
+        $this->assertTrue(PolicyComparisonTraitImpl::isEnforced(self::OTHER_IDSITE));
+        // a site created after the demotion follows its own policy
+        $this->assertTrue(PolicyComparisonTraitImpl::isEnforced($laterIdSite));
+        $this->assertFalse(PolicyComparisonTraitImpl::isEnforced(4));
+    }
+
     public function testIsEnforcedIsPinnedOnByAConfigControlledPolicy()
     {
         TestPolicy::setConfigValue(true);
