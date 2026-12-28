@@ -779,6 +779,7 @@ class PrivacyManager extends Plugin
         $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesTitle';
         $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesDescription';
         $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesDiscard';
+        $translationKeys[] = 'PrivacyManager_ComplianceUnsavedChangesLoadFailed';
         $translationKeys[] = 'General_Save';
         $translationKeys[] = 'General_Cancel';
     }

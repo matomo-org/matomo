@@ -156,6 +156,19 @@ describe('PrivacyManager/GranularComplianceOverview', () => {
     expect(wrapper.emitted('unsavedChanges')).toEqual([[true], [false]]);
   });
 
+  it('tells the page whether its settings are loading, loaded or failed to load', async () => {
+    const wrapper = await mountOverview(setting('A.One', false));
+    const fetchMock = AjaxHelper.fetch as ReturnType<typeof vi.fn>;
+
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    await wrapper.setProps({ reloadCount: 1 });
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    await wrapper.setProps({ reloadCount: 2 });
+    await flushPromises();
+
+    expect(wrapper.emitted('loadStateChange')).toEqual([['loaded'], ['loading'], ['failed']]);
+  });
+
   it('cannot save while the settings load again', async () => {
     const wrapper = await mountOverview(setting('A.One', false));
     wrapper.vm.toggleSetting('A.One');

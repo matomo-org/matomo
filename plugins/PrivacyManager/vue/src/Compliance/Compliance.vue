@@ -60,6 +60,7 @@
         :title="type.title"
         :reload-count="policiesReloadCount"
         @unsaved-changes="unsavedPolicies[type.id] = $event"
+        @load-state-change="policyLoadStates[type.id] = $event"
       />
     </template>
     <template v-else>
@@ -83,10 +84,15 @@
   >
     <h2>{{ translate('PrivacyManager_ComplianceUnsavedChangesTitle') }}</h2>
     <p>{{ translate('PrivacyManager_ComplianceUnsavedChangesDescription', appliedScopeName) }}</p>
+    <p
+      class="complianceUnsavedChangesLoadFailed"
+      v-if="unsavedPolicyLoadState === 'failed'"
+    >{{ translate('PrivacyManager_ComplianceUnsavedChangesLoadFailed') }}</p>
     <template #footer>
       <button
         type="button"
         class="btn complianceUnsavedChangesSave"
+        :disabled="unsavedPolicyLoadState !== 'loaded'"
         @click="saveBeforeSwitch()"
       >{{ translate('General_Save') }}</button>
       <button
@@ -152,8 +158,7 @@ export default defineComponent({
   methods: {
     // keeps the toggles of the website or scope they were made for and asks to save them there
     saveBeforeSwitch() {
-      const unsavedPolicyId = Object.keys(this.unsavedPolicies)
-        .find((policyId) => this.unsavedPolicies[policyId]);
+      const { unsavedPolicyId } = this;
       const overviews = (this.$refs.granularOverviews || []) as Array<{
         complianceType: string,
         openSaveConfirmation: () => void,
@@ -216,6 +221,16 @@ export default defineComponent({
     const appliedSite = ref(site.value);
     const unsavedPolicies = ref<Record<string, boolean>>({});
     const showUnsavedChangesPrompt = ref(false);
+    const policyLoadStates = ref<Record<string, string>>({});
+
+    const unsavedPolicyId = computed(
+      () => Object.keys(unsavedPolicies.value).find((policyId) => unsavedPolicies.value[policyId]),
+    );
+    // the prompt can only save once the settings of that policy have loaded, which a reload
+    // started by a hybrid tracking save can still be doing, or have failed to do
+    const unsavedPolicyLoadState = computed(
+      () => (unsavedPolicyId.value && policyLoadStates.value[unsavedPolicyId.value]) || 'loaded',
+    );
 
     const applySelection = () => {
       siteId.value = selectedSiteId.value;
@@ -294,6 +309,9 @@ export default defineComponent({
       siteId,
       unsavedPolicies,
       showUnsavedChangesPrompt,
+      policyLoadStates,
+      unsavedPolicyId,
+      unsavedPolicyLoadState,
       cancelSwitch,
       discardAndSwitch,
       appliedScopeName,

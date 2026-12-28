@@ -135,7 +135,7 @@ export default defineComponent({
     PasswordConfirmation,
     SaveButton,
   },
-  emits: ['unsavedChanges'],
+  emits: ['unsavedChanges', 'loadStateChange'],
   methods: {
     // lets the page save the unsaved toggles before it switches to another website
     openSaveConfirmation() {
@@ -174,6 +174,15 @@ export default defineComponent({
     );
     const hasUnsavedChanges = computed(() => store.dirtySettingIds.value.length > 0);
     watch(hasUnsavedChanges, (unsaved) => emit('unsavedChanges', unsaved));
+    // lets the page tell why the toggles cannot be saved from its own prompt
+    const loadState = computed(() => {
+      if (store.state.fetchError) {
+        return 'failed';
+      }
+
+      return store.state.loading ? 'loading' : 'loaded';
+    });
+    watch(loadState, (state) => emit('loadStateChange', state));
     const canSave = computed(() => !store.state.configControlled);
     // the top save button stays visible while the settings load, which must not save anything
     const canSubmit = computed(

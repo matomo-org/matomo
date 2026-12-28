@@ -66,7 +66,7 @@ async function createWrapper(urlParams = {}, props = {}) {
         GranularComplianceOverview: defineComponent({
           name: 'GranularComplianceOverview',
           props: ['idSite', 'complianceType', 'title', 'reloadCount'],
-          emits: ['unsavedChanges'],
+          emits: ['unsavedChanges', 'loadStateChange'],
           methods: { openSaveConfirmation },
           template: '<div />',
         }),
@@ -327,6 +327,40 @@ describe('PrivacyManager/Compliance', () => {
       expect(scopeField(wrapper).props('modelValue')).toEqual('site');
       expect(overviewIdSite(wrapper)).toEqual('2');
       expect(openSaveConfirmation).toHaveBeenCalledTimes(1);
+    });
+
+    it('cannot save them from the prompt while their settings load again', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+      const overview = wrapper.findComponent({ name: 'GranularComplianceOverview' });
+      const saveButton = () => wrapper.find('.complianceUnsavedChangesSave');
+
+      // e.g. the reload started once hybrid tracking has been saved
+      await overview.vm.$emit('loadStateChange', 'loading');
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+
+      expect(saveButton().attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.complianceUnsavedChangesLoadFailed').exists()).toBe(false);
+
+      await overview.vm.$emit('loadStateChange', 'loaded');
+      expect(saveButton().attributes('disabled')).toBeUndefined();
+    });
+
+    it('explains why they cannot be saved from the prompt once their settings failed to load', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await wrapper.findComponent({ name: 'GranularComplianceOverview' })
+        .vm.$emit('loadStateChange', 'failed');
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+
+      expect(wrapper.find('.complianceUnsavedChangesSave').attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.complianceUnsavedChangesLoadFailed').text())
+        .toEqual('PrivacyManager_ComplianceUnsavedChangesLoadFailed');
+      // they can still be discarded
+      await wrapper.find('.complianceUnsavedChangesDiscard').trigger('click');
+      await flushPromises();
+      expect(overviewIdSite(wrapper)).toEqual('all');
     });
 
     it('switches right away once they have been saved', async () => {
