@@ -117,6 +117,8 @@ describe("ManageGoals", function () {
         await page.waitForSelector('#add-goal');
         await page.click('#add-goal');
         await page.waitForSelector('.addEditGoal', { visible: true });
+        // Let the scroll to top that createGoal() defers via setTimeout run before scrolling to the row
+        await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 
         const cancelRow = await page.waitForSelector('.addEditGoal .entityCancel', { visible: true });
         await cancelRow.evaluate((el) => el.scrollIntoView({ block: 'center' }));

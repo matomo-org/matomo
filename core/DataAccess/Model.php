@@ -11,6 +11,7 @@ namespace Piwik\DataAccess;
 
 use Exception;
 use Piwik\Archive\ArchiveInvalidator;
+use Piwik\ArchiveProcessor\LoaderLock;
 use Piwik\ArchiveProcessor\Parameters;
 use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
@@ -540,6 +541,34 @@ class Model
         $this->deleteArchiveIds($numericTable, $blobTable, $idArchives);
     }
 
+    /**
+     * Deletes archives that a complete archive had already replaced at the given time.
+     *
+     * @internal
+     */
+    public function deleteArchivesSupersededBefore(Parameters $params, string $name, string $datetime, int $idArchive): void
+    {
+        $dateStart = $params->getPeriod()->getDateStart();
+        $dateEnd = $params->getPeriod()->getDateEnd();
+
+        $numericTable = ArchiveTableCreator::getNumericTable($dateStart, false);
+        if (empty($numericTable)) {
+            return;
+        }
+
+        // Readers may combine a complete archive with newer partial ones, so only a complete archive replaces older rows.
+        $sql = "SELECT idarchive, ts_archived FROM `$numericTable`
+                 WHERE idsite = ? AND date1 = ? AND date2 = ? AND period = ? AND name = ? AND ts_archived <= ? AND idarchive < ?
+                   AND value IN (" . ArchiveWriter::DONE_OK . ', ' . ArchiveWriter::DONE_OK_TEMPORARY . ', ' . ArchiveWriter::DONE_INVALIDATED . ")
+              ORDER BY ts_archived DESC, idarchive DESC
+                 LIMIT 1";
+        $replacement = Db::fetchRow($sql, [$params->getSite()->getId(), $dateStart->getDatetime(), $dateEnd->getDatetime(), $params->getPeriod()->getId(), $name, $datetime, $idArchive]);
+
+        if (!empty($replacement)) {
+            $this->deleteOlderArchives($params, $name, $replacement['ts_archived'], $replacement['idarchive']);
+        }
+    }
+
     public function getArchiveIdAndVisits(
         $numericTable,
         $idSite,
@@ -591,6 +620,13 @@ class Model
         $tableNamePrefix = Common::prefixTable($tableNamePrefix);
         $sql = str_replace($tableNamePrefix, $tableName, $sql);
 
+        // MySQL fails a CREATE TABLE with a deadlock instead of waiting for a concurrent one while the session holds a
+        // GET_LOCK, as browser archiving does, so concurrent creations of the same table are serialized
+        $lock = new LoaderLock('createArchiveTable.' . $tableName);
+        if (!$lock->setLock()) {
+            throw new \RuntimeException('Could not acquire lock to create archive table ' . $tableName);
+        }
+
         try {
             $db->query($sql);
         } catch (Exception $e) {
@@ -598,6 +634,8 @@ class Model
             if (!$db->isErrNo($e, '1050')) {
                 throw $e;
             }
+        } finally {
+            $lock->unLock();
         }
 
         try {

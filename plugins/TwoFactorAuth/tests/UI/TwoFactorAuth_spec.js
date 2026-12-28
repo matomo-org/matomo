@@ -349,6 +349,7 @@ describe("TwoFactorAuth", function () {
         await page.evaluate(function () {
             $('.setupConfirmAuthCodeForm input[type=text]').change();
         });
+        await page.waitForSelector('.setupConfirmAuthCodeForm .confirmAuthCode:not([disabled])');
         await page.evaluate(function () {
             $('.setupConfirmAuthCodeForm .confirmAuthCode').click();
         });
@@ -407,6 +408,7 @@ describe("TwoFactorAuth", function () {
         await page.evaluate(function () {
             $('.setupConfirmAuthCodeForm input[type=text]').change();
         });
+        await page.waitForSelector('.setupConfirmAuthCodeForm .confirmAuthCode:not([disabled])');
         await page.evaluate(function () {
             $('.setupConfirmAuthCodeForm .confirmAuthCode').click();
         });

@@ -184,7 +184,7 @@ class LogDataAnonymizations
             'anonymize_userid' => !empty($anonymizeUserId) ? 1 : 0,
             'unset_visit_columns' => json_encode($unsetVisitColumns),
             'unset_link_visit_action_columns' => json_encode($unsetLinkVisitActionColumns),
-            'scheduled_date' => Date::now()->getDatetime(),
+            'scheduled_date' => $now,
             'job_start_date' => $willBeStartedNow ? $now : null, // we set a start_date when executing from CLI to avoid a race condition to prevent a task from operating a scheduled entry
             'requester' => $requester,
         );

@@ -17,11 +17,8 @@
     "mocha": "^11.7.6",
     "puppeteer": "^24.0.0",
     "qs": "^6.14.0",
-    "@testomatio/reporter": "^1.6.17",
+    "@testomatio/reporter": "^2.31.0",
     "mocha-multi-reporters": "^1.5.1"
-  },
-  "overrides": {
-    "axios": "^1.12.2"
   },
   "allowScripts": {
     "puppeteer": true

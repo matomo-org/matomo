@@ -18,6 +18,7 @@ use Piwik\Config;
 use Piwik\Date;
 use Piwik\Db;
 use Piwik\Mail;
+use Piwik\Option;
 use Piwik\Plugins\CoreAdminHome\Emails\JsTrackingCodeMissingEmail;
 use Piwik\Plugins\CoreAdminHome\Emails\TrackingFailuresEmail;
 use Piwik\Plugins\CoreAdminHome\Tasks;
@@ -101,6 +102,30 @@ class TasksTest extends IntegrationTestCase
         $yearMonths = $archivesToPurgeDistributedList->getAll();
 
         $this->assertEmpty($yearMonths);
+    }
+
+    public function testPurgeInvalidatedArchivesKeepsBrowserArchiveMarkerWhenPurgeFails(): void
+    {
+        $key = ArchiveWriter::BROWSER_ARCHIVE_PURGE_PREFIX . '2015-01';
+        Option::set($key, '2015-01');
+
+        $archivePurger = $this->createMock(ArchivePurger::class);
+        $archivePurger->expects($this->once())->method('purgeInvalidatedArchivesFrom')->willReturnCallback(function (Date $date) use ($key) {
+            $this->assertSame('2015-01', $date->toString('Y-m'));
+            $this->assertFalse(Option::get($key));
+            throw new \RuntimeException('purge failed');
+        });
+        $tasks = new Tasks($archivePurger, new NullLogger(), new Failures(), new TrackingFailuresNotificationSettings());
+
+        try {
+            $tasks->purgeInvalidatedArchives();
+            $this->fail('Expected the purge failure to be rethrown');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('purge failed', $e->getMessage());
+        }
+
+        Option::clearCachedOption($key);
+        $this->assertSame('2015-01', Option::get($key));
     }
 
     public function testPurgeOutdatedArchivesSkipsPurgingWhenBrowserArchivingDisabledAndCronArchiveTriggerNotPresent()

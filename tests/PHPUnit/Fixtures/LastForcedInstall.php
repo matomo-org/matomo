@@ -14,6 +14,7 @@ use Piwik\Plugins\CorePluginsAdmin\PluginInstaller;
 
 class LastForcedInstall extends LatestStableInstall
 {
+    // Bumping this needs matching TreemapVisualization info + download keys in plugins/Marketplace/tests/resources/manifest.json
     public const FORCED_VERSION = "5.11.2";
 
     public function setUp(): void

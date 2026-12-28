@@ -4003,8 +4003,9 @@ if ($mysql) {
         var referrerUrl = "http://referrer.example.com/page/sub?query=test&test2=test3";
         tracker.setReferrerUrl(referrerUrl);
 
-        referrerTimestamp = Math.round(new Date().getTime() / 1000);
+        var referrerTimestampMin = Math.round(new Date().getTime() / 1000);
         tracker.trackPageView();
+        var referrerTimestampMax = Math.round(new Date().getTime() / 1000);
 
         strictEqual(1, tracker.getNumTrackedPageViews(), 'getNumTrackedPageViews, should increase num pageview counter');
 
@@ -4122,7 +4123,7 @@ if ($mysql) {
         equal( referrer2, referrerUrl, "getAttributionReferrerUrl()" );
         equal( referrer1, referrerUrl, "async getAttributionReferrerUrl()" );
         referrerTimestamp2 = tracker.getAttributionReferrerTimestamp();
-        equal( referrerTimestamp2, referrerTimestamp, "tracker.getAttributionReferrerTimestamp()" );
+        ok( referrerTimestamp2 >= referrerTimestampMin && referrerTimestamp2 <= referrerTimestampMax, "tracker.getAttributionReferrerTimestamp()" );
         campaignName2 = tracker.getAttributionCampaignName();
         campaignKeyword2 = tracker.getAttributionCampaignKeyword();
         equal( campaignName2, "YEAH", "getAttributionCampaignName()");

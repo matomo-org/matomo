@@ -17,6 +17,7 @@ use Piwik\Intl\Data\Provider\RegionDataProvider;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager;
 use Piwik\Plugins\PrivacyManager\Config as PrivacyManagerConfig;
+use Piwik\Plugins\Provider\Configuration as ProviderConfiguration;
 use Piwik\Plugins\Provider\Provider as ProviderProvider;
 use Piwik\Plugins\UserCountry\LocationProvider;
 use Piwik\Tracker\TrackerConfig;
@@ -64,6 +65,7 @@ class DefaultProvider extends LocationProvider
             !Manager::getInstance()->isPluginInstalled('Provider')
             || !class_exists('Piwik\Plugins\Provider\Provider')
             || Common::getRequestVar('dp', 0, 'int') === 1
+            || (class_exists(ProviderConfiguration::class) && (new ProviderConfiguration())->shouldSkipReverseDnsLookup())
         ) {
             return false;
         }

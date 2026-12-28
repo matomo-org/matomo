@@ -177,6 +177,8 @@ class SettingsPiwik
     /**
      * Returns the URL to this Piwik instance, eg. **https://demo.piwik.org/** or **https://example.org/piwik/**.
      *
+     * The stored URL, which CLI requests return, is only updated during a request authenticated as a superuser.
+     *
      * @return string|false return false if no value is configured and we are in PHP CLI mode
      * @api
      */
@@ -202,7 +204,7 @@ class SettingsPiwik
 
         if (
             empty($url)
-            // if URL changes, always update the cache
+            // if URL changes, update the cache when the request may store it
             || $currentUrl !== $url
         ) {
             $host = Url::getHostFromUrl($currentUrl);
@@ -214,6 +216,7 @@ class SettingsPiwik
                 && !Url::isLocalHost($host)
                 && $isProxyHostValid
                 && !Url::isCurrentScriptPathAmbiguous()
+                && self::isRequestAuthenticatedAsSuperUser()
             ) {
                 self::overwritePiwikUrl($currentUrl);
             }
@@ -227,6 +230,11 @@ class SettingsPiwik
             $url = str_replace("http://", "https://", $url);
         }
         return $url;
+    }
+
+    private static function isRequestAuthenticatedAsSuperUser(): bool
+    {
+        return Piwik::hasUserSuperUserAccess() && !Access::getInstance()->isSuperUserAccessGrantedByCode();
     }
 
     /**

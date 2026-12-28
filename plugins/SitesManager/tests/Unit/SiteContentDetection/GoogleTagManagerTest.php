@@ -61,9 +61,47 @@ class GoogleTagManagerTest extends \PHPUnit\Framework\TestCase
             [],
         ];
 
-        yield 'googletagmanager.js found' => [
+        yield 'GTM noscript iframe found' => [
             true,
-            'foo bar googletagmanager.js ffoo',
+            '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRTVJJC" height="0" width="0"></iframe></noscript>',
+            [],
+        ];
+
+        yield 'gtm.js loaded with a plain script tag from an own domain' => [
+            true,
+            '<script async src="https://sgtm.example.com/gtm.js?id=GTM-NRTVJJC"></script>',
+            [],
+        ];
+
+        yield 'container loaded through the gtag.js endpoint' => [
+            true,
+            '<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-NRTVJJC"></script>',
+            [],
+        ];
+
+        yield 'container loaded on an AMP page' => [
+            true,
+            '<amp-analytics config="https://www.googletagmanager.com/amp.json?gtm.url=SOURCE_URL&amp;id=GTM-NRTVJJC" data-credentials="include"></amp-analytics>',
+            [],
+        ];
+
+        yield 'standalone Google tag (gtag.js) is not GTM' => [
+            false,
+            "<html lang=\"en\"><head><title>A site</title>
+                     <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-3QK4W4MYFN\"></script>
+                     <script>
+                       window.dataLayer = window.dataLayer || [];
+                       function gtag(){dataLayer.push(arguments);}
+                       gtag('js', new Date());
+                       gtag('config', 'G-3QK4W4MYFN');
+                     </script>
+                     </head><body>A site</body></html>",
+            [],
+        ];
+
+        yield 'no data' => [
+            false,
+            null,
             [],
         ];
     }

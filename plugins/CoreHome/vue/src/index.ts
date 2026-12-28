@@ -120,3 +120,5 @@ export { default as EntityDuplicatorModal } from './EntityDuplicator/EntityDupli
 export { default as EntityDuplicatorAction } from './EntityDuplicator/EntityDuplicatorAction.vue';
 export * from './EntityDuplicator/EntityDuplicatorStore';
 export * from './EntityDuplicator/EntityDuplicatorAdapter';
+export { default as ManageTable } from './ManageTable/ManageTable.vue';
+export type { ManageTableColumn } from './ManageTable/ManageTable.vue';
