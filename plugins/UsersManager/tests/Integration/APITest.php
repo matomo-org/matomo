@@ -424,6 +424,8 @@ class APITest extends IntegrationTestCase
         yield 'flag as string' => ['hideSegmentDefinitionChangeMessage', '1'];
         yield 'flag as int' => ['isLDAPUser', 1];
         yield 'flag off' => ['hideSegmentDefinitionChangeMessage', '0'];
+        yield 'sort of one table' => ['manageTableSort', 'CustomReports.manage=name.desc'];
+        yield 'sort of several tables' => ['manageTableSort', 'CustomReports.manage=created_date.asc;Funnels.manage=idfunnel.desc'];
     }
 
     /**
@@ -457,6 +459,16 @@ class APITest extends IntegrationTestCase
         yield 'site without access' => [API::PREFERENCE_DEFAULT_REPORT, 2, 'Invalid default report'];
         yield 'site that does not exist' => [API::PREFERENCE_DEFAULT_REPORT, '99', 'Invalid default report'];
         yield 'unknown screen' => [API::PREFERENCE_DEFAULT_REPORT, 'SomeScreen', 'Invalid default report'];
+        yield 'table sort without order' => ['manageTableSort', 'CustomReports.manage=name', 'Invalid value for preference manageTableSort'];
+        yield 'table sort with unknown order' => ['manageTableSort', 'CustomReports.manage=name.up', 'Invalid value for preference manageTableSort'];
+        yield 'table sort with a space in the key' => ['manageTableSort', 'Custom Reports=name.asc', 'Invalid value for preference manageTableSort'];
+        yield 'table sort with an empty entry' => ['manageTableSort', 'CustomReports.manage=name.asc;', 'Invalid value for preference manageTableSort'];
+        yield 'table sort with a line break' => ['manageTableSort', "CustomReports.manage=name.asc\n", 'Invalid value for preference manageTableSort'];
+        yield 'table sort of too many tables' => [
+            'manageTableSort',
+            implode(';', array_map(fn (int $i) => 'table' . $i . '=name.asc', range(1, 51))),
+            'Invalid value for preference manageTableSort',
+        ];
     }
 
     public function testSetUserPreferenceAcceptsAnyExistingSiteForAnotherSuperUser()

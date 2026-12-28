@@ -37,7 +37,7 @@ class LoaderLock
 
     public function setLock()
     {
-        Db::fetchOne('SELECT GET_LOCK(?,?)', array($this->id, self::MAX_LOCK_TIME));
+        return (bool) Db::fetchOne('SELECT GET_LOCK(?,?)', array($this->id, self::MAX_LOCK_TIME));
     }
 
     public function unLock()

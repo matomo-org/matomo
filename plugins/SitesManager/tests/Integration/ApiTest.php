@@ -2104,30 +2104,29 @@ class ApiTest extends IntegrationTestCase
         ];
     }
 
-    /**
-     * @dataProvider getTimezonesToTest
-     */
-    public function testAddSiteWithLegacyTimezoneWorks($timezone)
+    public function testAddSiteWithLegacyTimezoneWorks()
     {
-        if (in_array($timezone, ['leapseconds', 'tzdata.zi'])) {
-            $this->markTestSkipped('Unsupported legacy timezone');
+        foreach ($this->getTimezonesToTest() as [$timezone]) {
+            if (in_array($timezone, ['leapseconds', 'tzdata.zi'])) {
+                continue;
+            }
+
+            $idSite = API::getInstance()->addSite(
+                "site1",
+                ['http://example.org'],
+                $ecommerce = 0,
+                $siteSearch = 1,
+                $searchKeywordParameters = null,
+                $searchCategoryParameters = null,
+                $ip = '',
+                $params = '',
+                $timezone
+            );
+
+            $site = new Site($idSite);
+
+            self::assertSame($timezone, $site->getTimezone());
         }
-
-        $idSite = API::getInstance()->addSite(
-            "site1",
-            ['http://example.org'],
-            $ecommerce = 0,
-            $siteSearch = 1,
-            $searchKeywordParameters = null,
-            $searchCategoryParameters = null,
-            $ip = '',
-            $params = '',
-            $timezone
-        );
-
-        $site = new Site($idSite);
-
-        self::assertSame($timezone, $site->getTimezone());
     }
 
     public function getTimezonesToTest(): iterable

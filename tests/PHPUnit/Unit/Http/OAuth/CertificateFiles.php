@@ -25,11 +25,17 @@ class CertificateFiles
      */
     private array $files = [];
 
-    public function __construct(string $keyPassword = '')
+    public function __construct(string $keyPassword = '', string $subjectAltName = '')
     {
+        $signOptions = ['digest_alg' => 'sha256'];
+        if ($subjectAltName !== '') {
+            $signOptions['config'] = $this->write("[san]\nsubjectAltName = $subjectAltName\n");
+            $signOptions['x509_extensions'] = 'san';
+        }
+
         $privateKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
         $request = openssl_csr_new(['commonName' => 'matomo-smtp-test'], $privateKey, ['digest_alg' => 'sha256']);
-        $certificate = openssl_csr_sign($request, null, $privateKey, 1, ['digest_alg' => 'sha256']);
+        $certificate = openssl_csr_sign($request, null, $privateKey, 1, $signOptions);
 
         openssl_x509_export($certificate, $certificatePem);
         openssl_pkey_export($privateKey, $privateKeyPem, $keyPassword !== '' ? $keyPassword : null);
