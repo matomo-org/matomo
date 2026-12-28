@@ -546,6 +546,9 @@ interface ManageRequestsSuperUserState {
   declineNote: string;
 }
 
+// AjaxHelper never settles a request that got no response at all (status 0), so stop waiting for it after this
+const DECLINE_TIMEOUT_MS = 30000;
+
 // what a decline answers once another superuser has decided the requests, or activating the plugin approved them
 const NO_LONGER_PENDING_ERRORS = [
   'Marketplace_PluginRequestAlreadyDecided',
@@ -889,6 +892,24 @@ export default defineComponent({
     decline(plugin: PendingPluginRequest, note: string) {
       this.busyPlugins = [...this.busyPlugins, plugin.pluginName];
 
+      // a decline given up on that is answered later must not enable the row while a retry is on its way
+      let isAbandoned = false;
+      const enableActions = () => {
+        this.busyPlugins = this.busyPlugins.filter((name) => name !== plugin.pluginName);
+      };
+      const giveUp = window.setTimeout(() => {
+        isAbandoned = true;
+        enableActions();
+        const notificationInstanceId = NotificationsStore.show({
+          message: translate('Marketplace_DeclineRequestNoResponse'),
+          context: 'error',
+          id: 'pluginRequestDeclined',
+          placeat: '#notificationContainer',
+          type: 'transient',
+        });
+        NotificationsStore.scrollToNotification(notificationInstanceId);
+      }, DECLINE_TIMEOUT_MS);
+
       AjaxHelper.post<{ value: number }>(
         {
           module: 'API',
@@ -928,7 +949,10 @@ export default defineComponent({
           this.refreshHistory().catch(() => undefined);
         }
       }).finally(() => {
-        this.busyPlugins = this.busyPlugins.filter((name) => name !== plugin.pluginName);
+        window.clearTimeout(giveUp);
+        if (!isAbandoned) {
+          enableActions();
+        }
       });
     },
   },

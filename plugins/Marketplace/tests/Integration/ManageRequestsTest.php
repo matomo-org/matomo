@@ -97,6 +97,32 @@ class ManageRequestsTest extends IntegrationTestCase
         self::assertSame([false], array_unique(array_column($installed, 'canInstallBeRequested')));
     }
 
+    public function testAnApprovedInstallIsRequestableAgainOnceThePluginWasRemoved(): void
+    {
+        $history = StaticContainer::get(RequestHistory::class);
+        $history->add('Barometer', 'aUser', time(), RequestHistory::REQUEST_TYPE_INSTALL);
+        $history->add('PaidPlugin1', 'aUser', time(), RequestHistory::REQUEST_TYPE_TRIAL);
+        FakeAccess::clearAccess(true);
+        (new Storage('Barometer'))->setDecided(RequestHistory::DECISION_APPROVED);
+        (new Storage('PaidPlugin1'))->setDecided(RequestHistory::DECISION_APPROVED);
+        $this->setUser();
+
+        $cards = $this->searchPlugins();
+
+        self::assertSame([null, null, true], $this->getRequestFields($cards['Barometer']));
+        self::assertSame(['trial', 'approved', false], $this->getRequestFields($cards['PaidPlugin1']));
+    }
+
+    public function testInstallsAreNotRequestableForThemes(): void
+    {
+        $_GET['themesOnly'] = '1';
+
+        $freeThemes = array_filter($this->searchPlugins(), fn (array $card) => $card['isFree']);
+
+        self::assertNotEmpty($freeThemes);
+        self::assertSame([false], array_values(array_unique(array_column($freeThemes, 'canInstallBeRequested'))));
+    }
+
     /**
      * @dataProvider dataConfigsWherePluginsCannotBeInstalled
      */

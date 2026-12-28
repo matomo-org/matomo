@@ -817,6 +817,55 @@ describe('Marketplace/ManageRequestsSuperUser', () => {
       expect(actions.map((button) => button.attributes('disabled'))).toEqual([undefined]);
     });
 
+    it('enables the actions again when a decline is never answered, and applies a late answer', async () => {
+      vi.useFakeTimers();
+      try {
+        let answer: (value: { value: number }) => void = () => undefined;
+        ajaxPost.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+        const wrapper = mountPage();
+        const isDisabled = () => row(wrapper, 'Funnels')
+          .find('.manageRequestsSuperUser__decline').attributes('disabled') !== undefined;
+
+        (await openDeclineDialog(wrapper, 'Funnels'))();
+        await vi.advanceTimersByTimeAsync(29999);
+        expect(isDisabled()).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(isDisabled()).toBe(false);
+        expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({
+          message: 'Marketplace_DeclineRequestNoResponse',
+          context: 'error',
+        }));
+
+        answer({ value: 2 });
+        await flushPromises();
+        expect(row(wrapper, 'Funnels').exists()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps the row disabled for a retry when the decline given up on fails late', async () => {
+      vi.useFakeTimers();
+      try {
+        let failFirst: (error: Error) => void = () => undefined;
+        ajaxPost.mockReturnValueOnce(new Promise((resolve, reject) => { failFirst = reject; }));
+        ajaxPost.mockReturnValueOnce(new Promise(() => undefined));
+        const wrapper = mountPage();
+
+        (await openDeclineDialog(wrapper, 'Funnels'))();
+        await vi.advanceTimersByTimeAsync(30000);
+        (await openDeclineDialog(wrapper, 'Funnels'))();
+        failFirst(new Error('Gateway timeout'));
+        await flushPromises();
+
+        expect(ajaxPost).toHaveBeenCalledTimes(2);
+        expect(row(wrapper, 'Funnels').find('.manageRequestsSuperUser__decline').attributes('disabled')).toBe('');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('disables Approve & Install and Install all free until the decline is done', async () => {
       let fail: (reason: Error) => void = () => undefined;
       ajaxPost.mockReturnValue(new Promise((resolve, reject) => { fail = reject; }));

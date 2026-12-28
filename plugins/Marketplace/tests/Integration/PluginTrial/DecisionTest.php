@@ -208,6 +208,48 @@ class DecisionTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * @dataProvider dataDecisions
+     */
+    public function testAFailingObserverDoesNotFailASavedDecision(string $decision): void
+    {
+        $this->requestAs('alice', 'PremiumPlugin');
+        Piwik::addAction('Marketplace.pluginRequestDecided', static function () {
+            throw new \Exception('observer failed');
+        });
+
+        $this->setSuperUser();
+        self::assertSame(1, (new Service())->decide('PremiumPlugin', $decision));
+
+        self::assertSame([$decision], array_column($this->getStoredDecisions(), 'decision'));
+    }
+
+    public function dataDecisions(): iterable
+    {
+        yield 'declined' => [RequestHistory::DECISION_DECLINED];
+        yield 'approved' => [RequestHistory::DECISION_APPROVED];
+    }
+
+    /**
+     * @dataProvider dataRequestEvents
+     */
+    public function testAFailingObserverDoesNotFailASavedRequest(string $event, string $requestType): void
+    {
+        Piwik::addAction($event, static function () {
+            throw new \Exception('observer failed');
+        });
+
+        $this->requestAs('alice', 'SomePlugin', $requestType);
+
+        self::assertSame(['SomePlugin'], array_column($this->getStoredRequests(), 'plugin_name'));
+    }
+
+    public function dataRequestEvents(): iterable
+    {
+        yield 'trial' => ['Marketplace.pluginTrialRequested', RequestHistory::REQUEST_TYPE_TRIAL];
+        yield 'install' => ['Marketplace.pluginInstallRequested', RequestHistory::REQUEST_TYPE_INSTALL];
+    }
+
     private function requestAs(
         string $login,
         string $pluginName,

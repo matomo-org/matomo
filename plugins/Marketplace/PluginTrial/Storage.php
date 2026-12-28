@@ -96,7 +96,10 @@ class Storage
                 $this->deleteStoredWithoutRequest();
             }
 
-            if (!$history->add($this->pluginName, $login, $requestTime, $requestType, $message, $pluginDisplayName ?: null)) {
+            if (
+                !$history->reopenApprovedInstall($this->pluginName, $login, $requestTime, $requestType, $message, $pluginDisplayName ?: null)
+                && !$history->add($this->pluginName, $login, $requestTime, $requestType, $message, $pluginDisplayName ?: null)
+            ) {
                 return;
             }
 
@@ -254,6 +257,15 @@ class Storage
 
         // until the update creates the history table, a pending request blocks every user, as it did before
         return $hasRequested ?? $this->wasRequested();
+    }
+
+    /**
+     * Returns if the current user's request to install the plugin was approved, but the plugin was removed since
+     */
+    public function canBeRequestedAgainByCurrentUser(): bool
+    {
+        return !Manager::getInstance()->isPluginInstalled($this->pluginName, true)
+            && StaticContainer::get(RequestHistory::class)->hasApprovedInstall($this->pluginName, Piwik::getCurrentUserLogin());
     }
 
     /**

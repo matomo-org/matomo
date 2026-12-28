@@ -481,11 +481,20 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
 
             if ($requestsOfUser !== null) {
                 $request = $requestsOfUser[$plugin['name']] ?? null;
+                if (
+                    empty($plugin['isInstalled'])
+                    && ($request['decision'] ?? null) === RequestHistory::DECISION_APPROVED
+                    && $request['request_type'] === RequestHistory::REQUEST_TYPE_INSTALL
+                ) {
+                    // removed since it was installed, so it can be requested again
+                    $request = null;
+                }
                 $plugin['requestType'] = $request['request_type'] ?? null;
                 $plugin['requestStatus'] = $request === null ? null : ($request['decision'] ?? 'pending');
                 // as Marketplace.requestInstall accepts it
                 $plugin['canInstallBeRequested'] = $request === null
                     && !empty($plugin['isFree'])
+                    && empty($plugin['isTheme'])
                     && empty($plugin['isInstalled'])
                     && Plugins::canBeInstalledFromMarketplace($plugin);
             }

@@ -502,6 +502,56 @@ class ApiTest extends IntegrationTestCase
         $this->api->requestInstall('PaidPlugin1');
     }
 
+    public function testRequestInstallIsAcceptedAgainOnceTheInstalledPluginWasRemoved(): void
+    {
+        $this->setUser();
+        $this->returnPluginInfo('Barometer');
+        $this->api->requestInstall('Barometer', 'First');
+        // approved by its activation, and not installed any more
+        $this->setSuperUser();
+        (new Storage('Barometer'))->setFulfilled();
+
+        $this->setUser();
+        self::assertTrue($this->api->requestInstall('Barometer', 'Again'));
+
+        self::assertSame([['Barometer', 'install', 'Again']], $this->getStoredRequests());
+        self::assertSame(['approved'], $this->getStoredDecisions());
+        self::assertSame(['pending'], array_column($this->api->getMyPluginRequests(), 'status'));
+
+        try {
+            $this->api->requestInstall('Barometer', 'Third');
+            self::fail('A plugin with a pending request was requested again');
+        } catch (Exception $e) {
+            self::assertSame('Marketplace_PluginAlreadyRequested', $e->getMessage());
+        }
+
+        $this->setSuperUser();
+        self::assertSame(1, $this->api->declinePluginRequest('Barometer'));
+        self::assertSame(['approved', 'declined'], $this->getStoredDecisions());
+    }
+
+    public function testRequestInstallIsRejectedForATheme(): void
+    {
+        $this->setUser();
+        $service = $this->service;
+        $this->service->setOnDownloadCallback(static function () use ($service) {
+            $info = json_decode($service->getFixtureContent('v2.0_plugins_Barometer_info.json'), true);
+            $info['isTheme'] = true;
+
+            return json_encode($info);
+        });
+
+        try {
+            $this->api->requestInstall('Barometer');
+            self::fail('A theme was requested for install');
+        } catch (Exception $e) {
+            self::assertSame('Marketplace_ThemesCannotBeRequestedForInstall', $e->getMessage());
+            self::assertSame(400, $e->getCode());
+        }
+
+        self::assertSame([], $this->getStoredRequests());
+    }
+
     public function testRequestInstallIsRejectedForAnInstalledPlugin(): void
     {
         $this->setUser();

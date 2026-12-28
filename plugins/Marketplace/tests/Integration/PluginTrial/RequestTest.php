@@ -258,12 +258,8 @@ class RequestTest extends IntegrationTestCase
             throw new \RuntimeException('observer failed');
         });
 
-        try {
-            $this->createRequest();
-            self::fail('Expected the observer failure to be rethrown');
-        } catch (\RuntimeException $e) {
-            self::assertSame('observer failed', $e->getMessage());
-        }
+        $this->createRequest();
+
         self::assertInstanceOf(RequestTrialNotificationEmail::class, $sentMail);
     }
 

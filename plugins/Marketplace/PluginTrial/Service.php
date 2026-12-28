@@ -13,6 +13,7 @@ use Exception;
 use Piwik\Config\GeneralConfig;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\NoPrivilegesException;
+use Piwik\Log\LoggerInterface;
 use Piwik\Notification\Manager as NotificationManager;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager;
@@ -215,6 +216,10 @@ final class Service
                         $this->cancelRequest($pluginName);
                     } catch (\Throwable $e) {
                         // retried on the next page view, and must not hide the other plugins' notifications
+                        StaticContainer::get(LoggerInterface::class)->warning(
+                            'Could not approve the requests for plugin {plugin}: {exception}',
+                            ['plugin' => $pluginName, 'exception' => $e]
+                        );
                         $allChecked = false;
                     }
                     continue;

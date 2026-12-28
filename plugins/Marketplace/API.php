@@ -243,6 +243,11 @@ class API extends \Piwik\Plugin\API
             throw new BadRequestException(Piwik::translate('Marketplace_OnlyFreePluginsCanBeRequestedForInstall', $pluginInfo['name']));
         }
 
+        // approving a request activates the plugin, which would change the theme for every user
+        if (!empty($pluginInfo['isTheme'])) {
+            throw new BadRequestException(Piwik::translate('Marketplace_ThemesCannotBeRequestedForInstall', $pluginInfo['name']));
+        }
+
         if ($this->pluginManager->isPluginInstalled($pluginInfo['name'], true)) {
             throw new BadRequestException(Piwik::translate('Marketplace_RequestedPluginAlreadyInstalled', $pluginInfo['name']));
         }
@@ -466,7 +471,7 @@ class API extends \Piwik\Plugin\API
     {
         $this->checkValidPluginName($pluginName);
 
-        // requests Matomo did not approve on activation, eg as Matomo before 6.1 still served it, are approved now,
+        // requests Matomo did not approve on activation, eg as Matomo before 6.2 still served it, are approved now,
         // which the superuser deciding on them is told rather than that there were none. Over HTTP the Request.dispatch
         // handler usually approved them before this runs, so any request of the plugin counts, not only a pending one.
         if ($this->pluginManager->isPluginActivated($pluginName)) {
@@ -483,7 +488,8 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * A user requests each plugin once, also after their request was declined
+     * A user requests each plugin once, also after their request was declined, unless a free plugin was installed for them
+     * and removed since
      */
     private function checkNotRequestedByCurrentUser(string $pluginName): void
     {

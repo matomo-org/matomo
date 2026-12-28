@@ -76,6 +76,64 @@ class RequestHistory
         );
     }
 
+    public function hasApprovedInstall(string $pluginName, string $login): bool
+    {
+        return $this->getApprovedInstall($pluginName, $login) !== null;
+    }
+
+    /**
+     * Makes the login's approved install request pending again, as the unique key allows no second one. The decision it
+     * had stays in the history.
+     *
+     * @return bool false when there is none, or a simultaneous request reopened it first
+     */
+    public function reopenApprovedInstall(
+        string $pluginName,
+        string $login,
+        int $requestTime,
+        string $requestType,
+        ?string $message,
+        ?string $displayName
+    ): bool {
+        $request = $this->getApprovedInstall($pluginName, $login);
+        if ($request === null) {
+            return false;
+        }
+
+        $this->requestedPluginsByLogin = [];
+
+        $result = Db::get()->query(
+            'UPDATE ' . $this->getTable()
+            . ' SET iddecision = NULL, ts_requested = ?, request_type = ?, message = ?, display_name = ?'
+            . ' WHERE idrequest = ? AND iddecision = ?',
+            [
+                Date::factory($requestTime)->getDatetime(),
+                $requestType,
+                $message,
+                $displayName,
+                $request['idrequest'],
+                $request['iddecision'],
+            ]
+        );
+
+        return Db::get()->rowCount($result) > 0;
+    }
+
+    /**
+     * @return array{idrequest: int|string, iddecision: int|string}|null
+     */
+    private function getApprovedInstall(string $pluginName, string $login): ?array
+    {
+        $requests = $this->readDecisionAware(
+            'SELECT r.idrequest, r.iddecision FROM ' . $this->getTable() . ' r'
+            . ' JOIN ' . Common::prefixTable(self::DECISION_TABLE_NAME) . ' d ON d.iddecision = r.iddecision'
+            . ' WHERE r.plugin_name = ? AND r.login = ? AND r.request_type = ? AND d.decision = ?',
+            [$pluginName, $login, self::REQUEST_TYPE_INSTALL, self::DECISION_APPROVED]
+        );
+
+        return $requests[0] ?? null;
+    }
+
     /**
      * Ends all of the plugin's pending requests with one decision. Run inside the transaction of the pending option's
      * row lock, so two decisions for the same plugin wait for each other and the second finds nothing left to decide.

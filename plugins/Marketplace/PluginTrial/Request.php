@@ -64,36 +64,44 @@ class Request
         }
 
         if ($requestType === RequestHistory::REQUEST_TYPE_INSTALL) {
+            try {
+                /**
+                 * Triggered after the current user has asked for a free plugin to be installed, so an audit trail can
+                 * record it.
+                 *
+                 * **Example**
+                 *
+                 *     Piwik::addAction('Marketplace.pluginInstallRequested', function ($pluginName, $pluginDisplayName) {
+                 *         $this->logActivity(Piwik::getCurrentUserLogin(), 'requested to install ' . $pluginName);
+                 *     });
+                 *
+                 * @param string $pluginName The name of the requested plugin.
+                 * @param string $pluginDisplayName The plugin's display name, or an empty string when none was given.
+                 */
+                Piwik::postEvent('Marketplace.pluginInstallRequested', [$this->pluginName, $pluginDisplayName]);
+            } catch (\Throwable $e) {
+                $this->logFailedObserver($e);
+            }
+            return;
+        }
+
+        try {
             /**
-             * Triggered after the current user has asked for a free plugin to be installed, so an audit trail can
-             * record it.
+             * Triggered after the current user has requested a trial of a plugin, so an audit trail can record it.
              *
              * **Example**
              *
-             *     Piwik::addAction('Marketplace.pluginInstallRequested', function ($pluginName, $pluginDisplayName) {
-             *         $this->logActivity(Piwik::getCurrentUserLogin(), 'requested to install ' . $pluginName);
+             *     Piwik::addAction('Marketplace.pluginTrialRequested', function ($pluginName, $pluginDisplayName) {
+             *         $this->logActivity(Piwik::getCurrentUserLogin(), 'requested a trial of ' . $pluginName);
              *     });
              *
              * @param string $pluginName The name of the requested plugin.
              * @param string $pluginDisplayName The plugin's display name, or an empty string when none was given.
              */
-            Piwik::postEvent('Marketplace.pluginInstallRequested', [$this->pluginName, $pluginDisplayName]);
-            return;
+            Piwik::postEvent('Marketplace.pluginTrialRequested', [$this->pluginName, $pluginDisplayName]);
+        } catch (\Throwable $e) {
+            $this->logFailedObserver($e);
         }
-
-        /**
-         * Triggered after the current user has requested a trial of a plugin, so an audit trail can record it.
-         *
-         * **Example**
-         *
-         *     Piwik::addAction('Marketplace.pluginTrialRequested', function ($pluginName, $pluginDisplayName) {
-         *         $this->logActivity(Piwik::getCurrentUserLogin(), 'requested a trial of ' . $pluginName);
-         *     });
-         *
-         * @param string $pluginName The name of the requested plugin.
-         * @param string $pluginDisplayName The plugin's display name, or an empty string when none was given.
-         */
-        Piwik::postEvent('Marketplace.pluginTrialRequested', [$this->pluginName, $pluginDisplayName]);
     }
 
     /**
@@ -151,31 +159,45 @@ class Request
 
         $numRequests = $decided->numRequests;
 
-        /**
-         * Triggered after a plugin's pending requests were approved or declined, so an audit trail can record it. A
-         * plugin activated by any means approves its pending requests, with no superuser logged in when activated
-         * from the command line.
-         *
-         * **Example**
-         *
-         *     Piwik::addAction('Marketplace.pluginRequestDecided', function ($pluginName, $decision, $numRequests) {
-         *         $this->logActivity(Piwik::getCurrentUserLogin(), $decision . ' ' . $numRequests . ' requests for ' . $pluginName);
-         *     });
-         *
-         * @param string $pluginName The name of the requested plugin.
-         * @param string $decision `approved` or `declined`.
-         * @param int $numRequests The number of requests the decision ended.
-         */
-        Piwik::postEvent('Marketplace.pluginRequestDecided', [$this->pluginName, $decision, $numRequests]);
+        try {
+            /**
+             * Triggered after a plugin's pending requests were approved or declined, so an audit trail can record it. A
+             * plugin activated by any means approves its pending requests, with no superuser logged in when activated
+             * from the command line.
+             *
+             * **Example**
+             *
+             *     Piwik::addAction('Marketplace.pluginRequestDecided', function ($pluginName, $decision, $numRequests) {
+             *         $this->logActivity(Piwik::getCurrentUserLogin(), $decision . ' ' . $numRequests . ' requests for ' . $pluginName);
+             *     });
+             *
+             * @param string $pluginName The name of the requested plugin.
+             * @param string $decision `approved` or `declined`.
+             * @param int $numRequests The number of requests the decision ended.
+             */
+            Piwik::postEvent('Marketplace.pluginRequestDecided', [$this->pluginName, $decision, $numRequests]);
+        } catch (\Throwable $e) {
+            $this->logFailedObserver($e);
+        }
     }
 
+    /**
+     * What the event announces is saved by then, so a failing observer must not make it look as if it had failed
+     */
+    private function logFailedObserver(\Throwable $e): void
+    {
+        StaticContainer::get(LoggerInterface::class)->error(
+            'An observer failed after a request or decision for {plugin} was saved: {exception}',
+            ['plugin' => $this->pluginName, 'exception' => $e]
+        );
+    }
 
     /**
-     * Returns if the current user has already requested the plugin
+     * Returns if the current user has already requested the plugin, and cannot request it again
      */
     public function wasRequested(): bool
     {
-        return $this->storage->wasRequestedByCurrentUser();
+        return $this->storage->wasRequestedByCurrentUser() && !$this->storage->canBeRequestedAgainByCurrentUser();
     }
 
     /**
