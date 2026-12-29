@@ -59,12 +59,17 @@ docker_desktop_has_rosetta() {
     [ -f "${settings}" ] && grep -q '"useVirtualizationFrameworkRosetta"[[:space:]]*:[[:space:]]*true' "${settings}"
 }
 
-rancher_desktop_has_rosetta() {
+rancher_desktop_vm_setting() {
     local settings="${HOME}/Library/Preferences/rancher-desktop/settings.json"
+    # Settings older than version 14 keep these keys under "experimental"
+    plutil -extract "virtualMachine.$1" raw -o - "${settings}" 2>/dev/null \
+        || plutil -extract "experimental.virtualMachine.$1" raw -o - "${settings}" 2>/dev/null
+}
+
+rancher_desktop_has_rosetta() {
     # Rosetta only applies to the "vz" virtual machine type
-    [ -f "${settings}" ] \
-        && [ "$(plutil -extract virtualMachine.type raw -o - "${settings}" 2>/dev/null)" = "vz" ] \
-        && [ "$(plutil -extract virtualMachine.useRosetta raw -o - "${settings}" 2>/dev/null)" = "true" ]
+    [ "$(rancher_desktop_vm_setting type)" = "vz" ] \
+        && [ "$(rancher_desktop_vm_setting useRosetta)" = "true" ]
 }
 
 uname_s="$(uname -s)"
