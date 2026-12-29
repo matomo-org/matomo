@@ -175,9 +175,9 @@ class TrackerTest extends BulkTrackingTestCase
         $this->setTrackerConfig('bulk_requests_use_transaction', 0);
         $this->raiseErrorWhenTrackingSite(2, 1213, 'Deadlock found when trying to get lock; try restarting transaction', true);
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
-        $this->assertSame('{"status":"success","tracked":2,"invalid":0}', $response);
+        $this->assertSame('{"status":"success","tracked":2,"invalid":0,"invalid_indices":[]}', $response);
         $this->assertNotEmpty($this->getIdVisit(1));
         $this->assertNotEmpty($this->getIdVisit(2));
     }
@@ -186,7 +186,7 @@ class TrackerTest extends BulkTrackingTestCase
     {
         $this->raiseErrorWhenTrackingSite(2, 1205, 'Lock wait timeout exceeded; try restarting transaction', false);
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
         $this->assertStringStartsWith('{"status":"success"', $response);
         $this->assertNotEmpty($this->getIdVisit(1));
@@ -201,9 +201,9 @@ class TrackerTest extends BulkTrackingTestCase
             }
         });
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
-        $this->assertSame('{"status":"success","tracked":1,"invalid":1}', $response);
+        $this->assertSame('{"status":"success","tracked":1,"invalid":1,"invalid_indices":[1]}', $response);
         $this->assertNotEmpty($this->getIdVisit(1));
         $this->assertEmpty($this->getIdVisit(2));
     }
@@ -237,7 +237,7 @@ class TrackerTest extends BulkTrackingTestCase
 
     public function testMainKeepsTheRequestsTrackedBeforeAnErrorWhenTheBatchHasNoToken()
     {
-        // The JavaScript tracker sends its queue this way and does not resend a failed batch.
+        // The JavaScript tracker sends its queue this way.
         EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) {
             if ($request->getIdSite() === 2) {
                 throw new BadRequestException('Try again later', 503);
@@ -248,6 +248,18 @@ class TrackerTest extends BulkTrackingTestCase
 
         $this->assertSame('error', json_decode($response, true)['status'] ?? null, 'Expected a single JSON error response: ' . $response);
         $this->assertNotEmpty($this->getIdVisit(1));
+        $this->assertEmpty($this->getIdVisit(2));
+    }
+
+    public function testMainRollsBackABatchWithoutTokenWhenConfiguredToUseATransaction()
+    {
+        $this->setTrackerConfig('bulk_requests_without_token_auth_use_transaction', 1);
+        $this->raiseErrorWhenTrackingSite(2, 1213, 'Deadlock found when trying to get lock; try restarting transaction', false);
+
+        $response = $this->trackBulkRequest();
+
+        $this->assertStringStartsWith('{"status":"error"', $response);
+        $this->assertEmpty($this->getIdVisit(1), 'The request tracked before the error must be rolled back too');
         $this->assertEmpty($this->getIdVisit(2));
     }
 
@@ -283,9 +295,9 @@ class TrackerTest extends BulkTrackingTestCase
         StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
         $this->tracker = new Tracker();
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
-        $this->assertSame('{"status":"success","tracked":2,"invalid":0}', $response);
+        $this->assertSame('{"status":"success","tracked":2,"invalid":0,"invalid_indices":[]}', $response);
         $this->assertNotEmpty($this->getIdVisit(1));
         $this->assertNotEmpty($this->getIdVisit(2));
     }

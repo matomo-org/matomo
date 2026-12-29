@@ -32,10 +32,7 @@ class Handler extends Tracker\Handler
 
     public function onStartTrackRequests(Tracker $tracker, RequestSet $requestSet)
     {
-        // Without a token_auth the batch comes from a browser's request queue: a few hits of one
-        // visitor, sent instead of single requests. A transaction would keep that visit locked
-        // until the last hit is tracked, making every other request for the visit wait.
-        if ($this->isTransactionSupported() && !empty($requestSet->getTokenAuth())) {
+        if ($this->isTransactionSupported($requestSet)) {
             $this->beginTransaction();
         }
     }
@@ -120,12 +117,17 @@ class Handler extends Tracker\Handler
         return Tracker::getDatabase();
     }
 
-    /**
-     * @return bool
-     */
-    private function isTransactionSupported()
+    private function isTransactionSupported(RequestSet $requestSet): bool
     {
-        return TrackerConfig::getBoolConfigValue('bulk_requests_use_transaction', false);
+        if (!TrackerConfig::getBoolConfigValue('bulk_requests_use_transaction', false)) {
+            return false;
+        }
+
+        // Without a token_auth the batch comes from a browser's request queue: a few hits of one
+        // visitor, sent instead of single requests. A transaction would keep that visit locked
+        // until the last hit is tracked, making every other request for the visit wait.
+        return !empty($requestSet->getTokenAuth())
+            || TrackerConfig::getBoolConfigValue('bulk_requests_without_token_auth_use_transaction', false);
     }
 
     private function isBulkTrackingRequestAuthenticated(RequestSet $requestSet)

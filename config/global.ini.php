@@ -1173,8 +1173,13 @@ bulk_requests_require_authentication = 0
 
 ; Whether Bulk tracking requests that carry a token_auth will be wrapped within a DB Transaction.
 ; This greatly increases performance of Log Analytics and in general any authenticated Bulk Tracking API requests.
-; Bulk requests without a token_auth, e.g. the JavaScript tracker's request queue, are tracked without a transaction.
+; Bulk requests without a token_auth, e.g. the JavaScript tracker's request queue, are tracked without a transaction,
+; unless bulk_requests_without_token_auth_use_transaction is set to 1.
 bulk_requests_use_transaction = 1
+
+; Set to 1 to also wrap Bulk tracking requests without a token_auth within a DB Transaction, as before Matomo 6.2.0.
+; The transaction keeps the visit locked until the whole request is tracked, so other tracking requests for that visit wait.
+bulk_requests_without_token_auth_use_transaction = 0
 
 ; DO NOT USE THIS SETTING ON PUBLICLY AVAILABLE MATOMO SERVER
 ; !!! Security risk: if set to 0, it would allow anyone to push data to Matomo with custom dates in the past/future and even with fake IPs!

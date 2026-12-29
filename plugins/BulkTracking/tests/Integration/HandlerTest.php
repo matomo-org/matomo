@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\BulkTracking\tests\Integration;
 
+use Piwik\Config;
 use Piwik\Container\StaticContainer;
 use Piwik\Exception\InvalidRequestParameterException;
 use Piwik\Exception\UnexpectedWebsiteFoundException;
@@ -173,6 +174,18 @@ class HandlerTest extends IntegrationTestCase
         $this->assertTrue(Tracker::getDatabase()->isInTransaction(), 'A batch with token_auth, e.g. a log import, keeps its transaction');
         $this->handler->onAllRequestsTracked($this->tracker, $this->requestSet);
         $this->assertFalse(Tracker::getDatabase()->isInTransaction());
+    }
+
+    public function testOnStartTrackRequestsOpensATransactionForABatchWithoutTokenWhenConfigured()
+    {
+        $tracker = Config::getInstance()->Tracker;
+        $tracker['bulk_requests_without_token_auth_use_transaction'] = 1;
+        Config::getInstance()->Tracker = $tracker;
+        $this->requestSet->setRequests(array(array('idsite' => 1, 'url' => 'http://localhost')));
+
+        $this->handler->onStartTrackRequests($this->tracker, $this->requestSet);
+        $this->assertTrue(Tracker::getDatabase()->isInTransaction());
+        $this->handler->onAllRequestsTracked($this->tracker, $this->requestSet);
     }
 
     public function testProcessShouldTrackAllSetRequests()

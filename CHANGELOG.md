@@ -7,7 +7,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ## Matomo 6.2.0
 
 ### Other changes
-* A bulk tracking request without a `token_auth`, such as the JavaScript tracker's request queue, is no longer tracked in a database transaction. Its requests are saved one by one, so an error keeps the requests tracked before it. Requests with a `token_auth`, such as log imports, keep the transaction set by `[Tracker] bulk_requests_use_transaction`.
+* A bulk tracking request without a `token_auth`, such as the JavaScript tracker's request queue, is no longer tracked in a database transaction. Its requests are saved one by one, so an error keeps the requests tracked before it. Requests with a `token_auth`, such as log imports, keep the transaction set by `[Tracker] bulk_requests_use_transaction`. Set the new `[Tracker] bulk_requests_without_token_auth_use_transaction = 1` to wrap requests without a `token_auth` in a transaction too, as before.
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 
 ## Matomo 6.1.0
