@@ -1171,8 +1171,9 @@ tracker_cache_file_ttl = 300
 ; Whether Bulk tracking requests to the Tracking API requires the token_auth to be set.
 bulk_requests_require_authentication = 0
 
-; Whether Bulk tracking requests will be wrapped within a DB Transaction.
-; This greatly increases performance of Log Analytics and in general any Bulk Tracking API requests.
+; Whether Bulk tracking requests that carry a token_auth will be wrapped within a DB Transaction.
+; This greatly increases performance of Log Analytics and in general any authenticated Bulk Tracking API requests.
+; Bulk requests without a token_auth, e.g. the JavaScript tracker's request queue, are tracked without a transaction.
 bulk_requests_use_transaction = 1
 
 ; DO NOT USE THIS SETTING ON PUBLICLY AVAILABLE MATOMO SERVER

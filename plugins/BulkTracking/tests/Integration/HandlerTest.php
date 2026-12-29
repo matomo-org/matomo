@@ -159,6 +159,22 @@ class HandlerTest extends IntegrationTestCase
         $this->assertFalse($runner->ranScheduledTasks);
     }
 
+    public function testOnStartTrackRequestsOpensATransactionOnlyForABatchWithAToken()
+    {
+        $this->requestSet->setRequests(array(array('idsite' => 1, 'url' => 'http://localhost')));
+
+        $this->handler->onStartTrackRequests($this->tracker, $this->requestSet);
+        $this->assertFalse(Tracker::getDatabase()->isInTransaction(), 'A batch without token_auth must not keep its locks until the end');
+        $this->handler->onAllRequestsTracked($this->tracker, $this->requestSet);
+
+        $this->requestSet->setTokenAuth($this->createSuperUserToken(null));
+
+        $this->handler->onStartTrackRequests($this->tracker, $this->requestSet);
+        $this->assertTrue(Tracker::getDatabase()->isInTransaction(), 'A batch with token_auth, e.g. a log import, keeps its transaction');
+        $this->handler->onAllRequestsTracked($this->tracker, $this->requestSet);
+        $this->assertFalse(Tracker::getDatabase()->isInTransaction());
+    }
+
     public function testProcessShouldTrackAllSetRequests()
     {
         $this->assertSame(0, $this->tracker->getCountOfLoggedRequests());

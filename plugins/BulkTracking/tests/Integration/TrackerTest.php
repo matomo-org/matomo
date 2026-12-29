@@ -152,7 +152,7 @@ class TrackerTest extends BulkTrackingTestCase
     {
         $this->raiseErrorWhenTrackingSite(2, $errorNumber, $message, $isCaught);
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
         $this->assertStringStartsWith('{"status":"error"', $response);
         $this->assertEmpty($this->getIdVisit(1), 'The request tracked before the error must be rolled back too');
@@ -220,7 +220,7 @@ class TrackerTest extends BulkTrackingTestCase
         });
         Common::$headersSentInTests = [];
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
         $this->assertSame('error', json_decode($response, true)['status'] ?? null, 'Expected a single JSON error response: ' . $response);
         $this->assertArrayHasKey($statusLine, Common::$headersSentInTests);
@@ -235,6 +235,22 @@ class TrackerTest extends BulkTrackingTestCase
         yield 'service unavailable' => [503, 'HTTP/1.1 503 Service Unavailable'];
     }
 
+    public function testMainKeepsTheRequestsTrackedBeforeAnErrorWhenTheBatchHasNoToken()
+    {
+        // The JavaScript tracker sends its queue this way and does not resend a failed batch.
+        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) {
+            if ($request->getIdSite() === 2) {
+                throw new BadRequestException('Try again later', 503);
+            }
+        });
+
+        $response = $this->trackBulkRequest();
+
+        $this->assertSame('error', json_decode($response, true)['status'] ?? null, 'Expected a single JSON error response: ' . $response);
+        $this->assertNotEmpty($this->getIdVisit(1));
+        $this->assertEmpty($this->getIdVisit(2));
+    }
+
     public function testMainRollsBackAndAnswersWithOneErrorResponseWhenAPhpErrorIsThrown()
     {
         EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) {
@@ -243,7 +259,7 @@ class TrackerTest extends BulkTrackingTestCase
             }
         });
 
-        $response = $this->trackBulkRequest();
+        $response = $this->trackAuthenticatedBulkRequest();
 
         $this->assertSame('error', json_decode($response, true)['status'] ?? null, 'Expected a single JSON error response: ' . $response);
         $this->assertEmpty($this->getIdVisit(1), 'The request tracked before the error must be rolled back too');
@@ -301,6 +317,16 @@ class TrackerTest extends BulkTrackingTestCase
         $handler->setResponse(new Response());
 
         return $this->tracker->main($handler, $this->getEmptyRequestSet());
+    }
+
+    /**
+     * Only a batch with a token_auth, e.g. a log import, is tracked in a transaction.
+     */
+    private function trackAuthenticatedBulkRequest(): string
+    {
+        $this->injectRawDataToBulk($this->getDummyRequest(Fixture::getTokenAuth()));
+
+        return $this->trackBulkRequest();
     }
 
     private function setTrackerConfig(string $name, $value): void

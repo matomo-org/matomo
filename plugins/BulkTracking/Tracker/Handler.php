@@ -32,7 +32,10 @@ class Handler extends Tracker\Handler
 
     public function onStartTrackRequests(Tracker $tracker, RequestSet $requestSet)
     {
-        if ($this->isTransactionSupported()) {
+        // Without a token_auth the batch comes from a browser's request queue: a few hits of one
+        // visitor, sent instead of single requests. A transaction would keep that visit locked
+        // until the last hit is tracked, making every other request for the visit wait.
+        if ($this->isTransactionSupported() && !empty($requestSet->getTokenAuth())) {
             $this->beginTransaction();
         }
     }
