@@ -91,7 +91,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
             $field->uiControl = FieldConfig::UI_CONTROL_PASSWORD;
             $field->description = 'Password for the 3rd API where we fetch the value';
             // the transform callback receives the raw, not yet type casted request value
-            $field->transform = fn ($value) => password_hash(is_string($value) ? $value : '', PASSWORD_DEFAULT);
+            $field->transform = fn ($value): string => password_hash(is_string($value) ? $value : '', PASSWORD_DEFAULT);
         });
     }
 }

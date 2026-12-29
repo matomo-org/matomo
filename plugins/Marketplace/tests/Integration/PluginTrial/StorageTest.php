@@ -464,7 +464,7 @@ class StorageTest extends IntegrationTestCase
         $this->setRequestOnlyInOption(time(), 'olaf', [], ['alice']);
         $storage = new Storage('PremiumPlugin');
 
-        self::assertTrue($storage->isNotificationDismissed(fn() => ['alice']));
+        self::assertTrue($storage->isNotificationDismissed(fn(): array => ['alice']));
         self::assertFalse($storage->isNotificationDismissed());
     }
 

@@ -1175,7 +1175,7 @@ class ConfigurationTest extends IntegrationTestCase
     ): void {
         StaticContainer::getContainer()->set(
             EgressHostValidator::class,
-            new EgressHostValidator(fn() => $resolvedIps, [])
+            new EgressHostValidator(fn(): array => $resolvedIps, [])
         );
         Config::getInstance()->proxy = ['host' => $proxyHost] + Config::getInstance()->proxy;
 
@@ -2016,7 +2016,7 @@ class ConfigurationTest extends IntegrationTestCase
         return [
             'Piwik\Access' => new FakeAccess(),
             // the *.example.test hosts don't resolve, so pretend every DNS name is public
-            EgressHostValidator::class => new EgressHostValidator(fn() => ['93.184.215.14'], []),
+            EgressHostValidator::class => new EgressHostValidator(fn(): array => ['93.184.215.14'], []),
         ];
     }
 }

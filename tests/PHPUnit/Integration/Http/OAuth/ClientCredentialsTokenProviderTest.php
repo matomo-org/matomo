@@ -210,7 +210,7 @@ class ClientCredentialsTokenProviderTest extends IntegrationTestCase
     {
         StaticContainer::getContainer()->set(
             EgressHostValidator::class,
-            new EgressHostValidator(fn() => $resolvedIps, $allowedPrivateRanges)
+            new EgressHostValidator(fn(): array => $resolvedIps, $allowedPrivateRanges)
         );
     }
 

@@ -993,7 +993,7 @@ class Model
 
         $periods = $archiveFilter->getRestrictToPeriods();
         if (!empty($periods)) {
-            $periodIds = array_map(fn($period) => (int) Piwik::$idPeriods[$period], $periods);
+            $periodIds = array_map(fn($period): int => (int) Piwik::$idPeriods[$period], $periods);
             $conditions[] = 'period IN (' . implode(',', $periodIds) . ')';
         }
 
