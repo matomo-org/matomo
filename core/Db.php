@@ -191,7 +191,10 @@ class Db implements TransactionalDatabaseInterface
         $db = @Adapter::factory($dbConfig['adapter'], $dbConfig);
 
         if (!empty($dbConfig['aurora_readonly_read_committed'])) {
-            $db->exec('set session aurora_read_replica_read_committed = ON;set session transaction isolation level read committed;');
+            // one statement per call, the mysqli adapter cannot execute several at once
+            foreach (['aurora_read_replica_read_committed = ON', 'transaction isolation level read committed'] as $setting) {
+                $db->exec('set session ' . $setting);
+            }
         }
 
         self::$readerConnection = $db;

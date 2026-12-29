@@ -17,6 +17,7 @@ use Piwik\Db\Schema;
 use Piwik\Piwik;
 use Zend_Config;
 use Zend_Db_Adapter_Mysqli;
+use Zend_Db_Adapter_Mysqli_Exception;
 
 class Mysqli extends Zend_Db_Adapter_Mysqli implements AdapterInterface
 {
@@ -227,10 +228,20 @@ class Mysqli extends Zend_Db_Adapter_Mysqli implements AdapterInterface
      *
      * @param string $sqlQuery
      * @return int  Number of rows affected (SELECT/INSERT/UPDATE/DELETE)
+     * @throws Zend_Db_Adapter_Mysqli_Exception If the query fails
      */
     public function exec($sqlQuery)
     {
         $rc = mysqli_query($this->_connection, $sqlQuery);
+        if ($rc === false) {
+            // error reporting is off, see _connect(), so mysqli does not throw an exception itself
+            $errno = mysqli_errno($this->_connection);
+            throw new Zend_Db_Adapter_Mysqli_Exception(
+                sprintf('Mysqli query error: %d %s', $errno, mysqli_error($this->_connection)),
+                $errno
+            );
+        }
+
         $rowsAffected = mysqli_affected_rows($this->_connection);
         if (!is_bool($rc)) {
             mysqli_free_result($rc);
