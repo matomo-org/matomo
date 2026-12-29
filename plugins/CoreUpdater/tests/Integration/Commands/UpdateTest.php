@@ -9,6 +9,7 @@
 
 namespace Piwik\Plugins\CoreUpdater\tests\Integration\Commands;
 
+use Piwik\Common;
 use Piwik\DataAccess\ArchiveTableCreator;
 use Piwik\Date;
 use Piwik\Db;
@@ -111,6 +112,35 @@ class UpdateTest extends ConsoleCommandTestCase
 
         $this->assertEquals(1, $result, $this->getCommandDisplayOutputErrorMessage());
         self::assertStringContainsString("Matomo could not be updated! See above for more information.", $this->applicationTester->getDisplay());
+    }
+
+    public function testUpdateCommandFailsWhenTheColumnOfADimensionCannotBeAdded()
+    {
+        Option::set('version_core', Version::VERSION);
+        Option::delete('version_log_visit.ai_agent_name');
+
+        // columns cannot be added to a view, so the ALTER TABLE fails on every database
+        $table = Common::prefixTable('log_visit');
+        Db::exec("RENAME TABLE `$table` TO `{$table}_renamed`");
+        Db::exec("CREATE VIEW `$table` AS SELECT idvisit, idsite FROM `{$table}_renamed`");
+
+        try {
+            $result = $this->applicationTester->run(array(
+                'command' => 'core:update',
+                '--yes' => true,
+            ));
+        } finally {
+            Db::exec("DROP VIEW `$table`");
+            Db::exec("RENAME TABLE `{$table}_renamed` TO `$table`");
+        }
+
+        $display = $this->applicationTester->getDisplay();
+
+        $this->assertEquals(1, $result, $this->getCommandDisplayOutputErrorMessage());
+        self::assertStringContainsString('ADD COLUMN `ai_agent_name`', $display);
+        self::assertStringContainsString("Matomo could not be updated! See above for more information.", $display);
+        self::assertStringNotContainsString("Matomo has been successfully updated!", $display);
+        $this->assertFalse(Option::get('version_log_visit.ai_agent_name'), 'the failed update has to run again next time');
     }
 
     private function assertDryRunExecuted($output)

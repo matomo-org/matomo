@@ -453,7 +453,8 @@ class Updater
      *
      *               * **warnings**: The list of warnings that occurred during the update process.
      *               * **errors**: The list of updater exceptions thrown during individual component updates.
-     *               * **coreError**: True if an exception was thrown while updating core.
+     *               * **coreError**: True if an exception was thrown while updating core, a dimension or a
+     *                              plugin bundled with core.
      *               * **deactivatedPlugins**: The list of plugins that were deactivated due to an error in the
      *                                         update process.
      */
@@ -488,7 +489,7 @@ class Updater
 
                 $pluginManager = \Piwik\Plugin\Manager::getInstance();
 
-                // if error in any core update, show message + help message + EXIT
+                // if error in any core or dimension update, show message + help message + EXIT
                 // if errors in any plugins updates, show them on screen, disable plugins that errored + CONTINUE
                 // if warning in any core update or in any plugins update, show message + CONTINUE
                 // if no error or warning, success message + CONTINUE
@@ -497,7 +498,8 @@ class Updater
                         $warnings = array_merge($warnings, $this->update($name));
                     } catch (UpdaterErrorException $e) {
                         $errors[] = $e->getMessage();
-                        if ($name == 'core') {
+                        if ($name == 'core' || ColumnUpdater::isDimensionComponent($name)) {
+                            // the code relies on the column of a dimension, and there is no plugin to deactivate instead
                             $coreError = true;
                             break;
                         } elseif ($pluginManager->isPluginActivated($name) && $pluginManager->isPluginBundledWithCore($name)) {
