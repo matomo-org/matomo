@@ -1617,7 +1617,7 @@ class LoaderTest extends IntegrationTestCase
 
     public function testCanSkipThisArchiveReturnsFalseIfSiteIsNotUsingTracker()
     {
-        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSites) {
+        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSites): void {
             $idSites[] = 1;
         });
 

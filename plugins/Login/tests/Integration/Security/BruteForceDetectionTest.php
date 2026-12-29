@@ -276,7 +276,7 @@ class BruteForceDetectionTest extends IntegrationTestCase
         $this->detection->setNow(Date::now());
 
         $sentMail = null;
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail): void {
             $sentMail = $mail;
         });
 
@@ -294,7 +294,7 @@ class BruteForceDetectionTest extends IntegrationTestCase
 
         /** @var SuspiciousLoginAttemptsInLastHourEmail $sentMail */
         $sentMail = null;
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail): void {
             $sentMail = $mail;
         });
 

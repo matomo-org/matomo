@@ -90,7 +90,7 @@ class Flattener extends DataTableManipulator
         $hasMultipleDimensions = is_array($dimensions) && count($dimensions) > 1;
 
         if ($this->showDimensions && $hasMultipleDimensions) {
-            $newDataTable->filter(function ($dataTable) use ($dimensions) {
+            $newDataTable->filter(function ($dataTable) use ($dimensions): void {
                 /** @var DataTable $dataTable */
                 $rows = $dataTable->getRows();
                 foreach ($rows as $row) {

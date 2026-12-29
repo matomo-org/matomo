@@ -2871,7 +2871,7 @@ SQL;
     {
         return [
             'observers.global' => [
-                ['Segment.addSegments', \Piwik\DI::value(function (Segment\SegmentsList $list) {
+                ['Segment.addSegments', \Piwik\DI::value(function (Segment\SegmentsList $list): void {
                     $segment = new \Piwik\Plugin\Segment();
                     $segment->setSegment('customSegment');
                     $segment->setType(\Piwik\Plugin\Segment::TYPE_DIMENSION);
@@ -2967,7 +2967,7 @@ SQL;
             }
         };
 
-        Piwik::addAction('LogTables.addLogTables', function (&$logTables) use ($logThings, $logThingEvents) {
+        Piwik::addAction('LogTables.addLogTables', function (&$logTables) use ($logThings, $logThingEvents): void {
             $logTables[] = $logThings;
             $logTables[] = $logThingEvents;
         });
@@ -3053,7 +3053,7 @@ SQL;
             }
         };
 
-        Piwik::addAction('Dimension.addDimensions', function (&$dimensions) use ($thingEventIdDimension, $thingValueDimension, $thingNameDimension, $thingCategoryDimension) {
+        Piwik::addAction('Dimension.addDimensions', function (&$dimensions) use ($thingEventIdDimension, $thingValueDimension, $thingNameDimension, $thingCategoryDimension): void {
             $dimensions[] = $thingEventIdDimension;
             $dimensions[] = $thingValueDimension;
             $dimensions[] = $thingNameDimension;

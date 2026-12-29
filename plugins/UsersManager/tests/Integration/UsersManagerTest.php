@@ -597,7 +597,7 @@ class UsersManagerTest extends IntegrationTestCase
         $login = 'cleanupObserverError';
         $observerHasThrown = false;
 
-        EventDispatcher::getInstance()->addObserver('UsersManager.deleteUser', function ($userLogin) use (&$observerHasThrown) {
+        EventDispatcher::getInstance()->addObserver('UsersManager.deleteUser', function ($userLogin) use (&$observerHasThrown): void {
             if ($userLogin !== 'cleanupObserverError' || $observerHasThrown) {
                 return;
             }

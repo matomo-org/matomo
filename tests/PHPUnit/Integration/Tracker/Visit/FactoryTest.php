@@ -34,7 +34,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $called = 0;
         $self   = $this;
-        Piwik::addAction('Tracker.makeNewVisitObject', function ($visit) use (&$called, $self) {
+        Piwik::addAction('Tracker.makeNewVisitObject', function ($visit) use (&$called, $self): void {
             $called++;
             $self->assertNull($visit);
         });
@@ -46,7 +46,7 @@ class FactoryTest extends IntegrationTestCase
     public function testMakeShouldPreferManuallyCreatedHandlerInstanceInEventOverDefaultHandler()
     {
         $visitToUse = new Visit();
-        Piwik::addAction('Tracker.makeNewVisitObject', function (&$visit) use ($visitToUse) {
+        Piwik::addAction('Tracker.makeNewVisitObject', function (&$visit) use ($visitToUse): void {
             $visit = $visitToUse;
         });
 
@@ -59,7 +59,7 @@ class FactoryTest extends IntegrationTestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('The Visit object set in the plugin');
 
-        Piwik::addAction('Tracker.makeNewVisitObject', function (&$visit) {
+        Piwik::addAction('Tracker.makeNewVisitObject', function (&$visit): void {
             $visit = new Tracker();
         });
 

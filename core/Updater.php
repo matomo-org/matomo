@@ -484,7 +484,7 @@ class Updater
             /*
              * Perform updates as super user, so we bypass any permission checks and are able to change anything.
              */
-            Access::doAsSuperUser(function () use ($componentsWithUpdateFile, &$coreError, &$deactivatedPlugins, &$errors, &$warnings) {
+            Access::doAsSuperUser(function () use ($componentsWithUpdateFile, &$coreError, &$deactivatedPlugins, &$errors, &$warnings): void {
 
                 $pluginManager = \Piwik\Plugin\Manager::getInstance();
 

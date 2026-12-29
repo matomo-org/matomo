@@ -503,7 +503,7 @@ class LabelFilterTest extends IntegrationTestCase
                     $pluginName,
                     $methodName,
                     $parametersRequest
-                ) {
+                ): void {
                     if ($pluginName !== 'Actions' || $methodName !== 'getPageUrls') {
                         return;
                     }

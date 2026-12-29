@@ -37,7 +37,7 @@ class PageViewsWithRawRowIdentifier extends OneVisitSeveralPageViews
         return [
             'observers.global' => DI::add([
                 ['API.Request.intercept', DI::value(
-                    function (&$returnedValue, $finalParameters, $pluginName, $methodName) {
+                    function (&$returnedValue, $finalParameters, $pluginName, $methodName): void {
                         if ($pluginName !== 'Actions' || $methodName !== 'getPageUrls') {
                             return;
                         }
@@ -53,7 +53,7 @@ class PageViewsWithRawRowIdentifier extends OneVisitSeveralPageViews
                         );
 
                         $table->filter(Sort::class, ['nb_hits']);
-                        $table->filter(function (DataTable $table) {
+                        $table->filter(function (DataTable $table): void {
                             $table->setMetadata(
                                 DataTable::ROW_IDENTIFIER_METADATA_NAME,
                                 self::ROW_IDENTIFIER_COLUMN

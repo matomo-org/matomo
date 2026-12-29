@@ -116,7 +116,7 @@ class AnonymizeRawData extends ConsoleCommand
             $output->writeln('<info>SKIPPING unset log_link_visit_action columns.</info>');
         }
 
-        $logDataAnonymizations->setCallbackOnOutput(function ($message) use ($output) {
+        $logDataAnonymizations->setCallbackOnOutput(function ($message) use ($output): void {
             $output->writeln($message);
         });
         $idLogData = $logDataAnonymizations->scheduleEntry('Command line', $idSites, $date, $anonymizeIp, $anonymizeLocation, $anonymizeUserId, $visitColumnsToUnset, $linkVisitActionColumns, $isStarted = true);

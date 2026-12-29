@@ -31,7 +31,7 @@ class VisualizationTest extends IntegrationTestCase
 
         Fixture::createWebsite('2014-01-01 00:00:00');
 
-        Piwik::addAction('Visualization.onNoData', function () {
+        Piwik::addAction('Visualization.onNoData', function (): void {
             ++$this->noDataEvents;
         });
     }

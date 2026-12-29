@@ -432,7 +432,7 @@ class Manager
      */
     public static function registerPluginDirAutoload($pluginDirs)
     {
-        spl_autoload_register(function ($className) use ($pluginDirs) {
+        spl_autoload_register(function ($className) use ($pluginDirs): void {
             if (str_starts_with($className, 'Piwik\Plugins\\')) {
                 $withoutPrefix = str_replace('Piwik\Plugins\\', '', $className);
                 $path = str_replace('\\', DIRECTORY_SEPARATOR, $withoutPrefix) . '.php';

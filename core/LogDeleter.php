@@ -86,7 +86,7 @@ class LogDeleter
 
         $logsDeleted = 0;
         $logPurger = $this;
-        $this->rawLogDao->forAllLogs('log_visit', $fields, $conditions, $iterationStep, function ($logs) use ($logPurger, &$logsDeleted, $afterChunkDeleted) {
+        $this->rawLogDao->forAllLogs('log_visit', $fields, $conditions, $iterationStep, function ($logs) use ($logPurger, &$logsDeleted, $afterChunkDeleted): void {
             $ids = array_map(function ($row) {
                 return (int)(reset($row));
             }, $logs);

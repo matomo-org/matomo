@@ -77,21 +77,21 @@ class ApiTest extends IntegrationTestCase
             'DevicesDetection_getType',
         ];
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_TYPES_EVENT, function (&$reportTypes) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_TYPES_EVENT, function (&$reportTypes): void {
             $reportTypes['dummyreporttype'] = 'dummyreporttype.png';
         });
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_FORMATS_EVENT, function (&$reportFormats) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_FORMATS_EVENT, function (&$reportFormats): void {
             $reportFormats['dummyreportformat'] = 'dummyreportformat.png';
         });
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_METADATA_EVENT, function (&$availableReportData, $reportType, $idSite) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_METADATA_EVENT, function (&$availableReportData, $reportType, $idSite): void {
             if ($reportType == 'dummyreporttype') {
                 $availableReportData = \Piwik\Plugins\API\API::getInstance()->getReportMetadata($idSite);
             }
         });
 
-        Piwik::addAction(APIScheduledReports::GET_RENDERER_INSTANCE_EVENT, function (&$reportRenderer, $reportType, $outputType, $report) {
+        Piwik::addAction(APIScheduledReports::GET_RENDERER_INSTANCE_EVENT, function (&$reportRenderer, $reportType, $outputType, $report): void {
             if ($reportType == 'dummyrepor') { // apparently this gets cut off
                 $reportRenderer = new class () extends ReportRenderer {
                     public function setLocale($locale)
@@ -149,7 +149,7 @@ class ApiTest extends IntegrationTestCase
             $additionalFiles,
             $period,
             $force
-        ) {
+        ): void {
             $eventCalledWith[] = [$reportType, $report, $contents, $filename, $prettyDate, $reportSubject, $reportTitle, $additionalFiles,
                 $period->getLabel() . ' ' . $period->getRangeString(), $force];
         });
@@ -964,17 +964,17 @@ class ApiTest extends IntegrationTestCase
         });
         StaticContainer::getContainer()->set(Proxy::class, $mockProxy);
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_TYPES_EVENT, function (&$reportTypes) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_TYPES_EVENT, function (&$reportTypes): void {
             $reportTypes['dummyrepor'] = 'dummyrepor.png';
         });
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_FORMATS_EVENT, function (&$reportFormats, $reportType) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_FORMATS_EVENT, function (&$reportFormats, $reportType): void {
             if ($reportType === 'dummyrepor') {
                 $reportFormats[ReportRenderer::HTML_FORMAT] = 'html.png';
             }
         });
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_PARAMETERS_EVENT, function (&$availableParameters, $reportType) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_PARAMETERS_EVENT, function (&$availableParameters, $reportType): void {
             if ($reportType === 'dummyrepor') {
                 $availableParameters = [
                     ScheduledReports::DISPLAY_FORMAT_PARAMETER => false,
@@ -983,7 +983,7 @@ class ApiTest extends IntegrationTestCase
             }
         });
 
-        Piwik::addAction(APIScheduledReports::GET_REPORT_METADATA_EVENT, function (&$availableReportData, $reportType, $idSite) {
+        Piwik::addAction(APIScheduledReports::GET_REPORT_METADATA_EVENT, function (&$availableReportData, $reportType, $idSite): void {
             if ($reportType === 'dummyrepor') {
                 $availableReportData = \Piwik\Plugins\API\API::getInstance()->getReportMetadata($idSite);
             }
@@ -993,7 +993,7 @@ class ApiTest extends IntegrationTestCase
             'filename' => null,
             'frontPageDescription' => null,
         ];
-        Piwik::addAction(APIScheduledReports::GET_RENDERER_INSTANCE_EVENT, function (&$reportRenderer, $reportType, $outputType, $report) use (&$renderedReport) {
+        Piwik::addAction(APIScheduledReports::GET_RENDERER_INSTANCE_EVENT, function (&$reportRenderer, $reportType, $outputType, $report) use (&$renderedReport): void {
             // reportType column gets truncated to 10 chars in storage
             if ($reportType !== 'dummyrepor') {
                 return;

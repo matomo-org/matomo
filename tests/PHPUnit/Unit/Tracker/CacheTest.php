@@ -26,7 +26,7 @@ class CacheTest extends UnitTestCase
     public function testWithDelegatedCacheClearsOnlyCallsCacheClearsAtTheEndOnce()
     {
         $this->assertEmpty($this->methodsCalled);
-        Cache::withDelegatedCacheClears(function () {
+        Cache::withDelegatedCacheClears(function (): void {
             Cache::clearCacheGeneral();
             Cache::deleteTrackerCache();
             Cache::clearCacheGeneral();
@@ -58,16 +58,16 @@ class CacheTest extends UnitTestCase
             ->disableOriginalConstructor()
             ->getMock();
         $mockLazyCache
-            ->method('flushAll')->willReturnCallback(function () {
+            ->method('flushAll')->willReturnCallback(function (): void {
                 $this->methodsCalled[] = 'flushAll';
             });
-        $mockLazyCache->method('delete')->willReturnCallback(function ($key) {
+        $mockLazyCache->method('delete')->willReturnCallback(function ($key): void {
             $this->methodsCalled[] = 'delete.' . $key;
         });
-        $mockLazyCache->method('save')->willReturnCallback(function ($id, $data) {
+        $mockLazyCache->method('save')->willReturnCallback(function ($id, $data): void {
             $this->methodsCalled[] = 'save.' . $id . $data;
         });
-        $mockLazyCache->method('fetch')->willReturnCallback(function ($id) {
+        $mockLazyCache->method('fetch')->willReturnCallback(function ($id): void {
             $this->methodsCalled[] = 'fetch.' . $id;
         });
 

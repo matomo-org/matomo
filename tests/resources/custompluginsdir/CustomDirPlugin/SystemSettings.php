@@ -25,7 +25,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createMetricSetting()
     {
-        return $this->makeSetting('custom', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('custom', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = 'Custom setting';
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->description = 'Enter some custom text here';

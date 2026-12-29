@@ -79,7 +79,7 @@ class ReportInformational implements Diagnostic
             /*
              * Performed as super user to ensure we are able to fetch all available site ids.
              */
-            Access::doAsSuperUser(function () use (&$idSites) {
+            Access::doAsSuperUser(function () use (&$idSites): void {
                 $idSites = Site::getIdSitesFromIdSitesString('all');
             });
             $idSites = array_map('intval', $idSites);

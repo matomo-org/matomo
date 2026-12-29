@@ -69,7 +69,7 @@ class SearchEnginesFromKeywordId extends BaseFilter
                 },
                 array($keyword),
             ));
-            $table->queueFilter(function (DataTable $table) {
+            $table->queueFilter(function (DataTable $table): void {
                 $row = $table->getRowFromId(DataTable::ID_SUMMARY_ROW);
                 if ($row) {
                     $row->deleteMetadata('url');

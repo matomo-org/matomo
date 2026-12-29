@@ -389,7 +389,7 @@ class Tracker
         }
         self::$isFatalErrorHandlerRegistered = true;
 
-        register_shutdown_function(function () {
+        register_shutdown_function(function (): void {
             $lastError = error_get_last();
             if (!empty($lastError) && $lastError['type'] == E_ERROR) {
                 Common::sendResponseCode(500);

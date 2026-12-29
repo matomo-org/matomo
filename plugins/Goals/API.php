@@ -683,7 +683,7 @@ class API extends \Piwik\Plugin\API
         }
 
         // use average ecommerce view price if no cart price is available
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRowsWithoutSummaryRow() as $row) {
                 if (!$row->getColumn('avg_price') && !$row->getColumn('price')) {
                     $row->renameColumn(self::AVG_PRICE_VIEWED, 'avg_price');
@@ -954,7 +954,7 @@ class API extends \Piwik\Plugin\API
         $formatMetricsRequest = \Piwik\Request::fromRequest()->getStringParameter('format_metrics', 'bc');
         if ($compare && $formatMetricsRequest !== '0') {
             $getMetricsReport = ReportsProvider::factory('Goals', 'getMetrics');
-            $table->queueFilter(function (DataTable $t) use ($getMetricsReport) {
+            $table->queueFilter(function (DataTable $t) use ($getMetricsReport): void {
                 $t->setMetadata(Metrics\Formatter::PROCESSED_METRICS_FORMATTED_FLAG, false);
 
                 $formatter = new Metrics\Formatter();
@@ -1059,7 +1059,7 @@ class API extends \Piwik\Plugin\API
         //       it's not in ProcessedReport.php). more refactoring must be done to report class before this can be
         //       corrected.
         if ($shouldAddAverageOrderRevenue) {
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 $extraProcessedMetrics = $table->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME);
                 if (empty($extraProcessedMetrics)) {
                     $extraProcessedMetrics = array();
@@ -1069,7 +1069,7 @@ class API extends \Piwik\Plugin\API
             });
         }
         if ($showAllGoalSpecificMetrics) {
-            $dataTable->filter(function (DataTable $table) use ($idSite, &$allMetrics, $requestedColumns) {
+            $dataTable->filter(function (DataTable $table) use ($idSite, &$allMetrics, $requestedColumns): void {
                 $extraProcessedMetrics = $table->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME);
                 if (empty($extraProcessedMetrics)) {
                     $extraProcessedMetrics = array();
@@ -1162,7 +1162,7 @@ class API extends \Piwik\Plugin\API
     public function getConversionRate($idSite, string $period, string $date, $segment = false, $idGoal = false)
     {
         $table = $this->get($idSite, $period, $date, $segment, $idGoal, 'conversion_rate');
-        $table->filter(function (DataTable $dataTable) {
+        $table->filter(function (DataTable $dataTable): void {
             $dataTable->setMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME, [new ConversionRate()]);
         });
         return $table;

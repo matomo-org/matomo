@@ -62,12 +62,12 @@ abstract class Base extends \Piwik\Plugin\Report
                 $view->config->show_expanded = true;
             }
 
-            $view->config->filters[] = function ($dataTable) {
+            $view->config->filters[] = function ($dataTable): void {
                 Actions::setDataTableRowLevels($dataTable);
             };
         }
 
-        $view->config->filters[] = function ($dataTable) use ($view) {
+        $view->config->filters[] = function ($dataTable) use ($view): void {
             if ($view->isViewDataTableId(HtmlTable::ID)) {
                 $view->config->datatable_css_class = 'dataTableActions';
             }
@@ -168,7 +168,7 @@ abstract class Base extends \Piwik\Plugin\Report
             return null;
         }
 
-        return function (DataTable $table) use ($pattern) {
+        return function (DataTable $table) use ($pattern): void {
             $table->filter(PageUrlSearch::class, [$pattern]);
         };
     }

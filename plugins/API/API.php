@@ -458,7 +458,7 @@ class API extends \Piwik\Plugin\API
             $params['columns'] = implode(',', $columns);
             $dataTable = Proxy::getInstance()->call($className, 'get', $params);
 
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 $table->clearQueuedFilters();
             });
 

@@ -554,13 +554,13 @@ class ControllerTest extends IntegrationTestCase
         $_GET = ['module' => 'UsersManager', 'action' => 'deleteToken'];
 
         // the password has not been confirmed yet, so the action redirects to the confirmation form
-        $redirectUrl = $this->captureRedirect(function () {
+        $redirectUrl = $this->captureRedirect(function (): void {
             $this->controller->deleteToken();
         });
         $this->assertStringContainsString('action=confirmPassword', $redirectUrl);
 
         // confirming the password redirects back to the action with the stored parameters
-        $redirectUrl = $this->captureRedirect(function () {
+        $redirectUrl = $this->captureRedirect(function (): void {
             $this->passwordVerify->setPasswordVerifiedCorrectly(self::CURRENT_USER_LOGIN);
         });
         $this->assertStringContainsString('action=deleteToken', $redirectUrl);

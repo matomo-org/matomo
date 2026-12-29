@@ -1267,7 +1267,7 @@ class ForecastSubPeriodFetcherTest extends TestCase
         ?callable $earliestDataDateResolver = null
     ): ForecastSubPeriodFetcher {
         return new ForecastSubPeriodFetcher(
-            $apiRequestProcessor ?? static function () {
+            $apiRequestProcessor ?? static function (): void {
                 self::fail('Inner API request should not have fired for this case.');
             },
             $logger ?? $this->createMock(LoggerInterface::class),

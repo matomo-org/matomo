@@ -520,7 +520,7 @@ class Controller extends Plugin\ControllerAdmin
         }
 
         if ($this->isAllowedToTroubleshootAsSuperUser()) {
-            Access::doAsSuperUser(function () use ($redirectAfter) {
+            Access::doAsSuperUser(function () use ($redirectAfter): void {
                 $this->doDeactivatePlugin($redirectAfter);
             });
         } else {

@@ -74,7 +74,7 @@ class Marketplace extends \Piwik\Plugin
         }
 
         $client = StaticContainer::get(Api\Client::class);
-        StaticContainer::get(BackgroundWarmer::class)->keepSpawnHoldsThrough(function () use ($client) {
+        StaticContainer::get(BackgroundWarmer::class)->keepSpawnHoldsThrough(function () use ($client): void {
             $client->clearCacheEntriesExceptOverviewLists();
         });
         StaticContainer::get(InvalidLicenses::class)->clearCache();
@@ -82,7 +82,7 @@ class Marketplace extends \Piwik\Plugin
         // not refreshed in the request: the flush also took the hold that stops repeated clicks each
         // fetching the lists. Where nothing can be spawned the kept lists stay until a visit or the
         // scheduler refreshes them
-        $this->warmCacheSafely('the update check', function (BackgroundWarmer $warmer) use ($client) {
+        $this->warmCacheSafely('the update check', function (BackgroundWarmer $warmer) use ($client): void {
             $age = $client->getOverviewListsAge();
 
             if (null === $age || $age >= Api\Client::PLUGIN_LIST_REFRESH_AFTER_SECONDS) {
@@ -98,7 +98,7 @@ class Marketplace extends \Piwik\Plugin
     public function warmCacheAfterInstallation(): void
     {
         // anything thrown here would stop the installation from being marked as completed
-        $this->warmCacheSafely('the installation', function (BackgroundWarmer $warmer) {
+        $this->warmCacheSafely('the installation', function (BackgroundWarmer $warmer): void {
             // records this request's PHP version, which the child puts in its cache keys in place
             // of its own; no page has asked the Marketplace for anything yet to record it
             StaticContainer::get(Environment::class)->getWebPhpVersion();
@@ -125,8 +125,8 @@ class Marketplace extends \Piwik\Plugin
         // the event fires while the updater is still in flight, and building a warmer - the
         // scheduler among it - from there has been seen to change what other plugins report: it
         // moved PrivacyManager's anonymisation settings in NoVisitTest
-        $this->deferToEndOfRequest(function () use ($logger) {
-            $this->warmCacheSafely('the update', function (BackgroundWarmer $warmer) {
+        $this->deferToEndOfRequest(function () use ($logger): void {
+            $this->warmCacheSafely('the update', function (BackgroundWarmer $warmer): void {
                 $warmer->refreshAfterUpdate(Api\Client::PLUGIN_LIST_REFRESH_AFTER_SECONDS);
             }, $logger);
         });
@@ -401,12 +401,12 @@ class Marketplace extends \Piwik\Plugin
     public function anonymizePluginTrialRequests(string $userLogin): void
     {
         // each step catches its own failure, so one cannot skip the others, nor the UsersManager.deleteUser observers after this one
-        $this->runTrialRequestCleanup(function () use ($userLogin) {
+        $this->runTrialRequestCleanup(function () use ($userLogin): void {
             StaticContainer::get(RequestHistory::class)->anonymizeLogin($userLogin);
         });
-        $this->runTrialRequestCleanup(function () use ($userLogin) {
+        $this->runTrialRequestCleanup(function () use ($userLogin): void {
             foreach (Storage::getPluginsInStorage() as $pluginName) {
-                $this->runTrialRequestCleanup(function () use ($userLogin, $pluginName) {
+                $this->runTrialRequestCleanup(function () use ($userLogin, $pluginName): void {
                     (new Storage($pluginName))->anonymizeLogin($userLogin);
                 });
             }
@@ -419,10 +419,10 @@ class Marketplace extends \Piwik\Plugin
     public function activate()
     {
         $deletedLogins = [];
-        $this->runTrialRequestCleanup(function () use (&$deletedLogins) {
+        $this->runTrialRequestCleanup(function () use (&$deletedLogins): void {
             $deletedLogins = StaticContainer::get(RequestHistory::class)->getDeletedLogins();
         });
-        $this->runTrialRequestCleanup(function () use (&$deletedLogins) {
+        $this->runTrialRequestCleanup(function () use (&$deletedLogins): void {
             $usersModel = new UsersModel();
             foreach (Storage::getPluginsInStorage() as $pluginName) {
                 foreach ((new Storage($pluginName))->getLogins() as $login) {

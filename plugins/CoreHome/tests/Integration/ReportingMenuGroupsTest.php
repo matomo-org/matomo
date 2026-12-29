@@ -32,7 +32,7 @@ class ReportingMenuGroupsTest extends IntegrationTestCase
 
         // Add a subcategory into the AI Assistants category (which opts into the "AI Insights" group),
         // so the section has a landing page even when no AI plugins register their own subcategories.
-        EventDispatcher::getInstance()->addObserver('Category.addSubcategories', function (&$subcategories) {
+        EventDispatcher::getInstance()->addObserver('Category.addSubcategories', function (&$subcategories): void {
             $subcategory = new Subcategory();
             $subcategory->setId('CoreHome_TestAiInsightsSub');
             $subcategory->setCategoryId('General_AIAssistants');

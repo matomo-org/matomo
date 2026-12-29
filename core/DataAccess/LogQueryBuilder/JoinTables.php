@@ -163,7 +163,7 @@ class JoinTables extends \ArrayObject
 
         $dependencies = $this->parseDependencies($tables);
 
-        $this->visitTableListDfs($tables, $dependencies, function ($tableInfo) use (&$sorted) {
+        $this->visitTableListDfs($tables, $dependencies, function ($tableInfo) use (&$sorted): void {
             $sorted[] = $tableInfo;
         });
 

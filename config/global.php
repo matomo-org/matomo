@@ -49,7 +49,7 @@ return [
         }
 
         $cache = new Eager($backend, $cacheId);
-        \Piwik\Piwik::addAction($eventToPersist, function () use ($cache) {
+        \Piwik\Piwik::addAction($eventToPersist, function () use ($cache): void {
             $cache->persistCacheIfNeeded(43200);
         });
 

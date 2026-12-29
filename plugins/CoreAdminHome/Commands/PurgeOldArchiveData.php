@@ -89,7 +89,7 @@ class PurgeOldArchiveData extends ConsoleCommand
         } else {
             foreach ($dates as $date) {
                 $message = sprintf("Purging outdated archives for %s...", $date->toString('Y_m'));
-                $this->performTimedPurging($message, function () use ($date, $archivePurger) {
+                $this->performTimedPurging($message, function () use ($date, $archivePurger): void {
                     $archivePurger->purgeOutdatedArchives($date);
                 });
             }
@@ -101,7 +101,7 @@ class PurgeOldArchiveData extends ConsoleCommand
         } else {
             foreach ($dates as $date) {
                 $message = sprintf("Purging invalidated archives for %s...", $date->toString('Y_m'));
-                $this->performTimedPurging($message, function () use ($archivePurger, $date) {
+                $this->performTimedPurging($message, function () use ($archivePurger, $date): void {
                     $archivePurger->purgeInvalidatedArchivesFrom($date);
                 });
             }
@@ -113,7 +113,7 @@ class PurgeOldArchiveData extends ConsoleCommand
         } else {
             foreach ($dates as $date) {
                 $message = sprintf("Purging custom range archives for %s...", $date->toString('Y_m'));
-                $this->performTimedPurging($message, function () use ($date, $archivePurger) {
+                $this->performTimedPurging($message, function () use ($date, $archivePurger): void {
                     $archivePurger->purgeArchivesWithPeriodRange($date);
                 });
             }
@@ -198,14 +198,14 @@ class PurgeOldArchiveData extends ConsoleCommand
         foreach ($dates as $date) {
             $numericTable = ArchiveTableCreator::getNumericTable($date, false);
             if (!empty($numericTable)) {
-                $this->performTimedPurging("Optimizing table $numericTable...", function () use ($numericTable) {
+                $this->performTimedPurging("Optimizing table $numericTable...", function () use ($numericTable): void {
                     Db\Schema::getInstance()->optimizeTables([$numericTable], $force = true);
                 });
             }
 
             $blobTable = ArchiveTableCreator::getBlobTable($date, false);
             if (!empty($blobTable)) {
-                $this->performTimedPurging("Optimizing table $blobTable...", function () use ($blobTable) {
+                $this->performTimedPurging("Optimizing table $blobTable...", function () use ($blobTable): void {
                     Db\Schema::getInstance()->optimizeTables([$blobTable], $force = true);
                 });
             }

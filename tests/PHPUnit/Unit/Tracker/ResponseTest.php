@@ -66,7 +66,7 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         $tracker = $this->getTracker();
         $response->init($tracker);
 
-        $errorLog = $this->captureErrorLog(function () use ($response, $tracker, $statusCode) {
+        $errorLog = $this->captureErrorLog(function () use ($response, $tracker, $statusCode): void {
             $response->outputException($tracker, new Exception('My Custom Message'), $statusCode);
         });
         $response->getOutput();
@@ -88,7 +88,7 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         $response->init($tracker);
 
         try {
-            $errorLog = $this->captureErrorLog(function () use ($response, $tracker) {
+            $errorLog = $this->captureErrorLog(function () use ($response, $tracker): void {
                 $response->outputException($tracker, new Exception('Failed with mySecretDbPassword'), 500);
             });
         } finally {

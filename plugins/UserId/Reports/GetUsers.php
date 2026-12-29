@@ -70,7 +70,7 @@ class GetUsers extends Base
         }
 
         if ($view->isViewDataTableId(HtmlTable\AllColumns::ID)) {
-            $view->config->filters[] = function () use ($view) {
+            $view->config->filters[] = function () use ($view): void {
                 // unique visitors and user metrics doesn't make sense here as they would be always showing a value of 1
                 $columnsToRemove = ['nb_uniq_visitors', 'nb_users'];
                 $view->config->columns_to_display = array_diff($view->config->columns_to_display, $columnsToRemove);

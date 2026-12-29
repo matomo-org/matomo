@@ -47,7 +47,7 @@ class JsonTest extends RendererTestCase
                 return self::getDataTable();
             },
             '[{"label":"Google\u00a9","bool":false,"goals":{"idgoal=1":{"revenue":5.5,"nb_conversions":10}},"nb_uniq_visitors":11,"nb_visits":11,"nb_actions":17,"max_actions":"5","sum_visit_length":517,"bounce_count":9},{"label":"Yahoo!","nb_uniq_visitors":15,"bool":true,"nb_visits":151,"nb_actions":147,"max_actions":"50","sum_visit_length":517,"bounce_count":90,"subtable":[{"label":"sub1","count":1,"bool":false},{"label":"sub2","count":2,"bool":true}]}]',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -107,7 +107,7 @@ class JsonTest extends RendererTestCase
                 return self::getDataTableMap();
             },
             '{"date1":[{"label":"Google","nb_uniq_visitors":11,"nb_visits":11},{"label":"Yahoo!","nb_uniq_visitors":15,"nb_visits":151}],"date2":[{"label":"Google1\u00a9","nb_uniq_visitors":110,"nb_visits":110},{"label":"Yahoo!1","nb_uniq_visitors":150,"nb_visits":1510}],"date3":[]}',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -138,7 +138,7 @@ class JsonTest extends RendererTestCase
                 return self::getDataTableMapContainsDataTableMapNormal();
             },
             '{"idSite":{"date1":[{"label":"Google","nb_uniq_visitors":11,"nb_visits":11},{"label":"Yahoo!","nb_uniq_visitors":15,"nb_visits":151}],"date2":[{"label":"Google1\u00a9","nb_uniq_visitors":110,"nb_visits":110},{"label":"Yahoo!1","nb_uniq_visitors":150,"nb_visits":1510}],"date3":[]}}',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -204,7 +204,7 @@ class JsonTest extends RendererTestCase
                 return self::getComparisonDataTable();
             },
             '[{"nb_visits":5,"nb_random":10}]',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];

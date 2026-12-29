@@ -165,7 +165,7 @@ class AccessTest extends IntegrationTestCase
 
     public function testLoadSitesIfNeededAutomaticallyAssignsCapabilityWhenIncludedInRole()
     {
-        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap) {
+        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap): void {
             $cap[] = new TestCustomCap();
         });
         \Piwik\Cache::flushAll();
@@ -186,7 +186,7 @@ class AccessTest extends IntegrationTestCase
     {
         self::expectException(NoAccessException::class);
 
-        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap) {
+        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap): void {
             $cap[] = new TestCustomCap();
         });
 
@@ -205,7 +205,7 @@ class AccessTest extends IntegrationTestCase
 
     public function testCheckUserHasCapabilityLoadsSitesWhenNothingElseHasLoadedThemYet()
     {
-        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap) {
+        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap): void {
             $cap[] = new TestCustomCap();
         });
         \Piwik\Cache::flushAll();
@@ -227,7 +227,7 @@ class AccessTest extends IntegrationTestCase
 
     public function testGetCapabilitiesForSiteLoadsSitesWhenNothingElseHasLoadedThemYet()
     {
-        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap) {
+        Piwik::addAction('Access.Capability.addCapabilities', function (&$cap): void {
             $cap[] = new TestCustomCap();
         });
         \Piwik\Cache::flushAll();
@@ -1592,7 +1592,7 @@ class AccessTest extends IntegrationTestCase
         $this->assertFalse($singleton->isUserHasSomeAdminAccess());
 
         $insideDoAsSuperUser = false;
-        Access::doAsSuperUser(function () use (&$insideDoAsSuperUser) {
+        Access::doAsSuperUser(function () use (&$insideDoAsSuperUser): void {
             $insideDoAsSuperUser = Access::getInstance()->hasSuperUserAccess();
         });
         $this->assertTrue($insideDoAsSuperUser, 'doAsSuperUser must temporarily elevate inside the callback');
@@ -1647,7 +1647,7 @@ class AccessTest extends IntegrationTestCase
 
         $this->assertFalse(Access::getInstance()->hasSuperUserAccess());
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             AccessTest::assertTrue(Access::getInstance()->hasSuperUserAccess());
         });
 
@@ -1661,7 +1661,7 @@ class AccessTest extends IntegrationTestCase
         $this->assertFalse(Access::getInstance()->hasSuperUserAccess());
 
         try {
-            Access::doAsSuperUser(function () {
+            Access::doAsSuperUser(function (): void {
                 throw new Exception();
             });
 
@@ -1685,7 +1685,7 @@ class AccessTest extends IntegrationTestCase
     {
         [$idSite, $otherIdSite] = $this->setUpViewUserForOneOfTwoSites();
 
-        Access::doAsSuperUser(function () use ($idSite, $otherIdSite) {
+        Access::doAsSuperUser(function () use ($idSite, $otherIdSite): void {
             Site::getNameFor($idSite);
             Site::getNameFor($otherIdSite);
         });
@@ -1700,7 +1700,7 @@ class AccessTest extends IntegrationTestCase
     {
         [, $otherIdSite] = $this->setUpViewUserForOneOfTwoSites();
 
-        Access::doAsSuperUser(function () use ($otherIdSite) {
+        Access::doAsSuperUser(function () use ($otherIdSite): void {
             Site::getSite($otherIdSite);
         });
 
@@ -1712,7 +1712,7 @@ class AccessTest extends IntegrationTestCase
     {
         [$idSite, $otherIdSite] = $this->setUpViewUserForOneOfTwoSites();
 
-        Access::doAsSuperUser(function () use ($idSite, $otherIdSite) {
+        Access::doAsSuperUser(function () use ($idSite, $otherIdSite): void {
             Site::getSite($idSite);
             Site::getSite($otherIdSite);
         });
@@ -1726,7 +1726,7 @@ class AccessTest extends IntegrationTestCase
         $cache = Cache::getTransientCache();
         $cache->save('savedBefore', 'caller value');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $cache = Cache::getTransientCache();
             $this->assertSame('caller value', $cache->fetch('savedBefore'));
             $cache->save('savedInside', 'callback value');
@@ -1744,7 +1744,7 @@ class AccessTest extends IntegrationTestCase
         $cache = Cache::getTransientCache();
 
         try {
-            Access::doAsSuperUser(function () {
+            Access::doAsSuperUser(function (): void {
                 Cache::getTransientCache()->save('savedInside', 'callback value');
                 throw new Exception();
             });
@@ -1766,7 +1766,7 @@ class AccessTest extends IntegrationTestCase
         $cache->save('deleted', 'caller value');
         $cache->save('untouched', 'caller value');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $cache = Cache::getTransientCache();
             $cache->save('overwritten', 'callback value');
             $cache->delete('deleted');
@@ -1784,7 +1784,7 @@ class AccessTest extends IntegrationTestCase
         $cache = Cache::getTransientCache();
         $cache->save('savedBefore', 'caller value');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             Cache::getTransientCache()->flushAll();
             $this->assertFalse(Cache::getTransientCache()->contains('savedBefore'));
         });
@@ -1797,8 +1797,8 @@ class AccessTest extends IntegrationTestCase
         $this->setUpViewUserForOneOfTwoSites();
         $cache = Cache::getTransientCache();
 
-        Access::doAsSuperUser(function () {
-            Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
+            Access::doAsSuperUser(function (): void {
                 Cache::getTransientCache()->save('savedInside', 'inner value');
             });
 
@@ -1828,7 +1828,7 @@ class AccessTest extends IntegrationTestCase
     {
         Access::getInstance()->setSuperUserAccess(false);
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $access = Access::getInstance();
 
             AccessTest::assertTrue($access->hasSuperUserAccess());

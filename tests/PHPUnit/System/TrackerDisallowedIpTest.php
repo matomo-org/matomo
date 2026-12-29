@@ -61,7 +61,7 @@ class TrackerDisallowedIpTest extends IntegrationTestCase
     {
         return [
             'observers.global' => \Piwik\DI::add(array(
-                array('Environment.bootstrapped', \Piwik\DI::value(function () {
+                array('Environment.bootstrapped', \Piwik\DI::value(function (): void {
                     // ensure tracking request uses an IP that is not local or on allow list
                     $_SERVER['REMOTE_ADDR'] = '3.3.3.3';
                 })),

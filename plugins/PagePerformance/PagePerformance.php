@@ -120,7 +120,7 @@ class PagePerformance extends \Piwik\Plugin
             return;
         }
 
-        $dataTable->filter(function (DataTable $dataTable) {
+        $dataTable->filter(function (DataTable $dataTable): void {
             $extraProcessedMetrics = $dataTable->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME);
 
             if (empty($extraProcessedMetrics)) {

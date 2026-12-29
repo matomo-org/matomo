@@ -146,7 +146,7 @@ class Visit2Test extends IntegrationTestCase
     {
         parent::setUp();
         Fixture::createWebsite('2014-01-01 00:00:00');
-        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite) {
+        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite): void {
             $idSite = 1;
         });
     }

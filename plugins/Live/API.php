@@ -436,7 +436,7 @@ class API extends \Piwik\Plugin\API
             $filter = 'filter';
         }
 
-        $dataTable->$filter(function ($table) use ($flat, $doNotFetchActions) {
+        $dataTable->$filter(function ($table) use ($flat, $doNotFetchActions): void {
             /** @var DataTable $table */
             $visitorFactory = new VisitorFactory();
 

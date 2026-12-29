@@ -51,7 +51,7 @@ class JsTrackerInstallCheckTest extends JsTrackerInstallCheckIntegrationTestCase
         $mock = $this->getMockBuilder('stdClass')
             ->addMethods(['markNonceAsSuccessFul', 'getNonceMap', 'getCurrentNonceMap', 'createNewNonce'])
             ->getMock();
-        $mock->expects($this->any())->method('markNonceAsSuccessFul')->willReturnCallback(function ($idSite, $nonce) {
+        $mock->expects($this->any())->method('markNonceAsSuccessFul')->willReturnCallback(function ($idSite, $nonce): void {
             if (isset($this->testOptions[$idSite][$nonce])) {
                 $this->testOptions[$idSite][$nonce] = true;
             }

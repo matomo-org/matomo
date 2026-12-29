@@ -45,7 +45,7 @@ class SiteWithAConvertingCampaign extends Fixture
             self::createWebsite('2020-01-01 00:00:00');
         }
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             GoalsApi::getInstance()->addGoal($this->idSite, 'Signup', 'url', 'signup-done', 'contains');
             GoalsApi::getInstance()->addGoal($this->idSite, 'Purchase', 'url', 'purchase-done', 'contains');
         });

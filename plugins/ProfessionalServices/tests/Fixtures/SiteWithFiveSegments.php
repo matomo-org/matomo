@@ -56,7 +56,7 @@ class SiteWithFiveSegments extends Fixture
 
         // Storing a segment for all users is a super user action, and a fixture has no
         // logged-in user of its own.
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             foreach (self::SEGMENTS as $name => $definition) {
                 SegmentEditorApi::getInstance()->add($name, $definition, $this->idSite, true, true);
             }

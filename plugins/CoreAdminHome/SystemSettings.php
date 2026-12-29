@@ -39,7 +39,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createCorsDomains()
     {
-        return $this->makeSettingManagedInConfigOnly('General', 'cors_domains', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSettingManagedInConfigOnly('General', 'cors_domains', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->introduction = Piwik::translate('CoreAdminHome_CorsDomains');
             $field->uiControl = FieldConfig::UI_CONTROL_FIELD_ARRAY;
             $arrayField = new FieldConfig\ArrayField(Piwik::translate('Overlay_Domain'), FieldConfig::UI_CONTROL_TEXT);
@@ -53,7 +53,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createTrustedHostnames()
     {
-        return $this->makeSettingManagedInConfigOnly('General', 'trusted_hosts', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSettingManagedInConfigOnly('General', 'trusted_hosts', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->introduction = Piwik::translate('CoreAdminHome_TrustedHostSettings');
             $field->uiControl = FieldConfig::UI_CONTROL_FIELD_ARRAY;
             $arrayField = new FieldConfig\ArrayField(Piwik::translate('CoreAdminHome_ValidPiwikHostname'), FieldConfig::UI_CONTROL_TEXT);

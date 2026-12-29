@@ -66,7 +66,7 @@ class Json extends Renderer
         $this->convertDataTableColumnMetadataValues($array);
 
         // decode all entities
-        $callback = function (&$value, $key) {
+        $callback = function (&$value, $key): void {
             if (is_string($value)) {
                 $value = html_entity_decode($value, ENT_QUOTES, "UTF-8");
             };
@@ -117,7 +117,7 @@ class Json extends Renderer
             return;
         }
 
-        array_walk_recursive($table, function (&$value, $key) {
+        array_walk_recursive($table, function (&$value, $key): void {
             if ($value instanceof DataTable) {
                 $value = $this->convertDataTableToArray($value);
                 $this->convertDataTableColumnMetadataValues($value);

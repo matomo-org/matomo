@@ -245,7 +245,7 @@ class ModelTest extends IntegrationTestCase
 
     public function testMakeLogVisitsQueryStringWithMultipleIdSites()
     {
-        Piwik::addAction('Live.API.getIdSitesString', function (&$idSites) {
+        Piwik::addAction('Live.API.getIdSitesString', function (&$idSites): void {
             $idSites = array(2,3,4);
         });
 

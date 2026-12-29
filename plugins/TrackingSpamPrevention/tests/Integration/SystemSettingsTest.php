@@ -250,7 +250,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testDefaultsBlockOnAnInstallThatPostdatesTheSplit()
     {
-        $this->withRecordedVersion(Version::VERSION, function (SystemSettings $settings) {
+        $this->withRecordedVersion(Version::VERSION, function (SystemSettings $settings): void {
             $this->assertSame(true, $settings->block_clouds->getValue());
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $settings->getCloudBlockingMode());
         });
@@ -258,7 +258,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testDefaultsFollowTheOldTickboxOnAnInstallThatPredatesTheSplit()
     {
-        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
+        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings): void {
             $this->assertSame(false, $settings->block_clouds->getValue());
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_OFF, $settings->getCloudBlockingMode());
         });
@@ -267,7 +267,7 @@ class SystemSettingsTest extends IntegrationTestCase
     public function testTrackingRequestsTakeTheSplitFromTheTrackerCache()
     {
         // the recorded version postdates the split, so only the cached flag can turn the default off
-        $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => true], Version::VERSION, function (SystemSettings $settings) {
+        $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => true], Version::VERSION, function (SystemSettings $settings): void {
             $this->assertSame(false, $settings->block_clouds->getValue());
         });
     }
@@ -275,7 +275,7 @@ class SystemSettingsTest extends IntegrationTestCase
     public function testTrackingRequestsKeepACachedFalseOverTheRecordedVersion()
     {
         // the recorded version predates the split, so falling through a cached false would turn the default off
-        $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => false], '5.2.0', function (SystemSettings $settings) {
+        $this->inTrackerModeWithCache([SystemSettings::TRACKER_CACHE_KEY_PREDATES_SPLIT => false], '5.2.0', function (SystemSettings $settings): void {
             $this->assertSame(true, $settings->block_clouds->getValue());
         });
     }
@@ -283,7 +283,7 @@ class SystemSettingsTest extends IntegrationTestCase
     public function testTrackingRequestsFallBackToTheRecordedVersionWhenTheTrackerCacheLacksTheSplit()
     {
         // a cache built before the key existed, or while the plugin was being installed
-        $this->inTrackerModeWithCache([], '5.2.0', function (SystemSettings $settings) {
+        $this->inTrackerModeWithCache([], '5.2.0', function (SystemSettings $settings): void {
             $this->assertSame(false, $settings->block_clouds->getValue());
         });
     }
@@ -292,7 +292,7 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         $this->storeLegacyState(true);
 
-        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
+        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings): void {
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_CUSTOM_LIST, $settings->getCloudBlockingMode());
             $this->assertSame(Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, $settings->getBlockedOrganisations());
         });
@@ -302,7 +302,7 @@ class SystemSettingsTest extends IntegrationTestCase
     {
         $this->storeLegacyState(true, ['my custom org']);
 
-        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
+        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings): void {
             $this->assertSame(['my custom org'], $settings->getBlockedOrganisations());
         });
     }
@@ -312,14 +312,14 @@ class SystemSettingsTest extends IntegrationTestCase
         // an emptied list meant "IP ranges on, organisation matching off" before the split
         $this->storeLegacyState(true, []);
 
-        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
+        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings): void {
             $this->assertSame([], $settings->getBlockedOrganisations());
         });
     }
 
     public function testCloudBlockingModeStaysUnsetWhenTheSettingsFormIsSavedBeforeTheMigration()
     {
-        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings) {
+        $this->withRecordedVersion('5.2.0', function (SystemSettings $settings): void {
             // the form posts every field of the plugin, including the one that has no value yet
             $posted = array_map(function ($setting) {
                 return ['name' => $setting->getName(), 'value' => $setting->getValue()];
@@ -361,14 +361,14 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testGetBlockedOrganisationsPrefersConfigOverrideUnderDefaultMode()
     {
-        $this->withPluginConfig(['organisation_block_list' => [' Override Org ']], function () {
+        $this->withPluginConfig(['organisation_block_list' => [' Override Org ']], function (): void {
             $this->assertSame(['override org'], $this->settings->getBlockedOrganisations());
         });
     }
 
     public function testGetCloudBlockingModeFallsBackToDefaultForUnknownConfigValue()
     {
-        $this->withPluginConfig(['cloud_blocking_mode' => 'nonsense'], function () {
+        $this->withPluginConfig(['cloud_blocking_mode' => 'nonsense'], function (): void {
             $this->assertSame(SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST, $this->settings->getCloudBlockingMode());
             $this->assertSame(Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, $this->settings->getBlockedOrganisations());
         });
@@ -446,7 +446,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testDefaultListFieldIsHiddenWhenTheOrganisationListIsOverridden()
     {
-        $this->withPluginConfig(['organisation_block_list' => ['override org']], function () {
+        $this->withPluginConfig(['organisation_block_list' => ['override org']], function (): void {
             // showing "the default list" beside an override would name a list that is not in use
             $this->assertNotContains('default_organisation_block_list', $this->writableSettingNames());
         });
@@ -454,7 +454,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testCustomListStaysVisibleWhenTheBlockingModeIsOverridden()
     {
-        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_CUSTOM_LIST], function () {
+        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_CUSTOM_LIST], function (): void {
             $settings = new SystemSettings();
             $names = $this->writableSettingNames($settings);
 
@@ -468,7 +468,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testDefaultListFieldIsTheOnlyOneShownWhenTheModeIsOverriddenToTheDefaultList()
     {
-        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST], function () {
+        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_DEFAULT_LIST], function (): void {
             $names = $this->writableSettingNames();
 
             $this->assertContains('default_organisation_block_list', $names);
@@ -478,7 +478,7 @@ class SystemSettingsTest extends IntegrationTestCase
 
     public function testNeitherListIsShownWhenTheModeIsOverriddenToOff()
     {
-        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_OFF], function () {
+        $this->withPluginConfig(['cloud_blocking_mode' => SystemSettings::CLOUD_BLOCKING_OFF], function (): void {
             $names = $this->writableSettingNames();
 
             $this->assertNotContains('default_organisation_block_list', $names);

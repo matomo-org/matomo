@@ -27,7 +27,7 @@ trait RedactSensitiveValuesTrait
     {
         $normalized = parent::normalizeRecord($record);
 
-        array_walk_recursive($normalized, function (&$value) {
+        array_walk_recursive($normalized, function (&$value): void {
             if (is_string($value)) {
                 $value = TokenProcessor::removeTokenAuth($value);
             }
@@ -45,7 +45,7 @@ trait RedactSensitiveValuesTrait
 
         if (is_array($normalized['context']['trace'] ?? null)) {
             // besides the file, closure and anonymous class names can contain the path since PHP 8.4
-            array_walk_recursive($normalized['context']['trace'], function (&$value) {
+            array_walk_recursive($normalized['context']['trace'], function (&$value): void {
                 if (is_string($value)) {
                     $value = str_replace(PIWIK_DOCUMENT_ROOT, '', $value);
                 }

@@ -103,7 +103,7 @@ class RowEvolutionTest extends IntegrationTestCase
 
     public function testFormatMetricValueUsesThePluginFormattingWithoutTheUnit(): void
     {
-        Piwik::addAction('Metrics.formatEvolutionValue', function (&$formatted, $value, $column, $idSite) {
+        Piwik::addAction('Metrics.formatEvolutionValue', function (&$formatted, $value, $column, $idSite): void {
             if ($column === 'custom_metric_1' && $idSite === 1) {
                 $formatted = number_format($value * 100) . ' %';
             }
@@ -116,7 +116,7 @@ class RowEvolutionTest extends IntegrationTestCase
     public function testMultiRowEvolutionEscapesThePluginFormattingAndPassesTheRequestedColumn(): void
     {
         Fixture::loadAllTranslations();
-        Piwik::addAction('Metrics.formatEvolutionValue', function (&$formatted, $value, $column) {
+        Piwik::addAction('Metrics.formatEvolutionValue', function (&$formatted, $value, $column): void {
             if ($column === 'custom_metric_1') {
                 $formatted = '<b>' . $value . '</b> &';
             }

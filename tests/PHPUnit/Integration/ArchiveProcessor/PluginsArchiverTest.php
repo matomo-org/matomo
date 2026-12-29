@@ -116,13 +116,13 @@ class PluginsArchiverTest extends IntegrationTestCase
     {
         self::expectNotToPerformAssertions();
 
-        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites, $period) {
+        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites, $period): void {
             if (count($idSites) === 1 && reset($idSites) === 1) {
                 $idSites = array(2,3);
             }
         });
 
-        Piwik::addAction('ArchiveProcessor.shouldAggregateFromRawData', function (&$shouldAggregateRawData, Parameters $params) {
+        Piwik::addAction('ArchiveProcessor.shouldAggregateFromRawData', function (&$shouldAggregateRawData, Parameters $params): void {
             // needed as by default we would only aggregate for single site
             if ($params->isDayArchive()) {
                 $shouldAggregateRawData = true;
@@ -138,13 +138,13 @@ class PluginsArchiverTest extends IntegrationTestCase
     {
         $idSitesFilteredWithCoreBuilder = [];
         $idSitesBuiltByStub = [];
-        Piwik::addAction('Archiver.filterRecordBuilders', function (&$recordBuilders, ArchiveProcessor $archiveProcessor) use (&$idSitesFilteredWithCoreBuilder, &$idSitesBuiltByStub) {
+        Piwik::addAction('Archiver.filterRecordBuilders', function (&$recordBuilders, ArchiveProcessor $archiveProcessor) use (&$idSitesFilteredWithCoreBuilder, &$idSitesBuiltByStub): void {
             $idSite = (int) $archiveProcessor->getParams()->getSite()->getId();
             foreach ($recordBuilders as $index => $recordBuilder) {
                 if ($recordBuilder instanceof Hits) {
                     $idSitesFilteredWithCoreBuilder[] = $idSite;
                     if ($idSite === 2) {
-                        $recordBuilders[$index] = new CallbackRecordBuilder(function (ArchiveProcessor $processor) use (&$idSitesBuiltByStub) {
+                        $recordBuilders[$index] = new CallbackRecordBuilder(function (ArchiveProcessor $processor) use (&$idSitesBuiltByStub): void {
                             $idSitesBuiltByStub[] = (int) $processor->getParams()->getSite()->getId();
                         });
                     }

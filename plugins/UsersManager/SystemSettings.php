@@ -33,7 +33,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createEnableInactiveUsersNotifications(): Setting
     {
-        return $this->makeSetting('enableInactiveUsersNotifications', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('enableInactiveUsersNotifications', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('UsersManager_SettingEnableInactiveUsersNotifications');
             $field->description = Piwik::translate('UsersManager_SettingEnableInactiveUsersNotificationsHelp');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
@@ -42,7 +42,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createAllowedEmailDomains()
     {
-        return $this->makeSetting('allowedEmailDomains', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('allowedEmailDomains', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('UsersManager_SettingRestrictLoginEmailDomains');
             $field->uiControl = FieldConfig::UI_CONTROL_FIELD_ARRAY;
             $title = Piwik::translate('UsersManager_SettingFieldAllowedEmailDomain');
@@ -55,7 +55,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
             $field->inlineHelp .= '<br><strong>' . Piwik::translate('UsersManager_SettingRestrictLoginEmailDomainsHelpInUse') . '</strong>';
             $field->inlineHelp .= '<br>' . implode('<br>', $domainsInUse);
 
-            $field->validate = function ($value) use ($field, $allowedEmailDomains) {
+            $field->validate = function ($value) use ($field, $allowedEmailDomains): void {
                 $value = call_user_func($field->transform, $value, $this);
 
                 if (empty($value)) {

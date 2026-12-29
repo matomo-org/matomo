@@ -54,7 +54,7 @@ class API extends \Piwik\Plugin\API
     {
         $dataTable = $this->getDataTable(Archiver::COUNTRY_RECORD_NAME, $idSite, $period, $date, $segment);
 
-        $dataTable->filter(function (DataTable $dt) {
+        $dataTable->filter(function (DataTable $dt): void {
             if ($dt->getRowFromLabel('ti')) {
                 $dt->filter('GroupBy', array(
                     'label',
@@ -139,7 +139,7 @@ class API extends \Piwik\Plugin\API
         $separator = Archiver::LOCATION_SEPARATOR;
         $unk = Visit::UNKNOWN_CODE;
 
-        $dataTable->filter(function (DataTable $dt) use ($period, $date, $separator) {
+        $dataTable->filter(function (DataTable $dt) use ($period, $date, $separator): void {
             /** @var string $archiveDate */
             $archiveDate = $dt->getMetadata(DataTable::ARCHIVED_DATE_METADATA_NAME);
 
@@ -244,7 +244,7 @@ class API extends \Piwik\Plugin\API
         $separator = Archiver::LOCATION_SEPARATOR;
         $unk = Visit::UNKNOWN_CODE;
 
-        $dataTable->filter(function (DataTable $dt) use ($period, $date, $separator) {
+        $dataTable->filter(function (DataTable $dt) use ($period, $date, $separator): void {
             /** @var string $archiveDate */
             $archiveDate = $dt->getMetadata(DataTable::ARCHIVED_DATE_METADATA_NAME);
 
@@ -408,7 +408,7 @@ class API extends \Piwik\Plugin\API
 
         $countryCodeList = $regionDataProvider->getCountryList();
 
-        array_walk($countryCodeList, function (&$item, $key) {
+        array_walk($countryCodeList, function (&$item, $key): void {
             $item = Piwik::translate('Intl_Country_' . strtoupper($key));
         });
 

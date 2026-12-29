@@ -104,7 +104,7 @@ class API extends \Piwik\Plugin\API
     {
         $dataTable->queueFilter('ReplaceColumnNames');
         $dataTable->queueFilter('ReplaceSummaryRowLabel');
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             $row = $table->getRowFromLabel(Archiver::CONTENT_PIECE_NOT_SET);
             if ($row) {
                 $row->setColumn('label', Piwik::translate('General_NotDefined', Piwik::translate('Contents_ContentPiece')));

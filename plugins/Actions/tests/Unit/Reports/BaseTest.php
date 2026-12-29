@@ -18,7 +18,7 @@ class BaseTest extends \PHPUnit\Framework\TestCase
 {
     public function testGetRecursiveLabelSeparatorUsesTitleDelimiterForPageTitleReports()
     {
-        $this->withActionDelimiters('', ' :: ', '/', function () {
+        $this->withActionDelimiters('', ' :: ', '/', function (): void {
             $this->assertSame(' :: ', (new GetPageTitles())->getRecursiveLabelSeparator());
             $this->assertSame(' :: ', (new GetEntryPageTitles())->getRecursiveLabelSeparator());
         });
@@ -26,7 +26,7 @@ class BaseTest extends \PHPUnit\Framework\TestCase
 
     public function testGetRecursiveLabelSeparatorUsesLegacyDelimiterWhenConfigured()
     {
-        $this->withActionDelimiters(' > ', ' :: ', '/', function () {
+        $this->withActionDelimiters(' > ', ' :: ', '/', function (): void {
             $this->assertSame(' > ', (new GetPageTitles())->getRecursiveLabelSeparator());
             $this->assertSame(' > ', (new GetPageUrls())->getRecursiveLabelSeparator());
         });

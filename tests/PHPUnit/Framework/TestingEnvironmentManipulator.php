@@ -214,9 +214,9 @@ class TestingEnvironmentManipulator implements EnvironmentManipulator
                 'observers.global' => \Piwik\DI::add([
                     [
                         'API.Request.dispatch.end',
-                        \Piwik\DI::value(function ($returnedValue) {
+                        \Piwik\DI::value(function ($returnedValue): void {
                             if ($returnedValue instanceof DataTableInterface) {
-                                $returnedValue->filter(function (DataTable $dataTable) {
+                                $returnedValue->filter(function (DataTable $dataTable): void {
                                     foreach ($dataTable->getRows() as $row) {
                                         $columns = $row->getColumns();
                                         foreach ($columns as $name => &$value) {

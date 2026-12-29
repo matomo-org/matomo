@@ -462,7 +462,7 @@ class CoreHome extends \Piwik\Plugin
             /*
              * Executed as super user to ensure we are able to add translations for all menu entries that might be displayed.
              */
-            Access::doAsSuperUser(function () use (&$translationKeys) {
+            Access::doAsSuperUser(function () use (&$translationKeys): void {
                 $menu = MenuAdmin::getInstance()->getMenu();
                 foreach ($menu as $level1 => $level2) {
                     if (str_contains($level1, '_')) {

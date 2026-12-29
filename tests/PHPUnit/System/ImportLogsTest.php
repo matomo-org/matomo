@@ -211,7 +211,7 @@ class ImportLogsTest extends SystemTestCase
 
         $testingEnvironment = new TestingEnvironmentVariables();
         if ($testingEnvironment->_triggerTrackerFailure) {
-            $observers[] = array('Tracker.newHandler', \Piwik\DI::value(function () {
+            $observers[] = array('Tracker.newHandler', \Piwik\DI::value(function (): void {
                 throw new \Exception("injected exception");
             }));
         }
@@ -219,7 +219,7 @@ class ImportLogsTest extends SystemTestCase
         if ($testingEnvironment->_triggerInvalidRequests) {
             // we trigger an invalid request by checking for triggerInvalid=1 in a request, and if found replacing the
             // request w/ a request that has an nonexistent idsite
-            $observers[] = array('Tracker.initRequestSet', \Piwik\DI::value(function (RequestSet $requestSet) {
+            $observers[] = array('Tracker.initRequestSet', \Piwik\DI::value(function (RequestSet $requestSet): void {
                 $requests = $requestSet->getRequests();
                 foreach ($requests as $index => $request) {
                     $url = $request->getParam('url');

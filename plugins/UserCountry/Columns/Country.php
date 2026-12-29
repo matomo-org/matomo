@@ -50,7 +50,7 @@ class Country extends Base
         $segment->setNeedsMostFrequentValues(false);
         $regionDataProvider = StaticContainer::get('Piwik\Intl\Data\Provider\RegionDataProvider');
         $countryList = $regionDataProvider->getCountryList();
-        array_walk($countryList, function (&$item, $key) {
+        array_walk($countryList, function (&$item, $key): void {
             $item = Piwik::translate('Intl_Country_' . strtoupper($key), [], 'en');
         });
 

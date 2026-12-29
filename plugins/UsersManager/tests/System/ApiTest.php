@@ -499,7 +499,7 @@ class ApiTest extends SystemTestCase
             'observers.global' => \Piwik\DI::add([
                 [
                     'Access.Capability.addCapabilities',
-                    \Piwik\DI::value(function (&$capabilities) {
+                    \Piwik\DI::value(function (&$capabilities): void {
                         $capabilities[] = new TestWriteCap();
                     }),
                 ],

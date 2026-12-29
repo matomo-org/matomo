@@ -173,7 +173,7 @@ class ResponseCodeTest extends SystemTestCase
                     [
                         'API.Request.intercept',
                         \DI\value(
-                            function (&$returnedValue, $finalParameters, $pluginName, $methodName, $parametersRequest) {
+                            function (&$returnedValue, $finalParameters, $pluginName, $methodName, $parametersRequest): void {
                                 if ($pluginName !== 'SitesManager' || $methodName !== 'getSiteUrlsFromId') {
                                     return;
                                 }

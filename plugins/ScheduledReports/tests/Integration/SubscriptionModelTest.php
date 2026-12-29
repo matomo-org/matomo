@@ -178,7 +178,7 @@ class SubscriptionModelTest extends IntegrationTestCase
         return array(
             'Piwik\Access' => new FakeAccess(),
             'observers.global' => \Piwik\DI::add([
-                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail) {
+                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail): void {
                     $this->sentMails[] = [
                         'to' => array_column($mail->getToAddresses(), 0),
                         'body' => $mail->Body,

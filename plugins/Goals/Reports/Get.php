@@ -158,7 +158,7 @@ class Get extends Base
             // Adding conversion rate as extra processed metrics ensures it will be formatted
             // This is not done when comparing, as comparison does its own formatting
             if (!$view->isComparing()) {
-                $view->config->filters[] = function (DataTable $t) {
+                $view->config->filters[] = function (DataTable $t): void {
                     $extraProcessedMetrics = $t->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME);
 
                     if (empty($extraProcessedMetrics)) {
@@ -202,7 +202,7 @@ class Get extends Base
             [$lastPeriodDate, $ignore] = Range::getLastDate();
             if ($lastPeriodDate !== false) {
                 // Using a filter here ensures the additional request is only performed when the view is rendered
-                $view->config->filters[] = function ($datatable) use ($view, $lastPeriodDate, $idSite) {
+                $view->config->filters[] = function ($datatable) use ($view, $lastPeriodDate, $idSite): void {
                     /** @var DataTable $previousData */
                     $previousData    = Request::processRequest(
                         'Goals.get',

@@ -46,7 +46,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
         $defaultValue = '';
         $type = FieldConfig::TYPE_STRING;
 
-        return $this->makeSetting('mobile_app_id', $defaultValue, $type, function (FieldConfig $field) {
+        return $this->makeSetting('mobile_app_id', $defaultValue, $type, function (FieldConfig $field): void {
             $field->title = 'App ID';
             $field->inlineHelp = 'Enter the id of the mobile app eg "org.domain.example"';
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
@@ -58,7 +58,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
         $defaultValue = [];
         $type = FieldConfig::TYPE_ARRAY;
 
-        return $this->makeSetting('contact_email', $defaultValue, $type, function (FieldConfig $field) {
+        return $this->makeSetting('contact_email', $defaultValue, $type, function (FieldConfig $field): void {
             $field->title = 'Contact email addresses';
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
         });

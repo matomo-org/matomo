@@ -57,7 +57,7 @@ class ControllerTest extends IntegrationTestCase
 
         $outputBufferLevel = ob_get_level();
         try {
-            Access::doAsSuperUser(function () {
+            Access::doAsSuperUser(function (): void {
                 FrontController::getInstance()->fetchDispatch('Live', 'getVisitorProfilePopup');
             });
         } finally {

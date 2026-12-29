@@ -440,7 +440,7 @@ class CronArchiveFailedArchivingTest extends IntegrationTestCase
 
         return [
             'observers.global' => \Piwik\DI::add([
-                ['CoreAdminHome.archiveReports.start', \Piwik\DI::value(function ($idSite, $period) {
+                ['CoreAdminHome.archiveReports.start', \Piwik\DI::value(function ($idSite, $period): void {
                     $toFail = Option::get(self::FAIL_ARCHIVING_OPTION);
                     if ($toFail === 'exit') {
                         exit;

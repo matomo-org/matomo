@@ -7,7 +7,7 @@ return [
         [
             'Request.dispatch',
             Piwik\DI::value(
-                function () {
+                function (): void {
                     if (!empty($_GET['setNotifications']) && $_GET['setNotifications'] == 1) {
                         // trigger some notification
                         $notification          = new Notification('This is a persistent test notification');

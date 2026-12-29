@@ -111,7 +111,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
         $default = !$this->installPredatesSplit();
 
         $setting = new BlockCloudsSetting('block_clouds', $default, FieldConfig::TYPE_BOOL, $this->pluginName);
-        $setting->setConfigureCallback(function (FieldConfig $field) {
+        $setting->setConfigureCallback(function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingBlockCloudIpRangesTitle');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
             $field->inlineHelp = Piwik::translate('TrackingSpamPrevention_SettingBlockCloudIpRangesHelp');
@@ -126,7 +126,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     {
         $default = $this->installPredatesSplit() ? null : self::CLOUD_BLOCKING_DEFAULT_LIST;
 
-        return $this->makeSetting('cloud_blocking_mode', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('cloud_blocking_mode', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingCloudBlockingModeTitle');
             $field->introduction = Piwik::translate('TrackingSpamPrevention_SettingsIntroduction');
             $field->inlineHelp = Piwik::translate('TrackingSpamPrevention_SettingCloudBlockingModeHelp');
@@ -145,7 +145,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
         // setting as customised when the two differ, which would present this display-only field as
         // an admin's own config.ini.php value
         $setting = new DefaultOrganisationListSetting('default_organisation_block_list', Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, FieldConfig::TYPE_ARRAY, $this->pluginName);
-        $setting->setConfigureCallback(function (FieldConfig $field) {
+        $setting->setConfigureCallback(function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingDefaultOrganisationBlockListTitle');
             $field->inlineHelp = Piwik::translate('TrackingSpamPrevention_SettingDefaultOrganisationBlockListHelp');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
@@ -194,7 +194,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createBlockHeadlessSettings()
     {
-        return $this->makeSetting('block_headless', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('block_headless', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingBlockHeadlessTitle');
             $field->description = Piwik::translate('TrackingSpamPrevention_SettingBlockHeadlessDescription');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
@@ -203,7 +203,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createMaxActionsSetting()
     {
-        return $this->makeSetting('max_actions_allowed', $default = 0, FieldConfig::TYPE_INT, function (FieldConfig $field) {
+        return $this->makeSetting('max_actions_allowed', $default = 0, FieldConfig::TYPE_INT, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingMaxActionsTitle');
             $field->description = Piwik::translate('TrackingSpamPrevention_SettingMaxActionsDescription') . ' '
                 . Piwik::translate('TrackingSpamPrevention_SettingMaxActionsCipDescription');
@@ -213,7 +213,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createNotificationEmail()
     {
-        return $this->makeSetting('notification_email', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('notification_email', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingNotificationEmailTitle');
             $field->description = Piwik::translate('TrackingSpamPrevention_SettingNotificationEmailDescription');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
@@ -242,7 +242,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createExcludedCountriesSetting()
     {
-        return $this->makeSetting('excluded_countries', [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('excluded_countries', [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingExcludedCountriesTitle');
             $field->description = Piwik::translate('TrackingSpamPrevention_SettingExcludedCountriesDescription');
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_TUPLE;
@@ -255,7 +255,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
                 return $self->transformCountryList($value);
             };
 
-            $field->validate = function ($value) use ($field1) {
+            $field->validate = function ($value) use ($field1): void {
                 foreach ($value as $country) {
                     if (empty($country['country'])) {
                         continue;
@@ -288,7 +288,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createIncludedCountriesSetting()
     {
-        return $this->makeSetting('included_countries', [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('included_countries', [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingIncludedCountriesTitle');
             $field->description = Piwik::translate('TrackingSpamPrevention_SettingIncludedCountriesDescription');
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_TUPLE;
@@ -300,7 +300,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
             $field->transform = function ($value) use ($self) {
                 return $self->transformCountryList($value);
             };
-            $field->validate = function ($value) use ($field1) {
+            $field->validate = function ($value) use ($field1): void {
                 foreach ($value as $country) {
                     if (empty($country['country'])) {
                         continue;
@@ -318,7 +318,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createBlockServerSideLibrariesSetting()
     {
-        return $this->makeSetting('blockServerSideLibraries', false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('blockServerSideLibraries', false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingBlockSdksAndLibrariesTitle');
             $field->inlineHelp = Piwik::translate('TrackingSpamPrevention_SettingBlockSdksAndLibrariesHelp', ['<strong>', '</strong>', '<br>']);
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
@@ -328,7 +328,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function makeIpRangeListSetting(string $name, string $titleKey, string $inlineHelpKey): Setting
     {
-        return $this->makeSetting($name, [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($titleKey, $inlineHelpKey) {
+        return $this->makeSetting($name, [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($titleKey, $inlineHelpKey): void {
             $field->title = Piwik::translate($titleKey);
             $field->inlineHelp = Piwik::translate($inlineHelpKey);
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
@@ -350,7 +350,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     private function makeOrganisationBlockListSetting(): Setting
     {
         $setting = new SystemSetting('organisation_block_list', Configuration::DEFAULT_GEOIP_MATCH_PROVIDERS, FieldConfig::TYPE_ARRAY, $this->pluginName);
-        $setting->setConfigureCallback(function (FieldConfig $field) {
+        $setting->setConfigureCallback(function (FieldConfig $field): void {
             $field->title = Piwik::translate('TrackingSpamPrevention_SettingOrganisationBlockListTitle');
             $field->inlineHelp = Piwik::translate('TrackingSpamPrevention_SettingCustomOrganisationBlockListHelp');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
@@ -379,7 +379,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     {
         $regionDataProvider = StaticContainer::get(RegionDataProvider::class);
         $countryList = $regionDataProvider->getCountryList();
-        array_walk($countryList, function (&$item, $key) {
+        array_walk($countryList, function (&$item, $key): void {
             $item = Piwik::translate('Intl_Country_' . strtoupper($key));
         });
         asort($countryList); //order by localized name

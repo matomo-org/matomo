@@ -71,7 +71,7 @@ class Updates_3_0_0_b1 extends Updates
     {
         $isEnabled = Option::get('enableUpdateCommunicationPlugins');
 
-        Access::doAsSuperUser(function () use ($isEnabled) {
+        Access::doAsSuperUser(function () use ($isEnabled): void {
             $table = Common::prefixTable('plugin_setting');
             $sql  = "INSERT INTO $table (`plugin_name`, `user_login`, `setting_name`, `setting_value`) VALUES (?, ?, ?, ?)";
             $bind = array('CoreUpdater', '', 'enable_plugin_update_communication', (int) !empty($isEnabled));

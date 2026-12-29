@@ -116,7 +116,7 @@ class AttributeHistoricalDataWithLocations extends ConsoleCommand
     protected function processSpecifiedLogsInChunks($from, $to, $segmentLimit)
     {
         $self = $this;
-        $this->visitorGeolocator->reattributeVisitLogs($from, $to, $idSite = null, $segmentLimit, function () use ($self) {
+        $this->visitorGeolocator->reattributeVisitLogs($from, $to, $idSite = null, $segmentLimit, function () use ($self): void {
             $self->onVisitProcessed();
         });
     }

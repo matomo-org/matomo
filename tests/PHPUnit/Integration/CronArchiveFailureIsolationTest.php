@@ -186,7 +186,7 @@ class CronArchiveFailureIsolationTest extends IntegrationTestCase
 
         return [
             'observers.global' => \Piwik\DI::add([
-                ['CoreAdminHome.archiveReports.start', \Piwik\DI::value(function ($idSite, $period, $segment) {
+                ['CoreAdminHome.archiveReports.start', \Piwik\DI::value(function ($idSite, $period, $segment): void {
                     $patterns = json_decode((string) Option::get(self::FAIL_ARCHIVING_OPTION), true);
                     $job = $idSite . ' ' . $period->getLabel() . ' ' . $period->getDateStart()->toString() . ' ' . $segment->getString();
 

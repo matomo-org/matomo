@@ -80,7 +80,7 @@ class API extends \Piwik\Plugin\API
     {
         $requiredRows = array_fill(0, count(AbstractDeviceParser::getAvailableDeviceTypes()), Metrics::INDEX_NB_VISITS);
 
-        $dataTable->filter(function (DataTable $table) use ($requiredRows) {
+        $dataTable->filter(function (DataTable $table) use ($requiredRows): void {
             if ($table->getRowsCount() == 0) {
                 return;
             }
@@ -161,7 +161,7 @@ class API extends \Piwik\Plugin\API
 
         $dataTable = $this->getDataTable('DevicesDetection_models', $idSitesFiltered, $period, $date, $segment);
 
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRowsWithoutSummaryRow() as $row) {
                 /** @var string $label */
                 $label = $row->getColumn('label');

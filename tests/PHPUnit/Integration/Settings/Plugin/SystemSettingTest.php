@@ -68,7 +68,7 @@ class SystemSettingTest extends IntegrationTestCase
         $this->setUser();
         $setting = $this->buildSetting('mysystem');
 
-        Access::doAsSuperUser(function () use ($setting) {
+        Access::doAsSuperUser(function () use ($setting): void {
             $this->assertTrue($setting->isWritableByCurrentUser());
         });
 

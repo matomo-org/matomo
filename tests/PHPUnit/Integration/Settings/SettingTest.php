@@ -63,7 +63,7 @@ class SettingTest extends \PHPUnit\Framework\TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Type must be an array when using a multi select');
 
-        $setting = $this->makeSetting('myname', FieldConfig::TYPE_STRING, $default = '', function (FieldConfig $field) {
+        $setting = $this->makeSetting('myname', FieldConfig::TYPE_STRING, $default = '', function (FieldConfig $field): void {
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_SELECT;
         });
         $setting->configureField();
@@ -80,7 +80,7 @@ class SettingTest extends \PHPUnit\Framework\TestCase
 
     public function testSetValueShouldValidateAutomaticallyIfFieldOptionsAreGiven()
     {
-        $setting = $this->makeSetting('myname', null, $default = '', function (FieldConfig $field) {
+        $setting = $this->makeSetting('myname', null, $default = '', function (FieldConfig $field): void {
             $field->availableValues = array('allowedval' => 'DisplayName', 'allowedval2' => 'Name 2');
         });
 
@@ -103,7 +103,7 @@ class SettingTest extends \PHPUnit\Framework\TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('CoreAdminHome_PluginSettingsValueNotAllowed');
 
-        $setting = $this->makeSetting('myname', FieldConfig::TYPE_ARRAY, $default = '', function (FieldConfig $field) {
+        $setting = $this->makeSetting('myname', FieldConfig::TYPE_ARRAY, $default = '', function (FieldConfig $field): void {
             $field->availableValues = array('allowedval' => 'DisplayName', 'allowedval2' => 'Name 2');
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_SELECT;
         });
@@ -113,14 +113,14 @@ class SettingTest extends \PHPUnit\Framework\TestCase
 
     public function testSetSettingValueShouldApplyValidationAndSucceedIfOptionsAreSet()
     {
-        $setting = $this->makeSetting('myname', FieldConfig::TYPE_ARRAY, $default = '', function (FieldConfig $field) {
+        $setting = $this->makeSetting('myname', FieldConfig::TYPE_ARRAY, $default = '', function (FieldConfig $field): void {
             $field->availableValues = array('allowedval' => 'DisplayName', 'allowedval2' => 'Name 2');
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_SELECT;
         });
         $setting->setValue(array('allowedval', 'allowedval2'));
         $this->assertSame($setting->getValue(), array('allowedval', 'allowedval2'));
 
-        $setting = $this->makeSetting('myname2', null, $default = '', function (FieldConfig $field) {
+        $setting = $this->makeSetting('myname2', null, $default = '', function (FieldConfig $field): void {
             $field->availableValues = array('allowedval' => 'DisplayName', 'allowedval2' => 'Name 2');
         });
 
@@ -214,7 +214,7 @@ class SettingTest extends \PHPUnit\Framework\TestCase
 
     public function testIsWritableByCurrentUserShouldNotBeWritableByDefault()
     {
-        $setting = new Setting($name = 'test', $default = 0, $type = FieldConfig::TYPE_INT, function () {
+        $setting = new Setting($name = 'test', $default = 0, $type = FieldConfig::TYPE_INT, function (): void {
         });
         $this->assertFalse($setting->isWritableByCurrentUser());
     }

@@ -110,7 +110,7 @@ class TasksTest extends IntegrationTestCase
         Option::set($key, '2015-01');
 
         $archivePurger = $this->createMock(ArchivePurger::class);
-        $archivePurger->expects($this->once())->method('purgeInvalidatedArchivesFrom')->willReturnCallback(function (Date $date) use ($key) {
+        $archivePurger->expects($this->once())->method('purgeInvalidatedArchivesFrom')->willReturnCallback(function (Date $date) use ($key): void {
             $this->assertSame('2015-01', $date->toString('Y-m'));
             $this->assertFalse(Option::get($key));
             throw new \RuntimeException('purge failed');
@@ -376,7 +376,7 @@ class TasksTest extends IntegrationTestCase
     {
         return [
             'observers.global' => \Piwik\DI::add([
-                ['Mail.send', \Piwik\DI::value(function (Mail $mail) {
+                ['Mail.send', \Piwik\DI::value(function (Mail $mail): void {
                     $this->mail = $mail;
                 })],
             ]),

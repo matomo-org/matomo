@@ -235,7 +235,7 @@ class PiwikTest extends IntegrationTestCase
         $this->assertFalse(Access::getInstance()->reloadAccess($mock));
         $this->assertTrue(Piwik::isUserIsAnonymous());
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $this->assertFalse(Piwik::isUserIsAnonymous());
         });
     }

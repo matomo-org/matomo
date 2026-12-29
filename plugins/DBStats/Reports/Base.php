@@ -127,7 +127,7 @@ abstract class Base extends \Piwik\Plugin\Report
         $getPrettySize = array($formatter, 'getPrettySizeFromBytes');
         $params        = !isset($fixedMemoryUnit) ? array() : array($fixedMemoryUnit);
 
-        $view->config->filters[] = function ($dataTable) use ($sizeColumns, $getPrettySize, $params) {
+        $view->config->filters[] = function ($dataTable) use ($sizeColumns, $getPrettySize, $params): void {
             $dataTable->filter('ColumnCallbackReplace', array($sizeColumns, $getPrettySize, $params));
         };
 

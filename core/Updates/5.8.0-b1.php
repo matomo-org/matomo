@@ -55,7 +55,7 @@ class Updates_5_8_0_b1 extends Updates
                     $startDate
                 );
 
-                $migrations[] = new CustomMigration(function () use ($siteId, $startDate) {
+                $migrations[] = new CustomMigration(function () use ($siteId, $startDate): void {
                     $invalidator = StaticContainer::get(ArchiveInvalidator::class);
                     $invalidator->scheduleReArchiving([$siteId], 'BotTracking', null, Date::factory($startDate), new Segment('', [$siteId]));
                 }, $migrationHint);

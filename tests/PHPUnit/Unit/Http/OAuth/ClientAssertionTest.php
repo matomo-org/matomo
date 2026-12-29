@@ -98,21 +98,21 @@ class ClientAssertionTest extends TestCase
         $assertion = $this->create($certificate->certificatePath, $certificate->privateKeyPath, 'the-key-password');
         $this->assertCount(3, explode('.', $assertion));
 
-        $this->assertFailsWith('Could not read the private key', function () use ($certificate) {
+        $this->assertFailsWith('Could not read the private key', function () use ($certificate): void {
             $this->create($certificate->certificatePath, $certificate->privateKeyPath, 'a-wrong-password');
         });
     }
 
     public function testFailsWhenTheKeyDoesNotBelongToTheCertificate(): void
     {
-        $this->assertFailsWith('The private key does not belong to the certificate.', function () {
+        $this->assertFailsWith('The private key does not belong to the certificate.', function (): void {
             $this->create($this->getCertificate()->certificatePath, $this->getCertificate()->privateKeyPath);
         });
     }
 
     public function testFailsWhenAFileCannotBeRead(): void
     {
-        $this->assertFailsWith('Could not read a PEM encoded certificate from /does/not/exist.pem.', function () {
+        $this->assertFailsWith('Could not read a PEM encoded certificate from /does/not/exist.pem.', function (): void {
             $this->create('/does/not/exist.pem', '');
         });
     }
@@ -122,12 +122,12 @@ class ClientAssertionTest extends TestCase
         $certificate = $this->getCertificate();
         $brokenKeyPath = $certificate->write("-----BEGIN PRIVATE KEY-----\nbm90IGEga2V5\n-----END PRIVATE KEY-----\n");
 
-        $exception = $this->assertFailsWith('Could not read the private key.', function () use ($certificate, $brokenKeyPath) {
+        $exception = $this->assertFailsWith('Could not read the private key.', function () use ($certificate, $brokenKeyPath): void {
             $this->create($certificate->certificatePath, $brokenKeyPath);
         });
         $this->assertStringNotContainsString('bm90IGEga2V5', $exception->getMessage() . $exception->getDetail());
 
-        $this->assertFailsWith('Could not read a PEM encoded certificate from', function () use ($certificate) {
+        $this->assertFailsWith('Could not read a PEM encoded certificate from', function () use ($certificate): void {
             $this->create($certificate->write('not a certificate'), $certificate->privateKeyPath);
         });
     }

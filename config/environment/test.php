@@ -111,21 +111,21 @@ return array(
 
     'observers.global' => \Piwik\DI::add(array(
 
-        array('AssetManager.getStylesheetFiles', \Piwik\DI::value(function (&$stylesheets) {
+        array('AssetManager.getStylesheetFiles', \Piwik\DI::value(function (&$stylesheets): void {
             $useOverrideCss = \Piwik\Container\StaticContainer::get('test.vars.useOverrideCss');
             if ($useOverrideCss) {
                 $stylesheets[] = 'tests/resources/screenshot-override/override.css';
             }
         })),
 
-        array('AssetManager.getJavaScriptFiles', \Piwik\DI::value(function (&$jsFiles) {
+        array('AssetManager.getJavaScriptFiles', \Piwik\DI::value(function (&$jsFiles): void {
             $useOverrideJs = \Piwik\Container\StaticContainer::get('test.vars.useOverrideJs');
             if ($useOverrideJs) {
                 $jsFiles[] = 'tests/resources/screenshot-override/override.js';
             }
         })),
 
-        array('Updater.checkForUpdates', \Piwik\DI::value(function () {
+        array('Updater.checkForUpdates', \Piwik\DI::value(function (): void {
             try {
                 @\Piwik\Filesystem::deleteAllCacheOnUpdate();
             } catch (Exception $ex) {
@@ -133,7 +133,7 @@ return array(
             }
         })),
 
-        array('Test.Mail.send', \Piwik\DI::value(function (\PHPMailer\PHPMailer\PHPMailer $mail) {
+        array('Test.Mail.send', \Piwik\DI::value(function (\PHPMailer\PHPMailer\PHPMailer $mail): void {
             $outputFile = PIWIK_INCLUDE_PATH . '/tmp/' . Piwik::getModule() . '.' . Piwik::getAction() . '.mail.json';
             $outputContent = str_replace("=\n", "", $mail->Body ?: $mail->AltBody);
             $outputContent = str_replace("=0A", "\n", $outputContent);

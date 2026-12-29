@@ -547,7 +547,7 @@ class ControllerTest extends IntegrationTestCase
         $outputBufferLevel = ob_get_level();
 
         try {
-            Access::doAsSuperUser(function () use ($action) {
+            Access::doAsSuperUser(function () use ($action): void {
                 FrontController::getInstance()->fetchDispatch('Marketplace', $action);
             });
         } catch (\Exception $e) {
@@ -659,7 +659,7 @@ class ControllerTest extends IntegrationTestCase
         $token = $this->unsubscribeToken(Fixture::ADMIN_USER_LOGIN);
 
         $postedFor = [];
-        Piwik::addAction('Marketplace.trialRequestEmailsUnsubscribed', function (string $login) use (&$postedFor) {
+        Piwik::addAction('Marketplace.trialRequestEmailsUnsubscribed', function (string $login) use (&$postedFor): void {
             $postedFor[] = $login;
         });
 
@@ -737,7 +737,7 @@ class ControllerTest extends IntegrationTestCase
         $nonce = Nonce::getNonce(Controller::UNSUBSCRIBE_TRIAL_REQUEST_EMAILS_NONCE);
 
         $postedFor = [];
-        Piwik::addAction('Marketplace.trialRequestEmailsUnsubscribed', function (string $login) use (&$postedFor) {
+        Piwik::addAction('Marketplace.trialRequestEmailsUnsubscribed', function (string $login) use (&$postedFor): void {
             $postedFor[] = $login;
         });
 
@@ -850,7 +850,7 @@ class ControllerTest extends IntegrationTestCase
 
         $installer = $this->createMock(PluginInstaller::class);
         $installer->method('installOrUpdatePluginFromMarketplace')->willReturnCallback(
-            function ($pluginName) {
+            function ($pluginName): void {
                 $this->installedPlugins[] = $pluginName;
             }
         );

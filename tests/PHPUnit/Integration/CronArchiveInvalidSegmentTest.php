@@ -101,7 +101,7 @@ class CronArchiveInvalidSegmentTest extends IntegrationTestCase
 
         return array(
             'observers.global' => \Piwik\DI::add([
-                ['API.CoreAdminHome.archiveReports', \Piwik\DI::value(function (&$result) {
+                ['API.CoreAdminHome.archiveReports', \Piwik\DI::value(function (&$result): void {
                     Manager::getInstance()->deactivatePlugin('UserLanguage');
                 })],
             ]),

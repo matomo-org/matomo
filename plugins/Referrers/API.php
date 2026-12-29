@@ -72,7 +72,7 @@ class API extends \Piwik\Plugin\API
 
         $totalVisits = array_sum($dataTableReferrersType->getColumn(Metrics::INDEX_NB_VISITS));
 
-        $dataTable->filter(function (DataTable $table) use ($totalVisits) {
+        $dataTable->filter(function (DataTable $table) use ($totalVisits): void {
             /** @var ProcessedMetric[] $processedMetrics */
             $processedMetrics = $table->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME) ?: [];
 
@@ -978,7 +978,7 @@ class API extends \Piwik\Plugin\API
 
         $dataTable->filter('AddSegmentByLabel', ['entryPageTitle']);
         $dataTable->queueFilter('PrependSegment', ['referrerName==' . $assistant . ';referrerType==ai;']);
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             $emptyUrlRRow = $table->getRowFromLabel('');
 
             if ($emptyUrlRRow) {
@@ -1159,7 +1159,7 @@ class API extends \Piwik\Plugin\API
      */
     private function removeSubtableMetadata($dataTable): void
     {
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRows() as $row) {
                 $row->deleteMetadata('idsubdatatable_in_db');
             }
@@ -1171,7 +1171,7 @@ class API extends \Piwik\Plugin\API
      */
     private function setSocialIdSubtables($dataTable): void
     {
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRows() as $row) {
                 $socialName = $row->getColumn('label');
 
@@ -1194,7 +1194,7 @@ class API extends \Piwik\Plugin\API
      */
     private function removeSubtableIds($dataTable)
     {
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRows() as $row) {
                 $row->removeSubtable();
             }

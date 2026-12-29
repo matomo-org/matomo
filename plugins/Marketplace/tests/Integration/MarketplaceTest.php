@@ -54,7 +54,7 @@ class MarketplaceTest extends IntegrationTestCase
         StaticContainer::getContainer()->set(Client::class, $client);
 
         $warmer = $this->createMock(BackgroundWarmer::class);
-        $warmer->method('keepSpawnHoldsThrough')->willReturnCallback(function (callable $flush) {
+        $warmer->method('keepSpawnHoldsThrough')->willReturnCallback(function (callable $flush): void {
             $flush();
         });
         $warmer->expects(self::once())->method('refreshNow')->with(Client::PLUGIN_LIST_REFRESH_AFTER_SECONDS)->willReturn(true);
@@ -160,7 +160,7 @@ class MarketplaceTest extends IntegrationTestCase
         StaticContainer::getContainer()->set(Environment::class, $environment);
 
         $warmer = $this->createMock(BackgroundWarmer::class);
-        $warmer->expects(self::once())->method('refreshAfterInstallation')->willReturnCallback(function () use (&$calls) {
+        $warmer->expects(self::once())->method('refreshAfterInstallation')->willReturnCallback(function () use (&$calls): void {
             $calls[] = 'refreshAfterInstallation';
         });
         StaticContainer::getContainer()->set(BackgroundWarmer::class, $warmer);

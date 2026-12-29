@@ -53,7 +53,7 @@ class TsvTest extends RendererTestCase
             "label\tbool\tgoals_idgoal=1_revenue\tgoals_idgoal=1_nb_conversions\tnb_uniq_visitors\tnb_visits\tnb_actions\tmax_actions\tsum_visit_length\tbounce_count\n" .
             "Google©\t0\t5.5\t10\t11\t11\t17\t5\t517\t9\n" .
             "Yahoo!\t1\t\t\t15\t151\t147\t50\t517\t90",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -127,7 +127,7 @@ sub6\t3\t\trenderrrrrr",
             "date1\tYahoo!\t15\t151\n" .
             "date2\tGoogle1©\t110\t110\n" .
             "date2\tYahoo!1\t150\t1510",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -166,7 +166,7 @@ sub6\t3\t\trenderrrrrr",
             "idSite\tdate1\tYahoo!\t15\t151\n" .
             "idSite\tdate2\tGoogle1©\t110\t110\n" .
             "idSite\tdate2\tYahoo!1\t150\t1510",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];

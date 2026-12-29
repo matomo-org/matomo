@@ -261,7 +261,7 @@ class Profiler
             tideways_xhprof_enable(TIDEWAYS_XHPROF_FLAGS_MEMORY | TIDEWAYS_XHPROF_FLAGS_CPU);
         }
 
-        register_shutdown_function(function () use ($profilerNamespace, $mainRun, $outputDir) {
+        register_shutdown_function(function () use ($profilerNamespace, $mainRun, $outputDir): void {
             if (function_exists('xhprof_disable')) {
                 $xhprofData = xhprof_disable();
                 $xhprofRuns = new XHProfRuns_Default();

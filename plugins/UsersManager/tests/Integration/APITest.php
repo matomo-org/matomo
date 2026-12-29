@@ -202,7 +202,7 @@ class APITest extends IntegrationTestCase
     {
         $eventTriggered = false;
         $self           = $this;
-        Piwik::addAction('UsersManager.removeSiteAccess', function ($login, $idSites) use (&$eventTriggered, $self) {
+        Piwik::addAction('UsersManager.removeSiteAccess', function ($login, $idSites) use (&$eventTriggered, $self): void {
             $eventTriggered = true;
             self::assertEquals($self->login, $login);
             self::assertEquals([1, 2], $idSites);
@@ -216,7 +216,7 @@ class APITest extends IntegrationTestCase
     public function testSetUserAccessShouldNotTriggerRemoveSiteAccessEventIfAccessIsAdded()
     {
         $eventTriggered = false;
-        Piwik::addAction('UsersManager.removeSiteAccess', function () use (&$eventTriggered) {
+        Piwik::addAction('UsersManager.removeSiteAccess', function () use (&$eventTriggered): void {
             $eventTriggered = true;
         });
 
@@ -481,7 +481,7 @@ class APITest extends IntegrationTestCase
 
     public function testSetUserPreferenceAcceptsADefaultDateAddedThroughGetDefaultDatesEvent()
     {
-        Piwik::addAction('UsersManager.getDefaultDates', function (&$dates) {
+        Piwik::addAction('UsersManager.getDefaultDates', function (&$dates): void {
             $dates['lastMonth'] = 'Last month';
         });
 
@@ -647,7 +647,7 @@ class APITest extends IntegrationTestCase
     public function testUpdateUser()
     {
         $capturedMails = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails): void {
             $capturedMails[] = $mail;
         });
 
@@ -692,7 +692,7 @@ class APITest extends IntegrationTestCase
     {
         Config::getInstance()->General['enable_update_users_email'] = 0;
         $capturedMails                                              = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails): void {
             $capturedMails[] = $mail;
         });
 
@@ -711,7 +711,7 @@ class APITest extends IntegrationTestCase
     public function testUpdateUserDoesNotSendEmailIfNoChangeAndDoesNotRequirePassword()
     {
         $capturedMails = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails): void {
             $capturedMails[] = $mail;
         });
 
@@ -1887,13 +1887,13 @@ class APITest extends IntegrationTestCase
         $eventWasFired = false;
         $capturedMails = [];
 
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails): void {
             $capturedMails[] = $mail;
         });
 
         EventDispatcher::getInstance()->addObserver(
             'UsersManager.inviteUser.end',
-            function ($userLogin, $email) use (&$eventWasFired) {
+            function ($userLogin, $email) use (&$eventWasFired): void {
                 self::assertEquals('pendingLoginTest', $userLogin);
                 self::assertEquals('pendingLoginTest@matomo.org', $email);
                 $eventWasFired = true;
@@ -1923,13 +1923,13 @@ class APITest extends IntegrationTestCase
         $eventWasFired = false;
         $capturedMails = [];
 
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$capturedMails): void {
             $capturedMails[] = $mail;
         });
 
         EventDispatcher::getInstance()->addObserver(
             'UsersManager.inviteUser.end',
-            function ($userLogin, $email) use (&$eventWasFired) {
+            function ($userLogin, $email) use (&$eventWasFired): void {
                 $eventWasFired = true;
             }
         );
@@ -1975,7 +1975,7 @@ class APITest extends IntegrationTestCase
     {
         $this->api->inviteUser('pendingLoginTest', 'pendingLoginTest@matomo.org', 1);
 
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             $this->acceptInvitationOutsideThisRequest('pendingLoginTest');
         });
 
@@ -1996,7 +1996,7 @@ class APITest extends IntegrationTestCase
     {
         $this->api->inviteUser('pendingLoginTest', 'pendingLoginTest@matomo.org', 1);
 
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             // the login is deleted and invited again, so the row is no longer the one that was read
             $this->model->deleteUser('pendingLoginTest');
             $this->api->inviteUser('pendingLoginTest', 'someone.else@matomo.org', 1);
@@ -2015,7 +2015,7 @@ class APITest extends IntegrationTestCase
 
     public function testInviteUserRefusesWhenTheLoginIsTakenBySomeoneElseMidRequest()
     {
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             // a different person is given the login before this invitation reaches the database
             $this->api->inviteUser('pendingLoginTest', 'someone.else@matomo.org', 1);
         });
@@ -2041,7 +2041,7 @@ class APITest extends IntegrationTestCase
     {
         $this->api->inviteUser('pendingLoginTest', 'pendingLoginTest@matomo.org', 1);
 
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             $this->acceptInvitationOutsideThisRequest('pendingLoginTest');
         });
 
@@ -2066,7 +2066,7 @@ class APITest extends IntegrationTestCase
         $this->api->inviteUser('pendingLoginTest', 'pendingLoginTest@matomo.org', 1);
         $originalToken = $this->model->getUser('pendingLoginTest')['invite_token'];
 
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             $this->model->updateUser('pendingLoginTest', false, 'moved@matomo.org');
         });
 
@@ -2103,7 +2103,7 @@ class APITest extends IntegrationTestCase
     {
         $this->api->inviteUser('pendingLoginTest', 'pendingLoginTest@matomo.org', 1);
 
-        $api = $this->buildApiInterleavedWith(function () {
+        $api = $this->buildApiInterleavedWith(function (): void {
             $this->acceptInvitationOutsideThisRequest('pendingLoginTest');
         });
 
@@ -2317,7 +2317,7 @@ class APITest extends IntegrationTestCase
 
         // If the caller stops reading the account as often as it used to, the redemption lands somewhere
         // it was never meant to and the test would pass without exercising anything. Say so instead.
-        $this->interleavesToAssert[] = function () use (&$redeemed, $userLogin, $afterRead) {
+        $this->interleavesToAssert[] = function () use (&$redeemed, $userLogin, $afterRead): void {
             self::assertTrue(
                 $redeemed,
                 sprintf('the invitation of %s was never redeemed on read %d, so the test asserted nothing', $userLogin, $afterRead)
@@ -2343,7 +2343,7 @@ class APITest extends IntegrationTestCase
     {
         $recipients = new \ArrayObject();
 
-        Piwik::addAction('Mail.send', function (Mail $mail) use ($recipients) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use ($recipients): void {
             foreach (array_keys($mail->getRecipients()) as $address) {
                 $recipients[] = $address;
             }
@@ -2432,7 +2432,7 @@ class APITest extends IntegrationTestCase
 
         EventDispatcher::getInstance()->addObserver(
             'UsersManager.inviteUser.resendInvite',
-            function ($userLogin) use (&$eventWasFired) {
+            function ($userLogin) use (&$eventWasFired): void {
                 self::assertEquals('pendingLoginTest', $userLogin);
                 $eventWasFired = true;
             }
@@ -2483,7 +2483,7 @@ class APITest extends IntegrationTestCase
 
         EventDispatcher::getInstance()->addObserver(
             'UsersManager.inviteUser.resendInvite',
-            function ($userLogin) use (&$eventWasFired) {
+            function ($userLogin) use (&$eventWasFired): void {
                 self::assertEquals('pendingLoginTest', $userLogin);
                 $eventWasFired = true;
             }
@@ -2624,7 +2624,7 @@ class APITest extends IntegrationTestCase
                 [
                     [
                         'Access.Capability.addCapabilities',
-                        \Piwik\DI::value(function (&$capabilities) {
+                        \Piwik\DI::value(function (&$capabilities): void {
                             $capabilities[] = new TestCap1();
                             $capabilities[] = new TestCap2();
                             $capabilities[] = new TestCap3();

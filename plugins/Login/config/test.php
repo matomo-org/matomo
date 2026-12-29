@@ -4,7 +4,7 @@ return array(
     'Piwik\Plugins\Login\SystemSettings' => Piwik\DI::decorate(function ($settings, \Piwik\Container\Container $c) {
         /** @var \Piwik\Plugins\Login\SystemSettings $settings */
 
-        \Piwik\Access::doAsSuperUser(function () use ($settings, $c) {
+        \Piwik\Access::doAsSuperUser(function () use ($settings, $c): void {
             if ($c->get('test.vars.bruteForceBlockIps')) {
                 $settings->blacklistedBruteForceIps->setValue(array('10.2.3.4'));
             } elseif (\Piwik\SettingsPiwik::isMatomoInstalled()) {

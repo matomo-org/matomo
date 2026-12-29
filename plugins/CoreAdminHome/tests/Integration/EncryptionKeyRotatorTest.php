@@ -72,7 +72,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
         $this->insertSiteSetting(1, 'OtherPlugin', 'siteToken', $otherPluginValue);
 
         $rotatedPlugins = [];
-        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function ($pluginName) use (&$rotatedPlugins) {
+        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function ($pluginName) use (&$rotatedPlugins): void {
             $rotatedPlugins[] = $pluginName;
         });
 
@@ -219,7 +219,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateRestoresTheOldKeyWhenSavingTheConfigFails()
     {
-        $this->config->onSave(function () {
+        $this->config->onSave(function (): void {
             throw new \Exception('config save failed');
         });
 
@@ -290,7 +290,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateRestoresTheConfigFileWhenAConfigFileChangedListenerThrows()
     {
-        Piwik::addAction('Core.configFileChanged', function () {
+        Piwik::addAction('Core.configFileChanged', function (): void {
             throw new \Exception('listener failed');
         });
 
@@ -299,7 +299,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateReportsTheOriginalFailureWhenOnlyClearingTheConfigCacheFailsAfterRestoring()
     {
-        Piwik::addAction('Core.configFileChanged', function () {
+        Piwik::addAction('Core.configFileChanged', function (): void {
             $iniFileChain = $this->createMock(IniFileChain::class);
             $iniFileChain->method('deleteConfigCache')->willThrowException(new \Exception('cache clear failed'));
             $settingsProvider = $this->createMock(GlobalSettingsProvider::class);
@@ -314,7 +314,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateRestoresTheConfigFileWhenItIsNotWrittenCorrectly()
     {
-        $this->config->onSave(function (Config $config) {
+        $this->config->onSave(function (Config $config): void {
             file_put_contents($config->getLocalPath(), 'truncated');
             Piwik::postEvent('Core.configFileChanged', [$config->getLocalPath()]);
         });
@@ -327,7 +327,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
     public function testRotatePostsConfigBeforeSaveOnce()
     {
         $calls = 0;
-        Piwik::addAction('Config.beforeSave', function () use (&$calls) {
+        Piwik::addAction('Config.beforeSave', function () use (&$calls): void {
             $calls++;
         });
 
@@ -338,7 +338,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateFailsWhenTheConfigIsNotWritten()
     {
-        $this->config->onSave(function () {
+        $this->config->onSave(function (): void {
         });
 
         $this->assertRotationFailsWithoutChangingAnything('The new encryption key was not written to ' . $this->config->getLocalPath() . '.');
@@ -346,7 +346,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
 
     public function testRotateFailsWhenAConfigBeforeSaveListenerKeepsTheNewKeyOutOfTheFile()
     {
-        Piwik::addAction('Config.beforeSave', function (&$values) {
+        Piwik::addAction('Config.beforeSave', function (&$values): void {
             unset($values['RotationTestPlugin']['encryption_key']);
         });
 
@@ -357,7 +357,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
     {
         Option::set('RotationTestPlugin.token', self::encrypt('token-secret', self::OLD_KEY));
         // a directory in place of the file makes restoring it fail
-        $this->config->onSave(function (Config $config) {
+        $this->config->onSave(function (Config $config): void {
             unlink($config->getLocalPath());
             mkdir($config->getLocalPath());
             throw new \Exception('config save failed');
@@ -476,7 +476,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
     {
         Option::set('RotationTestPlugin.token', self::encrypt('token-secret', self::OLD_KEY));
 
-        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function () {
+        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function (): void {
             throw new \Exception('listener failed');
         });
 
@@ -495,7 +495,7 @@ class EncryptionKeyRotatorTest extends IntegrationTestCase
         StaticContainer::getContainer()->set('Matomo\Cache\Transient', $transientCache);
 
         $rotatedPlugins = [];
-        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function ($pluginName) use (&$rotatedPlugins) {
+        Piwik::addAction('CoreAdminHome.encryptionKeyRotated', function ($pluginName) use (&$rotatedPlugins): void {
             $rotatedPlugins[] = $pluginName;
         });
 

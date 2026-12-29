@@ -133,7 +133,7 @@ class XmlTest extends RendererTestCase
 		</subtable>
 	</row>
 </result>',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -301,7 +301,7 @@ class XmlTest extends RendererTestCase
 	</result>
 	<result testKey="date3" />
 </results>',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -414,7 +414,7 @@ class XmlTest extends RendererTestCase
 		<result testKey="date3" />
 	</result>
 </results>',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -719,7 +719,7 @@ class XmlTest extends RendererTestCase
 		<nb_random>10</nb_random>
 	</row>
 </result>',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];

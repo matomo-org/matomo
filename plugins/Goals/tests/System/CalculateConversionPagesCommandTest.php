@@ -95,7 +95,7 @@ class CalculateConversionPagesCommandTest extends ConsoleCommandTestCase
             $this->assertEquals(0, $result, $this->getCommandDisplayOutputErrorMessage());
             $this->assertGreaterThan(0, $this->getCalculatedConversionCount(1));
         } finally {
-            Access::doAsSuperUser(function () use ($idGoalWithoutConversions) {
+            Access::doAsSuperUser(function () use ($idGoalWithoutConversions): void {
                 GoalsApi::getInstance()->deleteGoal(self::$fixture->idSite, $idGoalWithoutConversions);
             });
         }

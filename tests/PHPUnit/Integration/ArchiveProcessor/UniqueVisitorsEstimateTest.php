@@ -596,13 +596,13 @@ class UniqueVisitorsEstimateTest extends IntegrationTestCase
     {
         $idOtherSite = Fixture::createWebsite('2024-01-01', 0, 'Other', 'https://other.example.com');
         $idRollUp = Fixture::createWebsite('2024-01-01', 0, 'Roll-Up', 'https://rollup.example.com');
-        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites) use ($idRollUp, $idOtherSite) {
+        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites) use ($idRollUp, $idOtherSite): void {
             if ($idSites === [$idRollUp]) {
                 $idSites = [1, $idOtherSite];
             }
         });
         // like roll-ups, the site has no visits of its own, so it must not be skipped as empty
-        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSites) use ($idRollUp) {
+        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSites) use ($idRollUp): void {
             $idSites[] = $idRollUp;
         });
 
@@ -619,7 +619,7 @@ class UniqueVisitorsEstimateTest extends IntegrationTestCase
     public function testUniquesComputedAcrossOtherSitesAreNotEstimated()
     {
         $idOtherSite = Fixture::createWebsite('2024-01-01', 0, 'Other', 'https://other.example.com');
-        Piwik::addAction('ArchiveProcessor.ComputeNbUniques.getIdSites', function (&$idSites) use ($idOtherSite) {
+        Piwik::addAction('ArchiveProcessor.ComputeNbUniques.getIdSites', function (&$idSites) use ($idOtherSite): void {
             $idSites[] = $idOtherSite;
         });
 

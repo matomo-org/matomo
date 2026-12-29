@@ -212,7 +212,7 @@ class PageUrlSearchTest extends IntegrationTestCase
         $this->searchPageUrls('item', true);
         TrackerCache::deleteCacheWebsiteAttributes(self::$idSite);
         $isNormalizationFailing = false;
-        Piwik::addAction('Tracker.Cache.getSiteAttributes', function () use (&$isNormalizationFailing) {
+        Piwik::addAction('Tracker.Cache.getSiteAttributes', function () use (&$isNormalizationFailing): void {
             $isNormalizationFailing = true;
             throw new \Exception('The tracker cache cannot be built');
         });

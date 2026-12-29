@@ -30,17 +30,17 @@ class MultipleSitesArchivingTest extends SystemTestCase
 
         $extraSite = Fixture::createWebsite(self::$fixture->dateTime, $ecommerce = 1, "the site");
 
-        Piwik::addAction("ArchiveProcessor.Parameters.getIdSites", function (&$sites, $period) use ($extraSite) {
+        Piwik::addAction("ArchiveProcessor.Parameters.getIdSites", function (&$sites, $period) use ($extraSite): void {
             if (reset($sites) == $extraSite) {
                 $sites = array(1, 2, 3);
             }
         });
 
-        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSitesNotUsingTradker) use ($extraSite) {
+        Piwik::addAction('CronArchive.getIdSitesNotUsingTracker', function (&$idSitesNotUsingTradker) use ($extraSite): void {
             $idSitesNotUsingTradker[] = $extraSite;
         });
 
-        Piwik::addAction('ArchiveProcessor.shouldAggregateFromRawData', function (&$shouldAggregateFromRawData, Parameters $params) {
+        Piwik::addAction('ArchiveProcessor.shouldAggregateFromRawData', function (&$shouldAggregateFromRawData, Parameters $params): void {
             if ($params->getSite()->getId() == 4) {
                 $shouldAggregateFromRawData = true;
             }

@@ -177,7 +177,7 @@ class ControllerTest extends IntegrationTestCase
 
     public function testAcceptInvitationWithoutTokenRedirectsWithoutRecordingAFailedAttempt()
     {
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->acceptInvitation();
         }, RedirectException::class, 'Login_InvalidOrExpiredTokenV2', 0);
     }
@@ -186,7 +186,7 @@ class ControllerTest extends IntegrationTestCase
     {
         $_POST['token'] = 'unknowntoken';
 
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->acceptInvitation();
         }, RedirectException::class, 'Login_InvalidOrExpiredTokenV2', 1);
     }
@@ -197,7 +197,7 @@ class ControllerTest extends IntegrationTestCase
         (new Model())->updateUserFields('test', ['invite_expired_at' => Date::now()->subDay(1)->getDatetime()]);
         $_POST['token'] = $token;
 
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->acceptInvitation();
         }, RedirectException::class, 'Login_InvalidOrExpiredTokenV2', 0);
     }
@@ -301,10 +301,10 @@ class ControllerTest extends IntegrationTestCase
         return [
             // every user has a second factor, as e.g. TwoFactorAuth provides it
             'observers.global' => DI::add([
-                ['Login.userRequiresSecondFactorConfirmation', DI::value(function (&$required) {
+                ['Login.userRequiresSecondFactorConfirmation', DI::value(function (&$required): void {
                     $required = true;
                 })],
-                ['Login.verifySecondFactor', DI::value(function (&$isValid, $login, $code) {
+                ['Login.verifySecondFactor', DI::value(function (&$isValid, $login, $code): void {
                     $isValid = $code === 'valid-code';
                 })],
             ]),
@@ -313,7 +313,7 @@ class ControllerTest extends IntegrationTestCase
 
     public function testDeclineInvitationWithoutTokenIsABadRequestWithoutRecordingAFailedAttempt()
     {
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->declineInvitation();
         }, BadRequestException::class, 'Login_InvalidOrExpiredToken', 0);
     }
@@ -322,7 +322,7 @@ class ControllerTest extends IntegrationTestCase
     {
         $_POST['token'] = 'unknowntoken';
 
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->declineInvitation();
         }, BadRequestException::class, 'Login_InvalidOrExpiredToken', 1);
     }
@@ -333,7 +333,7 @@ class ControllerTest extends IntegrationTestCase
         (new Model())->updateUserFields('test', ['invite_expired_at' => Date::now()->subDay(1)->getDatetime()]);
         $_POST['token'] = $token;
 
-        $this->assertInvitationFailure(function () {
+        $this->assertInvitationFailure(function (): void {
             $this->controller->declineInvitation();
         }, BadRequestException::class, 'Login_InvalidOrExpiredToken', 0);
     }
@@ -373,7 +373,7 @@ class ControllerTest extends IntegrationTestCase
         $this->setupPostInvitationSubmitted($token, $userEmail, 'Password111!');
 
         $accepted = false;
-        Piwik::addAction('UsersManager.inviteUser.accepted', function () use (&$accepted) {
+        Piwik::addAction('UsersManager.inviteUser.accepted', function () use (&$accepted): void {
             $accepted = true;
         });
 
@@ -399,7 +399,7 @@ class ControllerTest extends IntegrationTestCase
         $linkToken = $this->attachInviteLinkToken('test');
 
         $declined = false;
-        Piwik::addAction('UsersManager.inviteUser.declined', function () use (&$declined) {
+        Piwik::addAction('UsersManager.inviteUser.declined', function () use (&$declined): void {
             $declined = true;
         });
 
@@ -453,7 +453,7 @@ class ControllerTest extends IntegrationTestCase
             });
 
         $usersModel->method('cleanupDeletedUser')
-            ->willReturnCallback(function ($userLogin) use ($realModel, &$lockHeldForTheCleanup) {
+            ->willReturnCallback(function ($userLogin) use ($realModel, &$lockHeldForTheCleanup): void {
                 $lockHeldForTheCleanup = !$this->canTakeTheCreateUserLock();
 
                 $realModel->cleanupDeletedUser($userLogin);
@@ -481,7 +481,7 @@ class ControllerTest extends IntegrationTestCase
             ->getMock();
 
         $usersModel->method('cleanupDeletedUser')
-            ->willReturnCallback(function ($userLogin) use ($realModel) {
+            ->willReturnCallback(function ($userLogin) use ($realModel): void {
                 // an invite hands the freed login to a different person before the cleanup runs
                 StaticContainer::get(UserRepository::class)->create($userLogin, 'someone.else@matomo.org');
 
@@ -518,7 +518,7 @@ class ControllerTest extends IntegrationTestCase
         [, $token] = $this->generateTestUser();
 
         $declined = false;
-        Piwik::addAction('UsersManager.inviteUser.declined', function () use (&$declined) {
+        Piwik::addAction('UsersManager.inviteUser.declined', function () use (&$declined): void {
             $declined = true;
         });
 

@@ -33,7 +33,7 @@ class EmptySite extends Fixture
     {
         return [
             'observers.global' => DI::add([
-                ['Template.siteWithoutData.additionalCta', DI::value(function (&$content) {
+                ['Template.siteWithoutData.additionalCta', DI::value(function (&$content): void {
                     // lets a UI test check that a component a plugin adds to the CTA row is started
                     if (StaticContainer::get('test.vars.injectNoDataCtaVueEntry')) {
                         $content .= '<div vue-entry="CoreHome.ContentBlock" content-title="Injected CTA">'

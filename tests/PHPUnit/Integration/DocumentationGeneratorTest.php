@@ -49,7 +49,7 @@ class DocumentationGeneratorTest extends TestCase
         $annotation = '@hideForAll test test';
         EventDispatcher::getInstance()->addObserver(
             'API.DocumentationGenerator.@hideForAll',
-            function (&$hide) {
+            function (&$hide): void {
                 $hide = true;
             }
         );
@@ -61,7 +61,7 @@ class DocumentationGeneratorTest extends TestCase
         $annotation = '@hideForAll';
         EventDispatcher::getInstance()->addObserver(
             'API.DocumentationGenerator.@hideForAll',
-            function (&$hide) {
+            function (&$hide): void {
                 $hide = true;
             }
         );
@@ -73,7 +73,7 @@ class DocumentationGeneratorTest extends TestCase
         $annotation = '@not found here';
         EventDispatcher::getInstance()->addObserver(
             'API.DocumentationGenerator.@hello',
-            function (&$hide) {
+            function (&$hide): void {
                 $hide = true;
             }
         );

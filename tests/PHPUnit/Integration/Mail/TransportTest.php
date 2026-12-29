@@ -170,7 +170,7 @@ class TransportTest extends IntegrationTestCase
     {
         return [
             'observers.global' => DI::add([
-                ['Test.Mail.send', DI::value(function (PHPMailer $phpMailer) {
+                ['Test.Mail.send', DI::value(function (PHPMailer $phpMailer): void {
                     $this->phpMailer = $phpMailer;
 
                     if ($this->sendingError !== null) {

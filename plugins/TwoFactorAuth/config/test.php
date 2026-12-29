@@ -52,7 +52,7 @@ return array(
             return $previous;
         }
 
-        Piwik\Access::doAsSuperUser(function () use ($previous) {
+        Piwik\Access::doAsSuperUser(function () use ($previous): void {
             $requireTwoFa = \Piwik\Container\StaticContainer::get('test.vars.requireTwoFa');
             if (!empty($requireTwoFa)) {
                 $previous->twoFactorAuthRequired->setValue(1);

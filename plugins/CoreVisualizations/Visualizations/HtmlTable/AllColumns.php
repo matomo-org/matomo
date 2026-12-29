@@ -41,7 +41,7 @@ class AllColumns extends HtmlTable
 
         $properties = $this->config;
 
-        $this->dataTable->filter(function (DataTable $dataTable) use ($properties) {
+        $this->dataTable->filter(function (DataTable $dataTable) use ($properties): void {
             $columnsToDisplay = array('label', 'nb_visits');
 
             $columns = $dataTable->getColumns();

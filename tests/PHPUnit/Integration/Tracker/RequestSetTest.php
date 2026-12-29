@@ -129,7 +129,7 @@ class RequestSetTest extends IntegrationTestCase
 
         $called = 0;
         $passedRequest = null;
-        Piwik::addAction('Tracker.initRequestSet', function ($param) use (&$called, &$passedRequest) {
+        Piwik::addAction('Tracker.initRequestSet', function ($param) use (&$called, &$passedRequest): void {
             $called++;
             $passedRequest = $param;
         });
@@ -154,7 +154,7 @@ class RequestSetTest extends IntegrationTestCase
         $_GET  = array('idsite' => 1);
         $_POST = array('c_i' => 'click');
 
-        Piwik::addAction('Tracker.initRequestSet', function (RequestSet $requestSet) {
+        Piwik::addAction('Tracker.initRequestSet', function (RequestSet $requestSet): void {
             $requestSet->setRequests(array(array('idsite' => '2'), array('idsite' => '3')));
         });
 

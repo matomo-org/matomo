@@ -134,7 +134,7 @@ abstract class Graph extends Visualization
         // collect all selectable rows
         $self = $this;
 
-        $this->dataTable->filter(function (DataTable $dataTable) use ($self) {
+        $this->dataTable->filter(function (DataTable $dataTable) use ($self): void {
 
             $identifier = $self->config->row_picker_match_rows_by;
 

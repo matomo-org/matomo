@@ -145,7 +145,7 @@ class SubtablePrunerTest extends \PHPUnit\Framework\TestCase
             'the label column renamed' => ['ReplaceColumnNames', [['label' => 'renamed']]],
             'another column renamed to the label column' => ['ReplaceColumnNames', [['url' => 'label']]],
             // we can't tell what a callable does
-            'a callable' => [function (DataTable $table) {
+            'a callable' => [function (DataTable $table): void {
             }, []],
         ];
     }

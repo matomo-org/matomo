@@ -488,7 +488,7 @@ class SegmentEditor extends \Piwik\Plugin
         /*
          * We need to do that as super user, as the event triggering this method might be initiated without a session
          */
-        Access::doAsSuperUser(function () use ($userLogin) {
+        Access::doAsSuperUser(function () use ($userLogin): void {
             $model = new Model();
             $updatedAt = Date::factory('now')->toString('Y-m-d H:i:s');
 

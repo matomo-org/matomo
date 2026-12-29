@@ -167,7 +167,7 @@ class Controller extends PluginController
 
         $numberFormatter = new Formatter\Html();
         $metrics = $report->getMetrics();
-        $view->config->filters[] = function (DataTable $table) use ($numberFormatter, $metrics) {
+        $view->config->filters[] = function (DataTable $table) use ($numberFormatter, $metrics): void {
             $firstRow = $table->getFirstRow();
             if ($firstRow) {
                 foreach ($metrics as $metric => $name) {

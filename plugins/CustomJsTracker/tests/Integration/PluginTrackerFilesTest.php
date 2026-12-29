@@ -49,7 +49,7 @@ class PluginTrackerFilesTest extends IntegrationTestCase
         $foundFiles = $trackerFiles->find();
         $this->assertCount(1, $foundFiles);
 
-        Piwik::addAction('CustomJsTracker.shouldAddTrackerFile', function (&$shouldAdd, $pluginName) {
+        Piwik::addAction('CustomJsTracker.shouldAddTrackerFile', function (&$shouldAdd, $pluginName): void {
             if ($pluginName === 'CustomJsTracker') {
                 $shouldAdd = false;
             }

@@ -124,7 +124,7 @@ class UserSettingTest extends IntegrationTestCase
         $self = $this;
 
         $setting = $this->buildSetting('mysystem', FieldConfig::TYPE_INT);
-        $setting->setConfigureCallback(function (FieldConfig $field) use ($self, $setting) {
+        $setting->setConfigureCallback(function (FieldConfig $field) use ($self, $setting): void {
             $field->transform = function ($value, $userSetting) use ($self, $setting) {
                 $self->assertEquals('31', $value);
                 $self->assertEquals($setting, $userSetting);
@@ -148,8 +148,8 @@ class UserSettingTest extends IntegrationTestCase
         $self = $this;
 
         $setting = $this->buildSetting('mysystem', FieldConfig::TYPE_INT);
-        $setting->setConfigureCallback(function (FieldConfig $field) use ($self, $setting) {
-            $field->validate = function ($value, $userSetting) use ($self, $setting) {
+        $setting->setConfigureCallback(function (FieldConfig $field) use ($self, $setting): void {
+            $field->validate = function ($value, $userSetting) use ($self, $setting): void {
                 $self->assertEquals('31xm42', $value);
                 $self->assertEquals($setting, $userSetting);
 

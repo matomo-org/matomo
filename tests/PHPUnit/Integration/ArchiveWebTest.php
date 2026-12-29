@@ -69,12 +69,12 @@ class ArchiveWebTest extends SystemTestCase
             LoggerInterface::class => \Piwik\DI::get(Logger::class),
             'Tests.log.allowAllHandlers' => true,
             'observers.global' => [
-                ['API.Request.intercept', \Piwik\DI::value(function (&$returnedValue, $finalParameters, $pluginName, $methodName, $parametersRequest) {
+                ['API.Request.intercept', \Piwik\DI::value(function (&$returnedValue, $finalParameters, $pluginName, $methodName, $parametersRequest): void {
                     if ($pluginName == 'CoreAdminHome' && $methodName == 'runCronArchiving') {
                         $returnedValue = 'mock output';
                     }
                 })],
-                ['Console.doRun', \Piwik\DI::value(function (&$exitCode, $input, $output) {
+                ['Console.doRun', \Piwik\DI::value(function (&$exitCode, $input, $output): void {
                     if ($input->getFirstArgument() == 'core:archive') {
                         $output->writeln('mock output');
                         $exitCode = 0;

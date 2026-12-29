@@ -174,7 +174,7 @@ class ProcessedReportRelativeDateTimezoneTest extends IntegrationTestCase
     {
         EventDispatcher::getInstance()->addObserver(
             'API.getProcessedReport.inner.after',
-            function ($parameters, $dataTable) {
+            function ($parameters, $dataTable): void {
                 $dataTable->deleteMetadata(DataTableFactory::TABLE_METADATA_PERIOD_INDEX);
             }
         );

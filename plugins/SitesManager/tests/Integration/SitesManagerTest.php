@@ -133,7 +133,7 @@ class SitesManagerTest extends IntegrationTestCase
     {
         \Zend_Session::$_unitTestEnabled = true;
 
-        Piwik::addAction('SitesManager.shouldPerformEmptySiteCheck', function (&$shouldPerformEmptySiteCheck) {
+        Piwik::addAction('SitesManager.shouldPerformEmptySiteCheck', function (&$shouldPerformEmptySiteCheck): void {
             $shouldPerformEmptySiteCheck = false;
         });
 

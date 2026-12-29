@@ -69,7 +69,7 @@ class ArchiveWithNoVisitsTest extends IntegrationTestCase
 
         // mark our only site as should archive when no visits
         $eventDispatcher = $this->getEventDispatcher();
-        $eventDispatcher->addObserver('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        $eventDispatcher->addObserver('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
         });
 

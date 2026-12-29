@@ -91,7 +91,7 @@ class DeleteLogsData extends ConsoleCommand
         $timer = new Timer();
 
         try {
-            $logsDeleted = $this->logDeleter->deleteVisitsFor($from, $to, $idSite, $step, function () use ($output) {
+            $logsDeleted = $this->logDeleter->deleteVisitsFor($from, $to, $idSite, $step, function () use ($output): void {
                 $output->write('.');
             });
         } catch (\Exception $ex) {

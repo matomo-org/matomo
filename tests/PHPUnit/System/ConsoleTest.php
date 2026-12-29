@@ -280,13 +280,13 @@ END;
                 ->constructor('piwik', \Piwik\DI::get('log.handlers'), \Piwik\DI::get('log.processors')),
 
             'observers.global' => \Piwik\DI::add([
-                ['Console.filterCommands', \Piwik\DI::value(function (&$commands) {
+                ['Console.filterCommands', \Piwik\DI::value(function (&$commands): void {
                     $commands[] = TestCommandWithFatalError::class;
                     $commands[] = TestCommandWithException::class;
                     $commands[] = TestCommandWithSubscribedSignals::class;
                 })],
 
-                ['Request.dispatch', \Piwik\DI::value(function ($module, $action) {
+                ['Request.dispatch', \Piwik\DI::value(function ($module, $action): void {
                     if ($module === 'CorePluginsAdmin' && $action === 'safemode') {
                         print "*** IN SAFEMODE ***\n"; // will appear in output
                     }

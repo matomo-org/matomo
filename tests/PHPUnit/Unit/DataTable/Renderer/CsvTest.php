@@ -52,7 +52,7 @@ class CsvTest extends RendererTestCase
             "label,bool,goals_idgoal=1_revenue,goals_idgoal=1_nb_conversions,nb_uniq_visitors,nb_visits,nb_actions,max_actions,sum_visit_length,bounce_count\n" .
             "Google©,0,5.5,10,11,11,17,5,517,9\n" .
             "Yahoo!,1,,,15,151,147,50,517,90",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -126,7 +126,7 @@ sub6,3,,renderrrrrr",
             "date1,Yahoo!,15,151\n" .
             "date2,Google1©,110,110\n" .
             "date2,Yahoo!1,150,1510",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -165,7 +165,7 @@ sub6,3,,renderrrrrr",
             "idSite,date1,Yahoo!,15,151\n" .
             "idSite,date2,Google1©,110,110\n" .
             "idSite,date2,Yahoo!1,150,1510",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -276,7 +276,7 @@ b,d,f,g',
             '"col,1"#"col;2"
 "val""1"#"val"",2"
 val#"val#2"',
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setSeparator('#');
             },
         ];

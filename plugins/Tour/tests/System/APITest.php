@@ -80,7 +80,7 @@ class APITest extends SystemTestCase
 
     public function testGetLevelWhenNothingCompleted()
     {
-        Piwik::addAction('API.Tour.getChallenges.end', function (&$challenges) {
+        Piwik::addAction('API.Tour.getChallenges.end', function (&$challenges): void {
             foreach ($challenges as &$challenge) {
                 $challenge['isSkipped'] = false;
                 $challenge['isCompleted'] = false;

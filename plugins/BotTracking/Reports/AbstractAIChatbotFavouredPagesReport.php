@@ -148,7 +148,7 @@ abstract class AbstractAIChatbotFavouredPagesReport extends Report
         $view->config->show_tag_cloud = false;
 
         // Render URL labels as clickable links (scheme-less normalized URLs; prepend https://).
-        $view->config->filters[] = function (DataTable $table) {
+        $view->config->filters[] = function (DataTable $table): void {
             foreach ($table->getRows() as $row) {
                 if ($row->isSummaryRow()) {
                     continue;

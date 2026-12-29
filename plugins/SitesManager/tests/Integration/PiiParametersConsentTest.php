@@ -620,7 +620,7 @@ class PiiParametersConsentTest extends IntegrationTestCase
         $this->enableConsentAwareAnalytics();
         $this->enforcePolicy();
 
-        Piwik::addAction('Tracker.PageUrl.getQueryParametersToExclude', function (&$parameters) {
+        Piwik::addAction('Tracker.PageUrl.getQueryParametersToExclude', function (&$parameters): void {
             $parameters[] = 'plug';
         });
 

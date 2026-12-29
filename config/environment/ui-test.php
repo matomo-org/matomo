@@ -76,7 +76,7 @@ return [
 
         // removes port from all URLs to the test Piwik server so UI tests will pass no matter
         // what port is used
-        ['Request.dispatch.end', Piwik\DI::value(function (&$result) {
+        ['Request.dispatch.end', Piwik\DI::value(function (&$result): void {
             $request = $_GET + $_POST;
 
             $apiblacklist = StaticContainer::get('tests.ui.url_normalizer_blacklist.api');
@@ -109,11 +109,11 @@ return [
             $result = str_replace([$path, $pathInJson], '', $result ?? '');
         })],
 
-        ['Controller.RssWidget.rssPiwik.end', Piwik\DI::value(function (&$result, $parameters) {
+        ['Controller.RssWidget.rssPiwik.end', Piwik\DI::value(function (&$result, $parameters): void {
             $result = '';
         })],
 
-        ['Visualization.beforeRender', Piwik\DI::value(function (Visualization $visualization) {
+        ['Visualization.beforeRender', Piwik\DI::value(function (Visualization $visualization): void {
             $dataStates = StaticContainer::get('test.vars.forceDataStates');
 
             if (!is_array($dataStates) || [] === $dataStates) {

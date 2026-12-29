@@ -125,7 +125,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
     {
         $generator = new TrackerCodeGenerator();
 
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['protocol'] = 'https://';
         });
 
@@ -186,7 +186,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
     {
         $generator = new TrackerCodeGenerator();
 
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['optionsBeforeTrackerUrl'] .= "_paq.push(['setAPIUrl', 'http://localhost/statistics']);\n    ";
         });
 
@@ -248,7 +248,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
     {
         $generator = new TrackerCodeGenerator();
 
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['loadAsync'] = false;
         });
 
@@ -884,7 +884,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeKeepsTheProtocolInsideItsJavascriptString()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['protocol'] = '";alert(document.domain);var z="';
         });
 
@@ -914,7 +914,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeRefusesANonScalarElementSetByAPlugin()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['piwikUrl'] = ['localhost/piwik'];
         });
 
@@ -931,7 +931,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeAcceptsANullElementSetByAPlugin()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['optionsBeforeTrackerUrl'] = null;
         });
 
@@ -949,7 +949,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeIgnoresAHostlessHttpsPiwikUrl(string $httpsPiwikUrl)
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) use ($httpsPiwikUrl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) use ($httpsPiwikUrl): void {
             $codeImpl['httpsPiwikUrl'] = $httpsPiwikUrl;
         });
 
@@ -972,7 +972,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeDoesNotExpandAPlaceholderSetAsTheProtocol()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['protocol'] = '{$options}';
         });
 
@@ -992,7 +992,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeStripsCharactersBreakingElementsSetByAPlugin()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['piwikUrl'] = 'localhost/matomo" onload="alert(1)';
             $codeImpl['idSite'] = '1" onerror="alert(1)';
             $codeImpl['matomoPhpFilename'] = "matomo.php'+alert(1)+'";
@@ -1064,7 +1064,7 @@ class TrackerCodeGeneratorTest extends IntegrationTestCase
      */
     public function testJavascriptTrackingCodeEscapesUnsafeHttpsPiwikUrlSetByEvent(string $value)
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) use ($value) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) use ($value): void {
             $codeImpl['httpsPiwikUrl'] = 'localhost/piwik/' . $value;
         });
 

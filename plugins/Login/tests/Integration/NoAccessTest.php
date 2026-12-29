@@ -38,7 +38,7 @@ class NoAccessTest extends IntegrationTestCase
         $this->dispatchCount = 0;
 
         // makes sure a broken guard fails the test instead of recursing until the memory limit is reached
-        Piwik::addAction('Request.dispatch', function () {
+        Piwik::addAction('Request.dispatch', function (): void {
             $this->dispatchCount++;
 
             if ($this->dispatchCount > self::MAX_ALLOWED_DISPATCHES) {
@@ -56,7 +56,7 @@ class NoAccessTest extends IntegrationTestCase
 
     public function testNoAccessDoesNotRecurseWhenLoginPageRaisesAnotherNoAccessException()
     {
-        Piwik::addAction('Controller.Login.login', function () {
+        Piwik::addAction('Controller.Login.login', function (): void {
             throw new NoAccessException('login page not allowed');
         });
 
@@ -72,7 +72,7 @@ class NoAccessTest extends IntegrationTestCase
 
     public function testNoAccessStillHandlesFurtherExceptionsAfterRethrowingOne()
     {
-        Piwik::addAction('Controller.Login.login', function () {
+        Piwik::addAction('Controller.Login.login', function (): void {
             throw new NoAccessException('login page not allowed');
         });
 
@@ -94,7 +94,7 @@ class NoAccessTest extends IntegrationTestCase
     {
         $exception = new NoAccessException('initial no access');
 
-        $this->withSessionClosedEarly(function () use ($exception) {
+        $this->withSessionClosedEarly(function () use ($exception): void {
             try {
                 $this->getLoginPlugin()->noAccess($exception);
                 $this->fail('expected the NoAccessException to be rethrown');
@@ -111,14 +111,14 @@ class NoAccessTest extends IntegrationTestCase
         $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
 
         // stops at the dispatch, as the action itself sends a status header
-        Piwik::addAction('Controller.Login.ajaxNoAccess', function () {
+        Piwik::addAction('Controller.Login.ajaxNoAccess', function (): void {
             throw new \RuntimeException('ajaxNoAccess dispatched');
         });
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('ajaxNoAccess dispatched');
 
-        $this->withSessionClosedEarly(function () {
+        $this->withSessionClosedEarly(function (): void {
             $this->getLoginPlugin()->noAccess(new NoAccessException('initial no access'));
         });
     }

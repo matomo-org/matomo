@@ -117,7 +117,7 @@ class APITest extends IntegrationTestCase
     {
         return [
             'observers.global' => DI::add([
-                ['API.API.getMatomoVersion.end', DI::value(function () {
+                ['API.API.getMatomoVersion.end', DI::value(function (): void {
                     if ($this->afterMatomoVersion !== null) {
                         ($this->afterMatomoVersion)();
                     }
@@ -355,7 +355,7 @@ class APITest extends IntegrationTestCase
     public function testGetBulkRequestAppliesSuperUserAccessChangedDuringEarlierSubRequest()
     {
         $token = $this->createBulkSuperUserToken();
-        $this->afterMatomoVersion = function () {
+        $this->afterMatomoVersion = function (): void {
             (new UsersManagerModel())->setSuperUserAccess(self::BULK_SUPER_USER_LOGIN, false);
         };
 
@@ -382,7 +382,7 @@ class APITest extends IntegrationTestCase
             self::BULK_SUPER_USER_PASSWORD,
             'second bulk super token'
         );
-        $this->afterMatomoVersion = function () {
+        $this->afterMatomoVersion = function (): void {
             (new UsersManagerModel())->setSuperUserAccess(self::BULK_SUPER_USER_LOGIN, false);
         };
 
@@ -404,7 +404,7 @@ class APITest extends IntegrationTestCase
     public function testGetBulkRequestAppliesSiteAccessChangedDuringEarlierSubRequest()
     {
         $token = $this->createSecondUserTokenWithViewAccessToSite1();
-        $this->afterMatomoVersion = function () {
+        $this->afterMatomoVersion = function (): void {
             (new UsersManagerModel())->deleteUserAccess('bulk_viewer', [1]);
         };
 
@@ -426,7 +426,7 @@ class APITest extends IntegrationTestCase
     public function testGetBulkRequestStopsWhenUserIsDeletedDuringEarlierSubRequest()
     {
         $token = $this->createBulkSuperUserToken();
-        $this->afterMatomoVersion = function () {
+        $this->afterMatomoVersion = function (): void {
             (new UsersManagerModel())->deleteUser(self::BULK_SUPER_USER_LOGIN);
         };
 
@@ -595,7 +595,7 @@ class APITest extends IntegrationTestCase
 
     private function createBulkSuperUserToken(): string
     {
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $api = UsersManagerAPI::getInstance();
             if (!$api->userExists(self::BULK_SUPER_USER_LOGIN)) {
                 $api->addUser(self::BULK_SUPER_USER_LOGIN, self::BULK_SUPER_USER_PASSWORD, 'bulk_super@example.test');
@@ -629,7 +629,7 @@ class APITest extends IntegrationTestCase
 
     private function createSecondUserTokenWithViewAccessToSite1(): string
     {
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             $api = UsersManagerAPI::getInstance();
             if (!$api->userExists('bulk_viewer')) {
                 $api->addUser('bulk_viewer', 'BulkViewer!2026abc', 'bulk_viewer@example.test');

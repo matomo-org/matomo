@@ -42,7 +42,7 @@ class InactiveUsersNotificationEmail extends Mail
 
     private function setUpEmail(): void
     {
-        LanguagesHelper::doWithUserLanguage($this->recipient, function () {
+        LanguagesHelper::doWithUserLanguage($this->recipient, function (): void {
             $this->setDefaultFromPiwik();
             $this->addTo($this->recipient);
             $this->setSubject($this->getDefaultSubject());

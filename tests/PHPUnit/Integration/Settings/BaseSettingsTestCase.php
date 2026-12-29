@@ -94,7 +94,7 @@ class BaseSettingsTestCase extends IntegrationTestCase
     {
         $settings = null;
 
-        Piwik::addAction($this->updateEventName, function ($instance) use (&$settings) {
+        Piwik::addAction($this->updateEventName, function ($instance) use (&$settings): void {
             $settings = $instance;
         });
 
@@ -122,7 +122,7 @@ class BaseSettingsTestCase extends IntegrationTestCase
     protected function makeSetting($name)
     {
         $type = FieldConfig::TYPE_STRING;
-        return $this->settings->makeSetting($name, $default = '', $type, function () {
+        return $this->settings->makeSetting($name, $default = '', $type, function (): void {
         });
     }
 

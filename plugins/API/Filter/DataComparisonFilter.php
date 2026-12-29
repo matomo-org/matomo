@@ -250,7 +250,7 @@ class DataComparisonFilter
         $this->formatComparisonTables($table);
 
         // add comparison parameters as metadata
-        $table->filter(function (DataTable $singleTable) use ($comparisonSeries) {
+        $table->filter(function (DataTable $singleTable) use ($comparisonSeries): void {
             if (isset($this->compareSegments)) {
                 $singleTable->setMetadata('compareSegments', $this->compareSegments);
             }
@@ -366,7 +366,7 @@ class DataComparisonFilter
 
     private function formatComparisonTables(DataTableInterface $tableOrMap)
     {
-        $tableOrMap->filter(function (DataTable $table) {
+        $tableOrMap->filter(function (DataTable $table): void {
             $rows = $table->getRows();
 
             $totalRow = $table->getTotalsRow();
@@ -513,7 +513,7 @@ class DataComparisonFilter
     {
         $segmentCount = count($this->compareSegments);
 
-        $result->filter(function (DataTable $table) use ($segmentCount) {
+        $result->filter(function (DataTable $table) use ($segmentCount): void {
             $rows = $table->getRows();
 
             $totalRow = $table->getTotalsRow();

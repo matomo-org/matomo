@@ -97,7 +97,7 @@ class Original extends ApiRenderer
         if ($this->shouldSerialize()) {
             if ($response instanceof DataTableInterface) {
                 // remove COLUMN_AGGREGATION_OPS_METADATA_NAME metadata since it can have closures
-                $response->filter(function (DataTable $table) {
+                $response->filter(function (DataTable $table): void {
                     $allMetadata = $table->getAllTableMetadata();
                     unset($allMetadata[DataTable::COLUMN_AGGREGATION_OPS_METADATA_NAME]);
                     $table->setAllTableMetadata($allMetadata);

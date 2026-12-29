@@ -61,7 +61,7 @@ final class BlobTableAggregator
                 : self::parseSubtableIdFromBlobName($archiveDataRow['name']);
 
             $blobTable = DataTable::fromSerializedArray($archiveDataRow['value']);
-            $blobTable->filter(function (DataTable $table) use ($renameColumnsCallback) {
+            $blobTable->filter(function (DataTable $table) use ($renameColumnsCallback): void {
                 $renameColumnsCallback($table);
             });
 

@@ -36,7 +36,7 @@ class DataTableGenericFilterTest extends \PHPUnit\Framework\TestCase
 
         $rowCounts = [];
         $genericFilter = new DataTableGenericFilter(['filter_pattern' => 'a', 'filter_limit' => 1], null);
-        $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use (&$rowCounts) {
+        $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use (&$rowCounts): void {
             $rowCounts[] = $table->getRowsCount();
         });
         $genericFilter->filter($dataTable);
@@ -52,7 +52,7 @@ class DataTableGenericFilterTest extends \PHPUnit\Framework\TestCase
         $rowCounts = [];
         $genericFilter = new DataTableGenericFilter(['filter_limit' => 1], null);
         $genericFilter->disableFilters(['Truncate', 'Limit']);
-        $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use (&$rowCounts) {
+        $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use (&$rowCounts): void {
             $rowCounts[] = $table->getRowsCount();
         });
         $genericFilter->filter($dataTable);
@@ -68,7 +68,7 @@ class DataTableGenericFilterTest extends \PHPUnit\Framework\TestCase
 
         $callCount = 0;
         $genericFilter = new DataTableGenericFilter(['filter_limit' => 1], null);
-        $genericFilter->setCallbackBeforeRowLimitingFilters(function () use (&$callCount) {
+        $genericFilter->setCallbackBeforeRowLimitingFilters(function () use (&$callCount): void {
             $callCount++;
         });
         $genericFilter->filter($map);

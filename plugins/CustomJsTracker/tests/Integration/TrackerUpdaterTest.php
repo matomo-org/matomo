@@ -237,7 +237,7 @@ var myArray = [];
     {
         return [
             'observers.global' => \Piwik\DI::add([
-                ['CustomJsTracker.trackerJsChanged', \Piwik\DI::value(function ($path) {
+                ['CustomJsTracker.trackerJsChanged', \Piwik\DI::value(function ($path): void {
                     $this->trackerJsChangedEventPath = $path;
                 })],
             ]),

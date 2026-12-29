@@ -142,7 +142,7 @@ abstract class SystemTestCase extends TestCase
         }
 
         foreach (self::$apisToFilterResponse as $api => $apiValue) {
-            Piwik::addAction($apiValue['actionName'], function (&$reports, $info) use ($api, $apiValue) {
+            Piwik::addAction($apiValue['actionName'], function (&$reports, $info) use ($api, $apiValue): void {
                 $filterValues = array();
                 if ($apiValue['filterKey'] === 'module') {
                     $filterValues = self::getAllowedModulesToFilterApiResponse($api);

@@ -31,7 +31,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     private function makeVisitorLogSetting(): SystemSetting
     {
         $setting = VisitorLogDisabledSetting::getSystemSetting();
-        $setting->setConfigureCallback(function (FieldConfig $field) {
+        $setting->setConfigureCallback(function (FieldConfig $field): void {
             // the checkbox keeps its imperative label; getTitle() is the state-phrased compliance dashboard title
             $field->title = Piwik::translate('Live_DisableVisitsLogAndProfile');
             $field->inlineHelp = VisitorLogDisabledSetting::getInlineHelp();
@@ -47,7 +47,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
         $defaultValue = false;
         $type = FieldConfig::TYPE_BOOL;
 
-        return $this->makeSetting('disable_visitor_profile', $defaultValue, $type, function (FieldConfig $field) {
+        return $this->makeSetting('disable_visitor_profile', $defaultValue, $type, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Live_DisableVisitorProfile');
             $field->inlineHelp = Piwik::translate('Live_DisableVisitorProfileDescription');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;

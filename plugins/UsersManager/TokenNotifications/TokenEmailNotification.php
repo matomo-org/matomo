@@ -48,7 +48,7 @@ abstract class TokenEmailNotification extends TokenNotification
     {
         $that = $this;
         foreach ($this->recipients as $recipient) {
-            LanguagesHelper::doWithUserLanguage($recipient, function () use ($recipient, $that) {
+            LanguagesHelper::doWithUserLanguage($recipient, function () use ($recipient, $that): void {
                 $email = StaticContainer::getContainer()->make(
                     $that->getEmailClass(),
                     [

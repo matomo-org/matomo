@@ -200,7 +200,7 @@ class LabelFilterTest extends SystemTestCase
             // add report w/ custom row identifier
             'DocumentationGenerator.customParameters' => \DI\add(['with_custom_row_id']),
             'observers.global' => \DI\add([
-                ['API.Request.intercept', \DI\value(function (&$returnedValue, $finalParameters, $pluginName, $methodName) {
+                ['API.Request.intercept', \DI\value(function (&$returnedValue, $finalParameters, $pluginName, $methodName): void {
                     $request = Request::fromRequest();
                     if (
                         $pluginName == 'Actions'
@@ -220,7 +220,7 @@ class LabelFilterTest extends SystemTestCase
 
                         $table->filter(Sort::class, ['nb_hits']);
 
-                        $table->filter(function (DataTable $table) {
+                        $table->filter(function (DataTable $table): void {
                             $table->setMetadata(DataTable::ROW_IDENTIFIER_METADATA_NAME, 'custom_row_id');
 
                             foreach ($table->getRows() as $index => $row) {

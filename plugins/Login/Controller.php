@@ -859,7 +859,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
                 if (!empty($user['invited_by'])) {
                     $invitedBy = $model->getUser($user['invited_by']);
                     if ($invitedBy) {
-                        LanguagesHelper::doWithUserLanguage($invitedBy['email'], function () use ($user, $invitedBy) {
+                        LanguagesHelper::doWithUserLanguage($invitedBy['email'], function () use ($user, $invitedBy): void {
                             $mail = StaticContainer::getContainer()->make(UserAcceptInvitationEmail::class, [
                               'login'        => $user['invited_by'],
                               'emailAddress' => $invitedBy['email'],
@@ -929,7 +929,7 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
             // records a brand new account can already own belong in here — holding a global lock over
             // the plugin fan-out below would make every unrelated invite on the instance wait for it.
             $lock = StaticContainer::get(LockFactory::class)->create('UsersManager');
-            $lock->execute('createUser', function () use ($model, $user, $token) {
+            $lock->execute('createUser', function () use ($model, $user, $token): void {
                 // The delete is pinned to the invitation looked up above, so only a request that actually
                 // removed the row goes on to clean up and notify.
                 if (!$model->deletePendingUserByInviteToken($user['login'], $token)) {

@@ -85,7 +85,7 @@ class UserRepository
         // Serialise the uniqueness validation and the insert so two concurrent requests cannot both pass the
         // checks and then persist records whose login and email overlap.
         $lock = StaticContainer::get(LockFactory::class)->create('UsersManager');
-        $lock->execute('createUser', function () use ($userLogin, $email, $password, $isPasswordHashed, $invitation) {
+        $lock->execute('createUser', function () use ($userLogin, $email, $password, $isPasswordHashed, $invitation): void {
             BaseValidator::check(Piwik::translate('General_Username'), $userLogin, [new Login(true)]);
             BaseValidator::check(Piwik::translate('Installation_Email'), $email, [new Email(true), $this->allowedEmailDomain]);
 

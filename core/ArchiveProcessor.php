@@ -341,7 +341,7 @@ class ArchiveProcessor
 
         $visits = $this->getArchive()->getDataTableFromNumeric('nb_visits');
         $subPeriodsWithVisits = 0;
-        $visits->filter(function (DataTable $table) use (&$subPeriodsWithVisits) {
+        $visits->filter(function (DataTable $table) use (&$subPeriodsWithVisits): void {
             $row = $table->getFirstRow();
             if ($row && $row->getColumn('nb_visits') > 0) {
                 $subPeriodsWithVisits++;

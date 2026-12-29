@@ -655,7 +655,7 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
         $this->tracker = $this->makeTracker($useLocal = true);
 
         $received = [];
-        Piwik::addAction('Tracker.setVisitorIp', function (&$ip, $idSite) use (&$received) {
+        Piwik::addAction('Tracker.setVisitorIp', function (&$ip, $idSite) use (&$received): void {
             $received[] = [IPUtils::binaryToStringIP($ip), $idSite];
         });
 
@@ -688,7 +688,7 @@ class IpAnonymisationConsentTest extends IntegrationTestCase
     {
         $this->tracker = $this->makeTracker($useLocal = true);
 
-        Piwik::addAction('Tracker.setVisitorIp', function (&$ip, $idSite, $hasConsent = null) {
+        Piwik::addAction('Tracker.setVisitorIp', function (&$ip, $idSite, $hasConsent = null): void {
             $this->consentPassedToTheEvent[] = $hasConsent;
         });
     }
