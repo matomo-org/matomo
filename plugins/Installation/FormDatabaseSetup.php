@@ -330,7 +330,8 @@ class RuleCheckUserPrivileges extends HTML_QuickForm2_Rule
     private function isAccessDenied($ex)
     {
         //NOte: this code is duplicated in Tracker.php error handler
-        return $ex->getCode() == 1044 || $ex->getCode() == 42000;
+        // 42000 is what PDO reports, the mysqli adapter carries the MySQL error number
+        return in_array($ex->getCode(), [1044, 1142, 42000]);
     }
 
     /**

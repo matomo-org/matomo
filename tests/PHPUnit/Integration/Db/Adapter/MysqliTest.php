@@ -9,10 +9,13 @@
 
 namespace Piwik\Tests\Integration\Db\Adapter;
 
+use Piwik\Common;
 use Piwik\Config;
 use Piwik\Db\Adapter\Mysqli;
 use Exception;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
+use Piwik\Updater\Migration\Db\Sql;
+use Zend_Db_Adapter_Mysqli_Exception;
 
 class MysqliTest extends IntegrationTestCase
 {
@@ -42,5 +45,39 @@ class MysqliTest extends IntegrationTestCase
         $this->assertFalse(Mysqli::isMysqliErrorNumber(new Exception('No number'), $connection, 1213));
 
         $connection->close();
+    }
+
+    public function testExecThrowsAnExceptionWithTheErrorNumberWhenTheQueryFails()
+    {
+        $adapter = $this->getAdapter();
+
+        try {
+            $adapter->exec('ALTER TABLE `' . Common::prefixTable('option') . '` ADD COLUMN `option_name` INT');
+            $this->fail('Expected an exception');
+        } catch (Zend_Db_Adapter_Mysqli_Exception $e) {
+            $this->assertStringContainsString('option_name', $e->getMessage());
+            $this->assertTrue($adapter->isErrNo($e, Sql::ERROR_CODE_DUPLICATE_COLUMN));
+        } finally {
+            $adapter->closeConnection();
+        }
+    }
+
+    public function testExecReturnsTheNumberOfAffectedRows()
+    {
+        $adapter = $this->getAdapter();
+        $table = Common::prefixTable('option');
+
+        $this->assertSame(1, $adapter->exec("INSERT INTO `$table` (option_name, option_value) VALUES ('mysqliTest', '1')"));
+        $this->assertSame(0, $adapter->exec("UPDATE `$table` SET option_value = '2' WHERE option_name = 'doesNotExist'"));
+
+        $adapter->closeConnection();
+    }
+
+    private function getAdapter(): Mysqli
+    {
+        $adapter = new Mysqli(Config::getInstance()->database);
+        $adapter->getConnection();
+
+        return $adapter;
     }
 }
