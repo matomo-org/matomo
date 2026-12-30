@@ -158,27 +158,23 @@ class Rss extends Renderer
         $html = "\n";
         $html .= "<table border=1 width=70%>";
         $html .= "\n<tr>";
-        foreach ($allColumns as $name => $toDisplay) {
-            if ($toDisplay !== false) {
-                if ($this->translateColumnNames) {
-                    $name = $this->translateColumnName($name);
-                }
-                $html .= "\n\t<td><strong>" . self::formatValueXml($name) . "</strong></td>";
+        foreach (array_keys($allColumns) as $name) {
+            if ($this->translateColumnNames) {
+                $name = $this->translateColumnName($name);
             }
+            $html .= "\n\t<td><strong>" . self::formatValueXml($name) . "</strong></td>";
         }
         $html .= "\n</tr>";
 
         foreach ($tableStructure as $row) {
             $html .= "\n\n<tr>";
-            foreach ($allColumns as $columnName => $toDisplay) {
-                if ($toDisplay !== false) {
-                    $value = "-";
-                    if (isset($row[$columnName])) {
-                        $value = self::formatValueXml(urldecode($row[$columnName]));
-                    }
-
-                    $html .= "\n\t<td>$value</td>";
+            foreach (array_keys($allColumns) as $columnName) {
+                $value = "-";
+                if (isset($row[$columnName])) {
+                    $value = self::formatValueXml(urldecode($row[$columnName]));
                 }
+
+                $html .= "\n\t<td>$value</td>";
             }
             $html .= "</tr>";
         }

@@ -28,7 +28,6 @@ class Pattern extends BaseFilter
      * @var string|string[]
      */
     private $columnToFilter;
-    private $patternToSearch;
     private $patternToSearchQuoted;
     private $invertedMatch;
 
@@ -42,7 +41,6 @@ class Pattern extends BaseFilter
     public function __construct($table, $columnToFilter, $patternToSearch, $invertedMatch = false)
     {
         parent::__construct($table);
-        $this->patternToSearch = $patternToSearch;
         $this->patternToSearchQuoted = self::getPatternQuoted($patternToSearch);
         $this->columnToFilter = $columnToFilter;
         $this->invertedMatch = $invertedMatch;

@@ -66,12 +66,10 @@ class RangeCheck extends BaseFilter
                 continue;
             }
 
-            if ($value !== false) {
-                if ((float) $value < (float) self::$minimumValue) {
-                    $row->setColumn($this->columnToFilter, self::$minimumValue);
-                } elseif ((float) $value > (float) self::$maximumValue) {
-                    $row->setColumn($this->columnToFilter, self::$maximumValue);
-                }
+            if ((float) $value < (float) self::$minimumValue) {
+                $row->setColumn($this->columnToFilter, self::$minimumValue);
+            } elseif ((float) $value > (float) self::$maximumValue) {
+                $row->setColumn($this->columnToFilter, self::$maximumValue);
             }
         }
     }
