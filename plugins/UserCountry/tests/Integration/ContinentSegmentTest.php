@@ -84,6 +84,8 @@ class ContinentSegmentTest extends IntegrationTestCase
         yield 'is not unknown' => ['continentCode!=unk', ['ar', 'br', 'de', 'fr', 'jp', 'us']];
         yield 'contains unknown' => ['continentCode=@unk', ['xx', 'zz']];
         yield 'does not contain unknown' => ['continentCode!@unk', ['ar', 'br', 'de', 'fr', 'jp', 'us']];
+        yield 'a quote stays in the value' => ["continentCode==eur' OR 'a", []];
+        yield 'an underscore is not a wildcard' => ['continentCode=@e_r', []];
     }
 
     public function testSegmentOfEachContinentMatchesTheContinentReport(): void
@@ -184,17 +186,53 @@ class ContinentSegmentTest extends IntegrationTestCase
         $this->assertSame(6, (int) $actions->getFirstRow()->getColumn('nb_pageviews'));
     }
 
-    public function testIsNotAppliesToAMonth(): void
+    /**
+     * @dataProvider getPeriods
+     */
+    public function testIsNotAppliesToALongerPeriod(string $period, string $date): void
     {
         /** @var DataTable $table */
         $table = Request::processRequest('VisitsSummary.get', [
             'idSite' => $this->idSite,
-            'period' => 'month',
-            'date' => $this->date,
+            'period' => $period,
+            'date' => $date,
             'segment' => 'continentCode!=eur',
             'format' => 'original',
         ]);
         $this->assertSame(6, (int) $table->getFirstRow()->getColumn('nb_visits'));
+    }
+
+    public function getPeriods(): iterable
+    {
+        yield 'week' => ['week', '2015-01-02'];
+        yield 'month' => ['month', '2015-01-02'];
+        yield 'range' => ['range', '2015-01-01,2015-01-03'];
+    }
+
+    public function testIsNotAppliesToEachOfSeveralSites(): void
+    {
+        $idSite2 = Fixture::createWebsite('2015-01-01 00:00:00');
+        foreach (['fr', 'us', 'jp'] as $index => $country) {
+            $tracker = Fixture::getTracker($idSite2, $this->date . ' ' . (10 + $index) . ':00:00');
+            $tracker->setCountry($country);
+            $tracker->setIp('10.0.1.' . ($index + 1));
+            Fixture::checkResponse($tracker->doTrackPageView('/page-' . $index));
+        }
+
+        /** @var DataTable\Map $sites */
+        $sites = Request::processRequest('VisitsSummary.get', [
+            'idSite' => 'all',
+            'period' => 'day',
+            'date' => $this->date,
+            'segment' => 'continentCode!=eur',
+            'format' => 'original',
+        ]);
+
+        $visitsBySite = [];
+        foreach ($sites->getDataTables() as $idSite => $table) {
+            $visitsBySite[(int) $idSite] = (int) $table->getFirstRow()->getColumn('nb_visits');
+        }
+        $this->assertEquals([$this->idSite => 6, $idSite2 => 2], $visitsBySite);
     }
 
     public function testIsNotKeepsTheVisitsWithoutCountry(): void
