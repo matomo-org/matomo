@@ -28,13 +28,8 @@ use Piwik\Updates;
 class Updates_6_2_0_b1 extends Updates
 {
     /**
-     * A Continent segment now applies its operator to the continent of the visit country, where it used to
-     * match the countries of the continent it names whatever the operator, so `!=` matched the very continent
-     * it excludes. It also puts a visit without a country or with the legacy Tibet code on the continent the
-     * Continent report shows, and ignores the case of the stored code whatever the collation, so any Continent
-     * condition may now select other visits.
-     * The saved segments keep their definition, so the reports archived for them since the start of the current
-     * month are rearchived.
+     * Any Continent condition may now select other visits while the saved segments keep their definition, so
+     * the reports archived for them since the start of the current month are rearchived.
      *
      * @return Migration[]
      */
