@@ -630,7 +630,8 @@ class DataTable implements DataTableInterface, \IteratorAggregate, \ArrayAccess
      * way they will be run after the table is truncated which will result in better performance.
      *
      * @param string|callable $className The class name of the filter, eg. `'Limit'`.
-     * @param array $parameters The parameters to give to the filter, eg. `array($offset, $limit)` for the Limit filter.
+     * @param mixed $parameters The parameters to give to the filter, eg. `array($offset, $limit)` for the Limit filter.
+     *                          A value that is not an array is passed as the only parameter.
      * @return void
      */
     public function queueFilter($className, $parameters = array())

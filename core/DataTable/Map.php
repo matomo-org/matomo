@@ -31,7 +31,7 @@ class Map implements DataTableInterface
     /**
      * Array containing the DataTable within this Set
      *
-     * @var DataTable[]
+     * @var DataTable[]|Map[]
      */
     protected $array = array();
 

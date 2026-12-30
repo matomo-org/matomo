@@ -78,9 +78,8 @@ class Html extends Renderer
     /**
      * Adds the given data table to the table structure array
      *
-     * @param DataTable|DataTable\Map $table
+     * @param DataTableInterface $table
      * @param null|mixed $valueToAdd
-     * @throws Exception
      */
     protected function buildTableStructure($table, ?string $columnToAdd = null, $valueToAdd = null): void
     {

@@ -74,7 +74,7 @@ class CalculateEvolutionFilter extends ColumnCallbackAddColumnPercentage
      * sister column in the past DataTable.
      *
      * @param Row $row
-     * @return int|float
+     * @return int|float|false
      */
     protected function getDividend($row)
     {

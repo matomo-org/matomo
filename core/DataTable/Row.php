@@ -567,7 +567,7 @@ class Row extends \ArrayObject
      * Sums the metadata in `$rowToSum` with the metadata in `$this` row.
      *
      * @param Row $rowToSum
-     * @param array $aggregationOperations
+     * @param array|bool|null $aggregationOperations
      */
     public function sumRowMetadata($rowToSum, $aggregationOperations = array())
     {
@@ -652,12 +652,11 @@ class Row extends \ArrayObject
     /**
      * Helper function: sums 2 values
      *
-     * @param number|bool $thisColumnValue
-     * @param number|array $columnToSumValue
+     * @param mixed $thisColumnValue
+     * @param mixed $columnToSumValue
      * @param string|null $columnName for error reporting.
      *
-     * @throws Exception
-     * @return array|int
+     * @return mixed
      */
     protected function sumRowArray($thisColumnValue, $columnToSumValue, $columnName = null)
     {

@@ -12,6 +12,7 @@ namespace Piwik\DataTable\Renderer;
 use Exception;
 use Piwik\Archive;
 use Piwik\Common;
+use Piwik\DataTable\DataTableInterface;
 use Piwik\DataTable\Renderer;
 use Piwik\DataTable;
 use Piwik\Date;
@@ -36,7 +37,7 @@ class Rss extends Renderer
     /**
      * Computes the output for the given data table
      *
-     * @param DataTable\Map $table Must be keyed by 'date'.
+     * @param DataTableInterface|array $table Only a Map keyed by 'date' can be rendered.
      */
     protected function renderTable($table): string
     {
