@@ -391,7 +391,7 @@ class API extends \Piwik\Plugin\API
      * @param int $idSite The numeric ID of the website to inspect.
      * @param int|null $limit Maximum number of users to return.
      * @param int|null $offset Zero-based result offset.
-     * @param string|null $filter_search Text to search for in user login or email.
+     * @param string|null $filter_search Text to search for in user login. Super users can also search by email.
      * @param string|null $filter_access Access filter for the site. Accepted values are `noaccess`, `some`, `view`,
      *                                   `write`, `admin`, and `superuser`. Filtering by `superuser` is only allowed
      *                                   for super users.
