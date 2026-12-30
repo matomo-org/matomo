@@ -30,6 +30,10 @@
 		<nb_conversions_percent_of_total>19.5%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>4.1%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>19.5%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>4.3</nb_actions_per_visit>
+		<avg_time_on_site>12 min 32s</avg_time_on_site>
+		<bounce_rate>17%</bounce_rate>
 	</row>
 	<row>
 		<label>www.referrer1.com</label>
@@ -61,6 +65,10 @@
 		<nb_conversions_percent_of_total>11.9%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>12.2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>11.9%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1.5</nb_actions_per_visit>
+		<avg_time_on_site>4 min 34s</avg_time_on_site>
+		<bounce_rate>75%</bounce_rate>
 	</row>
 	<row>
 		<label>www.referrer2.com</label>
@@ -92,6 +100,10 @@
 		<nb_conversions_percent_of_total>11.9%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>12.2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>11.9%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1.5</nb_actions_per_visit>
+		<avg_time_on_site>4 min 34s</avg_time_on_site>
+		<bounce_rate>75%</bounce_rate>
 	</row>
 	<row>
 		<label>www.referrer3.com</label>
@@ -123,6 +135,10 @@
 		<nb_conversions_percent_of_total>11.9%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>12.2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>11.9%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1.5</nb_actions_per_visit>
+		<avg_time_on_site>4 min 34s</avg_time_on_site>
+		<bounce_rate>75%</bounce_rate>
 	</row>
 	<row>
 		<label>www.referrer0.com</label>
@@ -154,6 +170,10 @@
 		<nb_conversions_percent_of_total>11.4%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>14.3%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>11.4%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>6 min 5s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>www.referrer4.com</label>
@@ -185,6 +205,10 @@
 		<nb_conversions_percent_of_total>9.7%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>12.2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>9.7%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>6 min 5s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>whatever0.com</label>
@@ -216,6 +240,10 @@
 		<nb_conversions_percent_of_total>4.3%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>8.2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>4.3%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>anothersite.com</label>
@@ -247,6 +275,10 @@
 		<nb_conversions_percent_of_total>4.3%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>4.3%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>3</nb_actions_per_visit>
+		<avg_time_on_site>6 min 2s</avg_time_on_site>
+		<bounce_rate>50%</bounce_rate>
 	</row>
 	<row>
 		<label>mutantrights.org</label>
@@ -262,6 +294,10 @@
 		<nb_actions_percent_of_total>0.8%</nb_actions_percent_of_total>
 		<nb_visits_converted_percent_of_total>2.8%</nb_visits_converted_percent_of_total>
 		<bounce_count_percent_of_total>4.1%</bounce_count_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>0.5</nb_actions_per_visit>
+		<avg_time_on_site>2s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>whatever1.com</label>
@@ -293,6 +329,10 @@
 		<nb_conversions_percent_of_total>2.2%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>4.1%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>2.2%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>www.external.com.vn</label>
@@ -324,6 +364,10 @@
 		<nb_conversions_percent_of_total>4.9%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>0%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>4.9%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>3.5</nb_actions_per_visit>
+		<avg_time_on_site>15 min 2s</avg_time_on_site>
+		<bounce_rate>0%</bounce_rate>
 	</row>
 	<row>
 		<label>xavierinstitute.org</label>
@@ -339,6 +383,10 @@
 		<nb_actions_percent_of_total>0.8%</nb_actions_percent_of_total>
 		<nb_visits_converted_percent_of_total>2.8%</nb_visits_converted_percent_of_total>
 		<bounce_count_percent_of_total>4.1%</bounce_count_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>0.5</nb_actions_per_visit>
+		<avg_time_on_site>2s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>apocalypsenow.org</label>
@@ -354,6 +402,10 @@
 		<nb_actions_percent_of_total>0.8%</nb_actions_percent_of_total>
 		<nb_visits_converted_percent_of_total>1.4%</nb_visits_converted_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>3s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>mutantregistration.com</label>
@@ -385,6 +437,10 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>myotherreferrerwebsite.com</label>
@@ -416,6 +472,10 @@
 		<nb_conversions_percent_of_total>1.6%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>0%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.6%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>2</nb_actions_per_visit>
+		<avg_time_on_site>6 min 2s</avg_time_on_site>
+		<bounce_rate>0%</bounce_rate>
 	</row>
 	<row>
 		<label>myreferrerwebsite.com</label>
@@ -447,6 +507,10 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>piwik.org</label>
@@ -478,6 +542,10 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>0%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>2</nb_actions_per_visit>
+		<avg_time_on_site>2s</avg_time_on_site>
+		<bounce_rate>0%</bounce_rate>
 	</row>
 	<row>
 		<label>sn110w.snt110.mail.live.com</label>
@@ -509,6 +577,10 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>0%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>2</nb_actions_per_visit>
+		<avg_time_on_site>2s</avg_time_on_site>
+		<bounce_rate>0%</bounce_rate>
 	</row>
 	<row>
 		<label>whatever.com1</label>
@@ -540,6 +612,10 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 	<row>
 		<label>whatever3.com</label>
@@ -571,5 +647,9 @@
 		<nb_conversions_percent_of_total>1.1%</nb_conversions_percent_of_total>
 		<bounce_count_percent_of_total>2%</bounce_count_percent_of_total>
 		<revenue_percent_of_total>1.1%</revenue_percent_of_total>
+		<conversion_rate>100%</conversion_rate>
+		<nb_actions_per_visit>1</nb_actions_per_visit>
+		<avg_time_on_site>1s</avg_time_on_site>
+		<bounce_rate>100%</bounce_rate>
 	</row>
 </result>
