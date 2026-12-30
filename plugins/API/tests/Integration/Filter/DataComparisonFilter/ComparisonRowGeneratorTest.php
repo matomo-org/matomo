@@ -628,6 +628,30 @@ END;
         $this->assertEquals(200, $comparison2->getColumn('nb_actions'));
     }
 
+    public function testCompareTablesShouldNotMatchRowWithEmptyLabelWhenTableHasNoRows()
+    {
+        $table1 = new DataTable();
+
+        $table2 = $this->makeTable([
+            ['label' => '', 'nb_visits' => 50],
+            ['label' => 'row1', 'nb_visits' => 70],
+        ]);
+
+        $compareMetadata = [
+            'compareSegment' => self::TEST_SEGMENT,
+            'comparePeriod' => 'day',
+            'compareDate' => '2012-03-04',
+        ];
+
+        $comparisonRowGenerator = new ComparisonRowGenerator('reportSegment', false, []);
+        $comparisonRowGenerator->compareTables($compareMetadata, $table1, $table2);
+
+        // the row added to an empty table has no label, it is not the row with the empty label
+        $this->assertSame(1, $table1->getRowsCount());
+        $comparison = $table1->getFirstRow()->getComparisons()->getFirstRow();
+        $this->assertFalse($comparison->getColumn('nb_visits'));
+    }
+
     private function makeTable(array $rows)
     {
         $table = new DataTable();

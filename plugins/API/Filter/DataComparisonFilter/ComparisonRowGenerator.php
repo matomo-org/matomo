@@ -111,7 +111,8 @@ class ComparisonRowGenerator
             $compareRow = null;
             if ($compareTable instanceof Simple) {
                 $compareRow = $compareTable->getFirstRow() ?: null;
-            } elseif ($compareTable instanceof DataTable) {
+            } elseif ($compareTable instanceof DataTable && $label !== false) {
+                // the row added to an empty table has no label, it must not match a row with an empty label
                 $compareRow = $compareTable->getRowFromLabel($label) ?: null;
             }
 
