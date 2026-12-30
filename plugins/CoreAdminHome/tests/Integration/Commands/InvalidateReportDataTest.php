@@ -1033,6 +1033,43 @@ class InvalidateReportDataTest extends ConsoleCommandTestCase
         );
     }
 
+    /**
+     * @dataProvider getSegmentsSharingADefinition
+     */
+    public function testCommandMatchesSegmentByIdOrNameWhenAnotherSegmentHasTheSameDefinition(string $segmentOption)
+    {
+        $idDuplicateSegment = SegmentEditorAPI::getInstance()->add('test segment copy', 'browserCode==IE', false, true);
+
+        try {
+            $code = $this->applicationTester->run([
+                'command' => 'core:invalidate-report-data',
+                '--dates' => ['2015-05-04'],
+                '--periods' => 'day',
+                '--sites' => '1',
+                '--segment' => [$segmentOption],
+                '--dry-run' => true,
+                '-vvv' => true,
+            ]);
+        } finally {
+            SegmentEditorAPI::getInstance()->delete($idDuplicateSegment);
+        }
+
+        $this->assertEquals(0, $code, $this->getCommandDisplayOutputErrorMessage());
+        self::assertStringNotContainsString('did not match any stored segment', $this->getLogOutput());
+        self::assertStringContainsString(
+            '[Dry-run] invalidating archives for site = [ 1 ], dates = [ 2015-05-04 ], period = [ day ], segment = [ browserCode==IE ], cascade = [ 0 ]',
+            $this->getLogOutput()
+        );
+    }
+
+    public function getSegmentsSharingADefinition(): iterable
+    {
+        yield 'id of the first segment' => ['1'];
+        yield 'name of the first segment' => ['test segment'];
+        yield 'name of the second segment' => ['test segment copy'];
+        yield 'shared definition' => ['browserCode==IE'];
+    }
+
     public function testCommandInvalidateDateRange()
     {
         $code = $this->applicationTester->run([
