@@ -6,7 +6,15 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.2.0
 
+### New APIs
+* CoreHome now exports `ApiResponseError`, which `AjaxHelper.post()` rejects with when the API answered with an error, so plugins can tell such an error from a failed request.
+
+### New PHP events
+* The new `Marketplace.pluginInstallRequested` event is posted after a user asks for a free plugin to be installed, with the plugin's name and display name, so an audit trail can record it. The requesting user is the current user. `Marketplace.pluginTrialRequested` stays for trial requests only.
+* The new `Marketplace.pluginRequestDecided` event is posted after all pending requests for a plugin were approved or declined, with the plugin's name, the decision (`approved` or `declined`) and the number of requests it ended, so an audit trail can record it. When a superuser decides, they are the current user. Activating a plugin by any means also approves its pending requests and posts the event, possibly with no user logged in, such as from the command line, unless plugin requests are turned off.
+
 ### Other changes
+* Setting `[General] plugin_trial_request_expiration_in_days` to `-1` now also turns off requests to install a free plugin and the Manage Requests pages, and `Marketplace.requestTrial` then fails instead of reporting success without storing the request.
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 
 ## Matomo 6.1.0

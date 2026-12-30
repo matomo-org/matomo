@@ -80,6 +80,18 @@ function onRequestTrial(
     return;
   }
 
+  const showRequested = () => {
+    // The banner stays put and its button becomes the same disabled "Trial requested"
+    // state the Marketplace uses, so the click is confirmed where the user made it.
+    // It does not need to survive a reload: a pending trial request makes the promotion
+    // ineligible, so the next dashboard load leaves it out altogether.
+    if (requestTrial) {
+      requestTrial.disabled = true;
+      requestTrial.classList.add('productPromotion__ctaButton--requested');
+      requestTrial.textContent = translate('Marketplace_TrialRequested');
+    }
+  };
+
   Matomo.helper.modalConfirm(confirm, {
     yes: () => {
       AjaxHelper.post({
@@ -87,6 +99,8 @@ function onRequestTrial(
         method: 'Marketplace.requestTrial',
       }, {
         pluginName: binding.value.pluginName,
+      }, {
+        createErrorNotification: false,
       }).then(() => {
         const notificationInstanceId = NotificationsStore.show({
           message: translate('Marketplace_RequestTrialSubmitted', binding.value.productName),
@@ -98,16 +112,16 @@ function onRequestTrial(
 
         NotificationsStore.scrollToNotification(notificationInstanceId);
 
-        // The banner stays put and its button becomes the same disabled "Trial requested"
-        // state the Marketplace uses, so the click is confirmed where the user made it.
-        // It does not need to survive a reload: a pending trial request makes the promotion
-        // ineligible, so the next dashboard load leaves it out altogether.
-        if (requestTrial) {
-          requestTrial.disabled = true;
-          requestTrial.classList.add('productPromotion__ctaButton--requested');
-          requestTrial.textContent = translate('Marketplace_TrialRequested');
+        showRequested();
+      }).catch((error: unknown) => {
+        // a banner loaded before the user requested the trial elsewhere: the request stands
+        if (error instanceof Error
+          && Matomo.helper.htmlDecode(error.message) === translate('Marketplace_PluginAlreadyRequested')
+        ) {
+          showRequested();
+          return;
         }
-      }).catch(() => {
+
         // The request failed, so no trial is pending and the banner has to stay: removing
         // it would hide the only way back to this offer. Without this the rejection is an
         // unhandled promise and the user is told nothing at all.

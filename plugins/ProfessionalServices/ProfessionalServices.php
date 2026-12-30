@@ -148,6 +148,7 @@ class ProfessionalServices extends \Piwik\Plugin
     {
         $translationKeys[] = 'Marketplace_RequestTrialSubmitted';
         $translationKeys[] = 'Marketplace_TrialRequested';
+        $translationKeys[] = 'Marketplace_PluginAlreadyRequested';
         $translationKeys[] = 'ProfessionalServices_DismissedNotification';
         $translationKeys[] = 'ProfessionalServices_PromotionTrialRequestFailed';
         $translationKeys[] = 'ProfessionalServices_PromotionDismissFailed';

@@ -10,6 +10,9 @@ export function translateStub(key: string, ...args: string[]): string {
   return args.length ? `${key}:${args.join(',')}` : key;
 }
 
+// what AjaxHelper.post() rejects with when the API answered with an error
+export class ApiResponseError extends Error {}
+
 /**
  * Everything the Marketplace's component specs need from CoreHome, so a missing placeholder cannot
  * fail in one spec and pass in the next. Imports nothing: a vi.mock() factory is hoisted above
@@ -19,6 +22,7 @@ export function translateStub(key: string, ...args: string[]): string {
  */
 export function coreHomeMock() {
   return {
+    ApiResponseError,
     translate: translateStub,
     // Returns the key, which is what an untranslated key does in the browser: categoryLabel()
     // then falls back to ucfirst(slug), the path most category slugs really take.

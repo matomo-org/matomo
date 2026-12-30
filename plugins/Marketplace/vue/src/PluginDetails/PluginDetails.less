@@ -271,7 +271,12 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
   overflow-y: auto;
 }
 
-.marketplacePluginDetails__card {
+// override: CoreAdminHome's `.admin section` puts default spacing on every section of an admin
+// page and outranks a lone class, so the tag is the narrowest selector that reaches it. This file
+// is merged after generalSettings.less, so the equal specificity resolves here.
+section.marketplacePluginDetails__card {
+  margin-top: 0;
+  line-height: inherit;
   padding: 20px;
   border: 1px solid @theme-color-border;
   border-radius: @marketplace-details-radius;
@@ -370,6 +375,16 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
     // a readme is long-form prose, and the card is wider than a comfortable measure
     max-width: 78ch;
     margin: 0 0 12px;
+    // override: CoreAdminHome's `.admin p` pads every paragraph's bottom, which this rule's equal
+    // specificity replaces only because this file is merged later
+    padding-bottom: 0;
+  }
+
+  // the card's padding is the space below its content, so the last block adds none of its own
+  > :last-child,
+  > ul:not(.browser-default):last-child,
+  li:last-child {
+    margin-bottom: 0;
   }
 
   a {
@@ -497,14 +512,15 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
   });
 }
 
-.marketplacePluginDetails__buy {
+// tag-qualified like the card rule above, so this padding replaces the card's
+section.marketplacePluginDetails__buy {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
 // a price to pay for: given the room and lift of the pricing card on plugins.matomo.org
-.marketplacePluginDetails__buy--highlighted {
+section.marketplacePluginDetails__buy--highlighted {
   padding: 32px;
   border-radius: 10px;
   box-shadow: 0 2px 8px @theme-color-boxShadow;
@@ -635,7 +651,8 @@ button.marketplacePluginDetails__reviewsLink:focus:not(:focus-visible) {
     max-width: 360px;
   }
 
-  .marketplacePluginDetails__card {
+  section.marketplacePluginDetails__card,
+  section.marketplacePluginDetails__buy {
     padding: @marketplace-details-gap;
   }
 
