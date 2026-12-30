@@ -65,11 +65,11 @@ class RevenuePerVisit extends ProcessedMetric
                 continue;
             }
 
-            $revenue += (int) $this->getMetric($goalMetrics, 'revenue', $mappingFromNameToIdGoal);
+            $revenue += (float) $this->getMetric($goalMetrics, 'revenue', $mappingFromNameToIdGoal);
         }
 
         if ($revenue == 0) {
-            $revenue = (int) $this->getMetric($row, 'revenue');
+            $revenue = (float) $this->getMetric($row, 'revenue');
         }
 
         $nbVisits    = (int) $this->getMetric($row, 'nb_visits');
