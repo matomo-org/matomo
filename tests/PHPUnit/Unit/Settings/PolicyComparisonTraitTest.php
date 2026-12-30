@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Piwik\Policy\PolicyEnforcementBypass;
 use Piwik\Policy\PolicyManager;
 use Piwik\Settings\Interfaces\PolicyComparisonInterface;
+use Piwik\Settings\PolicyEnforcementState;
 use Piwik\Tests\Framework\Mock\Policy\TestPolicy;
 use Piwik\Tests\Framework\Mock\Settings\InMemoryPolicyEnforcementState;
 use Piwik\Tests\Framework\Mock\Settings\TraitImpls\ExternallyManagedPolicyComparisonTraitImpl;
@@ -401,6 +402,20 @@ class PolicyComparisonTraitTest extends TestCase
 
         $this->assertTrue(ExternallyManagedPolicyComparisonTraitImpl::isEnforced());
         $this->assertSame([], InMemoryPolicyEnforcementState::getAllStates());
+    }
+
+    public function testExternallyManagedSettingReportsThePolicyScopeDespiteAStoredInstanceWideOptOut()
+    {
+        TestPolicy::setSystemValue(true);
+        [$pluginName, $shortName] = explode('.', ExternallyManagedPolicyComparisonTraitImpl::getPolicySettingId(), 2);
+        (new InMemoryPolicyEnforcementState($pluginName, $shortName . PolicyEnforcementState::SETTING_NAME_SUFFIX))
+            ->set(null, false);
+
+        $this->assertTrue(ExternallyManagedPolicyComparisonTraitImpl::isEnforced(self::IDSITE));
+        $this->assertSame(
+            PolicyComparisonInterface::ENFORCEMENT_SCOPE_INSTANCE,
+            ExternallyManagedPolicyComparisonTraitImpl::getEnforcementScope(self::IDSITE)
+        );
     }
 
     public function testExternallyManagedSettingCannotBeEnforcedDirectly()

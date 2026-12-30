@@ -103,11 +103,11 @@ trait PolicyComparisonTrait
             if (!is_null($idSite) && true === static::getStoredEnforcementState($idSite)) {
                 return PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE;
             }
-        }
 
-        if (false === static::getStoredEnforcementState(null)) {
-            // enforced despite the instance wide "not enforced", so by the site's own policy
-            return PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE;
+            if (false === static::getStoredEnforcementState(null)) {
+                // enforced despite the instance wide "not enforced", so by the site's own policy
+                return PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE;
+            }
         }
 
         // no state of its own, so it is enforced through one of its policies
