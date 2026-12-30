@@ -88,6 +88,7 @@
         "ComplianceWholePolicyTurnOff": "Turn off whole-policy enforcement",
         "ComplianceWholePolicyTurnOffConfirm": "The settings that follow the policy will no longer be enforced. This cannot be undone from this page. To enforce the settings individually afterwards, use “%1$s” and save.",
         "ComplianceWholePolicyChanged": "Nothing was turned off: how the policy is enforced changed since this page was loaded. The settings below now show its current state.",
+        "ComplianceWholePolicyOnForAllWebsites": "The policy was not turned off: it is enforced as a whole for all websites, and turning it off for one website would turn it off for all of them. Turn it off for all websites instead.",
         "ComplianceCNILTitle": "CNIL website analytics consent exemption conditions",
         "ComplianceCNILDescription": "This table provides an indication of whether certain settings align with CNIL guidance. It does not guarantee full legal compliance. To qualify for the consent exemption under CNIL rules, all required configurations must be implemented. If any setting is shown as “Non-Compliant,” the exemption conditions are not met, and consent must be obtained from users. If any setting is shown as “Unknown” Matomo cannot determine whether this requirement has been implemented. In such cases, these measures must be manually verified.",
         "ClickHereSettings": "Click here to access the %s settings.",

@@ -1343,8 +1343,8 @@ class API extends \Piwik\Plugin\API
      * @param string $complianceType Compliance policy name to update.
      * @param bool $enforce `true` to enforce the selected policy, `false` to disable enforcement.
      * @param string|null $passwordConfirmation Current user password confirmation when required.
-     * @param bool $failIfOnForAllWebsites `true` to refuse turning the policy off for a website while it
-     *                                     is on for all websites, which would turn it off for all of them.
+     * @param string|null $failIfOnForAllWebsites `1` or `true` to refuse turning the policy off for a website while
+     *                                            it is on for all websites, which would turn it off for all of them.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
      * @internal
      */
@@ -1354,7 +1354,7 @@ class API extends \Piwik\Plugin\API
         bool $enforce,
         #[\SensitiveParameter]
         ?string $passwordConfirmation = null,
-        bool $failIfOnForAllWebsites = false
+        ?string $failIfOnForAllWebsites = null
     ): bool {
         Piwik::checkUserHasSuperUserAccess();
 
@@ -1368,14 +1368,21 @@ class API extends \Piwik\Plugin\API
             throw new Exception('Invalid compliance type');
         }
 
+        // read here rather than as a bool parameter: the sanitized request parameters of this API hand an
+        // unusable bool its default, which would turn the policy off for all websites instead of refusing
+        $refusal = strtolower((string) $failIfOnForAllWebsites);
+        if (!in_array($refusal, ['', '0', 'false', '1', 'true'], true)) {
+            throw new BadRequestException(Piwik::translate('General_InvalidValueForParameter', ['failIfOnForAllWebsites']));
+        }
+
         if ($idSite === 'all') {
             $idSite = null;
         } else {
             $idSite = intval($idSite);
         }
 
-        if ($failIfOnForAllWebsites && null !== $idSite && !$enforce && $policy::isActive(null)) {
-            throw new BadRequestException(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'));
+        if (in_array($refusal, ['1', 'true'], true) && null !== $idSite && !$enforce && $policy::isActive(null)) {
+            throw new BadRequestException(Piwik::translate('PrivacyManager_ComplianceWholePolicyOnForAllWebsites'));
         }
 
         PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);

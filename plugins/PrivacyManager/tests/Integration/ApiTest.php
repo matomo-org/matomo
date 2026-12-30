@@ -350,22 +350,37 @@ class ApiTest extends IntegrationTestCase
         $this->api->setComplianceStatus('all', 'cnil_v1', true);
 
         try {
-            $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, true);
+            $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, '1');
             $this->fail('A policy on for all websites was turned off from one website');
         } catch (BadRequestException $e) {
             $this->assertSame(400, $e->getCode());
-            $this->assertSame(Piwik::translate('PrivacyManager_ComplianceWholePolicyChanged'), $e->getMessage());
+            $this->assertSame(Piwik::translate('PrivacyManager_ComplianceWholePolicyOnForAllWebsites'), $e->getMessage());
         }
 
         $this->assertTrue(CnilPolicy::isActive(null));
         $this->assertTrue(CnilPolicy::isActive($this->siteId));
     }
 
+    public function testSetComplianceStatusRejectsAnUnusableValueForTheRefusal(): void
+    {
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+        $this->api->setComplianceStatus('all', 'cnil_v1', true);
+
+        try {
+            $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, 'yes');
+            $this->fail('An unusable value was read as not asking to refuse');
+        } catch (BadRequestException $e) {
+            $this->assertSame(400, $e->getCode());
+        }
+
+        $this->assertTrue(CnilPolicy::isActive(null));
+    }
+
     public function testSetComplianceStatusStillTurnsOffAPolicyOnForOneWebsiteOnlyWhenAskedToRefuse(): void
     {
         $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
 
-        $this->assertFalse($this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, true));
+        $this->assertFalse($this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', false, null, '1'));
 
         $this->assertFalse(CnilPolicy::isActive($this->siteId));
     }
