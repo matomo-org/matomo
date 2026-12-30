@@ -62,7 +62,6 @@ class SegmentMetadata
             if ($_hideImplementationData) {
                 unset($segment['sqlFilter']);
                 unset($segment['sqlFilterValue']);
-                unset($segment['emptyValue']);
                 unset($segment['sqlSegment']);
                 unset($segment['needsMostFrequentValues']);
 
