@@ -235,7 +235,8 @@ class OptOutManager
         $settings = array_merge($settings, $this->getTranslations());
         $settingsString = 'var settings = ' . json_encode($settings) . ';';
 
-        $styleSheet = $this->optOutStyling($fontSize, $fontColor, $fontFamily, $backgroundColor, true);
+        // The embed code generator has no line height option, so an unrelated request parameter must not leak into it
+        $styleSheet = $this->optOutStyling($fontSize, $fontColor, $fontFamily, $backgroundColor, true, '');
 
         $code = <<<HTML
 <div id="matomo-opt-out" style=""></div>
@@ -268,6 +269,7 @@ HTML;
      *     fontColor
      *     fontSize
      *     fontFamily
+     *     lineHeight
      *     language (default "auto")          Language code for the translations or "auto" to use the browser language
      *     showIntro (default 1)              Should the opt-out intro text be shown?
      *     divId (default "matomo-opt-out")   The id of the div which will contain the opt-out form
@@ -648,12 +650,14 @@ JS;
         ?string $fontColor = null,
         ?string $fontFamily = null,
         ?string $backgroundColor = null,
-        bool $noBody = false
+        bool $noBody = false,
+        ?string $lineHeight = null
     ): string {
         $cssfontsize = ($fontSize ? : Request::fromRequest()->getStringParameter('fontSize', ''));
         $cssfontcolour = ($fontColor ? : Request::fromRequest()->getStringParameter('fontColor', ''));
         $cssfontfamily = ($fontFamily ? : Request::fromRequest()->getStringParameter('fontFamily', ''));
         $cssbackgroundcolor = ($backgroundColor ? : Request::fromRequest()->getStringParameter('backgroundColor', ''));
+        $csslineheight = $lineHeight ?? Request::fromRequest()->getStringParameter('lineHeight', '');
 
         if (!$noBody) {
             $cssbody = 'body { ';
@@ -683,6 +687,13 @@ JS;
             $cssbody .= 'font-family: ' . $cssfontfamily . '; ';
         } elseif ($cssfontfamily) {
             throw new \InvalidArgumentException("The URL parameter fontFamily value of '$cssfontfamily' is not valid. Expected value is for example 'sans-serif' or 'Monaco, monospace'.\n");
+        }
+
+        /** @noinspection RegExpRedundantEscape */
+        if ($csslineheight !== '' && preg_match('/^(?:[0-9]+|[0-9]*\.[0-9]+)(?:px|pt|em|rem|%)?$/D', $csslineheight)) {
+            $cssbody .= 'line-height: ' . $csslineheight . '; ';
+        } elseif ($csslineheight !== '') {
+            throw new \InvalidArgumentException("The URL parameter lineHeight value of '$csslineheight' is not valid. Expected value is for example '1.5', '20px' or '1.2em'.\n");
         }
 
         if ($cssfontcolour) {
