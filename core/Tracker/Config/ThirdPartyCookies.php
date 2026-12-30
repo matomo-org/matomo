@@ -72,10 +72,10 @@ class ThirdPartyCookies implements
         return Piwik::translate('General_ThirdPartyCookieSettingNote');
     }
 
-    public static function getPolicySettingId(): string
+    protected static function getPolicySettingPluginName(): string
     {
         // Piwik::getPluginNameOfMatomoClass() would derive "Config" from the namespace
-        return 'Core.ThirdPartyCookies';
+        return 'Core';
     }
 
     protected static function compareStrictness($value1, $value2): bool
