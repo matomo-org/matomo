@@ -1,6 +1,7 @@
 <?php
 
 use Piwik\Plugins\Diagnostics\Diagnostic\ArchivingFailuresCheck;
+use Piwik\Plugins\Diagnostics\Diagnostic\CacheDiskSpaceCheck;
 use Piwik\Plugins\Diagnostics\Diagnostic\CronArchivingLastRunCheck;
 use Piwik\Plugins\Diagnostics\Diagnostic\RequiredPrivateDirectories;
 use Piwik\Plugins\Diagnostics\Diagnostic\RecommendedPrivateDirectories;
@@ -31,6 +32,7 @@ return array(
         Piwik\DI::get('Piwik\Plugins\Diagnostics\Diagnostic\RecommendedExtensionsCheck'),
         Piwik\DI::get('Piwik\Plugins\Diagnostics\Diagnostic\RecommendedFunctionsCheck'),
         Piwik\DI::get('Piwik\Plugins\Diagnostics\Diagnostic\NfsDiskCheck'),
+        Piwik\DI::get(CacheDiskSpaceCheck::class),
         Piwik\DI::get('Piwik\Plugins\Diagnostics\Diagnostic\CronArchivingCheck'),
         Piwik\DI::get(CronArchivingLastRunCheck::class),
         Piwik\DI::get(ArchivingFailuresCheck::class),
@@ -61,4 +63,7 @@ return array(
 
     'Piwik\Plugins\Diagnostics\Diagnostic\WriteAccessCheck' => Piwik\DI::autowire()
         ->constructorParameter('tmpPath', Piwik\DI::get('path.tmp')),
+
+    CacheDiskSpaceCheck::class => Piwik\DI::autowire()
+        ->constructorParameter('cachePath', Piwik\DI::string('{path.tmp}/cache/')),
 );
