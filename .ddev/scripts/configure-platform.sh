@@ -61,7 +61,7 @@ docker_desktop_has_rosetta() {
 
 rancher_desktop_vm_setting() {
     local settings="${HOME}/Library/Preferences/rancher-desktop/settings.json"
-    # Settings older than version 14 keep these keys under "experimental"
+    # Settings up to version 14 keep these keys under "experimental"
     plutil -extract "virtualMachine.$1" raw -o - "${settings}" 2>/dev/null \
         || plutil -extract "experimental.virtualMachine.$1" raw -o - "${settings}" 2>/dev/null
 }
