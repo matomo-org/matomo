@@ -66,10 +66,16 @@ rancher_desktop_vm_setting() {
         || plutil -extract "experimental.virtualMachine.$1" raw -o - "${settings}" 2>/dev/null
 }
 
+rancher_desktop_is_active() {
+    # Its settings outlive a switch to another provider, so ask the running daemon
+    [ "$(docker info --format '{{.Name}}' 2>/dev/null)" = "lima-rancher-desktop" ]
+}
+
 rancher_desktop_has_rosetta() {
     # Rosetta only applies to the "vz" virtual machine type
     [ "$(rancher_desktop_vm_setting type)" = "vz" ] \
-        && [ "$(rancher_desktop_vm_setting useRosetta)" = "true" ]
+        && [ "$(rancher_desktop_vm_setting useRosetta)" = "true" ] \
+        && rancher_desktop_is_active
 }
 
 uname_s="$(uname -s)"
