@@ -105,6 +105,15 @@ describe('CoreHome/SiteSelector', () => {
     expect(search.find('.mtm-searchInput__input').exists()).toBe(true);
   });
 
+  it('names the search input and keeps browser autofill off it', async () => {
+    const wrapper = await mountSelector();
+
+    const input = wrapper.find('.mtm-dropdownPanel__search .mtm-searchInput__input');
+
+    expect(input.attributes('name')).toBe('siteSelectorSearch');
+    expect(input.attributes('autocomplete')).toBe('off');
+  });
+
   it('hides the search when there are fewer sites than the configured minimum', async () => {
     setAutocompleteMinSites(10);
 
