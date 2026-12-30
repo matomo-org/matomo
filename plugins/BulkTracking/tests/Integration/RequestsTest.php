@@ -117,6 +117,22 @@ class RequestsTest extends IntegrationTestCase
         $this->requests->authenticateRequests(array());
     }
 
+    public function testInitRequestsAndTokenAuthShouldAuthenticateRequestsWithTokenOfHttpRequestIfBodyHasNoToken()
+    {
+        $_POST['token_auth'] = $this->getSuperUserToken();
+
+        try {
+            $rawData = json_encode(array('requests' => array(array('idsite' => '1'), array('idsite' => '1'))));
+            list($requests) = $this->requests->initRequestsAndTokenAuth($rawData);
+
+            $this->assertCount(2, $requests);
+            $this->assertTrue($requests[0]->isAuthenticated());
+            $this->assertTrue($requests[1]->isAuthenticated());
+        } finally {
+            unset($_POST['token_auth']);
+        }
+    }
+
     private function getSuperUserToken()
     {
         Fixture::createSuperUser(false);
