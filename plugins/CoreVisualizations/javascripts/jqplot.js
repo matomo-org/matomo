@@ -975,25 +975,13 @@ function applyFooterLegendRowLimit($dataTable)
             // calculate y-values for ticks
             var ticks = [];
             var numberOfTicks = 2;
-            var getTickDistance = function (value) {
-                if (!useDecimalTicks || value <= 0) {
-                    return Math.ceil(value / numberOfTicks);
-                }
-
-                // smallest 1, 2 or 5 x 10^n step that fits, at least 0.01 as tick labels show two decimals
-                var step = value / numberOfTicks;
-                var magnitude = Math.pow(10, Math.floor(Math.log10(step)));
-                var normalizedStep = step / magnitude;
-                var niceStep = normalizedStep <= 1 ? 1 : (normalizedStep <= 2 ? 2 : (normalizedStep <= 5 ? 5 : 10));
-                return Math.max(0.01, parseFloat((niceStep * magnitude).toFixed(10)));
-            };
-            var tickDistance = getTickDistance(maxCrossDataSets);
+            var tickDistance = this.getTickDistance(maxCrossDataSets, numberOfTicks, useDecimalTicks);
             var ticksAboveZero = numberOfTicks;
             var ticksBelowZero = 0;
             if (minDataValue < 0) {
                 // without ticks below zero, a negative value is drawn off the graph
                 var minCrossDataSets = padAndRound(-minDataValue);
-                tickDistance = Math.max(tickDistance, getTickDistance(minCrossDataSets));
+                tickDistance = Math.max(tickDistance, this.getTickDistance(minCrossDataSets, numberOfTicks, useDecimalTicks));
                 // the padding gives an all-negative axis a positive maximum, so skip the tick it would add
                 ticksAboveZero = Math.max(maxDataValue, maxForecastValue) <= 0
                     ? 0
@@ -1015,6 +1003,19 @@ function applyFooterLegendRowLimit($dataTable)
                 // top edge instead of plotting it at its real value.
                 axis.max = ticks[ticks.length - 1];
             }
+        },
+
+        getTickDistance: function (value, numberOfTicks, useDecimalTicks) {
+            if (!useDecimalTicks || value <= 0) {
+                return Math.ceil(value / numberOfTicks);
+            }
+
+            // smallest 1, 2 or 5 x 10^n step that fits, at least 0.01 as tick labels show two decimals
+            var step = value / numberOfTicks;
+            var magnitude = Math.pow(10, Math.floor(Math.log10(step)));
+            var normalizedStep = step / magnitude;
+            var niceStep = normalizedStep <= 1 ? 1 : (normalizedStep <= 2 ? 2 : (normalizedStep <= 5 ? 5 : 10));
+            return Math.max(0.01, parseFloat((niceStep * magnitude).toFixed(10)));
         },
 
         getMaxForecastValueForAxis: function (axisName) {

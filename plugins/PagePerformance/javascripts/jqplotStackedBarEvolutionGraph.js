@@ -186,8 +186,15 @@
                 }
             }
 
+            // totals below 1 (pages loading in less than a second) would be flattened by whole-number ticks
+            var useDecimalTicks = maxCrossDataSets > 0 && maxCrossDataSets < 1;
+
             // add little padding on top
-            maxCrossDataSets += Math.round(maxCrossDataSets * .03);
+            if (useDecimalTicks) {
+                maxCrossDataSets *= 1.03;
+            } else {
+                maxCrossDataSets += Math.round(maxCrossDataSets * .03);
+            }
 
             // round to the nearest multiple of ten
             if (maxCrossDataSets > 15) {
@@ -211,9 +218,10 @@
             // calculate y-values for ticks
             var ticks = [];
             var numberOfTicks = 2;
-            var tickDistance = Math.ceil(maxCrossDataSets / numberOfTicks);
+            var tickDistance = this.getTickDistance(maxCrossDataSets, numberOfTicks, useDecimalTicks);
             for (var i = 0; i <= numberOfTicks; i++) {
-                ticks.push(i * tickDistance);
+                // avoid float artefacts such as 0.30000000000000004 in decimal ticks
+                ticks.push(useDecimalTicks ? parseFloat((i * tickDistance).toFixed(10)) : i * tickDistance);
             }
             axis.ticks = ticks;
         },
