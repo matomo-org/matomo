@@ -160,7 +160,7 @@ class ContinentSegmentTest extends IntegrationTestCase
             'idSite' => $this->idSite,
             'period' => 'day',
             'date' => $this->date,
-            'segment' => 'continentCode!=eur;pageUrl=@page-',
+            'segment' => 'continentCode!=eur;pageTitle=@page-',
             'format' => 'original',
         ]);
         $countries = $visits->getColumn('countryCode');
