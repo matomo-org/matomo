@@ -152,6 +152,51 @@ class ContinentSegmentTest extends IntegrationTestCase
         $this->assertSame(['ar', 'br', 'jp', 'us', 'xx', 'zz'], $countries);
     }
 
+    public function testIsNotCombinesWithAPageConditionInTheVisitorLog(): void
+    {
+        // the visitor log then selects the visits through a subquery on their actions
+        /** @var DataTable $visits */
+        $visits = Request::processRequest('Live.getLastVisitsDetails', [
+            'idSite' => $this->idSite,
+            'period' => 'day',
+            'date' => $this->date,
+            'segment' => 'continentCode!=eur;pageUrl=@page-',
+            'format' => 'original',
+        ]);
+        $countries = $visits->getColumn('countryCode');
+        sort($countries);
+        $this->assertSame(['ar', 'br', 'jp', 'us', 'xx', 'zz'], $countries);
+    }
+
+    public function testIsNotAppliesToActionsWithoutTheSegmentsCache(): void
+    {
+        // the segment SQL then joins log_visit to the actions query
+        Config::getInstance()->General['enable_segments_cache'] = 0;
+
+        /** @var DataTable $actions */
+        $actions = Request::processRequest('Actions.get', [
+            'idSite' => $this->idSite,
+            'period' => 'day',
+            'date' => $this->date,
+            'segment' => 'continentCode!=eur',
+            'format' => 'original',
+        ]);
+        $this->assertSame(6, (int) $actions->getFirstRow()->getColumn('nb_pageviews'));
+    }
+
+    public function testIsNotAppliesToAMonth(): void
+    {
+        /** @var DataTable $table */
+        $table = Request::processRequest('VisitsSummary.get', [
+            'idSite' => $this->idSite,
+            'period' => 'month',
+            'date' => $this->date,
+            'segment' => 'continentCode!=eur',
+            'format' => 'original',
+        ]);
+        $this->assertSame(6, (int) $table->getFirstRow()->getColumn('nb_visits'));
+    }
+
     public function testIsNotKeepsTheVisitsWithoutCountry(): void
     {
         $tracker = Fixture::getTracker($this->idSite, $this->date . ' 20:00:00');
