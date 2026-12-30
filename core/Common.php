@@ -1019,6 +1019,7 @@ class Common
 
         $countryList = $dataProvider->getCountryList();
 
+        $country = strtolower((string) $country);
         if ($country === 'ti') {
             $country = 'cn';
         }
