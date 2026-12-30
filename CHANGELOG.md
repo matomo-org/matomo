@@ -6,8 +6,12 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.2.0
 
+### Deprecations
+* `Piwik\Plugins\UserCountry\UserCountry::getCountriesForContinent()` is deprecated and will be removed in Matomo 7; filter `Piwik\Intl\Data\Provider\RegionDataProvider::getCountryList()` by continent instead.
+
 ### Other changes
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
+* The `continentCode` segment now applies its operator to the continent of the visit's country, so `!=` and `!@` exclude the continent instead of matching it, and it accepts `unk` for an unknown country. With an empty value, `continentCode==` used to match the visits without a country and now matches no visit, and `continentCode!=` now matches every visit; use `continentCode==unk` or `continentCode!=unk` instead. Its `sqlSegment` is now a `CASE` expression on `log_visit.location_country` instead of a column. `Common::getContinent()` now ignores the case of the country code.
 
 ## Matomo 6.1.0
 
@@ -63,7 +67,6 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### Deprecations
 * The `disabled` class on a `.mtm-selector` is deprecated and will be removed in Matomo 7; use the `mtm-selector--disabled` modifier instead.
-* `Piwik\Plugins\UserCountry\UserCountry::getCountriesForContinent()` is deprecated and will be removed in Matomo 7; filter `Piwik\Intl\Data\Provider\RegionDataProvider::getCountryList()` by continent instead.
 * `Piwik\DataAccess\Model::isSimilarArchiveInProgress()` is deprecated and will be removed in Matomo 7; use `Piwik\DataAccess\Model::isArchiveAlreadyInProgress()` instead.
 * The DI entry `usersmanager.user_preference_names` is deprecated and will be removed in Matomo 7; define a `Piwik\Plugin\UserPreference` class instead.
 * `Piwik\Concurrency\Lock::reacquireLock()` is deprecated and will be removed in Matomo 7; use `Piwik\Concurrency\Lock::extendLock()` instead.
@@ -102,7 +105,6 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 * On a website whose compliance policy disables the visits log, `API.getSuggestedValuesForSegment` now suggests values from the visits of visitors who gave consent instead of failing. If that website also measures consent-aware analytics, `Live.getLastVisitsDetails`, `Live.getVisitorProfile`, `Live.getMostRecentVisitorId` and `Live.getFirstVisitForVisitorId` return those visits instead of an error, and `Live.getLastVisitsDetails` asked for several websites includes them instead of skipping that website.
 * `Piwik\SettingsPiwik::getPiwikUrl()` now only updates the stored instance URL, which CLI requests return, during a request authenticated as a superuser, and `FrontController::init()` calls it after authentication instead of before. An instance moved to a new URL keeps the old one for CLI links until a superuser visits, and while no URL is stored yet, eg after installing, CLI requests get `false` until then.
 * On a website whose compliance policy disables the visits log, the new JavaScript global `piwik.visitorLogUnavailableSegments` lists the segments its visits log cannot filter by, such as `userId`. If that website also measures consent-aware analytics, `piwik.visitorLogEnabled` is `true`, and the new `piwik.visitorProfileAvailable` says whether the visitor profile can be shown. Each visit returned by the Live API now includes a `consentState` column, set to `consented` when the visitor gave consent.
-* The `continentCode` segment now applies its operator to the continent of the visit's country, so `!=` and `!@` exclude the continent instead of matching it, and it accepts `unk` for an unknown country. With an empty value, `continentCode==` used to match the visits without a country and now matches no visit, and `continentCode!=` now matches every visit; use `continentCode==unk` or `continentCode!=unk` instead. Its `sqlSegment` is now a `CASE` expression on `log_visit.location_country` instead of a column. `Common::getContinent()` now ignores the case of the country code.
 
 ## Matomo 6.0.1
 
