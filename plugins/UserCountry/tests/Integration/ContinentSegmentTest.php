@@ -78,8 +78,8 @@ class ContinentSegmentTest extends IntegrationTestCase
         yield 'starts with am' => ['continentCode=^am', ['ar', 'br', 'us']];
         yield 'ends with s' => ['continentCode=$s', ['ar', 'br']];
         yield 'is Europe in upper case' => ['continentCode==EUR', ['de', 'fr']];
-        yield 'is not empty' => ['continentCode!=', ['ar', 'br', 'de', 'fr', 'jp', 'us', 'xx', 'zz']];
-        yield 'is empty' => ['continentCode==', []];
+        yield 'is not empty' => ['continentCode!=', ['ar', 'br', 'de', 'fr', 'jp', 'us']];
+        yield 'is empty' => ['continentCode==', ['xx', 'zz']];
         yield 'is unknown' => ['continentCode==unk', ['xx', 'zz']];
         yield 'is not unknown' => ['continentCode!=unk', ['ar', 'br', 'de', 'fr', 'jp', 'us']];
         yield 'contains unknown' => ['continentCode=@unk', ['xx', 'zz']];
@@ -189,24 +189,26 @@ class ContinentSegmentTest extends IntegrationTestCase
     /**
      * @dataProvider getPeriods
      */
-    public function testIsNotAppliesToALongerPeriod(string $period, string $date): void
+    public function testSegmentAppliesToALongerPeriod(string $period, string $date, string $segment, int $expectedVisits): void
     {
         /** @var DataTable $table */
         $table = Request::processRequest('VisitsSummary.get', [
             'idSite' => $this->idSite,
             'period' => $period,
             'date' => $date,
-            'segment' => 'continentCode!=eur',
+            'segment' => $segment,
             'format' => 'original',
         ]);
-        $this->assertSame(6, (int) $table->getFirstRow()->getColumn('nb_visits'));
+        $this->assertSame($expectedVisits, (int) $table->getFirstRow()->getColumn('nb_visits'));
     }
 
     public function getPeriods(): iterable
     {
-        yield 'week' => ['week', '2015-01-02'];
-        yield 'month' => ['month', '2015-01-02'];
-        yield 'range' => ['range', '2015-01-01,2015-01-03'];
+        yield 'week' => ['week', '2015-01-02', 'continentCode!=eur', 6];
+        yield 'month' => ['month', '2015-01-02', 'continentCode!=eur', 6];
+        yield 'range' => ['range', '2015-01-01,2015-01-03', 'continentCode!=eur', 6];
+        yield 'week, empty value' => ['week', '2015-01-02', 'continentCode==', 2];
+        yield 'range, not the empty value' => ['range', '2015-01-01,2015-01-03', 'continentCode!=', 6];
     }
 
     public function testIsNotAppliesToEachOfSeveralSites(): void
@@ -251,7 +253,11 @@ class ContinentSegmentTest extends IntegrationTestCase
         $this->assertSame(7, $this->getVisitsInSegment('countryCode!=fr;countryCode!=de'));
         // a visit without a country is on the Unknown continent, as in the Continent report
         $this->assertSame(3, $this->getVisitsInSegment('continentCode==unk'));
-        $this->assertSame(0, $this->getVisitsInSegment('continentCode=='));
+        $this->assertSame(3, $this->getVisitsInSegment('continentCode=='));
+        $this->assertSame(6, $this->getVisitsInSegment('continentCode!='));
+        // a segment without an empty value still matches the visits whose column is empty
+        $this->assertSame(1, $this->getVisitsInSegment('countryCode=='));
+        $this->assertSame(8, $this->getVisitsInSegment('countryCode!='));
     }
 
     public function testTheLegacyTibetCodeIsInAsia(): void

@@ -36,6 +36,8 @@ class Continent extends Dimension
         $segment->setSqlSegment($this->getContinentOfCountrySql());
         // the continent codes are lower case, whatever the collation of the database
         $segment->setSqlFilterValue(fn ($value) => strtolower((string) $value));
+        // the SQL always yields a continent code, so an empty value stands for the unknown continent
+        $segment->setEmptyValue('unk');
         $segmentsList->addSegment($dimensionSegmentFactory->createSegment($segment));
     }
 

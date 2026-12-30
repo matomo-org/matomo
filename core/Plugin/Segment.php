@@ -53,6 +53,7 @@ class Segment
     private $sqlSegment;
     private $sqlFilter;
     private $sqlFilterValue;
+    private $emptyValue;
     private $acceptValues;
     private $permission;
     private $suggestedValuesCallback;
@@ -167,6 +168,19 @@ class Segment
     public function setSqlFilterValue($sqlFilterValue)
     {
         $this->sqlFilterValue = $sqlFilterValue;
+    }
+
+    /**
+     * Defines the value an empty `==` or `!=` condition stands for, eg 'unk' so that `continentCode==` matches the
+     * unknown continent. Without it, an empty condition matches the rows whose SQL value is NULL, empty or '0',
+     * which never happens for a segment whose SQL always yields a value.
+     *
+     * @param string $emptyValue
+     * @api
+     */
+    public function setEmptyValue(string $emptyValue): void
+    {
+        $this->emptyValue = $emptyValue;
     }
 
     /**
@@ -374,6 +388,10 @@ class Segment
 
         if (!empty($this->sqlFilterValue)) {
             $segment['sqlFilterValue'] = $this->sqlFilterValue;
+        }
+
+        if (isset($this->emptyValue)) {
+            $segment['emptyValue'] = $this->emptyValue;
         }
 
         if (!empty($this->acceptValues)) {

@@ -516,6 +516,16 @@ class Segment
 
         $segment = $this->getSegmentByName($name);
 
+        if (isset($segment['emptyValue'])) {
+            if ($matchType == SegmentExpression::MATCH_IS_NULL_OR_EMPTY) {
+                $matchType = SegmentExpression::MATCH_EQUAL;
+                $value = $segment['emptyValue'];
+            } elseif ($matchType == SegmentExpression::MATCH_IS_NOT_NULL_NOR_EMPTY) {
+                $matchType = SegmentExpression::MATCH_NOT_EQUAL;
+                $value = $segment['emptyValue'];
+            }
+        }
+
         if (
             $matchType != SegmentExpression::MATCH_IS_NOT_NULL_NOR_EMPTY
             && $matchType != SegmentExpression::MATCH_IS_NULL_OR_EMPTY
