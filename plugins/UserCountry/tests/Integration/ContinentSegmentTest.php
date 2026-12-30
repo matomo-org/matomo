@@ -154,6 +154,22 @@ class ContinentSegmentTest extends IntegrationTestCase
         $this->assertSame(['ar', 'br', 'jp', 'us', 'xx', 'zz'], $countries);
     }
 
+    public function testIsNotAppliesToTheVisitorLogOnALongRangeWithAHighLimit(): void
+    {
+        /** @var DataTable $visits */
+        $visits = Request::processRequest('Live.getLastVisitsDetails', [
+            'idSite' => $this->idSite,
+            'period' => 'range',
+            'date' => '2014-01-01,2015-12-31',
+            'segment' => 'continentCode!=eur',
+            'filter_limit' => 10000,
+            'format' => 'original',
+        ]);
+        $countries = $visits->getColumn('countryCode');
+        sort($countries);
+        $this->assertSame(['ar', 'br', 'jp', 'us', 'xx', 'zz'], $countries);
+    }
+
     public function testIsNotCombinesWithAPageConditionInTheVisitorLog(): void
     {
         // the visitor log then selects the visits through a subquery on their actions

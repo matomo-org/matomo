@@ -81,7 +81,6 @@ class UserCountry extends \Piwik\Plugin
      *
      * @param string $continent The continent code.
      * @return array
-     * @deprecated since Matomo 6.2.0, will be removed in Matomo 7. Filter RegionDataProvider::getCountryList() by continent instead.
      */
     public static function getCountriesForContinent($continent)
     {

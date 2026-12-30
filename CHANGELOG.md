@@ -6,9 +6,6 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.2.0
 
-### Deprecations
-* `Piwik\Plugins\UserCountry\UserCountry::getCountriesForContinent()` is deprecated and will be removed in Matomo 7; filter `Piwik\Intl\Data\Provider\RegionDataProvider::getCountryList()` by continent instead.
-
 ### Other changes
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 * The `continentCode` segment now applies its operator to the continent of the visit's country, so `!=` and `!@` exclude the continent instead of matching it, and it accepts `unk` for an unknown country. With an empty value, `continentCode==` used to match the visits without a country and now matches no visit, and `continentCode!=` now matches every visit; use `continentCode==unk` or `continentCode!=unk` instead. Its `sqlSegment` is now a `CASE` expression on `log_visit.location_country` instead of a column. `Common::getContinent()` now ignores the case of the country code.
