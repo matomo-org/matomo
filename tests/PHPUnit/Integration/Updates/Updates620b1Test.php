@@ -27,15 +27,15 @@ use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\TestLogger;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
-use Piwik\Updates\Updates_6_1_0_b3;
+use Piwik\Updates\Updates_6_2_0_b1;
 use Psr\Log\LogLevel;
 
-require_once __DIR__ . '/../../../../core/Updates/6.1.0-b3.php';
+require_once __DIR__ . '/../../../../core/Updates/6.2.0-b1.php';
 
 /**
  * @group Updates
  */
-class Updates610b3Test extends IntegrationTestCase
+class Updates620b1Test extends IntegrationTestCase
 {
     /**
      * @var TestLogger
@@ -91,7 +91,7 @@ class Updates610b3Test extends IntegrationTestCase
         $this->createSegment('countryCode!=fr', 0);
         $this->createSegment('continentCode!=asi', 0, $deleted = 1);
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         $hints = array_map('strval', $update->getMigrations(new Updater()));
 
         self::assertSame([
@@ -137,7 +137,7 @@ class Updates610b3Test extends IntegrationTestCase
         // created today, nothing to rearchive
         $this->createSegment('continentCode!=ams', 0, 0, 1, '2026-03-20 08:00:00');
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         self::assertSame([
             "./console core:invalidate-report-data --sites=all --dates=2026-03-05,today --segment=$notEurope",
             "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notAsia",
@@ -156,7 +156,7 @@ class Updates610b3Test extends IntegrationTestCase
         Date::$now = strtotime('2026-03-01 12:00:00');
         $this->createSegment('continentCode!=eur', 0);
 
-        self::assertSame([], (new Updates_6_1_0_b3())->getMigrations(new Updater()));
+        self::assertSame([], (new Updates_6_2_0_b1())->getMigrations(new Updater()));
     }
 
     public function testTheArchivesOfASegmentNotAutoArchivedAreOnlyInvalidated(): void
@@ -165,7 +165,7 @@ class Updates610b3Test extends IntegrationTestCase
         $archiveTable = ArchiveTableCreator::getNumericTable(Date::factory('2026-03-10'), true);
         $idArchive = $this->insertDoneFlag($archiveTable, 'continentCode!=eur', '2026-03-10');
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$idSegment"],
             array_map('strval', $update->getMigrations(new Updater()))
@@ -186,7 +186,7 @@ class Updates610b3Test extends IntegrationTestCase
         $this->createSegment('continentCode!=eur;segmentOfARemovedPlugin==x', 0);
         $this->createSegment('continentCode!=ams', 0);
 
-        (new Updates_6_1_0_b3())->doUpdate(new Updater());
+        (new Updates_6_2_0_b1())->doUpdate(new Updater());
 
         self::assertSame(['continentCode!=ams'], array_column($this->getReArchiveEntries(), 'segment'));
     }
@@ -199,7 +199,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment=$notAsia"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -210,7 +210,7 @@ class Updates610b3Test extends IntegrationTestCase
         CustomDimensionsAPI::getInstance()->configureNewCustomDimension(3, 'Plan', 'visit', true);
         $notEuropePremium = $this->createSegment('continentCode!=eur;dimension1==premium', 0);
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         // a command for all sites would fail, as the custom dimension is only a segment in the context of a site
         self::assertSame(
             [
@@ -230,7 +230,7 @@ class Updates610b3Test extends IntegrationTestCase
         $notEurope = $this->createSegment('continentCode!=eur', 0);
         Config::getInstance()->Segments = ['Segments' => ['continentCode!=eur', 'continentCode!=asi', 'browserCode==ff']];
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         // the saved copy of a segment of the config is rearchived once
         self::assertSame(
             [
@@ -253,7 +253,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=oce'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -272,7 +272,7 @@ class Updates610b3Test extends IntegrationTestCase
                 "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope",
                 "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=oce'",
             ],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
             return str_contains($record['message'], 'could not all be read from the plugins')
@@ -286,7 +286,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=eur'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -299,7 +299,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=eur'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -313,7 +313,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment='continentCode!=eur'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -328,7 +328,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -341,7 +341,7 @@ class Updates610b3Test extends IntegrationTestCase
             }
         });
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         self::assertSame(
             ["./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment=$notEurope"],
             array_map('strval', $update->getMigrations(new Updater()))
@@ -365,7 +365,7 @@ class Updates610b3Test extends IntegrationTestCase
                 "./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=oce'",
                 "./console core:invalidate-report-data --sites=2 --dates=2026-03-01,today --segment='continentCode!=oce'",
             ],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
         self::assertCount(1, $this->logger->recordsByLevel[LogLevel::WARNING]);
         self::assertTrue($this->logger->hasRecordThatPasses(function (array $record) {
@@ -385,7 +385,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=eur'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -401,7 +401,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=1 --dates=2026-03-01,today --segment='continentCode!=eur'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
         self::assertSame(
             [['idSites' => '2', 'exception' => 'pending update']],
@@ -418,7 +418,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment='continentCode!=oce'"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -433,7 +433,7 @@ class Updates610b3Test extends IntegrationTestCase
         // core:archive archived the copy of the plugin before the segment was saved
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -444,7 +444,7 @@ class Updates610b3Test extends IntegrationTestCase
             $segments[] = 'continentCode!=eur';
         });
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
             array_map('strval', $update->getMigrations(new Updater()))
@@ -463,7 +463,7 @@ class Updates610b3Test extends IntegrationTestCase
         Config::getInstance()->General['browser_archiving_disabled_enforce'] = 1;
         $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
 
-        (new Updates_6_1_0_b3())->doUpdate(new Updater());
+        (new Updates_6_2_0_b1())->doUpdate(new Updater());
 
         self::assertSame(['continentCode!=eur'], array_column($this->getReArchiveEntries(), 'segment'));
     }
@@ -475,7 +475,7 @@ class Updates610b3Test extends IntegrationTestCase
 
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -490,7 +490,7 @@ class Updates610b3Test extends IntegrationTestCase
                 "./console core:invalidate-report-data --sites=2 --dates=2026-03-05,today --segment=$ofSite2",
                 "./console core:invalidate-report-data --sites=all --dates=2026-03-10,today --segment=$ofEverySite",
             ],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -499,7 +499,7 @@ class Updates610b3Test extends IntegrationTestCase
         $this->createSegment('continentCode!=eur', 0, 0, $autoArchive = 0);
         $this->createSegment('continentCode!=eur', 2);
 
-        (new Updates_6_1_0_b3())->doUpdate(new Updater());
+        (new Updates_6_2_0_b1())->doUpdate(new Updater());
 
         self::assertSame([[2]], array_column($this->getReArchiveEntries(), 'idSites'));
     }
@@ -513,7 +513,7 @@ class Updates610b3Test extends IntegrationTestCase
         // core:archive archived the segment of the config before it was saved, and archives it whatever auto_archive
         self::assertSame(
             ["./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope"],
-            array_map('strval', (new Updates_6_1_0_b3())->getMigrations(new Updater()))
+            array_map('strval', (new Updates_6_2_0_b1())->getMigrations(new Updater()))
         );
     }
 
@@ -525,7 +525,7 @@ class Updates610b3Test extends IntegrationTestCase
         $archiveTable = ArchiveTableCreator::getNumericTable(Date::factory('2026-03-10'), true);
         $idArchive = $this->insertDoneFlag($archiveTable, 'continentCode!=asi', '2026-03-10');
 
-        $update = new Updates_6_1_0_b3();
+        $update = new Updates_6_2_0_b1();
         self::assertSame(
             [
                 "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope",
