@@ -11,6 +11,8 @@ namespace Piwik\Tests\Unit\Period;
 
 use Exception;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
+use Piwik\Period;
 use Piwik\Period\Month;
 use Piwik\Period\Range;
 use Piwik\Period\Week;
@@ -1391,5 +1393,129 @@ class RangeTest extends BasePeriodTest
 
         $this->assertEquals(1, $range->getNumberOfSubperiods());
         $this->assertEquals($expected->getRangeString(), $range->getRangeString());
+    }
+
+    /**
+     * @dataProvider getParseDateRangeTestData
+     */
+    public function testParseDateRange(string $dateString, $expected): void
+    {
+        $result = Range::parseDateRange($dateString);
+
+        if ($expected === false) {
+            $this->assertFalse($result);
+            return;
+        }
+
+        $this->assertIsArray($result);
+        $this->assertSame($expected, [$result[1], $result[2]]);
+    }
+
+    public function getParseDateRangeTestData(): iterable
+    {
+        yield 'absolute dates' => ['2023-01-01,2023-01-31', ['2023-01-01', '2023-01-31']];
+        yield 'last week to today' => ['last week,today', ['last week', 'today']];
+        yield 'relative start, yesterday' => ['-1 month,yesterday', ['-1 month', 'yesterday']];
+        yield 'relative start, today' => ['-100 day,today', ['-100 day', 'today']];
+        yield 'absolute start, relative end' => ['2023-01-01,-1 day', ['2023-01-01', '-1 day']];
+        yield 'strtotime phrase' => ['first day of last month,last day of last month', ['first day of last month', 'last day of last month']];
+        yield 'spaces around the comma' => [' -7 day , today ', ['-7 day', 'today']];
+        yield 'single date' => ['2023-01-01', false];
+        yield 'invalid start' => ['foo bar baz,today', false];
+        yield 'invalid end' => ['-1 month,foo bar baz', false];
+        yield 'empty part' => ['a,,b', false];
+        yield 'empty start' => [',today', false];
+        yield 'empty end' => ['-1 month,', false];
+        yield 'three dates' => ['2023-01-01,2023-01-31,2023-02-01', false];
+        yield 'lastN' => ['last10', false];
+        yield 'relative start after end' => ['today,-1 month', false];
+        yield 'today as start before absolute end' => ['today,2013-01-01', false];
+    }
+
+    /**
+     * @dataProvider getRangeWithStrtotimeKeywordsTestData
+     */
+    public function testRangeWithStrtotimeKeywords(string $now, string $timezone, string $dateString, array $expected): void
+    {
+        Date::$now = strtotime($now);
+        $range = new Range('day', $dateString, $timezone);
+
+        $subPeriods = array_map(function ($period) {
+            return $period->toString();
+        }, $range->getSubperiods());
+
+        $this->assertEquals($expected, $subPeriods);
+    }
+
+    public function getRangeWithStrtotimeKeywordsTestData(): iterable
+    {
+        yield 'relative start, yesterday' => ['2020-08-15 10:00:00', 'UTC', '-3 day,yesterday', ['2020-08-12', '2020-08-13', '2020-08-14']];
+        yield 'one month ago to yesterday' => ['2020-03-05 10:00:00', 'UTC', '-1 month,yesterday', [
+            '2020-02-05', '2020-02-06', '2020-02-07', '2020-02-08', '2020-02-09', '2020-02-10', '2020-02-11', '2020-02-12',
+            '2020-02-13', '2020-02-14', '2020-02-15', '2020-02-16', '2020-02-17', '2020-02-18', '2020-02-19', '2020-02-20',
+            '2020-02-21', '2020-02-22', '2020-02-23', '2020-02-24', '2020-02-25', '2020-02-26', '2020-02-27', '2020-02-28',
+            '2020-02-29', '2020-03-01', '2020-03-02', '2020-03-03', '2020-03-04',
+        ]];
+        yield 'absolute start, relative end' => ['2020-08-15 10:00:00', 'UTC', '2020-08-10,-3 day', ['2020-08-10', '2020-08-11', '2020-08-12']];
+        // 03:00 UTC is still the previous day in New York
+        yield 'timezone west of UTC' => ['2020-08-01 03:00:00', 'America/New_York', '-1 day,today', ['2020-07-30', '2020-07-31']];
+        // 18:00 UTC is already the next day in Tokyo
+        yield 'timezone east of UTC' => ['2020-08-01 18:00:00', 'Asia/Tokyo', '-2 day,today', ['2020-07-31', '2020-08-01', '2020-08-02']];
+        yield 'absolute dates in another format' => ['2020-08-15 10:00:00', 'America/New_York', 'Jan 1 2020,2020/01/03', ['2020-01-01', '2020-01-02', '2020-01-03']];
+        // Monday 02:00 UTC is still Sunday in New York
+        yield 'week keywords' => ['2020-08-03 02:00:00', 'America/New_York', 'monday this week,yesterday', [
+            '2020-07-27', '2020-07-28', '2020-07-29', '2020-07-30', '2020-07-31', '2020-08-01',
+        ]];
+    }
+
+    public function testRangeWithStrtotimeKeywordsNearMonthBoundaryInSiteTimezone(): void
+    {
+        // 02:00 UTC on February 1st is still January 31st in New York
+        Date::$now = strtotime('2021-02-01 02:00:00');
+        $this->assertIsArray(Range::parseDateRange('first day of this month,yesterday'));
+
+        $range = new Range('day', 'first day of this month,yesterday', 'America/New_York');
+        $subPeriods = $range->getSubperiods();
+
+        $this->assertCount(30, $subPeriods);
+        $this->assertEquals('2021-01-01', $subPeriods[0]->toString());
+        $this->assertEquals('2021-01-30', end($subPeriods)->toString());
+    }
+
+    public function testIsKeywordDateRange(): void
+    {
+        $this->assertTrue(Range::isKeywordDateRange('2023-01-01,2023-01-31'));
+        $this->assertTrue(Range::isKeywordDateRange('last week,today'));
+        $this->assertFalse(Range::isKeywordDateRange('last week,-1 day'));
+        $this->assertFalse(Range::isKeywordDateRange('-1 month,yesterday'));
+        $this->assertFalse(Range::isKeywordDateRange('last7'));
+    }
+
+    public function testRangeWithStrtotimeKeywordsThrowsWhenStartIsAfterEnd(): void
+    {
+        // at 00:30 UTC, one hour ago is the day before; in timezones east of UTC it would be the same day
+        Date::$now = strtotime('2020-08-15 00:30:00');
+        $this->assertIsArray(Range::parseDateRange('today,-1 hour'));
+
+        $range = new Range('day', 'today,-1 hour', 'UTC');
+
+        $this->expectException(BadRequestException::class);
+        $range->getSubperiods();
+    }
+
+    public function testParseDateRangeRejectsStartAfterEndInEveryTimezone(): void
+    {
+        Date::$now = strtotime('2020-08-15 10:00:00');
+
+        $this->assertFalse(Range::parseDateRange('-1 day,-2 day'));
+        $this->assertFalse(Range::parseDateRange('today,2013-01-01'));
+    }
+
+    public function testIsMultiplePeriodAcceptsRelativeDateRange(): void
+    {
+        $this->assertTrue(Period::isMultiplePeriod('-7 day,today', 'day'));
+        $this->assertTrue(Period::isMultiplePeriod('-1 month,yesterday', 'week'));
+        $this->assertFalse(Period::isMultiplePeriod('-1 month,yesterday', 'range'));
+        $this->assertFalse(Period::isMultiplePeriod('foo bar baz,today', 'day'));
     }
 }

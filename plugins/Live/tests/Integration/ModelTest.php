@@ -164,6 +164,34 @@ class ModelTest extends IntegrationTestCase
         $this->assertEquals('2019-01-01 00:00:00', $dateEnd->getDatetime());
     }
 
+    public function testGetStandAndEndDateWithStrtotimeKeywordsContainingLast()
+    {
+        $model = new Model();
+        [$dateStart, $dateEnd] = $model->getStartAndEndDate($idSite = 1, 'range', 'first day of january 2018,last day of january 2018');
+
+        $this->assertEquals('2018-01-01 00:00:00', $dateStart->getDatetime());
+        $this->assertEquals('2018-02-01 00:00:00', $dateEnd->getDatetime());
+    }
+
+    public function testGetStandAndEndDateWithLastWeekAndStrtotimeKeywordHasEndDate()
+    {
+        $model = new Model();
+        [$dateStart, $dateEnd] = $model->getStartAndEndDate($idSite = 1, 'range', 'last week,-1 day');
+
+        $this->assertNotNull($dateStart);
+        $this->assertNotNull($dateEnd);
+        $this->assertEquals(Date::factory('today')->getDatetime(), $dateEnd->getDatetime());
+    }
+
+    public function testGetStandAndEndDateWithLastWeekKeywordHasNoEndDate()
+    {
+        $model = new Model();
+        [$dateStart, $dateEnd] = $model->getStartAndEndDate($idSite = 1, 'range', 'last week,today');
+
+        $this->assertNotNull($dateStart);
+        $this->assertNull($dateEnd);
+    }
+
     public function testIsLookingAtMoreThanOneDayWhenNoDateSet()
     {
         $model = new Model();

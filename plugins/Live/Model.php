@@ -793,10 +793,14 @@ class Model
             }
 
             $dateString = $date;
+            $isLastOrPrevious = str_contains($date, 'last') || str_contains($date, 'previous');
             if ($period == 'range' || Period::isMultiplePeriod($date, $period)) {
                 $processedPeriod = new Range('range', $date);
                 if ($parsedDate = Range::parseDateRange($date)) {
                     $dateString = $parsedDate[2];
+
+                    // a range using other strtotime keywords, eg. 'last week,-1 day', ends at its end date
+                    $isLastOrPrevious = $isLastOrPrevious && Range::isKeywordDateRange($date);
                 }
             } else {
                 $processedDate = Date::factory($date);
@@ -819,8 +823,7 @@ class Model
 
             if (
                 !in_array($date, array('now', 'today', 'yesterdaySameTime'))
-                && !str_contains($date, 'last')
-                && !str_contains($date, 'previous')
+                && !$isLastOrPrevious
                 && Date::factory($dateString)->toString('Y-m-d') != Date::factory('now', $currentTimezone)->toString()
             ) {
                 $dateEnd = $processedPeriod->getDateEnd()->setTimezone($currentTimezone);

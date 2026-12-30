@@ -14,6 +14,7 @@ use Piwik\Cache;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Http\BadRequestException;
 use Piwik\Period;
 
 /**
@@ -32,6 +33,8 @@ use Piwik\Period;
 class Range extends Period
 {
     public const PERIOD_ID = 5;
+
+    private const DATE_RANGE_PATTERN = '/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di';
 
     protected $label = 'range';
     protected $today;
@@ -250,15 +253,26 @@ class Range extends Period
         } elseif ($dateRange = Range::parseDateRange($this->strDate)) {
             $strDateStart = $dateRange[1];
             $strDateEnd = $dateRange[2];
-            $startDate = Date::factory($strDateStart);
 
-            // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now'
-            $timezone = null;
-            if (!str_contains($strDateEnd, '-')) {
-                $timezone = $this->timezone;
+            if (self::isKeywordDateRange($this->strDate)) {
+                $startDate = Date::factory($strDateStart);
+
+                // we set the timezone in the Date object only if the date is relative eg. 'today', 'yesterday', 'now'
+                $timezone = null;
+                if (!str_contains($strDateEnd, '-')) {
+                    $timezone = $this->timezone;
+                }
+
+                $endDate = Date::factory($strDateEnd, $timezone)->setTime("00:00:00");
+            } else {
+                $startDate = $this->factoryDateInTimezone($strDateStart);
+                $endDate = $this->factoryDateInTimezone($strDateEnd);
+
+                if ($startDate->isLater($endDate)) {
+                    throw new BadRequestException($this->translator->translate('General_ExceptionInvalidDateRange', array($this->strDate, ' \'lastN\', \'previousN\', \'YYYY-MM-DD,YYYY-MM-DD\'')));
+                }
             }
 
-            $endDate = Date::factory($strDateEnd, $timezone)->setTime("00:00:00");
             $maxAllowedEndDate = Date::factory(self::getMaxAllowedEndTimestamp());
 
             if ($endDate->isLater($maxAllowedEndDate)) {
@@ -285,18 +299,69 @@ class Range extends Period
      * Given a date string, returns `false` if not a date range,
      * or returns the array containing start and end dates.
      *
+     * The start and end dates can be in `YYYY-MM-DD` format or any keyword supported by the strtotime
+     * function, eg. `'2023-01-01,today'` or `'-1 month,yesterday'`.
+     *
      * @param string $dateString
      * @return mixed  array(1 => dateStartString, 2 => dateEndString) or `false` if the input was not a date range.
      */
     public static function parseDateRange($dateString)
     {
-        $matched = preg_match('/^((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|last[ -]?(?:week|month|year)),((?:[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})|today|now|yesterday|last[ -]?(?:week|month|year))$/Di', trim($dateString), $regs);
+        $dateString = trim($dateString);
+        $matched = preg_match(self::DATE_RANGE_PATTERN, $dateString, $regs);
 
-        if (empty($matched)) {
+        if (!empty($matched)) {
+            return $regs;
+        }
+
+        $dates = explode(',', $dateString);
+        if (count($dates) !== 2) {
             return false;
         }
 
-        return $regs;
+        $dateStart = trim($dates[0]);
+        $dateEnd = trim($dates[1]);
+        if ($dateStart === '' || $dateEnd === '') {
+            return false;
+        }
+
+        if (strtotime($dateStart) === false || strtotime($dateEnd) === false) {
+            return false;
+        }
+
+        // the dates are resolved in the site's timezone later, so the range is only rejected here when its start
+        // is after its end in every timezone (UTC-12 to UTC+14)
+        $now = Date::getNowTimestamp();
+        for ($hours = -12; $hours <= 14; $hours++) {
+            $localNow = $now + $hours * 3600;
+            if (gmdate('Y-m-d', strtotime($dateStart, $localNow)) <= gmdate('Y-m-d', strtotime($dateEnd, $localNow))) {
+                return [$dateString, $dateStart, $dateEnd];
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns whether the date range only uses the `YYYY-MM-DD` format and the `'today'`, `'now'`, `'yesterday'`,
+     * `'last week'`, `'last month'` and `'last year'` keywords, and no other strtotime keywords.
+     *
+     * @internal
+     */
+    public static function isKeywordDateRange(string $dateString): bool
+    {
+        return (bool) preg_match(self::DATE_RANGE_PATTERN, trim($dateString));
+    }
+
+    /**
+     * Resolves a date of a range given as a strtotime keyword, relative to the current time in the site's timezone,
+     * eg. '-1 day' or 'monday this week', at midnight.
+     */
+    private function factoryDateInTimezone(string $dateString): Date
+    {
+        $now = Date::factoryInTimezone('now', (string) $this->timezone);
+
+        return Date::factory(strtotime($dateString, $now->getTimestamp()))->setTime('00:00:00');
     }
 
     protected $endDate = null;
