@@ -841,6 +841,50 @@ describe("PrivacyManager", function () {
       expect(await page.$('table.granularCompliance')).to.equal(null);
     });
 
+    it('should ask what to do with toggles not saved yet before switching to another website', async function() {
+      await page.goto('?module=PrivacyManager&action=compliance&idSite=1&complianceScope=site'
+        + '&period=day&date=yesterday');
+      await page.waitForNetworkIdle();
+      await page.waitForSelector('table.granularCompliance', { visible: true });
+
+      await page.click('.switch-DevicesDetection-DeviceModelDetectionDisabled .lever');
+      await page.waitForTimeout(150);
+
+      const canSave = () => page.evaluate(
+        () => !document.querySelector('.granularCompliance-cnil_v1-save input').disabled,
+      );
+      const promptText = () => page.evaluate(
+        () => document.querySelector('.complianceUnsavedChangesPrompt p').innerText.trim(),
+      );
+      expect(await canSave()).to.equal(true);
+
+      await selectSite(2);
+      await page.waitForSelector('.complianceUnsavedChangesPrompt', { visible: true });
+      expect(await promptText()).to.equal('Your changes to the privacy settings for Site 1 have not'
+        + ' been saved. Save them for Site 1 or discard them before switching.');
+
+      // cancelling keeps the website and the toggle not saved yet
+      await page.click('.complianceUnsavedChangesCancel');
+      await page.waitForTimeout(250);
+
+      let state = await complianceScopeState();
+      expect(state.selectedSite).to.equal('Site 1');
+      expect(state.notice).to.equal('You are currently configuring settings for Site 1 only.');
+      expect(await canSave()).to.equal(true);
+
+      // discarding switches to the other website without the toggle
+      await selectSite(2);
+      await page.waitForSelector('.complianceUnsavedChangesPrompt', { visible: true });
+      await page.click('.complianceUnsavedChangesDiscard');
+      await page.waitForNetworkIdle();
+      await page.waitForSelector('table.granularCompliance', { visible: true });
+
+      state = await complianceScopeState();
+      expect(state.selectedSite).to.equal('Site 2');
+      expect(state.notice).to.equal('You are currently configuring settings for Site 2 only.');
+      expect(await canSave()).to.equal(false);
+    });
+
     async function hybridTrackingState()
     {
         return await page.evaluate(() => {

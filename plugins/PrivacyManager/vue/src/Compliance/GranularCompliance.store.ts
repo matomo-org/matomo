@@ -139,7 +139,14 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
   }
 
   function setIdSite(idSite: string) {
+    // the settings and the toggles not saved yet belong to the previous website or scope, so they
+    // are dropped instead of being shown or saved for the new one
     state.idSite = idSite;
+    state.description = '';
+    state.configControlled = false;
+    state.policyEnforced = false;
+    state.settings = [];
+    state.localEnforced = {};
     state.saveError = null;
     state.saveSuccess = false;
     fetchSettings();
@@ -177,6 +184,11 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
   }
 
   function save(password: string) {
+    // only settings loaded successfully for the current website can be saved for it
+    if (state.loading || state.fetchError) {
+      return;
+    }
+
     const settingValues: Record<string, number> = {};
     dirtySettingIds.value.forEach((settingId) => {
       settingValues[settingId] = state.localEnforced[settingId] ? 1 : 0;

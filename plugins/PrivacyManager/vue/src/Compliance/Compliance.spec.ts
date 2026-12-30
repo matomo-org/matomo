@@ -11,6 +11,12 @@ vi.mock('CoreHome', () => ({
   ContentBlock: { template: '<div />' },
   EnrichedHeadline: { template: '<div><slot /></div>' },
   Matomo: { siteName: 'Site 2', helper: { htmlDecode: (value: string) => value } },
+  MatomoModal: {
+    name: 'MatomoModal',
+    props: ['modelValue'],
+    emits: ['update:modelValue'],
+    template: '<div v-if="modelValue" class="matomoModalStub"><slot /><slot name="footer" /></div>',
+  },
   MatomoUrl: { urlParsed: { value: {} } },
   SiteSelector: {
     props: ['modelValue', 'placeholder', 'showAllSitesItem'],
@@ -36,6 +42,7 @@ vi.mock('./Compliance.store', () => ({
   ]),
 }));
 
+import { defineComponent } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { MatomoUrl, SiteSelector } from 'CoreHome';
 import { Field } from 'CorePluginsAdmin';
@@ -43,6 +50,8 @@ import Compliance from './Compliance.vue';
 import ComplianceOverview from './ComplianceOverview.vue';
 import GranularComplianceOverview from './GranularComplianceOverview.vue';
 import HybridTracking from './HybridTracking.vue';
+
+const openSaveConfirmation = vi.fn();
 
 async function createWrapper(urlParams = {}, props = {}) {
   (MatomoUrl.urlParsed as { value: Record<string, unknown> }).value = urlParams;
@@ -52,6 +61,16 @@ async function createWrapper(urlParams = {}, props = {}) {
     props,
     shallow: true,
     global: {
+      stubs: {
+        MatomoModal: false,
+        GranularComplianceOverview: defineComponent({
+          name: 'GranularComplianceOverview',
+          props: ['idSite', 'complianceType', 'title', 'reloadCount'],
+          emits: ['unsavedChanges', 'loadStateChange'],
+          methods: { openSaveConfirmation },
+          template: '<div />',
+        }),
+      },
       mocks: {
         translate: (key: string, ...args: string[]) => [key, ...args].join('|'),
         $sanitize: (html: string) => html,
@@ -208,5 +227,152 @@ describe('PrivacyManager/Compliance', () => {
     const after = wrapper.findComponent(GranularComplianceOverview);
     expect(after.vm).toBe(before.vm);
     expect(after.props('reloadCount')).toBe(1);
+  });
+
+  describe('with policy toggles not saved yet', () => {
+    async function createWrapperWithUnsavedChanges(urlParams = {}) {
+      const wrapper = await createWrapper(urlParams, { granularComplianceEnabled: true });
+      await wrapper.findComponent({ name: 'GranularComplianceOverview' })
+        .vm.$emit('unsavedChanges', true);
+
+      return wrapper;
+    }
+
+    function overviewIdSite(wrapper: ReturnType<typeof mount>) {
+      return wrapper.findComponent({ name: 'GranularComplianceOverview' }).props('idSite');
+    }
+
+    beforeEach(() => {
+      openSaveConfirmation.mockReset();
+    });
+
+    it('asks what to do with them before switching to another website', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await wrapper.findComponent(SiteSelector).vm.$emit('update:modelValue', { id: 3, name: 'Site 3' });
+      await flushPromises();
+
+      // the toggles stay with the website they were made for until the prompt is answered
+      expect(overviewIdSite(wrapper)).toEqual('2');
+      expect(wrapper.find('.matomoModalStub').text())
+        .toContain('PrivacyManager_ComplianceUnsavedChangesDescription|Site 2');
+    });
+
+    it('asks what to do with them before switching to a single website', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: 'all' });
+
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'site');
+      await flushPromises();
+
+      expect(overviewIdSite(wrapper)).toEqual('all');
+      expect(wrapper.find('.matomoModalStub').text())
+        .toContain('PrivacyManager_ComplianceUnsavedChangesDescription|General_MultiSitesSummary');
+    });
+
+    it('keeps the website and its toggles when the switch is cancelled', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+      await wrapper.find('.complianceUnsavedChangesCancel').trigger('click');
+      await flushPromises();
+
+      expect(wrapper.find('.matomoModalStub').exists()).toBe(false);
+      expect(scopeField(wrapper).props('modelValue')).toEqual('site');
+      expect(wrapper.findComponent(SiteSelector).props('modelValue')).toEqual({ id: '2', name: 'Site 2' });
+      expect(overviewIdSite(wrapper)).toEqual('2');
+    });
+
+    it('keeps the website when the prompt is closed without an answer', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+      await wrapper.findComponent({ name: 'MatomoModal' }).vm.$emit('update:modelValue', false);
+      await flushPromises();
+
+      expect(scopeField(wrapper).props('modelValue')).toEqual('site');
+      expect(overviewIdSite(wrapper)).toEqual('2');
+    });
+
+    it('switches once they are discarded', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+      await wrapper.find('.complianceUnsavedChangesDiscard').trigger('click');
+      await flushPromises();
+
+      expect(wrapper.find('.matomoModalStub').exists()).toBe(false);
+      expect(overviewIdSite(wrapper)).toEqual('all');
+
+      // the discarded toggles no longer hold back the next switch
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'site');
+      await wrapper.findComponent(SiteSelector).vm.$emit('update:modelValue', { id: 3, name: 'Site 3' });
+      await flushPromises();
+
+      expect(wrapper.find('.matomoModalStub').exists()).toBe(false);
+      expect(overviewIdSite(wrapper)).toEqual('3');
+    });
+
+    it('stays on the website and asks to confirm their save there', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+      await wrapper.find('.complianceUnsavedChangesSave').trigger('click');
+      await flushPromises();
+
+      expect(wrapper.find('.matomoModalStub').exists()).toBe(false);
+      expect(scopeField(wrapper).props('modelValue')).toEqual('site');
+      expect(overviewIdSite(wrapper)).toEqual('2');
+      expect(openSaveConfirmation).toHaveBeenCalledTimes(1);
+    });
+
+    it('cannot save them from the prompt while their settings load again', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+      const overview = wrapper.findComponent({ name: 'GranularComplianceOverview' });
+      const saveButton = () => wrapper.find('.complianceUnsavedChangesSave');
+
+      // e.g. the reload started once hybrid tracking has been saved
+      await overview.vm.$emit('loadStateChange', 'loading');
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+
+      expect(saveButton().attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.complianceUnsavedChangesLoadFailed').exists()).toBe(false);
+
+      await overview.vm.$emit('loadStateChange', 'loaded');
+      expect(saveButton().attributes('disabled')).toBeUndefined();
+    });
+
+    it('explains why they cannot be saved from the prompt once their settings failed to load', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await wrapper.findComponent({ name: 'GranularComplianceOverview' })
+        .vm.$emit('loadStateChange', 'failed');
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+
+      expect(wrapper.find('.complianceUnsavedChangesSave').attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.complianceUnsavedChangesLoadFailed').text())
+        .toEqual('PrivacyManager_ComplianceUnsavedChangesLoadFailed');
+      // they can still be discarded
+      await wrapper.find('.complianceUnsavedChangesDiscard').trigger('click');
+      await flushPromises();
+      expect(overviewIdSite(wrapper)).toEqual('all');
+    });
+
+    it('switches right away once they have been saved', async () => {
+      const wrapper = await createWrapperWithUnsavedChanges({ idSite: '2', complianceScope: 'site' });
+
+      await wrapper.findComponent({ name: 'GranularComplianceOverview' })
+        .vm.$emit('unsavedChanges', false);
+      await scopeField(wrapper).vm.$emit('update:modelValue', 'all');
+      await flushPromises();
+
+      expect(wrapper.find('.matomoModalStub').exists()).toBe(false);
+      expect(overviewIdSite(wrapper)).toEqual('all');
+    });
   });
 });

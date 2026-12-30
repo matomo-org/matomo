@@ -209,6 +209,48 @@ describe('PrivacyManager/GranularCompliance.store', () => {
     expect(store.state.settings[0].id).toBe('B.Two');
   });
 
+  it('never saves the toggles of a website to the website loading after it', async () => {
+    const store = await createLoadedStore([setting({ enforced: false })]);
+    store.toggleSetting('PrivacyManager.IPAnonymisation');
+
+    // the settings of website 2 are still loading
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    store.setIdSite('2');
+    postMock.mockReturnValueOnce(new Promise(() => {}));
+    store.save('secret');
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(store.dirtySettingIds.value).toEqual([]);
+    expect(store.state.settings).toEqual([]);
+  });
+
+  it('never saves the toggles of a website to a website whose settings failed to load', async () => {
+    const store = await createLoadedStore([setting({ enforced: false })]);
+    store.toggleSetting('PrivacyManager.IPAnonymisation');
+
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    store.setIdSite('2');
+    await new Promise(process.nextTick);
+    postMock.mockReturnValueOnce(new Promise(() => {}));
+    store.save('secret');
+
+    expect(postMock).not.toHaveBeenCalled();
+  });
+
+  it('does not save while the settings are reloading', async () => {
+    const store = await createLoadedStore([setting({ id: 'A.One', enforced: false })]);
+    store.toggleSetting('A.One');
+
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    store.reload();
+    postMock.mockReturnValueOnce(new Promise(() => {}));
+    store.save('secret');
+
+    expect(postMock).not.toHaveBeenCalled();
+    // the toggle is kept for when the reload has finished
+    expect(store.dirtySettingIds.value).toEqual(['A.One']);
+  });
+
   it('fetches the texts again on reload and keeps the toggles not saved yet', async () => {
     const store = await createLoadedStore([
       setting({ id: 'A.One', enforced: false, whatItDoes: 'old' }),
