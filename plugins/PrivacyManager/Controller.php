@@ -24,6 +24,8 @@ use Piwik\Plugins\LanguagesManager\API as APILanguagesManager;
 use Piwik\Plugins\PrivacyManager\FeatureFlags\GranularPrivacyCompliance;
 use Piwik\Plugins\PrivacyManager\FeatureFlags\HybridTracking;
 use Piwik\Plugins\PrivacyManager\Model\DataSubjects;
+use Piwik\Plugins\PrivacyManager\Settings\ReportRetention;
+use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Plugins\SitesManager\SiteContentDetection\ConsentManagerDetectionAbstract;
 use Piwik\Plugins\SitesManager\SiteContentDetection\SiteContentDetectionAbstract;
@@ -240,9 +242,26 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         $featureFlagManager = StaticContainer::get(FeatureFlagManager::class);
         $view->granularComplianceEnabled = $featureFlagManager->isFeatureActive(GranularPrivacyCompliance::class);
         $view->hybridTrackingEnabled = $featureFlagManager->isFeatureActive(HybridTracking::class);
+        $view->rawDataRetentionDays = $this->getRawDataRetentionDaysOnceEnforced();
         $this->setBasicVariablesView($view);
 
         return $view->render();
+    }
+
+    /**
+     * The retention period that enforcing the raw data retention for all websites deletes raw data
+     * after, so the confirmation can name it, or null when that enforcement leaves the deletion
+     * settings alone (see API::changeEnforcement()).
+     */
+    private function getRawDataRetentionDaysOnceEnforced(): ?int
+    {
+        if (!self::isDataPurgeSettingsEnabled()) {
+            return null;
+        }
+
+        $days = ReportRetention::getValueOnceEnforced(CnilPolicy::class);
+
+        return $days >= 1 ? $days : null;
     }
 
     public function privacySettings()

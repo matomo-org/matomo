@@ -149,9 +149,9 @@
 		<row>
 			<id>PrivacyManager.ReportRetention</id>
 			<name>Raw Data Retention Configured</name>
-			<whatItDoes>Raw data retention is configured to &lt;strong&gt;180 days&lt;/strong&gt;. It must be set to a maximum of 759 days, approximately 25 months.&lt;br&gt;&lt;br&gt;This limits how long detailed visit information is retained and reduces the risk of it being used to identify someone.</whatItDoes>
-			<impact>Raw visit data older than 180 days is automatically deleted.&lt;br&gt;&lt;br&gt;Historical aggregated reports may remain available according to the configured report-retention settings.</impact>
-			<status>compliant</status>
+			<whatItDoes>Regular deletion of old raw data is &lt;strong&gt;turned off&lt;/strong&gt;, so raw data is kept indefinitely. It must be turned on, under Privacy &gt; Anonymize data, to delete raw data older than a maximum of 759 days, approximately 25 months.&lt;br&gt;&lt;br&gt;This limits how long detailed visit information is retained and reduces the risk of it being used to identify someone.</whatItDoes>
+			<impact>Raw visit data is not deleted automatically while regular deletion of old raw data is turned off.&lt;br&gt;&lt;br&gt;Historical aggregated reports may remain available according to the configured report-retention settings.</impact>
+			<status>non_compliant</status>
 			<enforced>0</enforced>
 			<toggleable>1</toggleable>
 			<section>settings</section>

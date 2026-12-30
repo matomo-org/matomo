@@ -753,6 +753,7 @@ class PrivacyManager extends Plugin
         $translationKeys[] = 'PrivacyManager_ComplianceEnforceCheckboxHelp';
         $translationKeys[] = 'PrivacyManager_ComplianceEnforceRetentionConfirmTitle';
         $translationKeys[] = 'PrivacyManager_ComplianceEnforceRetentionConfirmBody';
+        $translationKeys[] = 'PrivacyManager_ComplianceEnforceRetentionAndDeletionConfirmBody';
         $translationKeys[] = 'PrivacyManager_ComplianceTableSettingName';
         $translationKeys[] = 'PrivacyManager_ComplianceTableSettingStatus';
         $translationKeys[] = 'PrivacyManager_ComplianceTableSettingNotes';

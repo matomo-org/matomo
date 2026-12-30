@@ -13,6 +13,7 @@ use Piwik\Access;
 use Piwik\Common;
 use Piwik\Config;
 use Piwik\Db;
+use Piwik\Option;
 use Piwik\Plugins\PrivacyManager\API;
 use Piwik\Plugins\PrivacyManager\tests\Fixtures\MultipleSitesMultipleVisitsFixture;
 use Piwik\Policy\CnilPolicy;
@@ -305,6 +306,8 @@ class APITest extends SystemTestCase
     {
         $this->enableGranularComplianceFeature();
         CnilPolicy::setActiveStatus(1, true);
+        // the raw data retention is only met while old raw data is actually deleted
+        Option::set('delete_logs_enable', 1);
 
         try {
             $this->runApiTests('PrivacyManager.getCompliancePolicySettings', [
@@ -315,6 +318,7 @@ class APITest extends SystemTestCase
                 ],
             ]);
         } finally {
+            Option::delete('delete_logs_enable');
             CnilPolicy::setActiveStatus(1, false);
             Config::getInstance()->FeatureFlags = null;
         }

@@ -19,9 +19,11 @@ use Piwik\Piwik;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Settings\PolicyEnforcementState;
 use Piwik\Plugins\PrivacyManager\API;
+use Piwik\Plugins\PrivacyManager\PrivacyManager;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
 use Piwik\Plugins\PrivacyManager\Settings\IPAnonymisation;
 use Piwik\Plugins\PrivacyManager\Settings\IpAddressMaskLength;
+use Piwik\Plugins\PrivacyManager\Settings\ReportRetention;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -191,6 +193,281 @@ class ApiTest extends IntegrationTestCase
         } finally {
             CnilPolicy::setActiveStatus(null, false);
         }
+    }
+
+    public function testEnforcingOtherSettingsForAllWebsitesLeavesRawDataDeletionAlone(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.IPAnonymisation' => 1]);
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 0]);
+
+        $this->assertRawDataDeletion(false, 1000);
+    }
+
+    public function testEnforcingRawDataRetentionForASingleWebsiteLeavesRawDataDeletionAlone(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        $payload = $this->api->setCompliancePolicySettings(
+            $this->siteId,
+            'cnil_v1',
+            ['PrivacyManager.ReportRetention' => 1]
+        );
+        $this->api->enforceCompliancePolicySettings($this->siteId, 'cnil_v1');
+        $this->api->setComplianceStatus((string) $this->siteId, 'cnil_v1', true);
+
+        // deletion is instance wide, turning it on would delete the raw data of every other website
+        $this->assertRawDataDeletion(false, 1000);
+        $this->assertSame('non_compliant', $this->getSettingsById($payload)['PrivacyManager.ReportRetention']['status']);
+    }
+
+    public function testAnAlreadyActivePolicyDoesNotTurnOnRawDataDeletion(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        // the state of an instance that enforced the policy before deletion was tied to it
+        CnilPolicy::setActiveStatus(null, true);
+
+        try {
+            $this->assertRawDataDeletion(false, 759);
+
+            // nobody confirmed deleting raw data, so the retention is reported as not met
+            $settings = $this->getSettingsById($this->api->getCompliancePolicySettings('all', 'cnil_v1'));
+            $this->assertTrue($settings['PrivacyManager.ReportRetention']['enforced']);
+            $this->assertSame('non_compliant', $settings['PrivacyManager.ReportRetention']['status']);
+
+            // a save that does not change the retention does not turn it on either
+            $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+            $this->assertRawDataDeletion(false, 759);
+        } finally {
+            CnilPolicy::setActiveStatus(null, false);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int|null, bool, int}>
+     */
+    public function getRawDataRetentionCases(): iterable
+    {
+        yield 'longer than the policy allows is capped' => [1000, true, 759];
+        yield 'one day over the cap' => [760, true, 759];
+        yield 'exactly the cap' => [759, true, 759];
+        yield 'a shorter period is kept' => [180, true, 180];
+        yield 'one day is the shortest period' => [1, true, 1];
+        yield 'nothing stored uses the config default' => [null, true, 180];
+        yield 'no retention period never deletes everything' => [0, false, 0];
+        yield 'a negative retention period never deletes everything' => [-5, false, -5];
+    }
+
+    /**
+     * @dataProvider getRawDataRetentionCases
+     */
+    public function testEnforcingRawDataRetentionForAllWebsitesTurnsOnRawDataDeletion(
+        ?int $storedRetention,
+        bool $expectedEnabled,
+        int $expectedRetention
+    ): void {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, $storedRetention);
+
+        $payload = $this->api->setCompliancePolicySettings(
+            'all',
+            'cnil_v1',
+            ['PrivacyManager.ReportRetention' => 1]
+        );
+
+        $this->assertRawDataDeletion($expectedEnabled, $expectedRetention);
+        $this->assertSame(
+            $expectedEnabled ? 'enforced' : 'non_compliant',
+            $this->getSettingsById($payload)['PrivacyManager.ReportRetention']['status']
+        );
+        // the retention period is applied at read time, what the user stored is kept
+        $stored = Option::get('delete_logs_older_than');
+        $this->assertSame($storedRetention, false === $stored ? null : (int) $stored);
+    }
+
+    public function testTheRawDataDeletionJobRunsOnceRawDataRetentionIsEnforced(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        $privacyManager = new PrivacyManager();
+        $this->assertFalse($privacyManager->deleteLogData());
+        // the job stopped at the check whether deletion is turned on
+        $this->assertFalse(Option::get(PrivacyManager::OPTION_LAST_DELETE_PIWIK_LOGS_INITIAL));
+
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+
+        $privacyManager->deleteLogData();
+        $this->assertEquals(1, Option::get(PrivacyManager::OPTION_LAST_DELETE_PIWIK_LOGS_INITIAL));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public function getAllWebsitesRetentionEntryPoints(): iterable
+    {
+        yield 'enforcing every setting' => ['enforceCompliancePolicySettings'];
+        yield 'the deprecated policy status' => ['setComplianceStatus'];
+    }
+
+    /**
+     * @dataProvider getAllWebsitesRetentionEntryPoints
+     */
+    public function testOtherWaysToEnforceRawDataRetentionForAllWebsitesTurnOnRawDataDeletion(string $method): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        try {
+            if ('setComplianceStatus' === $method) {
+                $this->api->setComplianceStatus('all', 'cnil_v1', true);
+            } else {
+                $this->api->enforceCompliancePolicySettings('all', 'cnil_v1');
+            }
+
+            $this->assertRawDataDeletion(true, 759);
+        } finally {
+            CnilPolicy::setActiveStatus(null, false);
+        }
+    }
+
+    public function testRawDataRetentionIsNotMetOnceRawDataDeletionIsTurnedOffAgain(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+
+        $this->api->setDeleteLogsSettings(0, 759, Fixture::ADMIN_USER_PASSWORD);
+
+        $this->assertRawDataDeletion(false, 759);
+        $settings = $this->getSettingsById($this->api->getCompliancePolicySettings('all', 'cnil_v1'));
+        $this->assertSame('non_compliant', $settings['PrivacyManager.ReportRetention']['status']);
+
+        $this->api->setDeleteLogsSettings(1, 759, Fixture::ADMIN_USER_PASSWORD);
+
+        $settings = $this->getSettingsById($this->api->getCompliancePolicySettings('all', 'cnil_v1'));
+        $this->assertSame('enforced', $settings['PrivacyManager.ReportRetention']['status']);
+
+        // releasing the retention leaves the deletion the user confirmed turned on
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 0]);
+        $this->assertRawDataDeletion(true, 1000);
+    }
+
+    public function testEnforcingRawDataRetentionKeepsAnAlreadyEnabledDeletion(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(true, 365);
+
+        $payload = $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+
+        $this->assertRawDataDeletion(true, 365);
+        $this->assertSame('enforced', $this->getSettingsById($payload)['PrivacyManager.ReportRetention']['status']);
+    }
+
+    public function testEnforcingRawDataRetentionDoesNotOverrideDeletionSettingsManagedInTheConfig(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+        Config::getInstance()->General['enable_delete_old_data_settings_admin'] = 0;
+
+        $payload = $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+
+        $this->assertSame(0, (int) Option::get('delete_logs_enable'));
+        // the config keeps deletion turned off, so the retention is not met
+        $retention = $this->getSettingsById($payload)['PrivacyManager.ReportRetention'];
+        $this->assertSame('non_compliant', $retention['status']);
+        // and the row points to the config, as the UI cannot turn the deletion on
+        $this->assertStringContainsString('WhatItDoesDeletionOffInConfig', $retention['whatItDoes']);
+    }
+
+    public function testRawDataDeletionTurnedOnInTheConfigMeetsTheRetention(): void
+    {
+        $this->enableGranularComplianceFeature();
+        Config::getInstance()->General['enable_delete_old_data_settings_admin'] = 0;
+        Config::getInstance()->Deletelogs['delete_logs_enable'] = 1;
+
+        $retention = $this->getAllWebsitesRetentionRow();
+
+        // the config default of 180 days is within the policy, and deletion runs
+        $this->assertSame('compliant', $retention['status']);
+        $this->assertStringNotContainsString('DeletionOff', $retention['whatItDoes']);
+        $this->assertStringNotContainsString('DeletionOff', $retention['impact']);
+        $this->assertFalse(Option::get('delete_logs_enable'));
+    }
+
+    public function testARetentionPolicyPinnedInTheConfigIsOnlyMetOnceRawDataDeletionIsTurnedOn(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+        Config::getInstance()->CnilPolicy = ['cnil_v1_policy_enabled' => 1];
+
+        try {
+            // nothing is saved for a pinned policy, so nothing turns the deletion on
+            $this->assertRawDataDeletion(false, 759);
+            $retention = $this->getAllWebsitesRetentionRow();
+            $this->assertSame('non_compliant', $retention['status']);
+            // and the row says why
+            $this->assertStringContainsString('WhatItDoesDeletionOff', $retention['whatItDoes']);
+            $this->assertStringContainsString('ImpactDeletionOff', $retention['impact']);
+
+            // the Anonymize data form posts back the capped value it is pre-filled with
+            $this->api->setDeleteLogsSettings(1, 759, Fixture::ADMIN_USER_PASSWORD);
+
+            $this->assertRawDataDeletion(true, 759);
+            $retention = $this->getAllWebsitesRetentionRow();
+            $this->assertSame('enforced', $retention['status']);
+            $this->assertStringNotContainsString('WhatItDoesDeletionOff', $retention['whatItDoes']);
+            $this->assertStringNotContainsString('ImpactDeletionOff', $retention['impact']);
+        } finally {
+            Config::getInstance()->CnilPolicy = null;
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int|null, int}>
+     */
+    public function getRetentionOnceEnforcedCases(): iterable
+    {
+        yield 'longer than the policy allows is capped' => [1000, 759];
+        yield 'a shorter period is kept' => [180, 180];
+        yield 'nothing stored uses the config default' => [null, 180];
+    }
+
+    /**
+     * @dataProvider getRetentionOnceEnforcedCases
+     */
+    public function testTheRetentionOnceEnforcedIsWhatTheDeletionUsesAfterEnforcing(?int $storedRetention, int $expected): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, $storedRetention);
+
+        // what the confirmation names before the save is what the deletion uses after it
+        $this->assertSame($expected, ReportRetention::getValueOnceEnforced(CnilPolicy::class));
+
+        $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 1]);
+
+        $this->assertSame($expected, ReportRetention::getValueOnceEnforced(CnilPolicy::class));
+        $this->assertRawDataDeletion(true, $expected);
+    }
+
+    public function testAnInvalidRawDataRetentionRequestLeavesRawDataDeletionAlone(): void
+    {
+        $this->enableGranularComplianceFeature();
+        $this->configureRawDataDeletion(false, 1000);
+
+        try {
+            $this->api->setCompliancePolicySettings('all', 'cnil_v1', ['PrivacyManager.ReportRetention' => 'banana']);
+            $this->fail('An invalid enforcement value should be rejected');
+        } catch (Exception $e) {
+            $this->assertStringContainsString('PrivacyManager.ReportRetention', $e->getMessage());
+        }
+
+        $this->assertRawDataDeletion(false, 1000);
     }
 
     public function testGetCompliancePolicySettingsThrowsWhenFeatureIsNotEnabled(): void
@@ -726,6 +1003,33 @@ class ApiTest extends IntegrationTestCase
         }
 
         return $changes;
+    }
+
+    private function configureRawDataDeletion(bool $enabled, ?int $retention): void
+    {
+        Option::set('delete_logs_enable', (int) $enabled);
+        if (null === $retention) {
+            Option::delete('delete_logs_older_than');
+        } else {
+            Option::set('delete_logs_older_than', $retention);
+        }
+    }
+
+    private function assertRawDataDeletion(bool $expectedEnabled, int $expectedRetention): void
+    {
+        $settings = PrivacyManager::getPurgeDataSettings();
+        $this->assertSame((int) $expectedEnabled, $settings['delete_logs_enable']);
+        $this->assertSame($expectedRetention, $settings['delete_logs_older_than']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getAllWebsitesRetentionRow(): array
+    {
+        $payload = $this->api->getCompliancePolicySettings('all', 'cnil_v1');
+
+        return $this->getSettingsById($payload)['PrivacyManager.ReportRetention'];
     }
 
     private function enableGranularComplianceFeature(): void

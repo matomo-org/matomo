@@ -30,6 +30,7 @@ use Piwik\Plugins\PrivacyManager\Model\DataSubjects;
 use Piwik\Plugins\PrivacyManager\Dao\LogDataAnonymizer;
 use Piwik\Plugins\PrivacyManager\Model\LogDataAnonymizations;
 use Piwik\Plugins\PrivacyManager\Settings\ConsentAwareAnalytics;
+use Piwik\Plugins\PrivacyManager\Settings\ReportRetention;
 use Piwik\Plugins\PrivacyManager\Validators\VisitsDataSubject;
 use Piwik\Request\AuthenticationToken;
 use Piwik\Policy\CompliancePolicy;
@@ -982,7 +983,10 @@ class API extends \Piwik\Plugin\API
      *
      * Only the settings present in `settingValues` are changed; all other settings keep
      * their current enforcement state. Enforcing a setting overrides the underlying Matomo
-     * setting at read time, the underlying configuration itself is never modified.
+     * setting at read time, the underlying configuration itself is never modified. The one
+     * exception: enforcing the raw data retention for all websites also turns on the regular
+     * deletion of old raw data, as the retention has no effect without it. Like the enforcement
+     * itself, this only asks for the password when called from a session, not with a token_auth.
      *
      * @param int|string $idSite Site ID to update, or `all` for the instance-wide state.
      * @param string $compliancePolicy Compliance policy id to update, e.g. `cnil_v1`.
@@ -1006,7 +1010,9 @@ class API extends \Piwik\Plugin\API
 
         $before = $this->complianceSettingsProvider->getPolicySettings($policy, $idSite);
 
-        PolicyManager::setPolicySettingEnforcedStatuses($policy, $settingValues, $idSite);
+        $this->changeEnforcement($idSite, static function () use ($policy, $settingValues, $idSite): void {
+            PolicyManager::setPolicySettingEnforcedStatuses($policy, $settingValues, $idSite);
+        });
 
         $after = $this->complianceSettingsProvider->getPolicySettings($policy, $idSite);
 
@@ -1020,7 +1026,8 @@ class API extends \Piwik\Plugin\API
      *
      * This enforces each of the policy's toggleable settings individually; every setting
      * stays individually toggleable afterwards. Settings managed outside the compliance
-     * page are left untouched.
+     * page are left untouched. For all websites this also turns on the regular deletion of old raw
+     * data, as described in {@link setCompliancePolicySettings()}.
      *
      * @param int|string $idSite Site ID to update, or `all` for the instance-wide state.
      * @param string $compliancePolicy Compliance policy id to enforce, e.g. `cnil_v1`.
@@ -1049,7 +1056,9 @@ class API extends \Piwik\Plugin\API
 
         $before = $this->complianceSettingsProvider->getPolicySettings($policy, $idSite);
 
-        PolicyManager::setPolicySettingEnforcedStatuses($policy, $settingValues, $idSite);
+        $this->changeEnforcement($idSite, static function () use ($policy, $settingValues, $idSite): void {
+            PolicyManager::setPolicySettingEnforcedStatuses($policy, $settingValues, $idSite);
+        });
 
         $after = $this->complianceSettingsProvider->getPolicySettings($policy, $idSite);
 
@@ -1205,6 +1214,42 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
+     * Applies a change of compliance policy enforcement, and turns on the regular deletion of old
+     * raw data when the change enforces the raw data retention for the whole instance, as the
+     * retention period has no effect while that deletion is off.
+     *
+     * Only the change from not enforced to enforced turns it on, so the deletion is only ever
+     * enabled by the request that asked for the retention, never because enforcement was already
+     * in place. Retention is instance wide, so enforcing it for a single site leaves it alone.
+     *
+     * @param callable(): void $writeEnforcement
+     */
+    private function changeEnforcement(?int $idSite, callable $writeEnforcement): void
+    {
+        $wasRetentionEnforced = ReportRetention::isEnforced();
+
+        $writeEnforcement();
+
+        if (null !== $idSite || $wasRetentionEnforced || !ReportRetention::isEnforced()) {
+            return;
+        }
+
+        // the stored options are ignored while the purge settings may only be changed in the config
+        if (!Controller::isDataPurgeSettingsEnabled()) {
+            return;
+        }
+
+        $purgeSettings = PrivacyManager::getPurgeDataSettings();
+
+        // never purge without a positive retention period, that would delete all raw data
+        if (!empty($purgeSettings['delete_logs_enable']) || $purgeSettings['delete_logs_older_than'] < 1) {
+            return;
+        }
+
+        $this->savePurgeDataSettings(['delete_logs_enable' => 1]);
+    }
+
+    /**
      * Announces the compliance policy settings a request has just changed, so an audit trail
      * can record who changed what.
      *
@@ -1330,6 +1375,9 @@ class API extends \Piwik\Plugin\API
     /**
      * Enables or disables enforcement of a compliance policy.
      *
+     * Enabling it for all websites also turns on the regular deletion of old raw data when that
+     * enforces the raw data retention, as described in {@link setCompliancePolicySettings()}.
+     *
      * @param string $idSite Site ID to update, or `all` for global compliance status.
      * @param string $complianceType Compliance policy name to update.
      * @param bool $enforce `true` to enforce the selected policy, `false` to disable enforcement.
@@ -1365,7 +1413,9 @@ class API extends \Piwik\Plugin\API
             $idSite = intval($idSite);
         }
 
-        PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);
+        $this->changeEnforcement($idSite, static function () use ($policy, $enforce, $idSite): void {
+            PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);
+        });
 
         return $enforce;
     }
