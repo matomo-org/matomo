@@ -103,7 +103,7 @@ describe('PrivacyManager/GranularComplianceTable', () => {
   it('renders lock statuses and no switch for non-toggleable settings', () => {
     const wrapper = createWrapper({
       settings: [setting({
-        id: 'Core.ThirdPartyCookies',
+        id: 'SomePlugin.ManagedElsewhere',
         toggleable: false,
         enforced: null,
         status: 'on_by_default',

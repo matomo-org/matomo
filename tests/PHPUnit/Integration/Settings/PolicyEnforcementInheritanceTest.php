@@ -14,6 +14,7 @@ use Piwik\Db;
 use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Plugins\PrivacyManager\Settings\IPAnonymisation;
+use Piwik\Settings\Interfaces\PolicyComparisonInterface;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
@@ -105,6 +106,70 @@ class PolicyEnforcementInheritanceTest extends IntegrationTestCase
             $this->assertTrue($setting::isEnforced(), $setting::getPolicySettingId());
             $this->assertNull($setting::getStoredEnforcementState(), $setting::getPolicySettingId());
         }
+    }
+
+    public function testAnInstanceWideOptOutLeavesASiteThatTurnedThePolicyOnForItselfEnforced()
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, 1);
+
+        IPAnonymisation::setEnforced(false);
+
+        $this->assertTrue(IPAnonymisation::isEnforced(1));
+        $this->assertSame(PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE, IPAnonymisation::getEnforcementScope(1));
+        $this->assertFalse(IPAnonymisation::isEnforced(2));
+        $this->assertFalse(IPAnonymisation::isEnforced());
+    }
+
+    public function testAnInstanceWideOptOutStillAnswersForAPolicyActiveForAllSites()
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+
+        IPAnonymisation::setEnforced(false);
+
+        $this->assertFalse(IPAnonymisation::isEnforced(1));
+        $this->assertNull(IPAnonymisation::getEnforcementScope(1));
+    }
+
+    public function testAnInstanceWideOptOutLeavesASiteWithItsOwnPolicyEnforcedWhileThePolicyIsOnForAllSites()
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, 1);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true);
+
+        IPAnonymisation::setEnforced(false);
+
+        $this->assertTrue(IPAnonymisation::isEnforced(1));
+        $this->assertSame(PolicyComparisonInterface::ENFORCEMENT_SCOPE_SITE, IPAnonymisation::getEnforcementScope(1));
+        $this->assertFalse(IPAnonymisation::isEnforced(2));
+        $this->assertFalse(IPAnonymisation::isEnforced());
+
+        // turning the policy off for all websites leaves the site's own policy in place
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, false);
+
+        $this->assertTrue(IPAnonymisation::isEnforced(1));
+        $this->assertFalse(IPAnonymisation::isEnforced(2));
+    }
+
+    public function testASiteCreatedAfterADemotionFollowsItsOwnPolicy()
+    {
+        IPAnonymisation::setEnforced(true);
+        IPAnonymisation::setEnforced(false, 1);
+
+        $laterIdSite = Fixture::createWebsite('2020-01-01 00:00:00');
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, $laterIdSite);
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, 1);
+
+        $this->assertTrue(IPAnonymisation::isEnforced($laterIdSite));
+        $this->assertTrue(IPAnonymisation::isEnforced(2));
+        $this->assertFalse(IPAnonymisation::isEnforced(1));
+    }
+
+    public function testASiteOptOutStillWinsOverItsOwnPolicy()
+    {
+        PolicyManager::setPolicyActiveStatus(CnilPolicy::class, true, 1);
+
+        IPAnonymisation::setEnforced(false, 1);
+
+        $this->assertFalse(IPAnonymisation::isEnforced(1));
     }
 
     public function testASingleSettingCanBeEnforcedWhileThePolicyStaysInactive()

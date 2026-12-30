@@ -12,11 +12,17 @@ declare(strict_types=1);
 namespace Piwik\Plugins\PrivacyManager\FeatureFlags;
 
 use Piwik\Plugins\FeatureFlags\FeatureFlagInterface;
+use Piwik\Plugins\FeatureFlags\ForcedFeatureFlagStateInterface;
 
-class GranularPrivacyCompliance implements FeatureFlagInterface
+class GranularPrivacyCompliance implements FeatureFlagInterface, ForcedFeatureFlagStateInterface
 {
     public function getName(): string
     {
         return 'GranularPrivacyCompliance';
+    }
+
+    public function getForcedFeatureFlagState(): bool
+    {
+        return true;
     }
 }

@@ -8,6 +8,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ### Other changes
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
+* The `GranularPrivacyCompliance` and `HybridTracking` feature flags are now always on, and a `[FeatureFlags]` config value no longer turns them off, so `consent_aware_analytics` can be turned on without a feature flag. Tag Manager containers regenerated after the update always define the Matomo Configuration variable's `requireConsentForRestrictedData` option, so a value saved as `true` while the flag was on, then left out while it was off, is published again.
 
 ## Matomo 6.1.0
 

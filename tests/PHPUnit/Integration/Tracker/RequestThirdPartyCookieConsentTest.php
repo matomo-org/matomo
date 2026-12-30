@@ -18,7 +18,9 @@ use Piwik\Policy\CnilPolicy;
 use Piwik\Policy\PolicyManager;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
+use Piwik\SettingsServer;
 use Piwik\Tracker\Cache;
+use Piwik\Tracker\Config\ThirdPartyCookies;
 use Piwik\Tracker\Request;
 use Piwik\Tracker\Visit;
 
@@ -126,6 +128,42 @@ class RequestThirdPartyCookieConsentTest extends IntegrationTestCase
         $request = $this->buildRequest(['consent' => '1']);
 
         $this->assertSame(self::SHARED_COOKIE_ID, bin2hex((string) $request->getVisitorId()));
+    }
+
+    /**
+     * The compliance page stores an enforcement state for third-party cookies per website. A
+     * tracking request reads it through the tracker-mode settings cache.
+     *
+     * @dataProvider getStoredEnforcementCases
+     */
+    public function testAStoredEnforcementStateDecidesWhetherTheCookieIsWritten(
+        bool $policy,
+        bool $enforced,
+        bool $expectWritten
+    ): void {
+        $this->prepare($policy, null);
+        ThirdPartyCookies::setEnforced($enforced, $this->idSite);
+        Cache::deleteTrackerCache();
+
+        $request = $this->buildCapturingRequest([]);
+        SettingsServer::setIsTrackerApiRequest();
+        try {
+            $this->trackWith($request);
+        } finally {
+            SettingsServer::setIsNotTrackerApiRequest();
+        }
+
+        $this->assertSame($expectWritten ? [self::FIRST_PARTY_ID] : [], $request->savedCookieValues);
+    }
+
+    /**
+     * @return iterable<string, array{bool, bool, bool}>
+     */
+    public function getStoredEnforcementCases(): iterable
+    {
+        // policy, enforcement state stored for the website, cookie written
+        yield 'no policy, enforced for the website' => [false, true, false];
+        yield 'policy, not enforced for the website' => [true, false, true];
     }
 
     /**

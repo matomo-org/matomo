@@ -940,7 +940,9 @@ class API extends \Piwik\Plugin\API
      * @param int|string $idSite Site ID to inspect, or `all` for the instance-wide view.
      * @param string $compliancePolicy Compliance policy id to inspect, e.g. `cnil_v1`.
      * @return array<string, mixed> Policy details, config control flag, derived whole-policy
-     *                              enforcement state and the list of settings.
+     *                              enforcement state, whether the policy is still on as a whole
+     *                              (`wholePolicyActive`: `all`, `site`, or null when it is not, or
+     *                              when the config file sets it) and the list of settings.
      * @internal
      *
      */
@@ -1231,7 +1233,12 @@ class API extends \Piwik\Plugin\API
 
         /**
          * Triggered after a request changed the enforcement state of one or more settings of a
-         * compliance policy, for example through the privacy compliance page.
+         * compliance policy, through {@link setCompliancePolicySettings()} or
+         * {@link enforceCompliancePolicySettings()}, for example on the privacy compliance page.
+         *
+         * Turning off a policy enforced as a whole, which the page does through
+         * {@link setComplianceStatus()}, does not trigger it: listen to
+         * `CompliancePolicy.setActiveStatus` for that change.
          *
          * The event is only triggered when something actually changed, and deliberately carries
          * nothing but the resulting compliance state: no request parameters, and therefore no
@@ -1328,24 +1335,26 @@ class API extends \Piwik\Plugin\API
     }
 
     /**
-     * Enables or disables enforcement of a compliance policy.
+     * Turns a compliance policy on or off as a whole, for one website or for all websites. To
+     * enforce settings individually, use {@link setCompliancePolicySettings()} or
+     * {@link enforceCompliancePolicySettings()} instead.
      *
      * @param string $idSite Site ID to update, or `all` for global compliance status.
      * @param string $complianceType Compliance policy name to update.
      * @param bool $enforce `true` to enforce the selected policy, `false` to disable enforcement.
      * @param string|null $passwordConfirmation Current user password confirmation when required.
+     * @param string|null $failIfOnForAllWebsites `1` or `true` to refuse turning the policy off for a website while
+     *                                            it is on for all websites, which would turn it off for all of them.
      * @return bool `true` if the policy is enabled after the update, `false` otherwise.
-     * @deprecated since Matomo 6.0, use {@link setCompliancePolicySettings()} or
-     *             {@link enforceCompliancePolicySettings()} instead.
      * @internal
-     *
      */
     public function setComplianceStatus(
         string $idSite,
         string $complianceType,
         bool $enforce,
         #[\SensitiveParameter]
-        ?string $passwordConfirmation = null
+        ?string $passwordConfirmation = null,
+        ?string $failIfOnForAllWebsites = null
     ): bool {
         Piwik::checkUserHasSuperUserAccess();
 
@@ -1359,10 +1368,21 @@ class API extends \Piwik\Plugin\API
             throw new Exception('Invalid compliance type');
         }
 
+        // read here rather than as a bool parameter: the sanitized request parameters of this API hand an
+        // unusable bool its default, which would turn the policy off for all websites instead of refusing
+        $refusal = strtolower((string) $failIfOnForAllWebsites);
+        if (!in_array($refusal, ['', '0', 'false', '1', 'true'], true)) {
+            throw new BadRequestException(Piwik::translate('General_InvalidValueForParameter', ['failIfOnForAllWebsites']));
+        }
+
         if ($idSite === 'all') {
             $idSite = null;
         } else {
             $idSite = intval($idSite);
+        }
+
+        if (in_array($refusal, ['1', 'true'], true) && null !== $idSite && !$enforce && $policy::isActive(null)) {
+            throw new BadRequestException(Piwik::translate('PrivacyManager_ComplianceWholePolicyOnForAllWebsites'));
         }
 
         PolicyManager::setPolicyActiveStatus($policy, $enforce, $idSite);
