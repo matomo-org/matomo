@@ -320,6 +320,7 @@ browser_archiving_disabled_enforce = 0
 
 ; Add custom currencies to Sites Manager.
 currencies[BTC] = Bitcoin
+currencies[XNO] = Nano
 
 ; default expiry time in days for invite user tokens
 default_invite_user_token_expiry_days = 7

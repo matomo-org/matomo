@@ -55,11 +55,13 @@ class CurrencyDataProviderTest extends TestCase
         $defaultCurrencyList = $provider->getCurrencyList();
 
         $this->assertSame(['BTC', 'Bitcoin'], $defaultCurrencyList['BTC']);
+        $this->assertSame(['XNO', 'Nano'], $defaultCurrencyList['XNO']);
 
         GeneralConfig::setConfigValue('currencies', ['XTS' => 'Test Currency']);
 
         $overwrittenCurrencyList = (new CurrencyDataProvider())->getCurrencyList();
 
         $this->assertArrayNotHasKey('BTC', $overwrittenCurrencyList);
+        $this->assertArrayNotHasKey('XNO', $overwrittenCurrencyList);
     }
 }
