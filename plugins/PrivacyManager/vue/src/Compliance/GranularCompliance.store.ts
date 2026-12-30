@@ -248,6 +248,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
     const requestedIdSite = state.idSite;
     const shownWholePolicyActive = state.wholePolicyActive;
     let refreshed = false;
+    let posted = false;
 
     state.saving = true;
     state.turningOffWholePolicy = true;
@@ -274,6 +275,7 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
         return null;
       }
 
+      posted = true;
       return AjaxHelper.post<boolean>(
         {
           idSite: requestedIdSite,
@@ -300,7 +302,10 @@ export function createGranularComplianceStore(policy: string): GranularComplianc
     }).finally(() => {
       state.saving = false;
       state.turningOffWholePolicy = false;
-      if (state.idSite === requestedIdSite && !refreshed) {
+      const otherSite = state.idSite !== requestedIdSite;
+
+      // a website picked while the turn-off was saved may have been loaded before it
+      if ((!otherSite && !refreshed) || (otherSite && posted)) {
         fetchSettings(true);
       }
     });

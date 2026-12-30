@@ -341,6 +341,29 @@ describe('PrivacyManager/GranularCompliance.store', () => {
     expect(store.state.saveError).toBeNull();
   });
 
+  it('fetches the settings of a website selected while the policy was being turned off', async () => {
+    const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'all' }, 'all');
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'all' }));
+    let answerPost: (value: boolean) => void = () => undefined;
+    postMock.mockReturnValueOnce(new Promise((resolve) => { answerPost = resolve; }));
+    // loaded before the turn-off was saved, so it still shows the policy on for all websites
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: true })], { wholePolicyActive: 'all' }));
+    fetchMock.mockResolvedValueOnce(payload([setting({ enforced: false })]));
+
+    store.turnOffWholePolicy('pw');
+    await flushPromises();
+    store.setIdSite('2');
+    await flushPromises();
+    expect(store.state.wholePolicyActive).toBe('all');
+
+    answerPost(false);
+    await flushPromises();
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenLastCalledWith(expect.objectContaining({ idSite: '2' }), expect.anything());
+    expect(store.state.wholePolicyActive).toBeNull();
+  });
+
   it('does not turn the policy off when its state cannot be fetched again', async () => {
     const store = await createLoadedStore([setting({ enforced: true })], { wholePolicyActive: 'site' });
     fetchMock.mockRejectedValueOnce(new Error('offline'));
