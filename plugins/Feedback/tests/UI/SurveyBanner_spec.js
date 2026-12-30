@@ -234,6 +234,25 @@ describe('SurveyBanner', function () {
       expect(await banner.screenshot()).to.matchImage({ imageName: 'banner_long', prefix: 'SurveyBanner' });
     });
 
+    it('should keep the call to action to half the row just above the small screen width', async function () {
+      const viewport = page.webpage.viewport();
+      await page.webpage.setViewport({ ...viewport, width: 640 });
+      try {
+        const banner = await page.waitForSelector(surveyBanner, { visible: true });
+        const widths = await page.$eval(surveyBanner, (element) => ({
+          content: element.querySelector('.surveyBanner__content').getBoundingClientRect().width,
+          cta: element.querySelector('.surveyBanner__cta').getBoundingClientRect().width,
+        }));
+        expect(widths.cta).to.be.at.most(widths.content / 2);
+        expect(await banner.screenshot()).to.matchImage({
+          imageName: 'banner_long_medium_screen',
+          prefix: 'SurveyBanner',
+        });
+      } finally {
+        await page.webpage.setViewport(viewport);
+      }
+    });
+
     it('should stack the message and the call to action on a small screen', async function () {
       const viewport = page.webpage.viewport();
       await page.webpage.setViewport({ ...viewport, width: 560 });

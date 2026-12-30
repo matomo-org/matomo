@@ -40,7 +40,7 @@
   flex: none;
   align-items: safe center;
   gap: 6px;
-  max-width: 100%;
+  max-width: 50%;
   height: auto;
   min-height: 36px;
   padding-top: 8px;
@@ -48,13 +48,17 @@
   line-height: 20px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+
+  @media (max-width: 600px) {
+    max-width: 100%;
+  }
 }
 
 .surveyBanner__ctaIcon {
   font-size: 14px;
 }
 
-.surveyBanner__dismiss {
+.surveyBanner .surveyBanner__dismiss {
   display: flex;
   flex: none;
   justify-content: safe center;
