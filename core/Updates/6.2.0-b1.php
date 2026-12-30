@@ -326,7 +326,13 @@ class Updates_6_2_0_b1 extends Updates
      */
     private function getStartDate(SegmentArchiving $segmentArchiving, array $segment, Date $startOfMonth): Date
     {
-        $startDate = $segmentArchiving->getReArchiveSegmentStartDate($segment);
+        try {
+            $startDate = $segmentArchiving->getReArchiveSegmentStartDate($segment);
+        } catch (\Exception $e) {
+            // a creation date such as 0000-00-00 00:00:00 is not a date Matomo accepts
+            return $startOfMonth;
+        }
+
         if (empty($startDate) || $startDate->isEarlier($startOfMonth)) {
             return $startOfMonth;
         }

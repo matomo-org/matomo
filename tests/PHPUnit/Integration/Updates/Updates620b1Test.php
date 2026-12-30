@@ -151,6 +151,25 @@ class Updates620b1Test extends IntegrationTestCase
         ], array_column($this->getReArchiveEntries(), 'startDate'));
     }
 
+    public function testASegmentWithoutACreationDateIsRearchivedFromTheStartOfTheMonth(): void
+    {
+        $notEurope = $this->createSegment('continentCode!=eur', 0, 0, 1, '0000-00-00 00:00:00');
+        $notAsia = $this->createSegment('continentCode!=asi', 0);
+
+        $update = new Updates_6_2_0_b1();
+        self::assertSame([
+            "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notEurope",
+            "./console core:invalidate-report-data --sites=all --dates=2026-03-01,today --segment=$notAsia",
+        ], array_map('strval', $update->getMigrations(new Updater())));
+
+        $update->doUpdate(new Updater());
+
+        self::assertSame(
+            ['continentCode!=eur', 'continentCode!=asi'],
+            array_column($this->getReArchiveEntries(), 'segment')
+        );
+    }
+
     public function testNothingIsRearchivedOnTheFirstDayOfTheMonth(): void
     {
         Date::$now = strtotime('2026-03-01 12:00:00');
