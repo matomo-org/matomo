@@ -49,6 +49,13 @@ describe('Feedback/SurveyBanner.vue', () => {
     expect(cta.attributes()).toMatchObject({ href: banner.surveyUrl, target: '_blank', rel: 'noopener noreferrer' });
   });
 
+  it('marks the call to action as an external link with a hidden icon after its label', () => {
+    const cta = mountBanner().find('a.surveyBanner__cta');
+
+    expect(cta.text()).toBe('Go to Survey');
+    expect(cta.element.lastElementChild?.matches('.icon-outlink[aria-hidden="true"]')).toBe(true);
+  });
+
   it.each(['a.surveyBanner__cta', 'button.surveyBanner__dismiss'])('dismisses once when %s is used', async (selector) => {
     const wrapper = mountBanner();
 
