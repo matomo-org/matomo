@@ -105,7 +105,7 @@ class ColumnCallbackAddColumnQuotient extends BaseFilter
      * Formats the given value
      *
      * @param number|false $value
-     * @param number $divisor
+     * @param number|false $divisor
      * @return float|int|string
      */
     protected function formatValue($value, $divisor)
@@ -135,7 +135,7 @@ class ColumnCallbackAddColumnQuotient extends BaseFilter
      * be overridden by descendent classes to customize behavior.
      *
      * @param Row $row The row being modified.
-     * @return int|float
+     * @return int|float|false
      */
     protected function getDivisor($row)
     {

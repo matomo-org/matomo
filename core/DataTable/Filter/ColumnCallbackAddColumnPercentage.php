@@ -30,7 +30,7 @@ class ColumnCallbackAddColumnPercentage extends ColumnCallbackAddColumnQuotient
      * Formats the given value as a percentage.
      *
      * @param number|false $value
-     * @param number $divisor
+     * @param number|false $divisor
      * @return string
      */
     protected function formatValue($value, $divisor)

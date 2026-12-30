@@ -81,7 +81,7 @@ class Map implements DataTableInterface
      * See {@link Piwik\DataTable::queueFilter()} for more information..
      *
      * @param string|Closure $className Filter name, eg. `'Limit'` or a Closure.
-     * @param array $parameters Filter parameters, eg. `array(50, 10)`.
+     * @param mixed $parameters Filter parameters, eg. `array(50, 10)`.
      */
     public function queueFilter($className, $parameters = array())
     {
@@ -159,7 +159,7 @@ class Map implements DataTableInterface
      * Apply a queued filter to all subtables contained by this instance.
      *
      * @param string|Closure $className Name of filter class or a Closure.
-     * @param array $parameters Parameters to pass to the filter.
+     * @param mixed $parameters Parameters to pass to the filter.
      */
     public function queueFilterSubtables($className, $parameters = array())
     {
