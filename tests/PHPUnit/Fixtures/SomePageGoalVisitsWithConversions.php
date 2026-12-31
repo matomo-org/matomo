@@ -42,7 +42,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
@@ -79,7 +79,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         }
     }
 
-    private function setUpSegment()
+    private function setUpSegment(): void
     {
         APISegmentEditor::getInstance()->add(
             'goalsByCountry',
@@ -90,7 +90,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         );
     }
 
-    private function doPageVisit($t, string $pageLetter, ?string $subPage = null)
+    private function doPageVisit($t, string $pageLetter, ?string $subPage = null): void
     {
         $pageUrl = 'http://example.org/page_' . $pageLetter . ($subPage ? '/' . $subPage : '');
         $t->setUrl($pageUrl);
@@ -98,7 +98,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         self::checkResponse($t->doTrackPageView('Page ' . $pageLetter . ($subPage ? ' - ' . $subPage : '')));
     }
 
-    private function doConversion($t, int $idGoal)
+    private function doConversion($t, int $idGoal): void
     {
         if ($idGoal == 1) {
             $t->setForceVisitDateTime(Date::factory($this->dateTime)->addHour((($this->ticks += 0.1)))->getDatetime());
@@ -110,7 +110,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         }
     }
 
-    private function doNewVisitor($t, $id, $countryCode = 'us')
+    private function doNewVisitor($t, $id, $countryCode = 'us'): void
     {
         $t->setVisitorId($id);
         $t->setCountry($countryCode);
@@ -119,7 +119,7 @@ class SomePageGoalVisitsWithConversions extends Fixture
         $t->setForceNewVisit();
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
 
         $t = self::getTracker(1, $this->dateTime, $defaultInit = true);

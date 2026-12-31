@@ -40,7 +40,7 @@ class ApiTest extends SystemTestCase
         self::setAllowedCategoriesToFilterApiResponse('API.getReportPagesMetadata', array('Visitors', 'Behaviour'));
     }
 
-    private static function triggerWithRollupFeatureFlag(bool $enableFlag)
+    private static function triggerWithRollupFeatureFlag(bool $enableFlag): void
     {
         $config = Config::getInstance();
         $featureFlag = new CustomDimensionReportWithRollUp();

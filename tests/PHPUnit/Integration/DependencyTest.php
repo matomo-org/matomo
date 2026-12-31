@@ -348,14 +348,14 @@ class DependencyTest extends IntegrationTestCase
         return $phpversion[0];
     }
 
-    private function assertMissingDependency($requires, $expectedMissing)
+    private function assertMissingDependency($requires, $expectedMissing): void
     {
         $missing = $this->dependency->getMissingDependencies($requires);
 
         $this->assertEquals($expectedMissing, $missing);
     }
 
-    private function assertMissingVersion($currentVersion, $requiredVersion, $expectedMissing)
+    private function assertMissingVersion($currentVersion, $requiredVersion, $expectedMissing): void
     {
         $missing = $this->dependency->getMissingVersions($currentVersion, $requiredVersion);
 

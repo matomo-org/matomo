@@ -58,7 +58,7 @@ class IdSiteTest extends IntegrationTestCase
         $this->validate(false);
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new IdSite();
         $validator->validate($value);

@@ -41,7 +41,7 @@ class TwoVisitsWithCustomVariables extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // tests run in UTC, the Tracker in UTC
         if (!self::siteCreated($idSite = 1)) {
@@ -57,7 +57,7 @@ class TwoVisitsWithCustomVariables extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;

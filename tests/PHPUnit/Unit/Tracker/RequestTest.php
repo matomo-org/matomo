@@ -298,7 +298,7 @@ class RequestTest extends UnitTestCase
         $this->assertCookieContains('path: ,', $cookie);
     }
 
-    private function assertCookieContains($needle, Cookie $cookie)
+    private function assertCookieContains($needle, Cookie $cookie): void
     {
         self::assertStringContainsString($needle, $cookie . '');
     }

@@ -33,7 +33,7 @@ class AppendNameToColumnNamesTest extends \PHPUnit\Framework\TestCase
         $this->addRow(array('nb_visits' => 1, 'nb_conversions' => 5, 'revenue' => 10, 'conversion_rate' => 20));
     }
 
-    private function addRow($columns)
+    private function addRow($columns): void
     {
         $this->table->addRow($this->buildRow($columns));
     }
@@ -92,7 +92,7 @@ class AppendNameToColumnNamesTest extends \PHPUnit\Framework\TestCase
         $this->assertColumnsOfRowIdEquals($expectedRow2, $rowId = 1);
     }
 
-    private function assertColumnsOfRowIdEquals($expectedColumns, $rowId)
+    private function assertColumnsOfRowIdEquals($expectedColumns, $rowId): void
     {
         $this->assertSame($expectedColumns, $this->table->getRowFromId($rowId)->getColumns());
     }

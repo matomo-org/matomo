@@ -37,7 +37,7 @@ class ThreeGoalsOnePageview extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime, $ecommerce = 1);
@@ -74,7 +74,7 @@ class ThreeGoalsOnePageview extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
 

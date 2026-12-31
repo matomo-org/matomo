@@ -87,7 +87,7 @@ class APITest extends SystemTestCase
         $this->assertNull($this->api->exportDataSubjects([['idsite' => '9999', 'idvisit' => '9999'], []]));
     }
 
-    private function assertJsonResponse($fileName, $result)
+    private function assertJsonResponse($fileName, $result): void
     {
         $result = MultipleSitesMultipleVisitsFixture::cleanResult($result);
         $result = json_encode($result, JSON_PRETTY_PRINT);

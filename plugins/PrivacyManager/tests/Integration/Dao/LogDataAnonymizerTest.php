@@ -312,7 +312,7 @@ class LogDataAnonymizerTest extends IntegrationTestCase
         ), $this->anonymizer->getAvailableVisitColumnsToAnonymize());
     }
 
-    private function assertAnonymizedDb($fileName)
+    private function assertAnonymizedDb($fileName): void
     {
         $rows = Db::fetchAll('SELECT idsite, idvisit from ' . Common::prefixTable('log_visit'));
         $export = API::getInstance()->exportDataSubjects($rows);

@@ -34,7 +34,7 @@ class SomeVisitsAllConversions extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
@@ -82,7 +82,7 @@ class SomeVisitsAllConversions extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = 1;

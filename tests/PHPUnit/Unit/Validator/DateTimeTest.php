@@ -68,7 +68,7 @@ class DateTimeTest extends \PHPUnit\Framework\TestCase
         $this->validate('2014-15-26 90:43:32');
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new DateTime();
         $validator->validate($value);

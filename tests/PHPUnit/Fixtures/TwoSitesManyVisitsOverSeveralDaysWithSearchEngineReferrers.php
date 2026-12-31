@@ -52,7 +52,7 @@ class TwoSitesManyVisitsOverSeveralDaysWithSearchEngineReferrers extends Fixture
         // empty
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         $siteCreated = $this->dateTime;
 
@@ -95,7 +95,7 @@ class TwoSitesManyVisitsOverSeveralDaysWithSearchEngineReferrers extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = Date::factory($this->dateTime)->addPeriod(1, 'MONTH')->addDay(5)->getDatetime();
         $idSite = $this->idSite;

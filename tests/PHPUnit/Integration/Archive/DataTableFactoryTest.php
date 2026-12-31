@@ -292,7 +292,7 @@ class DataTableFactoryTest extends IntegrationTestCase
         $factory->makeMerged(array(), array());
     }
 
-    private function assertTableMetadataEquals($expectedPeriod, DataTable $dataTable)
+    private function assertTableMetadataEquals($expectedPeriod, DataTable $dataTable): void
     {
         $period = $dataTable->getMetadata(DataTableFactory::TABLE_METADATA_PERIOD_INDEX);
 
@@ -307,7 +307,7 @@ class DataTableFactoryTest extends IntegrationTestCase
         $this->assertEquals('TEST SEGMENT', $segmentPretty);
     }
 
-    private function assertRowCountEquals($expectedCount, $tableOrMap)
+    private function assertRowCountEquals($expectedCount, $tableOrMap): void
     {
         if ($tableOrMap instanceof DataTable\Map) {
             $this->assertSame($expectedCount, $tableOrMap->getRowsCount());
@@ -318,19 +318,19 @@ class DataTableFactoryTest extends IntegrationTestCase
         }
     }
 
-    private function assertRowEquals($expectedColumns, $expectedSiteIdInMetadata, Row $row)
+    private function assertRowEquals($expectedColumns, $expectedSiteIdInMetadata, Row $row): void
     {
         $this->assertEquals($expectedColumns, $row->getColumns());
         $this->assertEquals(array('idsite' => $expectedSiteIdInMetadata), $row->getMetadata());
     }
 
-    private function assertTableIsDataTableInstance($table)
+    private function assertTableIsDataTableInstance($table): void
     {
         $this->assertTrue($table instanceof DataTable);
         $this->assertFalse($table instanceof DataTable\Simple);
     }
 
-    private function assertTableIsDataTableSimpleInstance($table)
+    private function assertTableIsDataTableSimpleInstance($table): void
     {
         $this->assertTrue($table instanceof DataTable\Simple);
     }

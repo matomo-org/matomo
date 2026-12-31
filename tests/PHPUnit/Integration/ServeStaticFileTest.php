@@ -594,7 +594,7 @@ class ServeStaticFileTest extends \PHPUnit\Framework\TestCase
         return \Piwik\AssetManager::getInstance()->getAssetDirectory() . '/' . basename(TEST_FILE_LOCATION);
     }
 
-    private function removeCompressedFiles()
+    private function removeCompressedFiles(): void
     {
         @unlink($this->getCompressedFileLocation() . ".deflate");
         @unlink($this->getCompressedFileLocation() . ".gz");

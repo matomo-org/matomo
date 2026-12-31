@@ -44,7 +44,7 @@ class OneVisitorTwoVisits extends Fixture
         // empty
     }
 
-    private function simulateIntegerOverflow()
+    private function simulateIntegerOverflow(): void
     {
         if (!$this->simulateIntegerOverflow) {
             return;
@@ -61,7 +61,7 @@ class OneVisitorTwoVisits extends Fixture
         Db::query("INSERT INTO $table (idlink_va) VALUES ($overflow)");
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite($this->dateTime);
@@ -76,7 +76,7 @@ class OneVisitorTwoVisits extends Fixture
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = $this->dateTime;
         $idSite = $this->idSite;

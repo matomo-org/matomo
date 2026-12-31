@@ -97,7 +97,7 @@ class SequenceTest extends IntegrationTestCase
         $this->assertFalse($sequence->exists());
     }
 
-    private function assertNextIdGenerated(Sequence $sequence, $expectedId)
+    private function assertNextIdGenerated(Sequence $sequence, $expectedId): void
     {
         $id = $sequence->getNextId();
         $this->assertSame($expectedId, $id);

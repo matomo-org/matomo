@@ -29,7 +29,7 @@ class TrackFewVisitsAndCreateUsers extends Fixture
         $this->trackVisits();
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
         $t->setTokenAuth(self::getTokenAuth());

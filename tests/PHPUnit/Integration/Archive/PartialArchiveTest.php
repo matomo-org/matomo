@@ -184,20 +184,20 @@ class PartialArchiveTest extends IntegrationTestCase
         $this->assertEquals($maxIdArchive, $this->getMaxIdArchive('2020_04'));
     }
 
-    private static function createWebsite()
+    private static function createWebsite(): void
     {
         Fixture::createWebsite('2018-05-05 09:00:00');
         GoalsApi::getInstance()->addGoal(1, 'test goal', 'url', 'http', 'contains');
     }
 
-    private static function trackVisit()
+    private static function trackVisit(): void
     {
         $t = Fixture::getTracker(1, self::$dateTime);
         $t->setUrl('http://site.com/path');
         Fixture::checkResponse($t->doTrackPageView('page title'));
     }
 
-    private static function trackAnotherVisit()
+    private static function trackAnotherVisit(): void
     {
         $t = Fixture::getTracker(1, Date::factory(self::$dateTime)->addDay(1)->getDatetime());
         $t->setUrl('http://site.com/path2');

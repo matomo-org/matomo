@@ -108,7 +108,7 @@ class AddSegmentBySegmentValueTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(0, $table->getRowsCount());
     }
 
-    private function assertSegmentForSegmentValueAndReport($report, $segmentValue, $expectedSegment)
+    private function assertSegmentForSegmentValueAndReport($report, $segmentValue, $expectedSegment): void
     {
         $row = $this->addRowWithMetadata(array('segmentValue' => $segmentValue));
 
@@ -117,7 +117,7 @@ class AddSegmentBySegmentValueTest extends \PHPUnit\Framework\TestCase
         $this->assertSegment($expectedSegment, $row);
     }
 
-    private function assertSegment($expected, Row $row)
+    private function assertSegment($expected, Row $row): void
     {
         $segment = $row->getMetadata('segment');
         $this->assertSame($expected, $segment);

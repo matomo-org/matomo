@@ -29,7 +29,7 @@ class LastForcedInstall extends LatestStableInstall
         return 'http://builds.matomo.org/matomo-' . self::FORCED_VERSION . '.zip';
     }
 
-    private function installAndActivateTreemapPlugin()
+    private function installAndActivateTreemapPlugin(): void
     {
         // creating a new instance here as otherwise we would change the "global" environment,
         // but we only want to change Matomo version temporarily for this task here

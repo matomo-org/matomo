@@ -33,14 +33,14 @@ class OneVisit extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($idSite = 1)) {
             self::createWebsite('2021-01-01');
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $dateTime = Date::today()->toString();
         $t = self::getTracker($this->idSite, $dateTime, $defaultInit = true);

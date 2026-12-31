@@ -259,12 +259,12 @@ class ArchiveTableDaoTest extends IntegrationTestCase
         $date2,
         $segment = false,
         $doneValue = ArchiveWriter::DONE_OK
-    ) {
+    ): void {
         $this->insertNumericArchive($tableMonth, $idSite, $period, $date1, $date2, $segment, $doneValue);
         $this->insertBlobArchive($tableMonth, $idSite, $period, $date1, $date2, $segment);
     }
 
-    private function insertNumericArchive($tableMonth, $idSite, $period, $date1, $date2, $segment, $doneValue)
+    private function insertNumericArchive($tableMonth, $idSite, $period, $date1, $date2, $segment, $doneValue): void
     {
         $this->insertRow('archive_numeric', $tableMonth, $idSite, $period, $date1, $date2, 'nb_schweetz', 2);
         $this->insertRow('archive_numeric', $tableMonth, $idSite, $period, $date1, $date2, 'nb_fixes', 3);
@@ -279,14 +279,14 @@ class ArchiveTableDaoTest extends IntegrationTestCase
         $this->insertRow('archive_numeric', $tableMonth, $idSite, $period, $date1, $date2, $doneFlag, $doneValue);
     }
 
-    private function insertBlobArchive($tableMonth, $idSite, $period, $date1, $date2, $segment = false)
+    private function insertBlobArchive($tableMonth, $idSite, $period, $date1, $date2, $segment = false): void
     {
         $this->insertRow('archive_blob', $tableMonth, $idSite, $period, $date1, $date2, 'nb_cybugz', 'blob value 1');
         $this->insertRow('archive_blob', $tableMonth, $idSite, $period, $date1, $date2, 'max_turbo', 'blob value 2');
         $this->insertRow('archive_blob', $tableMonth, $idSite, $period, $date1, $date2, 'nb_fps', 'blob value 3');
     }
 
-    private function insertRow($type, $tableMonth, $idSite, $period, $date1, $date2, $name, $value)
+    private function insertRow($type, $tableMonth, $idSite, $period, $date1, $date2, $name, $value): void
     {
         $table = Common::prefixTable($type . '_' . $tableMonth);
 

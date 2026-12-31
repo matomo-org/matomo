@@ -231,7 +231,7 @@ class LoginAllowlistTest extends IntegrationTestCase
         );
     }
 
-    private function setGeneralConfig($name, $value)
+    private function setGeneralConfig($name, $value): void
     {
         $config = Config::getInstance();
         $general = $config->General;

@@ -41,14 +41,14 @@ class OneVisitWithReferrerUrlThatIsNoXmlName extends Fixture
         // empty
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($this->idSite)) {
             self::createWebsite($this->dateTime);
         }
     }
 
-    private function trackVisits()
+    private function trackVisits(): void
     {
         $t = self::getTracker($this->idSite, $this->dateTime, $defaultInit = true);
 

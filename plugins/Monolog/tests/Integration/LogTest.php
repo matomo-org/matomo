@@ -207,7 +207,7 @@ class LogTest extends IntegrationTestCase
         $this->checkBackend($backend, '123', $formatMessage = true, $tag = 'Monolog');
     }
 
-    private function checkBackend($backend, $expectedMessage, $formatMessage = false, $tag = false)
+    private function checkBackend($backend, $expectedMessage, $formatMessage = false, $tag = false): void
     {
         if ($formatMessage) {
             $expectedMessage = sprintf(self::STRING_MESSAGE_FORMAT_SPRINTF, $tag, getmypid(), $expectedMessage);
@@ -244,7 +244,7 @@ class LogTest extends IntegrationTestCase
         }
     }
 
-    private function checkNoMessagesLogged($backend)
+    private function checkNoMessagesLogged($backend): void
     {
         if ($backend == 'file') {
             $this->assertFalse(file_exists(self::getLogFileLocation()));
@@ -269,7 +269,7 @@ class LogTest extends IntegrationTestCase
         return StaticContainer::get('path.tmp') . '/logs/piwik.test.log';
     }
 
-    private function recreateLogSingleton($backend, $level = 'INFO')
+    private function recreateLogSingleton($backend, $level = 'INFO'): void
     {
         $newEnv = new Environment('test', array(
             'ini.log.log_writers' => array($backend),

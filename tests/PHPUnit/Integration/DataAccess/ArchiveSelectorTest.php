@@ -302,7 +302,7 @@ class ArchiveSelectorTest extends IntegrationTestCase
         ];
     }
 
-    private function insertArchiveData($archiveRows)
+    private function insertArchiveData($archiveRows): void
     {
         foreach ($archiveRows as $row) {
             if (!empty($row['is_blob_data'])) {

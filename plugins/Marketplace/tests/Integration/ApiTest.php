@@ -532,12 +532,12 @@ class ApiTest extends IntegrationTestCase
         return new LicenseKey();
     }
 
-    private function assertHasLicenseKey()
+    private function assertHasLicenseKey(): void
     {
         $this->assertTrue($this->buildLicenseKey()->has());
     }
 
-    private function assertNotHasLicenseKey()
+    private function assertNotHasLicenseKey(): void
     {
         $this->assertFalse($this->buildLicenseKey()->has());
     }

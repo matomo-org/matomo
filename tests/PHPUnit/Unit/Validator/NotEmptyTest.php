@@ -45,7 +45,7 @@ class NotEmptyTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new NotEmpty();
         $validator->validate($value);

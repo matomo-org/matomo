@@ -81,7 +81,7 @@ class XssTesting
         return json_decode($value, $isAssoc = true) ?: [];
     }
 
-    private function setXssEntries($entries)
+    private function setXssEntries($entries): void
     {
         $value = json_encode($entries);
         Option::set(self::OPTION_NAME, $value);

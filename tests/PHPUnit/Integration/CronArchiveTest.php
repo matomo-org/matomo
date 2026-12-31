@@ -1870,7 +1870,7 @@ LOG;
         $fixture->createSuperUser = true;
     }
 
-    private function insertInvalidations(array $invalidations)
+    private function insertInvalidations(array $invalidations): void
     {
         $now = Date::now()->getDatetime();
 

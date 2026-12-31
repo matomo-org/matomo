@@ -65,7 +65,7 @@ class RandomizedConfigIdVisitsFixture extends Fixture
         // empty
     }
 
-    private function setConfigIdRandomisationPrivacyConfig(bool $config, ?int $idSite = null, bool $useSiteSpecificConfig = false)
+    private function setConfigIdRandomisationPrivacyConfig(bool $config, ?int $idSite = null, bool $useSiteSpecificConfig = false): void
     {
         if ($useSiteSpecificConfig) {
             $this->privacyManagerConfig->setIdSite($idSite);
@@ -73,12 +73,12 @@ class RandomizedConfigIdVisitsFixture extends Fixture
         $this->privacyManagerConfig->randomizeConfigId = $config;
     }
 
-    private function addHour()
+    private function addHour(): void
     {
         $this->dateTime = Date::factory($this->dateTime)->addPeriod(1, 'hour')->getDatetime();
     }
 
-    private function setUpWebsites()
+    private function setUpWebsites(): void
     {
         if (!self::siteCreated($this->idSite)) {
             $idSite = self::createWebsite($this->dateTime, $ecommerce = 1);

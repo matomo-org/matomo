@@ -420,7 +420,7 @@ class FailuresTest extends IntegrationTestCase
         return $summary;
     }
 
-    private function logFailure($idFailure, $params, $daysAgo = null)
+    private function logFailure($idFailure, $params, $daysAgo = null): void
     {
         if (!isset($params['rec'])) {
             $params['rec'] = 1;

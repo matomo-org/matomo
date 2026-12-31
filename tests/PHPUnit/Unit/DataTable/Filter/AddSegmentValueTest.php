@@ -39,7 +39,7 @@ class AddSegmentValueTest extends \PHPUnit\Framework\TestCase
         $this->addRow(array('label' => 'Piwik'));
     }
 
-    private function addRow($columns)
+    private function addRow($columns): void
     {
         $this->table->addRow($this->buildRow($columns));
     }

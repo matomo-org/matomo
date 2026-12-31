@@ -109,7 +109,7 @@ class AssetManagerTest extends IntegrationTestCase
         );
     }
 
-    private function setUpPluginsDirectory()
+    private function setUpPluginsDirectory(): void
     {
         $this->oldPluginDirsEnvVar = getenv('MATOMO_PLUGIN_DIRS');
         $this->oldPluginDirsGlobal = $GLOBALS['MATOMO_PLUGIN_DIRS'];
@@ -154,7 +154,7 @@ class AssetManagerTest extends IntegrationTestCase
         Manager::initPluginDirectories();
     }
 
-    private function removePluginsDirectory()
+    private function removePluginsDirectory(): void
     {
         Filesystem::unlinkRecursive(self::TEST_PLUGINS_DIR, true);
 
@@ -165,17 +165,17 @@ class AssetManagerTest extends IntegrationTestCase
         Manager::initPluginDirectories();
     }
 
-    private function activateMergedAssets()
+    private function activateMergedAssets(): void
     {
         Config::getInstance()->Development['disable_merged_assets'] = 0;
     }
 
-    private function disableMergedAssets()
+    private function disableMergedAssets(): void
     {
         Config::getInstance()->Development['disable_merged_assets'] = 1;
     }
 
-    private function setUpConfig()
+    private function setUpConfig(): void
     {
         Config::getInstance()->Plugins = array('Plugins' => array('MockCorePlugin', 'CoreThemePlugin'));
         Config::getInstance()->Development['enabled'] = 1;
@@ -184,12 +184,12 @@ class AssetManagerTest extends IntegrationTestCase
         $this->disableMergedAssets();
     }
 
-    private function setUpCacheBuster()
+    private function setUpCacheBuster(): void
     {
         $this->cacheBuster = UIAssetCacheBusterMock::getInstance();
     }
 
-    private function setUpAssetManager()
+    private function setUpAssetManager(): void
     {
         $this->assetManager = new AssetManager();
 
@@ -198,12 +198,12 @@ class AssetManagerTest extends IntegrationTestCase
         $this->assetManager->setCacheBuster($this->cacheBuster);
     }
 
-    private function setUpPluginManager()
+    private function setUpPluginManager(): void
     {
         $this->pluginManager = Manager::getInstance();
     }
 
-    private function setUpPlugins()
+    private function setUpPlugins(): void
     {
         $this->pluginManager->setPlugins(
             array(
@@ -221,7 +221,7 @@ class AssetManagerTest extends IntegrationTestCase
         $this->pluginManager->setLoadedTheme($this->getNonCoreTheme());
     }
 
-    private function setUpCorePluginOnly()
+    private function setUpCorePluginOnly(): void
     {
         $this->pluginManager->setPlugins(
             array(
@@ -280,7 +280,7 @@ class AssetManagerTest extends IntegrationTestCase
         return $nonCorePlugin;
     }
 
-    private function setUpTheme()
+    private function setUpTheme(): void
     {
         $this->assetManager->setTheme($this->getCoreTheme());
     }
@@ -338,7 +338,7 @@ class AssetManagerTest extends IntegrationTestCase
     /**
      * @param string $cacheBuster
      */
-    private function setJSCacheBuster($cacheBuster)
+    private function setJSCacheBuster($cacheBuster): void
     {
         $this->cacheBuster->setPiwikVersionBasedCacheBuster($cacheBuster);
     }
@@ -346,17 +346,17 @@ class AssetManagerTest extends IntegrationTestCase
     /**
      * @param string $cacheBuster
      */
-    private function setStylesheetCacheBuster($cacheBuster)
+    private function setStylesheetCacheBuster($cacheBuster): void
     {
         $this->cacheBuster->setMd5BasedCacheBuster($cacheBuster);
     }
 
-    private function triggerGetMergedCoreJavaScript()
+    private function triggerGetMergedCoreJavaScript(): void
     {
         $this->mergedAsset = $this->assetManager->getMergedCoreJavaScript();
     }
 
-    private function triggerGetMergedNonCoreJavaScript()
+    private function triggerGetMergedNonCoreJavaScript(): void
     {
         $this->mergedAsset = $this->assetManager->getMergedNonCoreJavaScript();
     }
@@ -370,26 +370,26 @@ class AssetManagerTest extends IntegrationTestCase
         return $chunks;
     }
 
-    private function triggerGetMergedStylesheet()
+    private function triggerGetMergedStylesheet(): void
     {
         $this->mergedAsset = $this->assetManager->getMergedStylesheet();
     }
 
-    private function validateMergedCoreJs()
+    private function validateMergedCoreJs(): void
     {
         $expectedContent = $this->getExpectedMergedCoreJs();
 
         $this->validateExpectedContent($expectedContent);
     }
 
-    private function validateMergedNonCoreJs()
+    private function validateMergedNonCoreJs(): void
     {
         $expectedContent = $this->getExpectedMergedNonCoreJs();
 
         $this->validateExpectedContent($expectedContent);
     }
 
-    private function validateMergedStylesheet()
+    private function validateMergedStylesheet(): void
     {
         $expectedContent = $this->getExpectedMergedStylesheet();
 
@@ -399,7 +399,7 @@ class AssetManagerTest extends IntegrationTestCase
     /**
      * @param string $expectedContent
      */
-    private function validateExpectedContent($expectedContent)
+    private function validateExpectedContent($expectedContent): void
     {
         file_put_contents('testfile', $this->mergedAsset->getContent());
         $this->assertEquals($expectedContent, $this->mergedAsset->getContent());
@@ -478,7 +478,7 @@ class AssetManagerTest extends IntegrationTestCase
     /**
      * @param string $previousContent
      */
-    private function assertAssetContentIsSameAs($previousContent)
+    private function assertAssetContentIsSameAs($previousContent): void
     {
         $this->assertEquals($previousContent, $this->getAssetContent());
     }
@@ -486,7 +486,7 @@ class AssetManagerTest extends IntegrationTestCase
     /**
      * @param string $previousContent
      */
-    private function assertAssetContentChanged($previousContent)
+    private function assertAssetContentChanged($previousContent): void
     {
         $this->assertNotEquals($previousContent, $this->getAssetContent());
     }

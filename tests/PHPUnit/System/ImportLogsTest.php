@@ -177,7 +177,7 @@ class ImportLogsTest extends SystemTestCase
         self::assertStringContainsString("Max number of attempts reached, server is unreachable!", $output);
     }
 
-    private function simulateTrackerFailure()
+    private function simulateTrackerFailure(): void
     {
         $testingEnvironment = new TestingEnvironmentVariables();
         $testingEnvironment->_triggerTrackerFailure = true;
@@ -189,7 +189,7 @@ class ImportLogsTest extends SystemTestCase
         return 'ImportLogs';
     }
 
-    private function resetTestingEnvironmentChanges()
+    private function resetTestingEnvironmentChanges(): void
     {
         $testingEnvironment = new TestingEnvironmentVariables();
         $testingEnvironment->_triggerTrackerFailure = null;
@@ -197,7 +197,7 @@ class ImportLogsTest extends SystemTestCase
         $testingEnvironment->save();
     }
 
-    private function simulateInvalidTrackerRequest()
+    private function simulateInvalidTrackerRequest(): void
     {
         $testEnvironment = new TestingEnvironmentVariables();
         $testEnvironment->_triggerInvalidRequests = true;

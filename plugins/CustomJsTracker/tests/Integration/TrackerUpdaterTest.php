@@ -41,7 +41,7 @@ class TrackerUpdaterTest extends IntegrationTestCase
         $this->cleanUp();
     }
 
-    private function cleanUp()
+    private function cleanUp(): void
     {
         $target = $this->dir . 'MyTestTarget.js';
         if (file_exists($target)) {

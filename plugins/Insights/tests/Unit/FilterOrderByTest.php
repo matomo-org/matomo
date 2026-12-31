@@ -87,7 +87,7 @@ class FilterOrderByTest extends BaseUnitTest
         $this->assertOrder(array('pos4', 'pos2', 'pos1', 'pos3', 'pos6', 'pos5', 'neg3', 'neg2', 'neg1', 'neg4'));
     }
 
-    private function applyOrderByFilter()
+    private function applyOrderByFilter(): void
     {
         $filter = new OrderBy($this->table, 'growth', 'nb_visits');
         $filter->filter($this->table);

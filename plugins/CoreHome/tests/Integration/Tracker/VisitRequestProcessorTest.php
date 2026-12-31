@@ -228,7 +228,7 @@ class VisitRequestProcessorTest extends IntegrationTestCase
         return [$visit, $visitProperties, $request];
     }
 
-    private function setDimensionsWithOnNewVisit($dimensionOnNewVisitResults)
+    private function setDimensionsWithOnNewVisit($dimensionOnNewVisitResults): void
     {
         $dimensions = [];
         foreach ($dimensionOnNewVisitResults as $onNewVisitResult) {

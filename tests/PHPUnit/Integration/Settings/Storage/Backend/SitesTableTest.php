@@ -168,7 +168,7 @@ class SitesTableTest extends IntegrationTestCase
         $this->assertFieldsLoaded($value, $this->backendSite1);
     }
 
-    private function assertFieldsLoaded($expectedValues, SitesTable $backend)
+    private function assertFieldsLoaded($expectedValues, SitesTable $backend): void
     {
         $loaded = $backend->load();
         foreach ($expectedValues as $key => $value) {

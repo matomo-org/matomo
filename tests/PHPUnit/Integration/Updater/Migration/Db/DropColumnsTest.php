@@ -67,7 +67,7 @@ class DropColumnsTest extends IntegrationTestCase
         $this->assertQueryWorks($sql, 'ALTER TABLE `foobar` DROP COLUMN `barbaz`, DROP COLUMN `foobaz`;');
     }
 
-    private function assertQueryWorks(DropColumns $dropColumns, $expectedQuery)
+    private function assertQueryWorks(DropColumns $dropColumns, $expectedQuery): void
     {
         $this->assertSame($dropColumns->__toString(), $expectedQuery);
         $this->assertNull($dropColumns->exec()); // query should be valid

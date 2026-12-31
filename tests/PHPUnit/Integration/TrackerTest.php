@@ -725,7 +725,7 @@ class TrackerTest extends IntegrationTestCase
         return $requestSet;
     }
 
-    private function assertActionEquals($expected, $idaction)
+    private function assertActionEquals($expected, $idaction): void
     {
         $actionName = Tracker::getDatabase()->fetchOne("SELECT name FROM " . Common::prefixTable('log_action') . " WHERE idaction = ?", [$idaction]);
         $this->assertEquals($expected, $actionName);

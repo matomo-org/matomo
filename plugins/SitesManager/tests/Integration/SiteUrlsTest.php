@@ -300,24 +300,24 @@ class SiteUrlsTest extends IntegrationTestCase
         ];
     }
 
-    private function assertSiteUrls($expectedUrls)
+    private function assertSiteUrls($expectedUrls): void
     {
         $urls = $this->siteUrls->getAllSiteUrls();
         $this->assertEquals($expectedUrls, $urls);
     }
 
-    private function assertCachedSiteUrls($expectedUrls)
+    private function assertCachedSiteUrls($expectedUrls): void
     {
         $urls = $this->siteUrls->getAllCachedSiteUrls();
         $this->assertEquals($expectedUrls, $urls);
     }
 
-    private function addSite(...$urls)
+    private function addSite(...$urls): void
     {
         $this->api->addSite('siteName', $urls);
     }
 
-    private function assertValueInCache($value)
+    private function assertValueInCache($value): void
     {
         $cache    = $this->buildCache();
         $siteUrls = $cache->fetch('allSiteUrlsPerSite');

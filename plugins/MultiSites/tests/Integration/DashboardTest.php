@@ -676,7 +676,7 @@ class DashboardTest extends IntegrationTestCase
         $this->assertSame(30, $actual[2]['previous_hits']);
     }
 
-    private function setGroupForSiteId(DataTable $table, $siteId, $groupName)
+    private function setGroupForSiteId(DataTable $table, $siteId, $groupName): void
     {
         $table->getRowFromLabel('Site' . $siteId)->setMetadata('group', $groupName);
     }

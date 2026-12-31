@@ -487,7 +487,7 @@ class VisitTest extends IntegrationTestCase
         $this->assertRememberedArchivedReportsThatShouldBeInvalidated($idsite, $oneHourBeforeMidnight, $expectedRemembered);
     }
 
-    private function assertRememberedArchivedReportsThatShouldBeInvalidated($idsite, $requestDate, $expectedRemeberedArchivedReports)
+    private function assertRememberedArchivedReportsThatShouldBeInvalidated($idsite, $requestDate, $expectedRemeberedArchivedReports): void
     {
         /** @var Visit $visit */
         [$visit] = $this->prepareVisitWithRequest(array(
@@ -550,7 +550,7 @@ class VisitTest extends IntegrationTestCase
         yield [CnilPolicy::class, true, 'config_os_version', '10'];
     }
 
-    private function assertSameReportsInvalidated($expected, $actual)
+    private function assertSameReportsInvalidated($expected, $actual): void
     {
         $keys1 = array_keys($expected);
         $keys2 = array_keys($actual);

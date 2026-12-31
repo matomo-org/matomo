@@ -192,43 +192,43 @@ class UserIdTest extends IntegrationTestCase
         return $tableWithUsers;
     }
 
-    private function assertNotDataTableHasUsers($table)
+    private function assertNotDataTableHasUsers($table): void
     {
         $has = $this->userId->hasDataTableUsers($table);
         $this->assertFalse($has);
     }
 
-    private function assertDataTableHasUsers($table)
+    private function assertDataTableHasUsers($table): void
     {
         $has = $this->userId->hasDataTableUsers($table);
         $this->assertTrue($has);
     }
 
-    private function assertUsedInAtLeastOneSite($idSites, $period, $date)
+    private function assertUsedInAtLeastOneSite($idSites, $period, $date): void
     {
         $result = $this->userId->isUsedInAtLeastOneSite($idSites, $period, $date);
 
         $this->assertTrue($result);
     }
 
-    private function assertNotUsedInAtLeastOneSite($idSites, $period, $date)
+    private function assertNotUsedInAtLeastOneSite($idSites, $period, $date): void
     {
         $result = $this->userId->isUsedInAtLeastOneSite($idSites, $period, $date);
 
         $this->assertFalse($result);
     }
 
-    private function trackPageviewsWithUsers()
+    private function trackPageviewsWithUsers(): void
     {
         $this->trackPageviewsWithDifferentUsers(array('user1', null, 'user3'));
     }
 
-    private function trackPageviewsWithoutUsers()
+    private function trackPageviewsWithoutUsers(): void
     {
         $this->trackPageviewsWithDifferentUsers(array(null, null, null));
     }
 
-    private function trackPageviewsWithDifferentUsers($userIds)
+    private function trackPageviewsWithDifferentUsers($userIds): void
     {
         $tracker = $this->getTracker();
 
@@ -238,7 +238,7 @@ class UserIdTest extends IntegrationTestCase
         }
     }
 
-    private function trackPageview(\MatomoTracker $tracker, $userId, $url = null)
+    private function trackPageview(\MatomoTracker $tracker, $userId, $url = null): void
     {
         if (null !== $url) {
             $tracker->setUrl('http://www.example.org' . $url);
@@ -258,7 +258,7 @@ class UserIdTest extends IntegrationTestCase
         return $tracker;
     }
 
-    private function setSuperUser()
+    private function setSuperUser(): void
     {
         FakeAccess::$superUser = true;
     }

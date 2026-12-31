@@ -153,7 +153,7 @@ class DuplicateActions extends Fixture
         }
     }
 
-    private static function insertRowData($unprefixedTable, $rows)
+    private static function insertRowData($unprefixedTable, $rows): void
     {
         $table = Common::prefixTable($unprefixedTable);
         foreach ($rows as $row) {

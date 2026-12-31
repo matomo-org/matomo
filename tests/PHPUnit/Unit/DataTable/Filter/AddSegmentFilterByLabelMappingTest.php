@@ -53,7 +53,7 @@ class AddSegmentByLabelMappingTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    private function addRow($columns)
+    private function addRow($columns): void
     {
         $this->table->addRow($this->buildRow($columns));
     }

@@ -272,7 +272,7 @@ class SegmentEditorTest extends IntegrationTestCase
         $this->assertEmpty($segments);
     }
 
-    private function removeSecondsFromSegmentInfo(&$segmentInfo)
+    private function removeSecondsFromSegmentInfo(&$segmentInfo): void
     {
         $timestampProperties = array('ts_last_edit', 'ts_created');
         foreach ($timestampProperties as $propertyName) {
@@ -289,7 +289,7 @@ class SegmentEditorTest extends IntegrationTestCase
         );
     }
 
-    private function addUser($login, $isSuper = false)
+    private function addUser($login, $isSuper = false): void
     {
         UsersManagerAPI::getInstance()->addUser($login, 'password', "{$login}@test.com");
 
@@ -299,18 +299,18 @@ class SegmentEditorTest extends IntegrationTestCase
         }
     }
 
-    private function deleteUser($login)
+    private function deleteUser($login): void
     {
         UsersManagerAPI::getInstance()->deleteUser($login);
     }
 
-    private function clearReArchiveList()
+    private function clearReArchiveList(): void
     {
         $list = new ReArchiveList();
         $list->setAll([]);
     }
 
-    private function assertReArchivesQueued($expected)
+    private function assertReArchivesQueued($expected): void
     {
         $list = new ReArchiveList();
         $items = $list->getAll();

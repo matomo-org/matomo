@@ -28,7 +28,7 @@ class TwoVisitsWithContents extends Fixture
         $this->trackVisits();
     }
 
-    private function setUpWebsitesAndGoals()
+    private function setUpWebsitesAndGoals(): void
     {
         // tests run in UTC, the Tracker in UTC
         if (!self::siteCreated($idSite = 1)) {
@@ -57,7 +57,7 @@ class TwoVisitsWithContents extends Fixture
         $this->trackContentImpressionsAndInteractions($vis2);
     }
 
-    private function moveTimeForward(MatomoTracker $vis, $minutes)
+    private function moveTimeForward(MatomoTracker $vis, $minutes): void
     {
         $hour = $minutes / 60;
         $vis->setForceVisitDateTime(Date::factory($this->dateTime)->addHour($hour)->getDatetime());

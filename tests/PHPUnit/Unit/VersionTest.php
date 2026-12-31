@@ -117,55 +117,55 @@ class VersionTest extends \PHPUnit\Framework\TestCase
         $this->assertCorrectPreviewVersionWithoutSuffix('3.3.3-rc1.20201224180000', '3.3.3-rc1');
     }
 
-    private function assertIsStableVersion($versionNumber)
+    private function assertIsStableVersion($versionNumber): void
     {
         $isStable = $this->version->isStableVersion($versionNumber);
         $this->assertTrue($isStable);
     }
 
-    private function assertNotStableVersion($versionNumber)
+    private function assertNotStableVersion($versionNumber): void
     {
         $isStable = $this->version->isStableVersion($versionNumber);
         $this->assertFalse($isStable);
     }
 
-    private function assertIsVersionNumber($versionNumber)
+    private function assertIsVersionNumber($versionNumber): void
     {
         $isVersionNumber = $this->version->isVersionNumber($versionNumber);
         $this->assertTrue($isVersionNumber);
     }
 
-    private function assertNotVersionNumber($versionNumber)
+    private function assertNotVersionNumber($versionNumber): void
     {
         $isVersionNumber = $this->version->isVersionNumber($versionNumber);
         $this->assertFalse($isVersionNumber);
     }
 
-    private function assertIsPreviewVersion($versionNumber)
+    private function assertIsPreviewVersion($versionNumber): void
     {
         $isPreviewVersion = $this->version->isPreviewVersion($versionNumber);
         $this->assertTrue($isPreviewVersion);
     }
 
-    private function assertNotPreviewVersion($versionNumber)
+    private function assertNotPreviewVersion($versionNumber): void
     {
         $isPreviewVersion = $this->version->isPreviewVersion($versionNumber);
         $this->assertFalse($isPreviewVersion);
     }
 
-    private function assertNextVersionIsEmpty($versionNumber)
+    private function assertNextVersionIsEmpty($versionNumber): void
     {
         $nextVersionNumber = $this->version->nextPreviewVersion($versionNumber);
         $this->assertEmpty($nextVersionNumber);
     }
 
-    private function assertNextVersionExists($versionNumber)
+    private function assertNextVersionExists($versionNumber): void
     {
         $nextVersionNumber = $this->version->nextPreviewVersion($versionNumber);
         $this->assertTrue($this->version->isPreviewVersion($nextVersionNumber));
     }
 
-    private function assertCorrectPreviewVersionWithoutSuffix($versionNumber, $newVersionNumber)
+    private function assertCorrectPreviewVersionWithoutSuffix($versionNumber, $newVersionNumber): void
     {
         $this->assertMatchesRegularExpression(
             "/^$newVersionNumber.\d{14}$/",

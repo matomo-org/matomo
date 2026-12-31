@@ -79,7 +79,7 @@ class UrlLikeTest extends \PHPUnit\Framework\TestCase
         ];
     }
 
-    private function validate($value)
+    private function validate($value): void
     {
         $validator = new UrlLike();
         $validator->validate($value);
