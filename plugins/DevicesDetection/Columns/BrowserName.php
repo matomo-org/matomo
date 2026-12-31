@@ -46,11 +46,16 @@ class BrowserName extends Base
             }, $browsers);
             $result   = array_search(mb_strtolower($val), $browsers);
 
-            if ($result === false) {
-                $result = 'UNK';
+            if ($result !== false) {
+                return $result;
             }
 
-            return $result;
+            if (mb_strtolower($val) === 'unknown') {
+                return 'UNK';
+            }
+
+            // clients without a browser code (e.g. mobile apps) are stored with their full name
+            return $val;
         });
         $segment->setSuggestedValuesCallback(function ($idSite, $maxValuesToReturn, $table) {
             $browserList = Browser::getAvailableBrowsers();
