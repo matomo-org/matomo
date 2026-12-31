@@ -853,6 +853,35 @@ class ModelTest extends IntegrationTestCase
         ];
     }
 
+    public function testPickingOneInvalidationAtATimeFollowsTheOrderOfTheFullList()
+    {
+        Fixture::createWebsite('2014-01-01 00:00:00');
+
+        $hash = (new Segment('browserCode==ff', [1]))->getHash();
+        $invalidations = [];
+        foreach (['2019-01-01', '2019-03-01', '2019-02-01'] as $date) {
+            foreach ([Month::PERIOD_ID, Day::PERIOD_ID] as $period) {
+                foreach (['done' . $hash, 'done', 'done'] as $name) {
+                    $invalidations[] = ['date1' => $date, 'date2' => $date, 'period' => $period, 'name' => $name];
+                }
+            }
+        }
+        // newer than everything else, but not pickable
+        $invalidations[] = ['date1' => '2020-01-01', 'date2' => '2020-01-01', 'period' => Day::PERIOD_ID, 'name' => 'done', 'status' => 1];
+        $invalidations[] = ['date1' => '2020-01-02', 'date2' => '2020-01-02', 'period' => Day::PERIOD_ID, 'name' => 'done', 'ts_invalidated' => '2031-01-01 00:00:00'];
+        $this->insertInvalidations($invalidations);
+
+        $all = $this->model->getNextInvalidatedArchive(1, '2030-01-01 00:00:00', null, false);
+        $this->assertCount(18, $all);
+
+        $picked = [];
+        while ($next = $this->model->getNextInvalidatedArchive(1, '2030-01-01 00:00:00', array_column($picked, 'idinvalidation'))) {
+            $picked[] = $next;
+        }
+
+        $this->assertSame($all, $picked);
+    }
+
     public function testDeleteInvalidationsForDeletedSites()
     {
         Fixture::createWebsite('2014-01-01 00:00:00');

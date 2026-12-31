@@ -142,6 +142,9 @@ class QueueConsumer
 
             ++$this->processedSiteCount;
 
+            // an invalidation belongs to one site, so the previous site's ids can't match anything anymore
+            $this->invalidationsToExclude = [];
+
             /**
              * This event is triggered before the cron archiving process starts archiving data for a single
              * site.
@@ -222,7 +225,6 @@ class QueueConsumer
 
             if ($this->archiveArrayContainsArchive($archivesToProcess, $invalidatedArchive)) {
                 $this->logger->debug("Found duplicate invalidated archive {$invalidatedArchive['idarchive']}, ignoring: $invalidationDesc");
-                $this->addInvalidationToExclude($invalidatedArchive);
                 $this->model->deleteInvalidations([$invalidatedArchive]);
                 continue;
             }
@@ -260,8 +262,8 @@ class QueueConsumer
 
             $alreadyInProgressId = $this->model->isArchiveAlreadyInProgress($invalidatedArchive);
             if ($alreadyInProgressId) {
-                $this->addInvalidationToExclude($invalidatedArchive);
                 if ($alreadyInProgressId < $invalidatedArchive['idinvalidation']) {
+                    $this->addInvalidationToExclude($invalidatedArchive);
                     $this->logger->debug("Skipping invalidated archive {$invalidatedArchive['idinvalidation']}, invalidation already in progress. Since in progress is older, not removing invalidation.");
                 } elseif ($alreadyInProgressId > $invalidatedArchive['idinvalidation']) {
                     $this->logger->debug("Skipping invalidated archive {$invalidatedArchive['idinvalidation']}, invalidation already in progress. Since in progress is newer, will remove invalidation.");
