@@ -147,15 +147,29 @@ abstract class StaticGraph extends BaseFactory
 
     public function setFontSize($fontSize)
     {
-        if (!is_numeric($fontSize)) {
-            $fontSize = API::DEFAULT_FONT_SIZE;
-        }
-        $this->fontSize = $fontSize;
+        $this->fontSize = self::getSupportedFontSize($fontSize, API::DEFAULT_FONT_SIZE, API::MAX_FONT_SIZE);
     }
 
     public function setLegendFontSize($legendFontSize)
     {
-        $this->legendFontSize = $legendFontSize;
+        $this->legendFontSize = self::getSupportedFontSize(
+            $legendFontSize,
+            API::DEFAULT_FONT_SIZE + API::DEFAULT_LEGEND_FONT_SIZE_OFFSET,
+            API::MAX_FONT_SIZE + API::DEFAULT_LEGEND_FONT_SIZE_OFFSET
+        );
+    }
+
+    /**
+     * @param mixed $fontSize
+     * @return int|float|numeric-string
+     */
+    private static function getSupportedFontSize($fontSize, int $defaultFontSize, int $maxFontSize)
+    {
+        if (!is_numeric($fontSize) || $fontSize < API::MIN_FONT_SIZE) {
+            return $defaultFontSize;
+        }
+
+        return min($fontSize, $maxFontSize);
     }
 
     public function setFont($font)
