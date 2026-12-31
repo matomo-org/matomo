@@ -260,8 +260,9 @@ abstract class StaticGraph extends BaseFactory
             }
 
             if (isset($this->ordinateLogos[$column])) {
-                $ordinateLogo = $this->createResizedImageCopyIfNeeded($this->ordinateLogos[$column]);
-                $this->pData->setSeriePicture($column, $ordinateLogo);
+                // keep the resized logo, the legend layout is computed from the size of the logo that is drawn
+                $this->ordinateLogos[$column] = $this->createResizedImageCopyIfNeeded($this->ordinateLogos[$column]);
+                $this->pData->setSeriePicture($column, $this->ordinateLogos[$column]);
             }
         }
 
