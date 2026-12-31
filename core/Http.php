@@ -527,7 +527,7 @@ class Http
 
             // send HTTP request header
             $requestHeader .=
-                "Host: $host" . ($port != 80 && ('https' == $url['scheme'] && $port != 443) ? ':' . $port : '') . "\r\n"
+                'Host: ' . self::getSocketHostHeader($url) . "\r\n"
                 . ($httpAuth ? $httpAuth : '')
                 . ($proxyAuth ? $proxyAuth : '')
                 . 'User-Agent: ' . $userAgent . "\r\n"
@@ -1368,6 +1368,20 @@ class Http
             }
         }
         return $modifiedSince;
+    }
+
+    /**
+     * Returns the value of the Host header for the socket transport: the host, plus the port
+     * when it is not the default port of the URL's scheme (RFC 9110, section 7.2).
+     *
+     * @param array{scheme: string, host: string, port?: int} $url result of parse_url()
+     */
+    private static function getSocketHostHeader(array $url): string
+    {
+        $defaultPort = 'https' == $url['scheme'] ? 443 : 80;
+        $port = isset($url['port']) ? (int) $url['port'] : $defaultPort;
+
+        return $url['host'] . ($port !== $defaultPort ? ':' . $port : '');
     }
 
     /**

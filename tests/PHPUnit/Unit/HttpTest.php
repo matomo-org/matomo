@@ -140,6 +140,31 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * @dataProvider getSocketHostHeaderTestData
+     */
+    public function testGetSocketHostHeaderAddsOnlyNonDefaultPorts($url, $expected)
+    {
+        $method = new ReflectionMethod('\\Piwik\\Http', 'getSocketHostHeader');
+
+        $this->assertSame($expected, $method->invoke(null, parse_url($url)));
+    }
+
+    public function getSocketHostHeaderTestData()
+    {
+        return array(
+            'http default port' => array('http://example.com/', 'example.com'),
+            'http explicit default port' => array('http://example.com:80/', 'example.com'),
+            'http non-default port' => array('http://example.com:8080/', 'example.com:8080'),
+            'http on port 443' => array('http://example.com:443/', 'example.com:443'),
+            'https default port' => array('https://example.com/', 'example.com'),
+            'https explicit default port' => array('https://example.com:443/', 'example.com'),
+            'https non-default port' => array('https://example.com:8443/', 'example.com:8443'),
+            'https on port 80' => array('https://example.com:80/', 'example.com:80'),
+            'ipv6 non-default port' => array('http://[::1]:8080/', '[::1]:8080'),
+        );
+    }
+
+    /**
      * @dataProvider getUrlsSameOriginTestData
      */
     public function testUrlsSameOrigin($urlA, $urlB, $expected)
