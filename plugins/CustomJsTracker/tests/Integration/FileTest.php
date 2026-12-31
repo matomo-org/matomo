@@ -76,9 +76,9 @@ class FileTest extends IntegrationTestCase
         if (!chmod(dirname($path), 0755)) {
             throw new \Exception("chmod on the directory didn't work");
         }
-        $this->assertTrue(is_writable(dirname($path)));
-        $this->assertFalse(is_writable($path));
-        $this->assertTrue(file_exists($path));
+        $this->assertIsWritable(dirname($path));
+        $this->assertIsNotWritable($path);
+        $this->assertFileExists($path);
         return $file;
     }
 
@@ -115,7 +115,7 @@ class FileTest extends IntegrationTestCase
     {
         $file = new CustomTestFile('foo/baz.png');
         $file2 = $file->setFile('foo/bar.png');
-        $this->assertTrue($file2 instanceof CustomTestFile);
+        $this->assertInstanceOf(CustomTestFile::class, $file2);
     }
 
     public function testGetPath()

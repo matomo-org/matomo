@@ -144,14 +144,14 @@ class DbHelperTest extends IntegrationTestCase
     {
         $dbs = Db::fetchAll("SHOW DATABASES");
         $dbs = array_column($dbs, 'Database');
-        self::assertTrue(in_array($this->cleanName($dbName), $dbs));
+        self::assertContainsEquals($this->cleanName($dbName), $dbs);
     }
 
     private function assertDbNotExists($dbName)
     {
         $dbs = Db::fetchAll("SHOW DATABASES");
         $dbs = array_column($dbs, 'Database');
-        self::assertTrue(!in_array($this->cleanName($dbName), $dbs));
+        self::assertNotContainsEquals($this->cleanName($dbName), $dbs);
     }
 
     private function cleanName($dbName)

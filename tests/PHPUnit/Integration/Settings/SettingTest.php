@@ -134,11 +134,11 @@ class SettingTest extends \PHPUnit\Framework\TestCase
 
         // valid values
         $setting->setValue('1');
-        $this->assertSame(true, $setting->getValue());
+        $this->assertTrue($setting->getValue());
         $setting->setValue(false);
-        $this->assertSame(false, $setting->getValue());
+        $this->assertFalse($setting->getValue());
         $setting->setValue(1);
-        $this->assertSame(true, $setting->getValue());
+        $this->assertTrue($setting->getValue());
 
         try {
             $setting->setValue('invAliDValue');

@@ -14,6 +14,7 @@ use Piwik\Common;
 use Piwik\Config;
 use Piwik\DataAccess\TableMetadata;
 use Piwik\Db;
+use Piwik\Db\AdapterInterface;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 
 /**
@@ -71,7 +72,7 @@ class DbTest extends IntegrationTestCase
     {
         $db = Db::get();
         $this->assertNotEmpty($db);
-        $this->assertTrue($db instanceof Db\AdapterInterface);
+        $this->assertInstanceOf(AdapterInterface::class, $db);
     }
 
     public function testHasReaderDatabaseObjectByDefaultNotInUse()
@@ -89,7 +90,7 @@ class DbTest extends IntegrationTestCase
         $this->assertFalse(Db::hasReaderConfigured());// ensure no reader is configured
         $db = Db::getReader();
         $this->assertNotEmpty($db);
-        $this->assertTrue($db instanceof Db\AdapterInterface);
+        $this->assertInstanceOf(AdapterInterface::class, $db);
     }
 
     public function testWithReader()
@@ -101,7 +102,7 @@ class DbTest extends IntegrationTestCase
 
         $db = Db::getReader();
         $this->assertNotEmpty($db);
-        $this->assertTrue($db instanceof Db\AdapterInterface);
+        $this->assertInstanceOf(AdapterInterface::class, $db);
 
         $this->assertTrue(Db::hasReaderDatabaseObject());
         Db::destroyDatabaseObject();

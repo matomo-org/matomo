@@ -174,7 +174,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         // Check the index.php has "backtrace disabled"
         $content = file_get_contents(PIWIK_INCLUDE_PATH . "/index.php");
         $expected = "define('PIWIK_PRINT_ERROR_BACKTRACE', false);";
-        $this->assertTrue(str_contains($content, $expected), 'index.php should contain: ' . $expected);
+        $this->assertStringContainsString($expected, $content, 'index.php should contain: ' . $expected);
     }
 
     private function checkEqual($key, $valueExpected)
@@ -307,12 +307,12 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
     public function testProfilingDisabledInProduction()
     {
         require_once 'Tracker/Db.php';
-        $this->assertTrue(\Piwik\Tracker\Db::isProfilingEnabled() === false, 'SQL profiler should be disabled in production! See Db::$profiling');
+        $this->assertFalse(\Piwik\Tracker\Db::isProfilingEnabled(), 'SQL profiler should be disabled in production! See Db::$profiling');
     }
 
     public function testPiwikTrackerDebugIsOff()
     {
-        $this->assertTrue(!isset($GLOBALS['PIWIK_TRACKER_DEBUG']));
+        $this->assertFalse(isset($GLOBALS['PIWIK_TRACKER_DEBUG']));
         $this->assertEquals(0, $this->globalConfig['Tracker']['debug']);
 
         $tracker = new Tracker();
@@ -403,8 +403,9 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
             $chmod = substr(decoct(fileperms($pathToTest)), -3);
             $valid = array('777', '775', '755');
             $command = "find $pluginsPath -type d -exec chmod 755 {} +";
-            $this->assertTrue(
-                in_array($chmod, $valid),
+            $this->assertContainsEquals(
+                $chmod,
+                $valid,
                 "Some directories within plugins/ are not chmod 755 \n\nGot: $chmod for : $pathToTest \n\n" .
                 "Run this command to set all directories to 755: \n$command\n"
             );
@@ -421,7 +422,7 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $pluginsBundledWithPiwik = Config::getInstance()->getFromGlobalConfig('Plugins');
         $pluginsBundledWithPiwik = $pluginsBundledWithPiwik['Plugins'];
         $magicPlugins = 42;
-        $this->assertTrue(count($pluginsBundledWithPiwik) > $magicPlugins);
+        $this->assertGreaterThan($magicPlugins, count($pluginsBundledWithPiwik));
 
         $plugins = glob(Manager::getPluginsDirectory() . '*', GLOB_ONLYDIR) ?: [];
         $count = 1;
@@ -443,14 +444,15 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
 
             $enabled = in_array($pluginName, $pluginsBundledWithPiwik);
 
-            $this->assertTrue(
-                $enabled + $disabled === 1,
+            $this->assertSame(
+                1,
+                $enabled + $disabled,
                 "Plugin $pluginName should be either enabled (in global.ini.php) or disabled (in Piwik\\Application\\Kernel\\PluginList).
                 It is currently (enabled=" . (int)$enabled . ", disabled=" . (int)$disabled . ")"
             );
             $count++;
         }
-        $this->assertTrue($count > $magicPlugins);
+        $this->assertGreaterThan($magicPlugins, $count);
     }
 
     public function testEndOfLines()
@@ -483,11 +485,11 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
                 // expect CRLF
                 if (preg_match('/\.(bat|ps1)$/', $file)) {
                     $contents = str_replace("\r\n", '', $contents);
-                    $this->assertTrue(!str_contains($contents, "\n"), 'Incorrect line endings in ' . $file);
+                    $this->assertStringNotContainsString("\n", $contents, 'Incorrect line endings in ' . $file);
                 } else {
                     // expect native
                     // overwrite translations files with incorrect line endings
-                    $this->assertTrue(!str_contains($contents, "\r\n"), 'Incorrect line endings \r\n found in ' . $file);
+                    $this->assertStringNotContainsString("\r\n", $contents, 'Incorrect line endings \r\n found in ' . $file);
                 }
             }
         }
@@ -500,10 +502,10 @@ class ReleaseCheckListTest extends \PHPUnit\Framework\TestCase
         $pattern = '/\x5b\x5c{2}.*\x5c{2}[\x22\x27]/';
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/js/piwik.js');
 
-        $this->assertTrue(preg_match($pattern, $contents) == 0);
+        $this->assertSame(0, preg_match($pattern, $contents));
 
         $contents = file_get_contents(PIWIK_DOCUMENT_ROOT . '/piwik.js');
-        $this->assertTrue(preg_match($pattern, $contents) == 0);
+        $this->assertSame(0, preg_match($pattern, $contents));
     }
 
     public function testPiwikJsMinifiedIsUpToDate()

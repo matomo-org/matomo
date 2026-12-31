@@ -550,7 +550,7 @@ abstract class SystemTestCase extends TestCase
                     ProcessedMetric::class,
                 ], true);
 
-                self::assertTrue($unserialized !== false, "Unknown serialization error.");
+                self::assertNotSame(false, $unserialized, "Unknown serialization error.");
             } catch (\Exception $ex) {
                 $this->comparisonFailures[] = new \Exception("Processed response in '$processedFilePath' could not be unserialized: " . $ex->getMessage());
             }
@@ -589,8 +589,8 @@ abstract class SystemTestCase extends TestCase
         if (!is_string($response)) {
             $response = json_encode($response);
         }
-        self::assertTrue(stripos($response, 'error') === false, "error in $response");
-        self::assertTrue(stripos($response, 'exception') === false, "exception in $response");
+        self::assertFalse(stripos($response, 'error'), "error in $response");
+        self::assertFalse(stripos($response, 'exception'), "exception in $response");
     }
 
     protected static function getProcessedAndExpectedDirs()

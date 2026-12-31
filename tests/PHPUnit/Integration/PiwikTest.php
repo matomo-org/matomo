@@ -43,7 +43,7 @@ class PiwikTest extends IntegrationTestCase
      */
     public function testIsNumericValid($toTest)
     {
-        $this->assertTrue(is_numeric($toTest), $toTest . " not valid but should!");
+        $this->assertIsNumeric($toTest, $toTest . " not valid but should!");
     }
 
     /**
@@ -65,7 +65,7 @@ class PiwikTest extends IntegrationTestCase
      */
     public function testIsNumericNotValid($toTest)
     {
-        $this->assertFalse(is_numeric($toTest), $toTest . " valid but shouldn't!");
+        $this->assertIsNotNumeric($toTest, $toTest . " valid but shouldn't!");
     }
 
     public function testSecureDiv()

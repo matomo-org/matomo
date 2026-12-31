@@ -125,7 +125,7 @@ class RowTest extends \PHPUnit\Framework\TestCase
         /** @var Row $unserializedTestRow */
         $row = new Row($unserializedTestRow);
 
-        $this->assertTrue($row->getIdSubDataTable() > 0);
+        $this->assertGreaterThan(0, $row->getIdSubDataTable());
         $this->assertFalse($row->isSubtableLoaded());
     }
 

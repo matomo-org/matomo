@@ -201,7 +201,7 @@ class DateTest extends \PHPUnit\Framework\TestCase
             $now = time();
             $date = Date::factory($now, 'America/New_York');
             $time = $date->getTimestamp();
-            $this->assertTrue($time < $now);
+            $this->assertLessThan($now, $time);
 
             $date = Date::factory($time)->setTimezone('America/New_York');
             $time = $date->getTimestamp();

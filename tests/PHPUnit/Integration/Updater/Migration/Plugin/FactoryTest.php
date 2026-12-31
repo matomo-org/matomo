@@ -38,7 +38,7 @@ class FactoryTest extends IntegrationTestCase
     {
         $migration = $this->factory->activate($this->pluginName);
 
-        $this->assertTrue($migration instanceof Activate);
+        $this->assertInstanceOf(Activate::class, $migration);
     }
 
     public function testSqlForwardsQueryAndErrorCode()

@@ -70,10 +70,10 @@ class UserCountryTest extends \PHPUnit\Framework\TestCase
         // Get list of countries
         foreach ($countries as $country => $continent) {
             // test continent
-            self::assertTrue(in_array($continent, $continents));
+            self::assertContainsEquals($continent, $continents);
 
             // test flag
-            self::assertTrue(in_array($country . '.png', $flags));
+            self::assertContainsEquals($country . '.png', $flags);
         }
 
         foreach ($flags as $filename) {

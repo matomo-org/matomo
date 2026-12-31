@@ -121,7 +121,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertEquals(1, $this->getCountOfConversions());
 
         $conversionItems = $this->getConversionItems();
-        $this->assertEquals(3, count($conversionItems));
+        $this->assertCount(3, $conversionItems);
 
         $this->assertActionEquals('"scarysku', $conversionItems[0]['idaction_sku']);
         $this->assertActionEquals('superscarymovie"', $conversionItems[0]['idaction_name']);
@@ -149,7 +149,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertEquals(1, $this->getCountOfConversions());
 
         $conversionItems = $this->getConversionItems();
-        $this->assertEquals(1, count($conversionItems));
+        $this->assertCount(1, $conversionItems);
 
         $this->assertActionEquals('"scarysku&', $conversionItems[0]['idaction_sku']);
         $this->assertActionEquals('superscarymovie\'', $conversionItems[0]['idaction_name']);
@@ -169,7 +169,7 @@ class TrackerTest extends IntegrationTestCase
         $this->assertEquals(1, $this->getCountOfConversions());
 
         $conversionItems = $this->getConversionItems();
-        $this->assertEquals(1, count($conversionItems));
+        $this->assertCount(1, $conversionItems);
 
         $this->assertActionEquals('sku1,sku2', $conversionItems[0]['idaction_sku']);
         $this->assertActionEquals('name1,name2', $conversionItems[0]['idaction_name']);
@@ -185,7 +185,7 @@ class TrackerTest extends IntegrationTestCase
         Fixture::checkResponse($response);
 
         $this->assertEquals(1, $this->getCountOfConversions());
-        $this->assertEquals(0, count($this->getConversionItems()));
+        $this->assertCount(0, $this->getConversionItems());
     }
 
     public function testTrackingEcommerceOrderDoesNotFailWhenNonArrayUsedWithEcommerceItemsParam()
@@ -197,7 +197,7 @@ class TrackerTest extends IntegrationTestCase
         Fixture::checkResponse($response);
 
         $this->assertEquals(0, $this->getCountOfConversions());
-        $this->assertEquals(0, count($this->getConversionItems()));
+        $this->assertCount(0, $this->getConversionItems());
     }
 
     public function testTrackingEcommerceOrderFailsWhenNonUniqueOrderIsUsed()
@@ -210,13 +210,13 @@ class TrackerTest extends IntegrationTestCase
         Fixture::checkResponse($response);
 
         $this->assertEquals(1, $this->getCountOfConversions());
-        $this->assertEquals(1, count($this->getConversionItems()));
+        $this->assertCount(1, $this->getConversionItems());
 
         $response = $this->sendTrackingRequestByCurl($urlToTest);
         Fixture::checkResponse($response);
 
         $this->assertEquals(1, $this->getCountOfConversions());
-        $this->assertEquals(1, count($this->getConversionItems()));
+        $this->assertCount(1, $this->getConversionItems());
     }
 
     public function testTrackingWithLangParameterForwardsLangParameterToDefaultLocationProvider()

@@ -69,7 +69,7 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
 
         // for standard 180 days, we have one token notification for each of two users
         $this->clearCaptureAndDispatch();
-        self::assertEquals(4, count($this->capturedNotifications));
+        self::assertCount(4, $this->capturedNotifications);
         self::assertEquals(['user1', 'user2', 'user3', 'superUserLogin'], array_keys($this->capturedNotifications));
         self::assertEquals('2024-01-01', $this->capturedNotifications['user1'][0]['tokenDate']);
         self::assertEquals('2024-01-01', $this->capturedNotifications['user2'][0]['tokenDate']);
@@ -78,11 +78,11 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
 
         // all notifications sent already, should be zero now
         $this->clearCaptureAndDispatch();
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
 
         // after removing the notification timestamp, we should have two notifications again, both in 2024
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(4, count($this->capturedNotifications));
+        self::assertCount(4, $this->capturedNotifications);
         self::assertEquals('2024-01-01', $this->capturedNotifications['user1'][0]['tokenDate']);
         self::assertEquals('2024-01-01', $this->capturedNotifications['user2'][0]['tokenDate']);
         self::assertEquals('2024-01-01', $this->capturedNotifications['user3'][0]['tokenDate']);
@@ -94,7 +94,7 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
 
         // after changing the date, we get extra two notifications in 2025
         $this->clearCaptureAndDispatch();
-        self::assertEquals(2, count($this->capturedNotifications));
+        self::assertCount(2, $this->capturedNotifications);
         self::assertEquals('2025-01-01', $this->capturedNotifications['user1'][0]['tokenDate']);
         self::assertEquals('2025-01-01', $this->capturedNotifications['user2'][0]['tokenDate']);
     }
@@ -109,7 +109,7 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
         Config::getInstance()->General['auth_token_rotation_notification_days'] = 1;
 
         $this->clearCaptureAndDispatch(true);
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     /**
@@ -122,7 +122,7 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
 
         $this->clearCaptureAndDispatch(true);
 
-        self::assertEquals(0, count($this->capturedNotifications));
+        self::assertCount(0, $this->capturedNotifications);
     }
 
     public function provideContainerConfig(): array

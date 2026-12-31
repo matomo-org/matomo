@@ -96,7 +96,7 @@ class DbTest extends IntegrationTestCase
                 $this->assertStringContainsString(' 1205 ', $e->getMessage()); // mysql error code
                 $this->assertTrue($db1->isErrNo($e, 1205));
             }
-            $this->assertTrue($e instanceof Tracker\Db\DbException);
+            $this->assertInstanceOf(DbException::class, $e);
         }
 
         // only the statement was rolled back, the transaction can still be used

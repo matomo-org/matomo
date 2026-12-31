@@ -255,7 +255,7 @@ class ApiTest extends IntegrationTestCase
         foreach ($dimensions as $dimension) {
             $this->assertSame('1', $dimension['idsite']);
             $this->assertSame('action', $dimension['scope']);
-            $this->assertTrue(is_bool($dimension['active']));
+            $this->assertIsBool($dimension['active']);
         }
 
         $dimensions = $this->api->getConfiguredCustomDimensionsHavingScope($idSite = 1, $scope = 'visit');
@@ -265,7 +265,7 @@ class ApiTest extends IntegrationTestCase
         foreach ($dimensions as $dimension) {
             $this->assertSame('1', $dimension['idsite']);
             $this->assertSame('visit', $dimension['scope']);
-            $this->assertTrue(is_bool($dimension['active']));
+            $this->assertIsBool($dimension['active']);
         }
 
         // nothing matches
