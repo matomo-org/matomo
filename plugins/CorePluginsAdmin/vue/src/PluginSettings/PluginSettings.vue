@@ -59,6 +59,72 @@ import PasswordConfirmation from '../PasswordConfirmation/PasswordConfirmation.v
 
 const { $ } = window;
 
+const pinnedGeneralSettingsTocHrefs = [
+  '#/archivingSettings',
+  '#/brandingSettings',
+];
+
+function sortGeneralSettingsTableOfContents() {
+  const toc = document.getElementById('generalSettingsTOC');
+  if (!toc) {
+    return;
+  }
+
+  Array.from(toc.childNodes).forEach((node) => {
+    if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) {
+      node.remove();
+    }
+  });
+
+  const links = Array.from(toc.children).filter(
+    (element): element is HTMLAnchorElement => element.tagName === 'A',
+  );
+  const collator = new Intl.Collator(document.documentElement.lang || undefined, {
+    sensitivity: 'base',
+    numeric: true,
+  });
+
+  links.sort((firstLink, secondLink) => {
+    const firstPinnedIndex = pinnedGeneralSettingsTocHrefs.indexOf(
+      firstLink.getAttribute('href') || '',
+    );
+    const secondPinnedIndex = pinnedGeneralSettingsTocHrefs.indexOf(
+      secondLink.getAttribute('href') || '',
+    );
+
+    if (firstPinnedIndex !== secondPinnedIndex) {
+      if (firstPinnedIndex === -1) {
+        return 1;
+      }
+      if (secondPinnedIndex === -1) {
+        return -1;
+      }
+      return firstPinnedIndex - secondPinnedIndex;
+    }
+
+    const labelComparison = collator.compare(
+      firstLink.textContent?.trim() || '',
+      secondLink.textContent?.trim() || '',
+    );
+    if (labelComparison !== 0) {
+      return labelComparison;
+    }
+
+    return (firstLink.getAttribute('href') || '').localeCompare(
+      secondLink.getAttribute('href') || '',
+    );
+  });
+
+  links.forEach((link) => {
+    link.remove();
+  });
+  links.forEach((link) => {
+    toc.appendChild(document.createTextNode(' '));
+    toc.appendChild(link);
+  });
+  toc.appendChild(document.createTextNode(' '));
+}
+
 export interface PluginSettingsState {
   isLoading: boolean;
   isSaving: Record<string, boolean>;
@@ -70,7 +136,10 @@ export interface PluginSettingsState {
 
 export default defineComponent({
   props: {
-    mode: String,
+    mode: {
+      type: String,
+      default: '',
+    },
   },
   components: {
     PasswordConfirmation,
@@ -88,6 +157,8 @@ export default defineComponent({
     };
   },
   created() {
+    sortGeneralSettingsTableOfContents();
+
     AjaxHelper.fetch({
       method: this.apiMethod,
     }).then((settingsPerPlugin: SettingsForSinglePlugin[]) => {
@@ -141,6 +212,8 @@ export default defineComponent({
           $toc.append(`<a href="#/${pluginName}">${pluginName.replace(/([A-Z])/g, ' $1').trim()}</a> `);
         }
       });
+
+      sortGeneralSettingsTableOfContents();
     },
     confirmPassword(password: string) {
       this.showPasswordConfirmModal = false;
