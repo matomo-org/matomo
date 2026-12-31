@@ -43,7 +43,7 @@ class ProvidersTest extends IntegrationTestCase
      */
     public function testGetRanges(BlockedIpRanges\IpRangeProviderInterface $provider, bool $expectsIpv6)
     {
-        $ranges = $this->withRetries(fn() => $provider->getRanges());
+        $ranges = $this->withRetries(fn(): array => $provider->getRanges());
         $this->assertNotEmpty($ranges);
         $this->assertTrue(is_array($ranges));
         $this->assertGreaterThan(50, count($ranges));

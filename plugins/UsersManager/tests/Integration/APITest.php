@@ -466,7 +466,7 @@ class APITest extends IntegrationTestCase
         yield 'table sort with a line break' => ['manageTableSort', "CustomReports.manage=name.asc\n", 'Invalid value for preference manageTableSort'];
         yield 'table sort of too many tables' => [
             'manageTableSort',
-            implode(';', array_map(fn (int $i) => 'table' . $i . '=name.asc', range(1, 51))),
+            implode(';', array_map(fn (int $i): string => 'table' . $i . '=name.asc', range(1, 51))),
             'Invalid value for preference manageTableSort',
         ];
     }

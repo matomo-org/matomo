@@ -711,7 +711,7 @@ class Plugins
 
         return array_values(array_filter(
             $categories,
-            static fn ($slug) => is_string($slug) && '' !== $slug
+            static fn ($slug): bool => is_string($slug) && '' !== $slug
         ));
     }
 

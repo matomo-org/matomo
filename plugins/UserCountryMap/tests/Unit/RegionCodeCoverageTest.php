@@ -54,7 +54,7 @@ class RegionCodeCoverageTest extends \PHPUnit\Framework\TestCase
 
             $codes = array_values(array_filter(
                 array_unique($m[1]),
-                static fn($code) => $code !== '__ALL__'
+                static fn($code): bool => $code !== '__ALL__'
             ));
             if (!$codes) {
                 continue; // whole-country __ALL__ map, nothing to validate
@@ -106,7 +106,7 @@ class RegionCodeCoverageTest extends \PHPUnit\Framework\TestCase
 
     private function format(array $map): string
     {
-        return implode("\n", array_map(static fn($k, $v) => "  $k => $v", array_keys($map), $map));
+        return implode("\n", array_map(static fn($k, $v): string => "  $k => $v", array_keys($map), $map));
     }
 
     private function formatViolations(array $violations): string
