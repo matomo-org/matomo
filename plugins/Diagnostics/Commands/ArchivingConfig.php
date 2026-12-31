@@ -49,8 +49,6 @@ class ArchivingConfig extends ConsoleCommand
 
     /**
      * Retrieve various data statistics useful for diagnosing archiving performance
-     *
-     * @return array
      */
     public function getArchivingConfig(): array
     {

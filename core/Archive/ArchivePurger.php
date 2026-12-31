@@ -216,7 +216,6 @@ class ArchivePurger
 
     /**
      * Purge all numeric and blob archives with the given IDs from the database.
-     * @param array $idArchivesToDelete
      * @param string $reason
      */
     protected function purge(array $idArchivesToDelete, Date $dateStart, $reason): int
@@ -285,7 +284,6 @@ class ArchivePurger
      * Only searches the archive linked to the date specified in $dateStart
      *
      * @param Month $month The month period describing which table to search for broken archives
-     * @return array
      */
     private function getBrokenArchiveIds(Month $month): array
     {

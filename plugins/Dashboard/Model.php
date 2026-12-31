@@ -228,8 +228,6 @@ class Model
     /**
      * Checks if a given dashboard layout contains a given widget
      *
-     * @param $dashboardLayout
-     * @param $widgetId
      * @return bool
      */
     protected static function layoutContainsWidget($dashboardLayout, $widgetId)

@@ -151,8 +151,6 @@ class AutoSuggestAPITest extends SystemTestCase
     }
 
     /**
-     * @param $idSite
-     * @param $segment
      * @return array
      */
     protected function getApiForTestingForSegment($idSite, $segment)

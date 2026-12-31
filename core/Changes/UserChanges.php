@@ -21,9 +21,6 @@ class UserChanges
     private $user;
     private $changesModel;
 
-    /**
-     * @param array $user
-     */
     public function __construct(array $user)
     {
         $this->user = $user;
@@ -80,8 +77,6 @@ class UserChanges
      *
      * If the user has unread changes, only those are returned. Otherwise (no changes read yet, or all changes
      * already read) all changes are returned.
-     *
-     * @return array
      */
     public function getChanges(): array
     {

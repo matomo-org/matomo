@@ -429,8 +429,6 @@ class IniFileChain
      * Parameters are passed by reference, though only for performance reasons. They're not
      * altered by this function.
      *
-     * @param array $array1
-     * @param array $array2
      * @return array
      * @author Daniel <daniel (at) danielsmedegaardbuus (dot) dk>
      * @author Gabriel Sobrinho <gabriel (dot) sobrinho (at) gmail (dot) com>

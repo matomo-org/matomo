@@ -92,7 +92,6 @@ class SqlDump extends Fixture
     }
 
     /**
-     * @param $dumpPath
      * @return int
      */
     protected function downloadDumpInPath($dumpPath)

@@ -343,8 +343,6 @@ class Dashboard
      * )
      *
      * in a sorted order
-     *
-     * @param array $request
      */
     private function makeSitesFlatAndApplyGenericFilters(DataTable $table, array $request): void
     {

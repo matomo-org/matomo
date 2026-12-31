@@ -237,7 +237,6 @@ abstract class StaticGraph extends BaseFactory
      * Return $filename with temp directory and delete file
      *
      * @static
-     * @param  $filename
      * @return string path of file in temp directory
      */
     protected static function getOutputPath($filename)
@@ -409,7 +408,6 @@ abstract class StaticGraph extends BaseFactory
  * Global format method - unifont
  *
  * required to format y axis values using CpChart internal format callbacks
- * @param $value
  * @return mixed
  */
 function formatYAxis($value)
@@ -421,7 +419,6 @@ function formatYAxis($value)
  * Global format method - non-unifont
  *
  * required to format y axis values using CpChart internal format callbacks
- * @param $value
  * @return mixed
  */
 function formatYAxisNonUnifont($value)

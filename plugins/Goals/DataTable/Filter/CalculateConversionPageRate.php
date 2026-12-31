@@ -99,9 +99,6 @@ class CalculateConversionPageRate extends BaseFilter
 
     /**
      * Get the conversions total for each goal in the top level datatable
-     *
-     * @param array $goalIds
-     * @return array
      */
     private function getGoalTotalConversions(DataTable $table, array $goalIds): array
     {

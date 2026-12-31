@@ -206,8 +206,6 @@ class Piwik
 
     /**
      * Returns the email addresses configured as contact. If none is configured the mail addresses of all super users will be returned instead.
-     *
-     * @return array
      */
     public static function getContactEmailAddresses(): array
     {

@@ -98,7 +98,6 @@ class Csv extends Renderer
      * Computes the output of the given data table
      *
      * @param DataTable|DataTable\Map|array $table
-     * @param array $allColumns
      */
     protected function renderTable($table, array &$allColumns = []): string
     {
@@ -117,8 +116,6 @@ class Csv extends Renderer
 
     /**
      * Computes the output of the given data table array
-     *
-     * @param array $allColumns
      */
     protected function renderDataTableMap(DataTable\Map $table, array &$allColumns = []): string
     {
@@ -150,7 +147,6 @@ class Csv extends Renderer
      * Converts the output of the given simple data table
      *
      * @param DataTable|Simple $table
-     * @param array $allColumns
      */
     protected function renderDataTable($table, array &$allColumns = []): string
     {
@@ -175,8 +171,6 @@ class Csv extends Renderer
 
     /**
      * Returns the CSV header line for a set of metrics. Will translate columns if desired.
-     *
-     * @param array $columnMetrics
      */
     private function getHeaderLine(array $columnMetrics): string
     {
@@ -351,10 +345,6 @@ class Csv extends Renderer
         }
     }
 
-    /**
-     * @param array $allColumns
-     * @param array $csv
-     */
     private function buildCsvString(array $allColumns, array $csv): string
     {
         $str = '';
@@ -388,7 +378,6 @@ class Csv extends Renderer
 
     /**
      * @param DataTable $table
-     * @param array $allColumns
      * @return array of csv data
      */
     private function makeArrayFromDataTable($table, array &$allColumns): array

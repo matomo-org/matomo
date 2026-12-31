@@ -440,9 +440,6 @@ class VisitorDetails extends VisitorDetailsAbstract
         $this->handleAveragePageLoadTime($profile);
     }
 
-    /**
-     * @param $action
-     */
     private function handleIfDownloadAction($action, &$profile)
     {
         if (empty($action['type']) || $action['type'] != 'download') {
@@ -451,9 +448,6 @@ class VisitorDetails extends VisitorDetailsAbstract
         $profile['totalDownloads']++;
     }
 
-    /**
-     * @param $action
-     */
     private function handleIfOutlinkAction($action, &$profile)
     {
         if (empty($action['type']) || $action['type'] != 'outlink') {
@@ -462,9 +456,6 @@ class VisitorDetails extends VisitorDetailsAbstract
         $profile['totalOutlinks']++;
     }
 
-    /**
-     * @param $action
-     */
     private function handleIfPageViewAction($action, &$profile)
     {
         if (empty($action['type']) || $action['type'] != 'action') {

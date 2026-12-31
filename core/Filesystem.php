@@ -291,9 +291,6 @@ class Filesystem
      * Computes the difference of directories. Compares $target against $source and returns a relative path to all files
      * and directories in $target that are not present in $source.
      *
-     * @param $source
-     * @param $target
-     *
      * @return string[]
      */
     public static function directoryDiff($source, $target)
@@ -488,7 +485,6 @@ class Filesystem
     }
 
     /**
-     * @param $path
      * @return int
      */
     private static function getChmodForPath($path)
@@ -557,7 +553,6 @@ class Filesystem
     }
 
     /**
-     * @param $path
      * @return bool
      */
     private static function isPathWithinTmpFolder($path)
@@ -611,8 +606,6 @@ class Filesystem
 
     /**
      * in tmp/ (sub-)folder(s) we create empty index.htm|php files
-     *
-     * @param $path
      */
     private static function createIndexFilesToPreventDirectoryListing($path)
     {

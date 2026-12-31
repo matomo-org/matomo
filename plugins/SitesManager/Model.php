@@ -107,7 +107,6 @@ class Model
     /**
      * Returns the list of websites ID associated with a URL.
      *
-     * @param array $urls
      * @return array list of websites ID
      */
     public function getAllSitesIdFromSiteUrl(array $urls)

@@ -48,7 +48,6 @@ class Rules
      * Returns the name of the archive field used to tell the status of an archive, (ie,
      * whether the archive was created successfully or not).
      *
-     * @param array $idSites
      * @param Segment $segment
      * @param string $periodLabel
      * @param string $plugin
@@ -112,7 +111,6 @@ class Rules
     /**
      * Return done flags used to tell how the archiving process for a specific archive was completed,
      *
-     * @param array $plugins
      * @return array
      */
     public static function getDoneFlags(array $plugins, Segment $segment)
@@ -304,7 +302,6 @@ class Rules
     }
 
     /**
-     * @param array $idSites
      * @return bool
      */
     public static function isSegmentPreProcessed(array $idSites, Segment $segment)

@@ -46,7 +46,6 @@ abstract class Schedule
     protected $timezone = null;
 
     /**
-     * @param $period
      * @return Daily|Monthly|Weekly|Hourly
      * @ignore
      */

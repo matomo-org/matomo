@@ -365,7 +365,6 @@ class Visit implements VisitInterface
     }
 
     /**
-     * @param $valuesToUpdate
      * @throws VisitorNotFoundInDb
      */
     protected function updateExistingVisit($valuesToUpdate)
@@ -447,7 +446,6 @@ class Visit implements VisitInterface
     /**
      * Gather fields=>values that needs to be updated for the existing visit in log_visit
      *
-     * @param $visitIsConverted
      * @return array
      */
     private function getExistingVisitFieldsToUpdate($visitIsConverted)

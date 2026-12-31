@@ -70,7 +70,6 @@ class Environment
 
     /**
      * @param string $environment
-     * @param array $definitions
      */
     public function __construct($environment, array $definitions = array())
     {

@@ -221,7 +221,6 @@ class ManagerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param $numTables
      * @return DataTable[]
      */
     private function addDataTables($numTables)

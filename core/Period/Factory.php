@@ -121,7 +121,6 @@ abstract class Factory
     }
 
     /**
-     * @param $strPeriod
      * @throws \Exception
      */
     private static function throwExceptionInvalidPeriod($strPeriod)
@@ -180,7 +179,6 @@ abstract class Factory
     }
 
     /**
-     * @param $period
      * @return bool
      */
     public static function isPeriodEnabledForAPI($period)

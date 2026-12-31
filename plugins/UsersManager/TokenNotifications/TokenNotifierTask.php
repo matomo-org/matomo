@@ -32,8 +32,6 @@ class TokenNotifierTask extends Task
 
     /**
      * Get a list of providers (class names) that may provide token notifications to be dispatched
-     *
-     * @return array
      */
     private function getTokenProviderClasses(): array
     {

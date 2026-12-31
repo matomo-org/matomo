@@ -75,7 +75,6 @@ class Request
     private $customTimestampDoesNotRequireTokenauthWhenNewerThan;
 
     /**
-     * @param $params
      * @param string $tokenAuth
      */
     public function __construct(
@@ -1090,7 +1089,6 @@ class Request
     }
 
     /**
-     * @param $idVisitor
      * @return string
      */
     private function truncateIdAsVisitorId($idVisitor)
@@ -1101,7 +1099,6 @@ class Request
     /**
      * Matches implementation of MatomoTracker::getUserIdHashed
      *
-     * @param $userId
      * @return string
      */
     public function getUserIdHashed($userId)
@@ -1160,7 +1157,6 @@ class Request
     }
 
     /**
-     * @param $idVisitor
      * @return bool|string
      */
     private function getVisitorIdAsBinary($idVisitor)

@@ -212,8 +212,6 @@ class TestsRun extends ConsoleCommand
     }
 
     /**
-     * @param $command
-     * @param $params
      * @return string
      */
     private function getCommand($envVars, $command, $params)

@@ -21,8 +21,6 @@ interface UserNotificationProviderInterface
 
     /**
      * Sets information that a notification for a set of users has been dispatched
-     *
-     * @param array $users
      */
     public function setUserNotificationDispatched(array $users): void;
 }

@@ -44,7 +44,6 @@ class ArchivingHelper
      * @param string|bool $fieldQueried
      * @param array $actionsTablesByType
      * @param array $metricsConfig
-     * @param array $tableModesByType
      * @return int
      */
     public static function updateActionsTableWithRowQuery($query, $fieldQueried, $actionsTablesByType, $metricsConfig, array $tableModesByType = [])
@@ -554,9 +553,6 @@ class ArchivingHelper
     }
 
     /**
-     * @param $columnName
-     * @param $alreadyValue
-     * @param $value
      * @return mixed
      */
     private static function getColumnValuesMerged($columnName, $alreadyValue, $value, $metricsConfig)
@@ -942,7 +938,6 @@ class ArchivingHelper
     /**
      * Returns default label for the action type
      *
-     * @param $type
      * @return string
      */
     public static function getUnknownActionName($type)

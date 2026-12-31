@@ -188,35 +188,23 @@ class Record
         return $this->countOfRecordNameIsForLeafs;
     }
 
-    /**
-     * @param array|null $columnToRenameAfterAggregation
-     */
     public function setColumnToRenameAfterAggregation(?array $columnToRenameAfterAggregation): Record
     {
         $this->columnToRenameAfterAggregation = $columnToRenameAfterAggregation;
         return $this;
     }
 
-    /**
-     * @return array|null
-     */
     public function getColumnToRenameAfterAggregation(): ?array
     {
         return $this->columnToRenameAfterAggregation;
     }
 
-    /**
-     * @param array|null $blobColumnAggregationOps
-     */
     public function setBlobColumnAggregationOps(?array $blobColumnAggregationOps): Record
     {
         $this->blobColumnAggregationOps = $blobColumnAggregationOps;
         return $this;
     }
 
-    /**
-     * @return array|null
-     */
     public function getBlobColumnAggregationOps(): ?array
     {
         return $this->blobColumnAggregationOps;

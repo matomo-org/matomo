@@ -27,8 +27,6 @@ class GetLanguageSystemTest extends SystemTestCase
     }
 
     /**
-     * @param $api
-     * @param $params
      * @dataProvider    getApiForTesting
      * @group           GetLanguageSystemTest
      */

@@ -274,9 +274,6 @@ class Manager
      *
      * (see ViewDataTable::overrideViewPropertiesWithParams)
 
-     * @param $login
-     * @param $controllerAction
-     * @param $parametersToOverride
      * @param string|null $containerId
      * @throws \Exception
      */
@@ -322,8 +319,6 @@ class Manager
 
     /**
      * Display a meaningful error message when any invalid parameter is being set.
-     *
-     * @param $params
      */
     private static function errorWhenSettingNonOverridableParameter($controllerAction, $params)
     {
@@ -345,8 +340,6 @@ class Manager
     }
 
     /**
-     * @param $controllerAction
-     * @param $params
      * @return ViewDataTable
      * @throws \Exception
      */

@@ -81,7 +81,6 @@ class Chart
     /**
      * Set the series values
      *
-     * @param            $values
      * @param array|null $seriesMetadata
      * @param array|null $seriesUnits     If the series units array is passed then the values will be formatted
      */

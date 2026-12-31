@@ -169,7 +169,6 @@ class Mysqli extends Db
 
     /**
      * @param \mysqli_stmt $stmt
-     * @param $fields
      * @return array|bool|false
      */
     private function fetchResult($stmt, $fields)
@@ -456,7 +455,6 @@ class Mysqli extends Db
 
     /**
      * Commit Transaction
-     * @param $xid
      */
     public function commit($xid)
     {
@@ -494,7 +492,6 @@ class Mysqli extends Db
 
     /**
      * Rollback Transaction
-     * @param $xid
      */
     public function rollBack($xid)
     {
