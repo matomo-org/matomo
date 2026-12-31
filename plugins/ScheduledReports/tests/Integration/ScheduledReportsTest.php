@@ -9,9 +9,13 @@
 
 namespace Piwik\Plugins\ScheduledReports\tests;
 
+use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
+use Piwik\Plugins\MobileMessaging\MobileMessaging;
+use Piwik\Plugins\MobileMessaging\Model as MobileMessagingModel;
 use Piwik\Plugins\ScheduledReports\API;
 use Piwik\Plugins\ScheduledReports\ScheduledReports;
+use Piwik\Plugins\SegmentEditor\API as SegmentEditorApi;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\Mock\FakeAccess;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -115,6 +119,50 @@ class ScheduledReportsTest extends IntegrationTestCase
 
         $this->assertHasReport('otherUser', 1);
         $this->assertHasReport('anotherUser', 2);
+    }
+
+    /**
+     * @dataProvider getEvolutionSettings
+     */
+    public function testDeletePhoneNumberShouldKeepTheOtherReportSettings($evolutionPeriodFor, $evolutionPeriodN, $periodParam)
+    {
+        $this->setIdentity('userlogin');
+
+        $model = StaticContainer::get(MobileMessagingModel::class);
+        foreach (['+100', '+200'] as $phoneNumber) {
+            $model->addPhoneNumber('userlogin', $phoneNumber, 'code');
+            $model->verifyPhoneNumber('userlogin', $phoneNumber, 'code');
+        }
+
+        $idSegment = SegmentEditorApi::getInstance()->add('Germany', 'countryCode==de', 1);
+        $idReport = API::getInstance()->addReport(
+            1,
+            'description',
+            'month',
+            3,
+            MobileMessaging::MOBILE_TYPE,
+            MobileMessaging::SMS_FORMAT,
+            ['MultiSites_getOne'],
+            [MobileMessaging::PHONE_NUMBERS_PARAMETER => ['+100', '+200']],
+            $idSegment,
+            $evolutionPeriodFor,
+            $evolutionPeriodN,
+            $periodParam
+        );
+        $expected = API::getInstance()->getReports(1, false, $idReport)[0];
+        $expected['parameters'][MobileMessaging::PHONE_NUMBERS_PARAMETER] = ['+200'];
+
+        $this->reports->deletePhoneNumber('+100');
+
+        $this->assertEquals($expected, API::getInstance()->getReports(1, false, $idReport)[0]);
+    }
+
+    public function getEvolutionSettings()
+    {
+        return [
+            ['each', null, 'week'],
+            ['prev', 12, 'day'],
+        ];
     }
 
     private function assertHasReport($login, $idSite)

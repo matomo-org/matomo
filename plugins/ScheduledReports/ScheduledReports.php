@@ -553,7 +553,11 @@ class ScheduledReports extends \Piwik\Plugin
                         $report['type'],
                         $report['format'],
                         $report['reports'],
-                        $reportParameters
+                        $reportParameters,
+                        $report['idsegment'],
+                        $report['evolution_graph_within_period'] ? 'each' : 'prev',
+                        $report['evolution_graph_within_period'] ? null : $report['evolution_graph_period_n'],
+                        $report['period_param']
                     );
                 }
             }
