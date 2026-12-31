@@ -131,8 +131,8 @@ class API extends \Piwik\Plugin\API
      * @param bool $showLegend Whether the graph legend should be displayed.
      * @param int|false $width Optional graph width in pixels.
      * @param int|false $height Optional graph height in pixels.
-     * @param int $fontSize Base font size used in the graph.
-     * @param int|false $legendFontSize Optional legend font size.
+     * @param int $fontSize Base font size used in the graph, from 2 to 72.
+     * @param int|false $legendFontSize Optional legend font size, from 2 to 74. Defaults to `$fontSize` plus 2.
      * @param bool $aliasedGraph Whether anti-aliasing should be enabled.
      * @param int|string|false $idGoal Optional goal ID for report methods that support goals.
      * @param string|false $colors Optional comma-separated list of hex colors to use in the graph.
