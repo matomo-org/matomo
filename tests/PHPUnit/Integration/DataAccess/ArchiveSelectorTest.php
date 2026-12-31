@@ -14,6 +14,7 @@ use Piwik\ArchiveProcessor\Rules;
 use Piwik\Common;
 use Piwik\DataAccess\ArchiveSelector;
 use Piwik\DataAccess\ArchiveTableCreator;
+use Piwik\DataAccess\ArchiveWriter;
 use Piwik\DataAccess\Model;
 use Piwik\Date;
 use Piwik\Db;
@@ -615,6 +616,158 @@ class ArchiveSelectorTest extends IntegrationTestCase
         }
 
         $this->assertEquals($expected, $result);
+    }
+
+    /**
+     * @dataProvider getPartialRangeReportFreshnessCases
+     */
+    public function testPartialRangeFreshnessUsesTheLatestCopyOfEachReport(
+        string $newerDoneFlag,
+        array $newerRecords,
+        array $requestedRecords,
+        $expectedArchiveIds,
+        ?array $expectedRecords,
+        string $expectedTimestamp
+    ): void {
+        Fixture::createWebsite('2010-02-02 00:00:00');
+
+        $range = ['idsite' => 1, 'period' => 5, 'date1' => '2020-03-04', 'date2' => '2020-03-08'];
+        $older = $range + ['idarchive' => 1, 'ts_archived' => '2020-03-08 09:00:00'];
+        $newer = $range + ['idarchive' => 2, 'ts_archived' => '2020-03-08 15:00:00'];
+        $rows = [
+            $older + ['name' => 'done.TestPlugin', 'value' => ArchiveWriter::DONE_PARTIAL],
+            $older + ['name' => 'TestPlugin_metric', 'value' => 5],
+            $newer + ['name' => $newerDoneFlag, 'value' => ArchiveWriter::DONE_PARTIAL],
+        ];
+        foreach ($newerRecords as $name => $value) {
+            $rows[] = $newer + ['name' => $name, 'value' => $value, 'is_blob_data' => is_string($value)];
+        }
+        $this->insertArchiveData($rows);
+
+        $params = new \Piwik\ArchiveProcessor\Parameters(
+            new Site(1),
+            Factory::build('range', '2020-03-04,2020-03-08'),
+            new Segment('', [1])
+        );
+        $params->setRequestedPlugin('TestPlugin');
+        $params->setArchiveOnlyReport($requestedRecords);
+
+        $result = ArchiveSelector::getArchiveIdAndVisits($params, '2020-03-08 12:00:00');
+
+        $this->assertSame($expectedArchiveIds, $result['idArchives'] === false ? false : array_map('intval', $result['idArchives']));
+        $this->assertSame($expectedRecords, $result['existingRecords']);
+        $this->assertSame($expectedTimestamp, $result['tsArchived']);
+    }
+
+    public function getPartialRangeReportFreshnessCases(): iterable
+    {
+        $newer = '2020-03-08 15:00:00';
+
+        yield 'newer VisitsSummary partial' => [
+            'done.VisitsSummary', ['nb_visits' => 10], ['TestPlugin_metric'], false, null, $newer,
+        ];
+        yield 'newer partial for a different report' => [
+            'done.TestPlugin', ['TestPlugin_other' => 10], ['TestPlugin_metric'], false, null, $newer,
+        ];
+        yield 'newer copy of the same report' => [
+            'done.TestPlugin', ['TestPlugin_metric' => 10], ['TestPlugin_metric'], [2, 1], ['TestPlugin_metric'], $newer,
+        ];
+        yield 'one stale record in a numeric and blob request' => [
+            'done.TestPlugin',
+            ['TestPlugin_blob' => 'blob'],
+            ['TestPlugin_metric', 'TestPlugin_blob'],
+            [2, 1],
+            ['TestPlugin_blob'],
+            $newer,
+        ];
+        yield 'a fresh record and a missing record' => [
+            'done.TestPlugin',
+            ['TestPlugin_metric' => 10],
+            ['TestPlugin_metric', 'TestPlugin_missing'],
+            [2, 1],
+            ['TestPlugin_metric'],
+            $newer,
+        ];
+    }
+
+    /**
+     * @dataProvider getPartialRangeFreshnessCasesForSitesAndSegments
+     */
+    public function testPartialRangeFreshnessOnlyUsesArchivesOfTheRequestedSiteAndSegment(
+        int $newerIdSite,
+        string $newerSegment,
+        string $requestedSegment,
+        $expectedArchiveIds,
+        ?array $expectedRecords,
+        string $expectedTimestamp
+    ): void {
+        Fixture::createWebsite('2010-02-02 00:00:00');
+        Fixture::createWebsite('2010-02-02 00:00:00');
+        API::getInstance()->add('test segment', self::TEST_SEGMENT, 0, 0);
+
+        $range = ['period' => 5, 'date1' => '2020-03-04', 'date2' => '2020-03-08', 'name' => 'TestPlugin_metric'];
+        $olderDoneFlag = Rules::getDoneFlagArchiveContainsOnePlugin(new Segment($requestedSegment, [1]), 'TestPlugin');
+        $newerDoneFlag = Rules::getDoneFlagArchiveContainsOnePlugin(new Segment($newerSegment, [$newerIdSite]), 'TestPlugin');
+        $older = ['idarchive' => 1, 'idsite' => 1, 'ts_archived' => '2020-03-08 09:00:00'];
+        $newer = ['idarchive' => 2, 'idsite' => $newerIdSite, 'ts_archived' => '2020-03-08 15:00:00'];
+        $this->insertArchiveData([
+            $older + ['name' => $olderDoneFlag, 'value' => ArchiveWriter::DONE_PARTIAL] + $range,
+            $older + ['value' => 5] + $range,
+            $newer + ['name' => $newerDoneFlag, 'value' => ArchiveWriter::DONE_PARTIAL] + $range,
+            $newer + ['value' => 10] + $range,
+        ]);
+
+        $params = new \Piwik\ArchiveProcessor\Parameters(
+            new Site(1),
+            Factory::build('range', '2020-03-04,2020-03-08'),
+            new Segment($requestedSegment, [1])
+        );
+        $params->setRequestedPlugin('TestPlugin');
+        $params->setArchiveOnlyReport(['TestPlugin_metric']);
+
+        $result = ArchiveSelector::getArchiveIdAndVisits($params, '2020-03-08 12:00:00');
+
+        $this->assertSame($expectedArchiveIds, $result['idArchives'] === false ? false : array_map('intval', $result['idArchives']));
+        $this->assertSame($expectedRecords, $result['existingRecords']);
+        $this->assertSame($expectedTimestamp, $result['tsArchived']);
+    }
+
+    public function getPartialRangeFreshnessCasesForSitesAndSegments(): iterable
+    {
+        $stale = '2020-03-08 09:00:00';
+        $fresh = '2020-03-08 15:00:00';
+
+        yield 'newer copy for another site' => [2, '', '', false, null, $stale];
+        yield 'newer copy without the requested segment' => [1, '', self::TEST_SEGMENT, false, null, $stale];
+        yield 'newer copy for the requested segment' => [1, self::TEST_SEGMENT, self::TEST_SEGMENT, [2, 1], ['TestPlugin_metric'], $fresh];
+    }
+
+    public function testStaleRecordInAPartialArchiveIsStillUsedForNonRangePeriods(): void
+    {
+        Fixture::createWebsite('2010-02-02 00:00:00');
+
+        $week = ['idsite' => 1, 'period' => 2, 'date1' => '2020-03-02', 'date2' => '2020-03-08'];
+        $older = $week + ['idarchive' => 1, 'ts_archived' => '2020-03-08 09:00:00'];
+        $newer = $week + ['idarchive' => 2, 'ts_archived' => '2020-03-08 15:00:00'];
+        $this->insertArchiveData([
+            $older + ['name' => 'done.TestPlugin', 'value' => ArchiveWriter::DONE_PARTIAL],
+            $older + ['name' => 'TestPlugin_metric', 'value' => 5],
+            $newer + ['name' => 'done.TestPlugin', 'value' => ArchiveWriter::DONE_PARTIAL],
+            $newer + ['name' => 'TestPlugin_other', 'value' => 10],
+        ]);
+
+        $params = new \Piwik\ArchiveProcessor\Parameters(
+            new Site(1),
+            Factory::build('week', '2020-03-02'),
+            new Segment('', [1])
+        );
+        $params->setRequestedPlugin('TestPlugin');
+        $params->setArchiveOnlyReport(['TestPlugin_metric']);
+
+        $result = ArchiveSelector::getArchiveIdAndVisits($params, '2020-03-08 12:00:00');
+
+        $this->assertEquals([2, 1], $result['idArchives']);
+        $this->assertSame(['TestPlugin_metric'], $result['existingRecords']);
     }
 
     public function getTestDataForGetArchiveIdAndVisitsWithOnlyPartialArchives()
