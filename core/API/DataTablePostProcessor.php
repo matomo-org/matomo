@@ -154,7 +154,7 @@ class DataTablePostProcessor
         $fetchArchiveState = (new \Piwik\Request($this->request))->getBoolParameter('fetch_archive_state', false);
 
         if (false === $fetchArchiveState) {
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 $table->deleteMetadata(DataTable::ARCHIVE_STATE_METADATA_NAME);
             });
         }
@@ -258,7 +258,7 @@ class DataTablePostProcessor
         }
 
         $report = $this->report;
-        $dataTable->filter(function (DataTable $table) use ($report) {
+        $dataTable->filter(function (DataTable $table) use ($report): void {
             PercentOfReportTotal::addMetricsToTable($table, $report);
         });
 
@@ -279,7 +279,7 @@ class DataTablePostProcessor
 
             $self = $this;
             $report = $this->report;
-            $dataTable->filter(function (DataTable $table) use ($genericFilter, $report, $self) {
+            $dataTable->filter(function (DataTable $table) use ($genericFilter, $report, $self): void {
                 $processedMetrics = Report::getProcessedMetricsForTable($table, $report);
                 if ($genericFilter->areProcessedMetricsNeededFor($processedMetrics)) {
                     $self->computeProcessedMetrics($table);
@@ -292,7 +292,7 @@ class DataTablePostProcessor
             }
 
             $totalsCalculator = new ReportTotalsCalculator($this->apiModule, $this->apiMethod, $this->request, $this->report);
-            $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use ($totalsCalculator) {
+            $genericFilter->setCallbackBeforeRowLimitingFilters(function (DataTable $table) use ($totalsCalculator): void {
                 // the table still holds every row matching the request here, so the totals row can be
                 // recalculated for the table search before the rows are limited to the requested page
                 $totalsCalculator->calculateFilteredTotals($table);
@@ -302,7 +302,7 @@ class DataTablePostProcessor
 
             // when the percent-of-total columns were computed before the generic filters ran,
             // the Truncate filter summed the per row quotients into its summary row
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 PercentOfReportTotal::recomputeSummaryRows($table);
             });
         }
@@ -493,7 +493,7 @@ class DataTablePostProcessor
     public function removeTemporaryMetrics(DataTableInterface $dataTable)
     {
         $report = $this->report;
-        $dataTable->filter(function (DataTable $table) use ($report) {
+        $dataTable->filter(function (DataTable $table) use ($report): void {
             $processedMetrics = Report::getProcessedMetricsForTable($table, $report);
 
             $allTemporaryMetrics = array();
@@ -524,7 +524,7 @@ class DataTablePostProcessor
                 // allow DataTables to set a metadata for the column used to uniquely identify a row. primarily
                 // so this can be tested w/o creating a test plugin w/ a test report.
                 $dataTableRowIdentifier = null;
-                $dataTable->filter(function (DataTable $table) use (&$dataTableRowIdentifier) {
+                $dataTable->filter(function (DataTable $table) use (&$dataTableRowIdentifier): void {
                     $dataTableRowIdentifier = $dataTableRowIdentifier ?: $table->getMetadata(DataTable::ROW_IDENTIFIER_METADATA_NAME);
                 });
 
@@ -664,7 +664,7 @@ class DataTablePostProcessor
         $filter = new DataComparisonFilter($this->request, $this->report);
         $filter->compare($dataTable);
 
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRows() as $row) {
                 $comparisons = $row->getComparisons();
                 if (!empty($comparisons)) {

@@ -195,7 +195,7 @@ class TrackerTest extends BulkTrackingTestCase
 
     public function testMainCountsARequestRejectedWithAClientErrorStatusAsInvalid()
     {
-        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) {
+        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request): void {
             if ($request->getIdSite() === 2) {
                 throw new ThingNotFoundException('Form not found');
             }
@@ -213,7 +213,7 @@ class TrackerTest extends BulkTrackingTestCase
      */
     public function testMainFailsTheBatchSoItIsRetriedForAnHttpCodeExceptionWithStatusCode(int $code, string $statusLine)
     {
-        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) use ($code) {
+        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) use ($code): void {
             if ($request->getIdSite() === 2) {
                 throw new BadRequestException('Try again later', $code);
             }
@@ -237,7 +237,7 @@ class TrackerTest extends BulkTrackingTestCase
 
     public function testMainRollsBackAndAnswersWithOneErrorResponseWhenAPhpErrorIsThrown()
     {
-        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request) {
+        EventDispatcher::getInstance()->addObserver('Tracker.isExcludedVisit', function (&$excluded, Tracker\Request $request): void {
             if ($request->getIdSite() === 2) {
                 throw new \TypeError('my type error');
             }
@@ -252,7 +252,7 @@ class TrackerTest extends BulkTrackingTestCase
 
     public function testMainKeepsSuccessResponseWhenTrackerEndFailsAfterTheCommit()
     {
-        EventDispatcher::getInstance()->addObserver('Tracker.end', function () {
+        EventDispatcher::getInstance()->addObserver('Tracker.end', function (): void {
             throw new \RuntimeException('end failed');
         });
 
@@ -278,7 +278,7 @@ class TrackerTest extends BulkTrackingTestCase
     {
         EventDispatcher::getInstance()->addObserver(
             'Tracker.isExcludedVisit',
-            function (&$excluded, Tracker\Request $request) use ($idSite, $errorNumber, $message, $isCaught) {
+            function (&$excluded, Tracker\Request $request) use ($idSite, $errorNumber, $message, $isCaught): void {
                 if ($request->getIdSite() !== $idSite) {
                     return;
                 }

@@ -65,7 +65,7 @@ class VisitorLog extends Visualization
         $this->requestConfig->filter_sort_column      = false;
 
         $view = $this;
-        $this->config->filters[] = function (DataTable $table) use ($view) {
+        $this->config->filters[] = function (DataTable $table) use ($view): void {
             if (Plugin\Manager::getInstance()->isPluginActivated('PrivacyManager') && PrivacyManager::haveLogsBeenPurged($table)) {
                 $settings = PrivacyManager::getPurgeDataSettings();
                 if (!empty($settings['delete_logs_older_than'])) {
@@ -74,7 +74,7 @@ class VisitorLog extends Visualization
                 }
             }
         };
-        $this->config->filters[] = function (DataTable $table) {
+        $this->config->filters[] = function (DataTable $table): void {
             $this->groupActionsByPageviewId($table);
         };
     }

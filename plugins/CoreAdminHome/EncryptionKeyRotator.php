@@ -591,7 +591,7 @@ class EncryptionKeyRotator
         string $key
     ): void {
         if (!$this->isListeningForConfigWrites) {
-            Piwik::addAction('Core.configFileChanged', function ($localPath) {
+            Piwik::addAction('Core.configFileChanged', function ($localPath): void {
                 $this->writtenConfigPath = $localPath;
             });
             $this->isListeningForConfigWrites = true;

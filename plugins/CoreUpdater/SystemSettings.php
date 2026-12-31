@@ -72,7 +72,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
         $releaseChannels = $this->releaseChannels;
         $default = 'latest_stable';
 
-        return $this->makeSettingManagedInConfigOnly('General', 'release_channel', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field) use ($releaseChannels) {
+        return $this->makeSettingManagedInConfigOnly('General', 'release_channel', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field) use ($releaseChannels): void {
 
             $field->introduction = Piwik::translate('CoreAdminHome_ReleaseChannel');
             $field->uiControl = FieldConfig::UI_CONTROL_RADIO;
@@ -91,7 +91,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
                 $field->availableValues[$channel->getId()] = $name;
             }
 
-            $field->validate = function ($channel) use ($releaseChannels) {
+            $field->validate = function ($channel) use ($releaseChannels): void {
                 if (!$releaseChannels->isValidReleaseChannelId($channel)) {
                     throw new \Exception('Release channel is not valid');
                 }
@@ -110,7 +110,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createSendPluginUpdateEmail()
     {
-        return $this->makeSetting('enable_plugin_update_communication', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('enable_plugin_update_communication', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->introduction = Piwik::translate('CoreAdminHome_SendPluginUpdateCommunication');
             $field->uiControl = FieldConfig::UI_CONTROL_RADIO;
             $field->availableValues = array('1' => sprintf('%s (%s)', Piwik::translate('General_Yes'), Piwik::translate('General_Default')),
@@ -121,7 +121,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createUpdateToUtf8mb4()
     {
-        return $this->makeSetting('update_to_utf8mb4', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('update_to_utf8mb4', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->introduction = Piwik::translate('CoreUpdater_ConvertToUtf8mb4');
             $field->title = Piwik::translate('CoreUpdater_TriggerDatabaseConversion');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;

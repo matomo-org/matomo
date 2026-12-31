@@ -28,7 +28,7 @@ class UrlsForAIAssistant extends BaseFilter
 
         // prettify the DataTable
         $table->filter('ColumnCallbackReplace', array('label', 'Piwik\Plugins\Referrers\removeUrlProtocol'));
-        $table->filter(function (DataTable $table) {
+        $table->filter(function (DataTable $table): void {
             $emptyUrlRRow = $table->getRowFromLabel('');
 
             if ($emptyUrlRRow) {

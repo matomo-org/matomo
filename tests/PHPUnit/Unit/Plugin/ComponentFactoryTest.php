@@ -125,7 +125,7 @@ class ComponentFactoryTest extends TestCase
         PluginManager::getInstance()->loadPlugins(array('ExampleReport', 'Referrers'));
 
         $reports = array();
-        ComponentFactory::getComponentIf(self::REPORT_CLASS_NAME, null, function (Report $report) use (&$reports) {
+        ComponentFactory::getComponentIf(self::REPORT_CLASS_NAME, null, function (Report $report) use (&$reports): void {
             $reports[] = $report;
         });
 

@@ -93,7 +93,7 @@ class RuleIsValidTimezone extends HTML_QuickForm2_Rule
         try {
             $timezone = $this->owner->getValue();
             if (!empty($timezone)) {
-                Access::doAsSuperUser(function () use ($timezone) {
+                Access::doAsSuperUser(function () use ($timezone): void {
                     API::getInstance()->setDefaultTimezone($timezone);
                 });
             }
@@ -113,7 +113,7 @@ class RuleIsValidTimezone extends HTML_QuickForm2_Rule
                 $currencyCode = $formatter->getTextAttribute(NumberFormatter::CURRENCY_CODE);
                 if ($currencyCode) {
                     try {
-                        Access::doAsSuperUser(function () use ($currencyCode) {
+                        Access::doAsSuperUser(function () use ($currencyCode): void {
                             API::getInstance()->setDefaultCurrency($currencyCode);
                         });
                     } catch (\Exception $e) {

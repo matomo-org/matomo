@@ -47,7 +47,7 @@ class Actions extends BaseFilter
     public function filter($table)
     {
         $isFlattening = Common::getRequestVar('flat', 0);
-        $table->filter(function (DataTable $dataTable) use ($isFlattening) {
+        $table->filter(function (DataTable $dataTable) use ($isFlattening): void {
             $site = $dataTable->getMetadata('site');
             $urlPrefix = $site ? $site->getMainUrl() : null;
 

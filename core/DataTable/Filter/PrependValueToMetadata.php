@@ -54,7 +54,7 @@ class PrependValueToMetadata extends BaseFilter
         $metadataColumn = $this->metadataColumn;
         $valueToPrepend = $this->valueToPrepend;
 
-        $table->filter(function (DataTable $dataTable) use ($metadataColumn, $valueToPrepend) {
+        $table->filter(function (DataTable $dataTable) use ($metadataColumn, $valueToPrepend): void {
             foreach ($dataTable->getRows() as $row) {
                 $filter = $row->getMetadata($metadataColumn);
                 if ($filter !== false) {

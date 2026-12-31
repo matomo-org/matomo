@@ -442,7 +442,7 @@ class RequestTest extends IntegrationTestCase
     public function testAuthenticateSuperUserOrAdminShouldPostAuthInitEventIfTokenIsGiven()
     {
         $called = 0;
-        Piwik::addAction('Request.initAuthenticationObject', function () use (&$called) {
+        Piwik::addAction('Request.initAuthenticationObject', function () use (&$called): void {
             $called++;
         });
 
@@ -628,7 +628,7 @@ class RequestTest extends IntegrationTestCase
     public function testGetIdSiteShouldTriggerEventAndReturnThatIdSite()
     {
         $self = $this;
-        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite, $params) use ($self) {
+        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite, $params) use ($self): void {
             $self->assertSame(14, $idSite);
             $self->assertEquals(array('idsite' => '14'), $params);
             $idSite = 12;
@@ -684,7 +684,7 @@ class RequestTest extends IntegrationTestCase
         $this->expectExceptionMessage('An unexpected website was found in the request: website id was set to \'155\'');
 
         $self = $this;
-        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite, $params) use ($self) {
+        Piwik::addAction('Tracker.Request.getIdSite', function (&$idSite, $params) use ($self): void {
             $self->assertSame(14, $idSite);
             $self->assertEquals(array('idsite' => '14'), $params);
             $idSite = 155;

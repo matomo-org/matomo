@@ -2,7 +2,7 @@
 
 return array(
     'observers.global' => Piwik\DI::add(array(
-        array('Request.dispatchCoreAndPluginUpdatesScreen', \Piwik\DI::value(function () {
+        array('Request.dispatchCoreAndPluginUpdatesScreen', \Piwik\DI::value(function (): void {
             $pluginName = 'TagManager';
             $unloadTagManager = \Piwik\Container\StaticContainer::get('test.vars.unloadTagManager');
             $tagManagerTeaser = new \Piwik\Plugins\CorePluginsAdmin\Model\TagManagerTeaser(\Piwik\Piwik::getCurrentUserLogin());

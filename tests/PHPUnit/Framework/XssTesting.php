@@ -106,7 +106,7 @@ JS;
     public static function getJavaScriptAddEvent()
     {
         $xssTesting = new XssTesting();
-        return ['Template.jsGlobalVariables', \Piwik\DI::value(function (&$out) use ($xssTesting) {
+        return ['Template.jsGlobalVariables', \Piwik\DI::value(function (&$out) use ($xssTesting): void {
             $out .= $xssTesting->getJavaScriptCode();
         })];
     }

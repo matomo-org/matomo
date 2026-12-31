@@ -71,7 +71,7 @@ class TasksTest extends \PHPUnit\Framework\TestCase
         $this->warmer->method('canSpawn')->willReturnCallback(function () {
             return $this->canSpawn;
         });
-        $this->warmer->method('keepSpawnHoldsThrough')->willReturnCallback(function (callable $flush) {
+        $this->warmer->method('keepSpawnHoldsThrough')->willReturnCallback(function (callable $flush): void {
             $flush();
         });
         $this->api->setBackgroundWarmer($this->warmer);
@@ -182,13 +182,13 @@ class TasksTest extends \PHPUnit\Framework\TestCase
         $levels = new ArrayObject();
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->never())->method('warning');
-        $logger->method('log')->willReturnCallback(function ($level) use ($levels) {
+        $logger->method('log')->willReturnCallback(function ($level) use ($levels): void {
             $levels[] = $level;
         });
 
         $api = ClientBuilder::build($this->service, new Lazy(new ArrayCache()), $logger);
         $api->setBackgroundWarmer($this->warmer);
-        $this->service->setOnFetchCallback(function () {
+        $this->service->setOnFetchCallback(function (): void {
             throw new Exception('There was an error reading the response from the Marketplace');
         });
         $this->warmer->method('refreshPeriodically')->willReturn(false);
@@ -274,7 +274,7 @@ class TasksTest extends \PHPUnit\Framework\TestCase
     {
         $requests = new ArrayObject();
 
-        $this->service->setOnFetchCallback(function ($action, $params) use ($requests) {
+        $this->service->setOnFetchCallback(function ($action, $params) use ($requests): void {
             $requests[] = [$action, $params['purchase_type'] ?? null];
         });
 

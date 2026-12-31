@@ -55,7 +55,7 @@ class Updates_5_6_0_b1 extends PiwikUpdates
                 $invalidationStartDate
             );
 
-            $migrations[] = new CustomMigration(function () use ($invalidationStartDate) {
+            $migrations[] = new CustomMigration(function () use ($invalidationStartDate): void {
                 $invalidator = StaticContainer::get(ArchiveInvalidator::class);
                 $invalidator->scheduleReArchiving('all', 'Referrers', Archiver::AI_ASSISTANTS_ENTRY_URL_RECORD_NAME, Date::factory($invalidationStartDate));
             }, $commandToExecute);

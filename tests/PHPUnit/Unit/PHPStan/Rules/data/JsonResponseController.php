@@ -85,7 +85,7 @@ class JsonResponseController extends Controller
     #[JsonResponse]
     public function nestedScopesAreIgnored(): string
     {
-        $shutdown = function () {
+        $shutdown = function (): void {
             Json::sendHeaderJSON();
             exit;
         };

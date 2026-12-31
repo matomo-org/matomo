@@ -156,7 +156,7 @@ class RequestProcessorTest extends IntegrationTestCase
     {
         $this->settings->max_actions->setValue(200);
 
-        $this->withTrackerAuthenticationNotRequired(function () {
+        $this->withTrackerAuthenticationNotRequired(function (): void {
             $request = new Request(['idsite' => 1, 'cip' => '11.12.13.14']);
             $this->assertTrue($request->isAuthenticated());
 
@@ -170,7 +170,7 @@ class RequestProcessorTest extends IntegrationTestCase
         $this->settings->max_actions->setValue(200);
         $writeUserToken = $this->createWriteUserTokenForSite(1);
 
-        $this->withTrackerAuthenticationNotRequired(function () use ($writeUserToken) {
+        $this->withTrackerAuthenticationNotRequired(function () use ($writeUserToken): void {
             // BulkTracking passes the token to the constructor instead of as a request parameter
             $writeUserRequest = new Request(['idsite' => 1, 'cip' => '11.12.13.14'], $writeUserToken);
             $this->assertTrue($this->processor->afterRequestProcessed($this->makeVisit(200), $writeUserRequest));

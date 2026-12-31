@@ -49,7 +49,7 @@ class RequestTest extends IntegrationTestCase
         $storageMock = self::createMock(Storage::class);
         $storageMock->method('wasRequestedByCurrentUser')->willReturn(true);
         $storageMock->expects(self::never())->method('setRequested');
-        Piwik::addAction('Marketplace.pluginTrialRequested', function () {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (): void {
             self::fail('A repeated request must not post the event');
         });
 
@@ -60,10 +60,10 @@ class RequestTest extends IntegrationTestCase
     public function testCreateWhenAnotherUserAlreadyRequestedPostsTheEventWithoutMailingAgain()
     {
         Fixture::createSuperUser();
-        Piwik::addAction('Mail.send', function () {
+        Piwik::addAction('Mail.send', function (): void {
             self::fail('A plugin with a pending request must not mail super users again');
         });
-        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs) {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs): void {
             $eventArgs = $args;
         });
 
@@ -81,10 +81,10 @@ class RequestTest extends IntegrationTestCase
     public function testCreateDoesNothingMoreWhenAConcurrentRequestByTheSameUserWasRecordedFirst()
     {
         Fixture::createSuperUser();
-        Piwik::addAction('Mail.send', function () {
+        Piwik::addAction('Mail.send', function (): void {
             self::fail('A repeated request must not mail super users');
         });
-        Piwik::addAction('Marketplace.pluginTrialRequested', function () {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (): void {
             self::fail('A repeated request must not post the event');
         });
 
@@ -109,7 +109,7 @@ class RequestTest extends IntegrationTestCase
     {
         Fixture::createSuperUser();
 
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail): void {
             $sentMail = $mail;
         });
 
@@ -117,7 +117,7 @@ class RequestTest extends IntegrationTestCase
         $storageMock->method('wasRequestedByCurrentUser')->willReturn(false);
         $storageMock->expects(self::once())->method('setRequested')->willReturn(Storage::REQUEST_PENDING);
 
-        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs) {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs): void {
             $eventArgs = $args;
         });
 
@@ -149,7 +149,7 @@ class RequestTest extends IntegrationTestCase
             ->set('Marketplace', 'optedOut', UserSettings::NOTIFY_ON_PLUGIN_REQUEST, false);
 
         $recipients = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients): void {
             $recipients = array_merge($recipients, array_keys($mail->getRecipients()));
         });
 
@@ -174,7 +174,7 @@ class RequestTest extends IntegrationTestCase
         });
 
         $recipients = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients): void {
             $recipients = array_merge($recipients, array_keys($mail->getRecipients()));
         });
 
@@ -202,11 +202,11 @@ class RequestTest extends IntegrationTestCase
         });
 
         $recipients = [];
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$recipients): void {
             $recipients = array_merge($recipients, array_keys($mail->getRecipients()));
         });
         $eventPosted = false;
-        Piwik::addAction('Marketplace.pluginTrialRequested', function () use (&$eventPosted) {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function () use (&$eventPosted): void {
             $eventPosted = true;
         });
 
@@ -220,10 +220,10 @@ class RequestTest extends IntegrationTestCase
     {
         Fixture::createSuperUser();
 
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail): void {
             $sentMail = $mail;
         });
-        Piwik::addAction('Marketplace.pluginTrialRequested', function () {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (): void {
             throw new \RuntimeException('observer failed');
         });
 
@@ -240,10 +240,10 @@ class RequestTest extends IntegrationTestCase
     {
         Fixture::createSuperUser();
 
-        Piwik::addAction('Mail.send', function () {
+        Piwik::addAction('Mail.send', function (): void {
             throw new \RuntimeException('mail failed');
         });
-        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs) {
+        Piwik::addAction('Marketplace.pluginTrialRequested', function (...$args) use (&$eventArgs): void {
             $eventArgs = $args;
         });
 

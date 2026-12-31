@@ -265,7 +265,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
     {
         $this->saveScan([$this->makeRecommendation()]);
         $flags = [];
-        Piwik::addAction('API.Goals.addGoal.end', function () use (&$flags) {
+        Piwik::addAction('API.Goals.addGoal.end', function () use (&$flags): void {
             $flags[] = Request::fromRequest()->getIntegerParameter('createdFromRecommendedGoal', 0);
         });
 
@@ -554,7 +554,7 @@ class GoalRecommendationsTest extends IntegrationTestCase
         $validator = $this->createMock(\Piwik\Http\EgressHostValidator::class);
         $validator->method('resolveTarget')->willReturn(['example.org', '93.184.216.34']);
         StaticContainer::getContainer()->set(\Piwik\Http\EgressHostValidator::class, $validator);
-        Piwik::addAction('Http.sendHttpRequest', function ($url, $params, &$body, &$status, &$headers) use ($response, $exception) {
+        Piwik::addAction('Http.sendHttpRequest', function ($url, $params, &$body, &$status, &$headers) use ($response, $exception): void {
             if ($exception !== null) {
                 throw $exception;
             }

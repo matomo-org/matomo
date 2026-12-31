@@ -44,7 +44,7 @@ class Urls extends \Piwik\Settings\Measurable\MeasurableProperty
         );
 
         $self = $this;
-        $config->validate = function ($urls) use ($self) {
+        $config->validate = function ($urls) use ($self): void {
             $self->checkUrls($urls);
             $self->checkAtLeastOneUrl($urls);
         };

@@ -139,7 +139,7 @@ class ApiTest extends IntegrationTestCase
      */
     public function testIsUserCanAddNewSegmentReturnsTrueWithRequiredAccess(string $requiredAccess): void
     {
-        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess) {
+        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             $this->setAccessForRequiredAccess($requiredAccess, [1], [1]);
@@ -153,7 +153,7 @@ class ApiTest extends IntegrationTestCase
      */
     public function testIsUserCanAddNewSegmentReturnsFalseWithoutRequiredAccess(string $requiredAccess): void
     {
-        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess) {
+        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             $this->setAccessForRequiredAccess($requiredAccess, [2], [2]);
@@ -167,7 +167,7 @@ class ApiTest extends IntegrationTestCase
      */
     public function testIsUserCanAddNewSegmentReturnsFalseWhenUserHasNoSiteAccess(string $requiredAccess): void
     {
-        $this->withAddingSegmentAccess($requiredAccess, function () {
+        $this->withAddingSegmentAccess($requiredAccess, function (): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             FakeAccess::$idSitesView = [];
@@ -183,7 +183,7 @@ class ApiTest extends IntegrationTestCase
      */
     public function testIsUserCanAddNewSegmentReturnsFalseForAllSitesWhenNotSuperUser(string $requiredAccess): void
     {
-        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess) {
+        $this->withAddingSegmentAccess($requiredAccess, function () use ($requiredAccess): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             $this->setAccessForRequiredAccess($requiredAccess, [1], [1]);
@@ -194,7 +194,7 @@ class ApiTest extends IntegrationTestCase
 
     public function testIsUserCanAddNewSegmentReturnsFalseForAnonymousUser(): void
     {
-        $this->withAddingSegmentAccess('view', function () {
+        $this->withAddingSegmentAccess('view', function (): void {
             FakeAccess::$identity  = 'anonymous';
             FakeAccess::$superUser = false;
             FakeAccess::$idSitesView = [1];
@@ -205,7 +205,7 @@ class ApiTest extends IntegrationTestCase
 
     public function testIsUserCanAddNewSegmentReturnsTrueForAllSitesForSuperUser(): void
     {
-        $this->withAddingSegmentAccess('view', function () {
+        $this->withAddingSegmentAccess('view', function (): void {
             FakeAccess::$identity  = 'superUserLogin';
             FakeAccess::$superUser = true;
 
@@ -215,7 +215,7 @@ class ApiTest extends IntegrationTestCase
 
     public function testIsUserCanAddNewSegmentReturnsFalseWhenSuperUserRequired(): void
     {
-        $this->withAddingSegmentAccess('superuser', function () {
+        $this->withAddingSegmentAccess('superuser', function (): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             FakeAccess::$idSitesView = [1];
@@ -226,7 +226,7 @@ class ApiTest extends IntegrationTestCase
 
     public function testIsUserCanAddNewSegmentReturnsTrueForSuperUser(): void
     {
-        $this->withAddingSegmentAccess('superuser', function () {
+        $this->withAddingSegmentAccess('superuser', function (): void {
             FakeAccess::$identity  = 'superUserLogin';
             FakeAccess::$superUser = true;
 
@@ -443,7 +443,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess($requiredAccess, function () use ($segment, $requiredAccess) {
+        $this->withAddingSegmentAccess($requiredAccess, function () use ($segment, $requiredAccess): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             $this->setAccessForRequiredAccess($requiredAccess, [1], [1, 2]);
@@ -479,7 +479,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess($requiredAccess, function () use ($segment, $requiredAccess) {
+        $this->withAddingSegmentAccess($requiredAccess, function () use ($segment, $requiredAccess): void {
             FakeAccess::$identity  = 'normalUser';
             FakeAccess::$superUser = false;
             $this->setAccessForRequiredAccess($requiredAccess, [1, 2]);
@@ -510,7 +510,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess('admin', function () use ($segment) {
+        $this->withAddingSegmentAccess('admin', function () use ($segment): void {
             FakeAccess::$identity    = 'superUserLogin';
             FakeAccess::$superUser   = true;
             FakeAccess::$idSitesView = [];
@@ -541,7 +541,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess('view', function () use ($segment) {
+        $this->withAddingSegmentAccess('view', function () use ($segment): void {
             FakeAccess::$identity    = 'segmentOwner';
             FakeAccess::$superUser   = false;
             FakeAccess::$idSitesView = [1, 2];
@@ -576,7 +576,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess('admin', function () use ($segment) {
+        $this->withAddingSegmentAccess('admin', function () use ($segment): void {
             FakeAccess::$identity     = 'normalUser';
             FakeAccess::$superUser    = false;
             FakeAccess::$idSitesAdmin = [1];
@@ -608,7 +608,7 @@ class ApiTest extends IntegrationTestCase
     {
         $segment = 'pageUrl=@%252F1';
 
-        $this->withAddingSegmentAccess('admin', function () use ($segment) {
+        $this->withAddingSegmentAccess('admin', function () use ($segment): void {
             FakeAccess::$identity    = 'superUserLogin';
             FakeAccess::$superUser   = true;
             FakeAccess::$idSitesView = [];

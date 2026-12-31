@@ -182,7 +182,7 @@ class API extends \Piwik\Plugin\API
 
         $dataTable = Archive::createDataTableFromArchive($recordName, $idSite, $period, $date, $segment ?: '', $expanded, $flat, $idSubtable);
 
-        $dataTable->filter(function ($dataTable) {
+        $dataTable->filter(function ($dataTable): void {
             $dataTable->setMetadata(DataTable::COLUMN_AGGREGATION_OPS_METADATA_NAME, [
                 Metrics::INDEX_EVENT_MIN_EVENT_VALUE => 'min',
                 Metrics::INDEX_EVENT_MAX_EVENT_VALUE => 'max',

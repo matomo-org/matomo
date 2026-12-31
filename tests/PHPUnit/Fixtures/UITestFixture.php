@@ -635,7 +635,7 @@ class UITestFixture extends SqlDump
                 return Option::get("Tests.forcedNowTimestamp");
             }),
             'observers.global' => \Piwik\DI::add([
-                ['Report.addReports', \Piwik\DI::value(function (&$reports) {
+                ['Report.addReports', \Piwik\DI::value(function (&$reports): void {
                     $report = new XssReport();
                     $report->initForXss('forTwig');
                     $reports[] = $report;
@@ -644,10 +644,10 @@ class UITestFixture extends SqlDump
                     $report->initForXss('forVueJs');
                     $reports[] = $report;
                 })],
-                ['Dimension.addDimensions', \Piwik\DI::value(function (&$instances) {
+                ['Dimension.addDimensions', \Piwik\DI::value(function (&$instances): void {
                     $instances[] = new XssDimension();
                 })],
-                ['API.Request.intercept', \Piwik\DI::value(function (&$result, $finalParameters, $pluginName, $methodName) {
+                ['API.Request.intercept', \Piwik\DI::value(function (&$result, $finalParameters, $pluginName, $methodName): void {
                     if ($pluginName != 'ExampleAPI' && $methodName != 'xssReportforTwig' && $methodName != 'xssReportforVueJs') {
                         return;
                     }

@@ -263,7 +263,7 @@ class VisitorGeolocator
         }
 
         $self = $this;
-        $this->dao->forAllLogs('log_visit', $visitFieldsToSelect, $conditions, $iterationStep, function ($logs) use ($self, $onLogProcessed) {
+        $this->dao->forAllLogs('log_visit', $visitFieldsToSelect, $conditions, $iterationStep, function ($logs) use ($self, $onLogProcessed): void {
             foreach ($logs as $row) {
                 $updatedValues = $self->attributeExistingVisit($row);
 

@@ -65,7 +65,7 @@ class API extends \Piwik\Plugin\API
         $dataTable = $archive->getDataTableFromNumeric($columns);
 
         if ($isEstimated) {
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 $row = $table->getFirstRow();
                 if (!$row) {
                     return;

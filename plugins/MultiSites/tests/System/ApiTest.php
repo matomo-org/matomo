@@ -101,7 +101,7 @@ class ApiTest extends SystemTestCase
     {
         $params['testSuffix'] .= '_filtered';
 
-        Piwik::addAction('MultiSites.filterSites', function (&$idSites) {
+        Piwik::addAction('MultiSites.filterSites', function (&$idSites): void {
             $idSites = array_filter($idSites, function ($idSite) {
                 return $idSite != 2 && $idSite != 10;
             });

@@ -223,7 +223,7 @@ abstract class DataTableManipulator
 
         // save API method name so it can be used by filters
         if ($dataTable instanceof DataTable\DataTableInterface) {
-            $dataTable->filter(function (DataTable $table) use ($apiModule, $method) {
+            $dataTable->filter(function (DataTable $table) use ($apiModule, $method): void {
                 $table->setMetadata('apiModule', $apiModule);
                 $table->setMetadata('apiMethod', $method);
             });

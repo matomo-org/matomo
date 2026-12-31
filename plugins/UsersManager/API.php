@@ -861,7 +861,7 @@ class API extends \Piwik\Plugin\API
         #[\SensitiveParameter]
         ?string $passwordConfirmation = null
     ): void {
-        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $hasSuperUserAccess, $passwordConfirmation) {
+        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $hasSuperUserAccess, $passwordConfirmation): void {
             Piwik::checkUserHasSuperUserAccess();
             $this->checkUserIsNotAnonymous($userLogin);
             UsersManager::dieIfUsersAdminIsDisabled();
@@ -1276,7 +1276,7 @@ class API extends \Piwik\Plugin\API
 
         $this->checkUserExist($userLogin);
 
-        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $access, $idSites, $roles, $capabilities) {
+        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $access, $idSites, $roles, $capabilities): void {
             $idSites = $this->getIdSitesCheckAdminAccess($idSites);
             // confirm the user still exists before the rows below are replaced
             $this->checkUserExist($userLogin);
@@ -1340,7 +1340,7 @@ class API extends \Piwik\Plugin\API
 
         $userLogin = $this->getCanonicalLogin($userLogin);
 
-        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $capabilities, $idSites) {
+        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $capabilities, $idSites): void {
             $idSites = $this->getIdSitesCheckAdminAccess($idSites);
 
             if (strtolower($userLogin) === 'anonymous') {
@@ -1442,7 +1442,7 @@ class API extends \Piwik\Plugin\API
     {
         UsersManager::dieIfUsersAdminIsDisabled();
 
-        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $capabilities, $idSites) {
+        $this->executeConcurrencySafe($userLogin, function () use ($userLogin, $capabilities, $idSites): void {
             $idSites = $this->getIdSitesCheckAdminAccess($idSites);
 
             $this->checkUserExists($userLogin);

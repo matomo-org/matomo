@@ -51,7 +51,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createEnablePasswordStrengthCheck(): Setting
     {
-        return $this->makeSetting('enablePasswordStrengthCheck', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('enablePasswordStrengthCheck', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingPasswordStrengthCheck');
             $PasswordStrengthChecker = new PasswordStrength($featureEnabled = true);
             $field->inlineHelp = Piwik::translate('Login_SettingPasswordStrengthCheckHelp', [$PasswordStrengthChecker->getRulesAsHtmlList()]);
@@ -61,7 +61,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createEnableBruteForceDetection()
     {
-        return $this->makeSetting('enableBruteForceDetection', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('enableBruteForceDetection', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingBruteForceEnable');
             $field->description = Piwik::translate('Login_SettingBruteForceEnableHelp');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
@@ -70,7 +70,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createWhitelisteBruteForceIps()
     {
-        return $this->makeSetting('whitelisteBruteForceIps', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('whitelisteBruteForceIps', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingBruteForceWhitelistIp');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
             $field->description = Piwik::translate('Login_HelpIpRange', array('1.2.3.4/24', '1.2.3.*', '1.2.*.*')) . ' ' . Piwik::translate('Login_NotAllowListTakesPrecendence');
@@ -90,7 +90,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createBlacklistedBruteForceIps()
     {
-        return $this->makeSetting('blacklistedBruteForceIps', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('blacklistedBruteForceIps', array(), FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingBruteForceBlacklistIp');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
             $field->description = Piwik::translate('Login_HelpIpRange', array('1.2.3.4/24', '1.2.3.*', '1.2.*.*')) . ' ' . Piwik::translate('Login_NotAllowListTakesPrecendence');
@@ -110,7 +110,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createMaxFailedLoginsPerMinutes()
     {
-        return $this->makeSetting('maxAllowedRetries', 20, FieldConfig::TYPE_INT, function (FieldConfig $field) {
+        return $this->makeSetting('maxAllowedRetries', 20, FieldConfig::TYPE_INT, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingBruteForceMaxFailedLogins');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->description = Piwik::translate('Login_SettingBruteForceMaxFailedLoginsHelp');
@@ -119,7 +119,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createLoginAttemptsTimeRange()
     {
-        return $this->makeSetting('allowedRetriesTimeRange', 60, FieldConfig::TYPE_INT, function (FieldConfig $field) {
+        return $this->makeSetting('allowedRetriesTimeRange', 60, FieldConfig::TYPE_INT, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Login_SettingBruteForceTimeRange');
             $field->description = Piwik::translate('Login_SettingBruteForceTimeRangeHelp');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;

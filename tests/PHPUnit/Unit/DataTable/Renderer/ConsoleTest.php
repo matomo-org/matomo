@@ -66,7 +66,7 @@ class ConsoleTest extends RendererTestCase
 #- 1 ['label' => 'sub1', 'count' => 1, 'bool' => ]<br />
 #- 2 ['label' => 'sub2', 'count' => 2, 'bool' => 1]<br />
 ",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -144,7 +144,7 @@ class ConsoleTest extends RendererTestCase
 - 2 ['label' => 'Yahoo!1', 'nb_uniq_visitors' => 150, 'nb_visits' => 1510]<br />
 <hr />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>date3</b><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Empty table<br />
 <hr />",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];
@@ -191,7 +191,7 @@ class ConsoleTest extends RendererTestCase
 - 2 ['label' => 'Yahoo!1', 'nb_uniq_visitors' => 150, 'nb_visits' => 1510]<br />
 <hr />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>date3</b><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Empty table<br />
 <hr /><hr />",
-            function ($renderer) {
+            function ($renderer): void {
                 $renderer->setHideMetadataFromResponse(true);
             },
         ];

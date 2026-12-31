@@ -123,7 +123,7 @@ class DbTest extends IntegrationTestCase
         $this->assertTrue($db->isTransactionAborted());
 
         // a tracking step that logs the error and carries on must not be able to write anything else
-        $refusal = $this->catchException(function () use ($db) {
+        $refusal = $this->catchException(function () use ($db): void {
             $this->insertOption($db, 'after_error');
         });
         $this->assertTrue($db->isErrNo($refusal, TransactionErrors::ERROR_CODE_DEADLOCK));
@@ -131,7 +131,7 @@ class DbTest extends IntegrationTestCase
         $this->assertSame('1213', $match[1], 'Checks that read the number from the message must see a deadlock too');
         $this->assertStringContainsString(' Original error: MySQL ' . $errorNumber, $refusal->getMessage());
 
-        $commitError = $this->catchException(function () use ($db, $xid) {
+        $commitError = $this->catchException(function () use ($db, $xid): void {
             $db->commit($xid);
         });
         $this->assertTrue($db->isErrNo($commitError, TransactionErrors::ERROR_CODE_DEADLOCK));
@@ -175,7 +175,7 @@ class DbTest extends IntegrationTestCase
 
         $xid = $db->beginTransaction();
         $this->insertOption($db, 'before_error');
-        $e = $this->catchException(function () use ($db, $xid) {
+        $e = $this->catchException(function () use ($db, $xid): void {
             $db->commit($xid);
         });
 
@@ -267,7 +267,7 @@ class DbTest extends IntegrationTestCase
         $other->query("UPDATE `{$this->tableName}` SET option_value = 'other' WHERE option_name = 'deadlock_a'", MYSQLI_ASYNC);
         usleep(300 * 1000);
 
-        $deadlock = $this->catchException(function () use ($db, $update) {
+        $deadlock = $this->catchException(function () use ($db, $update): void {
             $db->query($update, ['tracker', 'deadlock_b']);
         }, false);
 
@@ -283,7 +283,7 @@ class DbTest extends IntegrationTestCase
         $this->assertTrue($db->isErrNo($deadlock, 1213));
         $this->assertTrue($db->isTransactionAborted());
 
-        $this->catchException(function () use ($db) {
+        $this->catchException(function () use ($db): void {
             $this->insertOption($db, 'after_error');
         });
 
@@ -301,7 +301,7 @@ class DbTest extends IntegrationTestCase
         $this->insertOption($db, 'Deadlock found when trying to get lock');
 
         $xid = $db->beginTransaction();
-        $duplicate = $this->catchException(function () use ($db) {
+        $duplicate = $this->catchException(function () use ($db): void {
             $this->insertOption($db, 'Deadlock found when trying to get lock');
         });
         $this->insertOption($db, 'after_error');
@@ -322,7 +322,7 @@ class DbTest extends IntegrationTestCase
         // the rollback inside commit() fails on a closed connection
         Db::exec('KILL ' . (int) $connectionId);
 
-        $e = $this->catchException(function () use ($db, $xid) {
+        $e = $this->catchException(function () use ($db, $xid): void {
             $db->commit($xid);
         });
 
@@ -340,7 +340,7 @@ class DbTest extends IntegrationTestCase
             $this->raiseError($db, 1213, 'Deadlock found when trying to get lock; try restarting transaction');
 
             // logging the deadlock info must not run its query through Db::fetchAll(), it would recurse until out of memory
-            $e = $this->catchException(function () {
+            $e = $this->catchException(function (): void {
                 Db::fetchOne('SELECT 1');
             });
             $this->assertTrue($db->isErrNo($e, TransactionErrors::ERROR_CODE_DEADLOCK));
@@ -371,17 +371,17 @@ class DbTest extends IntegrationTestCase
         $other->query("UPDATE `{$this->tableName}` SET option_value = 'other' WHERE option_name = 'snapshot_row'");
         $other->close();
 
-        $conflict = $this->catchException(function () use ($db, $update) {
+        $conflict = $this->catchException(function () use ($db, $update): void {
             $db->query($update, ['tracker']);
         });
 
         $this->assertTrue($db->isErrNo($conflict, 1020));
         $this->assertTrue($db->isTransactionAborted());
 
-        $this->catchException(function () use ($db) {
+        $this->catchException(function () use ($db): void {
             $this->insertOption($db, 'after_error');
         });
-        $this->catchException(function () use ($db, $xid) {
+        $this->catchException(function () use ($db, $xid): void {
             $db->commit($xid);
         });
 
@@ -587,7 +587,7 @@ class DbTest extends IntegrationTestCase
 
     private function raiseError(Tracker\Db $db, int $errorNumber, string $message): \Exception
     {
-        return $this->catchException(function () use ($db, $errorNumber, $message) {
+        return $this->catchException(function () use ($db, $errorNumber, $message): void {
             DbErrorRaiser::raise($db, $errorNumber, $message);
         });
     }

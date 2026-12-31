@@ -49,7 +49,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Fixture::createWebsite('2015-02-03');
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
             $idSites[] = 2;
             $idSites[] = 3;
@@ -159,7 +159,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Rules::setBrowserTriggerArchiving(true);
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
             $idSites[] = 2;
         });
@@ -702,7 +702,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Fixture::createWebsite('2015-02-03');
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
         });
 
@@ -778,7 +778,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Fixture::createWebsite('2015-02-03');
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
         });
 
@@ -846,7 +846,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Rules::setBrowserTriggerArchiving(true);
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
         });
 
@@ -1008,7 +1008,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Rules::setBrowserTriggerArchiving(true);
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
         });
 
@@ -1219,7 +1219,7 @@ class QueueConsumerTest extends IntegrationTestCase
         Fixture::createWebsite('2021-11-16');
 
         // force archiving so we don't skip those without visits
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites): void {
             $idSites[] = 1;
             $idSites[] = 2;
             $idSites[] = 3;

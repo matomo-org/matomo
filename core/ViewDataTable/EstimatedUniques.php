@@ -136,7 +136,7 @@ final class EstimatedUniques
 
         // a priority filter, so it reads the flag before the columns that weren't requested are removed. A graph
         // runs it once per period, so one estimated period labels the column
-        $view->config->filters[] = [function (DataTable $table) use ($view, $estimated) {
+        $view->config->filters[] = [function (DataTable $table) use ($view, $estimated): void {
             $row = $table->getFirstRow();
             if (!$row) {
                 return;

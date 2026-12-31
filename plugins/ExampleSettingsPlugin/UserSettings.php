@@ -46,7 +46,7 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
 
     private function createAutoRefreshSetting(): UserSetting
     {
-        return $this->makeSetting('autoRefresh', false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('autoRefresh', false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = 'Auto refresh';
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
             $field->description = 'If enabled, the value will be automatically refreshed depending on the specified interval';
@@ -55,14 +55,14 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
 
     private function createRefreshIntervalSetting(): UserSetting
     {
-        return $this->makeSetting('refreshInterval', '30', FieldConfig::TYPE_INT, function (FieldConfig $field) {
+        return $this->makeSetting('refreshInterval', '30', FieldConfig::TYPE_INT, function (FieldConfig $field): void {
             $field->title = 'Refresh Interval';
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->uiControlAttributes = ['size' => 3];
             $field->description = 'Defines how often the value should be updated';
             $field->inlineHelp  = 'Enter a number which is >= 15';
             // the validate callback receives the raw, not yet type casted request value
-            $field->validate = function ($value, Setting $setting) {
+            $field->validate = function ($value, Setting $setting): void {
                 if (!is_numeric($value) || (int) $value < 15) {
                     throw new \Exception('Value is invalid');
                 }
@@ -72,7 +72,7 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
 
     private function createColorSetting(): UserSetting
     {
-        return $this->makeSetting('color', 'red', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('color', 'red', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = 'Color';
             $field->uiControl = FieldConfig::UI_CONTROL_RADIO;
             $field->description = 'Pick your favourite color';

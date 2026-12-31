@@ -18,7 +18,7 @@ $environment->init();
 \Piwik\Access::getInstance()->setSuperUserAccess(true);
 
 $executed = false;
-\Piwik\Piwik::addAction('Request.dispatch', function () use (&$executed) {
+\Piwik\Piwik::addAction('Request.dispatch', function () use (&$executed): void {
     if (!$executed) {
         $executed = true;
         throw new \Twig\Error\RuntimeError('test message');

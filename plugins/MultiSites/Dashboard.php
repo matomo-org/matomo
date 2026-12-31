@@ -76,7 +76,7 @@ class Dashboard
         /** @var null|DataTable $pastData */
         $pastData = $sites->getMetadata('pastData');
 
-        $sites->filter(function (DataTable $table) use ($pastData) {
+        $sites->filter(function (DataTable $table) use ($pastData): void {
             $pastRow = null;
 
             foreach ($table->getRows() as $row) {

@@ -58,7 +58,7 @@ namespace Piwik\Tests\Unit\AssetManager {
 
             $hookCalled = false;
             $seen = null;
-            self::$onWrite = function () use ($asset, &$hookCalled, &$seen) {
+            self::$onWrite = function () use ($asset, &$hookCalled, &$seen): void {
                 $hookCalled = true;
                 $seen = @file_get_contents($asset->getAbsoluteLocation());
             };

@@ -568,7 +568,7 @@ class PasswordResetterTest extends IntegrationTestCase
     {
         return [
             'observers.global' => DI::add([
-                ['Test.Mail.send', DI::value(function (PHPMailer $mail) {
+                ['Test.Mail.send', DI::value(function (PHPMailer $mail): void {
                     $subjectReset = Piwik::translate('Login_PasswordResetEmailSubject');
                     $subjectCancel = Piwik::translate('Login_PasswordResetCancelEmailSubject');
 
@@ -598,13 +598,13 @@ class PasswordResetterTest extends IntegrationTestCase
                         $this->receivedCancelEmail = true;
                     }
                 })],
-                ['Login.resetPassword.cancelled', DI::value(function (...$eventData) {
+                ['Login.resetPassword.cancelled', DI::value(function (...$eventData): void {
                     $this->eventCancelledInfo = $eventData;
                 })],
-                ['Login.resetPassword.confirmed', DI::value(function (...$eventData) {
+                ['Login.resetPassword.confirmed', DI::value(function (...$eventData): void {
                     $this->eventConfirmedInfo = $eventData;
                 })],
-                ['Login.resetPassword.initiated', DI::value(function (...$eventData) {
+                ['Login.resetPassword.initiated', DI::value(function (...$eventData): void {
                     $this->eventInitiatedInfo = $eventData;
                 })],
             ]),

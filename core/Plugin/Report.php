@@ -1132,7 +1132,7 @@ class Report
 
         // sort metrics w/ dependent metrics calculated before the metrics that depend on them
         $result = [];
-        self::processedMetricDfs($metrics, function ($metricName) use (&$result, $metrics) {
+        self::processedMetricDfs($metrics, function ($metricName) use (&$result, $metrics): void {
             $result[$metricName] = $metrics[$metricName];
         });
         return $result;

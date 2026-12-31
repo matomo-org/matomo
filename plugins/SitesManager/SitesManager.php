@@ -239,7 +239,7 @@ class SitesManager extends \Piwik\Plugin
          * Executed as super user, as permissions are required for the used API methods, but it may happen that generating
          * the tracker cache is triggered by an event, that does not have high enough privileges.
          */
-        Access::doAsSuperUser(function () use (&$cache) {
+        Access::doAsSuperUser(function () use (&$cache): void {
             $cache['global_excluded_user_agents'] = self::filterBlankFromCommaSepList(API::getInstance()->getExcludedUserAgentsGlobal());
             $cache['global_excluded_ips'] = self::filterBlankFromCommaSepList(API::getInstance()->getExcludedIpsGlobal());
             $cache['global_excluded_referrers'] = self::filterBlankFromCommaSepList(API::getInstance()->getExcludedReferrersGlobal());

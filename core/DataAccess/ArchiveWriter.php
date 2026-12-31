@@ -348,7 +348,7 @@ class ArchiveWriter
     public function flushSpools()
     {
         if (SettingsServer::isArchivePhpTriggered()) {
-            Db::executeWithDatabaseWriterReconnectionAttempt(function () {
+            Db::executeWithDatabaseWriterReconnectionAttempt(function (): void {
                 $this->flushSpool('numeric');
                 $this->flushSpool('blob');
             });

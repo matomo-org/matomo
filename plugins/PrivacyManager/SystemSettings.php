@@ -40,7 +40,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createImprintUrlSetting(): SystemSetting
     {
-        return $this->makeSetting('ImprintUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('ImprintUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = Piwik::translate('PrivacyManager_ImprintUrl');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->description = Piwik::translate('PrivacyManager_ImprintUrlDescription') . ' ' .
@@ -50,7 +50,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createPrivacyPolicyUrlSetting(): SystemSetting
     {
-        return $this->makeSetting('privacyPolicyUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('privacyPolicyUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = Piwik::translate('PrivacyManager_PrivacyPolicyUrl');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->description = Piwik::translate('PrivacyManager_PrivacyPolicyUrlDescription') . ' ' .
@@ -60,7 +60,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createTermsAndConditionUrlSetting(): SystemSetting
     {
-        return $this->makeSetting('termsAndConditionUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('termsAndConditionUrl', $default = '', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = Piwik::translate('PrivacyManager_TermsAndConditionUrl');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->description = Piwik::translate('PrivacyManager_TermsAndConditionUrlDescription') . ' ' .
@@ -70,7 +70,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createShowInEmbeddedWidgetsSetting(): SystemSetting
     {
-        return $this->makeSetting('showInEmbeddedWidgets', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeSetting('showInEmbeddedWidgets', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('PrivacyManager_ShowInEmbeddedWidgets');
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
             $field->description = Piwik::translate('PrivacyManager_ShowInEmbeddedWidgetsDescription');

@@ -84,10 +84,10 @@ class ControllerTest extends IntegrationTestCase
 
     public function testShowInviteTeamMemberLinkListenerRemovesInviteLinkButKeepsAdditionalCta()
     {
-        Piwik::addAction('SitesManager.siteWithoutData.showInviteTeamMemberLink', function (&$showInviteTeamMemberLink) {
+        Piwik::addAction('SitesManager.siteWithoutData.showInviteTeamMemberLink', function (&$showInviteTeamMemberLink): void {
             $showInviteTeamMemberLink = false;
         });
-        Piwik::addAction('Template.siteWithoutData.additionalCta', function (&$content) {
+        Piwik::addAction('Template.siteWithoutData.additionalCta', function (&$content): void {
             $content .= '<div class="additionalCtaMarker">additional cta</div>';
         });
 
@@ -99,7 +99,7 @@ class ControllerTest extends IntegrationTestCase
 
     public function testAfterTrackingMethodsListenerContentIsReturned()
     {
-        Piwik::addAction('Template.siteWithoutData.afterTrackingMethods', function (&$content) {
+        Piwik::addAction('Template.siteWithoutData.afterTrackingMethods', function (&$content): void {
             $content .= '<div class="afterTrackingMethodsMarker">after tracking methods</div>';
         });
 
@@ -112,7 +112,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetGlobalSettingsPostsEventWithStoredSettings()
     {
         $postedSettings = [];
-        Piwik::addAction('SitesManager.globalSettingsUpdated', function ($settings) use (&$postedSettings) {
+        Piwik::addAction('SitesManager.globalSettingsUpdated', function ($settings) use (&$postedSettings): void {
             $postedSettings[] = $settings;
         });
 
@@ -138,7 +138,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetGlobalSettingsPostsEventWhenSaveFailsAfterAChangeWasSaved()
     {
         $postedSettings = [];
-        Piwik::addAction('SitesManager.globalSettingsUpdated', function ($settings) use (&$postedSettings) {
+        Piwik::addAction('SitesManager.globalSettingsUpdated', function ($settings) use (&$postedSettings): void {
             $postedSettings[] = $settings;
         });
 
@@ -156,7 +156,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetGlobalSettingsDoesNotPostEventWhenSaveFailsBeforeAChangeWasSaved()
     {
         $eventCount = 0;
-        Piwik::addAction('SitesManager.globalSettingsUpdated', function () use (&$eventCount) {
+        Piwik::addAction('SitesManager.globalSettingsUpdated', function () use (&$eventCount): void {
             $eventCount++;
         });
 
@@ -170,7 +170,7 @@ class ControllerTest extends IntegrationTestCase
 
     public function testSetGlobalSettingsReportsSuccessWhenListenerFails()
     {
-        Piwik::addAction('SitesManager.globalSettingsUpdated', function () {
+        Piwik::addAction('SitesManager.globalSettingsUpdated', function (): void {
             throw new \Exception('listener failed');
         });
 

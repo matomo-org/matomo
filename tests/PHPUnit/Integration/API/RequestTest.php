@@ -613,7 +613,7 @@ class RequestTest extends IntegrationTestCase
                      ->onlyMethods(array('loadSitesIfNeeded', 'reloadAccess', 'getTokenAuth'))
                      ->enableProxyingToOriginalMethods()
                      ->getMock();
-        $mock->method('loadSitesIfNeeded')->willReturnCallback(function () use ($mock) {
+        $mock->method('loadSitesIfNeeded')->willReturnCallback(function () use ($mock): void {
             // setting the property directly since enableProxyingToOriginalMethods() will just proxy to the original
             // method after this mock method is called. (we can't not call enableProxyingToOriginalMethods() because
             // some tests require it)
@@ -700,7 +700,7 @@ class RequestTest extends IntegrationTestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('General_InvalidValueForParameter');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             Request::processRequest('Annotations.getAll', [
                 'idSite' => 1,
                 'date'   => ['unusable' => 'value'],
@@ -713,7 +713,7 @@ class RequestTest extends IntegrationTestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('General_InvalidValueForParameter');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             Request::processRequest('Annotations.getAll', [
                 'idSite' => 1,
                 'lastN'  => ['unusable' => 'value'],
@@ -735,7 +735,7 @@ class RequestTest extends IntegrationTestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('General_PleaseSpecifyValue');
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             Request::processRequest('Annotations.getAll', []);
         });
     }

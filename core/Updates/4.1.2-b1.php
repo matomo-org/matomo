@@ -42,13 +42,13 @@ class Updates_4_1_2_b1 extends PiwikUpdates
 
             $cmdStr = $this->getInvalidateCommand($dateOfMatomo4Release);
 
-            $migrations[] = new Updater\Migration\Custom(function () use ($dateOfMatomo4Release) {
+            $migrations[] = new Updater\Migration\Custom(function () use ($dateOfMatomo4Release): void {
                 $invalidator = StaticContainer::get(ArchiveInvalidator::class);
                 $invalidator->scheduleReArchiving('all', 'VisitFrequency', null, $dateOfMatomo4Release);
             }, $cmdStr);
         }
 
-        $migrations[] = new Updater\Migration\Custom(function () {
+        $migrations[] = new Updater\Migration\Custom(function (): void {
             $segmentArchiving = StaticContainer::get(CronArchive\SegmentArchiving::class);
             $timeOfLastInvalidateTime = CronArchive::getLastInvalidationTime();
 

@@ -84,7 +84,7 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         $pageView->method('getIdActionUrl')->willReturn(1);
         $pageView->method('getIdActionName')->willReturn(2);
 
-        $this->assertNoDeadlock(function () use ($pageView, $isNewVisit) {
+        $this->assertNoDeadlock(function () use ($pageView, $isNewVisit): void {
             (new PageViewTimeWriter())->write($pageView, new VisitProperties(['idvisit' => 2]), $this->makeRequest('dddddd', $isNewVisit));
         });
     }
@@ -98,7 +98,7 @@ class PageViewTimeWriterLockingTest extends IntegrationTestCase
         $this->queryOtherWorker($this->getInsertSql(1, 3, 'cccccc', 20, delayed: true), MYSQLI_ASYNC);
 
         // A heartbeat for a pv_id that visit 2 has no row for, e.g. a visit started before the table existed.
-        $this->assertNoDeadlock(function () {
+        $this->assertNoDeadlock(function (): void {
             (new PageViewTimeWriter())->write(null, new VisitProperties(['idvisit' => 2]), $this->makeRequest('zzzzzz', false));
         });
     }

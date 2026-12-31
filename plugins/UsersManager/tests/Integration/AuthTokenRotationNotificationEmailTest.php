@@ -130,7 +130,7 @@ class AuthTokenRotationNotificationEmailTest extends IntegrationTestCase
         return [
             'Piwik\Access' => new FakeAccess(),
             'observers.global' => \Piwik\DI::add([
-                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail) {
+                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail): void {
                     $body = $mail->createBody();
                     $body = preg_replace("/=[\r\n]+/", '', $body);
                     preg_match('|Hello, (.*?)!.*Rotate your.*<tbody>(.*)</tbody>|isu', $body, $matches);

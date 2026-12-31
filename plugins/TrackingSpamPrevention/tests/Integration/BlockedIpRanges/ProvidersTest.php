@@ -30,10 +30,10 @@ class ProvidersTest extends IntegrationTestCase
     {
         parent::setUp();
 
-        Piwik::addAction('Http.sendHttpRequest', function () {
+        Piwik::addAction('Http.sendHttpRequest', function (): void {
             $this->lastHttpStatus = 0;
         });
-        Piwik::addAction('Http.sendHttpRequest.end', function ($url, $params, &$response, &$status) {
+        Piwik::addAction('Http.sendHttpRequest.end', function ($url, $params, &$response, &$status): void {
             $this->lastHttpStatus = (int) $status;
         });
     }

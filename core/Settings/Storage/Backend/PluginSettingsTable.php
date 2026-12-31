@@ -87,7 +87,7 @@ class PluginSettingsTable extends BaseSettingsTable
 
         $table = $this->getTableName();
         $lockKey = $this->getStorageId();
-        $this->lock->execute($lockKey, function () use ($valuesKeep, $table, $columns) {
+        $this->lock->execute($lockKey, function () use ($valuesKeep, $table, $columns): void {
             $this->delete();
             // No values = nothing to save
             if (!empty($valuesKeep)) {
@@ -118,7 +118,7 @@ class PluginSettingsTable extends BaseSettingsTable
         $lockKey = $this->getStorageId();
         $columns = self::getColumns();
 
-        $this->lock->execute($lockKey, function () use ($table, $columns, $settingName, $value) {
+        $this->lock->execute($lockKey, function () use ($table, $columns, $settingName, $value): void {
             $this->deleteValueWithoutLock($settingName);
 
             if (is_null($value)) {
@@ -188,7 +188,7 @@ class PluginSettingsTable extends BaseSettingsTable
         }
 
         $lockKey = $this->getStorageId();
-        $this->lock->execute($lockKey, function () use ($settingName) {
+        $this->lock->execute($lockKey, function () use ($settingName): void {
             $this->deleteValueWithoutLock($settingName);
         });
     }

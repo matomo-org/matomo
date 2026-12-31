@@ -193,7 +193,7 @@ class TrackerTest extends IntegrationTestCase
     public function testTrackRequestShouldNotTrackAnythingIfRequestIsEmpty()
     {
         $called = false;
-        Piwik::addAction('Tracker.makeNewVisitObject', function () use (&$called) {
+        Piwik::addAction('Tracker.makeNewVisitObject', function () use (&$called): void {
             $called = true;
         });
 
@@ -205,7 +205,7 @@ class TrackerTest extends IntegrationTestCase
     public function testTrackRequestShouldTrackIfRequestIsNotEmpty()
     {
         $called = false;
-        Piwik::addAction('Tracker.makeNewVisitObject', function () use (&$called) {
+        Piwik::addAction('Tracker.makeNewVisitObject', function () use (&$called): void {
             $called = true;
         });
 
@@ -346,7 +346,7 @@ class TrackerTest extends IntegrationTestCase
     public function testMainShouldPostEndEvent()
     {
         $called = false;
-        Piwik::addAction('Tracker.end', function () use (&$called) {
+        Piwik::addAction('Tracker.end', function () use (&$called): void {
             $called = true;
         });
 
@@ -358,7 +358,7 @@ class TrackerTest extends IntegrationTestCase
     public function testMainShouldPostEndEventEvenIfShouldNotRecordStats()
     {
         $called = false;
-        Piwik::addAction('Tracker.end', function () use (&$called) {
+        Piwik::addAction('Tracker.end', function () use (&$called): void {
             $called = true;
         });
 
@@ -374,7 +374,7 @@ class TrackerTest extends IntegrationTestCase
     public function testMainShouldPostEndEventEvenIfThereIsAnException()
     {
         $called = false;
-        Piwik::addAction('Tracker.end', function () use (&$called) {
+        Piwik::addAction('Tracker.end', function () use (&$called): void {
             $called = true;
         });
 
@@ -393,7 +393,7 @@ class TrackerTest extends IntegrationTestCase
     public function testMainShouldAnswerWithServerErrorAndLogItIfAnErrorIsThrownWhileTracking()
     {
         $logger = $this->useRecordingLogger();
-        Piwik::addAction('Tracker.isBotRequest', function () {
+        Piwik::addAction('Tracker.isBotRequest', function (): void {
             throw new \TypeError('my type error');
         });
 
@@ -410,7 +410,7 @@ class TrackerTest extends IntegrationTestCase
     {
         $logger = $this->useRecordingLogger();
         $exception = new \RuntimeException('end failed');
-        Piwik::addAction('Tracker.end', function () use ($exception) {
+        Piwik::addAction('Tracker.end', function () use ($exception): void {
             throw $exception;
         });
 
@@ -425,16 +425,16 @@ class TrackerTest extends IntegrationTestCase
     public function testMainShouldOnlyLogTrackerEndErrorIfAnErrorWasAlreadyReported()
     {
         $logger = $this->useRecordingLogger();
-        Piwik::addAction('Tracker.isBotRequest', function () {
+        Piwik::addAction('Tracker.isBotRequest', function (): void {
             throw new \TypeError('first error');
         });
         $endException = new \RuntimeException('end failed');
-        Piwik::addAction('Tracker.end', function () use ($endException) {
+        Piwik::addAction('Tracker.end', function () use ($endException): void {
             throw $endException;
         });
 
         $response = new Response();
-        $errorLog = $this->captureErrorLog(function () use ($response) {
+        $errorLog = $this->captureErrorLog(function () use ($response): void {
             (new TestTracker())->main($this->getHandlerWithResponse($response), $this->getRequestSetWithRequests());
         });
 
@@ -448,13 +448,13 @@ class TrackerTest extends IntegrationTestCase
     {
         $logger = $this->useRecordingLogger();
         $endException = new \RuntimeException('end failed');
-        Piwik::addAction('Tracker.end', function () use ($endException) {
+        Piwik::addAction('Tracker.end', function () use ($endException): void {
             throw $endException;
         });
 
         $response = new Response();
         $tracker = new TestTracker();
-        $errorLog = $this->captureErrorLog(function () use ($tracker, $response) {
+        $errorLog = $this->captureErrorLog(function () use ($tracker, $response): void {
             $tracker->main($this->getHandlerWithResponse($response), $this->getRequestSetWithRequests());
         });
 
@@ -469,12 +469,12 @@ class TrackerTest extends IntegrationTestCase
     {
         $logger = $this->useRecordingLogger();
         $exception = new ThingNotFoundException('not found');
-        Piwik::addAction('Tracker.end', function () use ($exception) {
+        Piwik::addAction('Tracker.end', function () use ($exception): void {
             throw $exception;
         });
 
         $response = new Response();
-        $errorLog = $this->captureErrorLog(function () use ($response) {
+        $errorLog = $this->captureErrorLog(function () use ($response): void {
             (new TestTracker())->main($this->getHandlerWithResponse($response), $this->getRequestSetWithRequests());
         });
 
@@ -491,7 +491,7 @@ class TrackerTest extends IntegrationTestCase
         $error = new \TypeError('handler failed');
 
         $output = '';
-        $errorLog = $this->captureErrorLog(function () use ($error, &$output) {
+        $errorLog = $this->captureErrorLog(function () use ($error, &$output): void {
             $output = $this->handleUncaughtErrorForRequest($error, 'GET', []);
         });
 
@@ -512,7 +512,7 @@ class TrackerTest extends IntegrationTestCase
         $error = new \TypeError('handler failed');
 
         $output = '';
-        $this->captureErrorLog(function () use ($error, $method, $get, &$output) {
+        $this->captureErrorLog(function () use ($error, $method, $get, &$output): void {
             $output = $this->handleUncaughtErrorForRequest($error, $method, $get);
         });
 
@@ -532,7 +532,7 @@ class TrackerTest extends IntegrationTestCase
         $logger = $this->useRecordingLogger();
         Common::$headersSentInTests = [];
 
-        $errorLog = $this->captureErrorLog(function () {
+        $errorLog = $this->captureErrorLog(function (): void {
             $this->handleUncaughtErrorForRequest(new NoAccessException('no access', 403), 'POST', []);
         });
 
@@ -548,7 +548,7 @@ class TrackerTest extends IntegrationTestCase
         StaticContainer::getContainer()->set(LoggerInterface::class, $logger);
         Common::$headersSentInTests = [];
 
-        $errorLog = $this->captureErrorLog(function () {
+        $errorLog = $this->captureErrorLog(function (): void {
             $this->handleUncaughtErrorForRequest(new \RuntimeException('handler failed'), 'POST', []);
         });
 
@@ -565,7 +565,7 @@ class TrackerTest extends IntegrationTestCase
         $tracker->setCountOfLoggedRequests(2);
 
         $output = '';
-        $this->captureErrorLog(function () use ($error, $tracker, &$output) {
+        $this->captureErrorLog(function () use ($error, $tracker, &$output): void {
             $output = $this->handleUncaughtErrorForRequest($error, 'GET', [], $tracker);
         });
 

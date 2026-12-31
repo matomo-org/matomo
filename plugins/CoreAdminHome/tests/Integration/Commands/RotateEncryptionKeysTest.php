@@ -49,7 +49,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
         ];
 
         // replaces rather than adds to the targets, so activated plugins' own targets don't leak into these tests
-        Piwik::addAction('CoreAdminHome.getEncryptionKeyRotationTargets', function (&$targets) {
+        Piwik::addAction('CoreAdminHome.getEncryptionKeyRotationTargets', function (&$targets): void {
             $targets = $this->targets;
         });
     }
@@ -151,7 +151,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     public function testAPluginFailingAfterWritingItsKeyKeepsTheKeyWrittenBeforeIt()
     {
         $writes = 0;
-        Piwik::addAction('Core.configFileChanged', function () use (&$writes) {
+        Piwik::addAction('Core.configFileChanged', function () use (&$writes): void {
             if (++$writes === 2) {
                 throw new \Exception('listener failed');
             }
@@ -173,7 +173,7 @@ class RotateEncryptionKeysTest extends ConsoleCommandTestCase
     public function testStopsWhenTheConfigFileCouldNotBeRestored()
     {
         // a directory in place of the file makes restoring it fail
-        $this->config->onSave(function (Config $config) {
+        $this->config->onSave(function (Config $config): void {
             unlink($config->getLocalPath());
             mkdir($config->getLocalPath());
             throw new \Exception('config save failed');

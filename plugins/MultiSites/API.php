@@ -433,7 +433,7 @@ class API extends \Piwik\Plugin\API
         }
 
         // Remove unnecessary row metadata already been used by any filters that needed them
-        $dataTable->queueFilter(function ($dataTable) {
+        $dataTable->queueFilter(function ($dataTable): void {
             $dataTable->deleteRowsMetadata(DataTable::ARCHIVED_DATE_METADATA_NAME);
             $dataTable->deleteRowsMetadata(DataTable::ARCHIVE_STATE_METADATA_NAME);
             $dataTable->deleteColumn('_metadata');
@@ -601,7 +601,7 @@ class API extends \Piwik\Plugin\API
      */
     private function setMetricsTotalsMetadata(DataTableInterface $dataTable, array $apiMetrics): void
     {
-        $dataTable->filter(function (DataTable $dataTable) use ($apiMetrics) {
+        $dataTable->filter(function (DataTable $dataTable) use ($apiMetrics): void {
             $totals = [];
             foreach ($apiMetrics as $label => $recordName) {
                 $totals[$label] = 0;
@@ -714,7 +714,7 @@ class API extends \Piwik\Plugin\API
      */
     private function addAiChatbotsRequestsToHits(DataTableInterface $table): void
     {
-        $table->filter(function (DataTable $dataTable) {
+        $table->filter(function (DataTable $dataTable): void {
             foreach ($dataTable->getRows() as $row) {
                 $hits       = $row->getColumn(self::NB_HITS_LABEL);
                 $aiRequests = $row->getColumn(self::AI_CHATBOTS_REQUESTS_LABEL);
@@ -731,7 +731,7 @@ class API extends \Piwik\Plugin\API
     private function populateLabel(DataTableInterface $dataTable): void
     {
         // ensure label column is set and always the first column
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             foreach ($table->getRowsWithoutSummaryRow() as $row) {
                 $row->setColumn('label', $row->getMetadata('idsite'));
                 $row->setColumns(array_merge(['label' => $row->getColumn('label')], $row->getColumns()));

@@ -143,7 +143,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     private function makeExcludeUnknownUrls(): MeasurableProperty
     {
-        return $this->makeProperty('exclude_unknown_urls', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+        return $this->makeProperty('exclude_unknown_urls', $default = false, FieldConfig::TYPE_BOOL, function (FieldConfig $field): void {
             $field->title = Piwik::translate('SitesManager_OnlyMatchedUrlsAllowed');
             $field->inlineHelp = Piwik::translate('SitesManager_OnlyMatchedUrlsAllowedHelp')
                 . '<br />'
@@ -154,7 +154,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     private function makeKeepUrlFragments(SitesManager\API $sitesManagerApi): MeasurableProperty
     {
-        return $this->makeProperty('keep_url_fragment', $default = '0', FieldConfig::TYPE_STRING, function (FieldConfig $field) use ($sitesManagerApi) {
+        return $this->makeProperty('keep_url_fragment', $default = '0', FieldConfig::TYPE_STRING, function (FieldConfig $field) use ($sitesManagerApi): void {
             $field->title = Piwik::translate('SitesManager_KeepURLFragmentsLong');
             $field->uiControl = FieldConfig::UI_CONTROL_SINGLE_SELECT;
 
@@ -174,7 +174,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     private function makeExcludeIps(): MeasurableProperty
     {
-        return $this->makeProperty('excluded_ips', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeProperty('excluded_ips', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $ip = IP::getIpFromHeader();
 
             $field->title = Piwik::translate('SitesManager_ExcludedIps');
@@ -188,7 +188,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
               'placeholder' => $ip,
             ];
 
-            $field->validate = function ($value) {
+            $field->validate = function ($value): void {
                 if (!empty($value)) {
                     $ips = array_map('trim', $value);
                     $ips = array_filter($ips, 'strlen');
@@ -216,7 +216,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     private function makeExcludedParameters(): MeasurableProperty
     {
         $self = $this;
-        return $this->makeProperty('excluded_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($self) {
+        return $this->makeProperty('excluded_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($self): void {
             $field->title = Piwik::translate('SitesManager_ExcludedParameters');
             $field->inlineHelp = Piwik::translate('SitesManager_ListOfQueryParametersToExclude', "/^sess.*|.*[dD]ate$/")
                 . '<br /><br />'
@@ -232,7 +232,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     private function makeExcludedUserAgents(): MeasurableProperty
     {
         $self = $this;
-        return $this->makeProperty('excluded_user_agents', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($self) {
+        return $this->makeProperty('excluded_user_agents', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($self): void {
             $field->title = Piwik::translate('SitesManager_ExcludedUserAgents');
             $field->inlineHelp = Piwik::translate('SitesManager_GlobalExcludedUserAgentHelp1')
                 . '<br /><br />'
@@ -252,7 +252,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     private function makeExcludedReferrers(SitesManager\API $sitesManagerApi): MeasurableProperty
     {
         $self = $this;
-        return $this->makeProperty('excluded_referrers', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($sitesManagerApi, $self) {
+        return $this->makeProperty('excluded_referrers', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($sitesManagerApi, $self): void {
             $field->title = Piwik::translate('SitesManager_ExcludedReferrers');
 
             $referrersGlobal = $sitesManagerApi->getExcludedReferrersGlobal();
@@ -282,7 +282,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
             }
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
             $field->uiControlAttributes = ['cols' => '20', 'rows' => '4'];
-            $field->validate = function ($value) {
+            $field->validate = function ($value): void {
                 if (!empty($value)) {
                     $urls = array_map('trim', $value);
                     $urls = array_filter($urls, 'strlen');
@@ -308,7 +308,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     private function makeSiteSearch(): MeasurableProperty
     {
-        return $this->makeProperty('sitesearch', $default = 1, FieldConfig::TYPE_INT, function (FieldConfig $field) {
+        return $this->makeProperty('sitesearch', $default = 1, FieldConfig::TYPE_INT, function (FieldConfig $field): void {
             $field->title = Piwik::translate('Actions_SubmenuSitesearch');
             $field->inlineHelp = Piwik::translate('SitesManager_SiteSearchUse');
             $field->uiControl = FieldConfig::UI_CONTROL_SINGLE_SELECT;
@@ -322,7 +322,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     private function makeUseDefaultSiteSearchParams(SitesManager\API $sitesManagerApi)
     {
         $settings = $this;
-        return $this->makeSetting('use_default_site_search_params', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) use ($sitesManagerApi, $settings) {
+        return $this->makeSetting('use_default_site_search_params', $default = true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) use ($sitesManagerApi, $settings): void {
 
             if (Piwik::hasUserSuperUserAccess()) {
                 $title = Piwik::translate('SitesManager_SearchUseDefault', ["<a href='#globalSettings'>","</a>"]);
@@ -361,7 +361,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     private function makeSiteSearchKeywords()
     {
         $settings = $this;
-        return $this->makeProperty('sitesearch_keyword_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($settings) {
+        return $this->makeProperty('sitesearch_keyword_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) use ($settings): void {
             $field->title = Piwik::translate('SitesManager_SearchKeywordLabel');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->inlineHelp = Piwik::translate('SitesManager_SearchKeywordParametersDesc');
@@ -377,7 +377,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
 
     private function makeSiteSearchCategory()
     {
-        return $this->makeProperty('sitesearch_category_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeProperty('sitesearch_category_parameters', $default = [], FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = Piwik::translate('SitesManager_SearchCategoryLabel');
             $field->uiControl = FieldConfig::UI_CONTROL_TEXT;
             $field->inlineHelp = Piwik::translate('Goals_Optional')
@@ -392,7 +392,7 @@ class MeasurableSettings extends \Piwik\Settings\Measurable\MeasurableSettings
     {
         $idSite = $this->idSite;
 
-        return $this->makeProperty('ecommerce', $default = 0, FieldConfig::TYPE_INT, function (FieldConfig $field) use ($idSite) {
+        return $this->makeProperty('ecommerce', $default = 0, FieldConfig::TYPE_INT, function (FieldConfig $field) use ($idSite): void {
             $field->title = Piwik::translate('Goals_Ecommerce');
             $field->inlineHelp = Piwik::translate('SitesManager_EcommerceHelp')
                 . '<br />'

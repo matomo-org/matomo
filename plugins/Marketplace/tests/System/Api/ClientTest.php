@@ -135,7 +135,7 @@ class ClientTest extends SystemTestCase
         $client = $this->buildClient($service);
 
         $apis = [];
-        $service->setOnFetchCallback(function ($action) use (&$apis) {
+        $service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -160,7 +160,7 @@ class ClientTest extends SystemTestCase
         $client->refreshOverviewListCaches();
 
         $apis = [];
-        $service->setOnFetchCallback(function ($action) use (&$apis) {
+        $service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -174,7 +174,7 @@ class ClientTest extends SystemTestCase
     {
         // browsing data, which the Marketplace itself serves with an eight day max-age. It has to
         // outlive the interval Tasks::warmCacheEntries() has it refilled at or the warming is moot.
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
         });
 
@@ -184,7 +184,7 @@ class ClientTest extends SystemTestCase
     public function testASearchIsNotHeldForTheLongerTimeout()
     {
         // nothing warms a search, so a longer timeout would only make it staler
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', 'some query', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
         });
 
@@ -194,7 +194,7 @@ class ClientTest extends SystemTestCase
     public function testThePaidPluginListIsCachedForLongerThanTheTaskRefillsIt()
     {
         // the premium filter is its own cache entry and is warmed too
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_PAID);
         });
 
@@ -204,7 +204,7 @@ class ClientTest extends SystemTestCase
     public function testAPurchaseTypeNothingWarmsIsNotHeldForTheLongerTimeout()
     {
         // nothing refills the free-only list, so it would go stale without ever being warm
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_FREE);
         });
 
@@ -213,10 +213,10 @@ class ClientTest extends SystemTestCase
 
     public function testTheThemeListIsCachedForLongerOnlyForThePurchaseTypeTheTaskWarms()
     {
-        $warmed = $this->recordCacheTimeouts('v2.0_themes.json', function (Client $client) {
+        $warmed = $this->recordCacheTimeouts('v2.0_themes.json', function (Client $client): void {
             $client->searchForThemes('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
         });
-        $unwarmed = $this->recordCacheTimeouts('v2.0_themes.json', function (Client $client) {
+        $unwarmed = $this->recordCacheTimeouts('v2.0_themes.json', function (Client $client): void {
             $client->searchForThemes('', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_PAID);
         });
 
@@ -228,10 +228,10 @@ class ClientTest extends SystemTestCase
     {
         // "0" is a real search term but empty() calls it empty, which would have classified it as
         // the unfiltered list the task warms
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', '0', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
         });
-        $keywordTtls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $keywordTtls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('0', '', Sort::DEFAULT_SORT, PurchaseType::TYPE_ALL);
         });
 
@@ -241,7 +241,7 @@ class ClientTest extends SystemTestCase
 
     public function testANonDefaultSortIsNotHeldForTheLongerTimeout()
     {
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins.json', function (Client $client): void {
             $client->searchForPlugins('', '', Sort::METHOD_ALPHA, PurchaseType::TYPE_ALL);
         });
 
@@ -251,7 +251,7 @@ class ClientTest extends SystemTestCase
     public function testPluginInfoKeepsTheShortCacheTimeout()
     {
         // a plugin's own details back the update rows and the details modal, so they stay fresh
-        $ttls = $this->recordCacheTimeouts('v2.0_plugins_TreemapVisualization_info.json', function (Client $client) {
+        $ttls = $this->recordCacheTimeouts('v2.0_plugins_TreemapVisualization_info.json', function (Client $client): void {
             $client->getPluginInfo('TreemapVisualization');
         });
 
@@ -290,7 +290,7 @@ class ClientTest extends SystemTestCase
         $client = $this->buildClient($service);
 
         $apis = [];
-        $service->setOnFetchCallback(function ($action) use (&$apis) {
+        $service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -463,7 +463,7 @@ class ClientTest extends SystemTestCase
         $client = $this->buildClient($service);
 
         $apis = [];
-        $service->setOnFetchCallback(function ($action) use (&$apis) {
+        $service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 

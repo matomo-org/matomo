@@ -200,7 +200,7 @@ class Controller extends ControllerAdmin
             $view->tablesInstalled     = implode(', ', $tablesInstalled);
             $view->someTablesInstalled = true;
 
-            Access::doAsSuperUser(function () use ($tablesInstalled, $view) {
+            Access::doAsSuperUser(function () use ($tablesInstalled, $view): void {
                 Access::getInstance();
                 if (
                     $this->hasEnoughTablesToReuseDb($tablesInstalled) &&
@@ -757,7 +757,7 @@ class Controller extends ControllerAdmin
         $password,
         $email
     ) {
-        Access::doAsSuperUser(function () use ($login, $password, $email) {
+        Access::doAsSuperUser(function () use ($login, $password, $email): void {
             $api = APIUsersManager::getInstance();
             $api->addUser($login, $password, $email);
 

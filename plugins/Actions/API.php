@@ -137,7 +137,7 @@ class API extends \Piwik\Plugin\API
         $this->filterActionsDataTable($dataTable, Action::TYPE_PAGE_URL);
 
         if ($flat) {
-            $dataTable->filter(function (DataTable $dataTable) {
+            $dataTable->filter(function (DataTable $dataTable): void {
                 $notDefinedUrl = ArchivingHelper::getUnknownActionName(Action::TYPE_PAGE_URL);
                 foreach ($dataTable->getRows() as $row) {
                     $label = (string)$row->getColumn('label');
@@ -991,7 +991,7 @@ class API extends \Piwik\Plugin\API
     {
         $leadingColumns = ArchivingHelper::getHierarchyRowColumnOrder();
 
-        $table->filter(function (DataTable $dataTable) use ($leadingColumns) {
+        $table->filter(function (DataTable $dataTable) use ($leadingColumns): void {
             foreach ($dataTable->getRows() as $row) {
                 if (!$row->hasColumn(PiwikMetrics::INDEX_NB_UNIQ_VISITORS)) {
                     continue;
@@ -1107,7 +1107,7 @@ class API extends \Piwik\Plugin\API
      */
     private function filterActionsDataTable($dataTable, $actionType)
     {
-        $dataTable->filter(function ($dataTable) {
+        $dataTable->filter(function ($dataTable): void {
             $dataTable->setMetadata(DataTable::COLUMN_AGGREGATION_OPS_METADATA_NAME, Metrics::getColumnsAggregationOperation());
         });
         // Must be applied before Sort in this case, since the DataTable can contain both int and strings indexes
@@ -1155,7 +1155,7 @@ class API extends \Piwik\Plugin\API
 
     private function addPageProcessedMetrics(DataTable\DataTableInterface $dataTable): void
     {
-        $dataTable->filter(function (DataTable $table) {
+        $dataTable->filter(function (DataTable $table): void {
             /** @var ProcessedMetric[] $extraProcessedMetrics */
             $extraProcessedMetrics = $table->getMetadata(DataTable::EXTRA_PROCESSED_METRICS_METADATA_NAME) ?: [];
             $extraProcessedMetrics[] = new AverageTimeOnPage();

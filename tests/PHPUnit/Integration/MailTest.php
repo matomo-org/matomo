@@ -57,7 +57,7 @@ class MailTest extends UnitTestCase
         $this->assertTrue($result);
         $this->assertCount(1, $this->sentMails);
 
-        Piwik::addAction('Mail.shouldSend', function (&$shouldSend, $mail) {
+        Piwik::addAction('Mail.shouldSend', function (&$shouldSend, $mail): void {
             $shouldSend = false;
         });
 

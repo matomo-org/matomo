@@ -100,7 +100,7 @@ class Chart
             $this->series[] = $seriesInfo;
             $unit = (isset($seriesUnits[$label]) ? $seriesUnits[$label] : null);
 
-            array_walk($data, function (&$v) use ($unit) {
+            array_walk($data, function (&$v) use ($unit): void {
                 // a missing point stays null, so the graph shows a gap there
                 if ($v === null) {
                     return;

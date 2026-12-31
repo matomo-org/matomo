@@ -611,7 +611,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetMailSettingsPostsEventWithSavedSettingsAndWithoutPassword(): void
     {
         $postedSettings = [];
-        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function ($settings) use (&$postedSettings) {
+        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function ($settings) use (&$postedSettings): void {
             $postedSettings[] = $settings;
         });
 
@@ -640,7 +640,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetMailSettingsDoesNotPostEventWhenSaveFails(): void
     {
         $eventCount = 0;
-        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function () use (&$eventCount) {
+        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function () use (&$eventCount): void {
             $eventCount++;
         });
 
@@ -658,7 +658,7 @@ class ControllerTest extends IntegrationTestCase
     public function testSetMailSettingsPostsPasswordSetForPasswordZero(): void
     {
         $postedSettings = [];
-        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function ($settings) use (&$postedSettings) {
+        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function ($settings) use (&$postedSettings): void {
             $postedSettings[] = $settings;
         });
 
@@ -675,7 +675,7 @@ class ControllerTest extends IntegrationTestCase
 
     public function testSetMailSettingsReportsSuccessWhenListenerFails(): void
     {
-        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function () {
+        Piwik::addAction('CoreAdminHome.mailSettingsUpdated', function (): void {
             throw new \Exception('listener failed');
         });
 

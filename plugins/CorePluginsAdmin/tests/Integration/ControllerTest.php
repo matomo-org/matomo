@@ -203,7 +203,7 @@ class ControllerTest extends IntegrationTestCase
         $outputBufferLevel = ob_get_level();
 
         try {
-            Access::doAsSuperUser(function () use ($action) {
+            Access::doAsSuperUser(function () use ($action): void {
                 FrontController::getInstance()->fetchDispatch('CorePluginsAdmin', $action);
             });
         } catch (\Exception $e) {

@@ -325,7 +325,7 @@ abstract class ReportRenderer extends BaseFactory
             return;
         }
 
-        $report->filter(function (DataTable $table) use ($percentColumns) {
+        $report->filter(function (DataTable $table) use ($percentColumns): void {
             foreach ($table->getRows() as $row) {
                 $columns = $row->getColumns();
                 $rebuilt = [];

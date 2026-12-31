@@ -104,7 +104,7 @@ class GetCustomDimension extends Report
             );
 
             if ($view->isViewDataTableId(HtmlTable::ID)) {
-                $view->config->filters[] = function (DataTable $table) use ($view) {
+                $view->config->filters[] = function (DataTable $table) use ($view): void {
                     $userId = new UserId();
                     if (!$userId->hasDataTableUsers($table)) {
                         $view->config->removeColumnToDisplay('nb_users');

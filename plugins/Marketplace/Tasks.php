@@ -51,7 +51,7 @@ class Tasks extends \Piwik\Plugin\Tasks
 
     public function clearAllCacheEntries()
     {
-        $this->backgroundWarmer->keepSpawnHoldsThrough(function () {
+        $this->backgroundWarmer->keepSpawnHoldsThrough(function (): void {
             $this->api->clearCacheEntriesExceptOverviewLists();
         });
     }

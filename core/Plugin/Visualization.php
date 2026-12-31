@@ -322,7 +322,7 @@ class Visualization extends ViewDataTable
     private function hasAnyData(DataTable\DataTableInterface $dataTable)
     {
         $hasData = false;
-        $dataTable->filter(function (DataTable $table) use (&$hasData) {
+        $dataTable->filter(function (DataTable $table) use (&$hasData): void {
             if ($hasData || $table->getRowsCount() == 0) {
                 return;
             }
@@ -547,7 +547,7 @@ class Visualization extends ViewDataTable
         $postProcessor = $this->makeDataTablePostProcessor(); // must be created after requestConfig is final
         $self = $this;
 
-        $postProcessor->setCallbackBeforeGenericFilters(function (DataTable\DataTableInterface $dataTable) use ($self, $postProcessor) {
+        $postProcessor->setCallbackBeforeGenericFilters(function (DataTable\DataTableInterface $dataTable) use ($self, $postProcessor): void {
 
             $self->setDataTable($dataTable);
 
@@ -567,7 +567,7 @@ class Visualization extends ViewDataTable
             $postProcessor->setRequest($self->buildApiRequestArray());
         });
 
-        $postProcessor->setCallbackAfterGenericFilters(function (DataTable\DataTableInterface $dataTable) use ($self) {
+        $postProcessor->setCallbackAfterGenericFilters(function (DataTable\DataTableInterface $dataTable) use ($self): void {
 
             $self->setDataTable($dataTable);
             $self->afterGenericFiltersAreAppliedToLoadedDataTable();

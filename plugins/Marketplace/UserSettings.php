@@ -29,7 +29,7 @@ class UserSettings extends \Piwik\Settings\Plugin\UserSettings
             self::NOTIFY_ON_PLUGIN_REQUEST,
             true,
             FieldConfig::TYPE_BOOL,
-            function (FieldConfig $field) {
+            function (FieldConfig $field): void {
                 $field->title = Piwik::translate('Marketplace_NotifyOnPluginRequest');
                 $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
                 $field->inlineHelp = Piwik::translate('Marketplace_NotifyOnPluginRequestHelp');

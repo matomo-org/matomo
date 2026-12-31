@@ -54,7 +54,7 @@ class FrontControllerJsonResponseTest extends IntegrationTestCase
      */
     public function testDispatchReAppliesJsonHeaderAfterLaterOutputOverwritesIt(): void
     {
-        EventDispatcher::getInstance()->addObserver('Request.dispatch.end', function () {
+        EventDispatcher::getInstance()->addObserver('Request.dispatch.end', function (): void {
             Common::sendHeader('Content-Type: text/html; charset=utf-8');
         });
 

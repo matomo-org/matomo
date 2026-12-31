@@ -485,10 +485,10 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     {
         $params = null;
         $params2 = null;
-        Piwik::addAction('Http.sendHttpRequest', function () use (&$params) {
+        Piwik::addAction('Http.sendHttpRequest', function () use (&$params): void {
             $params = func_get_args();
         });
-        Piwik::addAction('Http.sendHttpRequest.end', function () use (&$params2) {
+        Piwik::addAction('Http.sendHttpRequest.end', function () use (&$params2): void {
             $params2 = func_get_args();
         });
         $destinationPath = PIWIK_USER_PATH . '/tmp/latest/LATEST';
@@ -547,7 +547,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     public function testHttpPostsEventWithFollowRedirectsDisabled()
     {
         $params = null;
-        Piwik::addAction('Http.sendHttpRequest', function ($url, $args, &$response, &$status) use (&$params) {
+        Piwik::addAction('Http.sendHttpRequest', function ($url, $args, &$response, &$status) use (&$params): void {
             $params = $args;
             $response = '';
             $status = 200;
@@ -565,7 +565,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
 
     public function testHttpReturnsResultOfPostedEvent()
     {
-        Piwik::addAction('Http.sendHttpRequest', function ($url, $args, &$response, &$status, &$headers) {
+        Piwik::addAction('Http.sendHttpRequest', function ($url, $args, &$response, &$status, &$headers): void {
             $response = '{test: true}';
             $status = 204;
             $headers = array('content-length' => 948);
@@ -704,7 +704,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $target = 'http://' . $host . ':9/';
 
         $hops = [];
-        Piwik::addAction('Http.sendHttpRequest', function ($url, $params, &$response) use (&$hops) {
+        Piwik::addAction('Http.sendHttpRequest', function ($url, $params, &$response) use (&$hops): void {
             $hops[] = $params;
             if (count($hops) === 2) {
                 $response = 'stopped'; // handle the second hop so it never reaches the network
@@ -843,7 +843,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
      */
     public function testBlockedHosts($url, $isValid, $message = '')
     {
-        EventDispatcher::getInstance()->addObserver('Http.sendHttpRequest', function ($aUrl, $httpEventParams, &$response, &$status, &$headers) {
+        EventDispatcher::getInstance()->addObserver('Http.sendHttpRequest', function ($aUrl, $httpEventParams, &$response, &$status, &$headers): void {
             $response = 'prevented request';
         });
 

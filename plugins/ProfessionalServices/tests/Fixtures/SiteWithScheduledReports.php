@@ -40,7 +40,7 @@ class SiteWithScheduledReports extends Fixture
             self::createWebsite('2026-01-01 00:00:00');
         }
 
-        Access::doAsSuperUser(function () {
+        Access::doAsSuperUser(function (): void {
             for ($i = 1; $i <= self::REPORTS; $i++) {
                 ScheduledReportsApi::getInstance()->addReport(
                     $this->idSite,

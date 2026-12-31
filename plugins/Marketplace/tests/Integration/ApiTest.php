@@ -280,7 +280,7 @@ class ApiTest extends IntegrationTestCase
 
     public function testRequestTrialSendsEmailToAllSuperUsers(): void
     {
-        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail) {
+        Piwik::addAction('Mail.send', function (Mail $mail) use (&$sentMail): void {
             $sentMail = $mail;
         });
 

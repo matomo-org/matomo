@@ -11,7 +11,7 @@ use Piwik\Container\Container;
 return array(
     'observers.global' => \Piwik\DI::add(array(
         array('Http.sendHttpRequest', \Piwik\DI::value(
-            function ($url, $params, &$response, &$status, &$headers) {
+            function ($url, $params, &$response, &$status, &$headers): void {
                 (new FixtureRepository())->respond($url, $params, $response, $status, $headers);
             }
         )),

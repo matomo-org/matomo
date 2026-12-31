@@ -241,7 +241,7 @@ class MultipleSitesMultipleVisitsFixture extends Fixture
             $extraLogTable->install();
         }
 
-        Piwik::addAction('LogTables.addLogTables', function (&$logTables) use ($extraLogTables) {
+        Piwik::addAction('LogTables.addLogTables', function (&$logTables) use ($extraLogTables): void {
             foreach ($extraLogTables as $extraLogTable) {
                 $logTables[] = $extraLogTable;
             }

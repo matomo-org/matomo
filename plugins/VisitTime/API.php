@@ -98,7 +98,7 @@ class API extends \Piwik\Plugin\API
                 $dataTable->filter('Piwik\Plugins\VisitTime\DataTable\Filter\AddSegmentByLabelInUTC', [$timezone, $period, $date]);
 
                 if ($hideFutureHoursWhenToday) {
-                    $dataTable->filter(function (DataTable $dataTable) use ($siteId, $period, $date) {
+                    $dataTable->filter(function (DataTable $dataTable) use ($siteId, $period, $date): void {
                         $this->removeHoursInFuture($dataTable, $siteId, $period, $date);
                     });
                 }
@@ -109,7 +109,7 @@ class API extends \Piwik\Plugin\API
             $table->filter('Piwik\Plugins\VisitTime\DataTable\Filter\AddSegmentByLabelInUTC', [$timezone, $period, $date]);
 
             if ($hideFutureHoursWhenToday) {
-                $table->filter(function (DataTable $dataTable) use ($idSite, $period, $date) {
+                $table->filter(function (DataTable $dataTable) use ($idSite, $period, $date): void {
                     $this->removeHoursInFuture($dataTable, $idSite, $period, $date);
                 });
             }

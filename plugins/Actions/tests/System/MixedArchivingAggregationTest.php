@@ -392,14 +392,14 @@ class MixedArchivingAggregationTest extends IntegrationTestCase
         $childSiteB = Fixture::createWebsite('2026-03-01 00:00:00');
         $multiSite = Fixture::createWebsite('2026-03-01 00:00:00');
 
-        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites) use ($multiSite, $childSiteA, $childSiteB) {
+        Piwik::addAction('ArchiveProcessor.Parameters.getIdSites', function (&$idSites) use ($multiSite, $childSiteA, $childSiteB): void {
             if (reset($idSites) == $multiSite) {
                 $idSites = [$childSiteA, $childSiteB];
             }
         });
 
         // the multi-site has no visits of its own, so archiving needs to be forced for it
-        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) use ($multiSite) {
+        Piwik::addAction('Archiving.getIdSitesToArchiveWhenNoVisits', function (&$idSites) use ($multiSite): void {
             $idSites[] = $multiSite;
         });
 

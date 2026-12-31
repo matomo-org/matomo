@@ -872,7 +872,7 @@ class PluginsTest extends IntegrationTestCase
         $this->warmOverviewLists();
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -898,7 +898,7 @@ class PluginsTest extends IntegrationTestCase
         $this->warmOverviewLists(true);
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -948,7 +948,7 @@ class PluginsTest extends IntegrationTestCase
         $this->warmOverviewLists();
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -966,7 +966,7 @@ class PluginsTest extends IntegrationTestCase
         ]);
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -1012,7 +1012,7 @@ class PluginsTest extends IntegrationTestCase
         ]);
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action) use (&$apis): void {
             $apis[] = $action;
         });
 
@@ -1312,7 +1312,7 @@ class PluginsTest extends IntegrationTestCase
         $this->warmOverviewLists(true);
 
         $apis = [];
-        $this->service->setOnFetchCallback(function ($action, $params) use (&$apis) {
+        $this->service->setOnFetchCallback(function ($action, $params) use (&$apis): void {
             $apis[] = $action;
         });
 

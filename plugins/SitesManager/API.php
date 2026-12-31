@@ -1053,7 +1053,7 @@ class API extends \Piwik\Plugin\API
 
         $lock = StaticContainer::get(LockFactory::class)->create('SitesManager.deleteSite');
         // we use the same lock id for all requests to ensure only one site is removed at a time and the check for one remaining site can't be bypassed
-        $lock->execute('delete', function () use ($idSite) {
+        $lock->execute('delete', function () use ($idSite): void {
             $idSites = $this->getSitesId();
             if (!in_array($idSite, $idSites)) {
                 throw new Exception("website id = $idSite not found");

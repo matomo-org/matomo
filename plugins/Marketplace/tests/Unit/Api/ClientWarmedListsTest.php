@@ -108,10 +108,10 @@ class ClientWarmedListsTest extends \PHPUnit\Framework\TestCase
         });
 
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->method('warning')->willReturnCallback(function ($message, array $context = []) {
+        $logger->method('warning')->willReturnCallback(function ($message, array $context = []): void {
             $this->warnings[] = $context;
         });
-        $logger->method('log')->willReturnCallback(function ($level, $message, array $context = []) {
+        $logger->method('log')->willReturnCallback(function ($level, $message, array $context = []): void {
             if (LogLevel::WARNING === $level) {
                 $this->warnings[] = $context;
             }

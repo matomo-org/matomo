@@ -32,7 +32,7 @@ class ContextTest extends \PHPUnit\Framework\TestCase
             $_GET = $originalGet;
             $_POST = $originalPost;
 
-            Context::changeIdSite($idSite, function () use ($expectedChangedGet, $expectedChangedPost) {
+            Context::changeIdSite($idSite, function () use ($expectedChangedGet, $expectedChangedPost): void {
                 $this->assertEquals($expectedChangedGet, $_GET);
                 $this->assertEquals($expectedChangedPost, $expectedChangedPost);
             });

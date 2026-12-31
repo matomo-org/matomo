@@ -59,7 +59,7 @@ class PerformanceColumns extends HtmlTable
 
         $properties = $this->config;
 
-        $this->dataTable->filter(function (DataTable $dataTable) use ($properties) {
+        $this->dataTable->filter(function (DataTable $dataTable) use ($properties): void {
             $properties->columns_to_display = array_merge([
                 'label',
                 'nb_visits',

@@ -28,7 +28,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 {
     public function testGetRecordMetadataDoesNotIncludeFlatRecordsWhenFlatLimitIsZero()
     {
-        $this->withFlatLimit(0, function () {
+        $this->withFlatLimit(0, function (): void {
             $recordBuilder = new ActionReports();
             $records = $recordBuilder->getRecordMetadata($this->createMock(ArchiveProcessor::class));
             $recordNames = array_map(function ($record) {
@@ -42,7 +42,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 
     public function testBuildForNonDayPeriodUsesLegacyPathWhenFlatArchivingDisabled()
     {
-        $this->withFlatLimit(0, function () {
+        $this->withFlatLimit(0, function (): void {
             $params = $this->createParams(
                 [Archiver::PAGE_URLS_RECORD_NAME],
                 [],
@@ -72,7 +72,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 
     public function testBuildForNonDayPeriodFlatFirstAggregatesMixedFlatAndHierarchicalSources()
     {
-        $this->withFlatLimit(50000, function () {
+        $this->withFlatLimit(50000, function (): void {
             $flatRecordName = Archiver::PAGE_URLS_FLAT_RECORD_NAME;
             $hierarchicalRecordName = Archiver::PAGE_URLS_RECORD_NAME;
 
@@ -126,7 +126,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
             $archiveProcessor->expects($this->never())->method('insertNumericRecords');
 
             $insertedBlobs = [];
-            $archiveProcessor->method('insertBlobRecord')->willReturnCallback(function ($recordName, $blobValue) use (&$insertedBlobs) {
+            $archiveProcessor->method('insertBlobRecord')->willReturnCallback(function ($recordName, $blobValue) use (&$insertedBlobs): void {
                 $insertedBlobs[$recordName] = $blobValue;
             });
 
@@ -170,7 +170,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 
     public function testBuildForNonDayPeriodFlatFirstAggregatesMixedSourcesWhenOnlyFlatRecordIsRequested()
     {
-        $this->withFlatLimit(50000, function () {
+        $this->withFlatLimit(50000, function (): void {
             $flatRecordName = Archiver::PAGE_URLS_FLAT_RECORD_NAME;
             $hierarchicalRecordName = Archiver::PAGE_URLS_RECORD_NAME;
 
@@ -224,7 +224,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
             $archiveProcessor->expects($this->never())->method('insertNumericRecords');
 
             $insertedBlobs = [];
-            $archiveProcessor->method('insertBlobRecord')->willReturnCallback(function ($recordName, $blobValue) use (&$insertedBlobs) {
+            $archiveProcessor->method('insertBlobRecord')->willReturnCallback(function ($recordName, $blobValue) use (&$insertedBlobs): void {
                 $insertedBlobs[$recordName] = $blobValue;
             });
 
@@ -388,7 +388,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 
     public function testPageUrlFlatLabelRebuildPreservesTrailingIndexAtLevelLimit()
     {
-        $this->withActionCategoryLevelLimit(10, function () {
+        $this->withActionCategoryLevelLimit(10, function (): void {
             $flatRow = new Row([
                 Row::COLUMNS => [
                     'label' => '/this/is/not/the/page/i/am/looking/for/index',
@@ -446,7 +446,7 @@ class ActionReportsTest extends \PHPUnit\Framework\TestCase
 
     public function testPageTitleFlatLabelCanBeRebuiltIntoTheSameHierarchy()
     {
-        $this->withTitleDelimiter(' / ', function () {
+        $this->withTitleDelimiter(' / ', function (): void {
             $flat = new DataTable();
             $flat->addRow(new Row([Row::COLUMNS => ['label' => 'Parent / Child', 'nb_hits' => 3]]));
 

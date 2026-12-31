@@ -101,7 +101,7 @@ class DataRounding
 
     public static function roundCountMetrics(DataTableInterface $dataTable, ?Report $report = null): void
     {
-        $roundTable = function (DataTable $table) use ($report) {
+        $roundTable = function (DataTable $table) use ($report): void {
             self::roundDataTable($table, $report);
         };
 

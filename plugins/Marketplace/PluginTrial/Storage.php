@@ -80,7 +80,7 @@ class Storage
         $login = Piwik::getCurrentUserLogin();
         $result = self::REQUEST_ALREADY_RECORDED;
 
-        $this->writeWithHistory(function (RequestHistory $history) use ($pluginDisplayName, $requestTime, $login, &$result) {
+        $this->writeWithHistory(function (RequestHistory $history) use ($pluginDisplayName, $requestTime, $login, &$result): void {
             $storedValue = $this->readStoredValue();
             $storedRequest = $this->decodeStored($storedValue);
             $this->recordInHistory($history, $storedRequest);
@@ -139,7 +139,7 @@ class Storage
      */
     private function addSuperUsers(int $pendingRequestTime): void
     {
-        $this->writeWithHistory(function () use ($pendingRequestTime) {
+        $this->writeWithHistory(function () use ($pendingRequestTime): void {
             $storedRequest = $this->readStored(self::LOCK_FOR_UPDATE);
 
             // one stored without the list already notifies every super user, and one fulfilled or replaced since is
@@ -166,7 +166,7 @@ class Storage
      */
     public function setFulfilled(): void
     {
-        $this->writeWithHistory(function (RequestHistory $history) {
+        $this->writeWithHistory(function (RequestHistory $history): void {
             $this->recordInHistory($history, $this->readStored(self::LOCK_FOR_UPDATE));
             $this->clearStorage();
         });
@@ -203,7 +203,7 @@ class Storage
      */
     public function setNotificationDismissed(): void
     {
-        $this->writeWithHistory(function () {
+        $this->writeWithHistory(function (): void {
             $storedRequest = $this->readStored(self::LOCK_FOR_UPDATE);
             if (empty($storedRequest)) {
                 return;
@@ -280,7 +280,7 @@ class Storage
      */
     public function anonymizeLogin(string $login): void
     {
-        $this->writeWithHistory(function () use ($login) {
+        $this->writeWithHistory(function () use ($login): void {
             $storedRequest = $this->readStored(self::LOCK_FOR_UPDATE);
             if (empty($storedRequest)) {
                 return;

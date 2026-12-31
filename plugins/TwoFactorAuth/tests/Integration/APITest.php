@@ -84,7 +84,7 @@ class APITest extends IntegrationTestCase
         $this->assertEquals([], $this->recoveryCodes->getAllRecoveryCodesForLogin('mylogin1'));
 
         //Reset without a password
-        Piwik::addAction('Login.userRequiresPasswordConfirmation', function (&$requiresPasswordConfirmation) {
+        Piwik::addAction('Login.userRequiresPasswordConfirmation', function (&$requiresPasswordConfirmation): void {
             $requiresPasswordConfirmation = false;
         });
         $this->api->resetTwoFactorAuth('mylogin2');

@@ -68,7 +68,7 @@ class ServiceTest extends IntegrationTestCase
 
     public function testFetchUsesGetWhenThereIsNoPostData()
     {
-        $request = $this->captureRequest(function (Service $service) {
+        $request = $this->captureRequest(function (Service $service): void {
             $service->fetch('plugins', ['keywords' => 'login']);
         });
 
@@ -79,7 +79,7 @@ class ServiceTest extends IntegrationTestCase
 
     public function testFetchKeepsTheAccessTokenInAPostBodyWhenAuthenticated()
     {
-        $request = $this->captureRequest(function (Service $service) {
+        $request = $this->captureRequest(function (Service $service): void {
             $service->authenticate('abc123');
             $service->fetch('consumer', []);
         });
@@ -91,7 +91,7 @@ class ServiceTest extends IntegrationTestCase
 
     public function testFetchLeavesTheAccessTokenOffInfoSoItStaysAGet()
     {
-        $request = $this->captureRequest(function (Service $service) {
+        $request = $this->captureRequest(function (Service $service): void {
             $service->authenticate('abc123');
             $service->fetch('info', []);
         });
@@ -103,7 +103,7 @@ class ServiceTest extends IntegrationTestCase
 
     public function testFetchUsesPostWhenPostDataIsGivenWithoutAnAccessToken()
     {
-        $request = $this->captureRequest(function (Service $service) {
+        $request = $this->captureRequest(function (Service $service): void {
             $service->fetch('createAccount', [], ['email' => 'user@example.org']);
         });
 
@@ -114,7 +114,7 @@ class ServiceTest extends IntegrationTestCase
 
     public function testFetchUsesPostWhenAnEmptyPostDataArrayIsGiven()
     {
-        $request = $this->captureRequest(function (Service $service) {
+        $request = $this->captureRequest(function (Service $service): void {
             $service->fetch('plugins/FreePlugin/freeTrial', [], []);
         });
 
@@ -126,7 +126,7 @@ class ServiceTest extends IntegrationTestCase
         $path = StaticContainer::get('path.tmp') . '/marketplace_service_download_test.zip';
 
         try {
-            $request = $this->captureRequest(function (Service $service) use ($path) {
+            $request = $this->captureRequest(function (Service $service) use ($path): void {
                 $service->download('https://marketplace.example.test/api/2.0/plugins/FreePlugin/download/1.0.0', $path);
             });
         } finally {

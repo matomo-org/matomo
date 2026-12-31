@@ -101,7 +101,7 @@ class SessionTest extends IntegrationTestCase
 
         EventDispatcher::getInstance()->addObserver(
             'Session.shouldSendSameSiteCookieAsNoneForcefully',
-            function (&$shouldUseNoneForcefully) {
+            function (&$shouldUseNoneForcefully): void {
                 $shouldUseNoneForcefully = true;
             }
         );
@@ -119,7 +119,7 @@ class SessionTest extends IntegrationTestCase
 
         EventDispatcher::getInstance()->addObserver(
             'Session.shouldSendSameSiteCookieAsNoneForcefully',
-            function (&$shouldUseNoneForcefully) {
+            function (&$shouldUseNoneForcefully): void {
                 $shouldUseNoneForcefully = true;
             }
         );

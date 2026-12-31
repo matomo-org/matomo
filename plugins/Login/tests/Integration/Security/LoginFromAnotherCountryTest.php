@@ -168,7 +168,7 @@ class LoginFromAnotherCountryTest extends IntegrationTestCase
         return [
             'Piwik\Access' => new FakeAccess(),
             'observers.global' => DI::add([
-                ['Test.Mail.send', DI::value(function (PHPMailer $mail) {
+                ['Test.Mail.send', DI::value(function (PHPMailer $mail): void {
                     $subjectNotification = Piwik::translate('Login_LoginFromDifferentCountryEmailSubject');
 
                     if ($subjectNotification === $mail->Subject) {

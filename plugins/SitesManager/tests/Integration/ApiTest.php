@@ -1469,7 +1469,7 @@ class ApiTest extends IntegrationTestCase
         $called = 0;
         $deletedSiteId = null;
 
-        Piwik::addAction('SitesManager.deleteSite.end', function ($param) use (&$called, &$deletedSiteId) {
+        Piwik::addAction('SitesManager.deleteSite.end', function ($param) use (&$called, &$deletedSiteId): void {
             $called++;
             $deletedSiteId = $param;
         });

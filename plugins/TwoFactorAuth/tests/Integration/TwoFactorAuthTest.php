@@ -161,7 +161,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
     {
         $_GET['disableNonce'] = $this->setUpVerifiedDisableFlow($this->userWith2Fa);
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->disableTwoFactorAuth();
         });
 
@@ -189,7 +189,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
             $this->generateValidAuthCode($this->user2faSecret)
         ));
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->disableTwoFactorAuth();
         });
 
@@ -229,7 +229,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
     {
         $this->setUpVerifiedPassword($this->userWith2Fa, ['module' => 'TwoFactorAuth', 'action' => 'showRecoveryCodes']);
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->showRecoveryCodes();
         });
     }
@@ -273,7 +273,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
         // the setup page needs a website for its layout; the test users are super users
         $_GET['idSite'] = $this->createWebsiteAsSuperUser();
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->setupTwoFactorAuth();
         });
 
@@ -289,7 +289,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
         // a secret generated for an earlier, confirmed view
         $this->setReplacementSecret($this->twoFa->generateSecret());
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->setupTwoFactorAuth();
         });
     }
@@ -379,7 +379,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
         $_GET['authCode'] = $this->generateValidAuthCode($newSecret);
         $_GET['authCodeNonce'] = Nonce::getNonce(Controller::AUTH_CODE_NONCE);
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->setupTwoFactorAuth();
         });
 
@@ -410,7 +410,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
         $session->secret = $this->twoFa->generateSecret();
         $session->secretLogin = $this->otherUserWith2Fa;
 
-        $this->expectRedirectToSecondFactorConfirmation(function () {
+        $this->expectRedirectToSecondFactorConfirmation(function (): void {
             StaticContainer::get(Controller::class)->setupTwoFactorAuth();
         });
     }
@@ -980,7 +980,7 @@ class TwoFactorAuthTest extends IntegrationTestCase
     {
         // must go through the container: resolving it applies the test config decoration, which would
         // otherwise reset the value afterwards
-        Access::doAsSuperUser(function () use ($isRequired) {
+        Access::doAsSuperUser(function () use ($isRequired): void {
             StaticContainer::get(SystemSettings::class)->twoFactorAuthRequired->setValue($isRequired ? 1 : 0);
         });
     }

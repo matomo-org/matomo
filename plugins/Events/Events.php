@@ -162,7 +162,7 @@ class Events extends \Piwik\Plugin
         $view->requestConfig->filter_sort_column = 'nb_events';
 
         if ($view->isViewDataTableId(AllColumns::ID)) {
-            $view->config->filters[] = function (DataTable $table) use ($view) {
+            $view->config->filters[] = function (DataTable $table) use ($view): void {
                 $columsToDisplay = array('label');
 
                 $columns = $table->getColumns();

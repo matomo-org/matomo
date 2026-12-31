@@ -134,7 +134,7 @@ class HtmlTable extends Visualization
                 $properties = $this->config;
                 array_shift($dimensions); // shift away first dimension, as that will be shown as label
 
-                $this->dataTable->filter(function (DataTable $dataTable) use ($properties, $dimensions) {
+                $this->dataTable->filter(function (DataTable $dataTable) use ($properties, $dimensions): void {
                     if (empty($properties->columns_to_display)) {
                         $columns           = $dataTable->getColumns();
                         $hasNbVisits       = in_array('nb_visits', $columns);

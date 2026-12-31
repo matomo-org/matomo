@@ -261,7 +261,7 @@ class PivotByDimension extends BaseFilter
 
         Log::debug("PivotByDimension::%s: prepended column name mapping: %s", __FUNCTION__, $prependedColumnNames);
 
-        $table->queueFilter(function (DataTable $table) use ($prependedColumnNames) {
+        $table->queueFilter(function (DataTable $table) use ($prependedColumnNames): void {
             foreach ($table->getRows() as $row) {
                 $row->setColumns(array_combine($prependedColumnNames, $row->getColumns()));
             }

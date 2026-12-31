@@ -180,7 +180,7 @@ class TrackingCodeApiTest extends IntegrationTestCase
      */
     public function testGetJavascriptTagEscapesMarkupAddedByAPlugin()
     {
-        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl) {
+        Piwik::addAction('Tracker.getJavascriptCode', function (&$codeImpl): void {
             $codeImpl['options'] .= '  _paq.push(["setCustomUrl", "x"]);<br />' . "\n";
         });
 
@@ -438,7 +438,7 @@ class TrackingCodeApiTest extends IntegrationTestCase
      */
     public function testGetImageTrackingCodeEncodesParametersAddedByAPlugin()
     {
-        Piwik::addAction('SitesManager.getImageTrackingCode', function (&$piwikUrl, &$urlParams) {
+        Piwik::addAction('SitesManager.getImageTrackingCode', function (&$piwikUrl, &$urlParams): void {
             $urlParams['uid'] = 'a" onerror="alert(1)';
             $urlParams['dimension'] = ['a"b', 'c d'];
             $urlParams['skipped'] = null;

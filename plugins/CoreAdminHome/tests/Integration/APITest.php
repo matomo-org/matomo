@@ -95,7 +95,7 @@ class APITest extends \Piwik\Tests\Framework\TestCase\IntegrationTestCase
     public function testSetTrackingFailuresNotificationSettingsStoresOnlyExistingSitesAndLeavesConfigAlone()
     {
         $numConfigSaves = 0;
-        $this->replaceConfigWithFileBackedConfig()->onSave(function () use (&$numConfigSaves) {
+        $this->replaceConfigWithFileBackedConfig()->onSave(function () use (&$numConfigSaves): void {
             $numConfigSaves++;
         });
         $this->setSuperUser();
@@ -172,7 +172,7 @@ class APITest extends \Piwik\Tests\Framework\TestCase\IntegrationTestCase
         int $value
     ) {
         $numConfigSaves = 0;
-        $this->replaceConfigWithFileBackedConfig()->onSave(function () use (&$numConfigSaves) {
+        $this->replaceConfigWithFileBackedConfig()->onSave(function () use (&$numConfigSaves): void {
             $numConfigSaves++;
         });
         $this->setSuperUser();
@@ -222,7 +222,7 @@ class APITest extends \Piwik\Tests\Framework\TestCase\IntegrationTestCase
         $this->api->setTrackingFailuresNotificationSettings(true, '1');
 
         $config = $this->replaceConfigWithFileBackedConfig();
-        $config->onSave(function () use ($config) {
+        $config->onSave(function () use ($config): void {
             throw $config->getConfigNotWritableException();
         });
 

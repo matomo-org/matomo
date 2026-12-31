@@ -112,7 +112,7 @@ class CoreArchiverProcessSignal extends Fixture
             'observers.global' => DI::add([
                 [
                     'CronArchive.alterArchivingRequestUrl',
-                    DI::value(static function (&$url) {
+                    DI::value(static function (&$url): void {
                         $url .= '&' . self::ENV_TRIGGER . '=1';
                     }),
                 ],

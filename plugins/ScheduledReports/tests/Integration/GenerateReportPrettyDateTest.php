@@ -123,7 +123,7 @@ class GenerateReportPrettyDateTest extends IntegrationTestCase
         $download = ['filename' => null, 'content' => null];
         Piwik::addAction(
             APIScheduledReports::GET_RENDERER_INSTANCE_EVENT,
-            function (&$reportRenderer) use (&$download) {
+            function (&$reportRenderer) use (&$download): void {
                 $reportRenderer = new class ($download) extends Html {
                     /** @var array{filename: string|null, content: string|null} */
                     private array $download;

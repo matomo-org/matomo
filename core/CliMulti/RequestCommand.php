@@ -66,7 +66,7 @@ class RequestCommand extends ConsoleCommand
         if ($this->getInput()->getOption('superuser')) {
             StaticContainer::addDefinitions(array(
                 'observers.global' => \Piwik\DI::add(array(
-                    array('Environment.bootstrapped', \Piwik\DI::value(function () {
+                    array('Environment.bootstrapped', \Piwik\DI::value(function (): void {
                         Access::getInstance()->setSuperUserAccess(true);
                     })),
                 )),

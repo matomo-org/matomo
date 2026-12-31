@@ -73,7 +73,7 @@ class ResponseBuilderTest extends \PHPUnit\Framework\TestCase
 
         $builder = new ResponseBuilder('xml', array());
 
-        Context::executeWithQueryParameters(['module' => 'API'], function () use ($builder) {
+        Context::executeWithQueryParameters(['module' => 'API'], function () use ($builder): void {
             $builder->getResponse(null);
         });
 

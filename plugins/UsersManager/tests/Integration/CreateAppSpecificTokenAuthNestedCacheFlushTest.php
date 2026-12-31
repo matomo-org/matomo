@@ -135,7 +135,7 @@ class CreateAppSpecificTokenAuthNestedCacheFlushTest extends IntegrationTestCase
         return [
             'Piwik\Access' => new FakeAccess(),
             'observers.global' => DI::add([
-                ['API.API.getMatomoVersion.end', DI::value(function () {
+                ['API.API.getMatomoVersion.end', DI::value(function (): void {
                     if (!$this->clearCachesInSiblingRequest) {
                         return;
                     }

@@ -42,7 +42,7 @@ abstract class Base extends \Piwik\Plugin\Report
      */
     protected function checkIfNoDataForGeoIpReport(ViewDataTable $view)
     {
-        $view->config->filters[] = function ($dataTable) use ($view) {
+        $view->config->filters[] = function ($dataTable) use ($view): void {
             // if there's only one row whose label is 'Unknown', display a message saying there's no data
             if (
                 $dataTable->getRowsCount() == 1

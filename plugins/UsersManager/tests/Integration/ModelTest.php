@@ -739,7 +739,7 @@ class ModelTest extends IntegrationTestCase
 
         EventDispatcher::getInstance()->addObserver(
             'UsersManager.createUser',
-            function ($userLogin) use (&$observedLogins) {
+            function ($userLogin) use (&$observedLogins): void {
                 $observedLogins[] = $userLogin;
             }
         );

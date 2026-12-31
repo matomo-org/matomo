@@ -553,7 +553,7 @@ class ConfigTest extends TestCase
         $correctContent = file_get_contents($userFile);
         $incorrectContent = 'incorrrect content';
 
-        \Piwik\Piwik::addAction('Core.configFileSanityCheckFailed', function ($path) use (&$expectedPath) {
+        \Piwik\Piwik::addAction('Core.configFileSanityCheckFailed', function ($path) use (&$expectedPath): void {
             $expectedPath = $path;
         });
 

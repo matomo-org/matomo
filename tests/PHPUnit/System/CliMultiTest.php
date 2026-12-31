@@ -308,7 +308,7 @@ class CliMultiTest extends SystemTestCase
     {
         $wasCalled = false;
         $request = new Request('url');
-        $request->before(function () use (&$wasCalled) {
+        $request->before(function () use (&$wasCalled): void {
             $wasCalled = true;
         });
 

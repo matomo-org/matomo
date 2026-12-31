@@ -33,7 +33,7 @@ class SiteTest extends IntegrationTestCase
 
         $self = $this;
 
-        Piwik::addAction('Site.setSites', function (&$sites) use ($self) {
+        Piwik::addAction('Site.setSites', function (&$sites) use ($self): void {
             foreach ($sites as &$site) {
                 if (!str_starts_with($site['name'], $self->siteAppendix)) {
                     $site['name'] .= $self->siteAppendix;

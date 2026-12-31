@@ -58,7 +58,7 @@ class JsTrackerInstallCheckOptionTest extends TestCase
         $mock->expects($this->any())->method('getValue')->willReturnCallback(function ($key) {
             return $this->optionsArray[$key] ?? false;
         });
-        $mock->expects($this->any())->method('setValue')->willReturnCallback(function ($key, $value) {
+        $mock->expects($this->any())->method('setValue')->willReturnCallback(function ($key, $value): void {
             $this->optionsArray[$key] = $value;
         });
 

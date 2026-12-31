@@ -69,7 +69,7 @@ class MenuAdminTest extends IntegrationTestCase
             }
         };
 
-        Access::doAsSuperUser(function () use ($menu) {
+        Access::doAsSuperUser(function () use ($menu): void {
             $this->assertArrayHasKey('superUserItem', $menu->getMenu());
         });
 

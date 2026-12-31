@@ -52,7 +52,7 @@ class FrontControllerNestedDispatchTest extends IntegrationTestCase
         $nestedDispatches = 0;
         EventDispatcher::getInstance()->addObserver(
             'Controller.SitesManager.getSiteEmptyState',
-            function () use (&$nestedDispatches) {
+            function () use (&$nestedDispatches): void {
                 if ($nestedDispatches++ === 0) {
                     FrontController::getInstance()->dispatch('SitesManager', 'getSiteEmptyState');
                 }
@@ -78,7 +78,7 @@ class FrontControllerNestedDispatchTest extends IntegrationTestCase
         // an empty action runs the controller's default action (index), so both dispatches are the same action
         EventDispatcher::getInstance()->addObserver(
             'Controller.SitesManager.',
-            function () {
+            function (): void {
                 FrontController::getInstance()->dispatch('SitesManager', 'index');
             }
         );
@@ -99,7 +99,7 @@ class FrontControllerNestedDispatchTest extends IntegrationTestCase
         $nestedResult = null;
         EventDispatcher::getInstance()->addObserver(
             'Controller.CoreHome.index',
-            function () use (&$nestedResult) {
+            function () use (&$nestedResult): void {
                 $nestedResult = FrontController::getInstance()->dispatch('SitesManager', 'getSiteEmptyState');
                 throw new \RuntimeException('stop before rendering the page');
             }

@@ -197,7 +197,7 @@ class Model
             throw $e;
         }
 
-        array_walk($changes, function (&$change) {
+        array_walk($changes, function (&$change): void {
             $change['idchange'] = (int) $change['idchange'];
         });
 

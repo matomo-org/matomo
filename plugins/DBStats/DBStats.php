@@ -42,7 +42,7 @@ class DBStats extends \Piwik\Plugin
 
     public function setupTestEnvironment($environment)
     {
-        Piwik::addAction("MySQLMetadataProvider.createDao", function (&$dao) {
+        Piwik::addAction("MySQLMetadataProvider.createDao", function (&$dao): void {
             $dao = new MockDataAccess();
         });
     }

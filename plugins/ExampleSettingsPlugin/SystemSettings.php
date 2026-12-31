@@ -51,7 +51,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createMetricSetting(): SystemSetting
     {
-        return $this->makeSetting('metric', 'nb_visits', FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('metric', 'nb_visits', FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = 'Metric to display';
             $field->uiControl = FieldConfig::UI_CONTROL_SINGLE_SELECT;
             $field->availableValues = ['nb_visits' => 'Visits', 'nb_actions' => 'Actions', 'visitors' => 'Visitors'];
@@ -64,7 +64,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     {
         $default = ['firefox', 'chromium', 'safari'];
 
-        return $this->makeSetting('browsers', $default, FieldConfig::TYPE_ARRAY, function (FieldConfig $field) {
+        return $this->makeSetting('browsers', $default, FieldConfig::TYPE_ARRAY, function (FieldConfig $field): void {
             $field->title = 'Supported Browsers';
             $field->uiControl = FieldConfig::UI_CONTROL_MULTI_SELECT;
             $field->availableValues = ['firefox' => 'Firefox', 'chromium' => 'Chromium', 'safari' => 'safari'];
@@ -76,7 +76,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     {
         $default = "This is the value: \nAnother line";
 
-        return $this->makeSetting('description', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('description', $default, FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = 'Description for value';
             $field->uiControl = FieldConfig::UI_CONTROL_TEXTAREA;
             $field->description = 'This description will be displayed next to the value';
@@ -86,7 +86,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
 
     private function createPasswordSetting(): SystemSetting
     {
-        return $this->makeSetting('password', null, FieldConfig::TYPE_STRING, function (FieldConfig $field) {
+        return $this->makeSetting('password', null, FieldConfig::TYPE_STRING, function (FieldConfig $field): void {
             $field->title = 'API password';
             $field->uiControl = FieldConfig::UI_CONTROL_PASSWORD;
             $field->description = 'Password for the 3rd API where we fetch the value';

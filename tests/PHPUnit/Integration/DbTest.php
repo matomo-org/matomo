@@ -145,7 +145,7 @@ class DbTest extends IntegrationTestCase
         $dbException = null;
 
         try {
-            Db::executeWithDatabaseWriterReconnectionAttempt(function () {
+            Db::executeWithDatabaseWriterReconnectionAttempt(function (): void {
                 Db::query('SHOW SYNTAX ERROR');
             });
         } catch (Exception $e) {
@@ -173,7 +173,7 @@ class DbTest extends IntegrationTestCase
         $dbException = null;
 
         try {
-            Db::executeWithDatabaseWriterReconnectionAttempt(function () {
+            Db::executeWithDatabaseWriterReconnectionAttempt(function (): void {
                 Db::query('SELECT 1');
             });
         } catch (Exception $e) {

@@ -63,7 +63,7 @@ class HtmlReportEmailGeneratorTest extends IntegrationTestCase
     {
         return [
             'observers.global' => \Piwik\DI::add([
-                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail) {
+                ['Test.Mail.send', \Piwik\DI::value(function (PHPMailer $mail): void {
                     $this->mail = $mail;
                     $this->mail->preSend();
                 })],

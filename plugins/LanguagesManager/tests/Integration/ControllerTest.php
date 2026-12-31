@@ -67,7 +67,7 @@ class ControllerTest extends IntegrationTestCase
         $_POST['nonce'] = Nonce::getNonce(LanguagesManager::LANGUAGE_SELECTION_NONCE);
 
         try {
-            Access::doAsSuperUser(static function () {
+            Access::doAsSuperUser(static function (): void {
                 (new Controller())->saveLanguage();
             });
         } catch (Exception $e) {
@@ -91,7 +91,7 @@ class ControllerTest extends IntegrationTestCase
         $this->expectException(BadRequestException::class);
         $this->expectExceptionCode(400);
 
-        Access::doAsSuperUser(static function () {
+        Access::doAsSuperUser(static function (): void {
             (new Controller())->saveLanguage();
         });
     }
@@ -129,7 +129,7 @@ class ControllerTest extends IntegrationTestCase
         $_GET['nonce'] = Nonce::getNonce(LanguagesManager::LANGUAGE_SELECTION_NONCE);
 
         try {
-            Access::doAsSuperUser(static function () {
+            Access::doAsSuperUser(static function (): void {
                 (new Controller())->saveLanguage();
             });
         } catch (Exception $e) {

@@ -983,7 +983,7 @@ class RecordBuilderTest extends TestCase
                                 $label = $flatRow->getColumn('label');
                                 return is_string($label) && $label !== '' ? [$label] : null;
                             },
-                            function (DataTable $legacyHierarchy, DataTable $flatTable) {
+                            function (DataTable $legacyHierarchy, DataTable $flatTable): void {
                                 $this->state->reducerCalls[] = $legacyHierarchy->getColumn('label');
 
                                 foreach ($legacyHierarchy->getRowsWithoutSummaryRow() as $row) {
@@ -1094,7 +1094,7 @@ class RecordBuilderTest extends TestCase
                                 }
                                 return explode('/', ltrim($label, '/'));
                             },
-                            function (DataTable $legacyHierarchy, DataTable $flatTable) {
+                            function (DataTable $legacyHierarchy, DataTable $flatTable): void {
                                 $this->state->receivedHierarchies[] = RecordBuilderTest::describeHierarchy($legacyHierarchy);
                                 RecordBuilderTest::flattenHierarchyIntoFlatTable($legacyHierarchy, $flatTable);
                             }
@@ -1194,7 +1194,7 @@ class RecordBuilderTest extends TestCase
                                 }
                                 return explode('/', ltrim($label, '/'));
                             },
-                            function (DataTable $legacyHierarchy, DataTable $flatTable) {
+                            function (DataTable $legacyHierarchy, DataTable $flatTable): void {
                                 $this->state->reducerCallCount++;
                                 RecordBuilderTest::flattenHierarchyIntoFlatTable($legacyHierarchy, $flatTable);
                             }
@@ -1296,7 +1296,7 @@ class RecordBuilderTest extends TestCase
                                 }
                                 return explode('/', ltrim($label, '/'));
                             },
-                            function (DataTable $legacyHierarchy, DataTable $flatTable) {
+                            function (DataTable $legacyHierarchy, DataTable $flatTable): void {
                                 RecordBuilderTest::flattenHierarchyIntoFlatTable($legacyHierarchy, $flatTable);
                             }
                         ),
@@ -1776,7 +1776,7 @@ class RecordBuilderTest extends TestCase
 
                 if (!empty($columnsAggregationOperation)) {
                     $dataTable->setMetadata(DataTable::COLUMN_AGGREGATION_OPS_METADATA_NAME, $columnsAggregationOperation);
-                    $dataTable->filterSubtables(function (DataTable $subtable) use ($columnsAggregationOperation) {
+                    $dataTable->filterSubtables(function (DataTable $subtable) use ($columnsAggregationOperation): void {
                         $subtable->setMetadata(DataTable::COLUMN_AGGREGATION_OPS_METADATA_NAME, $columnsAggregationOperation);
                     });
                 }

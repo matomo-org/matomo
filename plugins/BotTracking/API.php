@@ -113,7 +113,7 @@ class API extends \Piwik\Plugin\API
 
         // When flattening a report, remove all main table rows, where no subtable exists
         if ($flat) {
-            $dataTable->filter(function (DataTable $table) {
+            $dataTable->filter(function (DataTable $table): void {
                 foreach ($table->getRows() as $key => $row) {
                     if (!$row->getIdSubDataTable()) {
                         $table->deleteRow($key);

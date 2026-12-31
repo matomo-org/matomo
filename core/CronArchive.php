@@ -303,7 +303,7 @@ class CronArchive
         /*
          * Archiving tasks need to be performed as super, to ensure we pass any permission check.
          */
-        Access::doAsSuperUser(function () use ($self) {
+        Access::doAsSuperUser(function () use ($self): void {
             try {
                 $this->step = self::STEP_INIT;
                 $self->init();
@@ -425,7 +425,7 @@ class CronArchive
         }
 
         $this->logger->debug("Applying queued rearchiving...");
-        \Piwik\Tracker\Cache::withDelegatedCacheClears(function () {
+        \Piwik\Tracker\Cache::withDelegatedCacheClears(function (): void {
             $this->invalidator->applyScheduledReArchiving();
         });
 
@@ -923,7 +923,7 @@ class CronArchive
 
         $this->disconnectDb();
 
-        Piwik::addAction('ScheduledTasks.execute.end', function () {
+        Piwik::addAction('ScheduledTasks.execute.end', function (): void {
             // check if we need to reconnect after each task executes
             $this->disconnectDb();
         });
@@ -1131,7 +1131,7 @@ class CronArchive
 
     public function invalidateArchivedReportsForSitesThatNeedToBeArchivedAgain($idSiteToInvalidate)
     {
-        \Piwik\Tracker\Cache::withDelegatedCacheClears(function () use ($idSiteToInvalidate) {
+        \Piwik\Tracker\Cache::withDelegatedCacheClears(function () use ($idSiteToInvalidate): void {
             $this->invalidateArchivedReportsForSitesThatNeedToBeArchivedAgainImpl($idSiteToInvalidate);
         });
     }
@@ -1754,7 +1754,7 @@ class CronArchive
         $cliMulti->setAcceptInvalidSSLCertificate($this->acceptInvalidSSLCertificate);
         $cliMulti->setConcurrentProcessesLimit($this->getMaxConcurrentApiRequests());
         $cliMulti->runAsSuperUser();
-        $cliMulti->onProcessFinish(function ($pid) {
+        $cliMulti->onProcessFinish(function ($pid): void {
             $this->printPerformanceStatsForProcess($pid);
         });
         return $cliMulti;
