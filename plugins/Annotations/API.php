@@ -273,7 +273,7 @@ class API extends \Piwik\Plugin\API
                 if ($getAnnotationText && $totalCount === 1) {
                     [$annotation] = $model->getAllAnnotationsForSiteInRange($siteId, $strDate, $strNextDate, 1);
                     // 1 for the second array to add the note to
-                    $result[$siteId][$i][1]['note'] = (string)$annotation['note'];
+                    $result[$siteId][$i][1]['note'] = mb_scrub((string)$annotation['note'], 'UTF-8');
                 }
             }
         }
@@ -320,6 +320,8 @@ class API extends \Piwik\Plugin\API
         if (empty($note)) {
             return $note;
         }
+
+        $note = mb_scrub($note, 'UTF-8');
 
         // shorten note if longer than 255 characters
         if (mb_strlen($note) > 255) {

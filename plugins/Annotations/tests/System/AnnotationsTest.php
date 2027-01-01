@@ -365,6 +365,21 @@ class AnnotationsTest extends SystemTestCase
         $this->assertEquals($expectedAnnotation, API::getInstance()->get(self::$fixture->idSite1, 3));
     }
 
+    public function testAddAndSaveKeepInternationalText()
+    {
+        $added = API::getInstance()->add(self::$fixture->idSite1, '2012-05-10', 'Lancement café – 新版本 🚀');
+        $this->assertSame('Lancement café – 新版本 🚀', $added['note']);
+
+        $counts = API::getInstance()->getAnnotationCountForDates(self::$fixture->idSite1, '2012-05-10', 'day', null, true);
+        $this->assertSame('Lancement café – 新版本 🚀', $counts[self::$fixture->idSite1][0][1]['note']);
+
+        API::getInstance()->save(self::$fixture->idSite1, $added['id'], null, 'Größere Änderung – версия 2');
+        $this->assertSame('Größere Änderung – версия 2', API::getInstance()->get(self::$fixture->idSite1, $added['id'])['note']);
+
+        $counts = API::getInstance()->getAnnotationCountForDates(self::$fixture->idSite1, '2012-05-10', 'day', null, true);
+        $this->assertSame('Größere Änderung – версия 2', $counts[self::$fixture->idSite1][0][1]['note']);
+    }
+
     public function testDeleteSuccess()
     {
         self::expectException(Exception::class);
