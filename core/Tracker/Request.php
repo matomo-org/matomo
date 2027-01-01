@@ -948,13 +948,11 @@ class Request
         $found = false;
 
         // For 3rd party cookies, priority is on re-using the existing 3rd party cookie value
-        if (!$found) {
-            $useThirdPartyCookie = $this->shouldUseThirdPartyCookie();
-            if ($useThirdPartyCookie) {
-                $idVisitor = $this->getThirdPartyCookieVisitorId();
-                if (!empty($idVisitor)) {
-                    $found = true;
-                }
+        $useThirdPartyCookie = $this->shouldUseThirdPartyCookie();
+        if ($useThirdPartyCookie) {
+            $idVisitor = $this->getThirdPartyCookieVisitorId();
+            if (!empty($idVisitor)) {
+                $found = true;
             }
         }
 

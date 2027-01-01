@@ -241,7 +241,7 @@ class Response
         }
 
         // Must have valid image data and a valid mime type to proceed
-        if ($img && $size && isset($size['mime'])  && in_array($size['mime'], $supportedMimeTypes)) {
+        if ($img && $size && in_array($size['mime'], $supportedMimeTypes)) {
             Common::sendHeader('Content-Type: ' . $size['mime']);
             echo $img;
             return true;

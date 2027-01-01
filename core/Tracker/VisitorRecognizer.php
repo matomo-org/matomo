@@ -28,7 +28,7 @@ class VisitorRecognizer
     /**
      * Local variable cache for the getVisitorFieldsPersist() method.
      *
-     * @var array
+     * @var array|null
      */
     private $visitFieldsToSelect;
 

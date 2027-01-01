@@ -21,7 +21,7 @@ class Visitor
     public $visitProperties;
 
     /**
-     * @var VisitProperties
+     * @var VisitProperties|null
      */
     public $previousVisitProperties;
 

@@ -307,7 +307,7 @@ class Mysql extends Db
             $sth = $this->connection->prepare($query);
             $sth->execute($parameters);
 
-            if (self::$profiling && isset($timer)) {
+            if (self::$profiling) {
                 $this->recordQueryProfile($query, $timer);
             }
             return $sth;
@@ -334,7 +334,7 @@ class Mysql extends Db
      * Test error number
      *
      * @param Exception $e
-     * @param string $errno
+     * @param string|int $errno
      * @return bool
      */
     public function isErrNo($e, $errno)

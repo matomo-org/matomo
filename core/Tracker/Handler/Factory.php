@@ -17,6 +17,7 @@ class Factory
 {
     public static function make()
     {
+        /** @var mixed $handler A Tracker.newHandler subscriber can set it by reference. */
         $handler = null;
 
         /**
