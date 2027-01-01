@@ -84,10 +84,7 @@
         :noclear="true"
         context="info"
       >
-        {{ privacyPolicyNote }}
-        <a v-if="!isPrivacyPolicyConfigControlled" :href="privacyPolicyLink">
-          {{ translate('PrivacyManager_ViewPrivacyComplianceOverview') }}
-        </a>
+        <span v-html="$sanitize(privacyPolicyNote)"></span>
       </Notification>
     </div>
   </div>
@@ -102,7 +99,13 @@ import {
   Component,
   markRaw,
 } from 'vue';
-import { useExternalPluginComponent, MatomoUrl, Notification, translate } from 'CoreHome';
+import {
+  useExternalPluginComponent,
+  Matomo,
+  MatomoUrl,
+  Notification,
+  translate,
+} from 'CoreHome';
 import FieldCheckbox from './FieldCheckbox.vue';
 import FieldCheckboxArray from './FieldCheckboxArray.vue';
 import FieldExpandableSelect, {
@@ -132,16 +135,16 @@ import {
 
 // note shown when the policy requirement is the only compliant value, so the field is read-only
 const POLICY_LOCKED_NOTES: Record<string, string> = {
-  config: 'PrivacyManager_PolicyControlledSettingLockedConfig',
-  instance: 'PrivacyManager_PolicyControlledSettingLockedInstance',
-  site: 'PrivacyManager_PolicyControlledSettingLockedWebsite',
+  config: 'PrivacyManager_PolicyControlledSettingLockedNoticeConfig',
+  instance: 'PrivacyManager_PolicyControlledSettingLockedNoticeInstance',
+  site: 'PrivacyManager_PolicyControlledSettingLockedNoticeWebsite',
 };
 
 // note shown when the requirement is only a bound, so stricter values remain selectable
 const POLICY_CONSTRAINED_NOTES: Record<string, string> = {
-  config: 'PrivacyManager_PolicyControlledSettingConstrainedConfig',
-  instance: 'PrivacyManager_PolicyControlledSettingConstrainedInstance',
-  site: 'PrivacyManager_PolicyControlledSettingConstrainedWebsite',
+  config: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeConfig',
+  instance: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeInstance',
+  site: 'PrivacyManager_PolicyControlledSettingConstrainedNoticeWebsite',
 };
 
 // most to least far reaching, so that the note names the enforcement that actually applies
@@ -467,7 +470,15 @@ export default defineComponent({
         ? POLICY_LOCKED_NOTES
         : POLICY_CONSTRAINED_NOTES;
 
-      return translate(notes[this.privacyPolicyScope ?? ''] ?? notes.instance, control.policyTitle);
+      // only a superuser can open the compliance overview, so only they get it as a link
+      const showLink = !this.isPrivacyPolicyConfigControlled && Matomo.hasSuperUserAccess;
+
+      return translate(
+        notes[this.privacyPolicyScope ?? ''] ?? notes.instance,
+        control.policyTitle,
+        showLink ? `<a href="${this.privacyPolicyLink}">` : '',
+        showLink ? '</a>' : '',
+      );
     },
     privacyPolicyLink() {
       const idSite = this.getExtraMetadataIdSite;
