@@ -55,8 +55,10 @@
         @update:search-term="searchTerm = $event"
         @add="addNewEntity()"
         @search="searchSites()"
+        @first="firstPage()"
         @prev="previousPage()"
         @next="nextPage()"
+        @last="lastPage()"
       />
     </div>
 
@@ -131,8 +133,10 @@
         @update:search-term="searchTerm = $event"
         @add="addNewEntity()"
         @search="searchSites()"
+        @first="firstPage()"
         @prev="previousPage()"
         @next="nextPage()"
+        @last="lastPage()"
       />
     </div>
   </div>
@@ -405,6 +409,14 @@ export default defineComponent({
         this.searchTerm = forcedEditSiteId;
         this.fetchLimitedSitesWithAdminAccess(this.searchTerm);
       }
+    },
+    firstPage() {
+      this.currentPage = 0;
+      this.fetchLimitedSitesWithAdminAccess(this.activeSearchTerm);
+    },
+    lastPage() {
+      this.currentPage = Math.max(0, Math.ceil((this.totalNumberOfSites || 0) / this.pageSize) - 1);
+      this.fetchLimitedSitesWithAdminAccess(this.activeSearchTerm);
     },
     previousPage() {
       this.currentPage = Math.max(0, this.currentPage - 1);

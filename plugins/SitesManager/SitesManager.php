@@ -440,6 +440,8 @@ class SitesManager extends \Piwik\Plugin
         $translationKeys[] = 'General_Cancel';
         $translationKeys[] = 'General_Description';
         $translationKeys[] = 'General_ClickToSearch';
+        $translationKeys[] = 'General_First';
+        $translationKeys[] = 'General_Last';
         $translationKeys[] = 'General_Loading';
         $translationKeys[] = 'General_Measurables';
         $translationKeys[] = 'General_Next';

@@ -36,11 +36,18 @@
 
     <div class="paging" v-show="hasPrev || hasNext">
       <a
+        class="btn first"
+        :disabled="(hasPrev && !isLoading) && !siteIsBeingEdited ? undefined : true"
+        @click="firstPage()"
+      >
+        <span style="cursor:pointer;">&#171; {{ translate('General_First') }}</span>
+      </a>
+      <a
         class="btn prev"
         :disabled="(hasPrev && !isLoading) && !siteIsBeingEdited ? undefined : true"
         @click="previousPage()"
       >
-        <span style="cursor:pointer;">&#171; {{ translate('General_Previous') }}</span>
+        <span style="cursor:pointer;">&#8249; {{ translate('General_Previous') }}</span>
       </a>
       <span class="counter" v-show="hasPrev || hasNext">
             <span>
@@ -52,7 +59,15 @@
         :disabled="(hasNext && !isLoading) && !siteIsBeingEdited ? undefined : true"
         @click="nextPage()"
       >
-        <span style="cursor:pointer;" class="pointer">{{ translate('General_Next') }} &#187;</span>
+        <span style="cursor:pointer;" class="pointer">{{ translate('General_Next') }} &#8250;</span>
+      </a>
+      <a
+        v-show="!isSearching"
+        class="btn last"
+        :disabled="(hasNext && !isLoading) && !siteIsBeingEdited ? undefined : true"
+        @click="lastPage()"
+      >
+        <span style="cursor:pointer;">{{ translate('General_Last') }} &#187;</span>
       </a>
     </div>
   </div>
@@ -101,7 +116,7 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ['add', 'search', 'prev', 'next', 'update:searchTerm'],
+  emits: ['add', 'search', 'first', 'prev', 'next', 'last', 'update:searchTerm'],
   created() {
     SiteTypesStore.init();
 
@@ -144,11 +159,17 @@ export default defineComponent({
 
       this.$emit('search');
     },
+    firstPage() {
+      this.$emit('first');
+    },
     previousPage() {
       this.$emit('prev');
     },
     nextPage() {
       this.$emit('next');
+    },
+    lastPage() {
+      this.$emit('last');
     },
     onKeydown(event: KeyboardEvent) {
       setTimeout(() => {
