@@ -282,12 +282,6 @@ parameters:
 			path: core/DataAccess/Model.php
 
 		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/DataTable.php
-
-		-
 			message: '#^Call to method Piwik\\DataTable\\Row\:\:setColumn\(\) on a separate line has no effect\.$#'
 			identifier: method.resultUnused
 			count: 1
@@ -306,88 +300,16 @@ parameters:
 			path: core/DataTable/Filter/AddColumnsProcessedMetricsGoal.php
 
 		-
-			message: '#^Property Piwik\\DataTable\\Filter\\AddSegmentByRangeLabel\:\:\$delimiter is unused\.$#'
-			identifier: property.unused
-			count: 1
-			path: core/DataTable/Filter/AddSegmentByRangeLabel.php
-
-		-
-			message: '#^Property Piwik\\DataTable\\Filter\\AddSegmentByRangeLabel\:\:\$segments is unused\.$#'
-			identifier: property.unused
-			count: 1
-			path: core/DataTable/Filter/AddSegmentByRangeLabel.php
-
-		-
-			message: '#^Property Piwik\\DataTable\\Filter\\AddSegmentBySegmentValue\:\:\$report \(Piwik\\Plugin\\Report\) in empty\(\) is not falsy\.$#'
-			identifier: empty.property
-			count: 1
-			path: core/DataTable/Filter/AddSegmentBySegmentValue.php
-
-		-
 			message: '#^Call to method Piwik\\DataTable\\Row\:\:setColumn\(\) on a separate line has no effect\.$#'
 			identifier: method.resultUnused
 			count: 1
 			path: core/DataTable/Filter/AddSummaryRow.php
 
 		-
-			message: '#^Method Piwik\\DataTable\\Filter\\CalculateEvolutionFilter\:\:getDividend\(\) should return float\|int but returns false\.$#'
-			identifier: return.type
-			count: 1
-			path: core/DataTable/Filter/CalculateEvolutionFilter.php
-
-		-
-			message: '#^Return type \(string\) of method Piwik\\DataTable\\Filter\\ColumnCallbackAddColumnPercentage\:\:formatValue\(\) should be compatible with return type \(float\|int\) of method Piwik\\DataTable\\Filter\\ColumnCallbackAddColumnQuotient\:\:formatValue\(\)$#'
-			identifier: method.childReturnType
-			count: 1
-			path: core/DataTable/Filter/ColumnCallbackAddColumnPercentage.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: core/DataTable/Filter/ColumnCallbackAddColumnQuotient.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between float\|int and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/DataTable/Filter/ColumnCallbackAddColumnQuotient.php
-
-		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: core/DataTable/Filter/ColumnCallbackDeleteRow.php
-
-		-
-			message: '#^Property Piwik\\DataTable\\Filter\\Pattern\:\:\$patternToSearch is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: core/DataTable/Filter/Pattern.php
-
-		-
-			message: '#^Property Piwik\\DataTable\\Filter\\PatternRecursive\:\:\$patternToSearch is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: core/DataTable/Filter/PatternRecursive.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: core/DataTable/Filter/PivotByDimension.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between mixed and false will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: core/DataTable/Filter/RangeCheck.php
-
-		-
-			message: '#^Instanceof between Piwik\\DataTable\|false and Piwik\\DataTable\\Map will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: core/DataTable/Map.php
 
 		-
 			message: '#^Instanceof between Piwik\\DataTable\\DataTableInterface and Piwik\\DataTable\\DataTableInterface will always evaluate to true\.$#'
@@ -402,56 +324,14 @@ parameters:
 			path: core/DataTable/Renderer.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: core/DataTable/Renderer.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between int\|null and false will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: core/DataTable/Renderer/Csv.php
 
 		-
-			message: '#^Parameter \#1 \$table of method Piwik\\DataTable\\Renderer\\Html\:\:buildTableStructure\(\) expects Piwik\\DataTable\|Piwik\\DataTable\\Map, Piwik\\DataTable\\DataTableInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: core/DataTable/Renderer/Html.php
-
-		-
-			message: '#^Instanceof between Piwik\\DataTable\\Map and Piwik\\DataTable\\Map will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: core/DataTable/Renderer/Rss.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between true and false will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 2
-			path: core/DataTable/Renderer/Rss.php
-
-		-
 			message: '#^Call to function is_array\(\) with ''array''\|''boolean''\|''double''\|''integer''\|''NULL''\|''object''\|''resource''\|''resource \(closed\)''\|''string''\|''unknown type'' will always evaluate to false\.$#'
 			identifier: function.impossibleType
-			count: 1
-			path: core/DataTable/Row.php
-
-		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 2
-			path: core/DataTable/Row.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\|float\|int and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: core/DataTable/Row.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: core/DataTable/Row.php
 
@@ -2636,12 +2516,6 @@ parameters:
 		-
 			message: '#^Loose comparison using \=\= between 0 and 0 will always evaluate to true\.$#'
 			identifier: equal.alwaysTrue
-			count: 1
-			path: plugins/Insights/DataTable/Filter/Insight.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between float\|int and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: plugins/Insights/DataTable/Filter/Insight.php
 

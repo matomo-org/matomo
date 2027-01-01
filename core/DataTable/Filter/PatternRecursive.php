@@ -26,7 +26,6 @@ use Piwik\DataTable;
 class PatternRecursive extends BaseFilter
 {
     private $columnToFilter;
-    private $patternToSearch;
     private $patternToSearchQuoted;
 
     /**
@@ -37,9 +36,7 @@ class PatternRecursive extends BaseFilter
     public function __construct($table, $columnToFilter, $patternToSearch)
     {
         parent::__construct($table);
-        $this->patternToSearch = $patternToSearch;
         $this->patternToSearchQuoted = Pattern::getPatternQuoted($patternToSearch);
-        $this->patternToSearch = $patternToSearch; //preg_quote($patternToSearch);
         $this->columnToFilter = $columnToFilter;
     }
 

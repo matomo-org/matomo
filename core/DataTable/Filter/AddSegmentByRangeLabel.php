@@ -24,8 +24,6 @@ use Piwik\Development;
  */
 class AddSegmentByRangeLabel extends BaseFilter
 {
-    private $segments;
-    private $delimiter;
     private $segment;
 
     /**

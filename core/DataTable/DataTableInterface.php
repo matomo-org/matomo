@@ -29,7 +29,7 @@ interface DataTableInterface
      *
      * @param string|callable $className The class name of the filter, eg. `'Limit'`, or a closure or array callable;
      *                                   a string is always used as a class name.
-     * @param array $parameters The parameters to give to the filter.
+     * @param mixed $parameters The parameters to give to the filter.
      */
     public function queueFilter($className, $parameters = array());
 

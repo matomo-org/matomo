@@ -25,13 +25,13 @@ use Piwik\DataTable;
 class AddSegmentBySegmentValue extends BaseFilter
 {
     /**
-     * @var \Piwik\Plugin\Report
+     * @var \Piwik\Plugin\Report|null
      */
     private $report;
 
     /**
      * @param DataTable $table
-     * @param $report
+     * @param \Piwik\Plugin\Report|null $report
      */
     public function __construct($table, $report)
     {
