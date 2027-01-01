@@ -36,6 +36,8 @@ warn_no_rosetta() {
                    ddev restart
     Docker Desktop: Settings → General →
                    "Use Rosetta for x86_64/amd64 emulation", then ddev restart
+    Rancher Desktop: Preferences → Virtual Machine → Emulation →
+                   "VZ" with "Enable Rosetta support", then ddev restart
 ────────────────────────────────────────────────────────────────────────────
 
 EOF
@@ -57,11 +59,30 @@ docker_desktop_has_rosetta() {
     [ -f "${settings}" ] && grep -q '"useVirtualizationFrameworkRosetta"[[:space:]]*:[[:space:]]*true' "${settings}"
 }
 
+rancher_desktop_vm_setting() {
+    local settings="${HOME}/Library/Preferences/rancher-desktop/settings.json"
+    # Settings up to version 14 keep these keys under "experimental"
+    plutil -extract "virtualMachine.$1" raw -o - "${settings}" 2>/dev/null \
+        || plutil -extract "experimental.virtualMachine.$1" raw -o - "${settings}" 2>/dev/null
+}
+
+rancher_desktop_is_active() {
+    # Its settings outlive a switch to another provider, so ask the running daemon
+    [ "$(docker info --format '{{.Name}}' 2>/dev/null)" = "lima-rancher-desktop" ]
+}
+
+rancher_desktop_has_rosetta() {
+    # Rosetta only applies to the "vz" virtual machine type
+    [ "$(rancher_desktop_vm_setting type)" = "vz" ] \
+        && [ "$(rancher_desktop_vm_setting useRosetta)" = "true" ] \
+        && rancher_desktop_is_active
+}
+
 uname_s="$(uname -s)"
 uname_m="$(uname -m)"
 
 if [ "${uname_s}" = "Darwin" ] && [ "${uname_m}" = "arm64" ]; then
-    if colima_has_rosetta || docker_desktop_has_rosetta; then
+    if colima_has_rosetta || docker_desktop_has_rosetta || rancher_desktop_has_rosetta; then
         write_amd64_override
     else
         rm -f "${OVERRIDE_FILE}"
