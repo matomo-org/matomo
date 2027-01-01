@@ -121,8 +121,8 @@ class AdapterTest extends IntegrationTestCase
             $this->assertSame(1, (int) $db->exec("LOAD DATA LOCAL INFILE '$insideFile' INTO TABLE adaptertest_load_data"));
 
             try {
-                // the mysqli adapter reports a failed statement as -1 affected rows instead of throwing
-                $this->assertLessThan(1, (int) $db->exec("LOAD DATA LOCAL INFILE '$outsideFile' INTO TABLE adaptertest_load_data"));
+                $db->exec("LOAD DATA LOCAL INFILE '$outsideFile' INTO TABLE adaptertest_load_data");
+                $this->fail('Expected the file outside of the directory not to be loaded');
             } catch (\Zend_Db_Exception | \PDOException $e) {
                 $this->assertStringContainsString('2068', $e->getMessage());
             }
