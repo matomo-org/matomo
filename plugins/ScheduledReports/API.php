@@ -645,6 +645,8 @@ class API extends \Piwik\Plugin\API
                 foreach ($report['reports'] as $reportUniqueId) {
                     if (isset($reportMetadataByUniqueId[$reportUniqueId])) {
                         $reportMetadata[] = $reportMetadataByUniqueId[$reportUniqueId];
+                        // each report is included once, at its first position
+                        unset($reportMetadataByUniqueId[$reportUniqueId]);
                     }
                 }
             } else {
@@ -1104,7 +1106,9 @@ class API extends \Piwik\Plugin\API
             }
         }
 
-        return (string)json_encode(ProcessedReport::getRenamedReportUniqueIds($requestedReports, $availableReportIds));
+        $requestedReports = ProcessedReport::getRenamedReportUniqueIds($requestedReports, $availableReportIds);
+
+        return (string)json_encode(array_values(array_unique($requestedReports)));
     }
 
     /**
