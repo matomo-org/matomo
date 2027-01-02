@@ -494,7 +494,12 @@ abstract class ViewDataTable implements ViewInterface
             if (property_exists($this->requestConfig, $name)) {
                 $this->requestConfig->$name = $this->getPropertyFromQueryParam($name, $this->requestConfig->$name);
             } elseif (property_exists($this->config, $name)) {
-                $this->config->$name = $this->getPropertyFromQueryParam($name, $this->config->$name);
+                $value = $this->getPropertyFromQueryParam($name, $this->config->$name);
+                // these properties are also passed to the browser, where the string "0" is truthy
+                if (is_bool($this->config->$name) && in_array($value, ['0', '1'], true)) {
+                    $value = (bool) $value;
+                }
+                $this->config->$name = $value;
             }
         }
 
