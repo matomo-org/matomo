@@ -6,6 +6,9 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 
 ## Matomo 6.2.0
 
+### Changes
+* The JavaScript tracker now reads `pk_keyword` and `mtm_keyword` when storing campaign attribution for later conversions. Existing default keys still take precedence. Sites that use `setCampaignKeywordKey` keep their configured list.
+
 ### Other changes
 * With the Provider plugin installed, the default location provider, also used as fallback when the configured location provider finds no location, no longer guesses the country from the visitor's hostname unless `[Provider] skip_reverse_dns_lookup = 0` is set, and uses the browser language instead. Setting it to `0` turns on both this lookup and the Provider plugin's ISP lookup, each a blocking, uncached DNS request during tracking. With Tracking Spam Prevention's cloud blocking on, the default for new installs, the location lookup runs on every tracking request.
 

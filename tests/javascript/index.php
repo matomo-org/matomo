@@ -4580,9 +4580,9 @@ if ($mysql) {
     });
 
     test("campaign attribution cookie on a new session after a campaign landing from an external referrer", function () {
-        expect(28);
+        expect(33);
 
-        function landOnCampaignThenStartNewSession(configure) {
+        function landOnCampaignThenStartNewSession(configure, parameters) {
             var tracker = Piwik.getTracker();
             tracker.setTrackerUrl("matomo.php");
             tracker.setSiteId(1);
@@ -4594,7 +4594,7 @@ if ($mysql) {
             }
 
             tracker.setReferrerUrl('https://www.google.com/');
-            tracker.setCustomUrl('https://matomo.org/?pk_campaign=Shopping&pk_kwd=Shoes');
+            tracker.setCustomUrl('https://matomo.org/?pk_campaign=Shopping&' + (parameters || 'pk_kwd=Shoes'));
             tracker.trackPageView('campaignLanding');
 
             tracker.hook.test._setCookie(tracker.hook.test._getCookieName('ses'), '', -129600000);
@@ -4609,6 +4609,23 @@ if ($mysql) {
         equal(tracker.getAttributionCampaignName(), 'Shopping', 'direct return keeps the campaign name');
         equal(tracker.getAttributionCampaignKeyword(), 'Shoes', 'direct return keeps the campaign keyword');
         equal(tracker.getAttributionReferrerUrl(), 'https://www.google.com/', 'direct return keeps the referrer url');
+
+        function goalOnDirectReturn(parameters, configure) {
+            var returningTracker = landOnCampaignThenStartNewSession(configure, parameters);
+            returningTracker.setReferrerUrl('');
+            returningTracker.setCustomUrl('https://matomo.org/checkout');
+            return returningTracker.getRequest('idgoal=1');
+        }
+
+        ok(/&_rck=boots(&|$)/.test(goalOnDirectReturn('mtm_keyword=boots')), 'mtm_keyword reaches the goal');
+        ok(/&_rck=shoes(&|$)/.test(goalOnDirectReturn('pk_keyword=shoes')), 'pk_keyword reaches the goal');
+        ok(/&_rck=boots(&|$)/.test(goalOnDirectReturn('pk_keyword=shoes&utm_term=boots')), 'existing keys keep priority');
+        ok(goalOnDirectReturn('mtm_keyword=boots', function (t) {
+            t.setCampaignKeywordKey('term');
+        }).indexOf('&_rck=') === -1, 'custom keys replace the defaults');
+        ok(goalOnDirectReturn('pk_keyword=boots', function (t) {
+            t.disableCampaignParameters();
+        }).indexOf('&_rck=') === -1, 'disabled campaigns omit the keyword');
 
         tracker = landOnCampaignThenStartNewSession();
         tracker.setReferrerUrl('https://www.bing.com/search?q=shoes');
