@@ -65,8 +65,8 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         // delete logs settings
         $settings['delete_logs_enable'] = Common::getRequestVar("enableDeleteLogs", 0);
         $settings['delete_logs_schedule_lowest_interval'] = Common::getRequestVar("deleteLowestInterval", 7);
-        $settings['delete_logs_older_than'] = ((int)Common::getRequestVar("deleteLogsOlderThan", 180) < 1) ?
-            1 : Common::getRequestVar("deleteOlderThan", 180);
+        $deleteLogsOlderThan = (int) Common::getRequestVar("deleteLogsOlderThan", 180);
+        $settings['delete_logs_older_than'] = $deleteLogsOlderThan < 1 ? 1 : $deleteLogsOlderThan;
 
         // delete reports settings
         $settings['delete_reports_enable'] = Common::getRequestVar("enableDeleteReports", 0);
