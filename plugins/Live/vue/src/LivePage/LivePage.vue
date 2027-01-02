@@ -16,6 +16,7 @@
         :disable-link="disableLink"
         :aggregated-only="aggregatedOnly"
         :consented-visits-only="consentedVisitsOnly"
+        :consented-visits-only-for-some-websites="consentedVisitsOnlyForSomeWebsites"
       />
     </component>
   </div>
@@ -36,6 +37,7 @@ export default defineComponent({
     isWidgetized: Boolean,
     aggregatedOnly: Boolean,
     consentedVisitsOnly: Boolean,
+    consentedVisitsOnlyForSomeWebsites: Boolean,
   },
   components: {
     LiveWidget,
