@@ -4,8 +4,8 @@
  * @link    https://matomo.org
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  *
- * Covers the popover title of javascripts/SegmentedVisitorLog.js. A classic script, so it is
- * evaluated in the window scope, not imported.
+ * Covers the popover title and launch() of javascripts/SegmentedVisitorLog.js. A classic script,
+ * so it is evaluated in the window scope, not imported.
  */
 
 import type { Mock } from 'vitest';
@@ -103,5 +103,75 @@ describe('Live/SegmentedVisitorLog popover title', () => {
   it('should list every condition of a filter with more than one', () => {
     expect(show('visitorType==returning', { intersectSegment: CAMPAIGN_ROW_SEGMENT }))
       .toBe('Visits log showing visits where Segment is "referrerType==campaign and referrerName==Google"');
+  });
+});
+
+describe('Live/SegmentedVisitorLog launch', () => {
+  interface LaunchGlobals {
+    require: unknown;
+    broadcast: {
+      propagateNewPopoverParameter: (handlerName: string, value?: string) => void;
+      popoverHandlers: Record<string, (param: string) => void>;
+    };
+    SegmentedVisitorLog: {
+      show: (apiMethod: string, segment: string, extraParams: Record<string, string>) => void;
+      launch: (apiMethod: string, segment: string, extraParams?: Record<string, string>) => void;
+    };
+  }
+
+  const globals = window as unknown as LaunchGlobals;
+  let originalRequire: unknown;
+
+  beforeAll(async () => {
+    window.eval(readFileSync(resolve(__dirname, '../../../../CoreHome/javascripts/dataTable_rowactions.js'), 'utf8'));
+    window.eval(readFileSync(resolve(__dirname, '../../../javascripts/rowaction.js'), 'utf8'));
+    window.eval(readFileSync(resolve(__dirname, '../../../javascripts/SegmentedVisitorLog.js'), 'utf8'));
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  beforeEach(() => {
+    originalRequire = globals.require;
+    // the goal overview has no report table for Goals.getMetrics
+    globals.require = () => ({ DataTable: { getDataTableByReport: () => null } });
+  });
+
+  afterEach(() => {
+    globals.require = originalRequire;
+    vi.restoreAllMocks();
+  });
+
+  it('should open the visits log through the popover URL parameter, like the row action', () => {
+    const propagate = vi.spyOn(globals.broadcast, 'propagateNewPopoverParameter')
+      .mockImplementation(() => undefined);
+    const show = vi.spyOn(globals.SegmentedVisitorLog, 'show').mockImplementation(() => undefined);
+
+    globals.SegmentedVisitorLog.launch('Goals.getMetrics', 'visitCount>=1', {
+      intersectSegment: 'visitConvertedGoalId==1',
+    });
+
+    expect(show).not.toHaveBeenCalled();
+    expect(propagate).toHaveBeenCalledTimes(1);
+    const [handlerName, popoverParam] = propagate.mock.calls[0];
+    expect(handlerName).toBe('RowAction');
+    expect(popoverParam).toMatch(/^SegmentVisitorLog:/);
+
+    // what the popover handler runs for the URL, again when a popover opened from the log is closed
+    globals.broadcast.popoverHandlers.RowAction(popoverParam as string);
+
+    expect(show).toHaveBeenCalledWith('Goals.getMetrics', 'visitCount>=1', {
+      intersectSegment: 'visitConvertedGoalId==1',
+    });
+  });
+
+  it('should open the visits log without extra parameters', () => {
+    const propagate = vi.spyOn(globals.broadcast, 'propagateNewPopoverParameter')
+      .mockImplementation(() => undefined);
+    const show = vi.spyOn(globals.SegmentedVisitorLog, 'show').mockImplementation(() => undefined);
+
+    globals.SegmentedVisitorLog.launch('Goals.getMetrics', 'visitConvertedGoalId==1');
+    globals.broadcast.popoverHandlers.RowAction(propagate.mock.calls[0][1] as string);
+
+    expect(show).toHaveBeenCalledWith('Goals.getMetrics', 'visitConvertedGoalId==1', {});
   });
 });
