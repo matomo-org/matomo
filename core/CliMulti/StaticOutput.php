@@ -38,7 +38,7 @@ class StaticOutput implements OutputInterface
 
     public function isAbnormal(): bool
     {
-        $size = Common::mb_strlen($this->content);
+        $size = mb_strlen($this->content);
         $hundredMb = 100 * 1024 * 1024;
 
         return $size >= $hundredMb;
