@@ -422,6 +422,8 @@ class Fixture extends \PHPUnit\Framework\Assert
         Date::$now = null;
         FrontController::$requestId = null;
         Cache::$cache = null;
+        // local tracking fills it with the dimensions of plugins a later test may not load
+        Tracker\Visit::$dimensions = null;
         Common::$isCliMode = null;
         \Piwik\API\Request::setIsRootRequestApiRequest(null);
         Common::$headersSentInTests = [];
