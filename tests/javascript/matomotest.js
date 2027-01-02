@@ -35,6 +35,7 @@ Matomo.addPlugin('testPlugin', {
 				'_urldecode : urldecode,' +
 				'_getLinkType : getLinkType,' +
 				'_beforeUnloadHandler : beforeUnloadHandler,' +
+				'_getExpireDateTime : function () { return expireDateTime; },' +
 				'_getProtocolScheme : getProtocolScheme,' +
 				'_getHostName : getHostName,' +
 				'_getUrlParameter : getUrlParameter,' +

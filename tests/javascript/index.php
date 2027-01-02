@@ -8355,6 +8355,39 @@ if ($mysql) {
         ok( diffTime >= 2000, 'setLinkTrackingTimer(): ' + diffTime);
     });
 
+    test("setLinkTrackingTimer() when requests are sent with sendBeacon", function() {
+        expect(5);
+
+        var tracker, beforeRequest, afterRequest, expireDateTime;
+
+        wait(1500); // in case there is a previous expireDateTime set
+
+        // a timer below the 100ms used for sendBeacon requests is applied
+        tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection(); // avoid client hint queue
+        tracker.setTrackerUrl("matomo.php");
+        tracker.setSiteId(1);
+        tracker.alwaysUseSendBeacon();
+        tracker.setLinkTrackingTimer(0);
+        tracker.trackPageView();
+        afterRequest = new Date().getTime();
+        expireDateTime = tracker.hook.test._getExpireDateTime();
+        ok( expireDateTime <= afterRequest, 'setLinkTrackingTimer(0) with sendBeacon does not wait on unload: ' + (expireDateTime - afterRequest));
+
+        // a longer timer is still shortened to 100ms
+        tracker = Piwik.getTracker();
+        tracker.disableBrowserFeatureDetection(); // avoid client hint queue
+        tracker.setTrackerUrl("matomo.php");
+        tracker.setSiteId(1);
+        tracker.alwaysUseSendBeacon();
+        tracker.setLinkTrackingTimer(2000);
+        beforeRequest = new Date().getTime();
+        tracker.trackPageView();
+        afterRequest = new Date().getTime();
+        expireDateTime = tracker.hook.test._getExpireDateTime();
+        ok( expireDateTime >= beforeRequest + 100 && expireDateTime <= afterRequest + 100, 'setLinkTrackingTimer(2000) with sendBeacon waits 100ms on unload: ' + (expireDateTime - beforeRequest));
+    });
+
     test("Browser detector feature Disable and enable", function() {
         expect(9);
         var pattern = /(res=)|(cookie=)/;
