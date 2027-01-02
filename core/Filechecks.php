@@ -175,6 +175,13 @@ class Filechecks
 
     public static function getUser()
     {
+        if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
+            $user = posix_getpwuid(posix_geteuid());
+            if (!empty($user['name'])) {
+                return $user['name'];
+            }
+        }
+
         if (function_exists('shell_exec')) {
             return trim(shell_exec('whoami') ?? '');
         }
