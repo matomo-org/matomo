@@ -32,6 +32,8 @@ use Piwik\Intl\Data\Provider\DateTimeFormatProvider;
  *     $date->addHour(5);
  *     echo $date->getLocalized("EEE, d. MMM y 'at' HH:mm:ss");
  *
+ * The format examples on the constants below use English; actual output is localized.
+ *
  * @api
  */
 class Date
@@ -45,14 +47,36 @@ class Date
     /** Timestamp when first website came online - Tue, 06 Aug 1991 00:00:00 GMT. */
     public const FIRST_WEBSITE_TIMESTAMP = 681436800;
 
+    /**
+     * Long localized date format for {@see getLocalized()}.
+     *
+     * This alias currently resolves to the same pattern as {@see DATE_FORMAT_LONG}, for example
+     * `Friday, January 2, 2026` in English.
+     */
     public const DATETIME_FORMAT_LONG    = DateTimeFormatProvider::DATE_FORMAT_LONG;
+
+    /** Short localized date and time format for {@see getLocalized()}, for example `Jan 2, 2026 15:04:05`. */
     public const DATETIME_FORMAT_SHORT   = DateTimeFormatProvider::DATETIME_FORMAT_SHORT;
+
+    /** Long localized date format for {@see getLocalized()}, for example `Friday, January 2, 2026`. */
     public const DATE_FORMAT_LONG        = DateTimeFormatProvider::DATE_FORMAT_LONG;
+
+    /** Localized weekday, day and month format for {@see getLocalized()}, for example `Fri, Jan 2`. */
     public const DATE_FORMAT_DAY_MONTH   = DateTimeFormatProvider::DATE_FORMAT_DAY_MONTH;
+
+    /** Short localized date format for {@see getLocalized()}, for example `Jan 2, 2026`. */
     public const DATE_FORMAT_SHORT       = DateTimeFormatProvider::DATE_FORMAT_SHORT;
+
+    /** Short localized month and year format for {@see getLocalized()}, for example `Jan 2026`. */
     public const DATE_FORMAT_MONTH_SHORT = DateTimeFormatProvider::DATE_FORMAT_MONTH_SHORT;
+
+    /** Long localized month and year format for {@see getLocalized()}, for example `January 2026`. */
     public const DATE_FORMAT_MONTH_LONG  = DateTimeFormatProvider::DATE_FORMAT_MONTH_LONG;
+
+    /** Localized year format for {@see getLocalized()}, for example `2026`. */
     public const DATE_FORMAT_YEAR        = DateTimeFormatProvider::DATE_FORMAT_YEAR;
+
+    /** Localized time format for {@see getLocalized()}, for example `15:04:05`. */
     public const TIME_FORMAT             = DateTimeFormatProvider::TIME_FORMAT;
 
     /** for tests
