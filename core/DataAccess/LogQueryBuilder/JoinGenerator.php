@@ -137,8 +137,10 @@ class JoinGenerator
 
         foreach ($this->tables as $i => $table) {
             $useIndex = '';
+            $forceIndex = '';
             if ($i === 0 && is_array($table)) {
                 $useIndex = $table['useIndex'] ?? '';
+                $forceIndex = $table['forceIndex'] ?? '';
                 $table = $table['table'];
             }
 
@@ -177,8 +179,9 @@ class JoinGenerator
                 // first table
                 $this->joinString .= $tableSql;
 
-                // Force the use of the index if an index was provided
-                if (!empty($useIndex)) {
+                if (!empty($forceIndex)) {
+                    $this->joinString .= " FORCE INDEX ($forceIndex)";
+                } elseif (!empty($useIndex)) {
                     $this->joinString .= " USE INDEX ($useIndex)";
                 }
             } else {
