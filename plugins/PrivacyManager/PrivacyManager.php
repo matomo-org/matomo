@@ -43,6 +43,7 @@ use Piwik\Tracker\GoalManager;
 use Piwik\View;
 use Piwik\Plugins\PrivacyManager\Settings\ReportRetention as ReportRetentionSetting;
 use Piwik\Policy\PolicyManager;
+use Piwik\Settings\PolicyEnforcementState;
 
 /**
  * Specifically include this for Tracker API (which does not use autoloader)
@@ -797,6 +798,16 @@ class PrivacyManager extends Plugin
 
         PolicyManager::storePolicySettingValuesInTrackerCache($cacheContent, $idSite);
 
+        // a website enforcing a shorter retention has its raw data deleted earlier than the instance
+        // wide value in the general cache says, so tracking requests must not add data older than that
+        $purgeSettings = self::getPurgeDataSettings();
+        if (!empty($purgeSettings['delete_logs_enable'])) {
+            $siteRetentionDays = self::getStricterSiteRetentionDays($idSite, (int) $purgeSettings['delete_logs_older_than']);
+            if (null !== $siteRetentionDays) {
+                $cacheContent['delete_logs_older_than'] = $siteRetentionDays;
+            }
+        }
+
         $cacheContent[ConsentAwareAnalytics::TRACKER_CACHE_KEY] = ConsentAwareAnalytics::isEnabledForSite($idSite);
     }
 
@@ -877,6 +888,116 @@ class PrivacyManager extends Plugin
         }
 
         return $settings;
+    }
+
+    /**
+     * Returns the retention period of each of the given websites that enforces a retention policy
+     * of its own that is shorter than the one applied to all websites, so its raw data is deleted
+     * earlier.
+     *
+     * Only websites with enforcement or policy state stored for them alone can be stricter, and one
+     * query finds those, so an instance where no website has such state does no per website work.
+     *
+     * A website can only be stricter through the retention a policy requires, so when the caller
+     * only deals with data newer than the shortest of those, there is nothing to look up at all.
+     *
+     * @param int[] $idSites The websites to check.
+     * @param int $deleteLogsOlderThan The number of days after which raw data of all websites is deleted.
+     * @param Date|null $oldestDate The oldest date the caller deals with, or null to always check.
+     * @return array<int, int> The shorter number of days, indexed by website id.
+     * @internal
+     */
+    public static function getStricterSiteRetentionPeriods(array $idSites, int $deleteLogsOlderThan, ?Date $oldestDate = null): array
+    {
+        if ($deleteLogsOlderThan <= 0 || empty($idSites)) {
+            return [];
+        }
+
+        $policyRetentions = array_filter(ReportRetentionSetting::getPolicyRequirements(), 'is_int');
+        if (empty($policyRetentions)) {
+            return [];
+        }
+
+        if (
+            null !== $oldestDate
+            && !$oldestDate->isEarlier(Date::factory('today')->subDay(min($policyRetentions)))
+        ) {
+            return [];
+        }
+
+        $idSites = array_flip(array_map('intval', $idSites));
+
+        $periods = [];
+        foreach (self::getIdSitesWithOwnPolicyState() as $idSite) {
+            if (!isset($idSites[$idSite])) {
+                continue;
+            }
+
+            $retentionDays = self::getStricterSiteRetentionDays($idSite, $deleteLogsOlderThan);
+            if (null !== $retentionDays) {
+                $periods[$idSite] = $retentionDays;
+            }
+        }
+
+        return $periods;
+    }
+
+    /**
+     * Returns the retention period of the given website when it enforces a retention policy of its
+     * own that is shorter than the one applied to all websites, so its raw data is deleted earlier.
+     *
+     * Only a website's own enforcement can make it stricter: the instance wide value already
+     * includes any instance wide enforcement, and the configured option is the same for every
+     * website, so null is returned for a website that enforces nothing. The website's value is
+     * compared with the instance wide value as well as with the given number of days, because the
+     * two can differ: when the data deletion settings cannot be changed in the UI, the purge uses
+     * the value from the config file while the stored option, which the retention setting reads,
+     * may still hold an older value.
+     *
+     * @param int $deleteLogsOlderThan The number of days after which raw data of all websites is deleted.
+     * @return int|null The shorter number of days, or null when the website has no shorter period.
+     * @internal
+     */
+    public static function getStricterSiteRetentionDays(int $idSite, int $deleteLogsOlderThan): ?int
+    {
+        if ($deleteLogsOlderThan <= 0) {
+            return null;
+        }
+
+        $instanceRetention = ReportRetentionSetting::getInstance()->getValue();
+        $siteRetention = ReportRetentionSetting::getInstance($idSite)->getValue();
+
+        if (
+            is_int($instanceRetention)
+            && is_int($siteRetention)
+            && $siteRetention > 0
+            && $siteRetention < $instanceRetention
+            && $siteRetention < $deleteLogsOlderThan
+        ) {
+            return $siteRetention;
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the websites that have an enforcement state of a policy setting, or the state of a
+     * compliance policy, stored for them alone. The names are matched by suffix, which may include
+     * websites that turn out not to be stricter, but never leaves one out.
+     *
+     * @return int[]
+     */
+    private static function getIdSitesWithOwnPolicyState(): array
+    {
+        $rows = Db::fetchAll(
+            sprintf(
+                'SELECT DISTINCT idsite FROM `%s` WHERE setting_name LIKE ? OR setting_name LIKE ?',
+                Common::prefixTable('site_setting')
+            ),
+            ['%' . PolicyEnforcementState::SETTING_NAME_SUFFIX, '%_policy_enabled']
+        );
+
+        return array_map('intval', array_column($rows, 'idsite'));
     }
 
     /**

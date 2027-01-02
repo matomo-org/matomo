@@ -12,6 +12,7 @@ The Product Changelog at **[matomo.org/changelog](https://matomo.org/changelog)*
 ## Matomo 6.1.0
 
 ### Breaking Changes
+* While the regular deletion of old raw data is turned on, a website that enforces a *Raw Data Retention* of its own (through a compliance policy enforced for that website) shorter than the period set for all websites now has its raw data deleted after its own period, by the scheduled deletion and by *Purge DB now*. For that website, the tracker also rejects requests backdated (`cdt`) beyond its own period, and invalidating its reports for a date before that period is refused with a warning, as already happens for all websites at the general period. A website that already enforces such a retention has its older raw data deleted on the first deletion run after the update. Bot requests (`log_bot_request`) are still deleted after the period set for all websites.
 * An endpoint entered in the AIProviders settings, for the Custom Provider or for a plugin's provider with an endpoint field, is now requested over the SSRF-safe request path. It is refused when it resolves to a private, loopback, link-local or other reserved address, when the request would go through a configured `[proxy]`, or when the curl extension is not available. To keep using a model server on your own network, such as Ollama on localhost, set its endpoint in the config file instead: `[AIProviders] custom-providerEndpointUrl`. Endpoints set there and the hosted providers are not affected.
 
 ### New features
