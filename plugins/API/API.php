@@ -682,6 +682,8 @@ class API extends \Piwik\Plugin\API
         // if segment has suggested values callback then return result from it instead
         $suggestedValuesCallbackRequiresTable = false;
 
+        $period = null;
+        $date = null;
         if (!empty($segment['suggestedValuesApi']) && is_string($segment['suggestedValuesApi']) && !Rules::isBrowserTriggerEnabled()) {
             if ($idSite === 'all') {
                 $now = Date::now()->setTimezone(\Piwik\Plugins\SitesManager\API::getInstance()->getDefaultTimezone());
@@ -698,14 +700,21 @@ class API extends \Piwik\Plugin\API
             $period = 'year';
             $date = $now->toString();
             if ($now->toString('m') == '01') {
-                if (Rules::isArchivingDisabledFor([$idSite], new Segment('', [$idSite]), 'range')) {
+                if (
+                    !Period\Factory::isPeriodEnabledForAPI('range')
+                    || Rules::isArchivingDisabledFor([$idSite], new Segment('', [$idSite]), 'range')
+                ) {
                     $date = $now->subYear(1)->toString(); // use previous year data to avoid using range
                 } else {
                     $period = 'range';
                     $date = $now->subMonth(1)->toString() . ',' . $now->addDay(1)->toString();
                 }
             }
+        }
 
+        // the report can only be fetched for a period the administrator enabled for the API, otherwise fall back to
+        // the other ways of suggesting values below
+        if ($period !== null && Period\Factory::isPeriodEnabledForAPI($period)) {
             $apiParts = explode('.', $segment['suggestedValuesApi']);
             $meta = $this->getMetadata($idSite, $apiParts[0], $apiParts[1]);
             $flat = !empty($meta[0]['actionToLoadSubTables']) && $meta[0]['actionToLoadSubTables'] == $apiParts[1];
@@ -752,8 +761,8 @@ class API extends \Piwik\Plugin\API
             }
         }
 
-        // if period=range is disabled, do not proceed
-        if (!Period\Factory::isPeriodEnabledForAPI('range')) {
+        // if no period that can look back over recent visits is enabled, do not proceed
+        if (SegmentMetadata::getSuggestedValuesLookBackPeriod() === null) {
             return [];
         }
 
@@ -848,7 +857,8 @@ class API extends \Piwik\Plugin\API
         $requestLastVisits = [
             'method' => 'Live.getLastVisitsDetails',
             'idSite' => $idSite,
-            'period' => 'range',
+            // with a calendar period, the 'start,today' date still makes Live look at exactly this date range
+            'period' => SegmentMetadata::getSuggestedValuesLookBackPeriod(),
             'date' => $startDate . ',today',
             'format' => 'original',
             'serialize' => 0,
